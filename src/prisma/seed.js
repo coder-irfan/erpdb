@@ -75,6 +75,7 @@ const permissions = [
   { key: 'options:update', module: 'Options', description: 'Update lookup options' },
   { key: 'options:delete', module: 'Options', description: 'Delete unused lookup options' },
   { key: 'setup:manage', module: 'Setup', description: 'Manage company setup' },
+  { key: 'setup.company.manage', module: 'Setup', description: 'Manage company email and SMTP settings' },
   { key: 'settings:manage', module: 'Settings', description: 'Manage roles and system settings' },
   { key: 'settings_roles:manage', module: 'Settings', description: 'Manage roles and permission assignments' },
   { key: 'audit:read', module: 'Audit', description: 'View system audit logs' }

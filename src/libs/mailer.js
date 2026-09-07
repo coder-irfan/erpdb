@@ -1,11 +1,8 @@
 import 'server-only'
 
-import nodemailer from 'nodemailer'
-
 import { i18n } from '@/configs/i18n'
+import { formatFromAddress, getSmtpTransport } from '@/libs/smtpConfig'
 import { getDictionary } from '@/utils/getDictionary'
-
-let transporter
 
 const getRequiredEnvironmentValue = name => {
   const value = process.env[name]
@@ -17,30 +14,14 @@ const getRequiredEnvironmentValue = name => {
   return value
 }
 
-const getTransporter = () => {
-  if (transporter) return transporter
-
-  const port = Number(process.env.SMTP_PORT) || 465
-
-  transporter = nodemailer.createTransport({
-    host: getRequiredEnvironmentValue('SMTP_HOST'),
-    port,
-    secure: Number(process.env.SMTP_PORT) === 465,
-    connectionTimeout: 10_000,
-    socketTimeout: 10_000,
-    greetingTimeout: 5_000,
-    auth: {
-      user: getRequiredEnvironmentValue('EMAIL_USER'),
-      pass: getRequiredEnvironmentValue('EMAIL_PASS')
-    }
-  })
-
-  return transporter
-}
-
-const dispatchMail = async options => {
+const dispatchMail = async (options, fallbackFromName) => {
   try {
-    return await getTransporter().sendMail(options)
+    const { config, transporter } = await getSmtpTransport(fallbackFromName)
+
+    return await transporter.sendMail({
+      ...options,
+      from: options.from || formatFromAddress(config)
+    })
   } catch (error) {
     console.error('SMTP mail dispatch failed.', error)
     throw error
@@ -61,8 +42,6 @@ export const sendPasswordResetEmail = async (toEmail, resetToken, requestedLocal
     const dictionary = await getDictionary(locale)
     const translations = dictionary.auth.email
     const applicationUrl = getRequiredEnvironmentValue('NEXTAUTH_URL')
-    const emailUser = getRequiredEnvironmentValue('EMAIL_USER')
-    const fromName = process.env.EMAIL_FROM_NAME || 'ERP System'
     const resetUrl = new URL(`/${locale}/reset-password`, applicationUrl)
     const direction = i18n.langDirection[locale]
     const textAlign = direction === 'rtl' ? 'right' : 'left'
@@ -70,7 +49,6 @@ export const sendPasswordResetEmail = async (toEmail, resetToken, requestedLocal
     resetUrl.searchParams.set('token', resetToken)
 
     await dispatchMail({
-      from: `"${fromName.replaceAll('"', '')}" <${emailUser}>`,
       to: toEmail,
       subject: translations.subject,
       text: `${translations.intro}\n\n${translations.button}: ${resetUrl.toString()}\n\n${translations.expiry}`,
@@ -97,8 +75,6 @@ export const sendUserInvitationEmail = async (toEmail, invitationToken, requeste
     const dictionary = await getDictionary(locale)
     const translations = dictionary.auth.invitationEmail
     const applicationUrl = getRequiredEnvironmentValue('NEXTAUTH_URL')
-    const emailUser = getRequiredEnvironmentValue('EMAIL_USER')
-    const fromName = process.env.EMAIL_FROM_NAME || 'ERP System'
     const invitationUrl = new URL(`/${locale}/auth/accept-invite`, applicationUrl)
     const direction = i18n.langDirection[locale]
     const textAlign = direction === 'rtl' ? 'right' : 'left'
@@ -107,7 +83,6 @@ export const sendUserInvitationEmail = async (toEmail, invitationToken, requeste
     invitationUrl.searchParams.set('token', invitationToken)
 
     await dispatchMail({
-      from: `"${fromName.replaceAll('"', '')}" <${emailUser}>`,
       to: toEmail,
       subject: translations.subject,
       text: `${greeting}\n\n${translations.intro}\n\n${translations.button}: ${invitationUrl.toString()}\n\n${translations.expiry}`,
@@ -138,8 +113,7 @@ export const sendContractExpirationEmail = async ({
   remainingDays,
   companyName
 }) => {
-  const emailUser = getRequiredEnvironmentValue('EMAIL_USER')
-  const fromName = process.env.EMAIL_FROM_NAME || companyName || 'ERP System'
+  const fromName = companyName || 'ERP System'
   const safeCompanyName = escapeHtml(companyName || fromName)
   const safeClientName = escapeHtml(clientName || toEmail)
   const safeContractNumber = escapeHtml(contractNumber)
@@ -154,12 +128,12 @@ export const sendContractExpirationEmail = async ({
 
   const subject = `${contractNumber} expires in ${remainingDays} days`
 
-  await dispatchMail({
-    from: `"${fromName.replaceAll('"', '')}" <${emailUser}>`,
-    to: toEmail,
-    subject,
-    text: `Hello ${clientName || ''},\n\nContract ${contractNumber} (${contractTitle}) expires on ${formattedEndDate}, in ${remainingDays} days. Please contact ${companyName || fromName} to discuss renewal.`,
-    html: `
+  await dispatchMail(
+    {
+      to: toEmail,
+      subject,
+      text: `Hello ${clientName || ''},\n\nContract ${contractNumber} (${contractTitle}) expires on ${formattedEndDate}, in ${remainingDays} days. Please contact ${companyName || fromName} to discuss renewal.`,
+      html: `
       <div style="background:#f4f5fa;padding:32px 16px;font-family:Arial,sans-serif;color:#2f2b3d;">
         <div style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:14px;overflow:hidden;box-shadow:0 8px 30px rgba(47,43,61,.08);">
           <div style="background:#022483;color:#ffffff;padding:24px 30px;">
@@ -178,7 +152,9 @@ export const sendContractExpirationEmail = async ({
         </div>
       </div>
     `
-  })
+    },
+    companyName
+  )
 }
 
 export const sendContractRenewalReviewEmail = async ({
@@ -191,9 +167,6 @@ export const sendContractRenewalReviewEmail = async ({
   remainingDays,
   companyName
 }) => {
-  const emailUser = getRequiredEnvironmentValue('EMAIL_USER')
-  const fromName = process.env.EMAIL_FROM_NAME || companyName || 'ERP System'
-
   const formattedEndDate = new Intl.DateTimeFormat('en-US', {
     year: 'numeric',
     month: 'long',
@@ -206,12 +179,12 @@ export const sendContractRenewalReviewEmail = async ({
       ? 'Please review the agreement with the client and record the renewal decision.'
       : 'Your agreement is ready for renewal review. Your account manager will contact you about the next term.'
 
-  await dispatchMail({
-    from: `"${fromName.replaceAll('"', '')}" <${emailUser}>`,
-    to: toEmail,
-    subject: `Renewal review required: ${contractNumber}`,
-    text: `Hello ${recipientName || ''},\n\nContract ${contractNumber} (${contractTitle}) reaches its end date on ${formattedEndDate}. ${roleMessage}`,
-    html: `
+  await dispatchMail(
+    {
+      to: toEmail,
+      subject: `Renewal review required: ${contractNumber}`,
+      text: `Hello ${recipientName || ''},\n\nContract ${contractNumber} (${contractTitle}) reaches its end date on ${formattedEndDate}. ${roleMessage}`,
+      html: `
       <div style="background:#f4f5fa;padding:32px 16px;font-family:Arial,sans-serif;color:#2f2b3d;">
         <div style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:14px;overflow:hidden;box-shadow:0 8px 30px rgba(47,43,61,.08);">
           <div style="background:#022483;color:#ffffff;padding:24px 30px;">
@@ -230,5 +203,7 @@ export const sendContractRenewalReviewEmail = async ({
         </div>
       </div>
     `
-  })
+    },
+    companyName
+  )
 }

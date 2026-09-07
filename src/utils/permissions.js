@@ -15,6 +15,13 @@ const hasSuperAdminRole = userRole => {
 const hasNavigationPermission = (permissions, requiredPermission) => {
   if (!requiredPermission || permissions.has(requiredPermission)) return Boolean(requiredPermission)
 
+  if (
+    requiredPermission === 'setup.company.manage' &&
+    (permissions.has('setup:manage') || permissions.has('settings:manage'))
+  ) {
+    return true
+  }
+
   const [resource, action] = requiredPermission.split(':')
   const moduleName = resource?.split('_')[0]
   const globalPermission = moduleName && action ? `${moduleName}:${action}` : null

@@ -242,8 +242,13 @@ const horizontalMenuData = dictionary => [
     children: [
       {
         label: dictionary.navigation.companySetup,
-        href: '/setup',
-        permission: 'setup:manage'
+        href: '/setup/company-setup',
+        permission: 'setup.company.manage'
+      },
+      {
+        label: dictionary.emailSettings.menuTitle,
+        href: '/setup/email-settings',
+        permission: 'setup.company.manage'
       },
       {
         label: dictionary.navigation.rolesPermissions,

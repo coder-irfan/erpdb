@@ -13,7 +13,7 @@ import { createCompanySetupSchema } from '@/schemas/setup'
 import { SYSTEM_BASE_CURRENCY, convertToBaseCurrency, toFiniteNumber } from '@/utils/formatCurrency'
 import { hasAnyPermission } from '@/utils/rbac'
 
-const SETUP_PERMISSIONS = ['setup:manage', 'settings:manage']
+const SETUP_PERMISSIONS = ['setup.company.manage', 'setup:manage', 'settings:manage']
 const SAFE_IMAGE_PATH = /^\/(?:images|uploads\/(?:images|logos))\/[a-zA-Z0-9/_-]+\.(?:avif|bmp|gif|ico|jpe?g|png|svg|webp)$/
 const SAFE_FAVICON_PATH = /^(?:\/favicon\.ico|\/(?:images|uploads\/(?:favicons|images))\/[a-zA-Z0-9/_-]+\.(?:ico|png|svg))$/
 

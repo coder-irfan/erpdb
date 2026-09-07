@@ -19,7 +19,7 @@ import useVerticalNav from '@menu/hooks/useVerticalNav'
 import StyledVerticalNavExpandIcon from '@menu/styles/vertical/StyledVerticalNavExpandIcon'
 
 // Data Imports
-import horizontalMenuData from '@/data/navigation/horizontalMenuData'
+import verticalMenuData from '@/data/navigation/verticalMenuData'
 import { filterNavByPermissions } from '@/utils/permissions'
 
 // Style Imports
@@ -40,7 +40,7 @@ const VerticalMenu = ({ dictionary, scrollMenu }) => {
   const ScrollWrapper = isBreakpointReached ? 'div' : PerfectScrollbar
 
   const menuData = useMemo(
-    () => filterNavByPermissions(horizontalMenuData(dictionary), session?.user?.permissions, session?.user?.roles),
+    () => filterNavByPermissions(verticalMenuData(dictionary), session?.user?.permissions, session?.user?.roles),
     [dictionary, session?.user?.permissions, session?.user?.roles]
   )
 

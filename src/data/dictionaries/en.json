@@ -190,8 +190,14 @@
       "projectBlocked": "Project blocked",
       "projectCompleted": "Project completed",
       "projectDescription": "{code} · {title}",
-      "invoiceOverdue": { "title": "Invoice overdue", "description": "{number} is past its due date." },
-      "invoiceDueSoon": { "title": "Invoice due soon", "description": "{number} is due within seven days." },
+      "invoiceOverdue": {
+        "title": "Invoice overdue",
+        "description": "{number} is past its due date."
+      },
+      "invoiceDueSoon": {
+        "title": "Invoice due soon",
+        "description": "{number} is due within seven days."
+      },
       "salaryPending": {
         "title": "Salary batch pending approval",
         "description": "Payroll for {month} is still in draft."
@@ -204,7 +210,10 @@
       "leadFollowUp": "Lead follow-up due",
       "crmActivityOverdue": "CRM activity overdue",
       "crmActivityDescription": "{title} · {related}",
-      "leavePending": { "title": "Leave request pending approval", "description": "{employee} · starts {date}" },
+      "leavePending": {
+        "title": "Leave request pending approval",
+        "description": "{employee} · starts {date}"
+      },
       "loanInstallmentOverdue": {
         "title": "Loan installment overdue",
         "description": "{number} · installment {installment} · {amount}"
@@ -502,6 +511,81 @@
       "previewAlt": "Uploaded image preview"
     }
   },
+  "emailSettings": {
+    "menuTitle": "Email Settings",
+    "title": "Email & SMTP Settings",
+    "description": "Configure the SMTP account used for password resets, invitations, and system notifications.",
+    "loading": "Loading SMTP settings...",
+    "fields": {
+      "host": "SMTP Host",
+      "port": "Port",
+      "secure": "Use SSL/TLS",
+      "username": "Username",
+      "password": "App Password",
+      "fromName": "From Name",
+      "fromEmail": "From Email",
+      "active": "Use this SMTP configuration",
+      "recipient": "Test Recipient Email"
+    },
+    "hints": {
+      "secure": "Usually enabled for port 465 and disabled for STARTTLS on port 587.",
+      "password": "The saved password is never returned by the API. Leave the masked value unchanged to keep it.",
+      "active": "When disabled, notification delivery falls back to the server environment settings.",
+      "recipient": "The test uses your current entries without saving them."
+    },
+    "safety": {
+      "criticalWarning": "Warning: SMTP settings control system-wide email delivery (password resets, invoices, notifications). Test connections before saving.",
+      "credentialsModified": "Credentials modified. Please run ‘Send Test Email’ to verify the connection before saving.",
+      "credentialsValidated": "Connection verified for the updated credentials. You can now save your changes."
+    },
+    "confirmation": {
+      "title": "Confirm SMTP Settings Update",
+      "message": "Updating these settings will immediately change how system emails (invoices, alerts, password resets) are dispatched. Are you sure you want to proceed?",
+      "confirm": "Confirm & Apply",
+      "cancel": "Cancel"
+    },
+    "status": {
+      "active": "Dynamic SMTP is active. System email will use this database configuration.",
+      "inactive": "Dynamic SMTP is inactive. System email will use the server environment fallback."
+    },
+    "actions": {
+      "save": "Save Changes",
+      "saving": "Saving...",
+      "test": "Send Test Email",
+      "testing": "Testing connection...",
+      "close": "Close"
+    },
+    "messages": {
+      "saved": "Email and SMTP settings saved successfully.",
+      "saveFailed": "SMTP settings could not be saved. Please try again.",
+      "loadFailed": "SMTP settings could not be loaded.",
+      "networkError": "The request could not reach the server. Check your connection and try again.",
+      "invalidForm": "Complete all SMTP fields and enter a valid From email address.",
+      "invalidRecipient": "Enter a valid test recipient email address.",
+      "testRequired": "Test the updated credentials successfully before saving.",
+      "testSuccess": "Test email sent successfully to {email}.",
+      "testFailed": "The SMTP connection test failed. Review the saved settings and try again.",
+      "authenticationFailed": "SMTP authentication failed. Check the username, app password, and provider access settings.",
+      "connectionFailed": "The SMTP server could not be reached or timed out. Check the host, port, TLS setting, firewall, and DNS.",
+      "addressRejected": "The SMTP server rejected the sender or recipient email address.",
+      "decryptionError": "The saved SMTP password could not be decrypted. Restore the encryption key or enter and save the password again.",
+      "inactive": "SMTP settings are inactive. Enable them before sending a test email.",
+      "notConfigured": "Save a complete SMTP configuration before sending a test email.",
+      "encryptionNotConfigured": "SMTP encryption is not configured on the server. Set a stable SMTP_ENCRYPTION_KEY.",
+      "passwordRequired": "Enter an SMTP app password before saving."
+    },
+    "drawer": {
+      "title": "SMTP Connection Failed",
+      "description": "Use these diagnostic details to review the connection configuration.",
+      "diagnosticCode": "Diagnostic code",
+      "unknownCode": "SMTP_TEST_FAILED"
+    },
+    "testEmail": {
+      "subject": "SMTP configuration test",
+      "title": "SMTP connection successful",
+      "body": "Your dynamic SMTP settings are configured correctly. This message was sent from the Email Settings page."
+    }
+  },
   "hrmTimesheets": {
     "date": {
       "today": "Today",
@@ -613,7 +697,15 @@
       "taxId": "License / TIN"
     },
     "export": {
-      "columns": ["Staff Name", "Position", "Status", "Check-In", "Check-Out", "Hours", "Notes"]
+      "columns": [
+        "Staff Name",
+        "Position",
+        "Status",
+        "Check-In",
+        "Check-Out",
+        "Hours",
+        "Notes"
+      ]
     },
     "messages": {
       "created": "Attendance saved successfully.",
@@ -2270,6 +2362,7 @@
       "options:read": "View lookup options",
       "options:write": "Create and update lookup options",
       "setup:manage": "Manage company setup and branding",
+      "setup.company.manage": "Manage company email and SMTP settings",
       "settings:manage": "Manage roles and system settings",
       "settings_roles:manage": "Manage roles and permissions",
       "audit:read": "View system audit logs"
@@ -3452,7 +3545,12 @@
       "description": "You have unsaved changes. Are you sure you want to discard them?",
       "discard": "Discard",
       "keepEditing": "Keep Editing",
-      "closeLabels": ["Cancel", "Close", "Dismiss", "Back"]
+      "closeLabels": [
+        "Cancel",
+        "Close",
+        "Dismiss",
+        "Back"
+      ]
     },
     "tableFilters": {
       "filters": "Filters",
@@ -3485,7 +3583,15 @@
         "Dalw",
         "Hoot"
       ],
-      "weekdays": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+      "weekdays": [
+        "Sunday",
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday"
+      ]
     }
   },
   "systemPages": {

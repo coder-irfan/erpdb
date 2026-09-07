@@ -27,7 +27,10 @@ const routePermissionRules = [
     matches: routePath => routeMatches(routePath, '/setup/roles') || routeMatches(routePath, '/settings/roles'),
     permissions: ['settings_roles:manage']
   },
-  { matches: routePath => routeMatches(routePath, '/setup'), permissions: ['setup:manage', 'settings:manage'] },
+  {
+    matches: routePath => routeMatches(routePath, '/setup'),
+    permissions: ['setup.company.manage', 'setup:manage', 'settings:manage']
+  },
   {
     matches: routePath => routeMatches(routePath, '/options/finance-management/inventory'),
     permissions: ['finance_inventory:read']

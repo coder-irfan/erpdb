@@ -151,7 +151,7 @@ const translations = {
       forbidden: 'You do not have permission for this action.',
       loadFailed: 'Expense records could not be loaded.',
       optionsLoadFailed: 'Expense form options could not be loaded.',
-      detailLoadFailed: 'Expense details could not be loaded.',
+      detailLoadFailed: 'Expense details could not be loaded.', 
       notFound: 'Expense record was not found.',
       created: 'Expense record created successfully.',
       updated: 'Expense record updated successfully.',

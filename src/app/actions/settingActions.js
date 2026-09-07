@@ -10,7 +10,7 @@ import { prisma } from '@/libs/prisma'
 import { getBrandingSettings } from '@/libs/systemSettings'
 import { getDictionary } from '@/utils/getDictionary'
 
-const SETTING_PERMISSIONS = ['setup:manage', 'settings:manage']
+const SETTING_PERMISSIONS = ['setup.company.manage', 'setup:manage', 'settings:manage']
 const SAFE_LOGO_PATH = /^\/(?:images|uploads\/logos)\/[a-zA-Z0-9/_-]+\.(?:avif|bmp|gif|ico|jpe?g|png|svg|webp)$/
 const SAFE_FAVICON_PATH = /^(?:\/favicon\.ico|\/(?:images|uploads\/favicons)\/[a-zA-Z0-9/_-]+\.(?:ico|png|svg))$/
 

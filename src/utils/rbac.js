@@ -19,6 +19,7 @@ export const hasPayrollPayoutRole = session =>
   (session?.user?.roles || []).some(role => PAYROLL_PAYOUT_ROLES.has(normalizeRole(role)))
 
 const permissionAliases = {
+  'setup.company.manage': ['setup:manage', 'settings:manage'],
   'finance_salary:read': ['hrm_payroll:read'],
   'finance_salary:write': ['hrm_payroll:write'],
   'finance_salary:delete': ['hrm_payroll:delete']
