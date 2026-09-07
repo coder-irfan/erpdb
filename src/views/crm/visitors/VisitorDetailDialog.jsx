@@ -51,20 +51,23 @@ const VisitorDetailDialog = ({ visitor, open, locale, dictionary, purposeLabel, 
               variant='tonal'
               color='primary'
               icon={<i className='tabler-user-share' />}
-              label={`Converted: ${visitor.converted_lead.title}`}
+              label={`${dictionary.status.CONVERTED}: ${visitor.converted_lead.title}`}
             />
           )}
         </div>
         <div className='grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3'>
-          <Item label='Phone' value={<PhoneNumber value={visitor.phone} />} />
-          <Item label='Email' value={<QuickContact email={visitor.email}>{visitor.email}</QuickContact>} />
-          <Item label='Purpose' value={purposeLabel(visitor)} />
-          <Item label='Host' value={visitor.host_staff?.full_name} />
-          <Item label='Checked in' value={dateTime(visitor.visited_at, locale)} />
-          <Item label='Checked out' value={dateTime(visitor.check_out_time, locale)} />
+          <Item label={dictionary.fields.phone} value={<PhoneNumber value={visitor.phone} />} />
+          <Item
+            label={dictionary.fields.email}
+            value={<QuickContact email={visitor.email}>{visitor.email}</QuickContact>}
+          />
+          <Item label={dictionary.fields.purpose} value={purposeLabel(visitor)} />
+          <Item label={dictionary.fields.host} value={visitor.host_staff?.full_name} />
+          <Item label={dictionary.fields.checkedIn} value={dateTime(visitor.visited_at, locale)} />
+          <Item label={dictionary.fields.checkedOut} value={dateTime(visitor.check_out_time, locale)} />
         </div>
         <section className='rounded-lg border border-divider/70 p-4'>
-          <Typography variant='subtitle2'>Notes</Typography>
+          <Typography variant='subtitle2'>{dictionary.fields.notes}</Typography>
           <Typography color='text.secondary' className='mt-2 whitespace-pre-wrap text-sm'>
             {formatMetadata(visitor.notes) || '—'}
           </Typography>

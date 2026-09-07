@@ -21,13 +21,13 @@ import { valibotResolver } from '@hookform/resolvers/valibot'
 import { formatDistanceToNow } from 'date-fns'
 import { enUS, faIR } from 'date-fns/locale'
 import { useSession } from 'next-auth/react'
-import PhoneNumber from '@/components/common/PhoneNumber'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
 import { changeCurrentUserPassword, updateCurrentUserProfile } from '@/app/actions/profileActions'
 import FileUpload from '@/components/common/FileUpload'
+import PhoneNumber from '@/components/common/PhoneNumber'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
 import UserAvatar from '@/components/common/UserAvatar'
 import { createChangePasswordSchema, createProfileAccountSchema } from '@/utils/validation/profileSchemas'
@@ -38,6 +38,9 @@ const STATUS_COLORS = {
   PENDING_ACTIVATION: 'warning',
   SUSPENDED: 'error'
 }
+
+const DATE_FNS_LOCALES = { en: enUS, fa: faIR }
+const INTL_RELATIVE_LOCALES = { ps: 'ps-AF' }
 
 const PROFILE_IMAGE_ACCEPT = 'image/avif,image/bmp,image/gif,image/jpeg,image/jpg,image/png,image/webp,image/svg+xml'
 
@@ -78,7 +81,7 @@ const formatRelativeDate = (value, locale, fallback) => {
   if (Number.isNaN(date.getTime())) return fallback
 
   try {
-    if (locale === 'ps') {
+    if (INTL_RELATIVE_LOCALES[locale]) {
       const elapsedSeconds = Math.round((date.getTime() - Date.now()) / 1000)
 
       const ranges = [
@@ -92,13 +95,13 @@ const formatRelativeDate = (value, locale, fallback) => {
 
       const range = ranges.find(item => Math.abs(elapsedSeconds) < item.limit) || ranges.at(-1)
 
-      return new Intl.RelativeTimeFormat('ps-AF', { numeric: 'auto' }).format(
+      return new Intl.RelativeTimeFormat(INTL_RELATIVE_LOCALES[locale], { numeric: 'auto' }).format(
         Math.round(elapsedSeconds / range.divisor),
         range.unit
       )
     }
 
-    return formatDistanceToNow(date, { addSuffix: true, locale: locale === 'fa' ? faIR : enUS })
+    return formatDistanceToNow(date, { addSuffix: true, locale: DATE_FNS_LOCALES[locale] || enUS })
   } catch {
     return formatDate(value, locale, fallback)
   }

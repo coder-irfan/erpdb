@@ -133,14 +133,19 @@ const TasksView = ({ locale, dictionary, canManage, canUpdate, canDelete, fixedP
     if (!nextStatus) return false
 
     setStatusUpdating(task.id)
-    setData(current => ({ ...current, tasks: current.tasks.map(item => item.id === task.id ? { ...item, status_id: nextStatus.id, status: nextStatus } : item) }))
+    setData(current => ({
+      ...current,
+      tasks: current.tasks.map(item =>
+        item.id === task.id ? { ...item, status_id: nextStatus.id, status: nextStatus } : item
+      )
+    }))
     const result = await updateTaskStatus(task.id, nextStatusId, { locale })
 
     if (result.success) {
       toast.success(result.message)
       await refresh()
     } else {
-      setData(current => ({ ...current, tasks: current.tasks.map(item => item.id === task.id ? task : item) }))
+      setData(current => ({ ...current, tasks: current.tasks.map(item => (item.id === task.id ? task : item)) }))
       toast.error(result.error || dictionary.messages.operationFailed)
     }
 
@@ -163,7 +168,9 @@ const TasksView = ({ locale, dictionary, canManage, canUpdate, canDelete, fixedP
     setDeleting(false)
   }
 
-  const activeFilters = [searchInput.trim(), fixedProjectId ? '' : projectId, priorityId, statusId, assigneeId].filter(Boolean).length
+  const activeFilters = [searchInput.trim(), fixedProjectId ? '' : projectId, priorityId, statusId, assigneeId].filter(
+    Boolean
+  ).length
 
   const resetFilters = () => {
     setSearchInput('')
@@ -248,14 +255,15 @@ const TasksView = ({ locale, dictionary, canManage, canUpdate, canDelete, fixedP
             </ToggleButtonGroup>
 
             <TableFiltersPopover activeCount={activeFilters} locale={locale}>
-              {!fixedProjectId && filterSelect(
-                dictionary.filters.project,
-                projectId,
-                setProjectId,
-                options.projects,
-                dictionary.filters.allProjects,
-                item => `${item.project_code} Â· ${item.title}`
-              )}
+              {!fixedProjectId &&
+                filterSelect(
+                  dictionary.filters.project,
+                  projectId,
+                  setProjectId,
+                  options.projects,
+                  dictionary.filters.allProjects,
+                  item => `${item.project_code} · ${item.title}`
+                )}
               {filterSelect(
                 dictionary.filters.priority,
                 priorityId,
@@ -313,7 +321,11 @@ const TasksView = ({ locale, dictionary, canManage, canUpdate, canDelete, fixedP
       <TaskFormDrawer
         open={formOpen}
         task={editing}
-        options={fixedProjectId ? { ...options, projects: options.projects.filter(project => project.id === fixedProjectId) } : options}
+        options={
+          fixedProjectId
+            ? { ...options, projects: options.projects.filter(project => project.id === fixedProjectId) }
+            : options
+        }
         defaultProjectId={fixedProjectId}
         locale={locale}
         dictionary={dictionary}

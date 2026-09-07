@@ -84,6 +84,12 @@ const translations = {
       loanHint: '{count} active loans',
       noStaff: 'Your user account is not connected to a staff profile.'
     },
+    statusLabels: {
+      staff: 'Staff receivables',
+      corporate: 'Corporate liabilities',
+      low: 'Low stock',
+      out: 'Out of stock'
+    },
     common: {
       refresh: 'Refresh dashboard',
       refreshing: 'Refreshing dashboard',
@@ -178,7 +184,20 @@ const translations = {
       loanHint: '{count} قرضه فعال',
       noStaff: 'حساب کاربری شما به پروفایل کارمند وصل نیست.'
     },
-    common: { refresh: 'تازه‌سازی داشبورد', refreshing: 'داشبورد در حال تازه‌سازی است', retry: 'دوباره کوشش کنید', loadError: 'داشبورد بارگیری نشد', viewAll: 'مشاهده همه', noData: 'برای دوره انتخاب‌شده داده‌ای موجود نیست.' }
+    statusLabels: {
+      staff: 'مطالبات کارمندان',
+      corporate: 'بدهی‌های شرکتی',
+      low: 'موجودی کم',
+      out: 'ناموجود'
+    },
+    common: {
+      refresh: 'تازه‌سازی داشبورد',
+      refreshing: 'داشبورد در حال تازه‌سازی است',
+      retry: 'دوباره کوشش کنید',
+      loadError: 'داشبورد بارگیری نشد',
+      viewAll: 'مشاهده همه',
+      noData: 'برای دوره انتخاب‌شده داده‌ای موجود نیست.'
+    }
   },
   ps: {
     title: 'د ادارې عمومي لید',
@@ -265,7 +284,20 @@ const translations = {
       loanHint: '{count} فعال پورونه',
       noStaff: 'ستاسو حساب د کارکوونکي له پروفایل سره نه دی تړلی.'
     },
-    common: { refresh: 'ډشبورډ تازه کول', refreshing: 'ډشبورډ تازه کېږي', retry: 'بیا هڅه وکړئ', loadError: 'ډشبورډ پورته نه شو', viewAll: 'ټول کتل', noData: 'د ټاکلې مودې لپاره معلومات نشته.' }
+    statusLabels: {
+      staff: 'د کارکوونکو ترلاسه کېدونکي پورونه',
+      corporate: 'د شرکت پورونه',
+      low: 'کمه زېرمه',
+      out: 'له زېرمې وتلی'
+    },
+    common: {
+      refresh: 'ډشبورډ تازه کول',
+      refreshing: 'ډشبورډ تازه کېږي',
+      retry: 'بیا هڅه وکړئ',
+      loadError: 'ډشبورډ پورته نه شو',
+      viewAll: 'ټول کتل',
+      noData: 'د ټاکلې مودې لپاره معلومات نشته.'
+    }
   }
 }
 

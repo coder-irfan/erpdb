@@ -58,30 +58,38 @@ const LeadDetailDialog = ({ lead, open, locale, currencyCode, dictionary, onClos
               variant='tonal'
               color='success'
               icon={<i className='tabler-user-check' />}
-              label='Converted to client'
+              label={dictionary.activities.converted}
             />
           )}
         </div>
         <div className='grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3'>
-          <Item label='Contact' value={lead.contact_name} />
-          <Item label='Email' value={<QuickContact email={lead.email}>{lead.email}</QuickContact>} />
-          <Item label='Phone' value={<PhoneNumber value={lead.phone} />} />
+          <Item label={dictionary.fields.contact} value={lead.contact_name} />
+          <Item label={dictionary.fields.email} value={<QuickContact email={lead.email}>{lead.email}</QuickContact>} />
+          <Item label={dictionary.fields.phone} value={<PhoneNumber value={lead.phone} />} />
           <Item
-            label='Estimated value'
-            value={<DualCurrencyAmount amount={lead.estimated_value} amountBase={lead.amount_base} currency={lead.currency || currencyCode} exchangeRate={lead.exchange_rate} locale={locale} />}
+            label={dictionary.fields.value}
+            value={
+              <DualCurrencyAmount
+                amount={lead.estimated_value}
+                amountBase={lead.amount_base}
+                currency={lead.currency || currencyCode}
+                exchangeRate={lead.exchange_rate}
+                locale={locale}
+              />
+            }
           />
-          <Item label='Assigned to' value={lead.assigned_to?.full_name} />
-          <Item label='Next follow-up' value={date(lead.next_follow_up_date, locale)} />
+          <Item label={dictionary.fields.assigned} value={lead.assigned_to?.full_name} />
+          <Item label={dictionary.fields.followUp} value={date(lead.next_follow_up_date, locale)} />
         </div>
         <section className='rounded-lg border border-divider/70 p-4'>
-          <Typography variant='subtitle2'>Notes</Typography>
+          <Typography variant='subtitle2'>{dictionary.fields.notes}</Typography>
           <Typography color='text.secondary' className='mt-2 whitespace-pre-wrap text-sm'>
             {formatMetadata(lead.notes) || '—'}
           </Typography>
         </section>
         <section>
           <Typography variant='subtitle2' className='mb-3'>
-            Activity timeline
+            {dictionary.activity.history}
           </Typography>
           {lead.activities?.length ? (
             <div className='flex flex-col gap-2'>

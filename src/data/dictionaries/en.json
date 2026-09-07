@@ -156,6 +156,61 @@
     "emptyTitle": "No new notifications",
     "emptyDescription": "Recent activity relevant to your role will appear here.",
     "viewAll": "View All Notifications",
+    "card": {
+      "view": "View details",
+      "dismiss": "Dismiss notification",
+      "dismissAll": "Dismiss all",
+      "more": "{count} more alerts",
+      "next": "View More",
+      "regionLabel": "Priority notifications",
+      "priorities": {
+        "CRITICAL": "Critical",
+        "URGENT": "Urgent",
+        "WARNING": "Warning",
+        "INFO": "Info"
+      }
+    },
+    "alerts": {
+      "value": "{value}",
+      "contractExpiring": {
+        "title": "Contract expiring soon",
+        "description": "{number} · {title} expires in {days} day(s)."
+      },
+      "staffContractExpiring": {
+        "title": "Staff contract expiring",
+        "description": "{number} · {employee} expires in {days} day(s)."
+      },
+      "taskOverdue": "Task overdue",
+      "taskDueSoon": "Task due soon",
+      "taskBlocked": "Task blocked",
+      "taskCompleted": "Task completed",
+      "taskDescription": "{title} · {project}",
+      "projectOverdue": "Project overdue",
+      "projectDueSoon": "Project due soon",
+      "projectBlocked": "Project blocked",
+      "projectCompleted": "Project completed",
+      "projectDescription": "{code} · {title}",
+      "invoiceOverdue": { "title": "Invoice overdue", "description": "{number} is past its due date." },
+      "invoiceDueSoon": { "title": "Invoice due soon", "description": "{number} is due within seven days." },
+      "salaryPending": {
+        "title": "Salary batch pending approval",
+        "description": "Payroll for {month} is still in draft."
+      },
+      "incomeReminder": "Income reminder due",
+      "expensePending": "Expense pending approval",
+      "inventoryOut": "Item out of stock",
+      "inventoryLow": "Low stock warning",
+      "inventoryDescription": "{code} · {name} ({quantity}/{level})",
+      "leadFollowUp": "Lead follow-up due",
+      "crmActivityOverdue": "CRM activity overdue",
+      "crmActivityDescription": "{title} · {related}",
+      "leavePending": { "title": "Leave request pending approval", "description": "{employee} · starts {date}" },
+      "loanInstallmentOverdue": {
+        "title": "Loan installment overdue",
+        "description": "{number} · installment {installment} · {amount}"
+      },
+      "userActivationPending": "User activation pending"
+    },
     "performedBy": "Performed by {name}",
     "systemActor": "System",
     "actions": "Actions",
@@ -558,15 +613,7 @@
       "taxId": "License / TIN"
     },
     "export": {
-      "columns": [
-        "Staff Name",
-        "Position",
-        "Status",
-        "Check-In",
-        "Check-Out",
-        "Hours",
-        "Notes"
-      ]
+      "columns": ["Staff Name", "Position", "Status", "Check-In", "Check-Out", "Hours", "Notes"]
     },
     "messages": {
       "created": "Attendance saved successfully.",
@@ -1220,6 +1267,12 @@
     "kanban": {
       "empty": "No leads in this stage"
     },
+    "confirmStatusChange": {
+      "title": "Confirm Status Change",
+      "message": "Change this lead's status to “{status}”?",
+      "confirm": "Change Status",
+      "cancel": "Cancel"
+    },
     "empty": {
       "title": "No Leads Found",
       "description": "No leads match the selected pipeline filters."
@@ -1299,6 +1352,8 @@
       "company": "Company / Organization",
       "purpose": "Purpose of Visit",
       "host": "Host Staff Member",
+      "checkedIn": "Checked in",
+      "checkedOut": "Checked out",
       "notes": "Notes"
     },
     "purposes": {
@@ -1325,6 +1380,8 @@
     },
     "actions": {
       "add": "Log New Visitor",
+      "view": "View details",
+      "addEmail": "Add Email",
       "checkout": "Check Out",
       "convert": "Convert to Lead",
       "edit": "Edit",
@@ -1334,6 +1391,10 @@
       "checkin": "Check In Visitor",
       "saving": "Saving...",
       "converting": "Converting..."
+    },
+    "tabs": {
+      "general": "Visitor information",
+      "visit": "Visit details"
     },
     "convert": {
       "title": "Convert Visitor to Lead",
@@ -3385,6 +3446,46 @@
         "confirm": "Change Status",
         "cancel": "Cancel"
       }
+    },
+    "unsavedChanges": {
+      "title": "Unsaved Changes",
+      "description": "You have unsaved changes. Are you sure you want to discard them?",
+      "discard": "Discard",
+      "keepEditing": "Keep Editing",
+      "closeLabels": ["Cancel", "Close", "Dismiss", "Back"]
+    },
+    "tableFilters": {
+      "filters": "Filters",
+      "clear": "Clear Filters"
+    },
+    "quickContact": {
+      "whatsapp": "WhatsApp",
+      "call": "Call",
+      "email": "Email",
+      "copy": "Copy email"
+    },
+    "languages": {
+      "en": "English",
+      "fa": "دری",
+      "ps": "پشتو",
+      "flagLabel": "{country} flag"
+    },
+    "afghanCalendar": {
+      "months": [
+        "Hamal",
+        "Sawr",
+        "Jawza",
+        "Saratan",
+        "Asad",
+        "Sunbula",
+        "Mizan",
+        "Aqrab",
+        "Qaws",
+        "Jadi",
+        "Dalw",
+        "Hoot"
+      ],
+      "weekdays": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
     }
   },
   "systemPages": {

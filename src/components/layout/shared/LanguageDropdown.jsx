@@ -23,6 +23,7 @@ import { useSettings } from '@core/hooks/useSettings'
 
 // Config Imports
 import { i18n } from '@/configs/i18n'
+import { getSharedDictionary } from '@/data/dictionaries/shared'
 
 const getLocalePath = (pathName, locale) => {
   const segments = (pathName || '/').split('/').filter(Boolean)
@@ -38,17 +39,14 @@ const getLocalePath = (pathName, locale) => {
 const languageData = [
   {
     langCode: 'en',
-    langName: 'English',
     countryCode: 'US'
   },
   {
     langCode: 'fa',
-    langName: 'دری',
     countryCode: 'AF'
   },
   {
     langCode: 'ps',
-    langName: 'پشتو',
     countryCode: 'AF'
   }
 ]
@@ -65,6 +63,7 @@ const LanguageDropdown = () => {
   const router = useRouter()
   const { settings } = useSettings()
   const { lang } = useParams()
+  const labels = getSharedDictionary(lang).languages
   const selectedLanguage = languageData.find(language => language.langCode === lang) || languageData[0]
 
   const handleClose = () => {
@@ -91,10 +90,10 @@ const LanguageDropdown = () => {
         <ReactCountryFlag
           svg
           countryCode={selectedLanguage.countryCode}
-          aria-label={`${selectedLanguage.countryCode} flag`}
+          aria-label={labels.flagLabel.replace('{country}', selectedLanguage.countryCode)}
           className='text-xl'
         />
-        <span className='hidden lg:inline-flex'>{selectedLanguage.langName}</span>
+        <span className='hidden lg:inline-flex'>{labels[selectedLanguage.langCode]}</span>
       </Button>
       <Popper
         open={open}
@@ -119,10 +118,10 @@ const LanguageDropdown = () => {
                       <ReactCountryFlag
                         svg
                         countryCode={locale.countryCode}
-                        aria-label={`${locale.countryCode} flag`}
+                        aria-label={labels.flagLabel.replace('{country}', locale.countryCode)}
                         className='text-xl'
                       />
-                      <span>{locale.langName}</span>
+                      <span>{labels[locale.langCode]}</span>
                     </MenuItem>
                   ))}
                 </MenuList>

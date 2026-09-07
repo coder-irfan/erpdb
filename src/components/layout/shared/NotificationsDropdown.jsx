@@ -23,18 +23,9 @@ import CustomAvatar from '@core/components/mui/Avatar'
 import { useSettings } from '@core/hooks/useSettings'
 import themeConfig from '@configs/themeConfig'
 import { useNotifications } from '@/contexts/NotificationProvider'
+import { getClientDictionary } from '@/data/dictionaries/shared'
 import { getAppLocale } from '@/utils/afghanDate'
 import { getLocalizedUrl } from '@/utils/i18n'
-
-const DEFAULT_DICTIONARY = {
-  title: 'Notifications',
-  newCount: '{count} new',
-  markAllRead: 'Mark all as read',
-  clearAll: 'Dismiss all',
-  emptyTitle: 'No new notifications',
-  emptyDescription: 'Actionable alerts relevant to your role will appear here.',
-  viewAll: 'Mark all as read'
-}
 
 const CATEGORY = {
   CONTRACT: { icon: 'tabler-file-time', color: 'primary' },
@@ -49,12 +40,6 @@ const CATEGORY = {
 }
 
 const PRIORITY_COLORS = { CRITICAL: 'error', URGENT: 'error', WARNING: 'warning', INFO: 'info' }
-
-const PRIORITY_LABELS = {
-  en: { CRITICAL: 'Critical', URGENT: 'Urgent', WARNING: 'Warning', INFO: 'Info' },
-  fa: { CRITICAL: 'بحرانی', URGENT: 'عاجل', WARNING: 'هشدار', INFO: 'اطلاعات' },
-  ps: { CRITICAL: 'بحراني', URGENT: 'بېړنی', WARNING: 'خبرتیا', INFO: 'معلومات' }
-}
 
 const ScrollWrapper = ({ children, hidden }) =>
   hidden ? (
@@ -83,8 +68,8 @@ const relativeTime = (timestamp, locale) => {
 }
 
 const NotificationDropdown = ({ dictionary: providedDictionary }) => {
-  const dictionary = { ...DEFAULT_DICTIONARY, ...(providedDictionary || {}) }
   const { lang: locale = 'en' } = useParams()
+  const dictionary = providedDictionary || getClientDictionary(locale).notifications
   const router = useRouter()
   const { notifications, unreadCount, loading, refresh, markRead, markAllRead, dismissAll } = useNotifications()
   const [open, setOpen] = useState(false)
@@ -247,7 +232,7 @@ const NotificationDropdown = ({ dictionary: providedDictionary }) => {
                                   size='small'
                                   variant='tonal'
                                   color={PRIORITY_COLORS[notification.priority] || 'info'}
-                                  label={PRIORITY_LABELS[locale]?.[notification.priority] || notification.priority}
+                                  label={dictionary.card.priorities[notification.priority] || notification.priority}
                                   className='h-5 text-[9px]'
                                 />
                               </span>

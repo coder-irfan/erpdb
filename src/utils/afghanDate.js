@@ -1,15 +1,14 @@
+import { getSharedDictionary } from '@/data/dictionaries/shared'
+
 const LOCALES = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
 
-export const AFGHAN_SOLAR_MONTHS = {
-  en: ['Hamal', 'Sawr', 'Jawza', 'Saratan', 'Asad', 'Sunbula', 'Mizan', 'Aqrab', 'Qaws', 'Jadi', 'Dalw', 'Hoot'],
-  fa: ['حمل', 'ثور', 'جوزا', 'سرطان', 'اسد', 'سنبله', 'میزان', 'عقرب', 'قوس', 'جدی', 'دلو', 'حوت'],
-  ps: ['وری', 'غویی', 'غبرګولی', 'چنګاښ', 'زمری', 'وږی', 'تله', 'لړم', 'لیندۍ', 'مرغومی', 'سلواغه', 'کب']
-}
+export const AFGHAN_SOLAR_MONTHS = Object.fromEntries(
+  Object.keys(LOCALES).map(locale => [locale, getSharedDictionary(locale).afghanCalendar.months])
+)
 
-const WEEKDAYS = {
-  fa: ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه', 'شنبه'],
-  ps: ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه', 'شنبه']
-}
+const WEEKDAYS = Object.fromEntries(
+  Object.keys(LOCALES).map(locale => [locale, getSharedDictionary(locale).afghanCalendar.weekdays])
+)
 
 export const normalizeAppLocale = locale => {
   const language = String(locale || 'en')

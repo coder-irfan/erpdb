@@ -1,13 +1,15 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+
+import { useParams } from 'next/navigation'
 
 import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
+import { getSharedDictionary } from '@/data/dictionaries/shared'
 
 const OVERLAY_SELECTOR = '.MuiDialog-root, .MuiDrawer-root'
-const CLOSE_LABEL_PATTERN = /^(cancel|close|dismiss|back|Ù„ØºÙˆ|Ø¨Ø³ØªÙ†|ØªÚ“Ù„|Ø´Ø§ØªÙ‡)$/i
 
-const getOverlay = target => target instanceof Element ? target.closest(OVERLAY_SELECTOR) : null
+const getOverlay = target => (target instanceof Element ? target.closest(OVERLAY_SELECTOR) : null)
 
 const isFormFieldEvent = target => {
   if (!(target instanceof Element)) return false
@@ -15,7 +17,7 @@ const isFormFieldEvent = target => {
   return Boolean(target.closest('form') && target.matches('input, textarea, select, [contenteditable="true"]'))
 }
 
-const isCloseButton = target => {
+const isCloseButton = (target, closeLabels) => {
   if (!(target instanceof Element)) return false
 
   const button = target.closest('button, [role="button"]')
@@ -26,7 +28,7 @@ const isCloseButton = target => {
 
   const label = (button.getAttribute('aria-label') || button.textContent || '').trim()
 
-  return CLOSE_LABEL_PATTERN.test(label)
+  return closeLabels.has(label.toLocaleLowerCase())
 }
 
 const copyKeyboardEvent = event =>
@@ -37,30 +39,20 @@ const copyKeyboardEvent = event =>
     cancelable: true
   })
 
-const messagesFor = locale => {
-  if (locale === 'fa' || locale === 'ps') {
-    return {
-      title: 'ØªØºÛŒÛŒØ±Ø§Øª Ø°Ø®ÛŒØ±Ù‡ Ù†Ø´Ø¯Ù‡',
-      description: 'Ø´Ù…Ø§ ØªØºÛŒÛŒØ±Ø§Øª Ø°Ø®ÛŒØ±Ù‡â€ŒÙ†Ø´Ø¯Ù‡ Ø¯Ø§Ø±ÛŒØ¯. Ø¢ÛŒØ§ Ø§Ø² Ù„ØºÙˆ Ø¢Ù† Ù…Ø·Ù…Ø¦Ù† Ù‡Ø³ØªÛŒØ¯ØŸ',
-      discard: 'Ù„ØºÙˆ',
-      keepEditing: 'Ø§Ø¯Ø§Ù…Ù‡ ÙˆÛŒØ±Ø§ÛŒØ´'
-    }
-  }
-
-  return {
-    title: 'Unsaved Changes',
-    description: 'You have unsaved changes. Are you sure you want to discard them?',
-    discard: 'Discard',
-    keepEditing: 'Keep Editing'
-  }
-}
-
 /**
  * Application-wide protection for forms rendered inside MUI dialogs/drawers.
  * Native input/change events mark only the containing overlay as dirty, so
  * programmatic form initialization and untouched overlays remain unaffected.
  */
 const UnsavedChangesGuard = ({ children }) => {
+  const { lang: locale = 'en' } = useParams()
+  const messages = getSharedDictionary(locale).unsavedChanges
+
+  const closeLabels = useMemo(
+    () => new Set(messages.closeLabels.map(label => label.toLocaleLowerCase())),
+    [messages.closeLabels]
+  )
+
   const [pendingClose, setPendingClose] = useState(null)
   const dirtyOverlaysRef = useRef(new Set())
   const bypassOverlayRef = useRef(null)
@@ -115,7 +107,7 @@ const UnsavedChangesGuard = ({ children }) => {
 
       const isBackdrop = event.target.classList?.contains('MuiBackdrop-root')
 
-      if (!isBackdrop && !isCloseButton(event.target)) return
+      if (!isBackdrop && !isCloseButton(event.target, closeLabels)) return
 
       requestClose(event, overlay, () => {
         const button = event.target.closest('button, [role="button"]')
@@ -157,7 +149,12 @@ const UnsavedChangesGuard = ({ children }) => {
 
     const observer = new MutationObserver(cleanupClosedOverlays)
 
-    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-hidden'] })
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['aria-hidden']
+    })
     document.addEventListener('input', markDirty, true)
     document.addEventListener('change', markDirty, true)
     document.addEventListener('reset', clearResetForm, true)
@@ -174,10 +171,7 @@ const UnsavedChangesGuard = ({ children }) => {
       document.removeEventListener('keydown', interceptEscape, true)
       window.removeEventListener('beforeunload', warnBeforeUnload)
     }
-  }, [])
-
-  const locale = typeof document === 'undefined' ? 'en' : document.documentElement.lang.split('-')[0]
-  const messages = messagesFor(locale)
+  }, [closeLabels])
 
   const discard = () => {
     const request = pendingClose

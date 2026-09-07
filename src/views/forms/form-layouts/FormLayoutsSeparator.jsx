@@ -96,7 +96,7 @@ const FormLayoutsSeparator = () => {
               <CustomTextField
                 fullWidth
                 label='Password'
-                placeholder='Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·'
+                placeholder='••••••••••••'
                 id='form-layout-separator-password'
                 type={formData.isPasswordShown ? 'text' : 'password'}
                 value={formData.password}
@@ -123,7 +123,7 @@ const FormLayoutsSeparator = () => {
               <CustomTextField
                 fullWidth
                 label='Confirm Password'
-                placeholder='Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·'
+                placeholder='••••••••••••'
                 id='form-layout-separator-confirm-password'
                 type={formData.isConfirmPasswordShown ? 'text' : 'password'}
                 value={formData.confirmPassword}

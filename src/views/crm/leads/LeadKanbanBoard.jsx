@@ -33,6 +33,8 @@ const DOT_CLASSES = {
   secondary: 'bg-secondary'
 }
 
+const replaceToken = (text, token, value) => text.replace(`{${token}}`, value)
+
 const LeadKanbanBoard = ({
   leads,
   statuses,
@@ -72,8 +74,13 @@ const LeadKanbanBoard = ({
             <section
               key={status.id}
               className={`flex h-full min-h-0 min-bs-0 flex-col overflow-hidden rounded-xl p-3 transition-colors ${dropStatusId === status.id ? 'bg-primaryLighter ring-2 ring-primary' : 'bg-actionHover'}`}
-              onDragOver={event => { if (canWrite) { event.preventDefault(); setDropStatusId(status.id) } }}
-              onDragLeave={() => setDropStatusId(current => current === status.id ? null : current)}
+              onDragOver={event => {
+                if (canWrite) {
+                  event.preventDefault()
+                  setDropStatusId(status.id)
+                }
+              }}
+              onDragLeave={() => setDropStatusId(current => (current === status.id ? null : current))}
               onDrop={event => dropLead(event, status)}
             >
               <div className='sticky top-0 z-10 mb-3 flex shrink-0 items-center justify-between bg-transparent'>
@@ -102,8 +109,14 @@ const LeadKanbanBoard = ({
                         variant='outlined'
                         draggable={canWrite}
                         className={`h-auto shrink-0 cursor-pointer transition-all duration-200 hover:shadow-md ${draggingId === lead.id ? 'opacity-40' : ''}`}
-                        onDragStart={event => { event.dataTransfer.effectAllowed = 'move'; setDraggingId(lead.id) }}
-                        onDragEnd={() => { setDraggingId(null); setDropStatusId(null) }}
+                        onDragStart={event => {
+                          event.dataTransfer.effectAllowed = 'move'
+                          setDraggingId(lead.id)
+                        }}
+                        onDragEnd={() => {
+                          setDraggingId(null)
+                          setDropStatusId(null)
+                        }}
                         onClick={() => onActivity(lead)}
                       >
                         <CardContent className='flex flex-col gap-3'>
@@ -115,7 +128,15 @@ const LeadKanbanBoard = ({
                               {lead.company_name || lead.contact_name}
                             </Typography>
                           </div>
-                          <DualCurrencyAmount amount={lead.estimated_value} amountBase={lead.amount_base} currency={lead.currency || currencyCode} exchangeRate={lead.exchange_rate} locale={locale} className='items-end' primaryClassName='text-success' />
+                          <DualCurrencyAmount
+                            amount={lead.estimated_value}
+                            amountBase={lead.amount_base}
+                            currency={lead.currency || currencyCode}
+                            exchangeRate={lead.exchange_rate}
+                            locale={locale}
+                            className='items-end'
+                            primaryClassName='text-success'
+                          />
                           {lead.next_follow_up_date && (
                             <Chip
                               size='small'
@@ -151,7 +172,12 @@ const LeadKanbanBoard = ({
                               size='small'
                               value={lead.status_id}
                               onClick={event => event.stopPropagation()}
-                              onChange={event => setPendingChange({ lead, status: statuses.find(item => item.id === event.target.value) })}
+                              onChange={event =>
+                                setPendingChange({
+                                  lead,
+                                  status: statuses.find(item => item.id === event.target.value)
+                                })
+                              }
                             >
                               {statuses.map(item => (
                                 <MenuItem key={item.id} value={item.id}>
@@ -172,10 +198,10 @@ const LeadKanbanBoard = ({
       </div>
       <ConfirmationDeleteModal
         open={Boolean(pendingChange)}
-        title={locale === 'en' ? 'Confirm Status Change' : locale === 'fa' ? 'ØªØ£ÛŒÛŒØ¯ ØªØºÛŒÛŒØ± ÙˆØ¶Ø¹ÛŒØª' : 'Ø¯ Ø­Ø§Ù„Øª Ø¨Ø¯Ù„ÙˆÙ† ØªØ§ÛŒÛŒØ¯'}
-        message={locale === 'en' ? `Change this lead's status to â€œ${pendingChange?.status?.label || ''}â€?` : `Â«${pendingChange?.status?.label || ''}Â»`}
-        confirmText={locale === 'en' ? 'Change Status' : locale === 'fa' ? 'ØªØºÛŒÛŒØ± ÙˆØ¶Ø¹ÛŒØª' : 'Ø­Ø§Ù„Øª Ø¨Ø¯Ù„ÙˆÙ„'}
-        cancelText={locale === 'en' ? 'Cancel' : 'Ù„ØºÙˆ'}
+        title={dictionary.confirmStatusChange.title}
+        message={replaceToken(dictionary.confirmStatusChange.message, 'status', pendingChange?.status?.label || '')}
+        confirmText={dictionary.confirmStatusChange.confirm}
+        cancelText={dictionary.confirmStatusChange.cancel}
         onClose={() => setPendingChange(null)}
         onConfirm={async () => {
           await onStatusChange(pendingChange.lead, pendingChange.status.id)

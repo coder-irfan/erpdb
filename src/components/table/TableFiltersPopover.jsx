@@ -5,18 +5,12 @@ import { useState } from 'react'
 import Button from '@mui/material/Button'
 import Popover from '@mui/material/Popover'
 
-const FILTER_LABELS = {
-  en: 'Filters',
-  fa: 'فلترها',
-  ps: 'فلټرونه'
-}
-
-const RESET_LABELS = { en: 'Clear Filters', fa: 'پاک‌کردن فلترها', ps: 'فلټرونه پاک کړئ' }
+import { getSharedDictionary } from '@/data/dictionaries/shared'
 
 const TableFiltersPopover = ({ activeCount = 0, children, locale = 'en', onReset }) => {
   const [anchorElement, setAnchorElement] = useState(null)
   const open = Boolean(anchorElement)
-  const label = FILTER_LABELS[locale] || FILTER_LABELS.en
+  const labels = getSharedDictionary(locale).tableFilters
 
   return (
     <>
@@ -27,7 +21,7 @@ const TableFiltersPopover = ({ activeCount = 0, children, locale = 'en', onReset
         aria-expanded={open}
         onClick={event => setAnchorElement(event.currentTarget)}
       >
-        {label} ({activeCount})
+        {labels.filters} ({activeCount})
       </Button>
       <Popover
         open={open}
@@ -41,7 +35,7 @@ const TableFiltersPopover = ({ activeCount = 0, children, locale = 'en', onReset
           {children}
           {activeCount > 0 && onReset && (
             <Button variant='tonal' color='secondary' startIcon={<i className='tabler-filter-off' />} onClick={onReset}>
-              {RESET_LABELS[locale] || RESET_LABELS.en}
+              {labels.clear}
             </Button>
           )}
         </div>

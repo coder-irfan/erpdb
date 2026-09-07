@@ -40,9 +40,7 @@ const VisitorEmailDialog = ({ open, visitor, dictionary, onClose, onConfirm }) =
     <Dialog open={open} onClose={onClose} fullWidth maxWidth='xs'>
       <DialogTitle>{dictionary.convert.title}</DialogTitle>
       <DialogContent dividers>
-        <Typography color='text.secondary'>
-          To convert this visitor into a CRM lead, enter their email address first so proposals and follow-ups can be tracked.
-        </Typography>
+        <Typography color='text.secondary'>{dictionary.convert.description}</Typography>
         <CustomTextField
           autoFocus
           required
@@ -59,8 +57,12 @@ const VisitorEmailDialog = ({ open, visitor, dictionary, onClose, onConfirm }) =
         />
       </DialogContent>
       <DialogActions className='p-5'>
-        <Button variant='tonal' color='secondary' onClick={onClose}>{dictionary.actions.cancel}</Button>
-        <Button variant='contained' onClick={submit}>Add Email</Button>
+        <Button variant='tonal' color='secondary' onClick={onClose}>
+          {dictionary.actions.cancel}
+        </Button>
+        <Button variant='contained' onClick={submit}>
+          {dictionary.actions.addEmail}
+        </Button>
       </DialogActions>
     </Dialog>
   )

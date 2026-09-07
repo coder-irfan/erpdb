@@ -6,6 +6,7 @@ import { prisma } from '@/libs/prisma'
 
 const AUDIT_READ_PERMISSIONS = ['audit:read']
 const PRIORITY_ORDER = { CRITICAL: 4, URGENT: 3, WARNING: 2, INFO: 1 }
+const LOCALIZED_NOTIFICATION_LANGUAGES = new Set(['fa', 'ps'])
 
 const isSuperAdmin = authorization => authorization.session?.user?.roles?.includes('super_admin') === true
 
@@ -28,7 +29,7 @@ const serializeAuditLog = log => ({
   timestamp: log.created_at.toISOString()
 })
 
-const localeKey = locale => (locale === 'fa' || locale === 'ps' ? locale : 'en')
+const localeKey = locale => (LOCALIZED_NOTIFICATION_LANGUAGES.has(locale) ? locale : 'en')
 
 const serializeNotification = (notification, locale, userId) => {
   const language = localeKey(locale)
@@ -83,9 +84,10 @@ export const getNotificationFeed = async ({ limit = 30, locale = 'en' } = {}) =>
 
     const serialized = notifications
       .map(notification => serializeNotification(notification, locale, authorization.session.user.id))
-      .sort((left, right) =>
-        (PRIORITY_ORDER[right.priority] || 0) - (PRIORITY_ORDER[left.priority] || 0) ||
-        new Date(right.timestamp) - new Date(left.timestamp)
+      .sort(
+        (left, right) =>
+          (PRIORITY_ORDER[right.priority] || 0) - (PRIORITY_ORDER[left.priority] || 0) ||
+          new Date(right.timestamp) - new Date(left.timestamp)
       )
 
     return {
@@ -107,7 +109,8 @@ export const markNotificationRead = async id => {
   const authorization = await authorizeAction()
 
   if (!authorization.authorized) return { success: false, code: authorization.code, error: authorization.error }
-  if (!(await accessibleNotification(id, authorization.session))) return { success: false, code: 'NOT_FOUND', error: 'Notification not found.' }
+  if (!(await accessibleNotification(id, authorization.session)))
+    return { success: false, code: 'NOT_FOUND', error: 'Notification not found.' }
 
   await prisma.notificationstate.upsert({
     where: { notification_id_user_id: { notification_id: id, user_id: authorization.session.user.id } },
@@ -122,13 +125,20 @@ export const dismissNotification = async id => {
   const authorization = await authorizeAction()
 
   if (!authorization.authorized) return { success: false, code: authorization.code, error: authorization.error }
-  if (!(await accessibleNotification(id, authorization.session))) return { success: false, code: 'NOT_FOUND', error: 'Notification not found.' }
+  if (!(await accessibleNotification(id, authorization.session)))
+    return { success: false, code: 'NOT_FOUND', error: 'Notification not found.' }
 
   const now = new Date()
 
   await prisma.notificationstate.upsert({
     where: { notification_id_user_id: { notification_id: id, user_id: authorization.session.user.id } },
-    create: { notification_id: id, user_id: authorization.session.user.id, status: 'DISMISSED', read_at: now, dismissed_at: now },
+    create: {
+      notification_id: id,
+      user_id: authorization.session.user.id,
+      status: 'DISMISSED',
+      read_at: now,
+      dismissed_at: now
+    },
     update: { status: 'DISMISSED', read_at: now, dismissed_at: now }
   })
 
@@ -150,7 +160,12 @@ export const markAllNotificationsRead = async () => {
   for (const notification of notifications) {
     await prisma.notificationstate.upsert({
       where: { notification_id_user_id: { notification_id: notification.id, user_id: authorization.session.user.id } },
-      create: { notification_id: notification.id, user_id: authorization.session.user.id, status: 'READ', read_at: now },
+      create: {
+        notification_id: notification.id,
+        user_id: authorization.session.user.id,
+        status: 'READ',
+        read_at: now
+      },
       update: { status: 'READ', read_at: now }
     })
   }
@@ -173,7 +188,13 @@ export const dismissAllNotifications = async () => {
   for (const notification of notifications) {
     await prisma.notificationstate.upsert({
       where: { notification_id_user_id: { notification_id: notification.id, user_id: authorization.session.user.id } },
-      create: { notification_id: notification.id, user_id: authorization.session.user.id, status: 'DISMISSED', read_at: now, dismissed_at: now },
+      create: {
+        notification_id: notification.id,
+        user_id: authorization.session.user.id,
+        status: 'DISMISSED',
+        read_at: now,
+        dismissed_at: now
+      },
       update: { status: 'DISMISSED', read_at: now, dismissed_at: now }
     })
   }
@@ -185,7 +206,8 @@ export const getAuditLogsPage = async ({ page = 1, limit = 10, search = '' } = {
   const authorization = await authorizeAction(AUDIT_READ_PERMISSIONS)
 
   if (!authorization.authorized) return { success: false, code: authorization.code, error: authorization.error }
-  if (!isSuperAdmin(authorization)) return { success: false, code: 'SUPER_ADMIN_REQUIRED', error: 'Super administrator access is required.' }
+  if (!isSuperAdmin(authorization))
+    return { success: false, code: 'SUPER_ADMIN_REQUIRED', error: 'Super administrator access is required.' }
 
   const normalizedPage = Math.max(Number.parseInt(page, 10) || 1, 1)
   const normalizedLimit = [10, 25, 50].includes(Number.parseInt(limit, 10)) ? Number.parseInt(limit, 10) : 10
@@ -196,7 +218,9 @@ export const getAuditLogsPage = async ({ page = 1, limit = 10, search = '' } = {
         OR: [
           { action: { contains: normalizedSearch } },
           { module: { contains: normalizedSearch } },
-          { user: { is: { OR: [{ name: { contains: normalizedSearch } }, { email: { contains: normalizedSearch } }] } } }
+          {
+            user: { is: { OR: [{ name: { contains: normalizedSearch } }, { email: { contains: normalizedSearch } }] } }
+          }
         ]
       }
     : {}
@@ -232,7 +256,8 @@ export const deleteAuditLogs = async ids => {
   const authorization = await authorizeAction(AUDIT_READ_PERMISSIONS)
 
   if (!authorization.authorized) return { success: false, code: authorization.code, error: authorization.error }
-  if (!isSuperAdmin(authorization)) return { success: false, code: 'SUPER_ADMIN_REQUIRED', error: 'Super administrator access is required.' }
+  if (!isSuperAdmin(authorization))
+    return { success: false, code: 'SUPER_ADMIN_REQUIRED', error: 'Super administrator access is required.' }
 
   const normalizedIds = [...new Set((Array.isArray(ids) ? ids : [ids]).filter(id => typeof id === 'string' && id))]
 

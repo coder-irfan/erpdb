@@ -156,6 +156,64 @@
     "emptyTitle": "اعلان جدیدی نیست",
     "emptyDescription": "فعالیت‌های اخیر مرتبط با نقش شما اینجا نمایش داده می‌شود.",
     "viewAll": "مشاهده همه اعلان‌ها",
+    "card": {
+      "view": "مشاهده جزئیات",
+      "dismiss": "بستن اعلان",
+      "dismissAll": "بستن همه",
+      "more": "{count} اعلان دیگر",
+      "next": "مشاهده بیشتر",
+      "regionLabel": "اعلان‌های اولویت‌دار",
+      "priorities": {
+        "CRITICAL": "بحرانی",
+        "URGENT": "عاجل",
+        "WARNING": "هشدار",
+        "INFO": "اطلاعات"
+      }
+    },
+    "alerts": {
+      "value": "{value}",
+      "contractExpiring": {
+        "title": "قرارداد به‌زودی منقضی می‌شود",
+        "description": "{number} · {title} تا {days} روز دیگر منقضی می‌شود."
+      },
+      "staffContractExpiring": {
+        "title": "قرارداد کارمند در حال انقضا",
+        "description": "{number} · قرارداد {employee} تا {days} روز دیگر منقضی می‌شود."
+      },
+      "taskOverdue": "وظیفه تأخیر کرده است",
+      "taskDueSoon": "مهلت وظیفه نزدیک است",
+      "taskBlocked": "وظیفه مسدود شده است",
+      "taskCompleted": "وظیفه تکمیل شد",
+      "taskDescription": "{title} · {project}",
+      "projectOverdue": "پروژه تأخیر کرده است",
+      "projectDueSoon": "مهلت پروژه نزدیک است",
+      "projectBlocked": "پروژه مسدود شده است",
+      "projectCompleted": "پروژه تکمیل شد",
+      "projectDescription": "{code} · {title}",
+      "invoiceOverdue": { "title": "فاکتور تأخیر کرده است", "description": "{number} از تاریخ سررسید گذشته است." },
+      "invoiceDueSoon": {
+        "title": "فاکتور به‌زودی سررسید می‌شود",
+        "description": "{number} تا هفت روز دیگر سررسید می‌شود."
+      },
+      "salaryPending": {
+        "title": "دسته معاش منتظر تأیید است",
+        "description": "معاشات {month} هنوز در حالت پیش‌نویس است."
+      },
+      "incomeReminder": "یادآوری درآمد سررسید شده",
+      "expensePending": "مصرف منتظر تأیید است",
+      "inventoryOut": "کالا ناموجود است",
+      "inventoryLow": "هشدار موجودی کم",
+      "inventoryDescription": "{code} · {name} ({quantity}/{level})",
+      "leadFollowUp": "پیگیری سرنخ سررسید شده است",
+      "crmActivityOverdue": "فعالیت CRM تأخیر کرده است",
+      "crmActivityDescription": "{title} · {related}",
+      "leavePending": { "title": "درخواست رخصتی منتظر تأیید است", "description": "{employee} · شروع {date}" },
+      "loanInstallmentOverdue": {
+        "title": "قسط وام تأخیر کرده است",
+        "description": "{number} · قسط {installment} · {amount}"
+      },
+      "userActivationPending": "فعال‌سازی کاربر در انتظار است"
+    },
     "performedBy": "انجام‌شده توسط {name}",
     "systemActor": "سیستم",
     "actions": "عملیات",
@@ -558,15 +616,7 @@
       "taxId": "جواز / شماره مالیاتی"
     },
     "export": {
-      "columns": [
-        "نام کارمند",
-        "سمت",
-        "وضعیت",
-        "ورود",
-        "خروج",
-        "ساعات",
-        "یادداشت"
-      ]
+      "columns": ["نام کارمند", "سمت", "وضعیت", "ورود", "خروج", "ساعات", "یادداشت"]
     },
     "messages": {
       "created": "حاضری با موفقیت ذخیره شد.",
@@ -886,20 +936,7 @@
     }
   },
   "hrmPayroll": {
-    "months": [
-      "جنوری",
-      "فبروری",
-      "مارچ",
-      "اپریل",
-      "می",
-      "جون",
-      "جولای",
-      "اگست",
-      "سپتمبر",
-      "اکتوبر",
-      "نومبر",
-      "دسمبر"
-    ],
+    "months": ["جنوری", "فبروری", "مارچ", "اپریل", "می", "جون", "جولای", "اگست", "سپتمبر", "اکتوبر", "نومبر", "دسمبر"],
     "period": {
       "month": "ماه",
       "year": "سال"
@@ -1220,6 +1257,12 @@
     "kanban": {
       "empty": "در این مرحله سرنخی نیست"
     },
+    "confirmStatusChange": {
+      "title": "تأیید تغییر وضعیت",
+      "message": "وضعیت این سرنخ به «{status}» تغییر کند؟",
+      "confirm": "تغییر وضعیت",
+      "cancel": "لغو"
+    },
     "empty": {
       "title": "سرنخی یافت نشد",
       "description": "هیچ سرنخی با فلترهای انتخاب‌شده مطابقت ندارد."
@@ -1299,6 +1342,8 @@
       "company": "شرکت / سازمان",
       "purpose": "هدف بازدید",
       "host": "کارمند میزبان",
+      "checkedIn": "زمان ورود",
+      "checkedOut": "زمان خروج",
       "notes": "یادداشت‌ها"
     },
     "purposes": {
@@ -1325,6 +1370,8 @@
     },
     "actions": {
       "add": "ثبت بازدیدکننده",
+      "view": "مشاهده جزئیات",
+      "addEmail": "افزودن ایمیل",
       "checkout": "ثبت خروج",
       "convert": "تبدیل به سرنخ",
       "edit": "ویرایش",
@@ -1334,6 +1381,10 @@
       "checkin": "ثبت ورود",
       "saving": "در حال ذخیره...",
       "converting": "در حال تبدیل..."
+    },
+    "tabs": {
+      "general": "اطلاعات بازدیدکننده",
+      "visit": "جزئیات بازدید"
     },
     "convert": {
       "title": "تبدیل بازدیدکننده به سرنخ",
@@ -3385,6 +3436,33 @@
         "confirm": "تغییر وضعیت",
         "cancel": "لغو"
       }
+    },
+    "unsavedChanges": {
+      "title": "تغییرات ذخیره‌نشده",
+      "description": "شما تغییرات ذخیره‌نشده دارید. آیا مطمئن هستید که می‌خواهید آن‌ها را کنار بگذارید؟",
+      "discard": "کنار گذاشتن",
+      "keepEditing": "ادامه ویرایش",
+      "closeLabels": ["لغو", "بستن", "رد کردن", "بازگشت"]
+    },
+    "tableFilters": {
+      "filters": "فلترها",
+      "clear": "پاک‌کردن فلترها"
+    },
+    "quickContact": {
+      "whatsapp": "واتساپ",
+      "call": "تماس",
+      "email": "ایمیل",
+      "copy": "کپی ایمیل"
+    },
+    "languages": {
+      "en": "English",
+      "fa": "دری",
+      "ps": "پشتو",
+      "flagLabel": "پرچم {country}"
+    },
+    "afghanCalendar": {
+      "months": ["حمل", "ثور", "جوزا", "سرطان", "اسد", "سنبله", "میزان", "عقرب", "قوس", "جدی", "دلو", "حوت"],
+      "weekdays": ["یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه"]
     }
   },
   "systemPages": {

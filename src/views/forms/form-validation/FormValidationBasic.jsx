@@ -122,7 +122,7 @@ const FormValidationBasic = () => {
                     {...field}
                     fullWidth
                     label='Password'
-                    placeholder='Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·'
+                    placeholder='••••••••••••'
                     id='form-validation-basic-password'
                     type={isPasswordShown ? 'text' : 'password'}
                     slotProps={{

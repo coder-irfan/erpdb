@@ -58,12 +58,6 @@ const TONE_CLASSES = {
   secondary: 'bg-secondaryLighter text-secondary'
 }
 
-const DASHBOARD_STATUS_LABELS = {
-  en: { staff: 'Staff receivables', corporate: 'Corporate liabilities', low: 'Low stock', out: 'Out of stock' },
-  fa: { staff: 'مطالبات کارمندان', corporate: 'بدهی‌های شرکتی', low: 'موجودی کم', out: 'ناموجود' },
-  ps: { staff: 'د کارکوونکو ترلاسه کېدونکي پورونه', corporate: 'د شرکت پورونه', low: 'کمه زېرمه', out: 'له زېرمې وتلی' }
-}
-
 const resolveColor = color => {
   if (/^#[0-9a-f]{6}$/i.test(color || '')) return color
 
@@ -167,9 +161,7 @@ const KpiCard = ({ title, value, hint, trend, series, color = 'primary', icon, v
         {typeof trend === 'number' && (
           <span
             className={`mb-1 inline-flex shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
-              (inverseTrend ? trend <= 0 : trend >= 0)
-                ? 'bg-successLighter text-success'
-                : 'bg-errorLighter text-error'
+              (inverseTrend ? trend <= 0 : trend >= 0) ? 'bg-successLighter text-success' : 'bg-errorLighter text-error'
             }`}
           >
             {trend >= 0 ? '+' : ''}
@@ -505,7 +497,16 @@ const OutstandingCard = ({ items, dictionary, locale, currency, formatters }) =>
             color='warning'
             title={item.title}
             subtitle={`${item.reference} · ${replace(dictionary.urgent.due, { date: formatters.date(item.dueDate) })}`}
-            value={<DualCurrencyAmount amount={item.amount} amountBase={item.amountBase} currency={item.currency} exchangeRate={item.exchangeRate} locale={locale} className='items-end' />}
+            value={
+              <DualCurrencyAmount
+                amount={item.amount}
+                amountBase={item.amountBase}
+                currency={item.currency}
+                exchangeRate={item.exchangeRate}
+                locale={locale}
+                className='items-end'
+              />
+            }
             action={
               <Button
                 component={Link}
@@ -552,7 +553,7 @@ const LoanCard = ({ urgent, dictionary, locale, formatMoney }) => (
   <Card className='border border-divider/70 shadow-sm'>
     <PanelHeader
       title={dictionary.urgent.loans}
-      subtitle={`${DASHBOARD_STATUS_LABELS[locale]?.staff || DASHBOARD_STATUS_LABELS.en.staff}: ${formatMoney(urgent.loanTotals.staffReceivables, locale)} · ${DASHBOARD_STATUS_LABELS[locale]?.corporate || DASHBOARD_STATUS_LABELS.en.corporate}: ${formatMoney(urgent.loanTotals.corporateLiabilities, locale)}`}
+      subtitle={`${dictionary.statusLabels.staff}: ${formatMoney(urgent.loanTotals.staffReceivables, locale)} · ${dictionary.statusLabels.corporate}: ${formatMoney(urgent.loanTotals.corporateLiabilities, locale)}`}
     />
     {urgent.loans.length ? (
       <div className='divide-y divide-divider px-4 pb-2'>
@@ -562,8 +563,17 @@ const LoanCard = ({ urgent, dictionary, locale, formatMoney }) => (
             icon='tabler-coins'
             color='info'
             title={item.borrower}
-            subtitle={`${item.loan_number} · ${item.loanType === 'CORPORATE' ? (DASHBOARD_STATUS_LABELS[locale]?.corporate || DASHBOARD_STATUS_LABELS.en.corporate) : (DASHBOARD_STATUS_LABELS[locale]?.staff || DASHBOARD_STATUS_LABELS.en.staff)}`}
-            value={<DualCurrencyAmount amount={item.remainingBalance} amountBase={item.amountBase} currency={item.currency} exchangeRate={item.exchangeRate} locale={locale} className='items-end' />}
+            subtitle={`${item.loan_number} · ${item.loanType === 'CORPORATE' ? dictionary.statusLabels.corporate : dictionary.statusLabels.staff}`}
+            value={
+              <DualCurrencyAmount
+                amount={item.remainingBalance}
+                amountBase={item.amountBase}
+                currency={item.currency}
+                exchangeRate={item.exchangeRate}
+                locale={locale}
+                className='items-end'
+              />
+            }
           />
         ))}
       </div>
@@ -584,7 +594,7 @@ const InventoryCard = ({ items, dictionary, locale }) => (
             icon='tabler-package-off'
             color={item.stockState === 'OUT_OF_STOCK' ? 'error' : 'warning'}
             title={item.name}
-            subtitle={`${item.sku_code} · ${item.category.label} · ${item.stockState === 'OUT_OF_STOCK' ? (DASHBOARD_STATUS_LABELS[locale]?.out || DASHBOARD_STATUS_LABELS.en.out) : (DASHBOARD_STATUS_LABELS[locale]?.low || DASHBOARD_STATUS_LABELS.en.low)}`}
+            subtitle={`${item.sku_code} · ${item.category.label} · ${item.stockState === 'OUT_OF_STOCK' ? dictionary.statusLabels.out : dictionary.statusLabels.low}`}
             value={`${item.quantity_in_stock} / ${item.reorder_level}`}
           />
         ))}
@@ -950,7 +960,9 @@ const DashboardHome = ({ initialData, dictionary }) => {
             {data.capabilities.loans && (
               <LoanCard urgent={data.urgent} dictionary={dictionary} locale={data.locale} formatMoney={formatMoney} />
             )}
-            {data.capabilities.inventory && <InventoryCard items={data.urgent.inventory} dictionary={dictionary} locale={data.locale} />}
+            {data.capabilities.inventory && (
+              <InventoryCard items={data.urgent.inventory} dictionary={dictionary} locale={data.locale} />
+            )}
           </div>
         </section>
       ) : null}

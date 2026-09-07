@@ -31,6 +31,8 @@ import FinanceSalaryPayslipModal from './FinanceSalaryPayslipModal'
 import FinanceSalaryStatsCards from './FinanceSalaryStatsCards'
 import FinanceSalaryTable from './FinanceSalaryTable'
 
+const LOCALE_TAGS = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
+
 const currentMonth = () => {
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone: 'Asia/Kabul',
@@ -200,7 +202,7 @@ const FinanceSalaryView = ({ locale, dictionary, canWrite, canDelete, canExecute
   const ongoingMonth = data.payoutContext.currentDate?.slice(0, 7) || currentMonth()
   const activeOrFuturePeriod = month >= ongoingMonth
 
-  const localeTag = locale === 'fa' ? 'fa-AF' : locale === 'ps' ? 'ps-AF' : 'en-US'
+  const localeTag = LOCALE_TAGS[locale] || LOCALE_TAGS.en
 
   const formatMonth = value =>
     new Intl.DateTimeFormat(localeTag, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(

@@ -195,7 +195,7 @@ const FormLayoutsWithTabs = () => {
                   <CustomTextField
                     fullWidth
                     label='Password'
-                    placeholder='Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·'
+                    placeholder='••••••••••••'
                     id='form-layout-tabs-password'
                     type={formData.isPasswordShown ? 'text' : 'password'}
                     value={formData.password}
@@ -222,7 +222,7 @@ const FormLayoutsWithTabs = () => {
                   <CustomTextField
                     fullWidth
                     label='Confirm Password'
-                    placeholder='Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·Â·'
+                    placeholder='••••••••••••'
                     id='form-layout-tabs-confirm-password'
                     type={formData.setIsConfirmPasswordShown ? 'text' : 'password'}
                     value={formData.confirmPassword}

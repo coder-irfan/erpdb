@@ -102,8 +102,12 @@ const FinanceIncomeView = ({ locale, dictionary, canWrite, canDelete, setup }) =
     setOptions(result.data)
   }, [dictionary.messages.optionsLoadFailed, locale])
 
-  useEffect(() => { loadData() }, [loadData])
-  useEffect(() => { loadOptions() }, [loadOptions])
+  useEffect(() => {
+    loadData()
+  }, [loadData])
+  useEffect(() => {
+    loadOptions()
+  }, [loadOptions])
 
   const refresh = async () => {
     await Promise.all([loadData(), loadOptions()])
@@ -163,7 +167,12 @@ const FinanceIncomeView = ({ locale, dictionary, canWrite, canDelete, setup }) =
 
   return (
     <div className='flex flex-col gap-4'>
-      <FinanceIncomeStatsCards summary={data.summary} locale={locale} currency={data.baseCurrency} dictionary={dictionary} />
+      <FinanceIncomeStatsCards
+        summary={data.summary}
+        locale={locale}
+        currency={data.baseCurrency}
+        dictionary={dictionary}
+      />
       <Card className='border border-divider/70 shadow-sm'>
         <CardContent className='flex flex-wrap items-center justify-between gap-4'>
           <CustomTextField
@@ -181,30 +190,82 @@ const FinanceIncomeView = ({ locale, dictionary, canWrite, canDelete, setup }) =
                 value={options.clients.find(client => client.id === clientId) || null}
                 onChange={(_, value) => {
                   setClientId(value?.id || '')
-                  if (projectId && value && options.projects.find(project => project.id === projectId)?.client_id !== value.id) setProjectId('')
+                  if (
+                    projectId &&
+                    value &&
+                    options.projects.find(project => project.id === projectId)?.client_id !== value.id
+                  )
+                    setProjectId('')
                   setPage(0)
                 }}
                 getOptionLabel={option => option.company_name}
                 isOptionEqualToValue={(option, value) => option.id === value.id}
                 renderInput={params => <CustomTextField {...params} label={dictionary.filters.client} />}
               />
-              <CustomTextField select label={dictionary.filters.project} value={projectId} onChange={event => { setProjectId(event.target.value); setPage(0) }} className='is-full'>
+              <CustomTextField
+                select
+                label={dictionary.filters.project}
+                value={projectId}
+                onChange={event => {
+                  setProjectId(event.target.value)
+                  setPage(0)
+                }}
+                className='is-full'
+              >
                 <MenuItem value=''>{dictionary.filters.allProjects}</MenuItem>
-                {options.projects.filter(project => !clientId || project.client_id === clientId).map(project => (
-                  <MenuItem key={project.id} value={project.id}>{project.project_code} Â· {project.title}</MenuItem>
+                {options.projects
+                  .filter(project => !clientId || project.client_id === clientId)
+                  .map(project => (
+                    <MenuItem key={project.id} value={project.id}>
+                      {project.project_code} · {project.title}
+                    </MenuItem>
+                  ))}
+              </CustomTextField>
+              <CustomTextField
+                select
+                label={dictionary.filters.type}
+                value={typeId}
+                onChange={event => {
+                  setTypeId(event.target.value)
+                  setPage(0)
+                }}
+                className='is-full'
+              >
+                <MenuItem value=''>{dictionary.filters.allTypes}</MenuItem>
+                {options.incomeTypes.map(type => (
+                  <MenuItem key={type.id} value={type.id}>
+                    {type.label}
+                  </MenuItem>
                 ))}
               </CustomTextField>
-              <CustomTextField select label={dictionary.filters.type} value={typeId} onChange={event => { setTypeId(event.target.value); setPage(0) }} className='is-full'>
-                <MenuItem value=''>{dictionary.filters.allTypes}</MenuItem>
-                {options.incomeTypes.map(type => <MenuItem key={type.id} value={type.id}>{type.label}</MenuItem>)}
-              </CustomTextField>
-              <CustomTextField select label={dictionary.filters.status} value={status} onChange={event => { setStatus(event.target.value); setPage(0) }} className='is-full'>
+              <CustomTextField
+                select
+                label={dictionary.filters.status}
+                value={status}
+                onChange={event => {
+                  setStatus(event.target.value)
+                  setPage(0)
+                }}
+                className='is-full'
+              >
                 <MenuItem value=''>{dictionary.filters.allStatuses}</MenuItem>
-                {Object.entries(dictionary.status).map(([value, label]) => <MenuItem key={value} value={value}>{label}</MenuItem>)}
+                {Object.entries(dictionary.status).map(([value, label]) => (
+                  <MenuItem key={value} value={value}>
+                    {label}
+                  </MenuItem>
+                ))}
               </CustomTextField>
-              {activeFilters > 0 && <Button variant='tonal' color='secondary' onClick={resetFilters}>{dictionary.filters.clear}</Button>}
+              {activeFilters > 0 && (
+                <Button variant='tonal' color='secondary' onClick={resetFilters}>
+                  {dictionary.filters.clear}
+                </Button>
+              )}
             </TableFiltersPopover>
-            {canWrite && <Button variant='contained' startIcon={<i className='tabler-plus' />} onClick={openCreate}>{dictionary.actions.add}</Button>}
+            {canWrite && (
+              <Button variant='contained' startIcon={<i className='tabler-plus' />} onClick={openCreate}>
+                {dictionary.actions.add}
+              </Button>
+            )}
           </div>
         </CardContent>
         <FinanceIncomeTable
@@ -218,7 +279,10 @@ const FinanceIncomeView = ({ locale, dictionary, canWrite, canDelete, setup }) =
           canWrite={canWrite}
           canDelete={canDelete}
           onPageChange={(_, value) => setPage(value)}
-          onRowsPerPageChange={event => { setRowsPerPage(Number(event.target.value)); setPage(0) }}
+          onRowsPerPageChange={event => {
+            setRowsPerPage(Number(event.target.value))
+            setPage(0)
+          }}
           onView={income => setDetailId(income.id)}
           onPrint={setPrintTarget}
           onEdit={openEdit}
@@ -251,7 +315,13 @@ const FinanceIncomeView = ({ locale, dictionary, canWrite, canDelete, setup }) =
           openEdit(income)
         }}
       />
-      <FinancePrintDialog open={Boolean(printTarget)} title='OFFICIAL PAYMENT RECEIPT' printLabel={dictionary.actions.printReceipt} closeLabel={dictionary.actions.close} onClose={() => setPrintTarget(null)}>
+      <FinancePrintDialog
+        open={Boolean(printTarget)}
+        title='OFFICIAL PAYMENT RECEIPT'
+        printLabel={dictionary.actions.printReceipt}
+        closeLabel={dictionary.actions.close}
+        onClose={() => setPrintTarget(null)}
+      >
         {printTarget && <FinanceIncomePrint income={printTarget} setup={setup} locale={locale} />}
       </FinancePrintDialog>
       <ConfirmationDeleteModal

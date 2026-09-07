@@ -61,7 +61,7 @@ const VisitorTableView = ({
   const renderActions = visitor => (
     <EntityActionsMenu
       actions={[
-        { label: dictionary.actions.view || 'View details', icon: 'tabler-eye', onClick: () => onView(visitor) },
+        { label: dictionary.actions.view, icon: 'tabler-eye', onClick: () => onView(visitor) },
         canWrite &&
           visitor.status === 'CHECKED_IN' && {
             label: dictionary.actions.checkout,

@@ -5,20 +5,16 @@ import { useState } from 'react'
 import MenuItem from '@mui/material/MenuItem'
 import Popover from '@mui/material/Popover'
 
-const phoneForLink = value => String(value || '').replace(/[^\d]/g, '')
+import { getSharedDictionary } from '@/data/dictionaries/shared'
 
-const CONTACT_LABELS = {
-  en: { whatsapp: 'WhatsApp', call: 'Call', email: 'Email', copy: 'Copy email' },
-  ps: { whatsapp: 'واټس‌اپ', call: 'زنګ', email: 'برېښنالیک', copy: 'برېښنالیک کاپي کړئ' },
-  fa: { whatsapp: 'واتساپ', call: 'تماس', email: 'ایمیل', copy: 'کپی ایمیل' }
-}
+const phoneForLink = value => String(value || '').replace(/[^\d]/g, '')
 
 const QuickContact = ({ email, phone, children, className = '', table = false }) => {
   const [anchorEl, setAnchorEl] = useState(null)
   const hasEmail = Boolean(email)
   const hasPhone = Boolean(phone)
   const language = typeof document !== 'undefined' ? document.documentElement.lang.split('-')[0] : 'en'
-  const labels = CONTACT_LABELS[language] || CONTACT_LABELS.en
+  const labels = getSharedDictionary(language).quickContact
 
   if (!hasEmail && !hasPhone) return children || null
 

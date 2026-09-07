@@ -244,7 +244,7 @@ const FinanceExpenseView = ({ locale, dictionary, canWrite, canDelete, canApprov
                   setProjectId(value?.id || '')
                   setPage(0)
                 }}
-                getOptionLabel={option => `${option.project_code} Â· ${option.title}`}
+                getOptionLabel={option => `${option.project_code} · ${option.title}`}
                 isOptionEqualToValue={(option, value) => option.id === value.id}
                 renderInput={params => <CustomTextField {...params} label={dictionary.filters.project} />}
               />

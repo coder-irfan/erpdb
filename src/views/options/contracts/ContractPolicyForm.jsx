@@ -38,6 +38,7 @@ const DEFAULT_VALUES = { name: '', category: 'CONTRACT_POLICY', description: '',
 const FONT_FAMILIES = ['Public Sans', 'Peyda', 'Vazirmatn', 'Arial', 'Georgia', 'Times New Roman', 'monospace']
 const FONT_SIZES = ['12px', '14px', '16px', '18px', '20px', '24px', '28px', '32px']
 const LINE_HEIGHTS = ['1', '1.25', '1.5', '1.75', '2']
+const TOKEN_TOOLTIP_PLACEMENT = { en: 'right', fa: 'left', ps: 'left' }
 
 const Indent = Extension.create({
   name: 'indent',
@@ -90,13 +91,7 @@ const EditorButton = ({ active = false, label, icon, onClick, disabled = false }
 const ColorControl = ({ label, value, onChange, disabled }) => (
   <Tooltip title={label}>
     <span className='flex size-8 items-center justify-center'>
-      <ColorPickerField
-        compact
-        value={value}
-        onChange={onChange}
-        disabled={disabled}
-        label={label}
-      />
+      <ColorPickerField compact value={value} onChange={onChange} disabled={disabled} label={label} />
     </span>
   </Tooltip>
 )
@@ -274,12 +269,7 @@ const ContractPolicyForm = ({ open, option, locale, dictionary, onClose, onSaved
         <input type='hidden' {...register('category')} />
         <DialogTitle className='flex items-center justify-between gap-4'>
           <span>{option ? dictionary.contractPolicies.editTitle : dictionary.contractPolicies.addTitle}</span>
-          <IconButton
-            type='button'
-            onClick={closeForm}
-            disabled={isSubmitting}
-            aria-label={dictionary.common.close}
-          >
+          <IconButton type='button' onClick={closeForm} disabled={isSubmitting} aria-label={dictionary.common.close}>
             <i className='tabler-x' />
           </IconButton>
         </DialogTitle>
@@ -316,10 +306,12 @@ const ContractPolicyForm = ({ open, option, locale, dictionary, onClose, onSaved
                   <ListSubheader key={`${group.id}-heading`}>{group.label}</ListSubheader>,
                   ...group.tokens.map(token => (
                     <MenuItem key={token.key} value={token.key}>
-                      <Tooltip title={token.description} placement={locale === 'en' ? 'right' : 'left'} arrow>
+                      <Tooltip title={token.description} placement={TOKEN_TOOLTIP_PLACEMENT[locale] || 'right'} arrow>
                         <span className='flex is-full items-center justify-between gap-4'>
                           <span>{token.label}</span>
-                          <span className='font-mono text-xs text-textSecondary'>{contractTemplateToken(token.key)}</span>
+                          <span className='font-mono text-xs text-textSecondary'>
+                            {contractTemplateToken(token.key)}
+                          </span>
                         </span>
                       </Tooltip>
                     </MenuItem>

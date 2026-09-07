@@ -1,5 +1,8 @@
 import 'server-only'
 
+import en from '@/data/dictionaries/en.json'
+import fa from '@/data/dictionaries/fa.json'
+import ps from '@/data/dictionaries/ps.json'
 import { prisma } from '@/libs/prisma'
 
 const DAY = 24 * 60 * 60 * 1000
@@ -28,16 +31,62 @@ const ROLE_GROUPS = {
   projects: ['super_admin', 'admin', 'project_manager']
 }
 
-const SYNC_PREFIXES = ['contract-expiry:', 'staff-contract-expiry:', 'task-due:', 'task-overdue:', 'project-due:', 'project-overdue:', 'invoice-due:', 'invoice-overdue:', 'salary-pending:', 'income-reminder:', 'expense-pending:', 'inventory-stock:', 'crm-follow-up:', 'crm-activity-overdue:', 'leave-pending:', 'loan-installment-overdue:', 'user-activation-pending:']
+const SYNC_PREFIXES = [
+  'contract-expiry:',
+  'staff-contract-expiry:',
+  'task-due:',
+  'task-overdue:',
+  'project-due:',
+  'project-overdue:',
+  'invoice-due:',
+  'invoice-overdue:',
+  'salary-pending:',
+  'income-reminder:',
+  'expense-pending:',
+  'inventory-stock:',
+  'crm-follow-up:',
+  'crm-activity-overdue:',
+  'leave-pending:',
+  'loan-installment-overdue:',
+  'user-activation-pending:'
+]
 
 let lastSyncAt = 0
 let activeSync = null
 
 const roleIdsFor = (roleMap, names) => names.map(name => roleMap.get(name)).filter(Boolean)
 
-const translated = (en, fa, ps) => ({ en, fa, ps })
+const ALERT_DICTIONARIES = {
+  en: en.notifications.alerts,
+  fa: fa.notifications.alerts,
+  ps: ps.notifications.alerts
+}
 
-const makeNotification = ({ key, category, priority, title, description, actionUrl, entityType, entityId, roles = [], userId = null, expiresAt = expiry() }) => ({
+const interpolate = (template, values) =>
+  Object.entries(values).reduce((text, [key, value]) => text.replaceAll(`{${key}}`, value), template)
+
+const translated = (key, values = {}) =>
+  Object.fromEntries(
+    Object.entries(ALERT_DICTIONARIES).map(([locale, dictionary]) => {
+      const template = key.split('.').reduce((value, segment) => value[segment], dictionary)
+
+      return [locale, interpolate(template, values)]
+    })
+  )
+
+const makeNotification = ({
+  key,
+  category,
+  priority,
+  title,
+  description,
+  actionUrl,
+  entityType,
+  entityId,
+  roles = [],
+  userId = null,
+  expiresAt = expiry()
+}) => ({
   key,
   category,
   priority,
@@ -108,7 +157,23 @@ export const syncActionableNotifications = async () => {
   const inThirtyDays = new Date(today.getTime() + 30 * DAY)
   const recent = new Date(now.getTime() - 30 * DAY)
 
-  const [roles, contracts, staffContracts, tasks, projects, invoices, salaries, incomes, expenses, inventory, leads, crmActivities, pendingLeaves, overdueInstallments, pendingUsers] = await Promise.all([
+  const [
+    roles,
+    contracts,
+    staffContracts,
+    tasks,
+    projects,
+    invoices,
+    salaries,
+    incomes,
+    expenses,
+    inventory,
+    leads,
+    crmActivities,
+    pendingLeaves,
+    overdueInstallments,
+    pendingUsers
+  ] = await Promise.all([
     prisma.role.findMany({ where: { is_active: true }, select: { id: true, name: true } }),
     prisma.contract.findMany({
       where: {
@@ -277,8 +342,12 @@ export const syncActionableNotifications = async () => {
         key: `contract-expiry:${contract.id}:${stage}`,
         category: 'CONTRACT',
         priority: contractPriority(days),
-        title: translated('Contract expiring soon', 'قرارداد به‌زودی منقضی می‌شود', 'قرارداد ژر پای ته رسېږي'),
-        description: translated(`${contract.contract_number} · ${contract.title} expires in ${days} day(s).`, `${contract.contract_number} · ${contract.title} تا ${days} روز دیگر منقضی می‌شود.`, `${contract.contract_number} · ${contract.title} په ${days} ورځو کې پای ته رسېږي.`),
+        title: translated('contractExpiring.title'),
+        description: translated('contractExpiring.description', {
+          number: contract.contract_number,
+          title: contract.title,
+          days
+        }),
         actionUrl: `/contracts?contract=${contract.id}`,
         entityType: 'CONTRACT',
         entityId: contract.id,
@@ -299,8 +368,12 @@ export const syncActionableNotifications = async () => {
         key: `staff-contract-expiry:${contract.id}:${stage}`,
         category: 'HRM',
         priority: contractPriority(days),
-        title: translated('Staff contract expiring', 'قرارداد کارمند در حال انقضا', 'د کارکوونکي قرارداد پای ته رسېږي'),
-        description: translated(`${contract.contract_number} · ${employee} expires in ${days} day(s).`, `${contract.contract_number} · قرارداد ${employee} تا ${days} روز دیگر منقضی می‌شود.`, `${contract.contract_number} · د ${employee} قرارداد په ${days} ورځو کې پای ته رسېږي.`),
+        title: translated('staffContractExpiring.title'),
+        description: translated('staffContractExpiring.description', {
+          number: contract.contract_number,
+          employee,
+          days
+        }),
         actionUrl: `/hrm/contracts?contract=${contract.id}`,
         entityType: 'HRM_CONTRACT',
         entityId: contract.id,
@@ -322,17 +395,33 @@ export const syncActionableNotifications = async () => {
   tasks.forEach(task => {
     const isOpen = !CLOSED_WORK.includes(task.status.value)
 
-    const status = task.status.value === 'BLOCKED' ? 'BLOCKED' : task.due_date && task.due_date < today && isOpen ? 'OVERDUE' : task.due_date && task.due_date <= inThreeDays && isOpen ? 'DUE_SOON' : task.status.value
+    const status =
+      task.status.value === 'BLOCKED'
+        ? 'BLOCKED'
+        : task.due_date && task.due_date < today && isOpen
+          ? 'OVERDUE'
+          : task.due_date && task.due_date <= inThreeDays && isOpen
+            ? 'DUE_SOON'
+            : task.status.value
 
     const users = [task.project.project_manager?.user_id, ...task.assignees.map(item => item.staff.user_id)]
     const persistent = status === 'OVERDUE' || status === 'DUE_SOON'
     const activePrefix = status === 'OVERDUE' ? 'task-overdue:' : status === 'DUE_SOON' ? 'task-due:' : null
 
-    const key = persistent ? `${activePrefix}${task.id}` : `task-status:${task.id}:${status}:${eventStamp(task.updated_at)}`
+    const key = persistent
+      ? `${activePrefix}${task.id}`
+      : `task-status:${task.id}:${status}:${eventStamp(task.updated_at)}`
 
-    const priority = status === 'BLOCKED' || status === 'OVERDUE' ? 'URGENT' : status === 'DUE_SOON' ? 'WARNING' : 'INFO'
+    const priority =
+      status === 'BLOCKED' || status === 'OVERDUE' ? 'URGENT' : status === 'DUE_SOON' ? 'WARNING' : 'INFO'
 
-    const title = status === 'OVERDUE' ? translated('Task overdue', 'وظیفه تأخیر کرده است', 'دنده ځنډېدلې ده') : status === 'DUE_SOON' ? translated('Task due soon', 'مهلت وظیفه نزدیک است', 'د دندې مهلت نږدې دی') : status === 'BLOCKED' ? translated('Task blocked', 'وظیفه مسدود شده است', 'دنده بنده شوې ده') : translated('Task completed', 'وظیفه تکمیل شد', 'دنده بشپړه شوه')
+    const taskTitleKeys = {
+      OVERDUE: 'taskOverdue',
+      DUE_SOON: 'taskDueSoon',
+      BLOCKED: 'taskBlocked'
+    }
+
+    const title = translated(taskTitleKeys[status] || 'taskCompleted')
 
     addUserWorkNotification(
       makeNotification({
@@ -340,7 +429,7 @@ export const syncActionableNotifications = async () => {
         category: 'TASK',
         priority,
         title,
-        description: translated(`${task.title} · ${task.project.project_code}`, `${task.title} · ${task.project.project_code}`, `${task.title} · ${task.project.project_code}`),
+        description: translated('taskDescription', { title: task.title, project: task.project.project_code }),
         actionUrl: `/tasks?task=${task.id}`,
         entityType: 'TASK',
         entityId: task.id,
@@ -356,7 +445,7 @@ export const syncActionableNotifications = async () => {
         category: 'TASK',
         priority: 'URGENT',
         title,
-        description: translated(`${task.title} · ${task.project.project_code}`, `${task.title} · ${task.project.project_code}`, `${task.title} · ${task.project.project_code}`),
+        description: translated('taskDescription', { title: task.title, project: task.project.project_code }),
         actionUrl: `/tasks?task=${task.id}`,
         entityType: 'TASK',
         entityId: task.id,
@@ -372,15 +461,30 @@ export const syncActionableNotifications = async () => {
   projects.forEach(project => {
     const isOpen = !CLOSED_WORK.includes(project.status.value)
 
-    const status = project.status.value === 'BLOCKED' ? 'BLOCKED' : project.end_date < today && isOpen ? 'OVERDUE' : project.end_date <= inSevenDays && isOpen ? 'DUE_SOON' : project.status.value
+    const status =
+      project.status.value === 'BLOCKED'
+        ? 'BLOCKED'
+        : project.end_date < today && isOpen
+          ? 'OVERDUE'
+          : project.end_date <= inSevenDays && isOpen
+            ? 'DUE_SOON'
+            : project.status.value
 
     const users = [project.project_manager?.user_id, ...project.members.map(item => item.staff.user_id)]
     const persistent = status === 'OVERDUE' || status === 'DUE_SOON'
     const activePrefix = status === 'OVERDUE' ? 'project-overdue:' : status === 'DUE_SOON' ? 'project-due:' : null
 
-    const key = persistent ? `${activePrefix}${project.id}` : `project-status:${project.id}:${status}:${eventStamp(project.updated_at)}`
+    const key = persistent
+      ? `${activePrefix}${project.id}`
+      : `project-status:${project.id}:${status}:${eventStamp(project.updated_at)}`
 
-    const title = status === 'OVERDUE' ? translated('Project overdue', 'پروژه تأخیر کرده است', 'پروژه ځنډېدلې ده') : status === 'DUE_SOON' ? translated('Project due soon', 'مهلت پروژه نزدیک است', 'د پروژې مهلت نږدې دی') : status === 'BLOCKED' ? translated('Project blocked', 'پروژه مسدود شده است', 'پروژه بنده شوې ده') : translated('Project completed', 'پروژه تکمیل شد', 'پروژه بشپړه شوه')
+    const projectTitleKeys = {
+      OVERDUE: 'projectOverdue',
+      DUE_SOON: 'projectDueSoon',
+      BLOCKED: 'projectBlocked'
+    }
+
+    const title = translated(projectTitleKeys[status] || 'projectCompleted')
 
     addUserWorkNotification(
       makeNotification({
@@ -388,7 +492,7 @@ export const syncActionableNotifications = async () => {
         category: 'PROJECT',
         priority: status === 'COMPLETED' || status === 'DONE' ? 'INFO' : status === 'DUE_SOON' ? 'WARNING' : 'URGENT',
         title,
-        description: translated(`${project.project_code} · ${project.title}`, `${project.project_code} · ${project.title}`, `${project.project_code} · ${project.title}`),
+        description: translated('projectDescription', { code: project.project_code, title: project.title }),
         actionUrl: `/projects?project=${project.id}`,
         entityType: 'PROJECT',
         entityId: project.id,
@@ -404,7 +508,7 @@ export const syncActionableNotifications = async () => {
         category: 'PROJECT',
         priority: 'URGENT',
         title,
-        description: translated(`${project.project_code} · ${project.title}`, `${project.project_code} · ${project.title}`, `${project.project_code} · ${project.title}`),
+        description: translated('projectDescription', { code: project.project_code, title: project.title }),
         actionUrl: `/projects?project=${project.id}`,
         entityType: 'PROJECT',
         entityId: project.id,
@@ -423,9 +527,9 @@ export const syncActionableNotifications = async () => {
     const overdue = invoice.due_date < today
     const prefix = overdue ? 'invoice-overdue:' : 'invoice-due:'
 
-    const title = overdue ? translated('Invoice overdue', 'فاکتور تأخیر کرده است', 'بل ځنډېدلی دی') : translated('Invoice due soon', 'فاکتور به‌زودی سررسید می‌شود', 'بل ژر د ورکړې وړ دی')
-
-    const description = overdue ? translated(`${invoice.invoice_number} is past its due date.`, `${invoice.invoice_number} از تاریخ سررسید گذشته است.`, `${invoice.invoice_number} د ورکړې له نېټې اوښتی دی.`) : translated(`${invoice.invoice_number} is due within seven days.`, `${invoice.invoice_number} تا هفت روز دیگر سررسید می‌شود.`, `${invoice.invoice_number} په اوو ورځو کې د ورکړې وړ دی.`)
+    const invoiceKey = overdue ? 'invoiceOverdue' : 'invoiceDueSoon'
+    const title = translated(`${invoiceKey}.title`)
+    const description = translated(`${invoiceKey}.description`, { number: invoice.invoice_number })
 
     track(
       prefix,
@@ -451,8 +555,8 @@ export const syncActionableNotifications = async () => {
         key: `salary-pending:${salary.timesheet_month}`,
         category: 'PAYROLL',
         priority: 'WARNING',
-        title: translated('Salary batch pending approval', 'دسته معاش منتظر تأیید است', 'د معاشاتو ټولګه تایید ته منتظره ده'),
-        description: translated(`Payroll for ${salary.timesheet_month} is still in draft.`, `معاشات ${salary.timesheet_month} هنوز در حالت پیش‌نویس است.`, `د ${salary.timesheet_month} معاشات لا مسوده ده.`),
+        title: translated('salaryPending.title'),
+        description: translated('salaryPending.description', { month: salary.timesheet_month }),
         actionUrl: '/finance/salary',
         entityType: 'SALARY_BATCH',
         entityId: salary.timesheet_month,
@@ -469,8 +573,8 @@ export const syncActionableNotifications = async () => {
         key: `income-reminder:${income.id}:${dayStamp(income.remind_date)}`,
         category: 'FINANCE',
         priority: 'WARNING',
-        title: translated('Income reminder due', 'یادآوری درآمد سررسید شده', 'د عاید یادونه رسېدلې ده'),
-        description: translated(income.name, income.name, income.name),
+        title: translated('incomeReminder'),
+        description: translated('value', { value: income.name }),
         actionUrl: `/finance/income?income=${income.id}`,
         entityType: 'INCOME',
         entityId: income.id,
@@ -487,8 +591,8 @@ export const syncActionableNotifications = async () => {
         key: `expense-pending:${expense.id}`,
         category: 'FINANCE',
         priority: 'WARNING',
-        title: translated('Expense pending approval', 'مصرف منتظر تأیید است', 'لګښت تایید ته منتظر دی'),
-        description: translated(expense.voucher_number || expense.vendor_payee, expense.voucher_number || expense.vendor_payee, expense.voucher_number || expense.vendor_payee),
+        title: translated('expensePending'),
+        description: translated('value', { value: expense.voucher_number || expense.vendor_payee }),
         actionUrl: `/finance/expenses?expense=${expense.id}`,
         entityType: 'EXPENSE',
         entityId: expense.id,
@@ -511,8 +615,13 @@ export const syncActionableNotifications = async () => {
           key: `inventory-stock:${item.id}:${out ? 'out' : 'low'}`,
           category: 'INVENTORY',
           priority: out ? 'URGENT' : 'WARNING',
-          title: out ? translated('Item out of stock', 'کالا ناموجود است', 'توکی له زېرمې وتلی') : translated('Low stock warning', 'هشدار موجودی کم', 'د کمې زېرمې خبرتیا'),
-          description: translated(`${item.sku_code} · ${item.name} (${item.quantity_in_stock}/${item.reorder_level})`, `${item.sku_code} · ${item.name} (${item.quantity_in_stock}/${item.reorder_level})`, `${item.sku_code} · ${item.name} (${item.quantity_in_stock}/${item.reorder_level})`),
+          title: translated(out ? 'inventoryOut' : 'inventoryLow'),
+          description: translated('inventoryDescription', {
+            code: item.sku_code,
+            name: item.name,
+            quantity: item.quantity_in_stock,
+            level: item.reorder_level
+          }),
           actionUrl: `/finance/inventory?item=${item.id}`,
           entityType: 'INVENTORY',
           entityId: item.id,
@@ -531,8 +640,8 @@ export const syncActionableNotifications = async () => {
       key: `crm-follow-up:${lead.id}:roles`,
       category: 'CRM',
       priority: lead.next_follow_up_date < today ? 'URGENT' : 'WARNING',
-      title: translated('Lead follow-up due', 'پیگیری سرنخ سررسید شده است', 'د احتمالي پېرودونکي تعقیب وخت رارسېدلی'),
-      description: translated(label, label, label),
+      title: translated('leadFollowUp'),
+      description: translated('value', { value: label }),
       actionUrl: `/crm/leads?lead=${lead.id}`,
       entityType: 'CRM_LEAD',
       entityId: lead.id,
@@ -541,20 +650,28 @@ export const syncActionableNotifications = async () => {
     })
 
     track('crm-follow-up:', record)
-    addUserWorkNotification({ ...record, key: `crm-follow-up:${lead.id}` }, [lead.assigned_to?.user_id], 'crm-follow-up:')
+    addUserWorkNotification(
+      { ...record, key: `crm-follow-up:${lead.id}` },
+      [lead.assigned_to?.user_id],
+      'crm-follow-up:'
+    )
   })
 
   crmActivities.forEach(activity => {
     const relatedName = activity.lead?.title || activity.client?.company_name || activity.title
 
-    const actionUrl = activity.lead?.id ? `/crm/leads?lead=${activity.lead.id}` : activity.client?.id ? `/crm/clients?client=${activity.client.id}` : '/crm/leads'
+    const actionUrl = activity.lead?.id
+      ? `/crm/leads?lead=${activity.lead.id}`
+      : activity.client?.id
+        ? `/crm/clients?client=${activity.client.id}`
+        : '/crm/leads'
 
     const record = makeNotification({
       key: `crm-activity-overdue:${activity.id}:roles`,
       category: 'CRM',
       priority: 'URGENT',
-      title: translated('CRM activity overdue', 'فعالیت CRM تأخیر کرده است', 'د CRM فعالیت ځنډېدلی دی'),
-      description: translated(`${activity.title} · ${relatedName}`, `${activity.title} · ${relatedName}`, `${activity.title} · ${relatedName}`),
+      title: translated('crmActivityOverdue'),
+      description: translated('crmActivityDescription', { title: activity.title, related: relatedName }),
       actionUrl,
       entityType: 'CRM_ACTIVITY',
       entityId: activity.id,
@@ -563,7 +680,11 @@ export const syncActionableNotifications = async () => {
     })
 
     track('crm-activity-overdue:', record)
-    addUserWorkNotification({ ...record, key: `crm-activity-overdue:${activity.id}` }, [activity.staff.user_id], 'crm-activity-overdue:')
+    addUserWorkNotification(
+      { ...record, key: `crm-activity-overdue:${activity.id}` },
+      [activity.staff.user_id],
+      'crm-activity-overdue:'
+    )
   })
 
   const hrRoles = roleIdsFor(roleMap, ROLE_GROUPS.hrm)
@@ -578,8 +699,8 @@ export const syncActionableNotifications = async () => {
         key: `leave-pending:${leave.id}`,
         category: 'HRM',
         priority: imminent ? 'URGENT' : 'WARNING',
-        title: translated('Leave request pending approval', 'درخواست رخصتی منتظر تأیید است', 'د رخصتۍ غوښتنه تایید ته منتظره ده'),
-        description: translated(`${employee} · starts ${dayStamp(leave.start_date)}`, `${employee} · شروع ${dayStamp(leave.start_date)}`, `${employee} · پیلېږي ${dayStamp(leave.start_date)}`),
+        title: translated('leavePending.title'),
+        description: translated('leavePending.description', { employee, date: dayStamp(leave.start_date) }),
         actionUrl: `/hrm/leaves?leave=${leave.id}`,
         entityType: 'HRM_LEAVE',
         entityId: leave.id,
@@ -596,8 +717,12 @@ export const syncActionableNotifications = async () => {
       key: `loan-installment-overdue:${installment.id}`,
       category: 'FINANCE',
       priority: 'URGENT',
-      title: translated('Loan installment overdue', 'قسط وام تأخیر کرده است', 'د پور قسط ځنډېدلی دی'),
-      description: translated(`${installment.loan.loan_number} · installment ${installment.installment_number} · ${amount}`, `${installment.loan.loan_number} · قسط ${installment.installment_number} · ${amount}`, `${installment.loan.loan_number} · قسط ${installment.installment_number} · ${amount}`),
+      title: translated('loanInstallmentOverdue.title'),
+      description: translated('loanInstallmentOverdue.description', {
+        number: installment.loan.loan_number,
+        installment: installment.installment_number,
+        amount
+      }),
       actionUrl: `/finance/loans?loan=${installment.loan.id}`,
       entityType: 'LOAN_INSTALLMENT',
       entityId: installment.id,
@@ -618,8 +743,8 @@ export const syncActionableNotifications = async () => {
         key: `user-activation-pending:${user.id}`,
         category: 'SYSTEM',
         priority: now.getTime() - user.created_at.getTime() >= 2 * DAY ? 'URGENT' : 'WARNING',
-        title: translated('User activation pending', 'فعال‌سازی کاربر در انتظار است', 'د کارن فعالول پاتې دي'),
-        description: translated(user.name || user.email || user.id, user.name || user.email || user.id, user.name || user.email || user.id),
+        title: translated('userActivationPending'),
+        description: translated('value', { value: user.name || user.email || user.id }),
         actionUrl: '/options/roles-permissions',
         entityType: 'USER',
         entityId: user.id,

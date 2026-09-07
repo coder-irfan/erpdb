@@ -156,6 +156,61 @@
     "emptyTitle": "نوې خبرتیا نشته",
     "emptyDescription": "ستاسو له رول سره اړوند وروستي فعالیتونه به دلته ښکاره شي.",
     "viewAll": "ټولې خبرتیاوې وګورئ",
+    "card": {
+      "view": "جزیات کتل",
+      "dismiss": "خبرتیا تړل",
+      "dismissAll": "ټول بندول",
+      "more": "{count} نور خبرتیاوې",
+      "next": "نور کتل",
+      "regionLabel": "د لومړیتوب خبرتیاوې",
+      "priorities": {
+        "CRITICAL": "بحراني",
+        "URGENT": "بېړنی",
+        "WARNING": "خبرتیا",
+        "INFO": "معلومات"
+      }
+    },
+    "alerts": {
+      "value": "{value}",
+      "contractExpiring": {
+        "title": "قرارداد ژر پای ته رسېږي",
+        "description": "{number} · {title} په {days} ورځو کې پای ته رسېږي."
+      },
+      "staffContractExpiring": {
+        "title": "د کارکوونکي قرارداد پای ته رسېږي",
+        "description": "{number} · د {employee} قرارداد په {days} ورځو کې پای ته رسېږي."
+      },
+      "taskOverdue": "دنده ځنډېدلې ده",
+      "taskDueSoon": "د دندې مهلت نږدې دی",
+      "taskBlocked": "دنده بنده شوې ده",
+      "taskCompleted": "دنده بشپړه شوه",
+      "taskDescription": "{title} · {project}",
+      "projectOverdue": "پروژه ځنډېدلې ده",
+      "projectDueSoon": "د پروژې مهلت نږدې دی",
+      "projectBlocked": "پروژه بنده شوې ده",
+      "projectCompleted": "پروژه بشپړه شوه",
+      "projectDescription": "{code} · {title}",
+      "invoiceOverdue": { "title": "بل ځنډېدلی دی", "description": "{number} د ورکړې له نېټې اوښتی دی." },
+      "invoiceDueSoon": { "title": "بل ژر د ورکړې وړ دی", "description": "{number} په اوو ورځو کې د ورکړې وړ دی." },
+      "salaryPending": {
+        "title": "د معاشاتو ټولګه تایید ته منتظره ده",
+        "description": "د {month} معاشات لا مسوده ده."
+      },
+      "incomeReminder": "د عاید یادونه رسېدلې ده",
+      "expensePending": "لګښت تایید ته منتظر دی",
+      "inventoryOut": "توکی له زېرمې وتلی",
+      "inventoryLow": "د کمې زېرمې خبرتیا",
+      "inventoryDescription": "{code} · {name} ({quantity}/{level})",
+      "leadFollowUp": "د احتمالي پېرودونکي تعقیب وخت رارسېدلی",
+      "crmActivityOverdue": "د CRM فعالیت ځنډېدلی دی",
+      "crmActivityDescription": "{title} · {related}",
+      "leavePending": { "title": "د رخصتۍ غوښتنه تایید ته منتظره ده", "description": "{employee} · پیلېږي {date}" },
+      "loanInstallmentOverdue": {
+        "title": "د پور قسط ځنډېدلی دی",
+        "description": "{number} · قسط {installment} · {amount}"
+      },
+      "userActivationPending": "د کارن فعالول پاتې دي"
+    },
     "performedBy": "د {name} لخوا ترسره شو",
     "systemActor": "سیسټم",
     "actions": "کړنې",
@@ -558,15 +613,7 @@
       "taxId": "جواز / مالیاتي شمېره"
     },
     "export": {
-      "columns": [
-        "د کارکوونکي نوم",
-        "دنده",
-        "حالت",
-        "ننوتل",
-        "وتل",
-        "ساعتونه",
-        "یادښتونه"
-      ]
+      "columns": ["د کارکوونکي نوم", "دنده", "حالت", "ننوتل", "وتل", "ساعتونه", "یادښتونه"]
     },
     "messages": {
       "created": "حاضري په بریالیتوب خوندي شوه.",
@@ -886,20 +933,7 @@
     }
   },
   "hrmPayroll": {
-    "months": [
-      "جنوري",
-      "فبروري",
-      "مارچ",
-      "اپرېل",
-      "می",
-      "جون",
-      "جولای",
-      "اګست",
-      "سپتمبر",
-      "اکتوبر",
-      "نومبر",
-      "دسمبر"
-    ],
+    "months": ["جنوري", "فبروري", "مارچ", "اپرېل", "می", "جون", "جولای", "اګست", "سپتمبر", "اکتوبر", "نومبر", "دسمبر"],
     "period": {
       "month": "میاشت",
       "year": "کال"
@@ -1220,6 +1254,12 @@
     "kanban": {
       "empty": "په دې پړاو کې فرصت نشته"
     },
+    "confirmStatusChange": {
+      "title": "د حالت بدلون تایید",
+      "message": "د دې فرصت حالت «{status}» ته بدل شي؟",
+      "confirm": "حالت بدلول",
+      "cancel": "لغوه"
+    },
     "empty": {
       "title": "فرصت ونه موندل شو",
       "description": "هیڅ فرصت له ټاکلو فلټرونو سره برابر نه دی."
@@ -1299,6 +1339,8 @@
       "company": "شرکت / اداره",
       "purpose": "د لیدنې موخه",
       "host": "کوربه کارکوونکی",
+      "checkedIn": "د ننوتلو وخت",
+      "checkedOut": "د وتلو وخت",
       "notes": "یادښتونه"
     },
     "purposes": {
@@ -1325,6 +1367,8 @@
     },
     "actions": {
       "add": "نوی لیدونکی ثبت کړئ",
+      "view": "جزیات کتل",
+      "addEmail": "برېښنالیک زیات کړئ",
       "checkout": "وتل ثبت کړئ",
       "convert": "فرصت ته بدل کړئ",
       "edit": "سمول",
@@ -1334,6 +1378,10 @@
       "checkin": "لیدونکی دننه کړئ",
       "saving": "خوندي کېږي...",
       "converting": "بدلېږي..."
+    },
+    "tabs": {
+      "general": "د لیدونکي معلومات",
+      "visit": "د لیدنې جزیات"
     },
     "convert": {
       "title": "لیدونکی فرصت ته بدل کړئ",
@@ -3385,6 +3433,33 @@
         "confirm": "حالت بدلول",
         "cancel": "لغوه"
       }
+    },
+    "unsavedChanges": {
+      "title": "ناخوندي بدلونونه",
+      "description": "تاسو ناخوندي بدلونونه لرئ. ډاډه یاست چې غواړئ دا بدلونونه پرېږدئ؟",
+      "discard": "بدلونونه پرېښودل",
+      "keepEditing": "سمون ته دوام ورکول",
+      "closeLabels": ["لغوه", "تړل", "نه منل", "شاته"]
+    },
+    "tableFilters": {
+      "filters": "فلټرونه",
+      "clear": "فلټرونه پاک کړئ"
+    },
+    "quickContact": {
+      "whatsapp": "واټس‌اپ",
+      "call": "زنګ",
+      "email": "برېښنالیک",
+      "copy": "برېښنالیک کاپي کړئ"
+    },
+    "languages": {
+      "en": "English",
+      "fa": "دری",
+      "ps": "پشتو",
+      "flagLabel": "د {country} بیرغ"
+    },
+    "afghanCalendar": {
+      "months": ["وری", "غویی", "غبرګولی", "چنګاښ", "زمری", "وږی", "تله", "لړم", "لیندۍ", "مرغومی", "سلواغه", "کب"],
+      "weekdays": ["یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه"]
     }
   },
   "systemPages": {
