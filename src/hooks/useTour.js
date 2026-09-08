@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef } from 'react'
 
 import { useParams, usePathname } from 'next/navigation'
 
+import { useTheme } from '@mui/material/styles'
+
 import { driver } from 'driver.js'
 
 import { getPageTour, tourUi } from '@/data/pageTours'
@@ -11,6 +13,7 @@ import { getPageTour, tourUi } from '@/data/pageTours'
 const useTour = () => {
   const pathname = usePathname()
   const { lang } = useParams()
+  const theme = useTheme()
   const driverRef = useRef(null)
   const locale = ['en', 'fa', 'ps'].includes(lang) ? lang : 'en'
 
@@ -35,7 +38,7 @@ const useTour = () => {
       smoothScroll: true,
       allowClose: true,
       overlayClickBehavior: 'close',
-      overlayOpacity: 0.75,
+      overlayOpacity: theme.palette.mode === 'dark' ? 0.55 : 0.75,
       stagePadding: 8,
       stageRadius: 10,
       popoverOffset: 12,
@@ -57,7 +60,7 @@ const useTour = () => {
 
     driverRef.current = instance
     instance.drive()
-  }, [locale, pathname])
+  }, [locale, pathname, theme.palette.mode])
 
   return { startTour, locale, labels: tourUi[locale] }
 }

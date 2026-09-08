@@ -84,7 +84,12 @@ const colorSchemes = (
 ) => {
   const lightPrimary = createBrandPalette(primaryColorLight, DEFAULT_COLORS.primaryLight, 'light')
   const lightSecondary = createBrandPalette(secondaryColorLight, DEFAULT_COLORS.secondaryLight, 'light')
-  const darkPrimary = createBrandPalette(primaryColorDark, DEFAULT_COLORS.primaryDark, 'dark')
+
+  const darkPrimary = {
+    ...createBrandPalette(primaryColorDark, DEFAULT_COLORS.primaryDark, 'dark'),
+    contrastText: '#FFFFFF'
+  }
+
   const darkSecondary = createBrandPalette(secondaryColorDark, DEFAULT_COLORS.secondaryDark, 'dark')
 
   return {

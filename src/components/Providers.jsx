@@ -38,7 +38,7 @@ const Providers = async props => {
   return (
     <NextAuthProvider basePath={process.env.NEXTAUTH_BASEPATH} session={session}>
       <VerticalNavProvider>
-        <SettingsProvider settingsCookie={settingsCookie} mode={mode}>
+        <SettingsProvider settingsCookie={settingsCookie} mode={mode} companyTheme={companySetup}>
           <CurrencyProvider
             initialCurrency={companySetup.currency_code}
             exchangeRate={companySetup.usd_afn_exchange_rate}

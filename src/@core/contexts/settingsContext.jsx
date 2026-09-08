@@ -41,6 +41,13 @@ export const SettingsProvider = props => {
     mode: props.mode || themeConfig.mode
   })
 
+  const companyTheme = {
+    primaryColorLight: props.companyTheme?.primaryColorLight || themeConfig.primaryColorLight,
+    secondaryColorLight: props.companyTheme?.secondaryColorLight || themeConfig.secondaryColorLight,
+    primaryColorDark: props.companyTheme?.primaryColorDark || themeConfig.primaryColorDark,
+    secondaryColorDark: props.companyTheme?.secondaryColorDark || themeConfig.secondaryColorDark
+  }
+
   // Cookies
   const [settingsCookie, updateSettingsCookie] = useObjectCookie(
     themeConfig.settingsCookieName,
@@ -54,12 +61,7 @@ export const SettingsProvider = props => {
     return lockLayoutSettings({
       ...updatedInitialSettings,
       ...persistedSettings,
-      primaryColorLight:
-        persistedSettings.primaryColorLight || persistedSettings.primaryColor || themeConfig.primaryColorLight,
-      secondaryColorLight:
-        persistedSettings.secondaryColorLight || persistedSettings.secondaryColor || themeConfig.secondaryColorLight,
-      primaryColorDark: persistedSettings.primaryColorDark || themeConfig.primaryColorDark,
-      secondaryColorDark: persistedSettings.secondaryColorDark || themeConfig.secondaryColorDark
+      ...companyTheme
     })
   })
 
