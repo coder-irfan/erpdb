@@ -16,6 +16,7 @@ import Typography from '@mui/material/Typography'
 import { getInvoiceDetail } from '@/actions/invoices'
 import DetailSkeleton from '@/components/dialogs/DetailSkeleton'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
+import PhoneNumber from '@/components/common/PhoneNumber'
 import { toDateInputValue } from '@/utils/contractDuration'
 
 const STATUS_COLORS = {
@@ -170,9 +171,11 @@ const InvoiceDetailModal = ({ open, invoiceId, refreshKey, locale, dictionary, c
                         {invoice.client.company_name}
                       </Typography>
                       <Typography variant='caption' color='text.secondary' className='block break-words'>
-                        {[invoice.client.primary_contact_name, invoice.client.email, invoice.client.phone]
-                          .filter(Boolean)
-                          .join(' · ') || '—'}
+                        {invoice.client.primary_contact_name}
+                        {invoice.client.primary_contact_name && (invoice.client.email || invoice.client.phone) ? ' · ' : null}
+                        {invoice.client.email}
+                        {invoice.client.email && invoice.client.phone ? ' · ' : null}
+                        <PhoneNumber value={invoice.client.phone} withActions={false} />
                       </Typography>
                     </div>
                   </div>

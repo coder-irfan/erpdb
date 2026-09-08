@@ -6,6 +6,7 @@ import Typography from '@mui/material/Typography'
 
 import DashboardTablePagination from '@/components/table/DashboardTablePagination'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
+import PhoneNumber from '@/components/common/PhoneNumber'
 import QuickContact from '@/components/common/QuickContact'
 import UserAvatar from '@/components/common/UserAvatar'
 import EntityActionsMenu from '@/components/table/EntityActionsMenu'
@@ -112,7 +113,16 @@ const LeadTableView = ({
           {
             id: 'contact',
             label: dictionary.table.contact,
-            render: lead => [lead.contact_name, lead.email || lead.phone].filter(Boolean).join(' · ') || '—'
+            render: lead => (
+              <>
+                {lead.contact_name}
+                {lead.contact_name && (lead.email || lead.phone) ? ' · ' : null}
+                {lead.email}
+                {lead.email && lead.phone ? ' · ' : null}
+                <PhoneNumber value={lead.phone} withActions={false} />
+                {!lead.contact_name && !lead.email && !lead.phone ? '—' : null}
+              </>
+            )
           },
           { id: 'source', label: dictionary.table.source, render: lead => lead.source.label },
           {

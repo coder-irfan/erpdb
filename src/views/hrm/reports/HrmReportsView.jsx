@@ -24,6 +24,7 @@ import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 import TableSkeletonRows from '@/components/table/TableSkeletonRows'
 import TableFiltersPopover from '@/components/table/TableFiltersPopover'
 import NativeDateTimeInput from '@/components/inputs/NativeDateTimeInput'
+import PhoneNumber from '@/components/common/PhoneNumber'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
 import { useCurrency } from '@/contexts/CurrencyContext'
 import { formatCurrency as formatNativeCurrency, toFiniteNumber } from '@/utils/formatCurrency'
@@ -1096,7 +1097,9 @@ const HrmReportsView = ({
             <Typography className='text-xl font-bold text-black'>{setup.company_name}</Typography>
             <Typography className='whitespace-pre-line text-sm text-black'>{setup.company_address}</Typography>
             <Typography className='text-sm text-black'>
-              {[setup.company_phone, setup.company_email].filter(Boolean).join(' - ')}
+              {setup.company_phone && <PhoneNumber value={setup.company_phone} withActions={false} />}
+              {setup.company_phone && setup.company_email ? ' - ' : null}
+              {setup.company_email}
             </Typography>
           </div>
         </div>

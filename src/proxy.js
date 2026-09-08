@@ -85,7 +85,7 @@ const hasPermission = (permissions, permission) => {
   const [resource, action] = permission.split(':')
   const moduleName = resource?.split('_')[0]
   const globalPermission = moduleName && action ? `${moduleName}:${action}` : null
-
+ 
   return Boolean(globalPermission && permissions.includes(globalPermission))
 }
 

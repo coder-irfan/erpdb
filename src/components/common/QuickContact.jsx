@@ -8,6 +8,8 @@ import Popover from '@mui/material/Popover'
 import { getSharedDictionary } from '@/data/dictionaries/shared'
 
 const phoneForLink = value => String(value || '').replace(/[^\d]/g, '')
+const isPhoneText = (children, phone) =>
+  typeof children === 'string' && Boolean(phone) && children.trim() === String(phone).trim()
 
 const QuickContact = ({ email, phone, children, className = '', table = false }) => {
   const [anchorEl, setAnchorEl] = useState(null)
@@ -33,6 +35,12 @@ const QuickContact = ({ email, phone, children, className = '', table = false })
   const contactClass = table
     ? 'text-[color-mix(in_srgb,var(--mui-palette-text-primary)_82%,black)] underline underline-offset-2 transition-colors hover:text-primary'
     : 'text-primary hover:underline'
+  const phoneText = (
+    <bdi dir='ltr' className='phone-number inline-block'>
+      {phone}
+    </bdi>
+  )
+  const displayValue = isPhoneText(children, phone) || (!children && !email) ? phoneText : children || email
 
   return (
     <>
@@ -51,7 +59,7 @@ const QuickContact = ({ email, phone, children, className = '', table = false })
           }
         }}
       >
-        {children || email || phone}
+        {displayValue}
         <i className='tabler-dots-vertical text-sm' aria-hidden='true' />
       </span>
       <Popover

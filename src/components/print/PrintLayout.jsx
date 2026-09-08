@@ -1,4 +1,5 @@
 import PrintLogo from './PrintLogo'
+import PhoneNumber from '@/components/common/PhoneNumber'
 
 const DEFAULT_LABELS = {
   reference: 'Reference Number',
@@ -38,7 +39,7 @@ const PrintLayout = ({
       className='enterprise-print-root enterprise-print-document w-full bg-white text-black'
       data-print-orientation={landscape ? 'landscape' : 'portrait'}
     >
-      <div className='h-1 w-full bg-primary' aria-hidden='true' />
+      <div className='h-1 w-full bg-primary mb-4' aria-hidden='true' />
       <div className='enterprise-print-inner flex flex-col'>
         <header className='print-letterhead flex items-start justify-between gap-6 border-b border-gray-200 pb-4'>
           <div className='flex min-h-10 min-w-28 items-center'>
@@ -47,7 +48,11 @@ const PrintLayout = ({
           <address className='max-w-[105mm] not-italic text-end text-[11px] leading-tight text-gray-500'>
             <div className='mb-1 text-sm font-bold text-gray-800'>{companyName}</div>
             {setup?.company_address && <div className='whitespace-pre-line'>{setup.company_address}</div>}
-            <div className='mt-1'>{[setup?.company_phone, setup?.company_email].filter(Boolean).join(' · ')}</div>
+            <div className='mt-1'>
+              {setup?.company_phone && <PhoneNumber value={setup.company_phone} withActions={false} />}
+              {setup?.company_phone && setup?.company_email ? ' · ' : null}
+              {setup?.company_email}
+            </div>
             {setup?.company_tax_id && (
               <div className='mt-1'>
                 {text.taxId}: {setup.company_tax_id}
@@ -91,8 +96,12 @@ const PrintLayout = ({
             </section>
             <section className='enterprise-signature-card relative'>
               <div className='text-sm font-semibold text-gray-800'>{text.authorizedRepresentative}</div>
-              <div className='mt-1 text-xs font-medium text-gray-600'>{authorizedName || setup?.signatory_name || companyName}</div>
-              {(authorizedTitle || setup?.signatory_title) && <div className='text-[11px] text-gray-500'>{authorizedTitle || setup.signatory_title}</div>}
+              <div className='mt-1 text-xs font-medium text-gray-600'>
+                {authorizedName || setup?.signatory_name || companyName}
+              </div>
+              {(authorizedTitle || setup?.signatory_title) && (
+                <div className='text-[11px] text-gray-500'>{authorizedTitle || setup.signatory_title}</div>
+              )}
               <div className='enterprise-stamp-box absolute end-3 top-9 flex items-center justify-center'>
                 {setup?.signatory_stamp ? (
                   <img

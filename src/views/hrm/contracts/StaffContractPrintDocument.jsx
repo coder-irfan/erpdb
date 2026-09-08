@@ -1,11 +1,13 @@
 import { formatCurrency } from '@/utils/formatCurrency'
 import { formatStatusLabel } from '@/utils/formatStatusLabel'
+import PhoneNumber from '@/components/common/PhoneNumber'
 
 const DATE_LOCALES = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
 
-const formatDate = (value, locale) => value
-  ? new Intl.DateTimeFormat(DATE_LOCALES[locale] || DATE_LOCALES.en, { dateStyle: 'long' }).format(new Date(value))
-  : '—'
+const formatDate = (value, locale) =>
+  value
+    ? new Intl.DateTimeFormat(DATE_LOCALES[locale] || DATE_LOCALES.en, { dateStyle: 'long' }).format(new Date(value))
+    : '—'
 
 const SectionHeader = ({ children }) => <h2 className='enterprise-section-title'>{children}</h2>
 
@@ -50,14 +52,23 @@ const StaffContractPrintDocument = ({ contract, setup, locale, dictionary }) => 
               <Detail label={dictionary.fields.fatherName} value={contract.staff.father_name} />
               <Detail label={dictionary.fields.tazkiraNo} value={contract.staff.tazkira_no} />
               <Detail label={dictionary.fields.position} value={contract.staff?.position} />
-              <Detail label={dictionary.fields.phone} value={contract.staff.phone} />
+              <Detail
+                label={dictionary.fields.phone}
+                value={<PhoneNumber value={contract.staff.phone} withActions={false} />}
+              />
               <Detail label={dictionary.fields.email} value={contract.staff.email} />
               <Detail className='col-span-2' label={dictionary.fields.address} value={contract.staff.address} />
               {(contract.staff.guarantor_name || contract.staff.guarantor_phone) && (
                 <Detail
                   className='col-span-2'
                   label={print.guarantor}
-                  value={[contract.staff.guarantor_name, contract.staff.guarantor_phone].filter(Boolean).join(' · ')}
+                  value={
+                    <>
+                      {contract.staff.guarantor_name}
+                      {contract.staff.guarantor_name && contract.staff.guarantor_phone ? ' · ' : null}
+                      <PhoneNumber value={contract.staff.guarantor_phone} withActions={false} />
+                    </>
+                  }
                 />
               )}
             </dl>
@@ -69,12 +80,21 @@ const StaffContractPrintDocument = ({ contract, setup, locale, dictionary }) => 
         <SectionHeader>{print.terms}</SectionHeader>
         <div className='grid grid-cols-2 gap-2 rounded bg-gray-50 p-2 sm:grid-cols-4'>
           <Term label={dictionary.fields.contractType} value={contract.contract_type.label} />
-          <Term label={dictionary.fields.status} value={formatStatusLabel(contract.status.value, dictionary.status[contract.status.value] || contract.status.label)} />
+          <Term
+            label={dictionary.fields.status}
+            value={formatStatusLabel(
+              contract.status.value,
+              dictionary.status[contract.status.value] || contract.status.label
+            )}
+          />
           <Term label={dictionary.fields.currency} value={currency} />
           <Term label={dictionary.fields.duration || 'Duration'} value={contract.duration_label} />
           <Term label={dictionary.fields.baseSalary} value={salary} />
           <Term label={print.exchangeRate} value={isAfnSalary ? '1.0000' : contract.staff.salary_exchange_rate} />
-          <Term label={print.baseCurrencyValue} value={formatCurrency(contract.staff.amount_base, locale, setup.currency_code || 'AFN')} />
+          <Term
+            label={print.baseCurrencyValue}
+            value={formatCurrency(contract.staff.amount_base, locale, setup.currency_code || 'AFN')}
+          />
           <Term label={dictionary.fields.startDate} value={formatDate(contract.start_date, locale)} />
           <Term label={dictionary.fields.endDate} value={formatDate(contract.end_date, locale)} />
         </div>
@@ -87,9 +107,19 @@ const StaffContractPrintDocument = ({ contract, setup, locale, dictionary }) => 
           dangerouslySetInnerHTML={{ __html: contract.content_html || `<p>${dictionary.details.noContent}</p>` }}
         />
         <div className='mt-3 grid gap-2 rounded border border-gray-200 bg-gray-50 p-4 text-xs leading-relaxed text-gray-800'>
-          <p><strong>Probation:</strong> The first {contract.probation_days || 90} days constitute the probation period, subject to applicable employment law and documented performance review.</p>
-          <p><strong>Termination and resignation notice:</strong> Either party must provide at least {contract.notice_period_days || 30} days written notice, except where immediate termination is permitted by law.</p>
-          <p><strong>Final settlement:</strong> On termination, earned salary, approved benefits, recoverable advances, and any lawful severance must be reconciled before final clearance.</p>
+          <p>
+            <strong>Probation:</strong> The first {contract.probation_days || 90} days constitute the probation period,
+            subject to applicable employment law and documented performance review.
+          </p>
+          <p>
+            <strong>Termination and resignation notice:</strong> Either party must provide at least{' '}
+            {contract.notice_period_days || 30} days written notice, except where immediate termination is permitted by
+            law.
+          </p>
+          <p>
+            <strong>Final settlement:</strong> On termination, earned salary, approved benefits, recoverable advances,
+            and any lawful severance must be reconciled before final clearance.
+          </p>
         </div>
       </section>
     </div>

@@ -16,6 +16,7 @@ import ReportStatsCards from '@/components/reports/ReportStatsCards'
 import DashboardTablePagination from '@/components/table/DashboardTablePagination'
 import TableFiltersPopover from '@/components/table/TableFiltersPopover'
 import NativeDateTimeInput from '@/components/inputs/NativeDateTimeInput'
+import PhoneNumber from '@/components/common/PhoneNumber'
 import { useCurrency } from '@/contexts/CurrencyContext'
 import { formatCurrency, toFiniteNumber } from '@/utils/formatCurrency'
 
@@ -142,7 +143,15 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
   )
 
   const categoryOptions = useMemo(
-    () => [...new Set((Array.isArray(data.rows) ? data.rows : []).filter(Boolean).map(row => rowCategory(reportType, row)).filter(Boolean))].sort(),
+    () =>
+      [
+        ...new Set(
+          (Array.isArray(data.rows) ? data.rows : [])
+            .filter(Boolean)
+            .map(row => rowCategory(reportType, row))
+            .filter(Boolean)
+        )
+      ].sort(),
     [data.rows, reportType]
   )
 
@@ -173,31 +182,63 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
       income: [
         { label: dictionary.kpis.grossIncome, value: currency(summary.gross_income), icon: 'tabler-cash' },
         { label: dictionary.kpis.totalTransactions, value: summary.transaction_count || 0, icon: 'tabler-receipt' },
-        { label: dictionary.kpis.averageTransaction, value: currency(summary.average_transaction), icon: 'tabler-chart-arrows' },
+        {
+          label: dictionary.kpis.averageTransaction,
+          value: currency(summary.average_transaction),
+          icon: 'tabler-chart-arrows'
+        },
         { label: dictionary.kpis.incomeSources, value: summary.source_count || 0, icon: 'tabler-category' }
       ],
       expenses: [
-        { label: dictionary.kpis.operationalExpense, value: currency(summary.operational_expense), icon: 'tabler-cash-off' },
-        { label: dictionary.kpis.topExpenseCategory, value: summary.top_expense_category || dictionary.common.notAvailable, icon: 'tabler-chart-pie' },
+        {
+          label: dictionary.kpis.operationalExpense,
+          value: currency(summary.operational_expense),
+          icon: 'tabler-cash-off'
+        },
+        {
+          label: dictionary.kpis.topExpenseCategory,
+          value: summary.top_expense_category || dictionary.common.notAvailable,
+          icon: 'tabler-chart-pie'
+        },
         { label: dictionary.kpis.recordedExpenses, value: summary.approved_count || 0, icon: 'tabler-circle-check' },
         { label: dictionary.kpis.pendingExpenses, value: summary.pending_count || 0, icon: 'tabler-hourglass' }
       ],
       salary: [
-        { label: dictionary.kpis.payrollDisbursed, value: currency(summary.payroll_disbursed), icon: 'tabler-cash-banknote' },
-        { label: dictionary.kpis.totalDeductions, value: currency(summary.total_deductions), icon: 'tabler-circle-minus' },
+        {
+          label: dictionary.kpis.payrollDisbursed,
+          value: currency(summary.payroll_disbursed),
+          icon: 'tabler-cash-banknote'
+        },
+        {
+          label: dictionary.kpis.totalDeductions,
+          value: currency(summary.total_deductions),
+          icon: 'tabler-circle-minus'
+        },
         { label: dictionary.kpis.activeStaffPaid, value: summary.active_staff_paid || 0, icon: 'tabler-users' },
         { label: dictionary.kpis.payrollRecords, value: summary.payroll_record_count || 0, icon: 'tabler-file-invoice' }
       ],
       inventory: [
-        { label: dictionary.kpis.stockValuation, value: currency(summary.stock_valuation), icon: 'tabler-building-warehouse' },
+        {
+          label: dictionary.kpis.stockValuation,
+          value: currency(summary.stock_valuation),
+          icon: 'tabler-building-warehouse'
+        },
         { label: dictionary.kpis.skuCount, value: summary.sku_count || 0, icon: 'tabler-barcode' },
         { label: dictionary.kpis.lowStockCount, value: summary.low_stock_count || 0, icon: 'tabler-alert-triangle' },
         { label: dictionary.kpis.totalUnits, value: summary.total_units || 0, icon: 'tabler-packages' }
       ],
       loans: [
-        { label: dictionary.kpis.activeLoanBalance, value: currency(summary.active_loan_balance), icon: 'tabler-building-bank' },
+        {
+          label: dictionary.kpis.activeLoanBalance,
+          value: currency(summary.active_loan_balance),
+          icon: 'tabler-building-bank'
+        },
         { label: dictionary.kpis.totalRepaid, value: currency(summary.total_repaid), icon: 'tabler-circle-check' },
-        { label: dictionary.kpis.monthlyRecovery, value: currency(summary.monthly_recovery), icon: 'tabler-calendar-dollar' },
+        {
+          label: dictionary.kpis.monthlyRecovery,
+          value: currency(summary.monthly_recovery),
+          icon: 'tabler-calendar-dollar'
+        },
         { label: dictionary.kpis.totalIssued, value: currency(summary.total_issued), icon: 'tabler-cash' }
       ]
     }
@@ -458,32 +499,38 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
                 </Button>
               )}
             </TableFiltersPopover>
-            {canExportPdf && <Button
-              variant='tonal'
-              color='secondary'
-              startIcon={<i className='tabler-file-type-pdf' />}
-              disabled={loading || rows.length === 0}
-              onClick={() => printReport('pdf')}
-            >
-              {dictionary.actions.exportPdf}
-            </Button>}
-            {canExportCsv && <Button
-              variant='tonal'
-              color='secondary'
-              startIcon={<i className='tabler-file-spreadsheet' />}
-              disabled={loading || rows.length === 0}
-              onClick={exportCsv}
-            >
-              {dictionary.actions.exportCsv}
-            </Button>}
-            {canPrint && <Button
-              variant='contained'
-              startIcon={<i className='tabler-printer' />}
-              disabled={loading}
-              onClick={() => printReport('print')}
-            >
-              {dictionary.actions.print}
-            </Button>}
+            {canExportPdf && (
+              <Button
+                variant='tonal'
+                color='secondary'
+                startIcon={<i className='tabler-file-type-pdf' />}
+                disabled={loading || rows.length === 0}
+                onClick={() => printReport('pdf')}
+              >
+                {dictionary.actions.exportPdf}
+              </Button>
+            )}
+            {canExportCsv && (
+              <Button
+                variant='tonal'
+                color='secondary'
+                startIcon={<i className='tabler-file-spreadsheet' />}
+                disabled={loading || rows.length === 0}
+                onClick={exportCsv}
+              >
+                {dictionary.actions.exportCsv}
+              </Button>
+            )}
+            {canPrint && (
+              <Button
+                variant='contained'
+                startIcon={<i className='tabler-printer' />}
+                disabled={loading}
+                onClick={() => printReport('print')}
+              >
+                {dictionary.actions.print}
+              </Button>
+            )}
           </div>
         </CardContent>
       </Card>
@@ -524,7 +571,9 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
             <Typography className='text-xl font-bold text-black'>{setup.company_name}</Typography>
             <Typography className='whitespace-pre-line text-sm text-black'>{setup.company_address}</Typography>
             <Typography className='text-sm text-black'>
-              {[setup.company_phone, setup.company_email].filter(Boolean).join(' - ')}
+              {setup.company_phone && <PhoneNumber value={setup.company_phone} withActions={false} />}
+              {setup.company_phone && setup.company_email ? ' - ' : null}
+              {setup.company_email}
             </Typography>
           </div>
         </div>
@@ -536,7 +585,8 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
             {formatDate(`${startDate}T00:00:00.000Z`)} <>&mdash;</> {formatDate(`${endDate}T00:00:00.000Z`)}
           </Typography>
           <Typography className='text-sm text-black'>
-            {dictionary.filters.currency}: {displayCurrency} <>&middot;</> {dictionary.filters.exchangeRate}: {reportRate}
+            {dictionary.filters.currency}: {displayCurrency} <>&middot;</> {dictionary.filters.exchangeRate}:{' '}
+            {reportRate}
           </Typography>
           <Typography className='text-xs text-black'>
             {dictionary.print.generated}: {formatDateTime(generatedAt)}
