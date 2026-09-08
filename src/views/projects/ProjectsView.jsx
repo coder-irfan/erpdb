@@ -21,10 +21,40 @@ import ProjectKanbanView from './ProjectKanbanView'
 import ProjectStatsCards from './ProjectStatsCards'
 import ProjectTableView from './ProjectTableView'
 
-const EMPTY_DATA = { projects: [], totalCount: 0, baseCurrency: 'AFN', statuses: [], priorities: [], summary: { activeCount: 0, budget: 0, amountBase: 0, actualHours: 0, estimatedHours: 0, overdueCount: 0 } }
-const EMPTY_OPTIONS = { clients: [], staff: [], contracts: [], statuses: [], priorities: [], countries: [], baseCurrency: 'AFN', exchangeRate: '65.0000' }
+const EMPTY_DATA = {
+  projects: [],
+  totalCount: 0,
+  baseCurrency: 'AFN',
+  statuses: [],
+  priorities: [],
+  summary: { activeCount: 0, budget: 0, amountBase: 0, actualHours: 0, estimatedHours: 0, overdueCount: 0 }
+}
 
-const ProjectsView = ({ locale, dictionary, taskDictionary, canCreate, canUpdate, canChangeStatus, canDelete, canManageMembers, canManageContract, canAttachTimesheet, detailPermissions, taskPermissions }) => {
+const EMPTY_OPTIONS = {
+  clients: [],
+  staff: [],
+  contracts: [],
+  statuses: [],
+  priorities: [],
+  countries: [],
+  baseCurrency: 'AFN',
+  exchangeRate: '65.0000'
+}
+
+const ProjectsView = ({
+  locale,
+  dictionary,
+  taskDictionary,
+  canCreate,
+  canUpdate,
+  canChangeStatus,
+  canDelete,
+  canManageMembers,
+  canManageContract,
+  canAttachTimesheet,
+  detailPermissions,
+  taskPermissions
+}) => {
   const [view, setView] = useState('KANBAN')
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
@@ -47,19 +77,36 @@ const ProjectsView = ({ locale, dictionary, taskDictionary, canCreate, canUpdate
   const [statusUpdating, setStatusUpdating] = useState(null)
 
   useEffect(() => {
-    const timeout = setTimeout(() => { setSearch(searchInput.trim()); setPage(0) }, 350)
+    const timeout = setTimeout(() => {
+      setSearch(searchInput.trim())
+      setPage(0)
+    }, 350)
 
     return () => clearTimeout(timeout)
   }, [searchInput])
 
-  const loadData = useCallback(async (showLoading = true) => {
-    if (showLoading) setLoading(true)
-    const result = await getProjects({ view, page: page + 1, limit: rowsPerPage, search, clientId, managerId, statusId, priorityId, locale })
+  const loadData = useCallback(
+    async (showLoading = true) => {
+      if (showLoading) setLoading(true)
 
-    if (result.success) setData(result.data)
-    else toast.error(result.error || dictionary.messages.loadFailed)
-    if (showLoading) setLoading(false)
-  }, [clientId, dictionary.messages.loadFailed, locale, managerId, page, priorityId, rowsPerPage, search, statusId, view])
+      const result = await getProjects({
+        view,
+        page: page + 1,
+        limit: rowsPerPage,
+        search,
+        clientId,
+        managerId,
+        statusId,
+        priorityId,
+        locale
+      })
+
+      if (result.success) setData(result.data)
+      else toast.error(result.error || dictionary.messages.loadFailed)
+      if (showLoading) setLoading(false)
+    },
+    [clientId, dictionary.messages.loadFailed, locale, managerId, page, priorityId, rowsPerPage, search, statusId, view]
+  )
 
   const loadOptions = useCallback(async () => {
     const result = await getProjectFormOptions({ locale })
@@ -68,25 +115,47 @@ const ProjectsView = ({ locale, dictionary, taskDictionary, canCreate, canUpdate
     else toast.error(result.error || dictionary.messages.optionsLoadFailed)
   }, [dictionary.messages.optionsLoadFailed, locale])
 
-  useEffect(() => { loadData() }, [loadData])
-  useEffect(() => { loadOptions() }, [loadOptions])
+  useEffect(() => {
+    loadData()
+  }, [loadData])
+  useEffect(() => {
+    loadOptions()
+  }, [loadOptions])
 
   const refresh = async () => {
     await Promise.all([loadData(), loadOptions()])
     setRefreshKey(value => value + 1)
   }
 
-  const openCreate = () => { setPage(0); setEditing(null); setFormOpen(true); loadOptions() }
-  const openEdit = project => { setEditing(project); setFormOpen(true); loadOptions() }
-  const openDetail = (project, tab = 0) => { setDetailTab(tab); setDetailId(project.id) }
+  const openCreate = () => {
+    setPage(0)
+    setEditing(null)
+    setFormOpen(true)
+    loadOptions()
+  }
+
+  const openEdit = project => {
+    setEditing(project)
+    setFormOpen(true)
+    loadOptions()
+  }
+
+  const openDetail = (project, tab = 0) => {
+    setDetailTab(tab)
+    setDetailId(project.id)
+  }
 
   const remove = async () => {
     if (!deleteTarget) return
     setDeleting(true)
     const result = await deleteProject(deleteTarget.id, { locale })
 
-    if (result.success) { toast.success(result.message); setDeleteTarget(null); if (detailId === deleteTarget.id) setDetailId(null); await refresh() }
-    else toast.error(result.error || dictionary.messages.operationFailed)
+    if (result.success) {
+      toast.success(result.message)
+      setDeleteTarget(null)
+      if (detailId === deleteTarget.id) setDetailId(null)
+      await refresh()
+    } else toast.error(result.error || dictionary.messages.operationFailed)
     setDeleting(false)
   }
 
@@ -134,15 +203,50 @@ const ProjectsView = ({ locale, dictionary, taskDictionary, canCreate, canUpdate
   }
 
   const activeFilters = [searchInput.trim(), clientId, managerId, statusId, priorityId].filter(Boolean).length
-  const resetFilters = () => { setSearchInput(''); setSearch(''); setClientId(''); setManagerId(''); setStatusId(''); setPriorityId(''); setPage(0) }
-  const selectFilter = (label, value, setter, items, emptyLabel) => <CustomTextField select label={label} value={value} onChange={event => { setter(event.target.value); setPage(0) }} className='is-full'><MenuItem value=''>{emptyLabel}</MenuItem>{items.map(item => <MenuItem key={item.id} value={item.id}>{item.label || item.full_name || item.company_name}</MenuItem>)}</CustomTextField>
+
+  const resetFilters = () => {
+    setSearchInput('')
+    setSearch('')
+    setClientId('')
+    setManagerId('')
+    setStatusId('')
+    setPriorityId('')
+    setPage(0)
+  }
+
+  const selectFilter = (label, value, setter, items, emptyLabel) => (
+    <CustomTextField
+      select
+      label={label}
+      value={value}
+      onChange={event => {
+        setter(event.target.value)
+        setPage(0)
+      }}
+      className='is-full'
+    >
+      <MenuItem value=''>{emptyLabel}</MenuItem>
+      {items.map(item => (
+        <MenuItem key={item.id} value={item.id}>
+          {item.label || item.full_name || item.company_name}
+        </MenuItem>
+      ))}
+    </CustomTextField>
+  )
 
   return (
     <div className='flex flex-col gap-4'>
       <ProjectStatsCards summary={data.summary} locale={locale} currency={data.baseCurrency} dictionary={dictionary} />
       <Card className='border border-divider/70 shadow-sm'>
         <CardContent className='flex flex-wrap items-center justify-between gap-4'>
-          <CustomTextField label={dictionary.filters.search} placeholder={dictionary.filters.searchPlaceholder} value={searchInput} onChange={event => setSearchInput(event.target.value)} className='is-full sm:is-[360px]' slotProps={{ input: { startAdornment: <i className='tabler-search' /> } }} />
+          <CustomTextField
+            label={dictionary.filters.search}
+            placeholder={dictionary.filters.searchPlaceholder}
+            value={searchInput}
+            onChange={event => setSearchInput(event.target.value)}
+            className='is-full sm:is-[360px]'
+            slotProps={{ input: { startAdornment: <i className='tabler-search' /> } }}
+          />
           <div className='grid is-full grid-cols-1 gap-2 sm:flex sm:is-auto sm:flex-wrap sm:gap-3 sm:justify-end'>
             <ToggleButtonGroup
               exclusive
@@ -155,30 +259,153 @@ const ProjectsView = ({ locale, dictionary, taskDictionary, canCreate, canUpdate
                 }
               }}
             >
-              <ToggleButton value='TABLE'><i className='tabler-table mie-2' />{taskDictionary.views.table}</ToggleButton>
-              <ToggleButton value='KANBAN'><i className='tabler-layout-kanban mie-2' />{taskDictionary.views.kanban}</ToggleButton>
+              <ToggleButton value='TABLE'>
+                <i className='tabler-table mie-2' />
+                {taskDictionary.views.table}
+              </ToggleButton>
+              <ToggleButton value='KANBAN'>
+                <i className='tabler-layout-kanban mie-2' />
+                {taskDictionary.views.kanban}
+              </ToggleButton>
             </ToggleButtonGroup>
             <TableFiltersPopover activeCount={activeFilters} locale={locale}>
-              {selectFilter(dictionary.filters.client, clientId, setClientId, options.clients, dictionary.filters.allClients)}
-              {selectFilter(dictionary.filters.manager, managerId, setManagerId, options.staff, dictionary.filters.allManagers)}
-              {selectFilter(dictionary.filters.status, statusId, setStatusId, options.statuses, dictionary.filters.allStatuses)}
-              {selectFilter(dictionary.filters.priority, priorityId, setPriorityId, options.priorities, dictionary.filters.allPriorities)}
-              {activeFilters > 0 && <Button variant='tonal' color='secondary' onClick={resetFilters}>{dictionary.filters.clear}</Button>}
+              {selectFilter(
+                dictionary.filters.client,
+                clientId,
+                setClientId,
+                options.clients,
+                dictionary.filters.allClients
+              )}
+              {selectFilter(
+                dictionary.filters.manager,
+                managerId,
+                setManagerId,
+                options.staff,
+                dictionary.filters.allManagers
+              )}
+              {selectFilter(
+                dictionary.filters.status,
+                statusId,
+                setStatusId,
+                options.statuses,
+                dictionary.filters.allStatuses
+              )}
+              {selectFilter(
+                dictionary.filters.priority,
+                priorityId,
+                setPriorityId,
+                options.priorities,
+                dictionary.filters.allPriorities
+              )}
+              {activeFilters > 0 && (
+                <Button variant='tonal' color='secondary' onClick={resetFilters}>
+                  {dictionary.filters.clear}
+                </Button>
+              )}
             </TableFiltersPopover>
-            {canCreate && <Button variant='contained' startIcon={<i className='tabler-plus' />} onClick={openCreate}>{dictionary.actions.add}</Button>}
+            {canCreate && (
+              <Button
+                data-tour='primary-action-btn'
+                variant='contained'
+                startIcon={<i className='tabler-plus' />}
+                onClick={openCreate}
+              >
+                {dictionary.actions.add}
+              </Button>
+            )}
           </div>
         </CardContent>
         {view === 'KANBAN' ? (
           <CardContent>
-            <ProjectKanbanView data={data} loading={loading} statusUpdating={statusUpdating} locale={locale} dictionary={dictionary} canUpdate={canUpdate} canChangeStatus={canChangeStatus} canManageMembers={canManageMembers} canDelete={canDelete} onView={project => openDetail(project, 'overview')} onEdit={openEdit} onMembers={project => openDetail(project, 'members')} onDelete={setDeleteTarget} onStatusChange={changeStatus} />
+            <ProjectKanbanView
+              data={data}
+              loading={loading}
+              statusUpdating={statusUpdating}
+              locale={locale}
+              dictionary={dictionary}
+              canUpdate={canUpdate}
+              canChangeStatus={canChangeStatus}
+              canManageMembers={canManageMembers}
+              canDelete={canDelete}
+              onView={project => openDetail(project, 'overview')}
+              onEdit={openEdit}
+              onMembers={project => openDetail(project, 'members')}
+              onDelete={setDeleteTarget}
+              onStatusChange={changeStatus}
+            />
           </CardContent>
         ) : (
-          <ProjectTableView data={data} loading={loading} statusUpdating={statusUpdating} page={page} rowsPerPage={rowsPerPage} locale={locale} dictionary={dictionary} canCreate={canCreate} canUpdate={canUpdate} canChangeStatus={canChangeStatus} canManageMembers={canManageMembers} canDelete={canDelete} statusOptions={options.statuses} onPageChange={(_, value) => setPage(value)} onRowsPerPageChange={event => { setRowsPerPage(Number(event.target.value)); setPage(0) }} onView={project => openDetail(project, 'overview')} onEdit={openEdit} onMembers={project => openDetail(project, 'members')} onDelete={setDeleteTarget} onStatusChange={changeStatus} onAdd={openCreate} />
+          <ProjectTableView
+            data={data}
+            loading={loading}
+            statusUpdating={statusUpdating}
+            page={page}
+            rowsPerPage={rowsPerPage}
+            locale={locale}
+            dictionary={dictionary}
+            canCreate={canCreate}
+            canUpdate={canUpdate}
+            canChangeStatus={canChangeStatus}
+            canManageMembers={canManageMembers}
+            canDelete={canDelete}
+            statusOptions={options.statuses}
+            onPageChange={(_, value) => setPage(value)}
+            onRowsPerPageChange={event => {
+              setRowsPerPage(Number(event.target.value))
+              setPage(0)
+            }}
+            onView={project => openDetail(project, 'overview')}
+            onEdit={openEdit}
+            onMembers={project => openDetail(project, 'members')}
+            onDelete={setDeleteTarget}
+            onStatusChange={changeStatus}
+            onAdd={openCreate}
+          />
         )}
       </Card>
-      <ProjectFormDrawer open={formOpen} project={editing} options={options} locale={locale} dictionary={dictionary} onClose={() => setFormOpen(false)} onSaved={refresh} />
-      <ProjectDetailModal open={Boolean(detailId)} projectId={detailId} initialTab={detailTab} locale={locale} baseCurrency={data.baseCurrency} dictionary={dictionary} taskDictionary={taskDictionary} options={options} canUpdate={canUpdate} canManageMembers={canManageMembers} canManageContract={canManageContract} canAttachTimesheet={canAttachTimesheet} detailPermissions={detailPermissions} taskPermissions={taskPermissions} refreshKey={refreshKey} onClose={() => setDetailId(null)} onEdit={project => { setDetailId(null); openEdit(project) }} onChanged={refresh} />
-      <ConfirmationDeleteModal open={Boolean(deleteTarget)} title={dictionary.delete.title} description={dictionary.delete.description} itemName={deleteTarget?.project_code} confirmText={dictionary.actions.delete} cancelText={dictionary.actions.cancel} loading={deleting} onConfirm={remove} onClose={() => setDeleteTarget(null)} />
+      <ProjectFormDrawer
+        open={formOpen}
+        project={editing}
+        options={options}
+        locale={locale}
+        dictionary={dictionary}
+        onClose={() => setFormOpen(false)}
+        onSaved={refresh}
+      />
+      <ProjectDetailModal
+        open={Boolean(detailId)}
+        projectId={detailId}
+        initialTab={detailTab}
+        locale={locale}
+        baseCurrency={data.baseCurrency}
+        dictionary={dictionary}
+        taskDictionary={taskDictionary}
+        options={options}
+        canUpdate={canUpdate}
+        canManageMembers={canManageMembers}
+        canManageContract={canManageContract}
+        canAttachTimesheet={canAttachTimesheet}
+        detailPermissions={detailPermissions}
+        taskPermissions={taskPermissions}
+        refreshKey={refreshKey}
+        onClose={() => setDetailId(null)}
+        onEdit={project => {
+          setDetailId(null)
+          openEdit(project)
+        }}
+        onChanged={refresh}
+      />
+      <ConfirmationDeleteModal
+        open={Boolean(deleteTarget)}
+        title={dictionary.delete.title}
+        description={dictionary.delete.description}
+        itemName={deleteTarget?.project_code}
+        confirmText={dictionary.actions.delete}
+        cancelText={dictionary.actions.cancel}
+        loading={deleting}
+        onConfirm={remove}
+        onClose={() => setDeleteTarget(null)}
+      />
     </div>
   )
 }

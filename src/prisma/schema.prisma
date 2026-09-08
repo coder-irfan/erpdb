@@ -962,11 +962,15 @@ model smtpconfig {
 }
 
 model systemsetting {
-  id           String   @id @default("default")
-  lightLogoUrl String?
-  darkLogoUrl  String?
-  faviconUrl   String?
-  updatedAt    DateTime @updatedAt
+  id                  String   @id @default("default")
+  lightLogoUrl        String?
+  darkLogoUrl         String?
+  faviconUrl          String?
+  primaryColorLight   String   @default("#022483")
+  secondaryColorLight String   @default("#F38022")
+  primaryColorDark    String   @default("#366AFC")
+  secondaryColorDark  String   @default("#FF9D42")
+  updatedAt           DateTime @updatedAt
 }
 
 model task {

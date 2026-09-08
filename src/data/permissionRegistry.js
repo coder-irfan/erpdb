@@ -39,15 +39,27 @@ export const permissionRegistry = [
   permission('hrm_staff_salary:read', 'HRM', 'Employee profile tabs', 'View salary details in employee profiles', {
     impliedBy: ['hrm_staff:read', 'hrm:read']
   }),
-  permission('hrm_staff_contracts:read', 'HRM', 'Employee profile tabs', 'View the Contracts tab in employee profiles', {
-    impliedBy: ['hrm_staff:read', 'hrm_contract:read', 'hrm:read']
-  }),
+  permission(
+    'hrm_staff_contracts:read',
+    'HRM',
+    'Employee profile tabs',
+    'View the Contracts tab in employee profiles',
+    {
+      impliedBy: ['hrm_staff:read', 'hrm_contract:read', 'hrm:read']
+    }
+  ),
   permission('hrm_staff_contracts:print', 'HRM', 'Employee profile tabs', 'Print contracts from employee profiles', {
     impliedBy: ['hrm_contract:read', 'hrm_staff:read', 'hrm:read']
   }),
-  permission('hrm_staff_attendance:read', 'HRM', 'Employee profile tabs', 'View the Attendance tab in employee profiles', {
-    impliedBy: ['hrm_staff:read', 'hrm_timesheet:read', 'hrm:read']
-  }),
+  permission(
+    'hrm_staff_attendance:read',
+    'HRM',
+    'Employee profile tabs',
+    'View the Attendance tab in employee profiles',
+    {
+      impliedBy: ['hrm_staff:read', 'hrm_timesheet:read', 'hrm:read']
+    }
+  ),
   permission('hrm_contract:read', 'HRM', 'Employee contracts', 'View employee contracts', {
     impliedBy: ['hrm:read']
   }),
@@ -77,9 +89,15 @@ export const permissionRegistry = [
   permission('hrm_timesheet:update', 'HRM', 'Attendance & timesheets', 'Update attendance and timesheet records', {
     impliedBy: ['hrm_timesheet:write', 'hrm:write']
   }),
-  permission('hrm_timesheet:bulk_update', 'HRM', 'Attendance & timesheets', 'Bulk edit attendance and timesheet records', {
-    impliedBy: ['hrm_timesheet:write', 'hrm:write']
-  }),
+  permission(
+    'hrm_timesheet:bulk_update',
+    'HRM',
+    'Attendance & timesheets',
+    'Bulk edit attendance and timesheet records',
+    {
+      impliedBy: ['hrm_timesheet:write', 'hrm:write']
+    }
+  ),
   permission('hrm_timesheet:delete', 'HRM', 'Attendance & timesheets', 'Delete attendance and timesheet records', {
     impliedBy: ['hrm:delete']
   }),
@@ -233,12 +251,24 @@ export const permissionRegistry = [
   permission('contracts_invoice:print', 'Contracts', 'Contract invoices', 'Print or download contract invoices', {
     impliedBy: ['contracts_invoice:read', 'contracts:read', 'finance:read']
   }),
-  permission('contracts_notification:read', 'Contracts', 'Contract notifications', 'View contract expiration notifications', {
-    impliedBy: ['contracts:read']
-  }),
-  permission('contracts_notification:manage', 'Contracts', 'Contract notifications', 'Manage contract expiration notifications', {
-    impliedBy: ['contracts_notification:write', 'contracts:write']
-  }),
+  permission(
+    'contracts_notification:read',
+    'Contracts',
+    'Contract notifications',
+    'View contract expiration notifications',
+    {
+      impliedBy: ['contracts:read']
+    }
+  ),
+  permission(
+    'contracts_notification:manage',
+    'Contracts',
+    'Contract notifications',
+    'Manage contract expiration notifications',
+    {
+      impliedBy: ['contracts_notification:write', 'contracts:write']
+    }
+  ),
   legacy('contracts_notification:write', 'Contracts', 'Legacy contract notification write access'),
 
   legacy('crm:read', 'CRM', 'Legacy module-wide CRM read access'),
@@ -259,9 +289,15 @@ export const permissionRegistry = [
   permission('crm_client_contracts:read', 'CRM', 'Client detail tabs', 'View the Contracts tab in client details', {
     impliedBy: ['crm_client:read', 'crm:read']
   }),
-  permission('crm_client_invoices:read', 'CRM', 'Client detail tabs', 'View the Invoices and finance tab in client details', {
-    impliedBy: ['crm_client:read', 'crm:read']
-  }),
+  permission(
+    'crm_client_invoices:read',
+    'CRM',
+    'Client detail tabs',
+    'View the Invoices and finance tab in client details',
+    {
+      impliedBy: ['crm_client:read', 'crm:read']
+    }
+  ),
   permission('crm_client_activities:read', 'CRM', 'Client detail tabs', 'View client activity history', {
     impliedBy: ['crm_client:read', 'crm:read']
   }),
@@ -377,9 +413,15 @@ export const permissionRegistry = [
   permission('finance_expense:print', 'Finance', 'Expenses', 'Print expense vouchers', {
     impliedBy: ['finance_expense:read', 'finance:read']
   }),
-  permission('finance_expense:download_attachment', 'Finance', 'Expenses', 'Download expense receipts and attachments', {
-    impliedBy: ['finance_expense:read', 'finance:read']
-  }),
+  permission(
+    'finance_expense:download_attachment',
+    'Finance',
+    'Expenses',
+    'Download expense receipts and attachments',
+    {
+      impliedBy: ['finance_expense:read', 'finance:read']
+    }
+  ),
   permission('finance_salary:read', 'Finance', 'Salary & payroll', 'View salary and payroll records', {
     impliedBy: ['finance:read', 'hrm_payroll:read']
   }),
@@ -449,9 +491,15 @@ export const permissionRegistry = [
   permission('finance_inventory_movements:read', 'Finance', 'Inventory movements', 'View inventory movement history', {
     impliedBy: ['finance_inventory:read', 'finance:read']
   }),
-  permission('finance_inventory_movements:create', 'Finance', 'Inventory movements', 'Record stock adjustments and movements', {
-    impliedBy: ['finance_inventory:write', 'finance:write']
-  }),
+  permission(
+    'finance_inventory_movements:create',
+    'Finance',
+    'Inventory movements',
+    'Record stock adjustments and movements',
+    {
+      impliedBy: ['finance_inventory:write', 'finance:write']
+    }
+  ),
   permission('finance_reports:read', 'Finance', 'Financial reports', 'View financial analytical reports', {
     impliedBy: ['finance:read']
   }),
@@ -512,6 +560,9 @@ export const permissionRegistry = [
     impliedBy: ['setup.company.manage', 'setup:manage', 'settings:manage']
   }),
 
+  permission('support.tickets.view', 'Support & Help', 'Support tickets', 'View the Support & Feedback page'),
+  permission('support.tickets.create', 'Support & Help', 'Support tickets', 'Submit support and feedback tickets'),
+
   legacy('settings:manage', 'Settings', 'Legacy system settings management access'),
   legacy('settings_roles:manage', 'Settings', 'Legacy role and user access management permission'),
   permission('settings_roles:read', 'Settings', 'Roles & permissions', 'View roles and the permission matrix', {
@@ -520,9 +571,15 @@ export const permissionRegistry = [
   permission('settings_roles:create', 'Settings', 'Roles & permissions', 'Create custom roles', {
     impliedBy: ['settings_roles:manage', 'settings:manage']
   }),
-  permission('settings_roles:update_permissions', 'Settings', 'Roles & permissions', 'Update role permission assignments', {
-    impliedBy: ['settings_roles:manage', 'settings:manage']
-  }),
+  permission(
+    'settings_roles:update_permissions',
+    'Settings',
+    'Roles & permissions',
+    'Update role permission assignments',
+    {
+      impliedBy: ['settings_roles:manage', 'settings:manage']
+    }
+  ),
   permission('settings_roles:change_status', 'Settings', 'Roles & permissions', 'Activate or deactivate roles', {
     impliedBy: ['settings_roles:manage', 'settings:manage']
   }),
@@ -538,9 +595,15 @@ export const permissionRegistry = [
   permission('settings_users:assign_role', 'Settings', 'Users & invitations', 'Assign roles to users', {
     impliedBy: ['settings_roles:manage', 'settings:manage']
   }),
-  permission('settings_users:change_status', 'Settings', 'Users & invitations', 'Activate, suspend, or deactivate users', {
-    impliedBy: ['settings_roles:manage', 'settings:manage']
-  }),
+  permission(
+    'settings_users:change_status',
+    'Settings',
+    'Users & invitations',
+    'Activate, suspend, or deactivate users',
+    {
+      impliedBy: ['settings_roles:manage', 'settings:manage']
+    }
+  ),
   permission('settings_users:revoke_invitation', 'Settings', 'Users & invitations', 'Revoke pending user invitations', {
     impliedBy: ['settings_roles:manage', 'settings:manage']
   }),

@@ -26,7 +26,9 @@ const FILE_EXTENSIONS = {
   'image/svg+xml': 'svg',
   'image/x-icon': 'ico',
   'image/webp': 'webp',
-  'application/pdf': 'pdf'
+  'application/pdf': 'pdf',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
+  'text/plain': 'txt'
 }
 
 const MIME_ALIASES = {
@@ -47,6 +49,8 @@ const EXTENSION_MIME_TYPES = {
   '.png': 'image/png',
   '.pdf': 'application/pdf',
   '.svg': 'image/svg+xml',
+  '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  '.txt': 'text/plain',
   '.webp': 'image/webp'
 }
 
@@ -237,6 +241,22 @@ const UPLOAD_POLICIES = {
     maxSizeMB: MAX_GENERAL_UPLOAD_SIZE_MB,
     permissions: []
   },
+  supportAttachment: {
+    allowedMimeTypes: [
+      'image/avif',
+      'image/bmp',
+      'image/gif',
+      'image/jpeg',
+      'image/png',
+      'image/webp',
+      'application/pdf',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'text/plain'
+    ],
+    directory: 'support-attachments',
+    maxSizeMB: 4,
+    permissions: ['support.tickets.create']
+  },
   taskAttachment: {
     allowedMimeTypes: [...IMAGE_MIME_TYPES, 'application/pdf'],
     directory: 'task-attachments',
@@ -325,7 +345,22 @@ const prepareFileBuffer = (buffer, mimeTypeValue) => {
   if (mimeTypeValue === 'image/webp' && isWebp(buffer)) return buffer
   if (mimeTypeValue === 'image/x-icon' && isIcon(buffer)) return buffer
   if (mimeTypeValue === 'image/svg+xml') return sanitizeSvg(buffer)
-  if (mimeTypeValue === 'application/pdf' && buffer.length >= 5 && buffer.subarray(0, 5).toString('ascii') === '%PDF-') return buffer
+  if (mimeTypeValue === 'application/pdf' && buffer.length >= 5 && buffer.subarray(0, 5).toString('ascii') === '%PDF-')
+    return buffer
+
+  if (
+    mimeTypeValue === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' &&
+    buffer.length >= 4 &&
+    buffer.subarray(0, 4).equals(Buffer.from([0x50, 0x4b, 0x03, 0x04])) &&
+    buffer.includes(Buffer.from('[Content_Types].xml')) &&
+    buffer.includes(Buffer.from('word/'))
+  ) {
+    return buffer
+  }
+
+  if (mimeTypeValue === 'text/plain' && !buffer.includes(0) && Buffer.from(buffer.toString('utf8')).equals(buffer)) {
+    return buffer
+  }
 
   return null
 }
@@ -413,7 +448,16 @@ export const uploadFileAction = async formData => {
 
     const url = path.posix.join('/uploads', policy.directory, filename)
 
-    return { success: true, url, data: { url } }
+    return {
+      success: true,
+      url,
+      data: {
+        url,
+        originalName: path.basename(uploadedFile.name || filename),
+        mimeType: resolvedMimeType,
+        size: safeBuffer.length
+      }
+    }
   } catch {
     return failure('UPLOAD_FAILED', 'The file could not be uploaded. Please try again.')
   }

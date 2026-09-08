@@ -202,11 +202,11 @@ const NavSearch = ({ dictionary }) => {
   return (
     <>
       {isBreakpointReached || settings.layout === 'horizontal' ? (
-        <IconButton className='text-textPrimary' onClick={() => setOpen(true)}>
+        <IconButton data-tour='global-search' className='text-textPrimary' onClick={() => setOpen(true)}>
           <i className='tabler-search text-2xl' />
         </IconButton>
       ) : (
-        <div className='cursor-pointer' onClick={() => setOpen(true)}>
+        <div data-tour='global-search' className='cursor-pointer' onClick={() => setOpen(true)}>
           <IconButton className='text-textPrimary' onClick={() => setOpen(true)}>
             <i className='tabler-search text-2xl' />
           </IconButton>

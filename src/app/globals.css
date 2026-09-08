@@ -1,3 +1,5 @@
+@import 'driver.js/dist/driver.css';
+
 @layer theme, base, components, utilities;
 @import 'tailwindcss/theme.css' layer(theme) important;
 @import 'tailwindcss/utilities.css' layer(utilities) important;
@@ -244,6 +246,141 @@ body,
 .font-primary,
 [class*='locale-'] *:not([class^='tabler-']):not([class*=' tabler-']) {
   font-family: var(--font-primary);
+}
+
+/* Driver.js page tours */
+.driver-popover.dashboard-tour-popover {
+  box-sizing: border-box;
+  min-inline-size: min(300px, calc(100vw - 24px));
+  max-inline-size: min(380px, calc(100vw - 24px));
+  padding: 18px;
+  border: 1px solid var(--mui-palette-divider);
+  border-radius: 14px;
+  color: var(--mui-palette-text-primary);
+  background: var(--mui-palette-background-paper);
+  box-shadow: var(--mui-customShadows-xl);
+  font-family: var(--font-primary);
+  text-align: start;
+}
+
+.dashboard-tour-popover .driver-popover-title {
+  padding-inline-end: 30px;
+  color: var(--mui-palette-text-primary);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.dashboard-tour-popover .driver-popover-description {
+  margin-block-start: 7px;
+  color: var(--mui-palette-text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+
+.dashboard-tour-popover .driver-popover-close-btn {
+  inset-block-start: 10px;
+  left: auto;
+  right: auto;
+  inset-inline-end: 10px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--mui-palette-text-secondary);
+}
+
+.dashboard-tour-popover .driver-popover-close-btn:hover,
+.dashboard-tour-popover .driver-popover-close-btn:focus-visible {
+  color: var(--mui-palette-text-primary);
+  background: var(--mui-palette-action-hover);
+}
+
+.dashboard-tour-popover .driver-popover-footer {
+  gap: 12px;
+  margin-block-start: 18px;
+  text-align: start;
+}
+
+.dashboard-tour-popover .driver-popover-progress-text {
+  color: var(--mui-palette-text-secondary);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.dashboard-tour-popover .driver-popover-navigation-btns {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dashboard-tour-popover .driver-popover-navigation-btns button + button {
+  margin-inline-start: 0;
+}
+
+.dashboard-tour-popover .driver-popover-footer-btn {
+  padding: 7px 12px;
+  border-color: var(--mui-palette-divider);
+  border-radius: 8px;
+  color: var(--mui-palette-text-primary);
+  background: var(--mui-palette-background-paper);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.dashboard-tour-popover .driver-popover-next-btn,
+.dashboard-tour-popover .driver-popover-done-btn {
+  border-color: var(--mui-palette-primary-main);
+  color: var(--mui-palette-primary-contrastText);
+  background: var(--mui-palette-primary-main);
+}
+
+.dashboard-tour-popover .driver-popover-footer-btn:hover,
+.dashboard-tour-popover .driver-popover-footer-btn:focus-visible {
+  filter: brightness(0.96);
+}
+
+.dashboard-tour-popover .driver-popover-arrow {
+  border-color: var(--mui-palette-background-paper);
+}
+
+.dashboard-tour-popover .driver-popover-arrow-side-left {
+  border-top-color: transparent;
+  border-right-color: transparent;
+  border-bottom-color: transparent;
+}
+
+.dashboard-tour-popover .driver-popover-arrow-side-right {
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+  border-left-color: transparent;
+}
+
+.dashboard-tour-popover .driver-popover-arrow-side-top {
+  border-right-color: transparent;
+  border-bottom-color: transparent;
+  border-left-color: transparent;
+}
+
+.dashboard-tour-popover .driver-popover-arrow-side-bottom {
+  border-top-color: transparent;
+  border-right-color: transparent;
+  border-left-color: transparent;
+}
+
+@media (max-width: 480px) {
+  .driver-popover.dashboard-tour-popover {
+    padding: 14px;
+  }
+
+  .dashboard-tour-popover .driver-popover-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .dashboard-tour-popover .driver-popover-navigation-btns {
+    inline-size: 100%;
+  }
 }
 
 /* Keep numeric tokens intact when they appear in an RTL UI. */

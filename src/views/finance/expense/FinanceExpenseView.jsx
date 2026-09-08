@@ -48,7 +48,19 @@ const EMPTY_OPTIONS = {
   exchangeRate: '65.0000'
 }
 
-const FinanceExpenseView = ({ locale, dictionary, canCreate, canUpdate, canDelete, canApprove, canReject, canPay, canPrint, canDownloadAttachment, setup }) => {
+const FinanceExpenseView = ({
+  locale,
+  dictionary,
+  canCreate,
+  canUpdate,
+  canDelete,
+  canApprove,
+  canReject,
+  canPay,
+  canPrint,
+  canDownloadAttachment,
+  setup
+}) => {
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const [typeId, setTypeId] = useState('')
@@ -266,7 +278,12 @@ const FinanceExpenseView = ({ locale, dictionary, canCreate, canUpdate, canDelet
               )}
             </TableFiltersPopover>
             {canCreate && (
-              <Button variant='contained' startIcon={<i className='tabler-plus' />} onClick={openCreate}>
+              <Button
+                data-tour='primary-action-btn'
+                variant='contained'
+                startIcon={<i className='tabler-plus' />}
+                onClick={openCreate}
+              >
                 {dictionary.actions.add}
               </Button>
             )}

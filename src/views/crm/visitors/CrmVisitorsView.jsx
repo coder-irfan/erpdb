@@ -177,9 +177,21 @@ const CrmVisitorsView = ({ locale, dictionary, canCreate, canUpdate, canCheckout
           />
           <div className='grid is-full grid-cols-2 gap-2 sm:flex sm:is-auto sm:flex-wrap sm:gap-3 sm:justify-end'>
             <TableFiltersPopover
-              activeCount={Number(Boolean(searchInput.trim())) + Number(Boolean(hostId)) + Number(Boolean(status)) + Number(dateRange !== 'TODAY')}
+              activeCount={
+                Number(Boolean(searchInput.trim())) +
+                Number(Boolean(hostId)) +
+                Number(Boolean(status)) +
+                Number(dateRange !== 'TODAY')
+              }
               locale={locale}
-              onReset={() => { setSearchInput(''); setSearch(''); setHostId(''); setStatus(''); setDateRange('TODAY'); setPage(0) }}
+              onReset={() => {
+                setSearchInput('')
+                setSearch('')
+                setHostId('')
+                setStatus('')
+                setDateRange('TODAY')
+                setPage(0)
+              }}
             >
               <CustomTextField
                 select
@@ -243,6 +255,7 @@ const CrmVisitorsView = ({ locale, dictionary, canCreate, canUpdate, canCheckout
             </TableFiltersPopover>
             {canCreate && (
               <Button
+                data-tour='primary-action-btn'
                 variant='contained'
                 startIcon={<i className='tabler-user-plus' />}
                 aria-label={dictionary.actions.add}

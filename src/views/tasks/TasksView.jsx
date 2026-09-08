@@ -34,7 +34,19 @@ const EMPTY_DATA = {
 
 const EMPTY_OPTIONS = { projects: [], staff: [], statuses: [], priorities: [] }
 
-const TasksView = ({ locale, dictionary, canCreate, canUpdate, canChangeStatus, canLogHours, canDelete, detailPermissions = { subtasks: true, attachments: true, comments: true }, collaborationPermissions = { subtasks: false, attachments: false, comments: false }, fixedProjectId = '', embedded = false }) => {
+const TasksView = ({
+  locale,
+  dictionary,
+  canCreate,
+  canUpdate,
+  canChangeStatus,
+  canLogHours,
+  canDelete,
+  detailPermissions = { subtasks: true, attachments: true, comments: true },
+  collaborationPermissions = { subtasks: false, attachments: false, comments: false },
+  fixedProjectId = '',
+  embedded = false
+}) => {
   const [view, setView] = useState('KANBAN')
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
@@ -295,7 +307,12 @@ const TasksView = ({ locale, dictionary, canCreate, canUpdate, canChangeStatus, 
               )}
             </TableFiltersPopover>
             {canCreate && (
-              <Button variant='contained' startIcon={<i className='tabler-plus' />} onClick={openCreate}>
+              <Button
+                data-tour='primary-action-btn'
+                variant='contained'
+                startIcon={<i className='tabler-plus' />}
+                onClick={openCreate}
+              >
                 {dictionary.actions.add}
               </Button>
             )}

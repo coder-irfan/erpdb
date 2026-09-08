@@ -25,6 +25,7 @@ const Breadcrumbs = () => {
 
   return (
     <MuiBreadcrumbs
+      data-tour='page-header'
       separator={<span aria-hidden='true'>/</span>}
       aria-label='Breadcrumb'
       className='mb-4 text-xs text-muted-foreground text-textSecondary md:text-sm'

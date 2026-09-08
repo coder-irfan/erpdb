@@ -180,7 +180,7 @@ const KpiCard = ({ title, value, hint, trend, series, color = 'primary', icon, v
 )
 
 const KpiStrip = ({ items }) => (
-  <div className='no-scrollbar overflow-x-auto'>
+  <div data-tour='stats' className='no-scrollbar overflow-x-auto'>
     <div className='grid min-is-max grid-flow-col auto-cols-[285px] gap-4'>
       {items.map(({ key, ...item }) => (
         <div key={key} className='is-[285px] shrink-0'>
@@ -213,7 +213,7 @@ const CashFlowChart = ({ data, currency, locale, dictionary, loading }) => {
   const isRtl = locale === 'fa' || locale === 'ps'
 
   return (
-    <Card className='h-full border border-divider/70 shadow-sm'>
+    <Card data-tour='cash-flow-chart' className='h-full border border-divider/70 shadow-sm'>
       <PanelHeader title={dictionary.cashFlow.title} subtitle={dictionary.cashFlow.subtitle} />
       {loading ? (
         <ChartLoading />
@@ -857,7 +857,7 @@ const DashboardHome = ({ initialData, dictionary }) => {
 
   return (
     <div className='flex flex-col gap-5'>
-      <header className='flex flex-wrap items-center justify-between gap-4'>
+      <header data-tour='page-header' className='flex flex-wrap items-center justify-between gap-4'>
         <div className='flex min-is-0 items-center gap-3'>
           <UserAvatar user={data.user} size={44} />
           <div className='min-is-0'>
@@ -869,7 +869,7 @@ const DashboardHome = ({ initialData, dictionary }) => {
             </Typography>
           </div>
         </div>
-        <div className='flex flex-wrap items-center justify-end gap-2'>
+        <div data-tour='date-range-filters' className='flex flex-wrap items-center justify-end gap-2'>
           <Select
             size='small'
             value={periodKey}
@@ -945,7 +945,7 @@ const DashboardHome = ({ initialData, dictionary }) => {
       )}
 
       {urgentVisible ? (
-        <section>
+        <section data-tour='recent-activity'>
           <div className='mb-3'>
             <Typography variant='h6' className='font-semibold'>
               {dictionary.urgent.title}

@@ -1,5 +1,12 @@
 import { authorizeAction } from '@/libs/actionAuthorization'
 import { i18n } from '@/configs/i18n'
+import {
+  escapeEmailHtml,
+  getEmailBadge,
+  getEmailBranding,
+  getEmailNotice,
+  renderBrandedEmail
+} from '@/libs/email/template'
 import { prisma } from '@/libs/prisma'
 import {
   createSmtpTransport,
@@ -164,9 +171,24 @@ export async function POST(request) {
   try {
     const dictionary = await getDictionary(locale)
     const emailCopy = dictionary.emailSettings.testEmail
-    const direction = i18n.langDirection[locale]
-    const textAlign = direction === 'rtl' ? 'right' : 'left'
-    const { config, transporter } = await resolveCandidateTransport(payload?.config)
+
+    const [{ config, transporter }, branding] = await Promise.all([
+      resolveCandidateTransport(payload?.config),
+      getEmailBranding()
+    ])
+
+    const html = await renderBrandedEmail({
+      branding,
+      locale,
+      preheader: emailCopy.body,
+      eyebrow: 'Email delivery verification',
+      title: emailCopy.title,
+      content: `
+        <div style="margin-bottom:18px;">${getEmailBadge({ label: 'SMTP verified', branding, tone: 'success' })}</div>
+        <p style="margin:0;color:#334155;line-height:24px;">${escapeEmailHtml(emailCopy.body)}</p>
+        ${getEmailNotice({ title: 'Configuration source', content: `Delivered through ${config.smtpHost}.`, branding, tone: 'success' })}
+      `
+    })
 
     await transporter.verify()
     await transporter.sendMail({
@@ -174,14 +196,7 @@ export async function POST(request) {
       to: recipientEmail,
       subject: emailCopy.subject,
       text: emailCopy.body,
-      html: `
-        <div lang="${locale}" dir="${direction}" style="background:#f4f5fa;padding:32px 16px;font-family:Arial,sans-serif;color:#2f2b3d;text-align:${textAlign};">
-          <div style="max-width:560px;margin:0 auto;background:#fff;border-radius:12px;padding:32px;box-shadow:0 4px 18px rgba(47,43,61,.08);">
-            <h1 style="margin:0 0 16px;font-size:24px;">${emailCopy.title}</h1>
-            <p style="margin:0;line-height:1.6;">${emailCopy.body}</p>
-          </div>
-        </div>
-      `
+      html
     })
 
     try {

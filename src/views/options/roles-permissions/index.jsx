@@ -224,17 +224,20 @@ const RolesPermissionsView = ({
     <div className='flex flex-col md:gap-4 gap-2'>
       {initialError && <Alert severity='error'>{initialError}</Alert>}
 
-      {capabilities.rolesCreate && <div className='flex justify-end'>
-        <Button
-          variant='contained'
-          startIcon={<i className='tabler-shield-plus' />}
-          onClick={() => setCreateRoleOpen(true)}
-        >
-          {dictionary.createRole}
-        </Button>
-      </div>}
+      {capabilities.rolesCreate && (
+        <div className='flex justify-end'>
+          <Button
+            data-tour='primary-action-btn'
+            variant='contained'
+            startIcon={<i className='tabler-shield-plus' />}
+            onClick={() => setCreateRoleOpen(true)}
+          >
+            {dictionary.createRole}
+          </Button>
+        </div>
+      )}
 
-      <div className='grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3'>
+      <div data-tour='role-management' className='grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3'>
         {roles.map(role => {
           const assignedUsers = users.filter(user => user.roles.some(userRole => userRole.id === role.id)).length
           const isProtected = role.name === 'super_admin'
@@ -292,14 +295,16 @@ const RolesPermissionsView = ({
                   label={role.isActive ? dictionary.activeRole : dictionary.inactiveRole}
                 />
                 <div className='mt-auto flex flex-wrap gap-2'>
-                  {capabilities.rolesUpdatePermissions && <Button
-                    variant='tonal'
-                    startIcon={<i className='tabler-edit' />}
-                    disabled={isProtected}
-                    onClick={() => setPermissionRole(role)}
-                  >
-                    {dictionary.editPermissions}
-                  </Button>}
+                  {capabilities.rolesUpdatePermissions && (
+                    <Button
+                      variant='tonal'
+                      startIcon={<i className='tabler-edit' />}
+                      disabled={isProtected}
+                      onClick={() => setPermissionRole(role)}
+                    >
+                      {dictionary.editPermissions}
+                    </Button>
+                  )}
                   {capabilities.rolesDelete && !role.isSystem && (
                     <Button
                       variant='tonal'
@@ -318,44 +323,52 @@ const RolesPermissionsView = ({
         })}
       </div>
 
-      {capabilities.usersRead && <UsersTable
-        users={users}
-        roles={activeRoles}
-        locale={locale}
-        onInvite={() => setInviteOpen(true)}
-        onStatusChange={handleStatusChange}
-        onRoleChange={handleRoleChange}
-        onInvitationRevoke={handleInvitationRevoke}
-        onUserAccessRemove={handleUserAccessRemove}
-        translations={dictionary}
-        capabilities={capabilities}
-      />}
+      {capabilities.usersRead && (
+        <UsersTable
+          users={users}
+          roles={activeRoles}
+          locale={locale}
+          onInvite={() => setInviteOpen(true)}
+          onStatusChange={handleStatusChange}
+          onRoleChange={handleRoleChange}
+          onInvitationRevoke={handleInvitationRevoke}
+          onUserAccessRemove={handleUserAccessRemove}
+          translations={dictionary}
+          capabilities={capabilities}
+        />
+      )}
 
-      {capabilities.rolesUpdatePermissions && <PermissionDrawer
-        open={Boolean(permissionRole)}
-        role={permissionRole}
-        groups={permissionGroups}
-        onClose={() => setPermissionRole(null)}
-        onSave={handlePermissionSave}
-        translations={dictionary}
-      />}
+      {capabilities.rolesUpdatePermissions && (
+        <PermissionDrawer
+          open={Boolean(permissionRole)}
+          role={permissionRole}
+          groups={permissionGroups}
+          onClose={() => setPermissionRole(null)}
+          onSave={handlePermissionSave}
+          translations={dictionary}
+        />
+      )}
 
-      {capabilities.rolesCreate && <CreateRoleDialog
-        open={createRoleOpen}
-        groups={permissionGroups}
-        onClose={() => setCreateRoleOpen(false)}
-        onSubmit={handleRoleCreate}
-        translations={dictionary}
-      />}
+      {capabilities.rolesCreate && (
+        <CreateRoleDialog
+          open={createRoleOpen}
+          groups={permissionGroups}
+          onClose={() => setCreateRoleOpen(false)}
+          onSubmit={handleRoleCreate}
+          translations={dictionary}
+        />
+      )}
 
-      {capabilities.usersInvite && <InviteUserDialog
-        open={inviteOpen}
-        roles={activeRoles}
-        staff={staff}
-        onClose={() => setInviteOpen(false)}
-        onSubmit={handleInvite}
-        translations={dictionary}
-      />}
+      {capabilities.usersInvite && (
+        <InviteUserDialog
+          open={inviteOpen}
+          roles={activeRoles}
+          staff={staff}
+          onClose={() => setInviteOpen(false)}
+          onSubmit={handleInvite}
+          translations={dictionary}
+        />
+      )}
 
       <ConfirmationDeleteModal
         open={Boolean(roleToDelete)}

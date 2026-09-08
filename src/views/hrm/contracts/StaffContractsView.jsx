@@ -310,7 +310,12 @@ const StaffContractsView = ({
               </CustomTextField>
             </TableFiltersPopover>
             {canWrite && (
-              <Button variant='contained' startIcon={<i className='tabler-plus' />} onClick={openCreate}>
+              <Button
+                data-tour='primary-action-btn'
+                variant='contained'
+                startIcon={<i className='tabler-plus' />}
+                onClick={openCreate}
+              >
                 {dictionary.actions.add}
               </Button>
             )}

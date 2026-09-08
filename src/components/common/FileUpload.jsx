@@ -73,7 +73,8 @@ const FileUpload = ({
   previewHeight = 180,
   uploadType = 'image',
   translations = DEFAULT_TRANSLATIONS,
-  compact = false
+  compact = false,
+  disabled = false
 }) => {
   const copy = { ...DEFAULT_TRANSLATIONS, ...translations }
   const normalizedMaxSizeMB = Math.min(Math.max(Number(maxSizeMB) || 1, 1), 4)
@@ -83,6 +84,10 @@ const FileUpload = ({
   const [localPreviewMimeType, setLocalPreviewMimeType] = useState('')
   const previewUrl = localPreviewUrl || resolveUploadUrl(value)
   const isPdfPreview = localPreviewMimeType === 'application/pdf' || /\.pdf(?:$|[?#])/i.test(previewUrl || '')
+
+  const isImagePreview =
+    localPreviewMimeType.startsWith('image/') ||
+    /\.(?:avif|bmp|gif|jpe?g|png|svg|webp)(?:$|[?#])/i.test(previewUrl || '')
 
   useEffect(
     () => () => {
@@ -139,7 +144,7 @@ const FileUpload = ({
       return
     }
 
-    onChange?.(result.url)
+    onChange?.(result.url, result.data)
     setLocalPreviewUrl(null)
     setLocalPreviewMimeType('')
   }
@@ -156,7 +161,7 @@ const FileUpload = ({
 
   const { getInputProps, getRootProps, isDragActive, open } = useDropzone({
     accept: normalizedAccept,
-    disabled: isUploading,
+    disabled: isUploading || disabled,
     maxFiles: 1,
     maxSize: normalizedMaxSizeMB * 1024 * 1024,
     multiple: false,
@@ -177,10 +182,12 @@ const FileUpload = ({
         >
           <input {...getInputProps()} />
           <div className='relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded border border-divider bg-actionHover'>
-            {previewUrl && !isPdfPreview ? (
+            {previewUrl && isImagePreview ? (
               <img src={previewUrl} alt={copy.previewAlt} className='size-full object-contain p-1' />
-            ) : previewUrl ? (
+            ) : previewUrl && isPdfPreview ? (
               <i className='tabler-file-type-pdf text-4xl text-error' />
+            ) : previewUrl ? (
+              <i className='tabler-file-description text-4xl text-primary' />
             ) : (
               <i className='tabler-photo-plus text-3xl text-textSecondary' />
             )}
@@ -200,7 +207,7 @@ const FileUpload = ({
                 size='small'
                 variant={value ? 'tonal' : 'contained'}
                 onClick={open}
-                disabled={isUploading}
+                disabled={isUploading || disabled}
                 startIcon={<i className='tabler-upload' />}
               >
                 {value ? copy.replace : copy.upload}
@@ -212,7 +219,7 @@ const FileUpload = ({
                   color='error'
                   variant='text'
                   onClick={() => onChange?.(null)}
-                  disabled={isUploading}
+                  disabled={isUploading || disabled}
                   startIcon={<i className='tabler-trash' />}
                 >
                   {copy.remove}
@@ -234,17 +241,30 @@ const FileUpload = ({
         style={{ minHeight: previewHeight }}
       >
         <input {...getInputProps()} />
-        {previewUrl && !isPdfPreview ? (
+        {previewUrl && isImagePreview ? (
           <img
             src={previewUrl}
             alt={copy.previewAlt}
             className='max-is-full object-contain'
             style={{ maxHeight: previewHeight - 32 }}
           />
-        ) : previewUrl ? (
+        ) : previewUrl && isPdfPreview ? (
           <div className='flex flex-col items-center gap-2'>
             <i className='tabler-file-type-pdf text-5xl text-error' />
-            <Typography variant='body2'>{String(value || '').split('/').pop()}</Typography>
+            <Typography variant='body2'>
+              {String(value || '')
+                .split('/')
+                .pop()}
+            </Typography>
+          </div>
+        ) : previewUrl ? (
+          <div className='flex flex-col items-center gap-2'>
+            <i className='tabler-file-description text-5xl text-primary' />
+            <Typography variant='body2'>
+              {String(value || '')
+                .split('/')
+                .pop()}
+            </Typography>
           </div>
         ) : (
           <div className='flex flex-col items-center gap-2'>
@@ -267,7 +287,7 @@ const FileUpload = ({
           type='button'
           variant={value ? 'tonal' : 'contained'}
           onClick={open}
-          disabled={isUploading}
+          disabled={isUploading || disabled}
           startIcon={<i className='tabler-upload' />}
         >
           {value ? copy.replace : copy.browse}
@@ -278,7 +298,7 @@ const FileUpload = ({
             color='error'
             variant='tonal'
             onClick={() => onChange?.(null)}
-            disabled={isUploading}
+            disabled={isUploading || disabled}
             startIcon={<i className='tabler-trash' />}
           >
             {copy.remove}

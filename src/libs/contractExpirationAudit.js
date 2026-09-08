@@ -159,10 +159,7 @@ export const runContractExpirationAuditCore = async ({ locale = 'en', initiatedB
   const contracts = await prisma.contract.findMany({
     where: {
       status: { is: { value: 'ACTIVE' } },
-      OR: [
-        { auto_renew: true },
-        ...ranges.map(range => ({ end_date: { gte: range.start, lt: range.end } }))
-      ]
+      OR: [{ auto_renew: true }, ...ranges.map(range => ({ end_date: { gte: range.start, lt: range.end } }))]
     },
     select: {
       id: true,
@@ -218,7 +215,9 @@ export const runContractExpirationAuditCore = async ({ locale = 'en', initiatedB
               contractTitle: contract.title,
               endDate: contract.end_date,
               remainingDays,
-              companyName: setup.company_name
+              companyName: setup.company_name,
+              locale,
+              branding: setup
             })
         })
 
@@ -268,7 +267,9 @@ export const runContractExpirationAuditCore = async ({ locale = 'en', initiatedB
             contractTitle: contract.title,
             endDate: contract.end_date,
             remainingDays: reminder.days,
-            companyName: setup.company_name
+            companyName: setup.company_name,
+            locale,
+            branding: setup
           })
       })
     }

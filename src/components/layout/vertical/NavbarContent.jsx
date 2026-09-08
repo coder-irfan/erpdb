@@ -8,6 +8,7 @@ import ModeDropdown from '@components/layout/shared/ModeDropdown'
 import NotificationsDropdown from '@components/layout/shared/NotificationsDropdown'
 import NavSearch from '@components/layout/shared/search'
 import UserDropdown from '@components/layout/shared/UserDropdown'
+import GuideButton from '@components/layout/shared/GuideButton'
 import { LayoutToggle, SidebarCollapseToggle } from '@components/layout/shared/LayoutControls'
 import { verticalLayoutClasses } from '@layouts/utils/layoutClasses'
 
@@ -27,6 +28,7 @@ const NavbarContent = ({ dictionary }) => (
       <NavSearch dictionary={dictionary} />
     </div>
     <div className='flex shrink-0 flex-wrap items-center justify-end gap-0.5'>
+      <GuideButton />
       <LanguageDropdown />
       <CurrencyDropdown />
       <ModeDropdown />

@@ -262,7 +262,12 @@ const FinanceIncomeView = ({ locale, dictionary, canCreate, canUpdate, canMarkPa
               )}
             </TableFiltersPopover>
             {canCreate && (
-              <Button variant='contained' startIcon={<i className='tabler-plus' />} onClick={openCreate}>
+              <Button
+                data-tour='primary-action-btn'
+                variant='contained'
+                startIcon={<i className='tabler-plus' />}
+                onClick={openCreate}
+              >
                 {dictionary.actions.add}
               </Button>
             )}

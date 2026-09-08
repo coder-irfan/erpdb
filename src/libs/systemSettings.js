@@ -10,13 +10,17 @@ export const getBrandingSettings = async () => {
       select: {
         lightLogoUrl: true,
         darkLogoUrl: true,
-        faviconUrl: true
+        faviconUrl: true,
+        primaryColorLight: true,
+        secondaryColorLight: true,
+        primaryColorDark: true,
+        secondaryColorDark: true
       }
     })
 
     if (!settings) return DEFAULT_BRANDING
 
-    return settings
+    return { ...DEFAULT_BRANDING, ...settings }
   } catch {
     return DEFAULT_BRANDING
   }

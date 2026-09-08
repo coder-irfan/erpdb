@@ -73,7 +73,16 @@ const EMPTY_DATA = {
 
 const EMPTY_OPTIONS = { staff: [], baseCurrency: 'AFN', exchangeRate: '65.0000', company: null }
 
-const FinanceSalaryView = ({ locale, dictionary, canGenerate, canUpdate, canFinalize, canPay, canDelete, canPrint }) => {
+const FinanceSalaryView = ({
+  locale,
+  dictionary,
+  canGenerate,
+  canUpdate,
+  canFinalize,
+  canPay,
+  canDelete,
+  canPrint
+}) => {
   const [month, setMonth] = useState(previousCompletedMonth)
   const [monthInput, setMonthInput] = useState(previousCompletedMonth)
   const [searchInput, setSearchInput] = useState('')
@@ -300,6 +309,7 @@ const FinanceSalaryView = ({ locale, dictionary, canGenerate, canUpdate, canFina
             </TableFiltersPopover>
             {((!payrollGenerated && canGenerate) || (payrollGenerated && canFinalize)) && (
               <Button
+                data-tour='primary-action-btn'
                 variant={data.isPayrollFinalized ? 'tonal' : 'contained'}
                 color={data.isPayrollFinalized ? 'success' : payrollGenerated ? 'warning' : 'primary'}
                 startIcon={

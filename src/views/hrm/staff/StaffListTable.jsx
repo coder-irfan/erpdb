@@ -374,6 +374,7 @@ const StaffListTable = ({
               </TableFiltersPopover>
               {canCreate && (
                 <Button
+                  data-tour='primary-action-btn'
                   variant='contained'
                   startIcon={<i className='tabler-user-plus' />}
                   onClick={openCreateDrawer}

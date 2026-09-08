@@ -41,7 +41,16 @@ const EMPTY_DATA = {
   options: { statuses: [], paymentMethods: [], staff: [], baseCurrency: 'AFN', exchangeRate: '65.0000' }
 }
 
-const FinanceLoansView = ({ locale, dictionary, canCreate, canChangeStatus, canApproveAndDisburse, canRepay, canPrint, setup }) => {
+const FinanceLoansView = ({
+  locale,
+  dictionary,
+  canCreate,
+  canChangeStatus,
+  canApproveAndDisburse,
+  canRepay,
+  canPrint,
+  setup
+}) => {
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const [statusId, setStatusId] = useState('')
@@ -212,6 +221,7 @@ const FinanceLoansView = ({ locale, dictionary, canCreate, canChangeStatus, canA
             </TableFiltersPopover>
             {canCreate && (
               <Button
+                data-tour='primary-action-btn'
                 variant='contained'
                 startIcon={<i className='tabler-plus' />}
                 onClick={() => {

@@ -6,6 +6,10 @@ import FormControlLabel from '@mui/material/FormControlLabel'
 import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 
+const MODULE_ICONS = {
+  'Support & Help': 'tabler-lifebuoy'
+}
+
 const PermissionMatrix = ({ groups, selectedPermissionIds, onChange, translations, disabled = false }) => {
   const selectedIds = new Set(selectedPermissionIds)
 
@@ -46,7 +50,7 @@ const PermissionMatrix = ({ groups, selectedPermissionIds, onChange, translation
   }
 
   return (
-    <div className='flex flex-col gap-3'>
+    <div data-tour='permission-matrix' className='flex flex-col gap-3'>
       {groups.map((group, groupIndex) => {
         const selectedCount = group.permissions.filter(permission => selectedIds.has(permission.id)).length
         const allSelected = selectedCount === group.permissions.length && group.permissions.length > 0
@@ -59,18 +63,17 @@ const PermissionMatrix = ({ groups, selectedPermissionIds, onChange, translation
             elevation={0}
             className='overflow-hidden rounded-lg border border-divider before:hidden'
           >
-            <AccordionSummary
-              expandIcon={<i className='tabler-chevron-down' />}
-              className='bg-actionHover px-4'
-            >
+            <AccordionSummary expandIcon={<i className='tabler-chevron-down' />} className='bg-actionHover px-4'>
               <div className='flex w-full flex-wrap items-center justify-between gap-3 pe-2'>
                 <div className='flex items-center gap-3'>
                   <span className='flex size-9 items-center justify-center rounded bg-primaryLighter text-primary'>
-                    <i className='tabler-shield-check' />
+                    <i className={MODULE_ICONS[group.module] || 'tabler-shield-check'} />
                   </span>
                   <div>
                     <Typography variant='h6'>
-                      {translations.permissionModules?.[group.module] || group.module || translations.permissionModules?.Other}
+                      {translations.permissionModules?.[group.module] ||
+                        group.module ||
+                        translations.permissionModules?.Other}
                     </Typography>
                     <Typography variant='caption' color='text.secondary'>
                       {`${selectedCount}/${group.permissions.length} ${translations.permissions || 'permissions'}`}

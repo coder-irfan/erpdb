@@ -230,6 +230,7 @@ const SetupView = ({ dictionary, initialSettings, locale, canUpdate }) => {
           lightLogoUrl,
           darkLogoUrl,
           faviconUrl,
+          ...normalizedThemeColors,
           locale
         })
       })
@@ -263,7 +264,7 @@ const SetupView = ({ dictionary, initialSettings, locale, canUpdate }) => {
 
   return (
     <div className='flex flex-col gap-4'>
-      <Card>
+      <Card data-tour='setup-tabs'>
         <Tabs
           value={activeTab}
           onChange={(_, value) => setActiveTab(value)}
@@ -304,297 +305,303 @@ const SetupView = ({ dictionary, initialSettings, locale, canUpdate }) => {
         </Tabs>
       </Card>
 
-      {activeTab === 'general' && (
-        <SettingsCard title={dictionary.sections.generalTitle} description={dictionary.sections.generalDescription}>
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-            <CustomTextField
-              fullWidth
-              name='company_name'
-              label={dictionary.fields.companyName}
-              value={form.company_name}
-              onChange={updateField}
-            />
-            <CustomTextField
-              fullWidth
-              name='app_name'
-              label={dictionary.fields.appName}
-              value={form.app_name}
-              onChange={updateField}
-            />
-            <CustomTextField
-              fullWidth
-              type='email'
-              name='company_email'
-              label={dictionary.fields.companyEmail}
-              value={form.company_email}
-              onChange={updateField}
-            />
-            <CustomTextField
-              fullWidth
-              name='company_phone'
-              label={dictionary.fields.companyPhone}
-              value={form.company_phone}
-              onChange={updateField}
-            />
-            <CustomTextField
-              fullWidth
-              name='company_tax_id'
-              label={dictionary.fields.companyTaxId}
-              value={form.company_tax_id}
-              onChange={updateField}
-            />
-            <CustomTextField
-              fullWidth
-              name='company_address'
-              label={dictionary.fields.companyAddress}
-              value={form.company_address}
-              onChange={updateField}
-            />
-          </div>
-        </SettingsCard>
-      )}
-
-      {activeTab === 'localization' && (
-        <SettingsCard
-          title={dictionary.sections.localizationTitle}
-          description={dictionary.sections.localizationDescription}
-        >
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-            <CustomTextField
-              select
-              fullWidth
-              name='currency_code'
-              label={dictionary.fields.baseCurrency}
-              value={form.currency_code}
-              onChange={updateField}
-              sx={{ '& .MuiInputBase-root': { backgroundColor: 'transparent' } }}
-            >
-              <MenuItem value='AFN'>AFN</MenuItem>
-              <MenuItem value='USD'>USD</MenuItem>
-            </CustomTextField>
-            <CustomTextField
-              fullWidth
-              type='number'
-              name='usd_afn_exchange_rate'
-              label={dictionary.fields.exchangeRate}
-              value={form.usd_afn_exchange_rate}
-              slotProps={{ htmlInput: { min: 0.0001, step: 0.0001 } }}
-              onChange={updateField}
-              sx={{ '& .MuiInputBase-root': { backgroundColor: 'transparent' } }}
-            />
-            <NativeDateTimeInput
-              fullWidth
-              mode='time'
-              locale={locale}
-              name='default_work_start'
-              label={dictionary.fields.workStart}
-              value={form.default_work_start}
-              slotProps={{ inputLabel: { shrink: true } }}
-              onChange={updateField}
-            />
-            <NativeDateTimeInput
-              fullWidth
-              mode='time'
-              locale={locale}
-              name='default_work_end'
-              label={dictionary.fields.workEnd}
-              value={form.default_work_end}
-              slotProps={{ inputLabel: { shrink: true } }}
-              onChange={updateField}
-            />
-          </div>
-        </SettingsCard>
-      )}
-
-      {activeTab === 'branding' && (
-        <SettingsCard title={dictionary.sections.brandingTitle} description={dictionary.sections.brandingDescription}>
-          <div className='flex flex-col gap-6 md:gap-10 lg:gap-12'>
+      <div data-tour='setup-form'>
+        {activeTab === 'general' && (
+          <SettingsCard title={dictionary.sections.generalTitle} description={dictionary.sections.generalDescription}>
             <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-              <FileUpload
-                compact
-                value={companyLogo}
-                onChange={setCompanyLogo}
-                label={dictionary.companyLogo}
-                accept={LOGO_ACCEPT}
-                maxSizeMB={2}
-                uploadType='logo'
-                translations={dictionary.upload}
+              <CustomTextField
+                fullWidth
+                name='company_name'
+                label={dictionary.fields.companyName}
+                value={form.company_name}
+                onChange={updateField}
               />
-              <FileUpload
-                compact
-                value={signatoryStamp}
-                onChange={setSignatoryStamp}
-                label={dictionary.signatoryStamp}
-                accept={LOGO_ACCEPT}
-                maxSizeMB={2}
-                uploadType='image'
-                translations={dictionary.upload}
+              <CustomTextField
+                fullWidth
+                name='app_name'
+                label={dictionary.fields.appName}
+                value={form.app_name}
+                onChange={updateField}
               />
-            </div>
-            <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
-              <FileUpload
-                compact
-                value={lightLogoUrl}
-                onChange={setLightLogoUrl}
-                label={dictionary.lightLogo}
-                accept={LOGO_ACCEPT}
-                maxSizeMB={2}
-                uploadType='logo'
-                translations={dictionary.upload}
+              <CustomTextField
+                fullWidth
+                type='email'
+                name='company_email'
+                label={dictionary.fields.companyEmail}
+                value={form.company_email}
+                onChange={updateField}
               />
-              <FileUpload
-                compact
-                value={darkLogoUrl}
-                onChange={setDarkLogoUrl}
-                label={dictionary.darkLogo}
-                accept={LOGO_ACCEPT}
-                maxSizeMB={2}
-                uploadType='logo'
-                translations={dictionary.upload}
+              <CustomTextField
+                fullWidth
+                name='company_phone'
+                label={dictionary.fields.companyPhone}
+                value={form.company_phone}
+                onChange={updateField}
               />
-              <FileUpload
-                compact
-                value={faviconUrl}
-                onChange={setFaviconUrl}
-                label={dictionary.favicon}
-                accept={FAVICON_ACCEPT}
-                maxSizeMB={1}
-                uploadType='favicon'
-                translations={{
-                  ...dictionary.upload,
-                  fileHint: dictionary.faviconFileHint,
-                  previewAlt: dictionary.faviconPreviewAlt,
-                  unsupportedType: dictionary.faviconUnsupportedType
-                }}
+              <CustomTextField
+                fullWidth
+                name='company_tax_id'
+                label={dictionary.fields.companyTaxId}
+                value={form.company_tax_id}
+                onChange={updateField}
+              />
+              <CustomTextField
+                fullWidth
+                name='company_address'
+                label={dictionary.fields.companyAddress}
+                value={form.company_address}
+                onChange={updateField}
               />
             </div>
-          </div>
-        </SettingsCard>
-      )}
+          </SettingsCard>
+        )}
 
-      {activeTab === 'signatories' && (
-        <SettingsCard
-          title={dictionary.sections.signatoriesTitle}
-          description={dictionary.sections.signatoriesDescription}
-        >
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-            <CustomTextField
-              fullWidth
-              name='signatory_name'
-              label={dictionary.fields.signatoryName}
-              value={form.signatory_name}
-              onChange={updateField}
-            />
-            <CustomTextField
-              fullWidth
-              name='signatory_title'
-              label={dictionary.fields.signatoryTitle}
-              value={form.signatory_title}
-              onChange={updateField}
-            />
-          </div>
-        </SettingsCard>
-      )}
+        {activeTab === 'localization' && (
+          <SettingsCard
+            title={dictionary.sections.localizationTitle}
+            description={dictionary.sections.localizationDescription}
+          >
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+              <CustomTextField
+                select
+                fullWidth
+                name='currency_code'
+                label={dictionary.fields.baseCurrency}
+                value={form.currency_code}
+                onChange={updateField}
+                sx={{ '& .MuiInputBase-root': { backgroundColor: 'transparent' } }}
+              >
+                <MenuItem value='AFN'>AFN</MenuItem>
+                <MenuItem value='USD'>USD</MenuItem>
+              </CustomTextField>
+              <CustomTextField
+                fullWidth
+                type='number'
+                name='usd_afn_exchange_rate'
+                label={dictionary.fields.exchangeRate}
+                value={form.usd_afn_exchange_rate}
+                slotProps={{ htmlInput: { min: 0.0001, step: 0.0001 } }}
+                onChange={updateField}
+                sx={{ '& .MuiInputBase-root': { backgroundColor: 'transparent' } }}
+              />
+              <NativeDateTimeInput
+                fullWidth
+                mode='time'
+                locale={locale}
+                name='default_work_start'
+                label={dictionary.fields.workStart}
+                value={form.default_work_start}
+                slotProps={{ inputLabel: { shrink: true } }}
+                onChange={updateField}
+              />
+              <NativeDateTimeInput
+                fullWidth
+                mode='time'
+                locale={locale}
+                name='default_work_end'
+                label={dictionary.fields.workEnd}
+                value={form.default_work_end}
+                slotProps={{ inputLabel: { shrink: true } }}
+                onChange={updateField}
+              />
+            </div>
+          </SettingsCard>
+        )}
 
-      {activeTab === 'theme' && (
-        <SettingsCard title={dictionary.sections.themeTitle} description={dictionary.sections.themeDescription}>
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-            <Card variant='outlined'>
-              <CardContent className='flex flex-col gap-4'>
-                <div className='flex items-center gap-3'>
-                  <span className='flex size-10 items-center justify-center rounded bg-primaryLighter text-primary'>
-                    <i className='tabler-sun text-xl' />
-                  </span>
-                  <div>
-                    <Typography variant='h6'>{dictionary.theme.lightThemeTitle}</Typography>
-                    <Typography variant='body2' color='text.secondary'>
-                      {dictionary.theme.lightThemeDescription}
-                    </Typography>
-                  </div>
-                </div>
-                <ThemeColorControl
-                  name='primary_color_light'
-                  label={dictionary.fields.primaryColorLight}
-                  description={dictionary.theme.primaryDescription}
-                  value={form.primary_color_light}
-                  fallback={themeConfig.primaryColorLight}
-                  onChange={updateField}
-                  dictionary={dictionary.theme}
+        {activeTab === 'branding' && (
+          <SettingsCard title={dictionary.sections.brandingTitle} description={dictionary.sections.brandingDescription}>
+            <div className='flex flex-col gap-6 md:gap-10 lg:gap-12'>
+              <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+                <FileUpload
+                  compact
+                  value={companyLogo}
+                  onChange={setCompanyLogo}
+                  label={dictionary.companyLogo}
+                  accept={LOGO_ACCEPT}
+                  maxSizeMB={2}
+                  uploadType='logo'
+                  translations={dictionary.upload}
                 />
-                <ThemeColorControl
-                  name='secondary_color_light'
-                  label={dictionary.fields.secondaryColorLight}
-                  description={dictionary.theme.secondaryDescription}
-                  value={form.secondary_color_light}
-                  fallback={themeConfig.secondaryColorLight}
-                  onChange={updateField}
-                  dictionary={dictionary.theme}
+                <FileUpload
+                  compact
+                  value={signatoryStamp}
+                  onChange={setSignatoryStamp}
+                  label={dictionary.signatoryStamp}
+                  accept={LOGO_ACCEPT}
+                  maxSizeMB={2}
+                  uploadType='image'
+                  translations={dictionary.upload}
                 />
-                <div
-                  className='rounded-lg border border-divider p-4'
-                  style={{
-                    background: `linear-gradient(135deg, ${normalizeHex(form.primary_color_light) || themeConfig.primaryColorLight}, ${normalizeHex(form.secondary_color_light) || themeConfig.secondaryColorLight})`
+              </div>
+              <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
+                <FileUpload
+                  compact
+                  value={lightLogoUrl}
+                  onChange={setLightLogoUrl}
+                  label={dictionary.lightLogo}
+                  accept={LOGO_ACCEPT}
+                  maxSizeMB={2}
+                  uploadType='logo'
+                  translations={dictionary.upload}
+                />
+                <FileUpload
+                  compact
+                  value={darkLogoUrl}
+                  onChange={setDarkLogoUrl}
+                  label={dictionary.darkLogo}
+                  accept={LOGO_ACCEPT}
+                  maxSizeMB={2}
+                  uploadType='logo'
+                  translations={dictionary.upload}
+                />
+                <FileUpload
+                  compact
+                  value={faviconUrl}
+                  onChange={setFaviconUrl}
+                  label={dictionary.favicon}
+                  accept={FAVICON_ACCEPT}
+                  maxSizeMB={1}
+                  uploadType='favicon'
+                  translations={{
+                    ...dictionary.upload,
+                    fileHint: dictionary.faviconFileHint,
+                    previewAlt: dictionary.faviconPreviewAlt,
+                    unsupportedType: dictionary.faviconUnsupportedType
                   }}
-                >
-                  <Typography className='font-semibold text-white'>{dictionary.theme.livePreview}</Typography>
-                </div>
-              </CardContent>
-            </Card>
-            <Card variant='outlined'>
-              <CardContent className='flex flex-col gap-4'>
-                <div className='flex items-center gap-3'>
-                  <span className='flex size-10 items-center justify-center rounded bg-actionSelected text-textPrimary'>
-                    <i className='tabler-moon-stars text-xl' />
-                  </span>
-                  <div>
-                    <Typography variant='h6'>{dictionary.theme.darkThemeTitle}</Typography>
-                    <Typography variant='body2' color='text.secondary'>
-                      {dictionary.theme.darkThemeDescription}
-                    </Typography>
+                />
+              </div>
+            </div>
+          </SettingsCard>
+        )}
+
+        {activeTab === 'signatories' && (
+          <SettingsCard
+            title={dictionary.sections.signatoriesTitle}
+            description={dictionary.sections.signatoriesDescription}
+          >
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+              <CustomTextField
+                fullWidth
+                name='signatory_name'
+                label={dictionary.fields.signatoryName}
+                value={form.signatory_name}
+                onChange={updateField}
+              />
+              <CustomTextField
+                fullWidth
+                name='signatory_title'
+                label={dictionary.fields.signatoryTitle}
+                value={form.signatory_title}
+                onChange={updateField}
+              />
+            </div>
+          </SettingsCard>
+        )}
+
+        {activeTab === 'theme' && (
+          <SettingsCard title={dictionary.sections.themeTitle} description={dictionary.sections.themeDescription}>
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+              <Card variant='outlined'>
+                <CardContent className='flex flex-col gap-4'>
+                  <div className='flex items-center gap-3'>
+                    <span className='flex size-10 items-center justify-center rounded bg-primaryLighter text-primary'>
+                      <i className='tabler-sun text-xl' />
+                    </span>
+                    <div>
+                      <Typography variant='h6'>{dictionary.theme.lightThemeTitle}</Typography>
+                      <Typography variant='body2' color='text.secondary'>
+                        {dictionary.theme.lightThemeDescription}
+                      </Typography>
+                    </div>
                   </div>
-                </div>
-                <ThemeColorControl
-                  name='primary_color_dark'
-                  label={dictionary.fields.primaryColorDark}
-                  description={dictionary.theme.primaryDescription}
-                  value={form.primary_color_dark}
-                  fallback={themeConfig.primaryColorDark}
-                  onChange={updateField}
-                  dictionary={dictionary.theme}
-                />
-                <ThemeColorControl
-                  name='secondary_color_dark'
-                  label={dictionary.fields.secondaryColorDark}
-                  description={dictionary.theme.secondaryDescription}
-                  value={form.secondary_color_dark}
-                  fallback={themeConfig.secondaryColorDark}
-                  onChange={updateField}
-                  dictionary={dictionary.theme}
-                />
-                <div
-                  className='rounded-lg border border-white/15 p-4'
-                  style={{
-                    background: `linear-gradient(135deg, ${normalizeHex(form.primary_color_dark) || themeConfig.primaryColorDark}, ${normalizeHex(form.secondary_color_dark) || themeConfig.secondaryColorDark})`
-                  }}
-                >
-                  <Typography className='font-semibold text-white'>{dictionary.theme.livePreview}</Typography>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </SettingsCard>
-      )}
+                  <ThemeColorControl
+                    name='primary_color_light'
+                    label={dictionary.fields.primaryColorLight}
+                    description={dictionary.theme.primaryDescription}
+                    value={form.primary_color_light}
+                    fallback={themeConfig.primaryColorLight}
+                    onChange={updateField}
+                    dictionary={dictionary.theme}
+                  />
+                  <ThemeColorControl
+                    name='secondary_color_light'
+                    label={dictionary.fields.secondaryColorLight}
+                    description={dictionary.theme.secondaryDescription}
+                    value={form.secondary_color_light}
+                    fallback={themeConfig.secondaryColorLight}
+                    onChange={updateField}
+                    dictionary={dictionary.theme}
+                  />
+                  <div
+                    className='rounded-lg border border-divider p-4'
+                    style={{
+                      background: `linear-gradient(135deg, ${normalizeHex(form.primary_color_light) || themeConfig.primaryColorLight}, ${normalizeHex(form.secondary_color_light) || themeConfig.secondaryColorLight})`
+                    }}
+                  >
+                    <Typography className='font-semibold text-white'>{dictionary.theme.livePreview}</Typography>
+                  </div>
+                </CardContent>
+              </Card>
+              <Card variant='outlined'>
+                <CardContent className='flex flex-col gap-4'>
+                  <div className='flex items-center gap-3'>
+                    <span className='flex size-10 items-center justify-center rounded bg-actionSelected text-textPrimary'>
+                      <i className='tabler-moon-stars text-xl' />
+                    </span>
+                    <div>
+                      <Typography variant='h6'>{dictionary.theme.darkThemeTitle}</Typography>
+                      <Typography variant='body2' color='text.secondary'>
+                        {dictionary.theme.darkThemeDescription}
+                      </Typography>
+                    </div>
+                  </div>
+                  <ThemeColorControl
+                    name='primary_color_dark'
+                    label={dictionary.fields.primaryColorDark}
+                    description={dictionary.theme.primaryDescription}
+                    value={form.primary_color_dark}
+                    fallback={themeConfig.primaryColorDark}
+                    onChange={updateField}
+                    dictionary={dictionary.theme}
+                  />
+                  <ThemeColorControl
+                    name='secondary_color_dark'
+                    label={dictionary.fields.secondaryColorDark}
+                    description={dictionary.theme.secondaryDescription}
+                    value={form.secondary_color_dark}
+                    fallback={themeConfig.secondaryColorDark}
+                    onChange={updateField}
+                    dictionary={dictionary.theme}
+                  />
+                  <div
+                    className='rounded-lg border border-white/15 p-4'
+                    style={{
+                      background: `linear-gradient(135deg, ${normalizeHex(form.primary_color_dark) || themeConfig.primaryColorDark}, ${normalizeHex(form.secondary_color_dark) || themeConfig.secondaryColorDark})`
+                    }}
+                  >
+                    <Typography className='font-semibold text-white'>{dictionary.theme.livePreview}</Typography>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </SettingsCard>
+        )}
+      </div>
 
       <div className='sticky bottom-4 z-10 flex justify-end rounded bg-backgroundPaper/90 p-4 shadow-md backdrop-blur'>
         <div className='flex gap-3'>
-          {canUpdate && <Button variant='tonal' color='secondary' onClick={handleCancel} disabled={isSaving}>
-            {dictionary.cancel}
-          </Button>}
-          {canUpdate && <Button variant='contained' onClick={handleSave} disabled={isSaving}>
-            <LoadingButtonContent loading={isSaving} loadingLabel={dictionary.saving}>
-              {dictionary.saveAll}
-            </LoadingButtonContent>
-          </Button>}
+          {canUpdate && (
+            <Button variant='tonal' color='secondary' onClick={handleCancel} disabled={isSaving}>
+              {dictionary.cancel}
+            </Button>
+          )}
+          {canUpdate && (
+            <Button data-tour='primary-action-btn' variant='contained' onClick={handleSave} disabled={isSaving}>
+              <LoadingButtonContent loading={isSaving} loadingLabel={dictionary.saving}>
+                {dictionary.saveAll}
+              </LoadingButtonContent>
+            </Button>
+          )}
         </div>
       </div>
 

@@ -22,6 +22,7 @@ const LayoutContent = ({ children }) => {
 
   return (
     <StyledMain
+      data-tour='main-content'
       isContentCompact={contentCompact}
       className={classnames(verticalLayoutClasses.content, 'flex-auto', {
         [`${verticalLayoutClasses.contentCompact} is-full`]: contentCompact,

@@ -15,8 +15,12 @@ import { hasAnyPermission, hasPermission } from '@/utils/rbac'
 
 const SETUP_READ_PERMISSIONS = ['setup_company:read']
 const SETUP_UPDATE_PERMISSIONS = ['setup_company:update', 'setup_branding:update']
-const SAFE_IMAGE_PATH = /^\/(?:images|uploads\/(?:images|logos))\/[a-zA-Z0-9/_-]+\.(?:avif|bmp|gif|ico|jpe?g|png|svg|webp)$/
-const SAFE_FAVICON_PATH = /^(?:\/favicon\.ico|\/(?:images|uploads\/(?:favicons|images))\/[a-zA-Z0-9/_-]+\.(?:ico|png|svg))$/
+
+const SAFE_IMAGE_PATH =
+  /^\/(?:images|uploads\/(?:images|logos))\/[a-zA-Z0-9/_-]+\.(?:avif|bmp|gif|ico|jpe?g|png|svg|webp)$/
+
+const SAFE_FAVICON_PATH =
+  /^(?:\/favicon\.ico|\/(?:images|uploads\/(?:favicons|images))\/[a-zA-Z0-9/_-]+\.(?:ico|png|svg))$/
 
 const jsonError = (error, status, code) => Response.json({ success: false, error, code }, { status })
 
@@ -82,8 +86,8 @@ const rebaseStoredAmounts = async (transaction, baseCurrency) => {
 
 const refreshCurrentCompensationRates = async (transaction, baseCurrency, exchangeRate) => {
   const staff = await transaction.hrmstaff.findMany({
-      select: { id: true, salary: true, salary_currency: true }
-    })
+    select: { id: true, salary: true, salary_currency: true }
+  })
 
   for (const member of staff) {
     await transaction.hrmstaff.update({
@@ -96,7 +100,6 @@ const refreshCurrentCompensationRates = async (transaction, baseCurrency, exchan
       }
     })
   }
-
 }
 
 const normalizeLocalPath = (value, pattern) => {
@@ -163,15 +166,17 @@ export async function PUT(request) {
     signatory_title: payload?.signatory_title || '',
     signatory_stamp: payload?.signatory_stamp || '',
     currency_code: SYSTEM_BASE_CURRENCY,
-    usd_afn_exchange_rate: String(
-      payload?.usd_afn_exchange_rate || DEFAULT_COMPANY_SETUP.usd_afn_exchange_rate
-    ),
+    usd_afn_exchange_rate: String(payload?.usd_afn_exchange_rate || DEFAULT_COMPANY_SETUP.usd_afn_exchange_rate),
     default_work_start: payload?.default_work_start || DEFAULT_COMPANY_SETUP.default_work_start,
     default_work_end: payload?.default_work_end || DEFAULT_COMPANY_SETUP.default_work_end,
     weekend_days: '5',
     lightLogoUrl: payload?.lightLogoUrl || '',
     darkLogoUrl: payload?.darkLogoUrl || '',
     faviconUrl: payload?.faviconUrl || '',
+    primaryColorLight: payload?.primaryColorLight,
+    secondaryColorLight: payload?.secondaryColorLight,
+    primaryColorDark: payload?.primaryColorDark,
+    secondaryColorDark: payload?.secondaryColorDark,
     updateNavigationBranding: payload?.updateNavigationBranding ?? true
   })
 
@@ -248,8 +253,25 @@ export async function PUT(request) {
 
       await transaction.systemsetting.upsert({
         where: { id: SYSTEM_SETTING_ID },
-        update: { lightLogoUrl, darkLogoUrl, faviconUrl },
-        create: { id: SYSTEM_SETTING_ID, lightLogoUrl, darkLogoUrl, faviconUrl }
+        update: {
+          lightLogoUrl,
+          darkLogoUrl,
+          faviconUrl,
+          primaryColorLight: validation.output.primaryColorLight,
+          secondaryColorLight: validation.output.secondaryColorLight,
+          primaryColorDark: validation.output.primaryColorDark,
+          secondaryColorDark: validation.output.secondaryColorDark
+        },
+        create: {
+          id: SYSTEM_SETTING_ID,
+          lightLogoUrl,
+          darkLogoUrl,
+          faviconUrl,
+          primaryColorLight: validation.output.primaryColorLight,
+          secondaryColorLight: validation.output.secondaryColorLight,
+          primaryColorDark: validation.output.primaryColorDark,
+          secondaryColorDark: validation.output.secondaryColorDark
+        }
       })
 
       const previousBaseCurrency = currentSetup?.currency_code || DEFAULT_COMPANY_SETUP.currency_code
@@ -268,11 +290,7 @@ export async function PUT(request) {
         previousBaseCurrency !== SYSTEM_BASE_CURRENCY ||
         Math.abs(previousExchangeRate - nextExchangeRate) > 0.00005
       ) {
-        await refreshCurrentCompensationRates(
-          transaction,
-          SYSTEM_BASE_CURRENCY,
-          nextExchangeRate
-        )
+        await refreshCurrentCompensationRates(transaction, SYSTEM_BASE_CURRENCY, nextExchangeRate)
       }
 
       await transaction.auditlog.create({
@@ -282,6 +300,8 @@ export async function PUT(request) {
           module: 'SETUP',
           details: {
             companyName: validation.output.company_name,
+            primaryColor: validation.output.primaryColorLight,
+            secondaryColor: validation.output.secondaryColorLight,
             baseCurrency: SYSTEM_BASE_CURRENCY,
             previousBaseCurrency,
             previousUsdAfnExchangeRate: previousExchangeRate,
@@ -299,7 +319,16 @@ export async function PUT(request) {
 
     return Response.json({
       success: true,
-      data: { ...company, lightLogoUrl, darkLogoUrl, faviconUrl },
+      data: {
+        ...company,
+        lightLogoUrl,
+        darkLogoUrl,
+        faviconUrl,
+        primaryColorLight: validation.output.primaryColorLight,
+        secondaryColorLight: validation.output.secondaryColorLight,
+        primaryColorDark: validation.output.primaryColorDark,
+        secondaryColorDark: validation.output.secondaryColorDark
+      },
       message: 'Company letterhead and branding settings saved successfully.'
     })
   } catch {

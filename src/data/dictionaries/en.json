@@ -143,6 +143,7 @@
     "setupSettings": "Setup",
     "companySetup": "Company Setup",
     "systemAuditLogs": "System Audit Logs",
+    "supportFeedback": "Support & Feedback",
     "invoiceOptions": "Invoice Options",
     "incomeCategories": "Income Categories",
     "expenseCategories": "Expense Categories",
@@ -598,6 +599,103 @@
       "body": "Your dynamic SMTP settings are configured correctly. This message was sent from the Email Settings page."
     }
   },
+  "supportFeedback": {
+    "title": "Support & Feedback",
+    "description": "Report an issue, flag a data discrepancy, request a feature, or send a general inquiry to the support team.",
+    "loading": "Loading support form and diagnostics...",
+    "sections": {
+      "request": "Request details",
+      "requestDescription": "Classify the inquiry so it reaches support with the right context.",
+      "details": "Detailed description",
+      "detailsDescription": "Describe what happened, what you expected, and any steps that help reproduce the issue.",
+      "attachment": "Supporting attachment",
+      "attachmentDescription": "Optionally attach one screenshot or document. Sensitive credentials should never be included."
+    },
+    "fields": {
+      "category": "Inquiry Category",
+      "otherCategory": "Other Inquiry",
+      "subject": "Subject Line",
+      "module": "Page Affected",
+      "urgency": "Urgency Level",
+      "description": "Detailed Description",
+      "attachment": "Attachment (Optional)"
+    },
+    "placeholders": {
+      "otherCategory": "Write the inquiry category",
+      "subject": "Briefly summarize your request"
+    },
+    "categories": {
+      "BUG_REPORT": "Bug Report",
+      "DATA_DISCREPANCY": "Database / Data Discrepancy",
+      "FEATURE_REQUEST": "Feature Request",
+      "INTERFACE_ISSUE": "Interface Issue",
+      "GENERAL_INQUIRY": "General Inquiry",
+      "OTHER": "Other"
+    },
+    "modules": {
+      "CLIENTS": "Clients",
+      "FINANCE": "Finance",
+      "HRM": "HRM",
+      "PRINT_ENGINE": "Print Engine",
+      "DATABASE": "Database",
+      "PROJECTS": "Projects",
+      "TASKS": "Tasks",
+      "CONTRACTS": "Contracts",
+      "GENERAL": "General"
+    },
+    "urgencies": {
+      "LOW": "Low",
+      "MEDIUM": "Medium",
+      "HIGH": "High",
+      "CRITICAL": "Critical"
+    },
+    "editor": {
+      "bold": "Bold",
+      "italic": "Italic",
+      "heading": "Heading",
+      "bulletList": "Bulleted list",
+      "orderedList": "Numbered list",
+      "codeBlock": "Code block",
+      "taskList": "Task checklist",
+      "link": "Inline link",
+      "clearFormatting": "Clear formatting",
+      "undo": "Undo",
+      "redo": "Redo"
+    },
+    "upload": {
+      "browse": "Browse File",
+      "upload": "Upload",
+      "drop": "Drag and drop a screenshot or document here, or browse files.",
+      "fileHint": "PNG, JPEG, WebP, PDF, DOCX, or TXT up to {maxSizeMB} MB",
+      "forbidden": "You do not have permission to upload support attachments.",
+      "invalidFile": "Select a valid screenshot or document.",
+      "previewAlt": "Support attachment preview",
+      "remove": "Remove",
+      "replace": "Replace",
+      "tooLarge": "The attachment must not exceed {maxSizeMB} MB.",
+      "unauthenticated": "Sign in before uploading files.",
+      "unsafeFile": "The selected file did not pass the security check.",
+      "unsupportedType": "Only PNG, JPEG, WebP, PDF, DOCX, and TXT files are supported.",
+      "uploadFailed": "The attachment could not be uploaded. Please try again.",
+      "uploading": "Uploading..."
+    },
+    "actions": {
+      "submit": "Submit Ticket",
+      "submitting": "Submitting..."
+    },
+    "validation": {
+      "category": "Select a category or describe the other inquiry.",
+      "subject": "Enter a subject of at least 3 characters.",
+      "description": "Enter a detailed description of at least 5 characters."
+    },
+    "messages": {
+      "success": "Your request has been sent successfully.",
+      "invalidForm": "Complete all required ticket fields.",
+      "forbidden": "You do not have permission to submit support tickets.",
+      "emailFailed": "The email could not be sent. Ask an administrator to verify the saved SMTP settings.",
+      "submitFailed": "The support request could not be sent. Please try again."
+    }
+  },
   "hrmTimesheets": {
     "date": {
       "today": "Today",
@@ -709,15 +807,7 @@
       "taxId": "License / TIN"
     },
     "export": {
-      "columns": [
-        "Staff Name",
-        "Position",
-        "Status",
-        "Check-In",
-        "Check-Out",
-        "Hours",
-        "Notes"
-      ]
+      "columns": ["Staff Name", "Position", "Status", "Check-In", "Check-Out", "Hours", "Notes"]
     },
     "messages": {
       "created": "Attendance saved successfully.",
@@ -2300,8 +2390,12 @@
       "Setup": "System Setup",
       "Settings": "Roles & Settings",
       "Audit": "Security Audit",
+      "Support & Help": "Support & Help",
       "Dashboard": "Dashboard",
       "Other": "Other Permissions"
+    },
+    "permissionSections": {
+      "Support tickets": "Support tickets"
     },
     "permissionActions": {
       "create": "Create records",
@@ -2377,7 +2471,9 @@
       "setup.company.manage": "Manage company email and SMTP settings",
       "settings:manage": "Manage roles and system settings",
       "settings_roles:manage": "Manage roles and permissions",
-      "audit:read": "View system audit logs"
+      "audit:read": "View system audit logs",
+      "support.tickets.view": "View the Support & Feedback page",
+      "support.tickets.create": "Submit support and feedback tickets"
     },
     "permissionMatrix": "Permission Matrix",
     "permissionMatrixDescription": "Select the permissions granted to {role}.",
@@ -3559,12 +3655,7 @@
       "description": "You have unsaved changes. Are you sure you want to discard them?",
       "discard": "Discard",
       "keepEditing": "Keep Editing",
-      "closeLabels": [
-        "Cancel",
-        "Close",
-        "Dismiss",
-        "Back"
-      ]
+      "closeLabels": ["Cancel", "Close", "Dismiss", "Back"]
     },
     "tableFilters": {
       "filters": "Filters",
@@ -3597,15 +3688,7 @@
         "Dalw",
         "Hoot"
       ],
-      "weekdays": [
-        "Sunday",
-        "Monday",
-        "Tuesday",
-        "Wednesday",
-        "Thursday",
-        "Friday",
-        "Saturday"
-      ]
+      "weekdays": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
     }
   },
   "systemPages": {

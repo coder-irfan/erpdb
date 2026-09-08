@@ -29,7 +29,33 @@ const ToolButton = ({ label, icon, active, disabled, onClick, compact = false })
   </Tooltip>
 )
 
-const RichTextEditor = ({ value = '', onChange, onBlur, label, error, helperText, disabled = false, className = '', compact = false }) => {
+const RichTextEditor = ({
+  value = '',
+  onChange,
+  onBlur,
+  label,
+  error,
+  helperText,
+  disabled = false,
+  className = '',
+  compact = false,
+  toolbarLabels = {}
+}) => {
+  const labels = {
+    bold: 'Bold',
+    italic: 'Italic',
+    heading: 'Heading',
+    bulletList: 'Bulleted list',
+    orderedList: 'Numbered list',
+    codeBlock: 'Code block',
+    taskList: 'Task checklist',
+    link: 'Inline link',
+    clearFormatting: 'Clear formatting',
+    undo: 'Undo',
+    redo: 'Redo',
+    ...toolbarLabels
+  }
+
   const editor = useEditor({
     immediatelyRender: false,
     extensions: [StarterKit, TaskList, TaskItem.configure({ nested: true })],
@@ -37,7 +63,8 @@ const RichTextEditor = ({ value = '', onChange, onBlur, label, error, helperText
     editable: !disabled,
     editorProps: {
       attributes: {
-        class: 'min-bs-[150px] px-4 py-3 outline-none [&_ul]:list-disc [&_ol]:list-decimal [&_ul]:pis-6 [&_ol]:pis-6 [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:text-lg [&_h3]:font-semibold [&_ul[data-type=taskList]]:list-none [&_ul[data-type=taskList]]:pis-0 [&_li[data-type=taskItem]]:flex [&_li[data-type=taskItem]]:gap-2'
+        class:
+          'min-bs-[150px] px-4 py-3 outline-none [&_ul]:list-disc [&_ol]:list-decimal [&_ul]:pis-6 [&_ol]:pis-6 [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:text-lg [&_h3]:font-semibold [&_ul[data-type=taskList]]:list-none [&_ul[data-type=taskList]]:pis-0 [&_li[data-type=taskItem]]:flex [&_li[data-type=taskItem]]:gap-2'
       }
     },
     onUpdate: ({ editor: current }) => onChange(current.isEmpty ? '' : current.getHTML()),
@@ -74,17 +101,94 @@ const RichTextEditor = ({ value = '', onChange, onBlur, label, error, helperText
         {label}
       </Typography>
       <div className={`overflow-hidden rounded border ${error ? 'border-error' : 'border-divider'}`}>
-        <div className={`flex flex-wrap gap-1 border-be border-divider bg-actionHover p-1${compact ? ' sm:gap-1.5' : ''}`}>
-          <ToolButton compact={compact} label='Bold' icon='tabler-bold' active={editor?.isActive('bold')} disabled={disabled} onClick={command(() => editor?.chain().focus().toggleBold().run())} />
-          <ToolButton compact={compact} label='Italic' icon='tabler-italic' active={editor?.isActive('italic')} disabled={disabled} onClick={command(() => editor?.chain().focus().toggleItalic().run())} />
-          <ToolButton compact={compact} label='Heading' icon='tabler-h-2' active={editor?.isActive('heading', { level: 2 })} disabled={disabled} onClick={command(() => editor?.chain().focus().toggleHeading({ level: 2 }).run())} />
-          <ToolButton compact={compact} label='Bulleted list' icon='tabler-list' active={editor?.isActive('bulletList')} disabled={disabled} onClick={command(() => editor?.chain().focus().toggleBulletList().run())} />
-          <ToolButton compact={compact} label='Numbered list' icon='tabler-list-numbers' active={editor?.isActive('orderedList')} disabled={disabled} onClick={command(() => editor?.chain().focus().toggleOrderedList().run())} />
-          <ToolButton compact={compact} label='Code block' icon='tabler-code' active={editor?.isActive('codeBlock')} disabled={disabled} onClick={command(() => editor?.chain().focus().toggleCodeBlock().run())} />
-          <ToolButton compact={compact} label='Task checklist' icon='tabler-list-check' active={editor?.isActive('taskList')} disabled={disabled} onClick={command(() => editor?.chain().focus().toggleTaskList().run())} />
-          <ToolButton compact={compact} label='Inline link' icon='tabler-link' active={editor?.isActive('link')} disabled={disabled} onClick={setLink} />
-          <ToolButton compact={compact} label='Undo' icon='tabler-arrow-back-up' disabled={disabled || !editor?.can().undo()} onClick={command(() => editor?.chain().focus().undo().run())} />
-          <ToolButton compact={compact} label='Redo' icon='tabler-arrow-forward-up' disabled={disabled || !editor?.can().redo()} onClick={command(() => editor?.chain().focus().redo().run())} />
+        <div
+          className={`flex flex-wrap gap-1 border-be border-divider bg-actionHover p-1${compact ? ' sm:gap-1.5' : ''}`}
+        >
+          <ToolButton
+            compact={compact}
+            label={labels.bold}
+            icon='tabler-bold'
+            active={editor?.isActive('bold')}
+            disabled={disabled}
+            onClick={command(() => editor?.chain().focus().toggleBold().run())}
+          />
+          <ToolButton
+            compact={compact}
+            label={labels.italic}
+            icon='tabler-italic'
+            active={editor?.isActive('italic')}
+            disabled={disabled}
+            onClick={command(() => editor?.chain().focus().toggleItalic().run())}
+          />
+          <ToolButton
+            compact={compact}
+            label={labels.heading}
+            icon='tabler-h-2'
+            active={editor?.isActive('heading', { level: 2 })}
+            disabled={disabled}
+            onClick={command(() => editor?.chain().focus().toggleHeading({ level: 2 }).run())}
+          />
+          <ToolButton
+            compact={compact}
+            label={labels.bulletList}
+            icon='tabler-list'
+            active={editor?.isActive('bulletList')}
+            disabled={disabled}
+            onClick={command(() => editor?.chain().focus().toggleBulletList().run())}
+          />
+          <ToolButton
+            compact={compact}
+            label={labels.orderedList}
+            icon='tabler-list-numbers'
+            active={editor?.isActive('orderedList')}
+            disabled={disabled}
+            onClick={command(() => editor?.chain().focus().toggleOrderedList().run())}
+          />
+          <ToolButton
+            compact={compact}
+            label={labels.codeBlock}
+            icon='tabler-code'
+            active={editor?.isActive('codeBlock')}
+            disabled={disabled}
+            onClick={command(() => editor?.chain().focus().toggleCodeBlock().run())}
+          />
+          <ToolButton
+            compact={compact}
+            label={labels.taskList}
+            icon='tabler-list-check'
+            active={editor?.isActive('taskList')}
+            disabled={disabled}
+            onClick={command(() => editor?.chain().focus().toggleTaskList().run())}
+          />
+          <ToolButton
+            compact={compact}
+            label={labels.link}
+            icon='tabler-link'
+            active={editor?.isActive('link')}
+            disabled={disabled}
+            onClick={setLink}
+          />
+          <ToolButton
+            compact={compact}
+            label={labels.clearFormatting}
+            icon='tabler-clear-formatting'
+            disabled={disabled}
+            onClick={command(() => editor?.chain().focus().unsetAllMarks().clearNodes().run())}
+          />
+          <ToolButton
+            compact={compact}
+            label={labels.undo}
+            icon='tabler-arrow-back-up'
+            disabled={disabled || !editor?.can().undo()}
+            onClick={command(() => editor?.chain().focus().undo().run())}
+          />
+          <ToolButton
+            compact={compact}
+            label={labels.redo}
+            icon='tabler-arrow-forward-up'
+            disabled={disabled || !editor?.can().redo()}
+            onClick={command(() => editor?.chain().focus().redo().run())}
+          />
         </div>
         <EditorContent editor={editor} />
       </div>

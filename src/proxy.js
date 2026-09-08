@@ -29,28 +29,65 @@ const routePermissionRules = [
   },
   { matches: routePath => routeMatches(routePath, '/setup/company-setup'), permissions: ['setup_company:read'] },
   { matches: routePath => routeMatches(routePath, '/setup/email-settings'), permissions: ['setup_email:read'] },
+  { matches: routePath => routeMatches(routePath, '/setup/support'), permissions: ['support.tickets.view'] },
   {
     matches: routePath => routeMatches(routePath, '/setup'),
-    permissions: ['setup_company:read', 'setup_email:read']
+    permissions: ['setup_company:read', 'setup_email:read', 'support.tickets.view']
   },
-  { matches: routePath => routeMatches(routePath, '/options/hrm/positions'), permissions: ['options_hrm_positions:read'] },
-  { matches: routePath => routeMatches(routePath, '/options/hrm/leave-types'), permissions: ['options_hrm_leave_types:read'] },
+  {
+    matches: routePath => routeMatches(routePath, '/options/hrm/positions'),
+    permissions: ['options_hrm_positions:read']
+  },
+  {
+    matches: routePath => routeMatches(routePath, '/options/hrm/leave-types'),
+    permissions: ['options_hrm_leave_types:read']
+  },
   { matches: routePath => routeMatches(routePath, '/options/hrm/payroll'), permissions: ['options_hrm_payroll:read'] },
   { matches: routePath => routeMatches(routePath, '/options/crm/leads'), permissions: ['options_crm_leads:read'] },
-  { matches: routePath => routeMatches(routePath, '/options/crm/visitors'), permissions: ['options_crm_visitors:read'] },
-  { matches: routePath => routeMatches(routePath, '/options/contract-management/contract-types'), permissions: ['options_contract_types:read'] },
-  { matches: routePath => routeMatches(routePath, '/options/contract-management/contract-templates'), permissions: ['options_contract_templates:read'] },
-  { matches: routePath => routeMatches(routePath, '/options/contract-management/contracts'), permissions: ['options_contract_policies:read'] },
-  { matches: routePath => routeMatches(routePath, '/options/contract-management/countries'), permissions: ['options_contract_countries:read'] },
-  { matches: routePath => routeMatches(routePath, '/options/contract-management/invoices'), permissions: ['options_invoices:read'] },
-  { matches: routePath => routeMatches(routePath, '/options/finance-management/inventory-categories'), permissions: ['options_inventory_categories:read'] },
-  { matches: routePath => routeMatches(routePath, '/options/finance/income-categories'), permissions: ['options_income_categories:read'] },
-  { matches: routePath => routeMatches(routePath, '/options/finance-management/expense-categories'), permissions: ['options_expense_categories:read'] },
+  {
+    matches: routePath => routeMatches(routePath, '/options/crm/visitors'),
+    permissions: ['options_crm_visitors:read']
+  },
+  {
+    matches: routePath => routeMatches(routePath, '/options/contract-management/contract-types'),
+    permissions: ['options_contract_types:read']
+  },
+  {
+    matches: routePath => routeMatches(routePath, '/options/contract-management/contract-templates'),
+    permissions: ['options_contract_templates:read']
+  },
+  {
+    matches: routePath => routeMatches(routePath, '/options/contract-management/contracts'),
+    permissions: ['options_contract_policies:read']
+  },
+  {
+    matches: routePath => routeMatches(routePath, '/options/contract-management/countries'),
+    permissions: ['options_contract_countries:read']
+  },
+  {
+    matches: routePath => routeMatches(routePath, '/options/contract-management/invoices'),
+    permissions: ['options_invoices:read']
+  },
+  {
+    matches: routePath => routeMatches(routePath, '/options/finance-management/inventory-categories'),
+    permissions: ['options_inventory_categories:read']
+  },
+  {
+    matches: routePath => routeMatches(routePath, '/options/finance/income-categories'),
+    permissions: ['options_income_categories:read']
+  },
+  {
+    matches: routePath => routeMatches(routePath, '/options/finance-management/expense-categories'),
+    permissions: ['options_expense_categories:read']
+  },
   { matches: routePath => routeMatches(routePath, '/options'), permissions: ['options:read'] },
   { matches: routePath => routeMatches(routePath, '/finance/inventory'), permissions: ['finance_inventory:read'] },
   { matches: routePath => routeMatches(routePath, '/finance/loans'), permissions: ['finance_loan:read'] },
   { matches: routePath => routeMatches(routePath, '/finance/reports'), permissions: ['finance_reports:read'] },
-  { matches: routePath => routeMatches(routePath, '/finance/income') || routeMatches(routePath, '/finance/incomes'), permissions: ['finance_income:read'] },
+  {
+    matches: routePath => routeMatches(routePath, '/finance/income') || routeMatches(routePath, '/finance/incomes'),
+    permissions: ['finance_income:read']
+  },
   { matches: routePath => routeMatches(routePath, '/finance/expenses'), permissions: ['finance_expense:read'] },
   { matches: routePath => routeMatches(routePath, '/finance/salary'), permissions: ['finance_salary:read'] },
   { matches: routePath => routeMatches(routePath, '/finance'), permissions: ['finance:read'] },
@@ -73,19 +110,23 @@ const routePermissionRules = [
   { matches: routePath => routeMatches(routePath, '/crm/visitors'), permissions: ['crm_visitor:read'] },
   { matches: routePath => routeMatches(routePath, '/contracts/invoices'), permissions: ['contracts_invoice:read'] },
   { matches: routePath => routeMatches(routePath, '/contracts/others'), permissions: ['contracts_other:read'] },
-  { matches: routePath => routeMatches(routePath, '/contracts') || routeMatches(routePath, '/contract'), permissions: ['contracts:read'] },
+  {
+    matches: routePath => routeMatches(routePath, '/contracts') || routeMatches(routePath, '/contract'),
+    permissions: ['contracts:read']
+  },
   { matches: routePath => routeMatches(routePath, '/dashboard'), permissions: ['dashboard:read'] }
 ]
 
 const hasPermission = (permissions, permission) => {
   if (permissions.includes('*') || permissions.includes(permission)) return true
 
-  if (getPermissionImplications(permission).some(impliedPermission => permissions.includes(impliedPermission))) return true
+  if (getPermissionImplications(permission).some(impliedPermission => permissions.includes(impliedPermission)))
+    return true
 
   const [resource, action] = permission.split(':')
   const moduleName = resource?.split('_')[0]
   const globalPermission = moduleName && action ? `${moduleName}:${action}` : null
- 
+
   return Boolean(globalPermission && permissions.includes(globalPermission))
 }
 

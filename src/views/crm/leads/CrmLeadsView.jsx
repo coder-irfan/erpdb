@@ -29,7 +29,18 @@ const EMPTY = {
   options: { statuses: [], sources: [], staff: [], countries: [] }
 }
 
-const CrmLeadsView = ({ locale, dictionary, currencyCode, canCreate, canUpdate, canChangeStatus, canConvert, canReadActivities, canLogActivity, canDelete }) => {
+const CrmLeadsView = ({
+  locale,
+  dictionary,
+  currencyCode,
+  canCreate,
+  canUpdate,
+  canChangeStatus,
+  canConvert,
+  canReadActivities,
+  canLogActivity,
+  canDelete
+}) => {
   const [view, setView] = useState('table')
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
@@ -172,9 +183,21 @@ const CrmLeadsView = ({ locale, dictionary, currencyCode, canCreate, canUpdate, 
               </ToggleButton>
             </ToggleButtonGroup>
             <TableFiltersPopover
-              activeCount={Number(Boolean(searchInput.trim())) + Number(Boolean(sourceId)) + Number(Boolean(statusId)) + Number(Boolean(assignedId))}
+              activeCount={
+                Number(Boolean(searchInput.trim())) +
+                Number(Boolean(sourceId)) +
+                Number(Boolean(statusId)) +
+                Number(Boolean(assignedId))
+              }
               locale={locale}
-              onReset={() => { setSearchInput(''); setSearch(''); setSourceId(''); setStatusId(''); setAssignedId(''); setPage(0) }}
+              onReset={() => {
+                setSearchInput('')
+                setSearch('')
+                setSourceId('')
+                setStatusId('')
+                setAssignedId('')
+                setPage(0)
+              }}
             >
               <CustomTextField
                 select
@@ -230,6 +253,7 @@ const CrmLeadsView = ({ locale, dictionary, currencyCode, canCreate, canUpdate, 
             </TableFiltersPopover>
             {canCreate && (
               <Button
+                data-tour='primary-action-btn'
                 variant='contained'
                 startIcon={<i className='tabler-plus' />}
                 aria-label={dictionary.actions.newLead}

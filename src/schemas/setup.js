@@ -1,4 +1,18 @@
-import { boolean, email, literal, maxLength, nonEmpty, object, optional, picklist, pipe, regex, string, trim, union } from 'valibot'
+import {
+  boolean,
+  email,
+  literal,
+  maxLength,
+  nonEmpty,
+  object,
+  optional,
+  picklist,
+  pipe,
+  regex,
+  string,
+  trim,
+  union
+} from 'valibot'
 
 const defaultMessages = {
   required: 'This field is required.',
@@ -7,10 +21,12 @@ const defaultMessages = {
   invalidImagePath: 'Select a valid locally uploaded image.',
   invalidTime: 'Enter a valid time in HH:mm format.',
   invalidExchangeRate: 'Enter a valid USD/AFN exchange rate.',
-  invalidWeekendDays: 'Friday is the only supported weekend day.'
+  invalidWeekendDays: 'Friday is the only supported weekend day.',
+  invalidThemeColor: 'Enter a valid hexadecimal theme color.'
 }
 
 const TIME_PATTERN = /^(?:[01]\d|2[0-3]):[0-5]\d$/
+const HEX_COLOR_PATTERN = /^#(?:[\da-f]{3}|[\da-f]{6})$/i
 
 const requiredText = (messages, length = 191) =>
   pipe(string(messages.required), trim(), nonEmpty(messages.required), maxLength(length, messages.valueTooLong))
@@ -52,14 +68,30 @@ export const createCompanySetupSchema = customMessages => {
     ),
     default_work_start: requiredTime(messages),
     default_work_end: requiredTime(messages),
-    weekend_days: pipe(
-      string(messages.invalidWeekendDays),
-      trim(),
-      regex(/^5$/, messages.invalidWeekendDays)
-    ),
+    weekend_days: pipe(string(messages.invalidWeekendDays), trim(), regex(/^5$/, messages.invalidWeekendDays)),
     lightLogoUrl: optionalText(messages, 2000),
     darkLogoUrl: optionalText(messages, 2000),
     faviconUrl: optionalText(messages, 2000),
+    primaryColorLight: pipe(
+      string(messages.invalidThemeColor),
+      trim(),
+      regex(HEX_COLOR_PATTERN, messages.invalidThemeColor)
+    ),
+    secondaryColorLight: pipe(
+      string(messages.invalidThemeColor),
+      trim(),
+      regex(HEX_COLOR_PATTERN, messages.invalidThemeColor)
+    ),
+    primaryColorDark: pipe(
+      string(messages.invalidThemeColor),
+      trim(),
+      regex(HEX_COLOR_PATTERN, messages.invalidThemeColor)
+    ),
+    secondaryColorDark: pipe(
+      string(messages.invalidThemeColor),
+      trim(),
+      regex(HEX_COLOR_PATTERN, messages.invalidThemeColor)
+    ),
     updateNavigationBranding: optional(boolean(), true)
   })
 }

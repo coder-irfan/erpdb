@@ -419,24 +419,29 @@ const TimesheetsView = ({
                 ))}
               </CustomTextField>
             </TableFiltersPopover>
-            {canExportCsv && <Tooltip title={dictionary.actions.export} arrow>
-              <Button variant='tonal' startIcon={<i className='tabler-file-download' />} onClick={exportCsv}>
-                <span>{dictionary.actions.export}</span>
-              </Button>
-            </Tooltip>}
-            {canPrint && <Tooltip title={dictionary.actions.print} arrow>
-              <Button
-                variant='tonal'
-                startIcon={<i className='tabler-printer' />}
-                disabled={printSummaryLoading}
-                onClick={printSelectedDateSummary}
-              >
-                <span>{dictionary.actions.print}</span>
-              </Button>
-            </Tooltip>}
+            {canExportCsv && (
+              <Tooltip title={dictionary.actions.export} arrow>
+                <Button variant='tonal' startIcon={<i className='tabler-file-download' />} onClick={exportCsv}>
+                  <span>{dictionary.actions.export}</span>
+                </Button>
+              </Tooltip>
+            )}
+            {canPrint && (
+              <Tooltip title={dictionary.actions.print} arrow>
+                <Button
+                  variant='tonal'
+                  startIcon={<i className='tabler-printer' />}
+                  disabled={printSummaryLoading}
+                  onClick={printSelectedDateSummary}
+                >
+                  <span>{dictionary.actions.print}</span>
+                </Button>
+              </Tooltip>
+            )}
             {canBulkUpdate && (
               <Tooltip title={dictionary.actions.mark} arrow>
                 <Button
+                  data-tour='primary-action-btn'
                   variant='contained'
                   startIcon={<i className='tabler-users' />}
                   onClick={openCreate}
@@ -529,7 +534,9 @@ const TimesheetsView = ({
             title: dictionary.table.emptyTitle,
             description: dictionary.table.emptyDescription,
             actionLabel:
-              canBulkUpdate && !attendanceBlocked && data.attendanceStaff.length > 0 ? dictionary.actions.mark : undefined,
+              canBulkUpdate && !attendanceBlocked && data.attendanceStaff.length > 0
+                ? dictionary.actions.mark
+                : undefined,
             onAction: canBulkUpdate && !attendanceBlocked && data.attendanceStaff.length > 0 ? openCreate : undefined
           }}
           onRowClick={record => setViewingRecord(record)}

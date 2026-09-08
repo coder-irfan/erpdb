@@ -25,7 +25,15 @@ const EMPTY_DATA = {
   options: { categories: [], statuses: [], staff: [], baseCurrency: 'AFN', exchangeRate: '65.0000' }
 }
 
-const InventoryManagementView = ({ locale, dictionary, canCreate, canUpdate, canCreateMovement, canViewMovements, canDelete }) => {
+const InventoryManagementView = ({
+  locale,
+  dictionary,
+  canCreate,
+  canUpdate,
+  canCreateMovement,
+  canViewMovements,
+  canDelete
+}) => {
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const [categoryId, setCategoryId] = useState('')
@@ -184,6 +192,7 @@ const InventoryManagementView = ({ locale, dictionary, canCreate, canUpdate, can
             </TableFiltersPopover>
             {canCreate && (
               <Button
+                data-tour='primary-action-btn'
                 variant='contained'
                 disabled={loading}
                 startIcon={<i className='tabler-plus' />}

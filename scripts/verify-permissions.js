@@ -8,7 +8,8 @@ const projectRoot = process.cwd()
 const sourceRoot = path.join(projectRoot, 'src')
 const registryPath = path.join(sourceRoot, 'data', 'permissionRegistry.js')
 const sourceExtensions = new Set(['.js', '.jsx', '.ts', '.tsx'])
-const permissionLiteralPattern = /['"`]([a-z][a-z0-9_]*(?::[a-z][a-z0-9_]*|\.company\.manage))['"`]/g
+const permissionKeyPattern = /^[a-z][a-z0-9_]*(?::[a-z][a-z0-9_]*|(?:\.[a-z][a-z0-9_]*)+)$/
+const permissionLiteralPattern = /['"`]([a-z][a-z0-9_]*(?::[a-z][a-z0-9_]*|(?:\.[a-z][a-z0-9_]*)+))['"`]/g
 
 const sourceFiles = []
 
@@ -28,7 +29,7 @@ collectSourceFiles(sourceRoot)
 
 const registryKeys = permissionRegistry.map(permission => permission.key)
 const registered = new Set(registryKeys)
-const registeredPrefixes = new Set(registryKeys.filter(key => key.includes(':')).map(key => key.split(':')[0]))
+const registeredPrefixes = new Set(registryKeys.filter(key => key !== '*').map(key => key.split(/[:.]/)[0]))
 const duplicateKeys = registryKeys.filter((key, index) => registryKeys.indexOf(key) !== index)
 
 const invalidEntries = permissionRegistry.filter(
@@ -37,7 +38,7 @@ const invalidEntries = permissionRegistry.filter(
     !permission.module ||
     !permission.section ||
     !permission.description ||
-    (permission.key !== '*' && !/^[a-z][a-z0-9_]*(?::[a-z][a-z0-9_]*|\.company\.manage)$/.test(permission.key))
+    (permission.key !== '*' && !permissionKeyPattern.test(permission.key))
 )
 
 const invalidImplications = permissionRegistry.flatMap(permission =>
@@ -54,7 +55,7 @@ sourceFiles.forEach(filePath => {
   for (const match of source.matchAll(permissionLiteralPattern)) {
     const key = match[1]
 
-    if (!registeredPrefixes.has(key.split(':')[0]) && !key.includes('.company.')) continue
+    if (!registeredPrefixes.has(key.split(/[:.]/)[0])) continue
 
     const locations = literalLocations.get(key) || []
 
@@ -68,9 +69,11 @@ const wildcard = permissionRegistry.find(permission => permission.key === '*')
 const errors = []
 
 if (duplicateKeys.length) errors.push(`Duplicate registry keys: ${[...new Set(duplicateKeys)].join(', ')}`)
-if (invalidEntries.length) errors.push(`Invalid registry entries: ${invalidEntries.map(entry => entry.key || '(missing key)').join(', ')}`)
+if (invalidEntries.length)
+  errors.push(`Invalid registry entries: ${invalidEntries.map(entry => entry.key || '(missing key)').join(', ')}`)
 if (invalidImplications.length) errors.push(`Unknown implication sources: ${invalidImplications.join(', ')}`)
-if (!wildcard || wildcard.visible !== false) errors.push('The hidden Super Admin wildcard permission is missing or visible')
+if (!wildcard || wildcard.visible !== false)
+  errors.push('The hidden Super Admin wildcard permission is missing or visible')
 
 unknownLiterals.forEach(key => {
   errors.push(`Unregistered permission literal ${key}: ${[...new Set(literalLocations.get(key))].join(', ')}`)

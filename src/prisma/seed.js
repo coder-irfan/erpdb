@@ -5,6 +5,7 @@ import { expandRolePermissionKeys, permissions } from '../data/permissionRegistr
 import { seedMockData } from './mockSeed.js'
 
 const prisma = new PrismaClient()
+const SUPPORT_PERMISSIONS = ['support.tickets.view', 'support.tickets.create']
 
 const roles = [
   {
@@ -41,7 +42,8 @@ const roles = [
       'hrm_reports:read',
       'finance_salary:read',
       'finance_salary:write',
-      'finance_salary:delete'
+      'finance_salary:delete',
+      ...SUPPORT_PERMISSIONS
     ]
   },
   {
@@ -75,7 +77,8 @@ const roles = [
       'hrm_contract:read',
       'hrm_payroll:read',
       'hrm_payroll:write',
-      'hrm_reports:read'
+      'hrm_reports:read',
+      ...SUPPORT_PERMISSIONS
     ]
   },
   {
@@ -89,7 +92,8 @@ const roles = [
       'finance_inventory:read',
       'finance_inventory:write',
       'finance_inventory:delete',
-      'finance_reports:read'
+      'finance_reports:read',
+      ...SUPPORT_PERMISSIONS
     ]
   },
   {
@@ -105,7 +109,8 @@ const roles = [
       'hrm_leave:create',
       'hrm_leave:update',
       'hrm_leave:delete',
-      'tasks:read_assigned'
+      'tasks:read_assigned',
+      ...SUPPORT_PERMISSIONS
     ]
   },
   {
@@ -113,7 +118,18 @@ const roles = [
     display_name: 'Project Manager',
     description: 'Manage projects and their tasks',
     is_system: false,
-    permissions: ['projects:read', 'projects:write', 'projects:delete', 'tasks:read', 'tasks:write', 'tasks:delete', 'finance:read', 'finance_expense:read', 'finance_expense:approve']
+    permissions: [
+      'projects:read',
+      'projects:write',
+      'projects:delete',
+      'tasks:read',
+      'tasks:write',
+      'tasks:delete',
+      'finance:read',
+      'finance_expense:read',
+      'finance_expense:approve',
+      ...SUPPORT_PERMISSIONS
+    ]
   },
   {
     name: 'sales_manager',
@@ -135,7 +151,8 @@ const roles = [
       'crm_visitor:delete',
       'contracts:read',
       'contracts:write',
-      'options:read'
+      'options:read',
+      ...SUPPORT_PERMISSIONS
     ]
   }
 ]
@@ -215,7 +232,14 @@ const paymentMethods = [
 ]
 
 const incomeTypes = [
-  { label: 'Contract Payment', value: 'CONTRACT_PAYMENT', color_code: 'success', sort_order: 1, is_default: true, requires_invoice: true },
+  {
+    label: 'Contract Payment',
+    value: 'CONTRACT_PAYMENT',
+    color_code: 'success',
+    sort_order: 1,
+    is_default: true,
+    requires_invoice: true
+  },
   { label: 'Project Revenue', value: 'PROJECT_REVENUE', color_code: 'primary', sort_order: 2 },
   { label: 'Service Income', value: 'SERVICE_INCOME', color_code: 'info', sort_order: 3 },
   { label: 'Other Income', value: 'OTHER_INCOME', color_code: 'secondary', sort_order: 4 }

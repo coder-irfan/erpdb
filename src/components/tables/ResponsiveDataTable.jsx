@@ -84,7 +84,8 @@ const ResponsiveDataTable = ({
   const cardRows = table ? tanstackRows : mobileRows || []
 
   const triggerRowClick = (event, row) => {
-    if (!onRowClick || event.target.closest('button, a, input, select, textarea, [role="button"], [data-row-action]')) return
+    if (!onRowClick || event.target.closest('button, a, input, select, textarea, [role="button"], [data-row-action]'))
+      return
 
     onRowClick(row.original || row)
   }
@@ -142,7 +143,7 @@ const ResponsiveDataTable = ({
   )
 
   return (
-    <>
+    <div data-tour='data-table'>
       <div className='hidden lg:block print:block'>{desktopContent}</div>
 
       <div className='block lg:hidden print:hidden'>
@@ -218,7 +219,11 @@ const ResponsiveDataTable = ({
                                 !isLast ? 'border-b border-divider/40 dark:border-divider/20' : ''
                               }`}
                             >
-                              <Typography variant='caption' color='text.secondary' className='text-xs sm:text-sm shrink-0 font-medium'>
+                              <Typography
+                                variant='caption'
+                                color='text.secondary'
+                                className='text-xs sm:text-sm shrink-0 font-medium'
+                              >
                                 {label}
                               </Typography>
 
@@ -238,7 +243,7 @@ const ResponsiveDataTable = ({
           </div>
         )}
       </div>
-    </>
+    </div>
   )
 }
 

@@ -8,6 +8,7 @@ import { NotificationProvider } from '@/contexts/NotificationProvider'
 import { CurrencyProvider } from '@/contexts/CurrencyContext'
 import RoleNotificationStack from '@/components/ui/RoleNotificationCard'
 import UnsavedChangesGuard from '@/components/forms/UnsavedChangesGuard'
+import RouteTelemetry from '@/components/system/RouteTelemetry'
 import { VerticalNavProvider } from '@menu/contexts/verticalNavContext'
 import { SettingsProvider } from '@core/contexts/settingsContext'
 import ThemeProvider from '@components/theme'
@@ -38,10 +39,14 @@ const Providers = async props => {
     <NextAuthProvider basePath={process.env.NEXTAUTH_BASEPATH} session={session}>
       <VerticalNavProvider>
         <SettingsProvider settingsCookie={settingsCookie} mode={mode}>
-          <CurrencyProvider initialCurrency={companySetup.currency_code} exchangeRate={companySetup.usd_afn_exchange_rate}>
+          <CurrencyProvider
+            initialCurrency={companySetup.currency_code}
+            exchangeRate={companySetup.usd_afn_exchange_rate}
+          >
             <ThemeProvider direction={direction} systemMode={systemMode}>
               <NotificationProvider>
                 <ReduxProvider>
+                  <RouteTelemetry />
                   <UnsavedChangesGuard>{children}</UnsavedChangesGuard>
                 </ReduxProvider>
                 <RoleNotificationStack />

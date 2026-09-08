@@ -333,7 +333,12 @@ const StaffLeavesView = ({ locale, dictionary }) => {
             </TableFiltersPopover>
             {canCreate && (
               <Tooltip title={dictionary.actions.requestLeave} arrow>
-                <Button variant='contained' startIcon={<i className='tabler-plus' />} onClick={openCreate}>
+                <Button
+                  data-tour='primary-action-btn'
+                  variant='contained'
+                  startIcon={<i className='tabler-plus' />}
+                  onClick={openCreate}
+                >
                   <span>{dictionary.actions.requestLeave}</span>
                 </Button>
               </Tooltip>

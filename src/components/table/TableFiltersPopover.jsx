@@ -15,6 +15,7 @@ const TableFiltersPopover = ({ activeCount = 0, children, locale = 'en', onReset
   return (
     <>
       <Button
+        data-tour='filter-controls'
         variant={activeCount > 0 ? 'tonal' : 'outlined'}
         startIcon={<i className='tabler-filter' />}
         aria-haspopup='dialog'

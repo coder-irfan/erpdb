@@ -259,6 +259,11 @@ const horizontalMenuData = dictionary => [
         label: dictionary.navigation.systemAuditLogs,
         href: '/setup/audit-logs',
         permission: 'audit:read'
+      },
+      {
+        label: dictionary.navigation.supportFeedback,
+        href: '/setup/support',
+        permission: 'support.tickets.view'
       }
     ]
   }
