@@ -115,7 +115,7 @@ const translations = {
     },
     kpis: {
       netProfit: 'سود خالص / جریان نقدی',
-      netProfitHint: 'درآمد منهای مصارف و معاشات',
+      netProfitHint: 'درآمد منفی مصارف و معاشات',
       revenue: 'مجموع درآمد',
       revenueHint: '{amount} هنوز قابل دریافت است',
       expenses: 'مصارف',
@@ -191,10 +191,10 @@ const translations = {
       out: 'ناموجود'
     },
     common: {
-      refresh: 'تازه‌سازی داشبورد',
-      refreshing: 'داشبورد در حال تازه‌سازی است',
+      refresh: 'تازه‌سازی دشبورد',
+      refreshing: 'دشبورد در حال تازه‌سازی است',
       retry: 'دوباره کوشش کنید',
-      loadError: 'داشبورد بارگیری نشد',
+      loadError: 'دشبورد بارگیری نشد',
       viewAll: 'مشاهده همه',
       noData: 'برای دوره انتخاب‌شده داده‌ای موجود نیست.'
     }

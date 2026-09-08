@@ -190,7 +190,9 @@ export const updateRolePermissions = async payload => {
       return { success: false, code: 'PROTECTED_ROLE', error: context.translations.messages.protectedRole }
     }
 
-    const permissionCount = await prisma.permission.count({ where: { id: { in: validation.output.permissionIds } } })
+    const permissionCount = await prisma.permission.count({
+      where: { id: { in: validation.output.permissionIds }, key: { not: '*' } }
+    })
 
     if (permissionCount !== validation.output.permissionIds.length) {
       return { success: false, code: 'INVALID_PERMISSIONS', error: context.translations.messages.invalidPermissions }
@@ -259,7 +261,9 @@ export const createRole = async payload => {
       return { success: false, code: 'ROLE_EXISTS', error: context.translations.messages.roleExists }
     }
 
-    const permissionCount = await prisma.permission.count({ where: { id: { in: validation.output.permissionIds } } })
+    const permissionCount = await prisma.permission.count({
+      where: { id: { in: validation.output.permissionIds }, key: { not: '*' } }
+    })
 
     if (permissionCount !== validation.output.permissionIds.length) {
       return { success: false, code: 'INVALID_PERMISSIONS', error: context.translations.messages.invalidPermissions }

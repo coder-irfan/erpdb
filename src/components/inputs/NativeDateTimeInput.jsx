@@ -75,7 +75,12 @@ const NativeDateTimeInput = forwardRef(function NativeDateTimeInput(
 
   return (
     <label className={`block min-w-0 ${className}`} htmlFor={inputId}>
-      {label && <span className='mb-1 block text-xs font-medium text-textSecondary'>{label}</span>}
+      {label && (
+        <span className='mb-1 inline-flex items-center gap-1 text-xs font-medium text-textSecondary'>
+          <span>{label}</span>
+          {required && <span className='inline-flex items-center font-bold leading-none text-error'>*</span>}
+        </span>
+      )}
       <input
         {...props}
         {...slotProps?.htmlInput}

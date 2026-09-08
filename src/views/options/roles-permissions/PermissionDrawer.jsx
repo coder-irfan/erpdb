@@ -10,15 +10,17 @@ import DialogTitle from '@mui/material/DialogTitle'
 import IconButton from '@mui/material/IconButton'
 import Typography from '@mui/material/Typography'
 
+import CustomTextField from '@core/components/mui/TextField'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
 
 import PermissionMatrix from './PermissionMatrix'
 
 const replaceToken = (value, token, replacement) => value.replace(`{${token}}`, replacement)
 
-const PermissionDrawer = ({ open, role, groups, onClose, onSave, translations }) => {
+const PermissionDrawer = ({ open, role, groups, onClose, onSave, translations, isEditing = false }) => {
   const [selectedPermissionIds, setSelectedPermissionIds] = useState([])
   const [isSaving, setIsSaving] = useState(false)
+  const isRoleKeyLocked = Boolean(isEditing || role?.id)
 
   useEffect(() => {
     setSelectedPermissionIds(role?.permissions?.map(permission => permission.id) ?? [])
@@ -57,13 +59,39 @@ const PermissionDrawer = ({ open, role, groups, onClose, onSave, translations })
         </IconButton>
       </DialogTitle>
       <DialogContent dividers className='max-bs-[70vh]'>
-        <PermissionMatrix
-          groups={groups}
-          selectedPermissionIds={selectedPermissionIds}
-          onChange={setSelectedPermissionIds}
-          translations={translations}
-          disabled={isSaving}
-        />
+        <div className='flex flex-col gap-5'>
+          <CustomTextField
+            fullWidth
+            disabled={Boolean(isEditing || role?.id)}
+            label={translations.createRoleForm.name}
+            value={role?.name ?? ''}
+            helperText={translations.createRoleForm.lockedHelper}
+            sx={{
+              '& .MuiInputBase-root.Mui-disabled': {
+                bgcolor: 'action.hover',
+                cursor: 'not-allowed',
+                opacity: 0.75
+              }
+            }}
+            slotProps={{
+              input: {
+                readOnly: Boolean(isEditing || role?.id),
+                endAdornment: <i className='tabler-lock text-textSecondary' aria-hidden='true' />
+              },
+              htmlInput: {
+                readOnly: Boolean(isEditing || role?.id),
+                'aria-readonly': isRoleKeyLocked
+              }
+            }}
+          />
+          <PermissionMatrix
+            groups={groups}
+            selectedPermissionIds={selectedPermissionIds}
+            onChange={setSelectedPermissionIds}
+            translations={translations}
+            disabled={isSaving}
+          />
+        </div>
       </DialogContent>
       <DialogActions className='p-6'>
         <Button variant='tonal' color='secondary' onClick={onClose} disabled={isSaving}>

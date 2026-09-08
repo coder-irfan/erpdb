@@ -192,6 +192,7 @@ const getExpenseReport = async ({ start, end, displayCurrency, reportRate }) => 
       displayCurrency,
       reportRate
     )
+
     const category = optionName(record.expense_type) || 'Uncategorized'
     const isRecorded = ['APPROVED', 'PAID'].includes(record.approval_status)
 
@@ -280,6 +281,7 @@ const getSalaryReport = async ({ start, end, displayCurrency, reportRate }) => {
   const rows = records.map(record => {
     const base = convertAmount(record.base_salary, record.currency, record.exchange_rate, displayCurrency, reportRate)
     const bonus = convertAmount(record.bonus_amount, record.currency, record.exchange_rate, displayCurrency, reportRate)
+
     const deduction = convertAmount(
       record.loan_deduction,
       record.currency,
@@ -287,6 +289,7 @@ const getSalaryReport = async ({ start, end, displayCurrency, reportRate }) => {
       displayCurrency,
       reportRate
     )
+
     const payable = convertAmount(
       record.payable_amount,
       record.currency,
@@ -382,6 +385,7 @@ const getInventoryReport = async ({ end, displayCurrency, reportRate }) => {
   const rows = records.map(record => {
     const quantity = balances.get(record.id) || 0
     const unit = convertAmount(record.unit_price, record.currency, record.exchange_rate, displayCurrency, reportRate)
+
     const total = convertAmount(
       toFiniteNumber(record.unit_price) * quantity,
       record.currency,
@@ -389,6 +393,7 @@ const getInventoryReport = async ({ end, displayCurrency, reportRate }) => {
       displayCurrency,
       reportRate
     )
+
     const lowStock = quantity <= Number(record.reorder_level || 0)
 
     valuationUsd += total.usd
@@ -477,6 +482,7 @@ const getLoansReport = async ({ start, end, displayCurrency, reportRate }) => {
 
   const rows = records.map(record => {
     const total = convertAmount(record.total_amount, record.currency, record.exchange_rate, displayCurrency, reportRate)
+
     const repaid = convertAmount(
       record.repaid_amount,
       record.currency,
@@ -484,6 +490,7 @@ const getLoansReport = async ({ start, end, displayCurrency, reportRate }) => {
       displayCurrency,
       reportRate
     )
+
     const remaining = convertAmount(
       record.remaining_balance,
       record.currency,
@@ -491,6 +498,7 @@ const getLoansReport = async ({ start, end, displayCurrency, reportRate }) => {
       displayCurrency,
       reportRate
     )
+
     const monthly = convertAmount(
       record.monthly_deduction,
       record.currency,
@@ -498,6 +506,7 @@ const getLoansReport = async ({ start, end, displayCurrency, reportRate }) => {
       displayCurrency,
       reportRate
     )
+
     const status = optionName(record.status)
     const isActive = isActiveStatus(record.status?.value || status, ACTIVE_LOAN_STATUSES)
 

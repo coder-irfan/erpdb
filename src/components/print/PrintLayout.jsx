@@ -35,12 +35,11 @@ const PrintLayout = ({
 
   return (
     <article
-      className={`enterprise-print-root enterprise-print-document mx-auto w-full bg-white text-black shadow-lg ${
-        landscape ? 'max-w-[297mm]' : 'max-w-[210mm]'
-      }`}
+      className='enterprise-print-root enterprise-print-document w-full bg-white text-black'
+      data-print-orientation={landscape ? 'landscape' : 'portrait'}
     >
       <div className='h-1 w-full bg-primary' aria-hidden='true' />
-      <div className='flex flex-col px-6 py-6 sm:px-[18mm] sm:py-[12mm]'>
+      <div className='enterprise-print-inner flex flex-col'>
         <header className='print-letterhead flex items-start justify-between gap-6 border-b border-gray-200 pb-4'>
           <div className='flex min-h-10 min-w-28 items-center'>
             <PrintLogo setup={setup} companyName={companyName} />

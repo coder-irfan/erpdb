@@ -76,8 +76,7 @@ const SmtpSettingsTab = ({ dictionary, locale, canUpdate, canTest }) => {
   const savedCredentialSignature = useMemo(() => getCredentialSignature(savedForm), [savedForm])
   const credentialsModified = credentialSignature !== savedCredentialSignature
 
-  const credentialsNeedTest =
-    canTest && credentialsModified && credentialSignature !== validatedCredentialSignature
+  const credentialsNeedTest = canTest && credentialsModified && credentialSignature !== validatedCredentialSignature
 
   useEffect(() => {
     let active = true
@@ -441,7 +440,7 @@ const SmtpSettingsTab = ({ dictionary, locale, canUpdate, canTest }) => {
             <Typography variant='subtitle1' className='mb-4 font-semibold'>
               {dictionary.sections.testing}
             </Typography>
-            <div className='grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start'>
+            <div className='grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center'>
               <CustomTextField
                 fullWidth
                 className='min-w-0'
@@ -452,43 +451,44 @@ const SmtpSettingsTab = ({ dictionary, locale, canUpdate, canTest }) => {
                 onChange={event => setRecipientEmail(event.target.value)}
                 helperText={dictionary.hints.recipient}
               />
-              <div className='grid w-full grid-cols-1 gap-3 sm:flex sm:w-auto sm:flex-wrap'>
-              {canTest && <Button
-                  className='w-full sm:w-auto'
-                  color={credentialsNeedTest ? 'warning' : 'primary'}
-                  variant={credentialsNeedTest ? 'contained' : 'tonal'}
-                  startIcon={
-                    <i
-                      className={
-                        credentialsNeedTest
-                          ? 'tabler-alert-circle'
-                          : credentialsModified
-                            ? 'tabler-circle-check'
-                            : 'tabler-send'
-                      }
-                    />
-                  }
-                  onClick={handleTest}
-                  disabled={Boolean(activeAction) || !form.isSmtpActive}
-                  title={credentialsNeedTest ? dictionary.safety.credentialsModified : undefined}
-                >
-                  <LoadingButtonContent
-                    loading={activeAction === 'test'}
-                    loadingLabel={dictionary.actions.testing}
+              <div className='grid w-full grid-cols-1 gap-3 sm:flex sm:w-auto sm:flex-wrap items-center'>
+                {canTest && (
+                  <Button
+                    className='w-full sm:w-auto'
+                    color={credentialsNeedTest ? 'warning' : 'primary'}
+                    variant={credentialsNeedTest ? 'contained' : 'tonal'}
+                    startIcon={
+                      <i
+                        className={
+                          credentialsNeedTest
+                            ? 'tabler-alert-circle'
+                            : credentialsModified
+                              ? 'tabler-circle-check'
+                              : 'tabler-send'
+                        }
+                      />
+                    }
+                    onClick={handleTest}
+                    disabled={Boolean(activeAction) || !form.isSmtpActive}
+                    title={credentialsNeedTest ? dictionary.safety.credentialsModified : undefined}
                   >
-                    {credentialsNeedTest ? dictionary.actions.testChanges : dictionary.actions.test}
-                  </LoadingButtonContent>
-              </Button>}
-              {canUpdate && <Button
-                  className='w-full sm:w-auto'
-                  variant='contained'
-                  onClick={handleSave}
-                  disabled={Boolean(activeAction) || !isDirty || credentialsNeedTest}
-                >
-                  <LoadingButtonContent loading={activeAction === 'save'} loadingLabel={dictionary.actions.saving}>
-                    {dictionary.actions.save}
-                  </LoadingButtonContent>
-              </Button>}
+                    <LoadingButtonContent loading={activeAction === 'test'} loadingLabel={dictionary.actions.testing}>
+                      {credentialsNeedTest ? dictionary.actions.testChanges : dictionary.actions.test}
+                    </LoadingButtonContent>
+                  </Button>
+                )}
+                {canUpdate && (
+                  <Button
+                    className='w-full sm:w-auto'
+                    variant='contained'
+                    onClick={handleSave}
+                    disabled={Boolean(activeAction) || !isDirty || credentialsNeedTest}
+                  >
+                    <LoadingButtonContent loading={activeAction === 'save'} loadingLabel={dictionary.actions.saving}>
+                      {dictionary.actions.save}
+                    </LoadingButtonContent>
+                  </Button>
+                )}
               </div>
             </div>
           </section>

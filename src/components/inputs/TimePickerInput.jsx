@@ -158,9 +158,9 @@ const TimePickerInput = forwardRef(function TimePickerInput(
   return (
     <div className={`block min-w-0 ${className}`}>
       {label && (
-        <label htmlFor={inputId} className='mb-1 block text-xs font-medium text-textSecondary'>
-          {label}
-          {required && <span className='ms-0.5 text-error'>*</span>}
+        <label htmlFor={inputId} className='mb-1 inline-flex items-center gap-1 text-xs font-medium text-textSecondary'>
+          <span>{label}</span>
+          {required && <span className='inline-flex items-center font-bold leading-none text-error'>*</span>}
         </label>
       )}
       <div

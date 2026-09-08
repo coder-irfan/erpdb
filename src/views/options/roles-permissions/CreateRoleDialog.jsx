@@ -19,6 +19,17 @@ import PermissionMatrix from './PermissionMatrix'
 
 const DEFAULT_VALUES = { name: '', displayName: '', description: '', permissionIds: [] }
 
+const slugifyRoleName = value =>
+  String(value || '')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .replace(/^[^a-z]+/, '')
+    .slice(0, 50)
+    .replace(/_+$/g, '')
+
 const CreateRoleDialog = ({ open, groups, onClose, onSubmit, translations }) => {
   const {
     register,
@@ -33,10 +44,20 @@ const CreateRoleDialog = ({ open, groups, onClose, onSubmit, translations }) => 
   })
 
   const permissionIds = watch('permissionIds')
+  const displayName = watch('displayName')
 
   useEffect(() => {
     if (!open) reset(DEFAULT_VALUES)
   }, [open, reset])
+
+  useEffect(() => {
+    if (!open) return
+
+    setValue('name', slugifyRoleName(displayName), {
+      shouldDirty: Boolean(displayName),
+      shouldValidate: Boolean(displayName)
+    })
+  }, [displayName, open, setValue])
 
   const handleClose = () => {
     if (!isSubmitting) onClose()
@@ -78,19 +99,20 @@ const CreateRoleDialog = ({ open, groups, onClose, onSubmit, translations }) => 
           <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
             <CustomTextField
               fullWidth
-              label={translations.createRoleForm.name}
-              error={Boolean(errors.name)}
-              helperText={errors.name?.message}
-              disabled={isSubmitting}
-              {...register('name')}
-            />
-            <CustomTextField
-              fullWidth
               label={translations.createRoleForm.displayName}
               error={Boolean(errors.displayName)}
               helperText={errors.displayName?.message}
               disabled={isSubmitting}
+              autoFocus
               {...register('displayName')}
+            />
+            <CustomTextField
+              fullWidth
+              label={translations.createRoleForm.name}
+              error={Boolean(errors.name)}
+              helperText={errors.name?.message || translations.createRoleForm.nameHelper}
+              disabled={isSubmitting}
+              {...register('name')}
             />
           </div>
           <CustomTextField

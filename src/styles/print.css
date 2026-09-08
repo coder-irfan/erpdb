@@ -1,8 +1,8 @@
 .enterprise-section-title {
   margin-block: 0 0.75rem;
   margin-inline: 0;
-  border-bottom: 1px solid #d1d5db;
-  padding-bottom: 0.25rem;
+  border-block-end: 1px solid #d1d5db;
+  padding-block-end: 0.25rem;
   color: #374151;
   font-size: 0.875rem;
   font-weight: 700;
@@ -12,7 +12,7 @@
 }
 
 .enterprise-signature-card {
-  min-height: 7.5rem;
+  min-block-size: 7.5rem;
   border: 1px solid #d1d5db;
   border-radius: 0.375rem;
   padding: 0.875rem;
@@ -20,8 +20,8 @@
 }
 
 .enterprise-stamp-box {
-  width: 5.5rem;
-  height: 3.75rem;
+  inline-size: 5.5rem;
+  block-size: 3.75rem;
   border: 1px dashed #9ca3af;
   border-radius: 0.25rem;
   color: #9ca3af;
@@ -57,12 +57,41 @@
 
 .enterprise-legal-content ul,
 .enterprise-legal-content ol {
-  margin: 0.75rem 0;
+  margin-block: 0.75rem;
+  margin-inline: 0;
   padding-inline-start: 1.5rem;
 }
 
 .enterprise-legal-content li + li {
-  margin-top: 0.25rem;
+  margin-block-start: 0.25rem;
+}
+
+@media screen {
+  .enterprise-print-root {
+    margin-inline: auto;
+    background: #fff;
+    box-shadow: 0 10px 24px rgb(15 23 42 / 14%);
+  }
+
+  .enterprise-print-root[data-print-orientation='portrait'] {
+    max-inline-size: 210mm;
+  }
+
+  .enterprise-print-root[data-print-orientation='landscape'] {
+    max-inline-size: 297mm;
+  }
+
+  .enterprise-print-inner {
+    padding-block: 1.5rem;
+    padding-inline: 1.5rem;
+  }
+}
+
+@media screen and (min-width: 640px) {
+  .enterprise-print-inner {
+    padding-block: 12mm;
+    padding-inline: 18mm;
+  }
 }
 
 @media print {
@@ -73,10 +102,12 @@
 
   html,
   body {
-    width: 100% !important;
-    min-height: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
+    inline-size: 100% !important;
+    min-block-size: 0 !important;
+    margin-block: 0 !important;
+    margin-inline: 0 !important;
+    padding-block: 0 !important;
+    padding-inline: 0 !important;
     overflow: visible !important;
     color: #000 !important;
     background: #fff !important;
@@ -86,7 +117,7 @@
 
   html:has(.enterprise-print-root) {
     display: block !important;
-    height: auto !important;
+    block-size: auto !important;
     overflow: visible !important;
   }
 
@@ -135,7 +166,34 @@
     min-block-size: 0 !important;
     margin-block: 0 !important;
     margin-inline: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
     box-shadow: none !important;
+  }
+
+  .enterprise-print-root {
+    inline-size: 100% !important;
+    max-inline-size: none !important;
+    min-block-size: 0 !important;
+    margin-block: 0 !important;
+    margin-inline: 0 !important;
+    padding-block: 0 !important;
+    padding-inline: 0 !important;
+    overflow: visible !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  .enterprise-print-inner {
+    inline-size: 100% !important;
+    margin-block: 0 !important;
+    margin-inline: 0 !important;
+    padding-block: 0 !important;
+    padding-inline: 0 !important;
   }
 
   .no-print,
@@ -178,8 +236,8 @@
   }
 
   .enterprise-print-footer {
-    margin-top: 1rem !important;
-    padding-top: 0.5rem !important;
+    margin-block-start: 1rem !important;
+    padding-block-start: 0.5rem !important;
   }
 
   .enterprise-print-content h1,
@@ -191,7 +249,7 @@
   }
 
   .enterprise-print-content table {
-    width: 100% !important;
+    inline-size: 100% !important;
     table-layout: fixed;
     border-collapse: collapse !important;
   }
@@ -199,7 +257,8 @@
   .enterprise-print-content th,
   .enterprise-print-content td {
     border: 1px solid #d1d5db !important;
-    padding: 6px 8px !important;
+    padding-block: 6px !important;
+    padding-inline: 8px !important;
     vertical-align: top;
     overflow-wrap: anywhere;
     word-break: break-word;
@@ -207,7 +266,7 @@
 
   .enterprise-print-document {
     box-sizing: border-box !important;
-    max-width: 100% !important;
+    max-inline-size: 100% !important;
     overflow: visible !important;
   }
 

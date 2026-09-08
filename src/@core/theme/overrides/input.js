@@ -66,8 +66,14 @@ const input = {
   },
   MuiFormLabel: {
     styleOverrides: {
+      root: {
+        display: 'inline-flex',
+        alignItems: 'center'
+      },
       asterisk: {
         display: 'inline-flex',
+        alignItems: 'center',
+        alignSelf: 'center',
         direction: 'ltr',
         unicodeBidi: 'isolate',
         marginInlineStart: '0.2rem',
@@ -75,6 +81,7 @@ const input = {
         color: 'var(--mui-palette-error-main)',
         fontSize: 0,
         lineHeight: 1,
+        verticalAlign: 'middle',
         '&::after': {
           content: '"*"',
           fontFamily: 'Arial, sans-serif',

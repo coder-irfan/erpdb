@@ -13,6 +13,11 @@ const menu = skin => ({
       }
     },
     styleOverrides: {
+      list: ({ theme }) => ({
+        [theme.breakpoints.down('md')]: {
+          paddingBlock: theme.spacing(0.5)
+        }
+      }),
       paper: ({ theme }) => ({
         maxHeight: 320,
         overflowY: 'auto',
@@ -58,8 +63,9 @@ const menu = skin => ({
           color: 'var(--mui-palette-text-disabled)',
           opacity: 0.45
         },
-        [theme.breakpoints.down('sm')]: {
-          paddingBlock: theme.spacing(0.5),
+        [theme.breakpoints.down('md')]: {
+          minHeight: 36,
+          paddingBlock: theme.spacing(0.75),
           paddingInline: theme.spacing(2),
           gap: theme.spacing(1),
           '&:not(:last-of-type)': { marginBlockEnd: theme.spacing(0.25) },

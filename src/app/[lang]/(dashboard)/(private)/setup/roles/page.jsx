@@ -12,6 +12,7 @@ const RolesPermissionsPage = async props => {
   const dictionary = await getDictionary(lang)
   const session = await getServerSession(authOptions)
   const requestContext = { locale: lang }
+
   const capabilities = {
     rolesRead: hasAnyPermission(session, ['settings_roles:read']),
     rolesCreate: hasAnyPermission(session, ['settings_roles:create']),

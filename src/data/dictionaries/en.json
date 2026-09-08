@@ -537,7 +537,7 @@
     },
     "hints": {
       "secure": "Usually enabled for port 465 and disabled for STARTTLS on port 587.",
-      "password": "The saved password is never returned by the API. Leave the masked value unchanged to keep it.",
+      "password": "Leave the masked value unchanged to keep the saved password.",
       "active": "When disabled, notification delivery falls back to the server environment settings.",
       "recipient": "The test uses your current entries without saving them."
     },
@@ -2394,7 +2394,9 @@
       "description": "Define a reusable role and grant its initial permissions.",
       "name": "Role Key",
       "namePlaceholder": "sales_manager",
-      "displayName": "Display Name",
+      "nameHelper": "Generated automatically from role name.",
+      "lockedHelper": "Role key is a permanent identifier and cannot be changed.",
+      "displayName": "Role Name",
       "displayNamePlaceholder": "Sales Manager",
       "descriptionLabel": "Description",
       "descriptionPlaceholder": "Describe this role's responsibilities",

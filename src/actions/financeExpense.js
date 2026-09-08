@@ -22,7 +22,6 @@ import {
   roundMoney,
   toFiniteNumber
 } from '@/utils/formatCurrency'
-import { hasAdministrativeRole } from '@/utils/rbac'
 
 const READ_PERMISSIONS = ['finance_expense:read']
 const FORM_PERMISSIONS = ['finance_expense:read', 'finance_expense:create', 'finance_expense:update']
@@ -505,34 +504,6 @@ const getActiveStaffForUser = userId =>
     select: { id: true }
   })
 
-const normalizeRole = role =>
-  String(role || '')
-    .trim()
-    .toLowerCase()
-    .replace(/[\s-]+/g, '_')
-
-const hasOrganizationApprovalAccess = session => {
-  const roles = new Set((session?.user?.roles || []).map(normalizeRole))
-  const permissions = new Set(session?.user?.permissions || [])
-
-  return (
-    hasAdministrativeRole(session) ||
-    roles.has('finance_manager') ||
-    ['setup:manage', 'settings:manage', 'settings_roles:manage'].some(permission => permissions.has(permission))
-  )
-}
-
-const canApproveExpenseScope = (session, expense, staffId) => {
-  if (hasOrganizationApprovalAccess(session)) return true
-
-  const roles = new Set((session?.user?.roles || []).map(normalizeRole))
-
-  return (
-    roles.has('project_manager') &&
-    Boolean(expense.project_id && staffId && expense.project?.project_manager_id === staffId)
-  )
-}
-
 const getExpenseApprovalContext = (payload, permissions) => getContext(payload, permissions)
 
 export const approveFinanceExpense = async (id, payload = {}) => {
@@ -547,19 +518,13 @@ export const approveFinanceExpense = async (id, payload = {}) => {
         where: { id: expenseId },
         select: {
           id: true,
-          project_id: true,
-          approval_status: true,
-          project: { select: { project_manager_id: true } }
+          approval_status: true
         }
       }),
       getActiveStaffForUser(context.session.user.id)
     ])
 
     if (!expense) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
-
-    if (!canApproveExpenseScope(context.session, expense, staff?.id)) {
-      return { success: false, code: 'FORBIDDEN', error: context.translations.messages.approvalForbidden }
-    }
 
     if (expense.approval_status !== 'PENDING_APPROVAL') {
       return { success: false, code: 'INVALID_TRANSITION', error: context.translations.messages.invalidTransition }
@@ -613,19 +578,13 @@ export const rejectFinanceExpense = async (id, payload = {}) => {
         where: { id: expenseId },
         select: {
           id: true,
-          project_id: true,
-          approval_status: true,
-          project: { select: { project_manager_id: true } }
+          approval_status: true
         }
       }),
       getActiveStaffForUser(context.session.user.id)
     ])
 
     if (!expense) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
-
-    if (!canApproveExpenseScope(context.session, expense, staff?.id)) {
-      return { success: false, code: 'FORBIDDEN', error: context.translations.messages.approvalForbidden }
-    }
 
     if (expense.approval_status !== 'PENDING_APPROVAL') {
       return { success: false, code: 'INVALID_TRANSITION', error: context.translations.messages.invalidTransition }

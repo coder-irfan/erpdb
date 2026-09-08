@@ -79,7 +79,7 @@ const InvoiceDetailModal = ({ open, invoiceId, refreshKey, locale, dictionary, c
 
   const payments = invoice?.payment_incomes || []
 
-  const canRecordPayment =
+  const showRecordPayment =
     canRecordPayment && Number(invoice?.remaining_balance) > 0.005 && !['PAID', 'CANCELLED'].includes(invoice?.status.value)
 
   const displayStatus = invoice?.is_overdue ? 'OVERDUE' : invoice?.status.value
@@ -124,7 +124,7 @@ const InvoiceDetailModal = ({ open, invoiceId, refreshKey, locale, dictionary, c
               >
                 <span className='hidden sm:inline'>{dictionary.actions.printDownload}</span>
               </Button>}
-              {canRecordPayment && (
+              {showRecordPayment && (
                 <Button
                   size='small'
                   variant='contained'

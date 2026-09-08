@@ -149,6 +149,7 @@ export async function PATCH(request, routeContext) {
 
   const dictionary = getFinanceLoanDictionary(localeFrom(payload?.locale))
   const nextStatus = String(payload?.status || '').toUpperCase()
+
   const authorization = await authorizeAction(
     nextStatus === 'ACTIVE' ? LOAN_APPROVE_PERMISSIONS : LOAN_STATUS_PERMISSIONS
   )
@@ -159,6 +160,7 @@ export async function PATCH(request, routeContext) {
       authorization.code === 'FORBIDDEN' ? 403 : 401,
       authorization.code
     )
+
   if (!LOAN_STATUS_VALUES.includes(nextStatus)) {
     return errorResponse(
       dictionary.validation.statusInvalid || dictionary.messages.invalidRelation,

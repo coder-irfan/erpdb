@@ -35,6 +35,7 @@ const FORM_PERMISSIONS = [
   'contracts_other:create',
   'contracts_other:update'
 ]
+
 const DEFAULT_PAGE_SIZE = 10
 const MAX_PAGE_SIZE = 100
 const DRAFT_VALUES = ['DRAFT', 'PENDING', 'PENDING_APPROVAL', 'PENDING_SIGNATURE']

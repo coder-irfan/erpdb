@@ -41,9 +41,11 @@ export async function GET(request) {
   const search = (params.get('search') || '').trim()
   const categoryId = params.get('category_id') || ''
   const statusId = params.get('status_id') || ''
+
   const stockState = ['IN_STOCK', 'LOW_STOCK', 'OUT_OF_STOCK'].includes(params.get('stock_state'))
     ? params.get('stock_state')
     : ''
+
   const page = Math.max(1, Number.parseInt(params.get('page') || '1', 10) || 1)
   const limit = Math.min(100, Math.max(1, Number.parseInt(params.get('limit') || '10', 10) || 10))
 
@@ -68,6 +70,7 @@ export async function GET(request) {
       prisma,
       allRows.map(item => item.id)
     )
+
     const withBalances = filteredRows.map(item => ({ ...item, quantity_in_stock: balances.get(item.id) || 0 }))
     const allRowsWithBalances = allRows.map(item => ({ ...item, quantity_in_stock: balances.get(item.id) || 0 }))
     const matchingRows = stockState ? withBalances.filter(item => getStockState(item) === stockState) : withBalances
@@ -132,6 +135,7 @@ export async function POST(request) {
 
   try {
     const options = await getInventoryOptions()
+
     const validation = safeParse(
       inventoryItemSchema(dictionary.validation),
       inventoryPayload({ ...payload, sku_code: '' }, options.setup)
@@ -148,6 +152,7 @@ export async function POST(request) {
         prisma.$transaction(
           async transaction => {
             const skuCode = prepared.data.sku_code || (await nextInventorySku(transaction))
+
             const item = await transaction.inventory.create({
               data: { ...prepared.data, sku_code: skuCode },
               select: inventorySelect

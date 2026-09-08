@@ -3,6 +3,7 @@ import AccordionDetails from '@mui/material/AccordionDetails'
 import AccordionSummary from '@mui/material/AccordionSummary'
 import Checkbox from '@mui/material/Checkbox'
 import FormControlLabel from '@mui/material/FormControlLabel'
+import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 
 const PermissionMatrix = ({ groups, selectedPermissionIds, onChange, translations, disabled = false }) => {
@@ -119,14 +120,11 @@ const PermissionMatrix = ({ groups, selectedPermissionIds, onChange, translation
                           />
                         }
                         label={
-                          <span className='block py-1'>
-                            <Typography variant='body2' color='text.primary'>
+                          <Tooltip title={permission.key} placement='top' arrow enterDelay={500}>
+                            <Typography component='span' variant='body2' color='text.primary' className='block py-1'>
                               {getPermissionLabel(permission)}
                             </Typography>
-                            <Typography component='code' variant='caption' color='text.secondary' className='break-all'>
-                              {permission.key}
-                            </Typography>
-                          </span>
+                          </Tooltip>
                         }
                       />
                     ))}

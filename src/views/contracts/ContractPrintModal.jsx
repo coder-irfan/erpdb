@@ -43,7 +43,7 @@ const ContractPrintModal = ({ open, contractId, setup, locale, dictionary, other
     return () => {
       active = false
     }
-  }, [contractId, dictionary.messages.loadFailed, locale, open])
+  }, [contractId, dictionary.messages.loadFailed, locale, open, other])
 
   const duration = contract ? formatContractDuration(contract.duration_option, contract.contract_duration) || '—' : '—'
 

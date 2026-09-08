@@ -82,7 +82,7 @@ const ContractDetailModal = ({
     return () => {
       active = false
     }
-  }, [contractId, dictionary.messages.loadFailed, locale, open, refreshKey])
+  }, [contractContext, contractId, dictionary.messages.loadFailed, locale, open, refreshKey])
 
   const remainingText =
     contract?.remaining_days < 0

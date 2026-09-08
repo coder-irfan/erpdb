@@ -141,7 +141,7 @@ const MiniSparkline = ({ values, color, variant = 'area' }) => {
 
 const KpiCard = ({ title, value, hint, trend, series, color = 'primary', icon, variant, inverseTrend = false }) => (
   <Card className='h-[154px] border border-divider/70 shadow-sm'>
-    <CardContent className='flex h-full flex-col p-4'>
+    <CardContent className='flex h-full flex-col p-3'>
       <div className='flex items-start justify-between gap-3'>
         <div className='min-is-0'>
           <Typography variant='caption' color='text.secondary' className='font-semibold uppercase tracking-wide'>
@@ -209,70 +209,85 @@ const tooltipStyle = {
 const tooltipTextStyle = { color: 'var(--mui-palette-text-primary)' }
 const legendStyle = { color: 'var(--mui-palette-text-secondary)' }
 
-const CashFlowChart = ({ data, currency, locale, dictionary, loading }) => (
-  <Card className='h-full border border-divider/70 shadow-sm'>
-    <PanelHeader title={dictionary.cashFlow.title} subtitle={dictionary.cashFlow.subtitle} />
-    {loading ? (
-      <ChartLoading />
-    ) : data?.some(row => row.income || row.expense) ? (
-      <div className='h-[320px] px-1 pb-4 sm:px-4'>
-        <ResponsiveContainer width='100%' height='100%' initialDimension={{ width: 760, height: 320 }}>
-          <AreaChart data={data} margin={{ top: 12, right: 8, left: -8, bottom: 0 }}>
-            <defs>
-              <linearGradient id='cashIncome' x1='0' y1='0' x2='0' y2='1'>
-                <stop offset='0%' stopColor={COLORS.primary} stopOpacity={0.32} />
-                <stop offset='100%' stopColor={COLORS.primary} stopOpacity={0.02} />
-              </linearGradient>
-            </defs>
-            <CartesianGrid
-              stroke='var(--mui-palette-divider)'
-              strokeOpacity={0.55}
-              strokeDasharray='3 3'
-              vertical={false}
-            />
-            <XAxis
-              dataKey='month'
-              axisLine={false}
-              tickLine={false}
-              tick={{ fill: 'var(--mui-palette-text-secondary)', fontSize: 11 }}
-            />
-            <YAxis
-              axisLine={false}
-              tickLine={false}
-              width={58}
-              tick={{ fill: 'var(--mui-palette-text-secondary)', fontSize: 11 }}
-              tickFormatter={value => new Intl.NumberFormat(locale, { notation: 'compact' }).format(value)}
-            />
-            <ChartTooltip
-              contentStyle={tooltipStyle}
-              labelStyle={tooltipTextStyle}
-              itemStyle={tooltipTextStyle}
-              formatter={(value, name) => [
-                formatCurrency(value, locale, currency),
-                name === 'income' ? dictionary.cashFlow.income : dictionary.cashFlow.expenses
-              ]}
-            />
-            <Legend
-              wrapperStyle={legendStyle}
-              formatter={name => (name === 'income' ? dictionary.cashFlow.income : dictionary.cashFlow.expenses)}
-            />
-            <Area type='monotone' dataKey='income' stroke={COLORS.primary} strokeWidth={2.5} fill='url(#cashIncome)' />
-            <Line
-              type='monotone'
-              dataKey='expense'
-              stroke={COLORS.error}
-              strokeWidth={2.2}
-              strokeDasharray='7 5'
-              dot={false}
-            />
-          </AreaChart>
-        </ResponsiveContainer>
-      </div>
-    ) : (
-      <EmptyInline message={dictionary.common.noData} />
-    )}
-  </Card>
-)
+const CashFlowChart = ({ data, currency, locale, dictionary, loading }) => {
+  const isRtl = locale === 'fa' || locale === 'ps'
+
+  return (
+    <Card className='h-full border border-divider/70 shadow-sm'>
+      <PanelHeader title={dictionary.cashFlow.title} subtitle={dictionary.cashFlow.subtitle} />
+      {loading ? (
+        <ChartLoading />
+      ) : data?.some(row => row.income || row.expense) ? (
+        <div className='h-[320px] px-1 pb-4 sm:px-4'>
+          <ResponsiveContainer width='100%' height='100%' initialDimension={{ width: 760, height: 320 }}>
+            <AreaChart
+              data={data}
+              margin={isRtl ? { top: 12, right: -8, left: 8, bottom: 0 } : { top: 12, right: 8, left: -8, bottom: 0 }}
+            >
+              <defs>
+                <linearGradient id='cashIncome' x1='0' y1='0' x2='0' y2='1'>
+                  <stop offset='0%' stopColor={COLORS.primary} stopOpacity={0.32} />
+                  <stop offset='100%' stopColor={COLORS.primary} stopOpacity={0.02} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid
+                stroke='var(--mui-palette-divider)'
+                strokeOpacity={0.55}
+                strokeDasharray='3 3'
+                vertical={false}
+              />
+              <XAxis
+                dataKey='month'
+                reversed={isRtl}
+                axisLine={false}
+                tickLine={false}
+                tick={{ fill: 'var(--mui-palette-text-secondary)', fontSize: 11 }}
+              />
+              <YAxis
+                orientation={isRtl ? 'right' : 'left'}
+                axisLine={false}
+                tickLine={false}
+                width={58}
+                tick={{ fill: 'var(--mui-palette-text-secondary)', fontSize: 11 }}
+                tickFormatter={value => new Intl.NumberFormat(locale, { notation: 'compact' }).format(value)}
+              />
+              <ChartTooltip
+                contentStyle={tooltipStyle}
+                labelStyle={{ ...tooltipTextStyle, direction: isRtl ? 'rtl' : 'ltr' }}
+                itemStyle={{ ...tooltipTextStyle, direction: isRtl ? 'rtl' : 'ltr' }}
+                formatter={(value, name) => [
+                  formatCurrency(value, locale, currency),
+                  name === 'income' ? dictionary.cashFlow.income : dictionary.cashFlow.expenses
+                ]}
+              />
+              <Legend
+                wrapperStyle={{ ...legendStyle, direction: isRtl ? 'rtl' : 'ltr' }}
+                formatter={name => (name === 'income' ? dictionary.cashFlow.income : dictionary.cashFlow.expenses)}
+              />
+              <Area
+                type='monotone'
+                dataKey='income'
+                stroke={COLORS.primary}
+                strokeWidth={2.5}
+                fill='url(#cashIncome)'
+              />
+              <Line
+                type='monotone'
+                dataKey='expense'
+                stroke={COLORS.error}
+                strokeWidth={2.2}
+                strokeDasharray='7 5'
+                dot={false}
+              />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+      ) : (
+        <EmptyInline message={dictionary.common.noData} />
+      )}
+    </Card>
+  )
+}
 
 const DistributionChart = ({ finance, currency, locale, dictionary }) => {
   const [view, setView] = useState('income')

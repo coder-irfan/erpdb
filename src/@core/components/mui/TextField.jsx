@@ -11,6 +11,8 @@ import TextField from '@mui/material/TextField'
 
 const TextFieldStyled = styled(TextField)(({ theme }) => ({
   '& .MuiInputLabel-root': {
+    display: 'inline-flex',
+    alignItems: 'center',
     transform: 'none',
     width: 'fit-content',
     maxWidth: '100%',

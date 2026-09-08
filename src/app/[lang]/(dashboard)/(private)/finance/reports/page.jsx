@@ -9,6 +9,7 @@ import FinanceReportsView from '@/views/finance/reports/FinanceReportsView'
 
 const FinanceReportsPage = async props => {
   const { lang } = await props.params
+
   const [dictionary, setup, session] = await Promise.all([
     getDictionary(lang),
     getCompanySetupRecord(),
