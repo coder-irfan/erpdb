@@ -19,8 +19,8 @@ const ExpenseCategoriesPage = async props => {
     <SingleCategoryOptionsView
       category='EXPENSE_TYPE'
       initialOptions={result.success ? result.data.options : []}
-      canWrite={hasAnyPermission(session, ['options:write', 'options:create', 'options:update'])}
-      canDelete={hasAnyPermission(session, ['options:write', 'options:delete'])}
+      canWrite={hasAnyPermission(session, ['options_expense_categories:manage'])}
+      canDelete={hasAnyPermission(session, ['options_expense_categories:manage'])}
       locale={lang}
       dictionary={dictionary.optionsManagement.expenseCategories}
       managementDictionary={dictionary.optionsManagement}

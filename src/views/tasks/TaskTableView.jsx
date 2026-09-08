@@ -25,8 +25,10 @@ const TaskTableView = ({
   rowsPerPage,
   locale = 'en',
   dictionary,
-  canManage,
+  canCreate,
   canUpdate,
+  canChangeStatus,
+  canLogHours,
   canDelete,
   statusUpdating,
   onPageChange,
@@ -44,13 +46,13 @@ const TaskTableView = ({
       moreActionsLabel={dictionary.table.actions}
       actions={[
         { label: dictionary.actions.view, icon: 'tabler-eye', onClick: () => onView(task) },
-        canManage && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => onEdit(task) },
-        canUpdate && { label: dictionary.actions.logHours, icon: 'tabler-clock-plus', onClick: () => onLogHours(task) },
+        canUpdate && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => onEdit(task) },
+        canLogHours && { label: dictionary.actions.logHours, icon: 'tabler-clock-plus', onClick: () => onLogHours(task) },
         canDelete && { label: dictionary.actions.delete, icon: 'tabler-trash', color: 'error', onClick: () => onDelete(task) }
       ]}
       statusOptions={
-        canUpdate
-          ? canManage
+        canChangeStatus
+          ? canUpdate
             ? data.statuses
             : data.statuses.filter(status => ['COMPLETED', 'DONE'].includes(status.value))
           : []
@@ -110,8 +112,8 @@ const TaskTableView = ({
           icon: 'tabler-list-check',
           title: dictionary.empty.title,
           description: dictionary.empty.description,
-          actionLabel: canManage ? dictionary.actions.add : undefined,
-          onAction: canManage ? onAdd : undefined
+          actionLabel: canCreate ? dictionary.actions.add : undefined,
+          onAction: canCreate ? onAdd : undefined
         }}
       >
         <div className='no-scrollbar overflow-x-auto scroll-smooth'>
@@ -136,8 +138,8 @@ const TaskTableView = ({
               icon='tabler-list-check'
               title={dictionary.empty.title}
               description={dictionary.empty.description}
-              actionLabel={canManage ? dictionary.actions.add : null}
-              onAction={canManage ? onAdd : null}
+              actionLabel={canCreate ? dictionary.actions.add : null}
+              onAction={canCreate ? onAdd : null}
             />
           ) : (
             data.tasks.map(task => (

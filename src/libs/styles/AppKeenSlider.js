@@ -82,10 +82,10 @@ const AppKeenSlider = styled('div')(({ theme }) => ({
         color: 'var(--mui-palette-action-disabled)'
       },
       '&.arrow-left': {
-        left: 0
+        insetInlineStart: 0
       },
       '&.arrow-right': {
-        right: 0
+        insetInlineEnd: 0
       }
     }
   },
@@ -97,7 +97,7 @@ const AppKeenSlider = styled('div')(({ theme }) => ({
     marginTop: theme.spacing(4),
     '& .MuiBadge-root': {
       '&:not(:last-child)': {
-        marginRight: theme.spacing(4)
+        marginInlineEnd: theme.spacing(4)
       },
       '& .MuiBadge-dot': {
         width: 10,

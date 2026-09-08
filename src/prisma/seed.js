@@ -1,85 +1,10 @@
 import bcrypt from 'bcrypt'
 import { PrismaClient } from '@prisma/client'
 
+import { expandRolePermissionKeys, permissions } from '../data/permissionRegistry.js'
 import { seedMockData } from './mockSeed.js'
 
 const prisma = new PrismaClient()
-
-const permissions = [
-  { key: 'dashboard:read', module: 'Dashboard', description: 'View ERP dashboard analytics' },
-  { key: 'hrm:read', module: 'HRM', description: 'View HRM records' },
-  { key: 'hrm:write', module: 'HRM', description: 'Create and update HRM records' },
-  { key: 'hrm:delete', module: 'HRM', description: 'Delete HRM records' },
-  { key: 'hrm_staff:read', module: 'HRM', description: 'View staff records' },
-  { key: 'hrm_staff:create', module: 'HRM', description: 'Create staff records' },
-  { key: 'hrm_staff:update', module: 'HRM', description: 'Update and offboard staff records' },
-  { key: 'hrm_staff:delete', module: 'HRM', description: 'Delete eligible staff records' },
-  { key: 'hrm_contract:read', module: 'HRM', description: 'View staff contracts' },
-  { key: 'hrm_contract:write', module: 'HRM', description: 'Create and update staff contracts' },
-  { key: 'hrm_timesheet:read', module: 'HRM', description: 'View attendance and timesheets' },
-  { key: 'hrm_timesheet:write', module: 'HRM', description: 'Create and update attendance and timesheets' },
-  { key: 'hrm_timesheet:delete', module: 'HRM', description: 'Delete attendance and timesheets' },
-  { key: 'hrm_leave:read', module: 'HRM', description: 'View leave requests' },
-  { key: 'hrm_leave:write', module: 'HRM', description: 'Create and approve leave requests' },
-  { key: 'hrm_leave:delete', module: 'HRM', description: 'Delete leave requests' },
-  { key: 'hrm_payroll:read', module: 'HRM', description: 'View payroll and payslips' },
-  { key: 'hrm_payroll:write', module: 'HRM', description: 'Generate and process payroll' },
-  { key: 'hrm_payroll:delete', module: 'HRM', description: 'Delete draft payroll records' },
-  { key: 'hrm_reports:read', module: 'HRM', description: 'View HRM analytical reports' },
-  { key: 'projects:read', module: 'Projects', description: 'View projects' },
-  { key: 'projects:write', module: 'Projects', description: 'Create and update projects' },
-  { key: 'projects:delete', module: 'Projects', description: 'Delete projects' },
-  { key: 'contracts:read', module: 'Contracts', description: 'View contracts and invoices' },
-  { key: 'contracts:write', module: 'Contracts', description: 'Create and update contracts and invoices' },
-  { key: 'contracts:delete', module: 'Contracts', description: 'Delete contracts and invoices' },
-  { key: 'crm:read', module: 'CRM', description: 'View CRM records' },
-  { key: 'crm:write', module: 'CRM', description: 'Create and update CRM records' },
-  { key: 'crm:delete', module: 'CRM', description: 'Delete CRM records' },
-  { key: 'crm_lead:read', module: 'CRM', description: 'View leads and pipeline activity' },
-  { key: 'crm_lead:write', module: 'CRM', description: 'Create, update, convert, and log lead activities' },
-  { key: 'crm_lead:delete', module: 'CRM', description: 'Delete unconverted leads' },
-  { key: 'crm_client:read', module: 'CRM', description: 'View clients and their related records' },
-  { key: 'crm_client:write', module: 'CRM', description: 'Create, update, and log client activities' },
-  { key: 'crm_client:delete', module: 'CRM', description: 'Delete clients without active dependencies' },
-  { key: 'crm_visitor:read', module: 'CRM', description: 'View front-desk visitor records' },
-  { key: 'crm_visitor:write', module: 'CRM', description: 'Check in, update, check out, and convert visitors' },
-  { key: 'crm_visitor:delete', module: 'CRM', description: 'Delete visitor records' },
-  { key: 'tasks:read', module: 'Tasks', description: 'View tasks' },
-  { key: 'tasks:read_assigned', module: 'Tasks', description: 'View and update assigned tasks' },
-  { key: 'tasks:write', module: 'Tasks', description: 'Create and update tasks' },
-  { key: 'tasks:delete', module: 'Tasks', description: 'Delete tasks' },
-  { key: 'finance:read', module: 'Finance', description: 'View finance records' },
-  { key: 'finance:write', module: 'Finance', description: 'Create and update finance records' },
-  { key: 'finance:delete', module: 'Finance', description: 'Delete finance records' },
-  { key: 'finance_income:read', module: 'Finance', description: 'View income records' },
-  { key: 'finance_income:write', module: 'Finance', description: 'Create and update income records' },
-  { key: 'finance_income:delete', module: 'Finance', description: 'Delete income records' },
-  { key: 'finance_expense:read', module: 'Finance', description: 'View expense records' },
-  { key: 'finance_expense:write', module: 'Finance', description: 'Create and update expense records' },
-  { key: 'finance_expense:approve', module: 'Finance', description: 'Approve or reject expense requests' },
-  { key: 'finance_expense:pay', module: 'Finance', description: 'Execute approved expense disbursements' },
-  { key: 'finance_expense:delete', module: 'Finance', description: 'Delete expense records' },
-  { key: 'finance_salary:read', module: 'Finance', description: 'View salary and payroll records' },
-  { key: 'finance_salary:write', module: 'Finance', description: 'Generate and pay salary records' },
-  { key: 'finance_salary:delete', module: 'Finance', description: 'Delete draft salary records' },
-  { key: 'finance_loan:read', module: 'Finance', description: 'View loan records' },
-  { key: 'finance_loan:write', module: 'Finance', description: 'Manage loan lifecycle and repayments' },
-  { key: 'finance_loan:delete', module: 'Finance', description: 'Delete eligible loan records' },
-  { key: 'finance_inventory:read', module: 'Finance', description: 'View inventory and stock movements' },
-  { key: 'finance_inventory:write', module: 'Finance', description: 'Manage inventory and stock movements' },
-  { key: 'finance_inventory:delete', module: 'Finance', description: 'Delete inventory without ledger history' },
-  { key: 'finance_reports:read', module: 'Finance', description: 'View finance analytical reports' },
-  { key: 'options:read', module: 'Options', description: 'View lookup options' },
-  { key: 'options:write', module: 'Options', description: 'Manage lookup options' },
-  { key: 'options:create', module: 'Options', description: 'Create lookup options' },
-  { key: 'options:update', module: 'Options', description: 'Update lookup options' },
-  { key: 'options:delete', module: 'Options', description: 'Delete unused lookup options' },
-  { key: 'setup:manage', module: 'Setup', description: 'Manage company setup' },
-  { key: 'setup.company.manage', module: 'Setup', description: 'Manage company email and SMTP settings' },
-  { key: 'settings:manage', module: 'Settings', description: 'Manage roles and system settings' },
-  { key: 'settings_roles:manage', module: 'Settings', description: 'Manage roles and permission assignments' },
-  { key: 'audit:read', module: 'Audit', description: 'View system audit logs' }
-]
 
 const roles = [
   {
@@ -172,7 +97,16 @@ const roles = [
     display_name: 'Employee',
     description: 'View assigned work and personal HR records',
     is_system: false,
-    permissions: ['dashboard:read', 'hrm:read', 'hrm_timesheet:read', 'hrm_leave:read', 'tasks:read_assigned']
+    permissions: [
+      'dashboard:read',
+      'hrm:read',
+      'hrm_timesheet:read',
+      'hrm_leave:read',
+      'hrm_leave:create',
+      'hrm_leave:update',
+      'hrm_leave:delete',
+      'tasks:read_assigned'
+    ]
   },
   {
     name: 'project_manager',
@@ -602,7 +536,12 @@ const main = async () => {
       let superAdminRole
 
       for (const roleDefinition of roles) {
-        const { permissions: rolePermissionKeys, ...roleData } = roleDefinition
+        const { permissions: configuredPermissionKeys, ...roleData } = roleDefinition
+
+        const rolePermissionKeys =
+          roleDefinition.name === 'super_admin'
+            ? permissions.map(permission => permission.key)
+            : expandRolePermissionKeys(configuredPermissionKeys)
 
         const role = await transaction.role.upsert({
           where: { name: roleData.name },

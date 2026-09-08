@@ -12,11 +12,13 @@ import { prisma } from '@/libs/prisma'
 import { createStaffSchema, STAFF_STATUSES } from '@/schemas/hrm/staff'
 import { SYSTEM_BASE_CURRENCY, convertToBaseCurrency } from '@/utils/formatCurrency'
 import { getDictionary } from '@/utils/getDictionary'
+import { hasPermission } from '@/utils/rbac'
 import { toUtcDateOnly } from '@/utils/utcDate'
 
-const STAFF_READ_PERMISSIONS = ['hrm:read', 'hrm_staff:read']
-const STAFF_CREATE_PERMISSIONS = ['hrm:write', 'hrm_staff:create']
-const STAFF_UPDATE_PERMISSIONS = ['hrm:write', 'hrm_staff:update']
+const STAFF_READ_PERMISSIONS = ['hrm_staff:read']
+const STAFF_CREATE_PERMISSIONS = ['hrm_staff:create']
+const STAFF_UPDATE_PERMISSIONS = ['hrm_staff:update']
+const STAFF_STATUS_PERMISSIONS = ['hrm_staff:change_status']
 const STAFF_WRITE_PERMISSIONS = [...new Set([...STAFF_CREATE_PERMISSIONS, ...STAFF_UPDATE_PERMISSIONS])]
 const DEFAULT_PAGE_SIZE = 10
 const MAX_PAGE_SIZE = 100
@@ -571,7 +573,7 @@ export const updateStaff = async (id, payload = {}) => {
 }
 
 export const updateStaffStatus = async (id, newStatus, payload = {}) => {
-  const context = await getActionContext(payload, STAFF_UPDATE_PERMISSIONS)
+  const context = await getActionContext(payload, STAFF_STATUS_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
@@ -671,7 +673,18 @@ export const getStaffById = async (id, payload = {}) => {
 
     if (!staff) return { success: false, code: 'STAFF_NOT_FOUND', error: context.translations.messages.notFound }
 
-    return { success: true, data: normalizeStaff(staff) }
+    const normalizedStaff = normalizeStaff(staff)
+
+    if (!hasPermission(context.session, 'hrm_staff_contracts:read')) normalizedStaff.contracts = []
+
+    if (!hasPermission(context.session, 'hrm_staff_salary:read')) {
+      normalizedStaff.salary = null
+      normalizedStaff.salary_currency = null
+      normalizedStaff.salary_exchange_rate = null
+      normalizedStaff.amount_base = null
+    }
+
+    return { success: true, data: normalizedStaff }
   } catch {
     return { success: false, code: 'STAFF_LOAD_FAILED', error: context.translations.messages.loadFailed }
   }

@@ -73,7 +73,7 @@ const EMPTY_DATA = {
 
 const EMPTY_OPTIONS = { staff: [], baseCurrency: 'AFN', exchangeRate: '65.0000', company: null }
 
-const FinanceSalaryView = ({ locale, dictionary, canWrite, canDelete, canExecutePayout }) => {
+const FinanceSalaryView = ({ locale, dictionary, canGenerate, canUpdate, canFinalize, canPay, canDelete, canPrint }) => {
   const [month, setMonth] = useState(previousCompletedMonth)
   const [monthInput, setMonthInput] = useState(previousCompletedMonth)
   const [searchInput, setSearchInput] = useState('')
@@ -298,7 +298,7 @@ const FinanceSalaryView = ({ locale, dictionary, canWrite, canDelete, canExecute
                 </Button>
               )}
             </TableFiltersPopover>
-            {canWrite && (
+            {((!payrollGenerated && canGenerate) || (payrollGenerated && canFinalize)) && (
               <Button
                 variant={data.isPayrollFinalized ? 'tonal' : 'contained'}
                 color={data.isPayrollFinalized ? 'success' : payrollGenerated ? 'warning' : 'primary'}
@@ -337,9 +337,10 @@ const FinanceSalaryView = ({ locale, dictionary, canWrite, canDelete, canExecute
           rowsPerPage={rowsPerPage}
           locale={locale}
           dictionary={dictionary}
-          canWrite={canWrite}
           canDelete={canDelete}
-          canExecutePayout={canExecutePayout}
+          canUpdate={canUpdate}
+          canPay={canPay}
+          canPrint={canPrint}
           activeMonth={ongoingMonth}
           onPageChange={(_, value) => setPage(value)}
           onRowsPerPageChange={event => {

@@ -53,10 +53,10 @@ const steps = [
 const Step = styled(MuiStep)(({ theme }) => ({
   paddingInline: theme.spacing(7),
   '&:first-of-type': {
-    paddingLeft: 0
+    paddingInlineStart: 0
   },
   '&:last-of-type': {
-    paddingRight: 0
+    paddingInlineEnd: 0
   },
   '& .MuiStepLabel-iconContainer': {
     display: 'none'

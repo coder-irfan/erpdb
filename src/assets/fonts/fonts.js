@@ -15,34 +15,34 @@ export const vazirmatn = Vazirmatn({
   display: 'swap'
 })
 
-export const peyda = localFont({
+export const iranyekan = localFont({
   src: [
     {
-      path: './Peyda-Regular.woff2',
-      weight: '400',
+      path: './Iranyekan-light.woff2',
+      weight: '300',
       style: 'normal'
     },
     {
-      path: './Peyda-Medium.woff2',
+      path: './Iranyekan-medium.woff2',
       weight: '500',
       style: 'normal'
     },
     {
-      path: './Peyda-SemiBold.woff2',
-      weight: '600',
-      style: 'normal'
-    },
-    {
-      path: './Peyda-Bold.woff2',
+      path: './Iranyekan-bold.woff2',
       weight: '700',
       style: 'normal'
     },
     {
-      path: './Peyda-Black.woff2',
+      path: './Iranyekan-extrabold.woff2',
+      weight: '800',
+      style: 'normal'
+    },
+    {
+      path: './Iranyekan-black.woff2',
       weight: '900',
       style: 'normal'
     }
   ],
-  variable: '--font-peyda',
+  variable: '--font-iranyekan',
   display: 'swap'
 })

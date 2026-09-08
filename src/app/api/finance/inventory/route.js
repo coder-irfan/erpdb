@@ -8,8 +8,8 @@ import {
   getInventoryBalances,
   getInventoryOptions,
   getStockState,
+  INVENTORY_CREATE_PERMISSIONS,
   INVENTORY_READ_PERMISSIONS,
-  INVENTORY_WRITE_PERMISSIONS,
   inventoryPayload,
   inventorySelect,
   nextInventorySku,
@@ -121,7 +121,7 @@ export async function POST(request) {
 
   const locale = localeFrom(payload?.locale)
   const dictionary = getInventoryDictionary(locale)
-  const authorization = await authorizeAction(INVENTORY_WRITE_PERMISSIONS)
+  const authorization = await authorizeAction(INVENTORY_CREATE_PERMISSIONS)
 
   if (!authorization.authorized)
     return errorResponse(

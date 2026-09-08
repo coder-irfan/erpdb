@@ -48,9 +48,9 @@ const steps = [
 ]
 
 const StepperHeaderContainer = styled(CardContent)(({ theme }) => ({
-  borderRight: `1px solid 'var(--mui-palette-divider)'`,
+  borderInlineEnd: `1px solid 'var(--mui-palette-divider)'`,
   [theme.breakpoints.down('md')]: {
-    borderRight: 0,
+    borderInlineEnd: 0,
     borderBottom: `1px solid 'var(--mui-palette-divider)'`
   }
 }))

@@ -1,5 +1,5 @@
 import { authorizeAction } from '@/libs/actionAuthorization'
-import { CRM_VISITOR_WRITE_PERMISSIONS, normalizeVisitor, visitorInclude } from '@/libs/crmVisitors'
+import { CRM_VISITOR_CHECKOUT_PERMISSIONS, normalizeVisitor, visitorInclude } from '@/libs/crmVisitors'
 import { prisma } from '@/libs/prisma'
 import { getDictionary } from '@/utils/getDictionary'
 
@@ -8,7 +8,7 @@ const errorResponse = (error, status, code) => Response.json({ success: false, e
 
 export async function PATCH(request, context) {
   const locale = localeFrom(request.nextUrl.searchParams.get('locale'))
-  const [authorization, appDictionary] = await Promise.all([authorizeAction(CRM_VISITOR_WRITE_PERMISSIONS), getDictionary(locale)])
+  const [authorization, appDictionary] = await Promise.all([authorizeAction(CRM_VISITOR_CHECKOUT_PERMISSIONS), getDictionary(locale)])
   const dictionary = appDictionary.crmVisitors
 
   if (!authorization.authorized) return errorResponse(authorization.code === 'FORBIDDEN' ? dictionary.messages.forbidden : dictionary.messages.unauthenticated, authorization.code === 'FORBIDDEN' ? 403 : 401, authorization.code)
@@ -35,4 +35,3 @@ export async function PATCH(request, context) {
     return errorResponse(dictionary.messages.operationFailed, 500, 'VISITOR_CHECKOUT_FAILED')
   }
 }
-

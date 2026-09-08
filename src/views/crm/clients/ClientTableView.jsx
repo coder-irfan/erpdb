@@ -30,7 +30,9 @@ const ClientTableView = ({
   locale,
   currencyCode,
   dictionary,
-  canWrite,
+  canCreate,
+  canUpdate,
+  canLogActivity,
   canDelete,
   statusUpdating,
   onPageChange,
@@ -49,8 +51,8 @@ const ClientTableView = ({
       locale={locale}
       actions={[
         { label: dictionary.actions.view, icon: 'tabler-eye', onClick: () => onView(client) },
-        canWrite && { label: dictionary.actions.activity, icon: 'tabler-activity', onClick: () => onActivity(client) },
-        canWrite && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => onEdit(client) },
+        canLogActivity && { label: dictionary.actions.activity, icon: 'tabler-activity', onClick: () => onActivity(client) },
+        canUpdate && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => onEdit(client) },
         canDelete && {
           label: dictionary.actions.delete,
           icon: 'tabler-trash',
@@ -59,7 +61,7 @@ const ClientTableView = ({
         }
       ]}
       statusOptions={
-        canWrite
+        canUpdate
           ? [
               { id: 'ACTIVE', label: dictionary.status.ACTIVE },
               { id: 'INACTIVE', label: dictionary.status.INACTIVE }
@@ -128,8 +130,8 @@ const ClientTableView = ({
           icon: 'tabler-building-off',
           title: dictionary.empty.title,
           description: dictionary.empty.description,
-          actionLabel: canWrite ? dictionary.actions.add : undefined,
-          onAction: canWrite ? onAdd : undefined
+          actionLabel: canCreate ? dictionary.actions.add : undefined,
+          onAction: canCreate ? onAdd : undefined
         }}
       >
         <div className='no-scrollbar overflow-x-auto scroll-smooth'>
@@ -153,8 +155,8 @@ const ClientTableView = ({
                   icon='tabler-building-off'
                   title={dictionary.empty.title}
                   description={dictionary.empty.description}
-                  actionLabel={canWrite ? dictionary.actions.add : null}
-                  onAction={canWrite ? onAdd : null}
+                  actionLabel={canCreate ? dictionary.actions.add : null}
+                  onAction={canCreate ? onAdd : null}
                 />
               ) : (
                 data.clients.map(client => (

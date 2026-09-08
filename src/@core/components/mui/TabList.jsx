@@ -16,8 +16,10 @@ const TabList = styled(MuiTabList)(({ color, theme, pill, orientation }) => ({
       ...(orientation === 'vertical' && {
         boxSizing: 'content-box'
       }),
-      margin: `${theme.spacing(-1, -1, -1.5, -1)} !important`,
-      padding: theme.spacing(1, 1, 1.5, 1)
+      marginBlock: `${theme.spacing(-1, -1.5)} !important`,
+      marginInline: `${theme.spacing(-1)} !important`,
+      paddingBlock: theme.spacing(1, 1.5),
+      paddingInline: theme.spacing(1)
     },
     '& .MuiTabs-indicator': {
       display: 'none'

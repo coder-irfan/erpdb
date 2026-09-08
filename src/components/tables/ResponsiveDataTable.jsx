@@ -223,7 +223,7 @@ const ResponsiveDataTable = ({
                               </Typography>
 
                               {/* Value on Right */}
-                              <div className='min-is-0 text-end text-xs font-semibold text-textPrimary break-words sm:text-sm'>
+                              <div className='bidi-isolate min-is-0 text-end text-xs font-semibold text-textPrimary break-words sm:text-sm'>
                                 {value}
                               </div>
                             </div>

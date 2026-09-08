@@ -41,8 +41,11 @@ const FinanceIncomeTable = ({
   rowsPerPage,
   locale,
   dictionary,
-  canWrite,
+  canCreate,
+  canUpdate,
+  canMarkPaid,
   canDelete,
+  canPrint,
   onPageChange,
   onRowsPerPageChange,
   onView,
@@ -63,9 +66,9 @@ const FinanceIncomeTable = ({
       moreActionsLabel={dictionary.table.actions}
       actions={[
         { label: dictionary.actions.view, icon: 'tabler-eye', onClick: () => onView(income) },
-        { label: dictionary.actions.printReceipt, icon: 'tabler-printer', onClick: () => onPrint(income) },
-        canWrite && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => onEdit(income) },
-        canWrite &&
+        canPrint && { label: dictionary.actions.printReceipt, icon: 'tabler-printer', onClick: () => onPrint(income) },
+        canUpdate && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => onEdit(income) },
+        canMarkPaid &&
           income.status !== 'PAID' && {
             label: dictionary.actions.markPaid,
             icon: 'tabler-circle-check',
@@ -141,8 +144,8 @@ const FinanceIncomeTable = ({
           icon: 'tabler-cash-off',
           title: dictionary.empty.title,
           description: dictionary.empty.description,
-          actionLabel: canWrite ? dictionary.actions.add : undefined,
-          onAction: canWrite ? onAdd : undefined
+          actionLabel: canCreate ? dictionary.actions.add : undefined,
+          onAction: canCreate ? onAdd : undefined
         }}
       >
         <div className='no-scrollbar overflow-x-auto scroll-smooth'>
@@ -167,8 +170,8 @@ const FinanceIncomeTable = ({
                   icon='tabler-cash-off'
                   title={dictionary.empty.title}
                   description={dictionary.empty.description}
-                  actionLabel={canWrite ? dictionary.actions.add : null}
-                  onAction={canWrite ? onAdd : null}
+                  actionLabel={canCreate ? dictionary.actions.add : null}
+                  onAction={canCreate ? onAdd : null}
                 />
               ) : (
                 data.incomes.map(income => {

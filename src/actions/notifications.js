@@ -5,10 +5,9 @@ import { ensureActionableNotificationsSynced } from '@/libs/actionableNotificati
 import { prisma } from '@/libs/prisma'
 
 const AUDIT_READ_PERMISSIONS = ['audit:read']
+const AUDIT_DELETE_PERMISSIONS = ['audit:delete']
 const PRIORITY_ORDER = { CRITICAL: 4, URGENT: 3, WARNING: 2, INFO: 1 }
 const LOCALIZED_NOTIFICATION_LANGUAGES = new Set(['fa', 'ps'])
-
-const isSuperAdmin = authorization => authorization.session?.user?.roles?.includes('super_admin') === true
 
 const categoryForModule = module => {
   if (module === 'CONTRACTS') return 'CONTRACT'
@@ -206,8 +205,6 @@ export const getAuditLogsPage = async ({ page = 1, limit = 10, search = '' } = {
   const authorization = await authorizeAction(AUDIT_READ_PERMISSIONS)
 
   if (!authorization.authorized) return { success: false, code: authorization.code, error: authorization.error }
-  if (!isSuperAdmin(authorization))
-    return { success: false, code: 'SUPER_ADMIN_REQUIRED', error: 'Super administrator access is required.' }
 
   const normalizedPage = Math.max(Number.parseInt(page, 10) || 1, 1)
   const normalizedLimit = [10, 25, 50].includes(Number.parseInt(limit, 10)) ? Number.parseInt(limit, 10) : 10
@@ -244,7 +241,7 @@ export const getAuditLogsPage = async ({ page = 1, limit = 10, search = '' } = {
         totalCount,
         page: normalizedPage,
         totalPages: Math.max(1, Math.ceil(totalCount / normalizedLimit)),
-        canDelete: true
+        canDelete: authorization.session.user.permissions?.includes('*') || authorization.session.user.permissions?.includes('audit:delete')
       }
     }
   } catch {
@@ -253,11 +250,9 @@ export const getAuditLogsPage = async ({ page = 1, limit = 10, search = '' } = {
 }
 
 export const deleteAuditLogs = async ids => {
-  const authorization = await authorizeAction(AUDIT_READ_PERMISSIONS)
+  const authorization = await authorizeAction(AUDIT_DELETE_PERMISSIONS)
 
   if (!authorization.authorized) return { success: false, code: authorization.code, error: authorization.error }
-  if (!isSuperAdmin(authorization))
-    return { success: false, code: 'SUPER_ADMIN_REQUIRED', error: 'Super administrator access is required.' }
 
   const normalizedIds = [...new Set((Array.isArray(ids) ? ids : [ids]).filter(id => typeof id === 'string' && id))]
 

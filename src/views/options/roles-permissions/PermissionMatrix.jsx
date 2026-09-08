@@ -1,3 +1,6 @@
+import Accordion from '@mui/material/Accordion'
+import AccordionDetails from '@mui/material/AccordionDetails'
+import AccordionSummary from '@mui/material/AccordionSummary'
 import Checkbox from '@mui/material/Checkbox'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import Typography from '@mui/material/Typography'
@@ -8,7 +11,12 @@ const PermissionMatrix = ({ groups, selectedPermissionIds, onChange, translation
   const getPermissionLabel = permission => {
     const action = permission.key.split(':')[1]
 
-    return translations.permissionLabels?.[permission.key] || translations.permissionActions?.[action] || translations.permissionFallback
+    return (
+      translations.permissionLabels?.[permission.key] ||
+      permission.description ||
+      translations.permissionActions?.[action] ||
+      translations.permissionFallback
+    )
   }
 
   const togglePermission = permissionId => {
@@ -37,58 +45,96 @@ const PermissionMatrix = ({ groups, selectedPermissionIds, onChange, translation
   }
 
   return (
-    <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-      {groups.map(group => {
+    <div className='flex flex-col gap-3'>
+      {groups.map((group, groupIndex) => {
         const selectedCount = group.permissions.filter(permission => selectedIds.has(permission.id)).length
         const allSelected = selectedCount === group.permissions.length && group.permissions.length > 0
 
         return (
-          <div key={group.module} className='rounded-lg border border-divider p-4'>
-            <div className='mb-3 flex items-start justify-between gap-3'>
-              <div>
-                <Typography variant='h6'>
-                  {translations.permissionModules?.[group.module] || translations.permissionModules?.Other}
-                </Typography>
-                <Typography variant='caption' color='text.secondary'>
-                  {`${selectedCount}/${group.permissions.length}`}
-                </Typography>
-              </div>
-              <FormControlLabel
-                className='m-0'
-                control={
-                  <Checkbox
-                    size='small'
-                    checked={allSelected}
-                    indeterminate={selectedCount > 0 && !allSelected}
-                    disabled={disabled}
-                    onChange={() => toggleModule(group.permissions)}
-                  />
-                }
-                label={<Typography variant='caption'>{translations.selectModule}</Typography>}
-              />
-            </div>
-            <div className='flex flex-col gap-1'>
-              {group.permissions.map(permission => (
+          <Accordion
+            key={group.module}
+            defaultExpanded={groupIndex === 0}
+            disableGutters
+            elevation={0}
+            className='overflow-hidden rounded-lg border border-divider before:hidden'
+          >
+            <AccordionSummary
+              expandIcon={<i className='tabler-chevron-down' />}
+              className='bg-actionHover px-4'
+            >
+              <div className='flex w-full flex-wrap items-center justify-between gap-3 pe-2'>
+                <div className='flex items-center gap-3'>
+                  <span className='flex size-9 items-center justify-center rounded bg-primaryLighter text-primary'>
+                    <i className='tabler-shield-check' />
+                  </span>
+                  <div>
+                    <Typography variant='h6'>
+                      {translations.permissionModules?.[group.module] || group.module || translations.permissionModules?.Other}
+                    </Typography>
+                    <Typography variant='caption' color='text.secondary'>
+                      {`${selectedCount}/${group.permissions.length} ${translations.permissions || 'permissions'}`}
+                    </Typography>
+                  </div>
+                </div>
                 <FormControlLabel
-                  key={permission.id}
-                  className='m-0 items-start'
+                  className='m-0'
+                  onClick={event => event.stopPropagation()}
+                  onFocus={event => event.stopPropagation()}
                   control={
                     <Checkbox
                       size='small'
-                      checked={selectedIds.has(permission.id)}
+                      checked={allSelected}
+                      indeterminate={selectedCount > 0 && !allSelected}
                       disabled={disabled}
-                      onChange={() => togglePermission(permission.id)}
+                      onChange={() => toggleModule(group.permissions)}
                     />
                   }
-                  label={
-                    <Typography variant='body2' color='text.primary' className='py-1'>
-                      {getPermissionLabel(permission)}
-                    </Typography>
-                  }
+                  label={<Typography variant='caption'>{translations.selectModule}</Typography>}
                 />
+              </div>
+            </AccordionSummary>
+            <AccordionDetails className='flex flex-col gap-5 p-4 sm:p-5'>
+              {(group.sections || [{ name: group.module, permissions: group.permissions }]).map(section => (
+                <section key={section.name}>
+                  <div className='mb-2 flex items-center justify-between gap-3 border-be border-divider pb-2'>
+                    <Typography variant='subtitle2' className='font-semibold'>
+                      {translations.permissionSections?.[section.name] || section.name}
+                    </Typography>
+                    <Typography variant='caption' color='text.secondary'>
+                      {section.permissions.filter(permission => selectedIds.has(permission.id)).length}/
+                      {section.permissions.length}
+                    </Typography>
+                  </div>
+                  <div className='grid grid-cols-1 gap-1 lg:grid-cols-2'>
+                    {section.permissions.map(permission => (
+                      <FormControlLabel
+                        key={permission.id}
+                        className='m-0 items-start rounded px-2 py-1 transition-colors hover:bg-actionHover'
+                        control={
+                          <Checkbox
+                            size='small'
+                            checked={selectedIds.has(permission.id)}
+                            disabled={disabled}
+                            onChange={() => togglePermission(permission.id)}
+                          />
+                        }
+                        label={
+                          <span className='block py-1'>
+                            <Typography variant='body2' color='text.primary'>
+                              {getPermissionLabel(permission)}
+                            </Typography>
+                            <Typography component='code' variant='caption' color='text.secondary' className='break-all'>
+                              {permission.key}
+                            </Typography>
+                          </span>
+                        }
+                      />
+                    ))}
+                  </div>
+                </section>
               ))}
-            </div>
-          </div>
+            </AccordionDetails>
+          </Accordion>
         )
       })}
     </div>

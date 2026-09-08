@@ -28,9 +28,13 @@ import {
 } from '@/utils/formatCurrency'
 import { getDictionary } from '@/utils/getDictionary'
 
-const READ_PERMISSIONS = ['contracts:read', 'finance:read']
-const WRITE_PERMISSIONS = ['contracts:write', 'finance:write']
-const DELETE_PERMISSIONS = ['contracts:delete', 'finance:delete']
+const READ_PERMISSIONS = ['contracts_invoice:read']
+const FORM_PERMISSIONS = ['contracts_invoice:read', 'contracts_invoice:create', 'contracts_invoice:update']
+const CREATE_PERMISSIONS = ['contracts_invoice:create']
+const UPDATE_PERMISSIONS = ['contracts_invoice:update']
+const STATUS_PERMISSIONS = ['contracts_invoice:change_status']
+const DELETE_PERMISSIONS = ['contracts_invoice:delete']
+const PAYMENT_PERMISSIONS = ['contracts_invoice:record_payment']
 const DEFAULT_PAGE_SIZE = 10
 const MAX_PAGE_SIZE = 100
 const OUTSTANDING_STATUSES = ['UNPAID', 'PARTIALLY_PAID']
@@ -398,7 +402,7 @@ export const getInvoices = async (payload = {}) => {
 }
 
 export const getInvoiceFormOptions = async (payload = {}) => {
-  const context = await getContext(payload, READ_PERMISSIONS)
+  const context = await getContext(payload, FORM_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
@@ -480,7 +484,7 @@ export const getInvoiceDetail = async (id, payload = {}) => {
 }
 
 export const createInvoice = async (payload = {}) => {
-  const context = await getContext(payload, WRITE_PERMISSIONS)
+  const context = await getContext(payload, CREATE_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
   const validation = safeParse(createInvoiceSchema(context.translations.validation), validationPayload(payload))
@@ -565,7 +569,7 @@ export const createInvoice = async (payload = {}) => {
 }
 
 export const updateInvoice = async (id, payload = {}) => {
-  const context = await getContext(payload, WRITE_PERMISSIONS)
+  const context = await getContext(payload, UPDATE_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
   const invoiceId = normalizeId(id)
@@ -634,7 +638,7 @@ export const updateInvoice = async (id, payload = {}) => {
 }
 
 export const updateInvoiceStatus = async (id, statusId, payload = {}) => {
-  const context = await getContext(payload, WRITE_PERMISSIONS)
+  const context = await getContext(payload, STATUS_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
   const invoiceId = normalizeId(id)
@@ -764,7 +768,7 @@ export const deleteInvoice = async (id, payload = {}) => {
 }
 
 export const recordInvoicePayment = async (id, payload = {}) => {
-  const context = await getContext(payload, WRITE_PERMISSIONS)
+  const context = await getContext(payload, PAYMENT_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
   const invoiceId = normalizeId(id)

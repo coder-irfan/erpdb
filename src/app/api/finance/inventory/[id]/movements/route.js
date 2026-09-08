@@ -8,8 +8,8 @@ import { authorizeAction } from '@/libs/actionAuthorization'
 import {
   ensureInventoryLedgerBaseline,
   getInventoryOptions,
-  INVENTORY_READ_PERMISSIONS,
-  INVENTORY_WRITE_PERMISSIONS,
+  INVENTORY_MOVEMENT_CREATE_PERMISSIONS,
+  INVENTORY_MOVEMENT_READ_PERMISSIONS,
   inventoryMovementSelect,
   normalizeInventoryItem,
   normalizeInventoryMovement,
@@ -24,7 +24,7 @@ const errorResponse = (error, status, code) => Response.json({ success: false, e
 export async function GET(request, routeContext) {
   const { id } = await routeContext.params
   const dictionary = getInventoryDictionary(localeFrom(request.nextUrl.searchParams.get('locale')))
-  const authorization = await authorizeAction(INVENTORY_READ_PERMISSIONS)
+  const authorization = await authorizeAction(INVENTORY_MOVEMENT_READ_PERMISSIONS)
 
   if (!authorization.authorized) return errorResponse(authorization.code === 'FORBIDDEN' ? dictionary.messages.forbidden : dictionary.messages.unauthenticated, authorization.code === 'FORBIDDEN' ? 403 : 401, authorization.code)
 
@@ -60,7 +60,7 @@ export async function POST(request, routeContext) {
   try { payload = await request.json() } catch { return errorResponse('Invalid request body.', 400, 'INVALID_REQUEST') }
 
   const dictionary = getInventoryDictionary(localeFrom(payload?.locale))
-  const authorization = await authorizeAction(INVENTORY_WRITE_PERMISSIONS)
+  const authorization = await authorizeAction(INVENTORY_MOVEMENT_CREATE_PERMISSIONS)
 
   if (!authorization.authorized) return errorResponse(authorization.code === 'FORBIDDEN' ? dictionary.messages.forbidden : dictionary.messages.unauthenticated, authorization.code === 'FORBIDDEN' ? 403 : 401, authorization.code)
 

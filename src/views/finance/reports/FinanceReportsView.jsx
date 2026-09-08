@@ -73,7 +73,7 @@ const rowCategory = (tab, row) => {
   return ''
 }
 
-const FinanceReportsView = ({ locale, dictionary, setup, generatedAt }) => {
+const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportCsv, canExportPdf, canPrint }) => {
   const initialRange = getPresetRange('this_year')
   const initialCurrency = 'AFN'
   const { currency: displayCurrency, exchangeRate, setCurrency } = useCurrency()
@@ -458,7 +458,7 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt }) => {
                 </Button>
               )}
             </TableFiltersPopover>
-            <Button
+            {canExportPdf && <Button
               variant='tonal'
               color='secondary'
               startIcon={<i className='tabler-file-type-pdf' />}
@@ -466,8 +466,8 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt }) => {
               onClick={() => printReport('pdf')}
             >
               {dictionary.actions.exportPdf}
-            </Button>
-            <Button
+            </Button>}
+            {canExportCsv && <Button
               variant='tonal'
               color='secondary'
               startIcon={<i className='tabler-file-spreadsheet' />}
@@ -475,15 +475,15 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt }) => {
               onClick={exportCsv}
             >
               {dictionary.actions.exportCsv}
-            </Button>
-            <Button
+            </Button>}
+            {canPrint && <Button
               variant='contained'
               startIcon={<i className='tabler-printer' />}
               disabled={loading}
               onClick={() => printReport('print')}
             >
               {dictionary.actions.print}
-            </Button>
+            </Button>}
           </div>
         </CardContent>
       </Card>

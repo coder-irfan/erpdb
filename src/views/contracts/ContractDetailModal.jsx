@@ -50,7 +50,7 @@ const ContractDetailModal = ({
   locale,
   baseCurrency,
   dictionary,
-  canWrite,
+  canUpdate,
   onClose,
   onEdit,
   refreshKey,
@@ -68,7 +68,7 @@ const ContractDetailModal = ({
     const load = async () => {
       setLoading(true)
       setError('')
-      const result = await getContractDetail(contractId, { locale })
+      const result = await getContractDetail(contractId, { locale, scope: contractContext })
 
       if (!active) return
       if (result.success) setContract(result.data)
@@ -117,7 +117,7 @@ const ContractDetailModal = ({
           </div>
         </div>
         <div className='flex items-center gap-1'>
-          {canWrite && contract && (
+          {canUpdate && contract && (
             <Button
               size='small'
               variant='tonal'

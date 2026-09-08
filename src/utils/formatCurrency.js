@@ -1,6 +1,10 @@
 const localeMap = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
 const SUPPORTED_CURRENCIES = new Set(['AFN', 'USD'])
 
+// Keep currency symbols, separators, and digits in their original order when
+// a value is embedded in an RTL sentence, table cell, or form label.
+const isolateBidi = value => `\u2068${value}\u2069`
+
 export const SYSTEM_BASE_CURRENCY = 'AFN'
 
 export const normalizeCurrency = currency => (SUPPORTED_CURRENCIES.has(currency) ? currency : 'AFN')
@@ -41,16 +45,18 @@ export const formatCurrency = (value, locale = 'en', currency = 'AFN') => {
       maximumFractionDigits: 0
     }).format(roundAfn(amount))
 
-    return `${formatted} AFN`
+    return isolateBidi(`${formatted} AFN`)
   }
 
-  return new Intl.NumberFormat(localeMap[resolvedLocale] || localeMap.en, {
-    style: 'currency',
-    currency: 'USD',
-    currencyDisplay: 'narrowSymbol',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  }).format(amount)
+  return isolateBidi(
+    new Intl.NumberFormat(localeMap[resolvedLocale] || localeMap.en, {
+      style: 'currency',
+      currency: 'USD',
+      currencyDisplay: 'narrowSymbol',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }).format(amount)
+  )
 }
 
 /**

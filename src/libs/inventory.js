@@ -12,9 +12,13 @@ import { SYSTEM_BASE_CURRENCY, convertAfnToUsd, convertToBaseCurrency, toFiniteN
 import { formatLedgerText } from '@/utils/ledgerDisplay'
 import { calculateStockAfterMovement } from '@/utils/inventoryCalculations'
 
-export const INVENTORY_READ_PERMISSIONS = ['finance:read', 'finance_inventory:read']
-export const INVENTORY_WRITE_PERMISSIONS = ['finance:write', 'finance_inventory:write']
-export const INVENTORY_DELETE_PERMISSIONS = ['finance:delete', 'finance_inventory:delete']
+export const INVENTORY_READ_PERMISSIONS = ['finance_inventory:read']
+export const INVENTORY_CREATE_PERMISSIONS = ['finance_inventory:create']
+export const INVENTORY_UPDATE_PERMISSIONS = ['finance_inventory:update']
+export const INVENTORY_STATUS_PERMISSIONS = ['finance_inventory:change_status']
+export const INVENTORY_DELETE_PERMISSIONS = ['finance_inventory:delete']
+export const INVENTORY_MOVEMENT_READ_PERMISSIONS = ['finance_inventory_movements:read']
+export const INVENTORY_MOVEMENT_CREATE_PERMISSIONS = ['finance_inventory_movements:create']
 export const INVENTORY_MOVEMENT_TYPES = [
   'OPENING_BALANCE',
   'ADDITION',

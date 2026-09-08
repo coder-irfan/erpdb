@@ -1,3 +1,5 @@
+import { getPermissionImplications } from '@/data/permissionRegistry'
+
 const SUPER_ADMIN_ROLES = new Set(['Super Admin', 'super_admin'])
 
 const normalizePermissions = userPermissions => {
@@ -13,7 +15,9 @@ const hasSuperAdminRole = userRole => {
 }
 
 const hasNavigationPermission = (permissions, requiredPermission) => {
-  if (!requiredPermission || permissions.has(requiredPermission)) return Boolean(requiredPermission)
+  if (!requiredPermission || permissions.has(requiredPermission) || permissions.has('*')) return Boolean(requiredPermission)
+
+  if (getPermissionImplications(requiredPermission).some(permission => permissions.has(permission))) return true
 
   if (
     requiredPermission === 'setup.company.manage' &&

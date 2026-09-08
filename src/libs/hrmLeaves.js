@@ -5,9 +5,11 @@ import { calculateLeaveWorkingDays, getLeaveWorkingDateKeys, leaveDateToString }
 
 export { calculateLeaveDays, calculateLeaveWorkingDays, parseLeaveDate } from '@/utils/leaveDates'
 
-export const LEAVE_READ_PERMISSIONS = ['hrm:read', 'hrm_leave:read']
-export const LEAVE_WRITE_PERMISSIONS = ['hrm:write', 'hrm_leave:write']
-export const LEAVE_DELETE_PERMISSIONS = ['hrm:delete', 'hrm_leave:delete']
+export const LEAVE_READ_PERMISSIONS = ['hrm_leave:read']
+export const LEAVE_CREATE_PERMISSIONS = ['hrm_leave:create']
+export const LEAVE_UPDATE_PERMISSIONS = ['hrm_leave:update']
+export const LEAVE_APPROVE_PERMISSIONS = ['hrm_leave:approve']
+export const LEAVE_DELETE_PERMISSIONS = ['hrm_leave:delete']
 
 export const getCurrentStaff = userId =>
   prisma.hrmstaff.findUnique({

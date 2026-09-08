@@ -3,8 +3,8 @@ import { safeParse } from 'valibot'
 
 import { authorizeAction } from '@/libs/actionAuthorization'
 import {
+  ATTENDANCE_CREATE_PERMISSIONS,
   ATTENDANCE_READ_PERMISSIONS,
-  ATTENDANCE_WRITE_PERMISSIONS,
   calculateHours,
   getAttendanceDashboard,
   getAttendanceDateGuard,
@@ -104,7 +104,7 @@ export async function POST(request) {
 
   const canOverridePayrollLock = hasAttendancePayrollOverrideRole(authorization.session)
 
-  if (!canOverridePayrollLock && !hasAnyPermission(authorization.session, ATTENDANCE_WRITE_PERMISSIONS)) {
+  if (!canOverridePayrollLock && !hasAnyPermission(authorization.session, ATTENDANCE_CREATE_PERMISSIONS)) {
     return responseError(dictionary.messages.forbidden, 403, 'FORBIDDEN')
   }
 

@@ -3,7 +3,7 @@ import { safeParse } from 'valibot'
 
 import { getFinanceLoanDictionary } from '@/data/dictionaries/financeLoan'
 import { authorizeAction } from '@/libs/actionAuthorization'
-import { applyLoanRepayment, getLoanSetup, LoanLedgerError, LOAN_WRITE_PERMISSIONS, normalizeLoan } from '@/libs/financeLoans'
+import { applyLoanRepayment, getLoanSetup, LoanLedgerError, LOAN_REPAY_PERMISSIONS, normalizeLoan } from '@/libs/financeLoans'
 import { prisma } from '@/libs/prisma'
 import { repayFinanceLoanSchema } from '@/schemas/financeLoan'
 import { toUtcDateOnly } from '@/utils/contractDuration'
@@ -24,7 +24,7 @@ export async function PATCH(request, routeContext) {
     dictionary.validation?.repaymentExceedsBalance ||
     'Repayment amount cannot exceed the remaining balance of {balance}.'
 
-  const authorization = await authorizeAction(LOAN_WRITE_PERMISSIONS)
+  const authorization = await authorizeAction(LOAN_REPAY_PERMISSIONS)
 
   if (!authorization.authorized) return errorResponse(authorization.code === 'FORBIDDEN' ? dictionary.messages.forbidden : dictionary.messages.unauthenticated, authorization.code === 'FORBIDDEN' ? 403 : 401, authorization.code)
 

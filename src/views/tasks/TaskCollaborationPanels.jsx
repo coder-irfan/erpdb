@@ -239,7 +239,7 @@ const CommentRow = ({ entry, locale, dictionary, disabled, onEdit, onDelete }) =
   )
 }
 
-const TaskCollaborationPanels = ({ task, locale, dictionary, canUpdate, onChanged, section = 'all' }) => {
+const TaskCollaborationPanels = ({ task, locale, dictionary, detailPermissions, collaborationPermissions, onChanged, section = 'all' }) => {
   const [subtaskTitle, setSubtaskTitle] = useState('')
   const [subtaskParent, setSubtaskParent] = useState(null)
   const [comment, setComment] = useState('')
@@ -256,6 +256,12 @@ const TaskCollaborationPanels = ({ task, locale, dictionary, canUpdate, onChange
   const mentionQuery = mentionMatch?.[1]?.toLocaleLowerCase() || ''
   const showResources = section === 'all' || section === 'resources'
   const showDiscussion = section === 'all' || section === 'discussion'
+  const showSubtasks = showResources && detailPermissions.subtasks
+  const showAttachments = showResources && detailPermissions.attachments
+  const showComments = showDiscussion && detailPermissions.comments
+  const canManageSubtasks = collaborationPermissions.subtasks
+  const canManageAttachments = collaborationPermissions.attachments
+  const canManageComments = collaborationPermissions.comments
 
   const mentionCandidates = useMemo(() => {
     const byId = new Map()
@@ -401,7 +407,7 @@ const TaskCollaborationPanels = ({ task, locale, dictionary, canUpdate, onChange
 
   const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
     accept: { 'image/*': ['.png', '.jpg', '.jpeg', '.gif', '.webp'], 'application/pdf': ['.pdf'] },
-    disabled: working || !canUpdate,
+    disabled: working || !canManageAttachments,
     maxSize: 4 * 1024 * 1024,
     onDropAccepted: files => uploadFiles(files),
     onDropRejected: () => toast.error(dictionary.collaboration.uploadInvalid),
@@ -423,7 +429,7 @@ const TaskCollaborationPanels = ({ task, locale, dictionary, canUpdate, onChange
   return (
     <>
       <div className='grid grid-cols-1 gap-4 lg:grid-cols-2'>
-        {showResources && (
+        {showSubtasks && (
           <Card variant='outlined'>
             <CardContent>
               <div className='mb-3 flex items-center justify-between gap-3'>
@@ -443,7 +449,7 @@ const TaskCollaborationPanels = ({ task, locale, dictionary, canUpdate, onChange
               />
               <SubtaskRows
                 items={task.subtasks}
-                disabled={!canUpdate || working}
+                disabled={!canManageSubtasks || working}
                 onToggle={id => run(() => toggleTaskSubtask(task.id, id, { locale }))}
                 onAddChild={setSubtaskParent}
                 onEdit={(id, title) => run(() => updateTaskSubtask(task.id, id, { title, locale }))}
@@ -455,7 +461,7 @@ const TaskCollaborationPanels = ({ task, locale, dictionary, canUpdate, onChange
                   {dictionary.collaboration.noSubtasks || 'No sub-tasks yet.'}
                 </Typography>
               )}
-              {canUpdate && (
+              {canManageSubtasks && (
                 <div className='mt-3 flex items-end gap-2'>
                   <CustomTextField
                     className='grow'
@@ -483,13 +489,13 @@ const TaskCollaborationPanels = ({ task, locale, dictionary, canUpdate, onChange
           </Card>
         )}
 
-        {showResources && (
+        {showAttachments && (
           <Card variant='outlined'>
             <CardContent>
               <Typography variant='h6' className='mb-3'>
                 {dictionary.collaboration.attachments}
               </Typography>
-              {canUpdate && (
+              {canManageAttachments && (
                 <div
                   {...getRootProps()}
                   className={`mb-3 rounded border-2 border-dashed p-4 text-center ${isDragActive ? 'border-primary bg-primaryLighter' : 'border-divider'}`}
@@ -542,7 +548,7 @@ const TaskCollaborationPanels = ({ task, locale, dictionary, canUpdate, onChange
                         </>
                       )}
                     </a>
-                    {canUpdate && (
+                    {canManageAttachments && (
                       <div className='absolute end-1 top-1 flex rounded bg-background p-0.5 opacity-100 shadow sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100'>
                         <Tooltip title={dictionary.collaboration.replaceAttachment || 'Replace'}>
                           <IconButton
@@ -573,7 +579,7 @@ const TaskCollaborationPanels = ({ task, locale, dictionary, canUpdate, onChange
               {!task.attachments.length && (
                 <Typography color='text.secondary'>{dictionary.collaboration.noAttachments}</Typography>
               )}
-              {canUpdate && (
+              {canManageAttachments && (
                 <div className='mt-3 grid grid-cols-1 items-end gap-2 sm:grid-cols-[1fr_1fr_auto_auto]'>
                   <CustomTextField
                     size='small'
@@ -616,7 +622,7 @@ const TaskCollaborationPanels = ({ task, locale, dictionary, canUpdate, onChange
           </Card>
         )}
 
-        {showDiscussion && (
+        {showComments && (
           <Card variant='outlined'>
             <CardContent>
               <Typography variant='h6' className='mb-3'>
@@ -629,7 +635,7 @@ const TaskCollaborationPanels = ({ task, locale, dictionary, canUpdate, onChange
                     entry={entry}
                     locale={locale}
                     dictionary={dictionary}
-                    disabled={!canUpdate || working}
+                    disabled={!canManageComments || working}
                     onEdit={(id, body) => run(() => updateTaskComment(task.id, id, { body, locale }))}
                     onDelete={setCommentToDelete}
                   />
@@ -638,7 +644,7 @@ const TaskCollaborationPanels = ({ task, locale, dictionary, canUpdate, onChange
                   <Typography color='text.secondary'>{dictionary.collaboration.noComments}</Typography>
                 )}
               </div>
-              {canUpdate && (
+              {canManageComments && (
                 <div className='relative'>
                   <CustomTextField
                     fullWidth
@@ -679,7 +685,7 @@ const TaskCollaborationPanels = ({ task, locale, dictionary, canUpdate, onChange
           </Card>
         )}
 
-        {showDiscussion && (
+        {showComments && (
           <Card variant='outlined'>
             <CardContent>
               <Typography variant='h6' className='mb-3'>

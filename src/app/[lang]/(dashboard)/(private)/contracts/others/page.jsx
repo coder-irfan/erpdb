@@ -16,8 +16,11 @@ const OtherContractsPage = async props => {
       locale={lang}
       dictionary={dictionary.contractsMain}
       setup={{ ...setup, company_logo: setup.company_logo || branding.lightLogoUrl || null }}
-      canWrite={hasAnyPermission(session, ['contracts:write'])}
-      canDelete={hasAnyPermission(session, ['contracts:delete'])}
+      canCreate={hasAnyPermission(session, ['contracts_other:create'])}
+      canUpdate={hasAnyPermission(session, ['contracts_other:update'])}
+      canChangeStatus={hasAnyPermission(session, ['contracts_other:change_status'])}
+      canDelete={hasAnyPermission(session, ['contracts_other:delete'])}
+      canPrint={hasAnyPermission(session, ['contracts_other:print'])}
       canRunAudit={false}
       scope='OTHERS'
       contractContext='OTHERS'

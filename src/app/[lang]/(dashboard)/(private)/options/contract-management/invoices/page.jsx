@@ -29,8 +29,8 @@ const InvoiceOptionsPage = async props => {
       initialData={Object.fromEntries(
         CATEGORIES.map((category, index) => [category, results[index].success ? results[index].data.options : []])
       )}
-      canWrite={hasAnyPermission(session, ['options:write'])}
-      canDelete={hasAnyPermission(session, ['options:write', 'options:delete'])}
+      canWrite={hasAnyPermission(session, ['options_invoices:manage'])}
+      canDelete={hasAnyPermission(session, ['options_invoices:manage'])}
       locale={lang}
       dictionary={dictionary.contractOptions}
       managementDictionary={dictionary.optionsManagement}

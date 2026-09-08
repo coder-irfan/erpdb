@@ -29,7 +29,7 @@ const EMPTY = {
 
 const hasValidEmail = email => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email?.trim() || '')
 
-const CrmVisitorsView = ({ locale, dictionary, canWrite, canDelete }) => {
+const CrmVisitorsView = ({ locale, dictionary, canCreate, canUpdate, canCheckout, canConvert, canDelete }) => {
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const [hostId, setHostId] = useState('')
@@ -241,7 +241,7 @@ const CrmVisitorsView = ({ locale, dictionary, canWrite, canDelete }) => {
                 <MenuItem value='ALL'>{dictionary.ranges.ALL}</MenuItem>
               </CustomTextField>
             </TableFiltersPopover>
-            {canWrite && (
+            {canCreate && (
               <Button
                 variant='contained'
                 startIcon={<i className='tabler-user-plus' />}
@@ -265,7 +265,10 @@ const CrmVisitorsView = ({ locale, dictionary, canWrite, canDelete }) => {
           rowsPerPage={rowsPerPage}
           locale={locale}
           dictionary={dictionary}
-          canWrite={canWrite}
+          canCreate={canCreate}
+          canUpdate={canUpdate}
+          canCheckout={canCheckout}
+          canConvert={canConvert}
           canDelete={canDelete}
           busyId={busyId}
           onPageChange={(_, next) => setPage(next)}

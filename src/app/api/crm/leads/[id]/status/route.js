@@ -1,6 +1,6 @@
 import { authorizeAction } from '@/libs/actionAuthorization'
 import { SYSTEM_STATUS_VALUES } from '@/data/systemStatuses'
-import { CRM_WRITE_PERMISSIONS, getCurrentStaffId } from '@/libs/crmLeads'
+import { CRM_STATUS_PERMISSIONS, getCurrentStaffId } from '@/libs/crmLeads'
 import { prisma } from '@/libs/prisma'
 import { getDictionary } from '@/utils/getDictionary'
 
@@ -10,7 +10,7 @@ export async function PATCH(request, context) {
   const { id } = await context.params
   const payload = await request.json().catch(() => ({}))
   const locale = ['en', 'fa', 'ps'].includes(payload.locale) ? payload.locale : 'en'
-  const [authorization, translations] = await Promise.all([authorizeAction(CRM_WRITE_PERMISSIONS), getDictionary(locale)])
+  const [authorization, translations] = await Promise.all([authorizeAction(CRM_STATUS_PERMISSIONS), getDictionary(locale)])
   const dictionary = translations.crmLeads
 
   if (!authorization.authorized) return Response.json({ success: false, error: dictionary.messages.forbidden }, { status: authorization.code === 'FORBIDDEN' ? 403 : 401 })

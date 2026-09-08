@@ -12,7 +12,10 @@ import StaffContractPrintDocument, { formatDate } from '@/views/hrm/contracts/St
 
 const StaffContractPrintPage = async props => {
   const { id, lang } = await props.params
-  const [dictionary, result] = await Promise.all([getDictionary(lang), getStaffContractById(id, { locale: lang })])
+  const [dictionary, result] = await Promise.all([
+    getDictionary(lang),
+    getStaffContractById(id, { locale: lang, intent: 'print' })
+  ])
 
   if (result.code === 'CONTRACT_NOT_FOUND') notFound()
 

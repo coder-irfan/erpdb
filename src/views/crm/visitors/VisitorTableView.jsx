@@ -41,7 +41,10 @@ const VisitorTableView = ({
   rowsPerPage,
   locale,
   dictionary,
-  canWrite,
+  canCreate,
+  canUpdate,
+  canCheckout,
+  canConvert,
   canDelete,
   busyId,
   onPageChange,
@@ -62,21 +65,21 @@ const VisitorTableView = ({
     <EntityActionsMenu
       actions={[
         { label: dictionary.actions.view, icon: 'tabler-eye', onClick: () => onView(visitor) },
-        canWrite &&
+        canCheckout &&
           visitor.status === 'CHECKED_IN' && {
             label: dictionary.actions.checkout,
             icon: 'tabler-door-exit',
             disabled: busyId === visitor.id,
             onClick: () => onCheckout(visitor)
           },
-        canWrite &&
+        canConvert &&
           !visitor.converted_lead && {
             label: dictionary.actions.convert,
             icon: 'tabler-user-share',
             disabled: busyId === visitor.id,
             onClick: () => onConvert(visitor)
           },
-        canWrite && {
+        canUpdate && {
           label: dictionary.actions.edit,
           icon: 'tabler-edit',
           disabled: busyId === visitor.id,
@@ -155,8 +158,8 @@ const VisitorTableView = ({
           icon: 'tabler-users-minus',
           title: dictionary.empty.title,
           description: dictionary.empty.description,
-          actionLabel: canWrite ? dictionary.actions.add : undefined,
-          onAction: canWrite ? onAdd : undefined
+          actionLabel: canCreate ? dictionary.actions.add : undefined,
+          onAction: canCreate ? onAdd : undefined
         }}
         onRowClick={row => onView(row.original || row)}
       >
@@ -181,8 +184,8 @@ const VisitorTableView = ({
                   icon='tabler-users-minus'
                   title={dictionary.empty.title}
                   description={dictionary.empty.description}
-                  actionLabel={canWrite ? dictionary.actions.add : null}
-                  onAction={canWrite ? onAdd : null}
+                  actionLabel={canCreate ? dictionary.actions.add : null}
+                  onAction={canCreate ? onAdd : null}
                 />
               ) : (
                 data.visitors.map(visitor => (

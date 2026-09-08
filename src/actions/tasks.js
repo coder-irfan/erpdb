@@ -16,9 +16,16 @@ import { toFiniteNumber } from '@/utils/formatCurrency'
 import { hasPermission } from '@/utils/rbac'
 import { sanitizeRichText } from '@/utils/richText'
 
-const READ_PERMISSIONS = ['tasks:read', 'tasks:read_assigned', 'tasks:write']
-const WRITE_PERMISSIONS = ['tasks:write']
-const SELF_UPDATE_PERMISSIONS = ['tasks:write', 'tasks:read_assigned']
+const READ_PERMISSIONS = ['tasks:read', 'tasks:read_assigned']
+const FORM_PERMISSIONS = ['tasks:read', 'tasks:read_assigned', 'tasks:create', 'tasks:update']
+const CREATE_PERMISSIONS = ['tasks:create']
+const UPDATE_PERMISSIONS = ['tasks:update']
+const STATUS_PERMISSIONS = ['tasks:change_status']
+const LOG_HOURS_PERMISSIONS = ['tasks:log_hours']
+const ATTACH_TIMESHEET_PERMISSIONS = ['tasks_timesheets:attach', 'projects_timesheets:attach']
+const SUBTASK_PERMISSIONS = ['tasks_subtasks:manage']
+const ATTACHMENT_PERMISSIONS = ['tasks_attachments:manage']
+const COMMENT_PERMISSIONS = ['tasks_comments:manage']
 const DELETE_PERMISSIONS = ['tasks:delete']
 const ACTIVE_VALUES = ACTIVE_OPERATIONAL_STATUSES
 const COMPLETED_VALUES = ['COMPLETED', 'DONE']
@@ -243,7 +250,7 @@ export const getTasks = async (payload = {}) => {
 }
 
 export const getTaskFormOptions = async (payload = {}) => {
-  const context = await getContext(payload, READ_PERMISSIONS)
+  const context = await getContext(payload, FORM_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
@@ -272,14 +279,20 @@ export const getTaskDetail = async (id, payload = {}) => {
 
     if (!task) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
 
-    return { success: true, data: normalizeTask(task) }
+    const normalizedTask = normalizeTask(task)
+
+    if (!hasPermission(context.session, 'tasks_subtasks:read')) normalizedTask.subtasks = []
+    if (!hasPermission(context.session, 'tasks_attachments:read')) normalizedTask.attachments = []
+    if (!hasPermission(context.session, 'tasks_comments:read')) normalizedTask.comments = []
+
+    return { success: true, data: normalizedTask }
   } catch {
     return { success: false, code: 'DETAIL_LOAD_FAILED', error: context.translations.messages.detailLoadFailed }
   }
 }
 
 export const createTask = async (payload = {}) => {
-  const context = await getContext(payload, WRITE_PERMISSIONS)
+  const context = await getContext(payload, CREATE_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
   const validation = safeParse(createTaskSchema(context.translations.validation), validationPayload(payload))
@@ -312,7 +325,7 @@ export const createTask = async (payload = {}) => {
 }
 
 export const updateTask = async (id, payload = {}) => {
-  const context = await getContext(payload, WRITE_PERMISSIONS)
+  const context = await getContext(payload, UPDATE_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
   const taskId = normalizeId(id)
@@ -347,7 +360,7 @@ export const updateTask = async (id, payload = {}) => {
 }
 
 export const syncTaskAssignees = async (taskId, staffIds = [], payload = {}) => {
-  const context = await getContext(payload, WRITE_PERMISSIONS)
+  const context = await getContext(payload, UPDATE_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
   const id = normalizeId(taskId)
@@ -381,7 +394,7 @@ export const syncTaskAssignees = async (taskId, staffIds = [], payload = {}) => 
 }
 
 export const updateTaskStatus = async (taskId, statusId, payload = {}) => {
-  const context = await getContext(payload, SELF_UPDATE_PERMISSIONS)
+  const context = await getContext(payload, STATUS_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
   const id = normalizeId(taskId)
@@ -412,7 +425,7 @@ export const updateTaskStatus = async (taskId, statusId, payload = {}) => {
 }
 
 export const logTaskHours = async (taskId, payload = {}) => {
-  const context = await getContext(payload, SELF_UPDATE_PERMISSIONS)
+  const context = await getContext(payload, LOG_HOURS_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
   if (!context.staffId) return { success: false, code: 'STAFF_PROFILE_REQUIRED', error: context.translations.messages.staffProfileRequired }
@@ -526,7 +539,7 @@ export const logTaskHours = async (taskId, payload = {}) => {
 }
 
 export const attachTimesheetToTask = async (taskId, timesheetId, payload = {}) => {
-  const context = await getContext(payload, SELF_UPDATE_PERMISSIONS)
+  const context = await getContext(payload, ATTACH_TIMESHEET_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
   const id = normalizeId(taskId)
@@ -585,7 +598,7 @@ const getCollaborativeTask = (context, taskId) => prisma.task.findFirst({
 })
 
 export const addTaskSubtask = async (taskId, payload = {}) => {
-  const context = await getContext(payload, SELF_UPDATE_PERMISSIONS)
+  const context = await getContext(payload, SUBTASK_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
   const title = typeof payload.title === 'string' ? payload.title.trim() : ''
@@ -618,7 +631,7 @@ export const addTaskSubtask = async (taskId, payload = {}) => {
 }
 
 export const toggleTaskSubtask = async (taskId, subtaskId, payload = {}) => {
-  const context = await getContext(payload, SELF_UPDATE_PERMISSIONS)
+  const context = await getContext(payload, SUBTASK_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
@@ -638,7 +651,7 @@ export const toggleTaskSubtask = async (taskId, subtaskId, payload = {}) => {
 }
 
 export const updateTaskSubtask = async (taskId, subtaskId, payload = {}) => {
-  const context = await getContext(payload, SELF_UPDATE_PERMISSIONS)
+  const context = await getContext(payload, SUBTASK_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
   const title = typeof payload.title === 'string' ? payload.title.trim() : ''
@@ -661,7 +674,7 @@ export const updateTaskSubtask = async (taskId, subtaskId, payload = {}) => {
 }
 
 export const deleteTaskSubtask = async (taskId, subtaskId, payload = {}) => {
-  const context = await getContext(payload, SELF_UPDATE_PERMISSIONS)
+  const context = await getContext(payload, SUBTASK_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
@@ -682,7 +695,7 @@ export const deleteTaskSubtask = async (taskId, subtaskId, payload = {}) => {
 }
 
 export const addTaskAttachment = async (taskId, payload = {}) => {
-  const context = await getContext(payload, SELF_UPDATE_PERMISSIONS)
+  const context = await getContext(payload, ATTACHMENT_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
   const type = payload.attachment_type === 'LINK' ? 'LINK' : 'FILE'
@@ -719,7 +732,7 @@ export const addTaskAttachment = async (taskId, payload = {}) => {
 }
 
 export const updateTaskAttachment = async (taskId, attachmentId, payload = {}) => {
-  const context = await getContext(payload, SELF_UPDATE_PERMISSIONS)
+  const context = await getContext(payload, ATTACHMENT_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
   const type = payload.attachment_type === 'LINK' ? 'LINK' : 'FILE'
@@ -754,7 +767,7 @@ export const updateTaskAttachment = async (taskId, attachmentId, payload = {}) =
 }
 
 export const deleteTaskAttachment = async (taskId, attachmentId, payload = {}) => {
-  const context = await getContext(payload, SELF_UPDATE_PERMISSIONS)
+  const context = await getContext(payload, ATTACHMENT_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
@@ -774,7 +787,7 @@ export const deleteTaskAttachment = async (taskId, attachmentId, payload = {}) =
 }
 
 export const updateTaskComment = async (taskId, commentId, payload = {}) => {
-  const context = await getContext(payload, SELF_UPDATE_PERMISSIONS)
+  const context = await getContext(payload, COMMENT_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
   const body = typeof payload.body === 'string' ? payload.body.trim() : ''
@@ -800,7 +813,7 @@ export const updateTaskComment = async (taskId, commentId, payload = {}) => {
 }
 
 export const deleteTaskComment = async (taskId, commentId, payload = {}) => {
-  const context = await getContext(payload, SELF_UPDATE_PERMISSIONS)
+  const context = await getContext(payload, COMMENT_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
@@ -823,7 +836,7 @@ export const deleteTaskComment = async (taskId, commentId, payload = {}) => {
 }
 
 export const addTaskComment = async (taskId, payload = {}) => {
-  const context = await getContext(payload, SELF_UPDATE_PERMISSIONS)
+  const context = await getContext(payload, COMMENT_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
   if (!context.staffId) return { success: false, code: 'STAFF_PROFILE_REQUIRED', error: context.translations.messages.staffProfileRequired }

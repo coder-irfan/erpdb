@@ -13,8 +13,8 @@ import { parseUtcDate, utcDateKey, utcMonthKey } from '@/utils/utcDate'
 import { countAfghanistanWorkingDays } from '@/utils/payrollCalendar'
 
 const REPORT_TYPES = ['payroll', 'attendance', 'leaves', 'contracts']
-const REPORT_PERMISSIONS = ['hrm_reports:read', 'hrm:read']
-const SALARY_REPORT_PERMISSIONS = ['finance:read', 'finance_salary:read', 'hrm_payroll:read']
+const REPORT_PERMISSIONS = ['hrm_reports:read']
+const SALARY_REPORT_PERMISSIONS = ['finance_salary:read', 'hrm_payroll:read']
 const SUPPORTED_LOCALES = ['en', 'fa', 'ps']
 const DAY_IN_MS = 86_400_000
 

@@ -44,6 +44,8 @@ const HrmReportsPage = async props => {
       contractFormOptions={contractOptions.success ? contractOptions.data : EMPTY_CONTRACT_OPTIONS}
       canManageContracts={hasAnyPermission(session, ['hrm:write', 'hrm_contract:write'])}
       canArchiveStaff={hasAnyPermission(session, ['hrm:write', 'hrm_staff:update'])}
+      canExportCsv={hasAnyPermission(session, ['hrm_reports:export_csv'])}
+      canPrint={hasAnyPermission(session, ['hrm_reports:print'])}
     />
   )
 }

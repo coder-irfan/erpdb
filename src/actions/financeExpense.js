@@ -22,12 +22,15 @@ import {
   roundMoney,
   toFiniteNumber
 } from '@/utils/formatCurrency'
-import { hasAdministrativeRole, hasAnyPermission } from '@/utils/rbac'
+import { hasAdministrativeRole } from '@/utils/rbac'
 
-const READ_PERMISSIONS = ['finance:read', 'finance_expense:read']
-const WRITE_PERMISSIONS = ['finance:write', 'finance_expense:write']
-const DELETE_PERMISSIONS = ['finance:delete', 'finance_expense:delete']
+const READ_PERMISSIONS = ['finance_expense:read']
+const FORM_PERMISSIONS = ['finance_expense:read', 'finance_expense:create', 'finance_expense:update']
+const CREATE_PERMISSIONS = ['finance_expense:create']
+const UPDATE_PERMISSIONS = ['finance_expense:update']
+const DELETE_PERMISSIONS = ['finance_expense:delete']
 const APPROVE_PERMISSIONS = ['finance_expense:approve']
+const REJECT_PERMISSIONS = ['finance_expense:reject']
 const PAY_PERMISSIONS = ['finance_expense:pay']
 const DEFAULT_PAGE_SIZE = 10
 const MAX_PAGE_SIZE = 100
@@ -318,7 +321,7 @@ export const getFinanceExpenses = async (payload = {}) => {
 }
 
 export const getFinanceExpenseFormOptions = async (payload = {}) => {
-  const context = await getContext(payload, READ_PERMISSIONS)
+  const context = await getContext(payload, FORM_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
@@ -387,7 +390,7 @@ export const getFinanceExpenseDetail = async (id, payload = {}) => {
 }
 
 export const createFinanceExpense = async (payload = {}) => {
-  const context = await getContext(payload, WRITE_PERMISSIONS)
+  const context = await getContext(payload, CREATE_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
@@ -436,7 +439,7 @@ export const createFinanceExpense = async (payload = {}) => {
 }
 
 export const updateFinanceExpense = async (id, payload = {}) => {
-  const context = await getContext(payload, WRITE_PERMISSIONS)
+  const context = await getContext(payload, UPDATE_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
@@ -530,20 +533,10 @@ const canApproveExpenseScope = (session, expense, staffId) => {
   )
 }
 
-const getExpenseApprovalContext = async payload => {
-  const context = await getContext(payload, [])
-
-  if (!context.authorized) return context
-
-  if (hasOrganizationApprovalAccess(context.session) || hasAnyPermission(context.session, APPROVE_PERMISSIONS)) {
-    return context
-  }
-
-  return { ...context, authorized: false, code: 'FORBIDDEN', error: context.translations.messages.forbidden }
-}
+const getExpenseApprovalContext = (payload, permissions) => getContext(payload, permissions)
 
 export const approveFinanceExpense = async (id, payload = {}) => {
-  const context = await getExpenseApprovalContext(payload)
+  const context = await getExpenseApprovalContext(payload, APPROVE_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
   const expenseId = normalizeId(id)
@@ -608,7 +601,7 @@ export const approveFinanceExpense = async (id, payload = {}) => {
 }
 
 export const rejectFinanceExpense = async (id, payload = {}) => {
-  const context = await getExpenseApprovalContext(payload)
+  const context = await getExpenseApprovalContext(payload, REJECT_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
   const expenseId = normalizeId(id)

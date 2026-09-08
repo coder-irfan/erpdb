@@ -24,8 +24,11 @@ import { getDictionary } from '@/utils/getDictionary'
 import { toUtcDateOnly, utcDateKey } from '@/utils/utcDate'
 import { replaceContractTemplateTokens } from '@/utils/contractTemplateTokens'
 
-const CONTRACT_READ_PERMISSIONS = ['hrm:read', 'hrm_contract:read', 'contracts:read']
-const CONTRACT_WRITE_PERMISSIONS = ['hrm:write', 'hrm_contract:write']
+const CONTRACT_READ_PERMISSIONS = ['hrm_contract:read']
+const CONTRACT_FORM_PERMISSIONS = ['hrm_contract:read', 'hrm_contract:create', 'hrm_contract:update']
+const CONTRACT_CREATE_PERMISSIONS = ['hrm_contract:create']
+const CONTRACT_UPDATE_PERMISSIONS = ['hrm_contract:update']
+const CONTRACT_STATUS_PERMISSIONS = ['hrm_contract:change_status']
 const DEFAULT_PAGE_SIZE = 10
 const MAX_PAGE_SIZE = 100
 
@@ -564,7 +567,7 @@ export const getStaffContracts = async (payload = {}) => {
 }
 
 export const getContractFormOptions = async (payload = {}) => {
-  const context = await getActionContext(payload, CONTRACT_READ_PERMISSIONS)
+  const context = await getActionContext(payload, CONTRACT_FORM_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
@@ -660,7 +663,10 @@ export const getContractFormOptions = async (payload = {}) => {
 }
 
 export const getStaffContractById = async (id, payload = {}) => {
-  const context = await getActionContext(payload, CONTRACT_READ_PERMISSIONS)
+  const context = await getActionContext(
+    payload,
+    payload.intent === 'print' ? ['hrm_contract:print', 'hrm_staff_contracts:print'] : CONTRACT_READ_PERMISSIONS
+  )
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
@@ -692,7 +698,7 @@ export const getStaffContractById = async (id, payload = {}) => {
 }
 
 export const createStaffContract = async (payload = {}) => {
-  const context = await getActionContext(payload, CONTRACT_WRITE_PERMISSIONS)
+  const context = await getActionContext(payload, CONTRACT_CREATE_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
@@ -813,7 +819,7 @@ export const createStaffContract = async (payload = {}) => {
 }
 
 export const updateStaffContract = async (id, payload = {}) => {
-  const context = await getActionContext(payload, CONTRACT_WRITE_PERMISSIONS)
+  const context = await getActionContext(payload, CONTRACT_UPDATE_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
@@ -945,7 +951,7 @@ export const updateStaffContract = async (id, payload = {}) => {
 }
 
 export const updateStaffContractStatus = async (id, statusId, payload = {}) => {
-  const context = await getActionContext(payload, CONTRACT_WRITE_PERMISSIONS)
+  const context = await getActionContext(payload, CONTRACT_STATUS_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 

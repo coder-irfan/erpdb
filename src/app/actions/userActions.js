@@ -17,16 +17,21 @@ import {
   createUserStatusSchema
 } from '@/utils/validation/roleSchemas'
 
-const USER_MANAGEMENT_PERMISSIONS = ['settings_roles:manage']
+const USER_READ_PERMISSIONS = ['settings_users:read']
+const USER_INVITE_PERMISSIONS = ['settings_users:invite']
+const USER_ROLE_PERMISSIONS = ['settings_users:assign_role']
+const USER_STATUS_PERMISSIONS = ['settings_users:change_status']
+const USER_REVOKE_PERMISSIONS = ['settings_users:revoke_invitation']
+const USER_REMOVE_ACCESS_PERMISSIONS = ['settings_users:remove_access']
 const INVITATION_EXPIRATION_MS = 48 * 60 * 60 * 1000
 
 const normalizeLocale = locale => (i18n.locales.includes(locale) ? locale : i18n.defaultLocale)
 const isSuperAdmin = session => session?.user?.roles?.includes('super_admin') === true
 
-const getActionContext = async payload => {
+const getActionContext = async (payload, permissions) => {
   const locale = normalizeLocale(payload?.locale)
   const dictionary = await getDictionary(locale)
-  const authorization = await authorizeAction(USER_MANAGEMENT_PERMISSIONS)
+  const authorization = await authorizeAction(permissions)
   const translations = dictionary.rolesPermissions
 
   if (!authorization.authorized) {
@@ -133,7 +138,7 @@ const getNormalizedUser = async (userId, currentUserId) => {
 const revalidateRolesPage = () => revalidatePath('/[lang]/setup/roles', 'page')
 
 export const getUsersWithRoles = async (payload = {}) => {
-  const context = await getActionContext(payload)
+  const context = await getActionContext(payload, USER_READ_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
@@ -150,7 +155,7 @@ export const getUsersWithRoles = async (payload = {}) => {
 }
 
 export const getAvailableStaffForInvitation = async (payload = {}) => {
-  const context = await getActionContext(payload)
+  const context = await getActionContext(payload, USER_INVITE_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
@@ -176,7 +181,7 @@ export const getAvailableStaffForInvitation = async (payload = {}) => {
 }
 
 export const inviteUser = async payload => {
-  const context = await getActionContext(payload)
+  const context = await getActionContext(payload, USER_INVITE_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
@@ -347,7 +352,7 @@ export const inviteUser = async payload => {
 }
 
 export const updateUserStatus = async payload => {
-  const context = await getActionContext(payload)
+  const context = await getActionContext(payload, USER_STATUS_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
@@ -408,7 +413,7 @@ export const updateUserStatus = async payload => {
 }
 
 export const assignUserRole = async payload => {
-  const context = await getActionContext(payload)
+  const context = await getActionContext(payload, USER_ROLE_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
@@ -525,7 +530,7 @@ const getAccessRemovalTarget = async (userId, context) => {
 }
 
 export const revokeUserInvitation = async payload => {
-  const context = await getActionContext(payload)
+  const context = await getActionContext(payload, USER_REVOKE_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
@@ -577,7 +582,7 @@ export const revokeUserInvitation = async payload => {
 }
 
 export const removeUserAccess = async payload => {
-  const context = await getActionContext(payload)
+  const context = await getActionContext(payload, USER_REMOVE_ACCESS_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 

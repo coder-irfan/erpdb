@@ -64,6 +64,27 @@ const input = {
       })
     }
   },
+  MuiFormLabel: {
+    styleOverrides: {
+      asterisk: {
+        display: 'inline-flex',
+        direction: 'ltr',
+        unicodeBidi: 'isolate',
+        marginInlineStart: '0.2rem',
+        marginInlineEnd: 0,
+        color: 'var(--mui-palette-error-main)',
+        fontSize: 0,
+        lineHeight: 1,
+        '&::after': {
+          content: '"*"',
+          fontFamily: 'Arial, sans-serif',
+          fontSize: '0.875rem',
+          fontWeight: 600,
+          lineHeight: 1
+        }
+      }
+    }
+  },
   MuiOutlinedInput: {
     styleOverrides: {
       root: {

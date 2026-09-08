@@ -1,7 +1,12 @@
+import { getPermissionImplications } from '@/data/permissionRegistry'
+
 const normalizeRole = role => String(role || '').trim().toLowerCase().replace(/[\s-]+/g, '_')
 
 const hasSuperAdminRole = session =>
   (session?.user?.roles || []).some(role => normalizeRole(role) === 'super_admin')
+
+const hasWildcardAccess = session =>
+  session?.user?.all_permissions === true || (session?.user?.permissions || []).includes('*')
 
 const PAYROLL_PAYOUT_ROLES = new Set(['super_admin', 'admin', 'finance_manager'])
 const ATTENDANCE_PAYROLL_OVERRIDE_ROLES = new Set(['super_admin', 'hr_admin'])
@@ -18,19 +23,17 @@ export const hasAttendancePayrollOverrideRole = session =>
 export const hasPayrollPayoutRole = session =>
   (session?.user?.roles || []).some(role => PAYROLL_PAYOUT_ROLES.has(normalizeRole(role)))
 
-const permissionAliases = {
-  'setup.company.manage': ['setup:manage', 'settings:manage'],
-  'finance_salary:read': ['hrm_payroll:read'],
-  'finance_salary:write': ['hrm_payroll:write'],
-  'finance_salary:delete': ['hrm_payroll:delete']
-}
-
 export const hasPermission = (session, requiredPermissionKey) => {
   if (!requiredPermissionKey) return false
 
   const permissions = session?.user?.permissions || []
 
-  return hasSuperAdminRole(session) || permissions.includes(requiredPermissionKey) || permissionAliases[requiredPermissionKey]?.some(permission => permissions.includes(permission)) === true
+  return (
+    hasSuperAdminRole(session) ||
+    hasWildcardAccess(session) ||
+    permissions.includes(requiredPermissionKey) ||
+    getPermissionImplications(requiredPermissionKey).some(permission => permissions.includes(permission))
+  )
 }
 
 export const hasAnyPermission = (session, permissionKeys) => {

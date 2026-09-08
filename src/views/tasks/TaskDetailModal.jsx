@@ -36,7 +36,7 @@ const Item = ({ label, value }) => (
   </div>
 )
 
-const TaskDetailModal = ({ open, taskId, locale, dictionary, canManage, canUpdate, refreshKey, onClose, onEdit, onLogHours }) => {
+const TaskDetailModal = ({ open, taskId, locale, dictionary, canUpdate, canLogHours, detailPermissions, collaborationPermissions, refreshKey, onClose, onEdit, onLogHours }) => {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [task, setTask] = useState(null)
@@ -89,8 +89,8 @@ const TaskDetailModal = ({ open, taskId, locale, dictionary, canManage, canUpdat
           <Typography color='text.secondary'>{task ? `${task.project.project_code} · ${task.project.title}` : dictionary.common.loading}</Typography>
         </div>
         <div className='flex shrink-0 items-center gap-1'>
-          {canUpdate && task && <Button size='small' variant='tonal' startIcon={<i className='tabler-clock-plus' />} onClick={() => onLogHours(task)}>{dictionary.actions.logHours}</Button>}
-          {canManage && task && <Button size='small' variant='tonal' startIcon={<i className='tabler-edit' />} onClick={() => onEdit(task)}>{dictionary.actions.edit}</Button>}
+          {canLogHours && task && <Button size='small' variant='tonal' startIcon={<i className='tabler-clock-plus' />} onClick={() => onLogHours(task)}>{dictionary.actions.logHours}</Button>}
+          {canUpdate && task && <Button size='small' variant='tonal' startIcon={<i className='tabler-edit' />} onClick={() => onEdit(task)}>{dictionary.actions.edit}</Button>}
           <IconButton onClick={onClose}><i className='tabler-x' /></IconButton>
         </div>
       </DialogTitle>
@@ -100,8 +100,8 @@ const TaskDetailModal = ({ open, taskId, locale, dictionary, canManage, canUpdat
             <div className='shrink-0 border-b border-divider px-4'>
               <TabList variant='scrollable' onChange={(_, value) => setActiveTab(value)} aria-label={tabs.label || 'Task detail sections'}>
                 <Tab value='overview' icon={<i className='tabler-layout-dashboard' />} iconPosition='start' label={tabs.overview || dictionary.detail.overview} />
-                <Tab value='resources' icon={<i className='tabler-list-check' />} iconPosition='start' label={tabs.resources || 'Sub-tasks & Attachments'} />
-                <Tab value='discussion' icon={<i className='tabler-messages' />} iconPosition='start' label={tabs.discussion || dictionary.collaboration.comments} />
+                {(detailPermissions.subtasks || detailPermissions.attachments) && <Tab value='resources' icon={<i className='tabler-list-check' />} iconPosition='start' label={tabs.resources || 'Sub-tasks & Attachments'} />}
+                {detailPermissions.comments && <Tab value='discussion' icon={<i className='tabler-messages' />} iconPosition='start' label={tabs.discussion || dictionary.collaboration.comments} />}
               </TabList>
             </div>
 
@@ -160,13 +160,13 @@ const TaskDetailModal = ({ open, taskId, locale, dictionary, canManage, canUpdat
               </div>
             </TabPanel>
 
-            <TabPanel value='resources' className='grow overflow-y-auto !p-4'>
-              <TaskCollaborationPanels section='resources' task={task} locale={locale} dictionary={dictionary} canUpdate={canUpdate} onChanged={() => setCollaborationVersion(value => value + 1)} />
-            </TabPanel>
+            {(detailPermissions.subtasks || detailPermissions.attachments) && <TabPanel value='resources' className='grow overflow-y-auto !p-4'>
+              <TaskCollaborationPanels section='resources' task={task} locale={locale} dictionary={dictionary} detailPermissions={detailPermissions} collaborationPermissions={collaborationPermissions} onChanged={() => setCollaborationVersion(value => value + 1)} />
+            </TabPanel>}
 
-            <TabPanel value='discussion' className='grow overflow-y-auto !p-4'>
-              <TaskCollaborationPanels section='discussion' task={task} locale={locale} dictionary={dictionary} canUpdate={canUpdate} onChanged={() => setCollaborationVersion(value => value + 1)} />
-            </TabPanel>
+            {detailPermissions.comments && <TabPanel value='discussion' className='grow overflow-y-auto !p-4'>
+              <TaskCollaborationPanels section='discussion' task={task} locale={locale} dictionary={dictionary} detailPermissions={detailPermissions} collaborationPermissions={collaborationPermissions} onChanged={() => setCollaborationVersion(value => value + 1)} />
+            </TabPanel>}
           </TabContext>
         ) : null}
       </DialogContent>

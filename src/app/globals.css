@@ -230,7 +230,7 @@ code {
 }
 
 .locale-fa {
-  --font-primary: var(--font-peyda), sans-serif;
+  --font-primary: var(--font-iranyekan), sans-serif;
 }
 
 .locale-ps {
@@ -244,6 +244,29 @@ body,
 .font-primary,
 [class*='locale-'] *:not([class^='tabler-']):not([class*=' tabler-']) {
   font-family: var(--font-primary);
+}
+
+/* Keep numeric tokens intact when they appear in an RTL UI. */
+.bidi-isolate,
+.bidi-ltr,
+.phone-number {
+  unicode-bidi: isolate;
+}
+
+.bidi-ltr,
+.phone-number,
+input[type='number'],
+input[type='tel'],
+input[type='date'],
+input[type='time'],
+input[type='datetime-local'] {
+  direction: ltr;
+  text-align: start;
+}
+
+table th,
+table td {
+  unicode-bidi: isolate;
 }
 
 /* Opt-in responsive copy sizing for longer RTL labels and messages. */
@@ -732,7 +755,7 @@ body,
 }
 
 .custom-scrollbar::-webkit-scrollbar {
-  width: 6px;
+  inline-size: 6px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-track {

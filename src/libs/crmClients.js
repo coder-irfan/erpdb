@@ -3,9 +3,11 @@ import 'server-only'
 import { toFiniteNumber } from '@/utils/formatCurrency'
 import { serializeData } from '@/libs/serialize'
 
-export const CRM_CLIENT_READ_PERMISSIONS = ['crm:read', 'crm_client:read']
-export const CRM_CLIENT_WRITE_PERMISSIONS = ['crm:write', 'crm_client:write']
-export const CRM_CLIENT_DELETE_PERMISSIONS = ['crm:delete', 'crm_client:delete']
+export const CRM_CLIENT_READ_PERMISSIONS = ['crm_client:read']
+export const CRM_CLIENT_CREATE_PERMISSIONS = ['crm_client:create']
+export const CRM_CLIENT_UPDATE_PERMISSIONS = ['crm_client:update']
+export const CRM_CLIENT_DELETE_PERMISSIONS = ['crm_client:delete']
+export const CRM_CLIENT_ACTIVITY_CREATE_PERMISSIONS = ['crm_client_activities:create']
 
 const normalizeStaff = staff =>
   staff ? { ...staff, full_name: `${staff.first_name} ${staff.last_name}`.trim() } : null

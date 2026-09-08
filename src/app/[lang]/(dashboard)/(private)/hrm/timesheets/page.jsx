@@ -23,8 +23,10 @@ const TimesheetsPage = async props => {
   return (
     <TimesheetsView
       initialDate={getKabulToday()}
-      canWrite={canOverridePayrollLock || hasAnyPermission(session, ['hrm:write', 'hrm_timesheet:write'])}
-      canDelete={hasAnyPermission(session, ['hrm:delete', 'hrm_timesheet:delete'])}
+      canBulkUpdate={canOverridePayrollLock || hasAnyPermission(session, ['hrm_timesheet:bulk_update'])}
+      canDelete={hasAnyPermission(session, ['hrm_timesheet:delete'])}
+      canExportCsv={hasAnyPermission(session, ['hrm_timesheet:export_csv'])}
+      canPrint={hasAnyPermission(session, ['hrm_timesheet:print'])}
       canOverridePayrollLock={canOverridePayrollLock}
       defaultWorkHours={{ start: setup.default_work_start, end: setup.default_work_end }}
       printSetup={{ ...setup, company_logo: setup.company_logo || branding.lightLogoUrl || null }}

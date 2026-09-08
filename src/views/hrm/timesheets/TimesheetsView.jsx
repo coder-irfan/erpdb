@@ -66,8 +66,10 @@ const escapeCsv = value => `"${String(value ?? '').replaceAll('"', '""')}"`
 
 const TimesheetsView = ({
   initialDate,
-  canWrite,
+  canBulkUpdate,
   canDelete,
+  canExportCsv,
+  canPrint,
   canOverridePayrollLock,
   defaultWorkHours,
   printSetup,
@@ -310,13 +312,13 @@ const TimesheetsView = ({
           icon: 'tabler-eye',
           onClick: () => setViewingRecord(record)
         },
-        {
+        canPrint && {
           label: dictionary.actions.print,
           icon: 'tabler-printer',
           disabled: printLoadingId === record.id,
           onClick: () => printStaffTimecard(record)
         },
-        canWrite && {
+        canBulkUpdate && {
           label: dictionary.actions.edit,
           icon: 'tabler-edit',
           disabled: attendanceBlocked,
@@ -417,12 +419,12 @@ const TimesheetsView = ({
                 ))}
               </CustomTextField>
             </TableFiltersPopover>
-            <Tooltip title={dictionary.actions.export} arrow>
+            {canExportCsv && <Tooltip title={dictionary.actions.export} arrow>
               <Button variant='tonal' startIcon={<i className='tabler-file-download' />} onClick={exportCsv}>
                 <span>{dictionary.actions.export}</span>
               </Button>
-            </Tooltip>
-            <Tooltip title={dictionary.actions.print} arrow>
+            </Tooltip>}
+            {canPrint && <Tooltip title={dictionary.actions.print} arrow>
               <Button
                 variant='tonal'
                 startIcon={<i className='tabler-printer' />}
@@ -431,8 +433,8 @@ const TimesheetsView = ({
               >
                 <span>{dictionary.actions.print}</span>
               </Button>
-            </Tooltip>
-            {canWrite && (
+            </Tooltip>}
+            {canBulkUpdate && (
               <Tooltip title={dictionary.actions.mark} arrow>
                 <Button
                   variant='contained'
@@ -527,8 +529,8 @@ const TimesheetsView = ({
             title: dictionary.table.emptyTitle,
             description: dictionary.table.emptyDescription,
             actionLabel:
-              canWrite && !attendanceBlocked && data.attendanceStaff.length > 0 ? dictionary.actions.mark : undefined,
-            onAction: canWrite && !attendanceBlocked && data.attendanceStaff.length > 0 ? openCreate : undefined
+              canBulkUpdate && !attendanceBlocked && data.attendanceStaff.length > 0 ? dictionary.actions.mark : undefined,
+            onAction: canBulkUpdate && !attendanceBlocked && data.attendanceStaff.length > 0 ? openCreate : undefined
           }}
           onRowClick={record => setViewingRecord(record)}
         >
@@ -556,12 +558,12 @@ const TimesheetsView = ({
                     title={dictionary.table.emptyTitle}
                     description={dictionary.table.emptyDescription}
                     actionLabel={
-                      canWrite && !attendanceBlocked && data.attendanceStaff.length > 0
+                      canBulkUpdate && !attendanceBlocked && data.attendanceStaff.length > 0
                         ? dictionary.actions.mark
                         : undefined
                     }
                     onAction={
-                      canWrite && !attendanceBlocked && data.attendanceStaff.length > 0 ? openCreate : undefined
+                      canBulkUpdate && !attendanceBlocked && data.attendanceStaff.length > 0 ? openCreate : undefined
                     }
                   />
                 ) : (

@@ -17,9 +17,15 @@ import { createProjectSchema } from '@/schemas/projects'
 import { toUtcDateOnly } from '@/utils/contractDuration'
 import { SYSTEM_BASE_CURRENCY, convertToBaseCurrency, toFiniteNumber } from '@/utils/formatCurrency'
 import { sanitizeRichText } from '@/utils/richText'
+import { hasPermission } from '@/utils/rbac'
 
-const READ_PERMISSIONS = ['projects:read', 'projects:write']
-const WRITE_PERMISSIONS = ['projects:write']
+const READ_PERMISSIONS = ['projects:read']
+const FORM_PERMISSIONS = ['projects:read', 'projects:create', 'projects:update']
+const CREATE_PERMISSIONS = ['projects:create']
+const UPDATE_PERMISSIONS = ['projects:update']
+const STATUS_PERMISSIONS = ['projects:change_status']
+const MEMBER_PERMISSIONS = ['projects_members:manage']
+const CONTRACT_PERMISSIONS = ['projects_contracts:manage']
 const DELETE_PERMISSIONS = ['projects:delete']
 const PROJECT_STATUS_VALUES = Object.freeze(['PLANNING', 'IN_PROGRESS', 'ON_HOLD', 'COMPLETED', 'CANCELLED'])
 const ACTIVE_VALUES = Object.freeze(['PLANNING', 'IN_PROGRESS', 'ON_HOLD'])
@@ -251,7 +257,7 @@ export const getProjects = async (payload = {}) => {
 }
 
 export const getProjectFormOptions = async (payload = {}) => {
-  const context = await getContext(payload, READ_PERMISSIONS)
+  const context = await getContext(payload, FORM_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
@@ -291,12 +297,21 @@ export const getProjectDetail = async (id, payload = {}) => {
     if (!project) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
     const loggedHours = project.timesheets.reduce((sum, row) => sum + toFiniteNumber(row.hours_worked), 0)
     const normalized = normalizeProject(project, loggedHours)
+    const canViewMembers = hasPermission(context.session, 'projects_members:read')
+    const canViewTasks = hasPermission(context.session, 'projects_tasks:read')
+    const canViewContract = hasPermission(context.session, 'projects_contracts:read')
+    const canViewTimesheets = hasPermission(context.session, 'projects_timesheets:read')
+    const canViewFinances = hasPermission(context.session, 'projects_finance:read')
 
     return { success: true, data: { ...normalized,
-      timesheets: project.timesheets.map(row => ({ ...row, date: iso(row.date), check_in_time: iso(row.check_in_time), check_out_time: iso(row.check_out_time), hours_worked: numberString(row.hours_worked), staff: withFullName(row.staff) })),
-      expenses: project.expenses.map(row => ({ ...row, expense_date: iso(row.expense_date), sub_total: numberString(row.sub_total), amount_base: numberString(row.amount_base), spent_by: withFullName(row.spent_by) })),
-      incomes: project.incomes.map(row => ({ ...row, total_amount: numberString(row.total_amount), paid_amount: numberString(row.paid_amount), amount_base: numberString(row.amount_base), created_at: iso(row.created_at), received_by: withFullName(row.received_by) })),
-      financeSummary: { revenue: project.incomes.reduce((sum, row) => sum + toFiniteNumber(row.amount_base), 0), expenses: project.expenses.reduce((sum, row) => sum + toFiniteNumber(row.amount_base), 0) }
+      members: canViewMembers ? normalized.members : [],
+      tasks: canViewTasks ? normalized.tasks : [],
+      contract: canViewContract ? normalized.contract : null,
+      contract_id: canViewContract ? normalized.contract_id : null,
+      timesheets: canViewTimesheets ? project.timesheets.map(row => ({ ...row, date: iso(row.date), check_in_time: iso(row.check_in_time), check_out_time: iso(row.check_out_time), hours_worked: numberString(row.hours_worked), staff: withFullName(row.staff) })) : [],
+      expenses: canViewFinances ? project.expenses.map(row => ({ ...row, expense_date: iso(row.expense_date), sub_total: numberString(row.sub_total), amount_base: numberString(row.amount_base), spent_by: withFullName(row.spent_by) })) : [],
+      incomes: canViewFinances ? project.incomes.map(row => ({ ...row, total_amount: numberString(row.total_amount), paid_amount: numberString(row.paid_amount), amount_base: numberString(row.amount_base), created_at: iso(row.created_at), received_by: withFullName(row.received_by) })) : [],
+      financeSummary: canViewFinances ? { revenue: project.incomes.reduce((sum, row) => sum + toFiniteNumber(row.amount_base), 0), expenses: project.expenses.reduce((sum, row) => sum + toFiniteNumber(row.amount_base), 0) } : { revenue: 0, expenses: 0 }
     } }
   } catch {
     return { success: false, code: 'DETAIL_LOAD_FAILED', error: context.translations.messages.detailLoadFailed }
@@ -304,7 +319,7 @@ export const getProjectDetail = async (id, payload = {}) => {
 }
 
 export const createProject = async (payload = {}) => {
-  const context = await getContext(payload, WRITE_PERMISSIONS)
+  const context = await getContext(payload, CREATE_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
   const validation = safeParse(createProjectSchema(context.translations.validation), validationPayload(payload))
@@ -337,7 +352,7 @@ export const createProject = async (payload = {}) => {
 }
 
 export const updateProject = async (id, payload = {}) => {
-  const context = await getContext(payload, WRITE_PERMISSIONS)
+  const context = await getContext(payload, UPDATE_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
   const projectId = normalizeId(id)
@@ -365,7 +380,7 @@ export const updateProject = async (id, payload = {}) => {
 }
 
 export const updateProjectStatus = async (id, statusId, payload = {}) => {
-  const context = await getContext(payload, WRITE_PERMISSIONS)
+  const context = await getContext(payload, STATUS_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
   const projectId = normalizeId(id)
@@ -475,7 +490,7 @@ export const deleteProject = async (id, payload = {}) => {
 }
 
 export const assignProjectMember = async (projectId, payload = {}) => {
-  const context = await getContext(payload, WRITE_PERMISSIONS)
+  const context = await getContext(payload, MEMBER_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
   const id = normalizeId(projectId)
@@ -499,7 +514,7 @@ export const assignProjectMember = async (projectId, payload = {}) => {
 }
 
 export const removeProjectMember = async (projectId, memberId, payload = {}) => {
-  const context = await getContext(payload, WRITE_PERMISSIONS)
+  const context = await getContext(payload, MEMBER_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
@@ -522,7 +537,7 @@ export const removeProjectMember = async (projectId, memberId, payload = {}) => 
 }
 
 export const updateProjectContract = async (projectId, contractId, payload = {}) => {
-  const context = await getContext(payload, WRITE_PERMISSIONS)
+  const context = await getContext(payload, CONTRACT_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
   const id = normalizeId(projectId)

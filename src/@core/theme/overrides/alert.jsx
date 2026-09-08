@@ -157,7 +157,7 @@ const alerts = {
       },
       action: {
         padding: 0,
-        marginRight: 0
+        marginInlineEnd: 0
       }
     }
   },

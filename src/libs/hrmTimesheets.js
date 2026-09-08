@@ -7,9 +7,11 @@ import { prisma } from '@/libs/prisma'
 import { combineUtcDateTime, getDateKeyInTimeZone, toUtcDateOnly, utcDateKey } from '@/utils/utcDate'
 import { isAfghanistanWorkingDay } from '@/utils/payrollCalendar'
 
-export const ATTENDANCE_READ_PERMISSIONS = ['hrm:read', 'hrm_timesheet:read']
-export const ATTENDANCE_WRITE_PERMISSIONS = ['hrm:write', 'hrm_timesheet:write']
-export const ATTENDANCE_DELETE_PERMISSIONS = ['hrm:delete', 'hrm_timesheet:delete']
+export const ATTENDANCE_READ_PERMISSIONS = ['hrm_timesheet:read']
+export const ATTENDANCE_CREATE_PERMISSIONS = ['hrm_timesheet:create']
+export const ATTENDANCE_UPDATE_PERMISSIONS = ['hrm_timesheet:update']
+export const ATTENDANCE_BULK_UPDATE_PERMISSIONS = ['hrm_timesheet:bulk_update']
+export const ATTENDANCE_DELETE_PERMISSIONS = ['hrm_timesheet:delete']
 
 const attendanceSelect = {
   id: true,

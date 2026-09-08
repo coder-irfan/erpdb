@@ -1,7 +1,7 @@
 import Providers from '@components/Providers'
 import BlankLayout from '@layouts/BlankLayout'
 
-import { peyda, publicSans, vazirmatn } from '@assets/fonts/fonts'
+import { iranyekan, publicSans, vazirmatn } from '@assets/fonts/fonts'
 import { i18n } from '@configs/i18n'
 import { getSystemMode } from '@core/utils/serverHelpers'
 
@@ -15,7 +15,7 @@ const InvitationAuthLayout = async props => {
   return (
     <Providers direction={direction}>
       <BlankLayout
-        className={`${publicSans.variable} ${peyda.variable} ${vazirmatn.variable} locale-${lang} font-primary`}
+        className={`${publicSans.variable} ${iranyekan.variable} ${vazirmatn.variable} locale-${lang} font-primary`}
         systemMode={systemMode}
       >
         {children}

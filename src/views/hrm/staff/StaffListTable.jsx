@@ -42,6 +42,8 @@ const StaffListTable = ({
   initialError,
   canCreate,
   canUpdate,
+  canChangeStatus,
+  detailPermissions,
   baseCurrency,
   locale,
   dictionary,
@@ -266,7 +268,7 @@ const StaffListTable = ({
                 }
               ]}
               statusOptions={
-                canUpdate
+                canChangeStatus
                   ? ['ACTIVE', 'INACTIVE', 'TERMINATED'].map(statusValue => ({
                       id: statusValue,
                       label: dictionary.status[statusValue]
@@ -283,7 +285,7 @@ const StaffListTable = ({
         }
       })
     ],
-    [baseCurrency, busyStaffId, canUpdate, dictionary, handleStatusChange, locale, openEditDrawer]
+    [baseCurrency, busyStaffId, canChangeStatus, canUpdate, dictionary, handleStatusChange, locale, openEditDrawer]
   )
 
   const table = useReactTable({
@@ -432,6 +434,7 @@ const StaffListTable = ({
         locale={locale}
         dictionary={dictionary}
         contractDictionary={contractDictionary}
+        detailPermissions={detailPermissions}
         onClose={() => setDetailStaffId(null)}
       />
     </div>

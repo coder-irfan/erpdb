@@ -30,7 +30,8 @@ const AppReactDropzone = styled(Box)(({ theme }) => ({
         display: 'flex',
         justifyContent: 'space-between',
         borderRadius: 'var(--mui-shape-borderRadius)',
-        padding: theme.spacing(2.5, 2.4, 2.5, 6),
+        paddingBlock: theme.spacing(2.5),
+        paddingInline: theme.spacing(6, 2.4),
         border: '1px solid var(--mui-palette-divider)',
         '& .file-details': {
           display: 'flex',
@@ -38,7 +39,7 @@ const AppReactDropzone = styled(Box)(({ theme }) => ({
         },
         '& .file-preview': {
           display: 'flex',
-          marginRight: theme.spacing(3.75),
+          marginInlineEnd: theme.spacing(3.75),
           '& svg': {
             fontSize: '2rem'
           }
@@ -62,7 +63,7 @@ const AppReactDropzone = styled(Box)(({ theme }) => ({
         justifyContent: 'flex-end',
         marginTop: theme.spacing(6.25),
         '& > :first-of-type': {
-          marginRight: theme.spacing(3.5)
+          marginInlineEnd: theme.spacing(3.5)
         }
       }
     },

@@ -46,9 +46,11 @@ const FinanceExpenseDetailModal = ({
   locale,
   baseCurrency,
   dictionary,
-  canWrite,
+  canUpdate,
   canApprove,
+  canReject,
   canPay,
+  canDownloadAttachment,
   refreshKey,
   onClose,
   onEdit,
@@ -103,7 +105,7 @@ const FinanceExpenseDetailModal = ({
               label={dictionary.status[expense.approval_status]}
             />
           )}
-          {canWrite && expense && !['APPROVED', 'PAID'].includes(expense.approval_status) && (
+          {canUpdate && expense && !['APPROVED', 'PAID'].includes(expense.approval_status) && (
             <Button
               size='small'
               variant='tonal'
@@ -118,7 +120,7 @@ const FinanceExpenseDetailModal = ({
               {dictionary.actions.approve}
             </Button>
           )}
-          {canApprove && expense?.approval_status === 'PENDING_APPROVAL' && (
+          {canReject && expense?.approval_status === 'PENDING_APPROVAL' && (
             <Button size='small' color='error' variant='tonal' onClick={() => onReject(expense)}>
               {dictionary.actions.reject}
             </Button>
@@ -278,7 +280,7 @@ const FinanceExpenseDetailModal = ({
                     </CardContent>
                   </Card>
 
-                  {expense.receipt_url && (
+                  {expense.receipt_url && canDownloadAttachment && (
                     <Card variant='outlined'>
                       <CardContent>
                         <div className='mb-3 flex flex-wrap items-center justify-between gap-3'>

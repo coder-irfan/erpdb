@@ -2,7 +2,7 @@ import sanitizeHtml from 'sanitize-html'
 import { safeParse } from 'valibot'
 
 import { authorizeAction } from '@/libs/actionAuthorization'
-import { CRM_VISITOR_READ_PERMISSIONS, CRM_VISITOR_WRITE_PERMISSIONS, normalizeVisitor, visitorInclude } from '@/libs/crmVisitors'
+import { CRM_VISITOR_CREATE_PERMISSIONS, CRM_VISITOR_READ_PERMISSIONS, normalizeVisitor, visitorInclude } from '@/libs/crmVisitors'
 import { prisma } from '@/libs/prisma'
 import { createVisitorSchema } from '@/schemas/crm/visitors'
 import { getDictionary } from '@/utils/getDictionary'
@@ -92,7 +92,7 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
-  const { authorization, dictionary } = await getContext(request, CRM_VISITOR_WRITE_PERMISSIONS)
+  const { authorization, dictionary } = await getContext(request, CRM_VISITOR_CREATE_PERMISSIONS)
 
   if (!authorization.authorized) return errorResponse(authorization.code === 'FORBIDDEN' ? dictionary.messages.forbidden : dictionary.messages.unauthenticated, authorization.code === 'FORBIDDEN' ? 403 : 401, authorization.code)
 

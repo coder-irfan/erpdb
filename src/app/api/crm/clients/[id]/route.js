@@ -3,10 +3,11 @@ import sanitizeHtml from 'sanitize-html'
 import { safeParse } from 'valibot'
 
 import { authorizeAction } from '@/libs/actionAuthorization'
-import { CRM_CLIENT_DELETE_PERMISSIONS, CRM_CLIENT_READ_PERMISSIONS, CRM_CLIENT_WRITE_PERMISSIONS, normalizeClientDetail } from '@/libs/crmClients'
+import { CRM_CLIENT_DELETE_PERMISSIONS, CRM_CLIENT_READ_PERMISSIONS, CRM_CLIENT_UPDATE_PERMISSIONS, normalizeClientDetail } from '@/libs/crmClients'
 import { prisma } from '@/libs/prisma'
 import { createClientSchema } from '@/schemas/crm/clients'
 import { getDictionary } from '@/utils/getDictionary'
+import { hasPermission } from '@/utils/rbac'
 
 const localeFrom = value => (['en', 'fa', 'ps'].includes(value) ? value : 'en')
 const cleanText = value => sanitizeHtml(value || '', { allowedTags: [], allowedAttributes: {} }).trim()
@@ -54,7 +55,14 @@ export async function GET(request, context) {
 
     if (!client) return errorResponse(dictionary.messages.notFound, 404, 'CLIENT_NOT_FOUND')
 
-    return Response.json({ success: true, data: normalizeClientDetail(client) })
+    const normalizedClient = normalizeClientDetail(client)
+
+    if (!hasPermission(authorization.session, 'crm_client_projects:read')) normalizedClient.projects = []
+    if (!hasPermission(authorization.session, 'crm_client_contracts:read')) normalizedClient.contracts = []
+    if (!hasPermission(authorization.session, 'crm_client_invoices:read')) normalizedClient.invoices = []
+    if (!hasPermission(authorization.session, 'crm_client_activities:read')) normalizedClient.activities = []
+
+    return Response.json({ success: true, data: normalizedClient })
   } catch (error) {
     console.error('CRM client detail query failed', error)
 
@@ -63,7 +71,7 @@ export async function GET(request, context) {
 }
 
 export async function PUT(request, context) {
-  const { authorization, dictionary } = await getContext(request, CRM_CLIENT_WRITE_PERMISSIONS)
+  const { authorization, dictionary } = await getContext(request, CRM_CLIENT_UPDATE_PERMISSIONS)
 
   if (!authorization.authorized) return errorResponse(authorization.code === 'FORBIDDEN' ? dictionary.messages.forbidden : dictionary.messages.unauthenticated, authorization.code === 'FORBIDDEN' ? 403 : 401, authorization.code)
 
@@ -116,7 +124,7 @@ export async function PUT(request, context) {
 }
 
 export async function PATCH(request, context) {
-  const { authorization, dictionary } = await getContext(request, CRM_CLIENT_WRITE_PERMISSIONS)
+  const { authorization, dictionary } = await getContext(request, CRM_CLIENT_UPDATE_PERMISSIONS)
 
   if (!authorization.authorized) return errorResponse(authorization.code === 'FORBIDDEN' ? dictionary.messages.forbidden : dictionary.messages.unauthenticated, authorization.code === 'FORBIDDEN' ? 403 : 401, authorization.code)
 

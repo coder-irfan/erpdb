@@ -36,7 +36,7 @@ const CheckboxInput = styled(Checkbox, {
   slot: 'Input'
 })({
   top: 7,
-  right: 7,
+  insetInlineEnd: 7,
   position: 'absolute'
 })
 

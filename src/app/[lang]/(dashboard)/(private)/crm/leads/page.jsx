@@ -20,8 +20,13 @@ const CrmLeadsPage = async props => {
       locale={lang}
       dictionary={dictionary.crmLeads}
       currencyCode={setup.currency_code || 'AFN'}
-      canWrite={hasAnyPermission(session, ['crm:write', 'crm_lead:write'])}
-      canDelete={hasAnyPermission(session, ['crm:delete', 'crm_lead:delete'])}
+      canCreate={hasAnyPermission(session, ['crm_lead:create'])}
+      canUpdate={hasAnyPermission(session, ['crm_lead:update'])}
+      canChangeStatus={hasAnyPermission(session, ['crm_lead:change_status'])}
+      canConvert={hasAnyPermission(session, ['crm_lead:convert'])}
+      canReadActivities={hasAnyPermission(session, ['crm_lead_activities:read'])}
+      canLogActivity={hasAnyPermission(session, ['crm_lead_activities:create'])}
+      canDelete={hasAnyPermission(session, ['crm_lead:delete'])}
     />
   )
 }

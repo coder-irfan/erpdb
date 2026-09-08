@@ -33,7 +33,7 @@ const Item = ({ label, value }) => (
   </div>
 )
 
-const LeadDetailDialog = ({ lead, open, locale, currencyCode, dictionary, onClose }) => {
+const LeadDetailDialog = ({ lead, open, locale, currencyCode, dictionary, canReadActivities, onClose }) => {
   if (!lead) return null
 
   return (
@@ -87,7 +87,7 @@ const LeadDetailDialog = ({ lead, open, locale, currencyCode, dictionary, onClos
             {formatMetadata(lead.notes) || '—'}
           </Typography>
         </section>
-        <section>
+        {canReadActivities && <section>
           <Typography variant='subtitle2' className='mb-3'>
             {dictionary.activity.history}
           </Typography>
@@ -114,7 +114,7 @@ const LeadDetailDialog = ({ lead, open, locale, currencyCode, dictionary, onClos
               No activity has been recorded.
             </Typography>
           )}
-        </section>
+        </section>}
       </div>
     </DetailDialog>
   )

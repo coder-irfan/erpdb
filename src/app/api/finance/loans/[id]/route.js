@@ -7,10 +7,12 @@ import {
   applyLoanStatusTransition,
   getLoanSetup,
   LoanLedgerError,
+  LOAN_APPROVE_PERMISSIONS,
   LOAN_DELETE_PERMISSIONS,
   LOAN_READ_PERMISSIONS,
+  LOAN_STATUS_PERMISSIONS,
   LOAN_STATUS_VALUES,
-  LOAN_WRITE_PERMISSIONS,
+  LOAN_UPDATE_PERMISSIONS,
   loanPayload,
   loanSelect,
   normalizeLoan,
@@ -19,7 +21,6 @@ import {
 import { prisma } from '@/libs/prisma'
 import { createFinanceLoanSchema } from '@/schemas/financeLoan'
 import { toFiniteNumber } from '@/utils/formatCurrency'
-import { hasAdministrativeRole } from '@/utils/rbac'
 
 const localeFrom = value => (['en', 'fa', 'ps'].includes(value) ? value : 'en')
 const errorResponse = (error, status, code) => Response.json({ success: false, error, code }, { status })
@@ -54,7 +55,7 @@ export async function PUT(request, routeContext) {
   }
 
   const dictionary = getFinanceLoanDictionary(localeFrom(payload?.locale))
-  const authorization = await authorizeAction(LOAN_WRITE_PERMISSIONS)
+  const authorization = await authorizeAction(LOAN_UPDATE_PERMISSIONS)
 
   if (!authorization.authorized)
     return errorResponse(
@@ -147,7 +148,10 @@ export async function PATCH(request, routeContext) {
   }
 
   const dictionary = getFinanceLoanDictionary(localeFrom(payload?.locale))
-  const authorization = await authorizeAction(LOAN_WRITE_PERMISSIONS)
+  const nextStatus = String(payload?.status || '').toUpperCase()
+  const authorization = await authorizeAction(
+    nextStatus === 'ACTIVE' ? LOAN_APPROVE_PERMISSIONS : LOAN_STATUS_PERMISSIONS
+  )
 
   if (!authorization.authorized)
     return errorResponse(
@@ -155,11 +159,6 @@ export async function PATCH(request, routeContext) {
       authorization.code === 'FORBIDDEN' ? 403 : 401,
       authorization.code
     )
-  if (!hasAdministrativeRole(authorization.session))
-    return errorResponse(dictionary.messages.forbidden, 403, 'ADMIN_ROLE_REQUIRED')
-
-  const nextStatus = String(payload?.status || '').toUpperCase()
-
   if (!LOAN_STATUS_VALUES.includes(nextStatus)) {
     return errorResponse(
       dictionary.validation.statusInvalid || dictionary.messages.invalidRelation,

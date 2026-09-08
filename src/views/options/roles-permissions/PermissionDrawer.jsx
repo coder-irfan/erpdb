@@ -43,7 +43,7 @@ const PermissionDrawer = ({ open, role, groups, onClose, onSave, translations })
       open={open}
       onClose={isSaving ? undefined : onClose}
       fullWidth
-      maxWidth='md'
+      maxWidth='lg'
     >
       <DialogTitle className='flex items-start justify-between gap-4'>
         <div>

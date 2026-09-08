@@ -28,7 +28,7 @@ const optionChipProps = option => {
   return { color: 'default' }
 }
 
-const ProjectKanbanView = ({ data, locale, dictionary, canWrite, canDelete, loading, statusUpdating, onView, onEdit, onMembers, onDelete, onStatusChange }) => {
+const ProjectKanbanView = ({ data, locale, dictionary, canUpdate, canChangeStatus, canManageMembers, canDelete, loading, statusUpdating, onView, onEdit, onMembers, onDelete, onStatusChange }) => {
   const [draggingId, setDraggingId] = useState(null)
   const [dropStatusId, setDropStatusId] = useState(null)
   const [pendingMove, setPendingMove] = useState(null)
@@ -56,7 +56,7 @@ const ProjectKanbanView = ({ data, locale, dictionary, canWrite, canDelete, load
             <section
               key={status.id}
               className={`flex h-full min-h-0 min-w-[300px] max-w-[330px] flex-1 flex-col overflow-hidden rounded-xl p-3 transition-colors ${dropStatusId === status.id ? 'bg-primaryLighter ring-2 ring-primary' : 'bg-actionHover'}`}
-              onDragOver={event => { if (canWrite) { event.preventDefault(); setDropStatusId(status.id) } }}
+              onDragOver={event => { if (canChangeStatus) { event.preventDefault(); setDropStatusId(status.id) } }}
               onDragLeave={() => setDropStatusId(current => current === status.id ? null : current)}
               onDrop={event => dropProject(event, status)}
             >
@@ -73,7 +73,7 @@ const ProjectKanbanView = ({ data, locale, dictionary, canWrite, canDelete, load
                   <Card
                     key={project.id}
                     variant='outlined'
-                    draggable={canWrite && statusUpdating !== project.id}
+                    draggable={canChangeStatus && statusUpdating !== project.id}
                     className={`h-auto shrink-0 cursor-pointer transition-opacity ${draggingId === project.id ? 'opacity-40' : ''}`}
                     onDragStart={event => { event.dataTransfer.effectAllowed = 'move'; setDraggingId(project.id) }}
                     onDragEnd={() => { setDraggingId(null); setDropStatusId(null) }}
@@ -92,11 +92,11 @@ const ProjectKanbanView = ({ data, locale, dictionary, canWrite, canDelete, load
                             moreActionsLabel={dictionary.table.actions}
                             actions={[
                               { label: dictionary.actions.view, icon: 'tabler-eye', onClick: () => onView(project) },
-                              canWrite && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => onEdit(project) },
-                              canWrite && { label: dictionary.actions.manageMembers, icon: 'tabler-users-plus', onClick: () => onMembers(project) },
+                              canUpdate && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => onEdit(project) },
+                              canManageMembers && { label: dictionary.actions.manageMembers, icon: 'tabler-users-plus', onClick: () => onMembers(project) },
                               canDelete && { label: dictionary.actions.delete, icon: 'tabler-trash', color: 'error', onClick: () => onDelete(project) }
                             ]}
-                            statusOptions={canWrite ? data.statuses : []}
+                            statusOptions={canChangeStatus ? data.statuses : []}
                             currentStatus={project.status_id}
                             statusDisabled={statusUpdating === project.id}
                             changeStatusLabel={dictionary.actions.changeStatus}

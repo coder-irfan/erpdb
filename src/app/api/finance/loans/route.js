@@ -6,8 +6,8 @@ import { authorizeAction } from '@/libs/actionAuthorization'
 import {
   ACTIVE_LOAN_VALUES,
   getLoanSetup,
+  LOAN_CREATE_PERMISSIONS,
   LOAN_READ_PERMISSIONS,
-  LOAN_WRITE_PERMISSIONS,
   loanPayload,
   loanSelect,
   nextLoanNumber,
@@ -226,7 +226,7 @@ export async function POST(request) {
   }
 
   const locale = localeFrom(payload?.locale)
-  const { authorization, dictionary } = await contextFor(locale, LOAN_WRITE_PERMISSIONS)
+  const { authorization, dictionary } = await contextFor(locale, LOAN_CREATE_PERMISSIONS)
 
   if (!authorization.authorized)
     return errorResponse(

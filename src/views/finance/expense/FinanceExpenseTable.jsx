@@ -47,10 +47,13 @@ const FinanceExpenseTable = ({
   rowsPerPage,
   locale,
   dictionary,
-  canWrite,
+  canCreate,
+  canUpdate,
   canDelete,
   canApprove,
+  canReject,
   canPay,
+  canPrint,
   onPageChange,
   onRowsPerPageChange,
   onView,
@@ -69,8 +72,8 @@ const FinanceExpenseTable = ({
       moreActionsLabel={dictionary.table.actions}
       actions={[
         { label: dictionary.actions.view, icon: 'tabler-eye', onClick: () => onView(expense) },
-        { label: dictionary.actions.printVoucher, icon: 'tabler-printer', onClick: () => onPrint(expense) },
-        canWrite &&
+        canPrint && { label: dictionary.actions.printVoucher, icon: 'tabler-printer', onClick: () => onPrint(expense) },
+        canUpdate &&
           !['APPROVED', 'PAID'].includes(expense.approval_status) && {
             label: dictionary.actions.edit,
             icon: 'tabler-edit',
@@ -84,7 +87,7 @@ const FinanceExpenseTable = ({
             skipConfirmation: true,
             onClick: () => onApprove(expense)
           },
-        canApprove &&
+        canReject &&
           expense.approval_status === 'PENDING_APPROVAL' && {
             label: dictionary.actions.reject,
             icon: 'tabler-x',
@@ -170,8 +173,8 @@ const FinanceExpenseTable = ({
           icon: 'tabler-receipt-off',
           title: dictionary.empty.title,
           description: dictionary.empty.description,
-          actionLabel: canWrite ? dictionary.actions.add : undefined,
-          onAction: canWrite ? onAdd : undefined
+          actionLabel: canCreate ? dictionary.actions.add : undefined,
+          onAction: canCreate ? onAdd : undefined
         }}
       >
         <div className='no-scrollbar overflow-x-auto scroll-smooth'>
@@ -197,8 +200,8 @@ const FinanceExpenseTable = ({
                   icon='tabler-receipt-off'
                   title={dictionary.empty.title}
                   description={dictionary.empty.description}
-                  actionLabel={canWrite ? dictionary.actions.add : null}
-                  onAction={canWrite ? onAdd : null}
+                  actionLabel={canCreate ? dictionary.actions.add : null}
+                  onAction={canCreate ? onAdd : null}
                 />
               ) : (
                 data.expenses.map(expense => (

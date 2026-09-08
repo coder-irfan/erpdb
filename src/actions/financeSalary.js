@@ -29,12 +29,16 @@ import {
   toFiniteNumber
 } from '@/utils/formatCurrency'
 import { getPayrollMonthCalendar, getWorkingDaysThroughDate, isEarlyPayrollExecution } from '@/utils/payrollCalendar'
-import { hasPayrollPayoutRole } from '@/utils/rbac'
 import { getDateKeyInTimeZone } from '@/utils/utcDate'
 
-const READ_PERMISSIONS = ['finance:read', 'finance_salary:read', 'hrm_payroll:read']
-const WRITE_PERMISSIONS = ['finance:write', 'finance_salary:write', 'hrm_payroll:write']
-const DELETE_PERMISSIONS = ['finance:delete', 'finance_salary:delete', 'hrm_payroll:delete']
+const READ_PERMISSIONS = ['finance_salary:read']
+const FORM_PERMISSIONS = ['finance_salary:read', 'finance_salary:create', 'finance_salary:update']
+const GENERATE_PERMISSIONS = ['finance_salary:generate']
+const CREATE_PERMISSIONS = ['finance_salary:create']
+const UPDATE_PERMISSIONS = ['finance_salary:update']
+const FINALIZE_PERMISSIONS = ['finance_salary:finalize']
+const PAY_PERMISSIONS = ['finance_salary:pay']
+const DELETE_PERMISSIONS = ['finance_salary:delete']
 const DEFAULT_PAGE_SIZE = 10
 const MAX_PAGE_SIZE = 100
 const ACTIVE_LOAN_VALUES = ACTIVE_LOAN_STATUSES
@@ -543,7 +547,7 @@ export const getFinanceSalaries = async (payload = {}) => {
 }
 
 export const getFinanceSalaryOptions = async (payload = {}) => {
-  const context = await getContext(payload, READ_PERMISSIONS)
+  const context = await getContext(payload, FORM_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
@@ -630,7 +634,7 @@ export const getFinanceSalaryDetail = async (id, payload = {}) => {
 }
 
 export const generateMonthlyPayroll = async (month, payload = {}) => {
-  const context = await getContext(payload, WRITE_PERMISSIONS)
+  const context = await getContext(payload, GENERATE_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
@@ -885,7 +889,7 @@ export const generateMonthlyPayroll = async (month, payload = {}) => {
 }
 
 export const createFinanceSalary = async (payload = {}) => {
-  const context = await getContext(payload, WRITE_PERMISSIONS)
+  const context = await getContext(payload, CREATE_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
@@ -979,7 +983,7 @@ export const createFinanceSalary = async (payload = {}) => {
 }
 
 export const updateFinanceSalary = async (id, payload = {}) => {
-  const context = await getContext(payload, WRITE_PERMISSIONS)
+  const context = await getContext(payload, UPDATE_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
@@ -1053,7 +1057,7 @@ export const updateFinanceSalary = async (id, payload = {}) => {
 }
 
 export const finalizeMonthlyPayroll = async (month, payload = {}) => {
-  const context = await getContext(payload, WRITE_PERMISSIONS)
+  const context = await getContext(payload, FINALIZE_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
@@ -1164,13 +1168,9 @@ export const finalizeMonthlyPayroll = async (month, payload = {}) => {
 }
 
 export const markSalaryPaid = async (salaryId, payload = {}) => {
-  const context = await getContext(payload, [])
+  const context = await getContext(payload, PAY_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
-
-  if (!hasPayrollPayoutRole(context.session)) {
-    return { success: false, code: 'PAYOUT_ROLE_REQUIRED', error: context.translations.messages.forbidden }
-  }
 
   const id = normalizeId(salaryId)
 

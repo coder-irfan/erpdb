@@ -35,7 +35,9 @@ const FinanceSalaryTable = ({
   locale,
   dictionary,
   canDelete,
-  canExecutePayout,
+  canUpdate,
+  canPay,
+  canPrint,
   activeMonth,
   onPageChange,
   onRowsPerPageChange,
@@ -52,14 +54,14 @@ const FinanceSalaryTable = ({
       moreActionsLabel={dictionary.table.actions}
       actions={[
         { label: dictionary.actions.view, icon: 'tabler-eye', onClick: () => onView(salary) },
-        { label: dictionary.actions.print, icon: 'tabler-printer', onClick: () => onPrint(salary) },
-        canExecutePayout &&
+        canPrint && { label: dictionary.actions.print, icon: 'tabler-printer', onClick: () => onPrint(salary) },
+        canUpdate &&
           salary.status === 'DRAFT' && {
             label: dictionary.actions.edit,
             icon: 'tabler-gift',
             onClick: () => onEdit(salary)
           },
-        canExecutePayout &&
+        canPay &&
           salary.status === 'FINALIZED' &&
           salary.timesheet_month < activeMonth && {
             label: dictionary.actions.markPaid,

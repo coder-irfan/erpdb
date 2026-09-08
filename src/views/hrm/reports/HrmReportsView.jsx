@@ -77,7 +77,9 @@ const HrmReportsView = ({
   generatedAt,
   contractFormOptions,
   canManageContracts,
-  canArchiveStaff
+  canArchiveStaff,
+  canExportCsv,
+  canPrint
 }) => {
   const initialRange = getPresetRange('this_month')
   const [reportType, setReportType] = useState('payroll')
@@ -1038,7 +1040,7 @@ const HrmReportsView = ({
                 ))}
               </CustomTextField>
             </TableFiltersPopover>
-            <Button
+            {canExportCsv && <Button
               variant='tonal'
               color='secondary'
               startIcon={<i className='tabler-file-spreadsheet' />}
@@ -1046,15 +1048,15 @@ const HrmReportsView = ({
               onClick={exportCsv}
             >
               {dictionary.actions.exportCsv}
-            </Button>
-            <Button
+            </Button>}
+            {canPrint && <Button
               variant='contained'
               startIcon={<i className='tabler-printer' />}
               disabled={loading}
               onClick={handlePrint}
             >
               {dictionary.actions.print}
-            </Button>
+            </Button>}
           </div>
         </CardContent>
       </Card>

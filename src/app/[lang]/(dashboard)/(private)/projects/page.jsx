@@ -15,11 +15,37 @@ const ProjectsPage = async props => {
       locale={lang}
       dictionary={getProjectsDictionary(lang)}
       taskDictionary={getTasksDictionary(lang)}
-      canWrite={hasAnyPermission(session, ['projects:write'])}
+      canCreate={hasAnyPermission(session, ['projects:create'])}
+      canUpdate={hasAnyPermission(session, ['projects:update'])}
+      canChangeStatus={hasAnyPermission(session, ['projects:change_status'])}
       canDelete={hasAnyPermission(session, ['projects:delete'])}
-      canTaskManage={hasAnyPermission(session, ['tasks:write'])}
-      canTaskUpdate={hasAnyPermission(session, ['tasks:write', 'tasks:read_assigned'])}
-      canTaskDelete={hasAnyPermission(session, ['tasks:delete'])}
+      canManageMembers={hasAnyPermission(session, ['projects_members:manage'])}
+      canManageContract={hasAnyPermission(session, ['projects_contracts:manage'])}
+      canAttachTimesheet={hasAnyPermission(session, ['projects_timesheets:attach'])}
+      detailPermissions={{
+        members: hasAnyPermission(session, ['projects_members:read']),
+        tasks: hasAnyPermission(session, ['projects_tasks:read']),
+        contract: hasAnyPermission(session, ['projects_contracts:read']),
+        timesheets: hasAnyPermission(session, ['projects_timesheets:read']),
+        finances: hasAnyPermission(session, ['projects_finance:read'])
+      }}
+      taskPermissions={{
+        canCreate: hasAnyPermission(session, ['tasks:create']),
+        canUpdate: hasAnyPermission(session, ['tasks:update']),
+        canChangeStatus: hasAnyPermission(session, ['tasks:change_status']),
+        canLogHours: hasAnyPermission(session, ['tasks:log_hours']),
+        canDelete: hasAnyPermission(session, ['tasks:delete']),
+        detailPermissions: {
+          subtasks: hasAnyPermission(session, ['tasks_subtasks:read']),
+          attachments: hasAnyPermission(session, ['tasks_attachments:read']),
+          comments: hasAnyPermission(session, ['tasks_comments:read'])
+        },
+        collaborationPermissions: {
+          subtasks: hasAnyPermission(session, ['tasks_subtasks:manage']),
+          attachments: hasAnyPermission(session, ['tasks_attachments:manage']),
+          comments: hasAnyPermission(session, ['tasks_comments:manage'])
+        }
+      }}
     />
   )
 }

@@ -24,8 +24,10 @@ const FinanceLoanTable = ({
   rowsPerPage,
   locale,
   dictionary,
-  canWrite,
-  canManageStatus,
+  canChangeStatus,
+  canApproveAndDisburse,
+  canRepay,
+  canPrint,
   statusUpdating,
   onPageChange,
   onRowsPerPageChange,
@@ -36,20 +38,18 @@ const FinanceLoanTable = ({
   onApproveAndDisburse
 }) => {
   const statusActions = loan => {
-    if (!canManageStatus) return []
-
     const common = { disabled: statusUpdating === loan.id, requiresConfirmation: true }
 
     if (loan.status?.value === 'REQUESTED' && loan.loan_type === 'STAFF') {
       return [
-        {
+        canApproveAndDisburse && {
           ...common,
           label: 'Approve & Disburse',
           icon: 'tabler-cash-banknote',
           requiresConfirmation: false,
           onClick: () => onApproveAndDisburse(loan)
         },
-        {
+        canChangeStatus && {
           ...common,
           label: dictionary.actions.reject,
           icon: 'tabler-x',
@@ -61,7 +61,7 @@ const FinanceLoanTable = ({
 
     if (loan.status?.value === 'APPROVED' && loan.loan_type === 'STAFF') {
       return [
-        {
+        canApproveAndDisburse && {
           ...common,
           label: 'Disburse',
           icon: 'tabler-cash-banknote',
@@ -75,7 +75,7 @@ const FinanceLoanTable = ({
 
     if (loan.status?.value === 'ACTIVE' && !hasRepayments) {
       return [
-        {
+        canChangeStatus && {
           ...common,
           label: dictionary.actions.void,
           icon: 'tabler-ban',
@@ -93,11 +93,11 @@ const FinanceLoanTable = ({
 
     const fallbackActions = [
       { label: dictionary.actions.view, icon: 'tabler-eye', onClick: () => onView(loan) },
-      { label: dictionary.actions.printVoucher, icon: 'tabler-printer', onClick: () => onPrint(loan) }
+      canPrint && { label: dictionary.actions.printVoucher, icon: 'tabler-printer', onClick: () => onPrint(loan) }
     ]
 
     const activeActions = [
-      canWrite &&
+      canRepay &&
         toFiniteNumber(loan.remaining_balance) > 0 && {
           label: dictionary.actions.repay,
           icon: 'tabler-cash',

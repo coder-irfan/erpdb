@@ -16,6 +16,7 @@ const StaffPage = async props => {
   const session = await getServerSession(authOptions)
   const canCreate = hasAnyPermission(session, ['hrm:write', 'hrm_staff:create'])
   const canUpdate = hasAnyPermission(session, ['hrm:write', 'hrm_staff:update'])
+  const canChangeStatus = hasAnyPermission(session, ['hrm_staff:change_status'])
   const requestContext = { locale: lang }
 
   const [listResult, statsResult, usersResult, setup] = await Promise.all([
@@ -35,6 +36,13 @@ const StaffPage = async props => {
       initialError={failedResult?.error || null}
       canCreate={canCreate}
       canUpdate={canUpdate}
+      canChangeStatus={canChangeStatus}
+      detailPermissions={{
+        salary: hasAnyPermission(session, ['hrm_staff_salary:read']),
+        contracts: hasAnyPermission(session, ['hrm_staff_contracts:read']),
+        attendance: hasAnyPermission(session, ['hrm_staff_attendance:read']),
+        printContracts: hasAnyPermission(session, ['hrm_staff_contracts:print', 'hrm_contract:print'])
+      }}
       baseCurrency={setup.currency_code}
       locale={lang}
       dictionary={dictionary.hrmStaff}

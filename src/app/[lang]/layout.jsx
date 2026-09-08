@@ -15,7 +15,7 @@ import TranslationWrapper from '@/hocs/TranslationWrapper'
 import { BrandingProvider } from '@/contexts/BrandingProvider'
 
 // Font Imports
-import { peyda, publicSans, vazirmatn } from '@assets/fonts/fonts'
+import { iranyekan, publicSans, vazirmatn } from '@assets/fonts/fonts'
 
 // Config Imports
 import { i18n } from '@configs/i18n'
@@ -73,7 +73,7 @@ const RootLayout = async props => {
         id='__next'
         lang={getAppLocale(lang)}
         dir={direction}
-        className={`${publicSans.variable} ${peyda.variable} ${vazirmatn.variable} locale-${lang}`}
+        className={`${publicSans.variable} ${iranyekan.variable} ${vazirmatn.variable} locale-${lang}`}
         suppressHydrationWarning
       >
         <body className='flex is-full min-bs-full flex-auto flex-col'>

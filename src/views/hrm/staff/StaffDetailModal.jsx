@@ -52,11 +52,11 @@ const DetailItem = ({ label, value }) => (
   </div>
 )
 
-const StaffDetailModal = ({ open, staffId, locale, dictionary, contractDictionary, onClose }) => {
+const StaffDetailModal = ({ open, staffId, locale, dictionary, contractDictionary, detailPermissions, onClose }) => {
   const [staff, setStaff] = useState(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-  const [activeTab, setActiveTab] = useState(0)
+  const [activeTab, setActiveTab] = useState('profile')
   const [printingContract, setPrintingContract] = useState(null)
   const [printLoadingId, setPrintLoadingId] = useState(null)
 
@@ -65,7 +65,7 @@ const StaffDetailModal = ({ open, staffId, locale, dictionary, contractDictionar
 
     let active = true
 
-    setActiveTab(0)
+    setActiveTab('profile')
 
     const loadStaff = async () => {
       setLoading(true)
@@ -98,7 +98,7 @@ const StaffDetailModal = ({ open, staffId, locale, dictionary, contractDictionar
     setPrintLoadingId(contractId)
 
     try {
-      const result = await getStaffContractById(contractId, { locale })
+      const result = await getStaffContractById(contractId, { locale, intent: 'print' })
 
       if (result.success) setPrintingContract(result.data)
       else toast.error(result.error || dictionary.messages.loadFailed)
@@ -147,20 +147,20 @@ const StaffDetailModal = ({ open, staffId, locale, dictionary, contractDictionar
             </div>
 
             <Tabs value={activeTab} onChange={(_, value) => setActiveTab(value)} variant='scrollable'>
-              <Tab icon={<i className='tabler-user' />} iconPosition='start' label={dictionary.details.profileTab} />
-              <Tab
+              <Tab value='profile' icon={<i className='tabler-user' />} iconPosition='start' label={dictionary.details.profileTab} />
+              {detailPermissions.contracts && <Tab value='contracts'
                 icon={<i className='tabler-file-certificate' />}
                 iconPosition='start'
                 label={`${dictionary.details.contracts} (${staff.contracts.length})`}
-              />
-              <Tab
+              />}
+              {detailPermissions.attendance && <Tab value='attendance'
                 icon={<i className='tabler-calendar-time' />}
                 iconPosition='start'
                 label={dictionary.details.attendanceTab}
-              />
+              />}
             </Tabs>
 
-            {activeTab === 0 ? (
+            {activeTab === 'profile' ? (
               <div className='flex flex-col md:gap-4 gap-2'>
                 <Divider />
                 <div>
@@ -189,7 +189,7 @@ const StaffDetailModal = ({ open, staffId, locale, dictionary, contractDictionar
                   </Typography>
                   <div className='grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3'>
                     <DetailItem label={dictionary.fields.position} value={staff.position} />
-                    <DetailItem
+                    {detailPermissions.salary && <DetailItem
                       label={dictionary.fields.salary}
                       value={
                         <DualCurrencyAmount
@@ -200,7 +200,7 @@ const StaffDetailModal = ({ open, staffId, locale, dictionary, contractDictionar
                           locale={locale}
                         />
                       }
-                    />
+                    />}
                     <DetailItem label={dictionary.fields.joinDate} value={formatDate(staff.join_date, locale)} />
                     <DetailItem label={dictionary.fields.systemUser} value={staff.user?.name || staff.user?.email} />
                     <DetailItem label={dictionary.details.createdAt} value={formatDate(staff.created_at, locale)} />
@@ -221,7 +221,7 @@ const StaffDetailModal = ({ open, staffId, locale, dictionary, contractDictionar
                   </div>
                 </div>
               </div>
-            ) : activeTab === 1 && staff.contracts.length === 0 ? (
+            ) : activeTab === 'contracts' && detailPermissions.contracts && staff.contracts.length === 0 ? (
               <div className='overflow-hidden rounded border border-divider'>
                 <table className={tableStyles.table}>
                   <tbody>
@@ -234,7 +234,7 @@ const StaffDetailModal = ({ open, staffId, locale, dictionary, contractDictionar
                   </tbody>
                 </table>
               </div>
-            ) : activeTab === 1 ? (
+            ) : activeTab === 'contracts' && detailPermissions.contracts ? (
               <div className='flex flex-col gap-4'>
                 {staff.contracts.map(contract => (
                   <Card key={contract.id} variant='outlined' className='w-full'>
@@ -281,7 +281,7 @@ const StaffDetailModal = ({ open, staffId, locale, dictionary, contractDictionar
                           }
                         />
                       </div>
-                      <div className='flex justify-end'>
+                      {detailPermissions.printContracts && <div className='flex justify-end'>
                         <Button
                           variant='tonal'
                           size='small'
@@ -291,14 +291,14 @@ const StaffDetailModal = ({ open, staffId, locale, dictionary, contractDictionar
                         >
                           {dictionary.details.printContract}
                         </Button>
-                      </div>
+                      </div>}
                     </CardContent>
                   </Card>
                 ))}
               </div>
             ) : (
               <StaffAttendanceHistory
-                active={activeTab === 2}
+                active={activeTab === 'attendance'}
                 staffId={staff.id}
                 locale={locale}
                 dictionary={{ attendance: dictionary.details.attendance, messages: dictionary.messages }}

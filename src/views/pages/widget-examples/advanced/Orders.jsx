@@ -26,8 +26,7 @@ import OptionMenu from '@core/components/option-menu'
 
 // Styled Timeline component
 const Timeline = styled(MuiTimeline)({
-  paddingLeft: 0,
-  paddingRight: 0,
+  paddingInline: 0,
   '& .MuiTimelineItem-root': {
     width: '100%',
     '&:before': {

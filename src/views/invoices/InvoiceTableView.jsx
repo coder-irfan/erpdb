@@ -17,7 +17,7 @@ import tableStyles from '@core/styles/table.module.css'
 
 const STATUS_COLORS = { PAID: 'success', UNPAID: 'warning', PARTIALLY_PAID: 'info', CANCELLED: 'secondary', OVERDUE: 'error' }
 
-const InvoiceTableView = ({ data, loading, statusUpdating, page, rowsPerPage, locale, dictionary, canWrite, canDelete, onPageChange, onRowsPerPageChange, onView, onPrint, onPay, onEdit, onDelete, onStatusChange, onAdd }) => {
+const InvoiceTableView = ({ data, loading, statusUpdating, page, rowsPerPage, locale, dictionary, canCreate, canUpdate, canChangeStatus, canRecordPayment, canDelete, canPrint, onPageChange, onRowsPerPageChange, onView, onPrint, onPay, onEdit, onDelete, onStatusChange, onAdd }) => {
   const { formatCurrency } = useCurrency()
 
   const renderActions = invoice => (
@@ -25,14 +25,14 @@ const InvoiceTableView = ({ data, loading, statusUpdating, page, rowsPerPage, lo
       locale={locale}
       actions={[
         { label: dictionary.actions.viewDetails || 'View details', icon: 'tabler-eye', onClick: () => onView(invoice.id) },
-        { label: dictionary.actions.viewPrint, icon: 'tabler-printer', onClick: () => onPrint(invoice) },
-        canWrite && Number(invoice.remaining_balance) > 0.005 && !['PAID', 'CANCELLED'].includes(invoice.status.value) && {
+        canPrint && { label: dictionary.actions.viewPrint, icon: 'tabler-printer', onClick: () => onPrint(invoice) },
+        canRecordPayment && Number(invoice.remaining_balance) > 0.005 && !['PAID', 'CANCELLED'].includes(invoice.status.value) && {
           label: dictionary.actions.recordPayment,
           icon: 'tabler-cash',
           skipConfirmation: true,
           onClick: () => onPay(invoice)
         },
-        canWrite && {
+        canUpdate && {
           label: dictionary.actions.edit,
           icon: 'tabler-edit',
           onClick: () => onEdit(invoice)
@@ -45,7 +45,7 @@ const InvoiceTableView = ({ data, loading, statusUpdating, page, rowsPerPage, lo
         }
       ]}
       statusOptions={
-        canWrite
+        canChangeStatus
           ? data.statuses.filter(status => {
               if (['PAID', 'PARTIALLY_PAID'].includes(status.value)) return false
               if (invoice.status.value === 'CANCELLED') return false
@@ -118,8 +118,8 @@ const InvoiceTableView = ({ data, loading, statusUpdating, page, rowsPerPage, lo
           icon: 'tabler-receipt-off',
           title: dictionary.empty.title,
           description: dictionary.empty.description,
-          actionLabel: canWrite ? dictionary.actions.create : undefined,
-          onAction: canWrite ? onAdd : undefined
+          actionLabel: canCreate ? dictionary.actions.create : undefined,
+          onAction: canCreate ? onAdd : undefined
         }}
         onRowClick={invoice => onView(invoice.id)}
       >
@@ -136,7 +136,7 @@ const InvoiceTableView = ({ data, loading, statusUpdating, page, rowsPerPage, lo
         </tr></thead>
         <tbody>
           {loading ? <TableSkeletonRows columns={7} /> : data.invoices.length === 0 ? (
-            <TableEmptyStateRow colSpan={7} icon='tabler-receipt-off' title={dictionary.empty.title} description={dictionary.empty.description} actionLabel={canWrite ? dictionary.actions.create : null} onAction={canWrite ? onAdd : null} />
+            <TableEmptyStateRow colSpan={7} icon='tabler-receipt-off' title={dictionary.empty.title} description={dictionary.empty.description} actionLabel={canCreate ? dictionary.actions.create : null} onAction={canCreate ? onAdd : null} />
           ) : data.invoices.map(invoice => {
             const displayStatus = invoice.is_overdue ? 'OVERDUE' : invoice.status.value
 

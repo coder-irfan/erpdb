@@ -2,7 +2,7 @@ import sanitizeHtml from 'sanitize-html'
 import { safeParse } from 'valibot'
 
 import { authorizeAction } from '@/libs/actionAuthorization'
-import { CRM_ACTIVITY_TYPES, CRM_WRITE_PERMISSIONS, resolveActivityStaffId } from '@/libs/crmLeads'
+import { CRM_ACTIVITY_CREATE_PERMISSIONS, CRM_ACTIVITY_TYPES, resolveActivityStaffId } from '@/libs/crmLeads'
 import { prisma } from '@/libs/prisma'
 import { createActivitySchema } from '@/schemas/crm/leads'
 import { getDictionary } from '@/utils/getDictionary'
@@ -13,7 +13,7 @@ export async function POST(request, context) {
   const { id } = await context.params
   const payload = await request.json().catch(() => ({}))
   const locale = ['en', 'fa', 'ps'].includes(payload.locale) ? payload.locale : 'en'
-  const [authorization, translations] = await Promise.all([authorizeAction(CRM_WRITE_PERMISSIONS), getDictionary(locale)])
+  const [authorization, translations] = await Promise.all([authorizeAction(CRM_ACTIVITY_CREATE_PERMISSIONS), getDictionary(locale)])
   const dictionary = translations.crmLeads
 
   if (!authorization.authorized) return Response.json({ success: false, error: dictionary.messages.forbidden }, { status: authorization.code === 'FORBIDDEN' ? 403 : 401 })

@@ -36,7 +36,19 @@ const EMPTY_OPTIONS = {
   baseCurrency: 'AFN', exchangeRate: '65.0000'
 }
 
-const ContractsView = ({ locale, dictionary, setup, canWrite, canDelete, canRunAudit, scope = 'CUSTOMER', contractContext = scope }) => {
+const ContractsView = ({
+  locale,
+  dictionary,
+  setup,
+  canCreate,
+  canUpdate,
+  canChangeStatus,
+  canDelete,
+  canPrint,
+  canRunAudit,
+  scope = 'CUSTOMER',
+  contractContext = scope
+}) => {
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('ALL')
@@ -96,7 +108,7 @@ const ContractsView = ({ locale, dictionary, setup, canWrite, canDelete, canRunA
   const performStatusChange = async (contract, statusId, reason = '') => {
     if (statusId === contract.status_id) return
     setStatusUpdating(contract.id)
-    const result = await updateContractStatus(contract.id, statusId, { locale, reason })
+    const result = await updateContractStatus(contract.id, statusId, { locale, reason, scope })
 
     if (!result.success) toast.error(result.error || dictionary.messages.operationFailed)
     else {
@@ -123,7 +135,7 @@ const ContractsView = ({ locale, dictionary, setup, canWrite, canDelete, canRunA
   const remove = async () => {
     if (!deleteTarget) return
     setDeleting(true)
-    const result = await deleteContract(deleteTarget.id, { locale })
+    const result = await deleteContract(deleteTarget.id, { locale, scope })
 
     if (!result.success) toast.error(result.error || dictionary.messages.operationFailed)
     else { toast.success(result.message); if (detailId === deleteTarget.id) setDetailId(null); setDeleteTarget(null); await loadData() }
@@ -181,13 +193,13 @@ const ContractsView = ({ locale, dictionary, setup, canWrite, canDelete, canRunA
               {activeFilterCount > 0 && <Button variant='tonal' color='secondary' onClick={() => { setSearchInput(''); setSearch(''); setStatusFilter('ALL'); setServiceTypeId(''); setClientId(''); setFromDate(''); setToDate(''); setPage(0) }}>{dictionary.filters.clear}</Button>}
             </TableFiltersPopover>
             {canRunAudit && <Button variant='tonal' color='secondary' startIcon={<i className='tabler-mail-cog' />} disabled={auditRunning} onClick={runAudit}>{auditRunning ? dictionary.actions.runningAudit : dictionary.actions.runAudit}</Button>}
-            {canWrite && <Button variant='contained' startIcon={<i className='tabler-plus' />} onClick={openCreate}>{dictionary.actions.add}</Button>}
+            {canCreate && <Button variant='contained' startIcon={<i className='tabler-plus' />} onClick={openCreate}>{dictionary.actions.add}</Button>}
           </div>
         </CardContent>
-        <TableView data={data} loading={loading} statusUpdating={statusUpdating} page={page} rowsPerPage={rowsPerPage} locale={locale} dictionary={dictionary} canWrite={canWrite} canDelete={canDelete} onPageChange={(_, value) => setPage(value)} onRowsPerPageChange={event => { setRowsPerPage(Number(event.target.value)); setPage(0) }} onView={contract => setDetailId(contract.id)} onPrint={contract => setPrintId(contract.id)} onEdit={edit} onDelete={setDeleteTarget} onStatusChange={changeStatus} onAdd={openCreate} />
+        <TableView data={data} loading={loading} statusUpdating={statusUpdating} page={page} rowsPerPage={rowsPerPage} locale={locale} dictionary={dictionary} canCreate={canCreate} canUpdate={canUpdate} canChangeStatus={canChangeStatus} canDelete={canDelete} canPrint={canPrint} onPageChange={(_, value) => setPage(value)} onRowsPerPageChange={event => { setRowsPerPage(Number(event.target.value)); setPage(0) }} onView={contract => setDetailId(contract.id)} onPrint={contract => setPrintId(contract.id)} onEdit={edit} onDelete={setDeleteTarget} onStatusChange={changeStatus} onAdd={openCreate} />
       </Card>
       <ContractFormDrawer open={formOpen} contract={editingContract} formOptions={formOptions} locale={locale} dictionary={dictionary} contractContext={contractContext} onClose={() => setFormOpen(false)} onSaved={refresh} />
-      <ContractDetailModal open={Boolean(detailId)} contractId={detailId} locale={locale} baseCurrency={data.baseCurrency} dictionary={dictionary} canWrite={canWrite} refreshKey={detailRefresh} contractContext={contractContext} onClose={() => setDetailId(null)} onEdit={edit} />
+      <ContractDetailModal open={Boolean(detailId)} contractId={detailId} locale={locale} baseCurrency={data.baseCurrency} dictionary={dictionary} canUpdate={canUpdate} refreshKey={detailRefresh} contractContext={contractContext} onClose={() => setDetailId(null)} onEdit={edit} />
       <ContractPrintModal open={Boolean(printId)} contractId={printId} setup={setup} locale={locale} dictionary={dictionary} other={scope === 'OTHERS'} onClose={() => setPrintId(null)} />
       <ConfirmationDeleteModal open={Boolean(deleteTarget)} title={dictionary.delete.title} description={dictionary.delete.description} itemName={deleteTarget?.contract_number} confirmText={dictionary.actions.delete} cancelText={dictionary.actions.cancel} loading={deleting} onConfirm={remove} onClose={() => setDeleteTarget(null)} />
       <ContractTerminationDialog

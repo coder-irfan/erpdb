@@ -35,7 +35,10 @@ const LeadTableView = ({
   locale,
   currencyCode,
   dictionary,
-  canWrite,
+  canCreate,
+  canUpdate,
+  canConvert,
+  canLogActivity,
   canDelete,
   onPageChange,
   onRowsPerPageChange,
@@ -57,14 +60,14 @@ const LeadTableView = ({
     <EntityActionsMenu
       actions={[
         { label: dictionary.actions.view || 'View details', icon: 'tabler-eye', onClick: () => onView(lead) },
-        { label: dictionary.actions.activity, icon: 'tabler-activity', onClick: () => onActivity(lead) },
-        canWrite &&
+        canLogActivity && { label: dictionary.actions.activity, icon: 'tabler-activity', onClick: () => onActivity(lead) },
+        canConvert &&
           !lead.converted_client && {
             label: dictionary.actions.convert,
             icon: 'tabler-user-check',
             onClick: () => onConvert(lead)
           },
-        canWrite && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => onEdit(lead) },
+        canUpdate && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => onEdit(lead) },
         canDelete &&
           !lead.converted_client && {
             label: dictionary.actions.delete,
@@ -132,8 +135,8 @@ const LeadTableView = ({
           icon: 'tabler-filter-off',
           title: dictionary.empty.title,
           description: dictionary.empty.description,
-          actionLabel: canWrite ? dictionary.actions.newLead : undefined,
-          onAction: canWrite ? onAdd : undefined
+          actionLabel: canCreate ? dictionary.actions.newLead : undefined,
+          onAction: canCreate ? onAdd : undefined
         }}
         onRowClick={row => onView(row.original || row)}
       >
@@ -160,8 +163,8 @@ const LeadTableView = ({
                   icon='tabler-filter-off'
                   title={dictionary.empty.title}
                   description={dictionary.empty.description}
-                  actionLabel={canWrite ? dictionary.actions.newLead : null}
-                  onAction={canWrite ? onAdd : null}
+                  actionLabel={canCreate ? dictionary.actions.newLead : null}
+                  onAction={canCreate ? onAdd : null}
                 />
               ) : (
                 data.leads.map(lead => {

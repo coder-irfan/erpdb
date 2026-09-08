@@ -34,7 +34,7 @@ const EMPTY_DATA = {
 
 const EMPTY_OPTIONS = { projects: [], staff: [], statuses: [], priorities: [] }
 
-const TasksView = ({ locale, dictionary, canManage, canUpdate, canDelete, fixedProjectId = '', embedded = false }) => {
+const TasksView = ({ locale, dictionary, canCreate, canUpdate, canChangeStatus, canLogHours, canDelete, detailPermissions = { subtasks: true, attachments: true, comments: true }, collaborationPermissions = { subtasks: false, attachments: false, comments: false }, fixedProjectId = '', embedded = false }) => {
   const [view, setView] = useState('KANBAN')
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
@@ -206,8 +206,10 @@ const TasksView = ({ locale, dictionary, canManage, canUpdate, canDelete, fixedP
     data,
     locale,
     dictionary,
-    canManage,
+    canCreate,
     canUpdate,
+    canChangeStatus,
+    canLogHours,
     canDelete,
     statusUpdating,
     onView: task => setDetailId(task.id),
@@ -292,7 +294,7 @@ const TasksView = ({ locale, dictionary, canManage, canUpdate, canDelete, fixedP
                 </Button>
               )}
             </TableFiltersPopover>
-            {canManage && (
+            {canCreate && (
               <Button variant='contained' startIcon={<i className='tabler-plus' />} onClick={openCreate}>
                 {dictionary.actions.add}
               </Button>
@@ -337,8 +339,10 @@ const TasksView = ({ locale, dictionary, canManage, canUpdate, canDelete, fixedP
         taskId={detailId}
         locale={locale}
         dictionary={dictionary}
-        canManage={canManage}
         canUpdate={canUpdate}
+        canLogHours={canLogHours}
+        detailPermissions={detailPermissions}
+        collaborationPermissions={collaborationPermissions}
         refreshKey={refreshKey}
         onClose={() => setDetailId(null)}
         onEdit={task => {

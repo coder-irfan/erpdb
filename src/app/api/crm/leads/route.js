@@ -6,8 +6,8 @@ import { authorizeAction } from '@/libs/actionAuthorization'
 import { SYSTEM_STATUS_VALUES } from '@/data/systemStatuses'
 import { getCompanySetupRecord } from '@/libs/companySetup'
 import {
+  CRM_CREATE_PERMISSIONS,
   CRM_READ_PERMISSIONS,
-  CRM_WRITE_PERMISSIONS,
   getCurrentStaffId,
   leadInclude,
   normalizeLead,
@@ -17,6 +17,7 @@ import { prisma } from '@/libs/prisma'
 import { createLeadSchema } from '@/schemas/crm/leads'
 import { SYSTEM_BASE_CURRENCY, convertToBaseCurrency, toFiniteNumber } from '@/utils/formatCurrency'
 import { getDictionary } from '@/utils/getDictionary'
+import { hasPermission } from '@/utils/rbac'
 
 const MAX_PAGE_SIZE = 200
 const LEAD_STATUS_VALUES = SYSTEM_STATUS_VALUES.LEAD_STATUS
@@ -102,7 +103,13 @@ export async function GET(request) {
     return Response.json({
       success: true,
       data: {
-        leads: leads.map(normalizeLead),
+        leads: leads.map(lead => {
+          const normalizedLead = normalizeLead(lead)
+
+          if (!hasPermission(authorization.session, 'crm_lead_activities:read')) normalizedLead.activities = []
+
+          return normalizedLead
+        }),
         totalCount,
         page,
         totalPages: Math.max(1, Math.ceil(totalCount / limit)),
@@ -129,7 +136,7 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
-  const { authorization, dictionary } = await getContext(request, CRM_WRITE_PERMISSIONS)
+  const { authorization, dictionary } = await getContext(request, CRM_CREATE_PERMISSIONS)
 
   if (!authorization.authorized) {
     return errorResponse(

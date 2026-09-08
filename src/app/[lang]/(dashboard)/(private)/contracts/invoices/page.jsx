@@ -15,8 +15,12 @@ const ContractInvoicesPage = async props => {
       locale={lang}
       dictionary={dictionary.contractInvoices}
       setup={setup}
-      canWrite={hasAnyPermission(session, ['contracts:write', 'finance:write'])}
-      canDelete={hasAnyPermission(session, ['contracts:delete', 'finance:delete'])}
+      canCreate={hasAnyPermission(session, ['contracts_invoice:create'])}
+      canUpdate={hasAnyPermission(session, ['contracts_invoice:update'])}
+      canChangeStatus={hasAnyPermission(session, ['contracts_invoice:change_status'])}
+      canRecordPayment={hasAnyPermission(session, ['contracts_invoice:record_payment'])}
+      canDelete={hasAnyPermission(session, ['contracts_invoice:delete'])}
+      canPrint={hasAnyPermission(session, ['contracts_invoice:print'])}
     />
   )
 }

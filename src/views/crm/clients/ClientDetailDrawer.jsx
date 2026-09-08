@@ -54,12 +54,14 @@ const ClientProfileModal = ({
   locale,
   currencyCode,
   dictionary,
-  canWrite,
+  canUpdate,
+  canLogActivity,
+  detailPermissions,
   onClose,
   onEdit,
   onActivity
 }) => {
-  const [tab, setTab] = useState(0)
+  const [tab, setTab] = useState('overview')
   const [client, setClient] = useState(null)
   const [loading, setLoading] = useState(false)
   const requestRef = useRef(null)
@@ -91,7 +93,7 @@ const ClientProfileModal = ({
 
   useEffect(() => {
     if (open) {
-      setTab(0)
+      setTab('overview')
       loadClient()
     } else setClient(null)
 
@@ -147,18 +149,22 @@ const ClientProfileModal = ({
           <Typography variant='h5'>{dictionary.detail.title}</Typography>
         )}
         <div className='flex gap-1'>
-          {client && canWrite && (
+          {client && (canUpdate || canLogActivity) && (
             <>
-              <Tooltip title={dictionary.actions.activity}>
-                <IconButton aria-label={dictionary.actions.activity} onClick={() => onActivity(client)}>
-                  <i className='tabler-activity' />
-                </IconButton>
-              </Tooltip>
-              <Tooltip title={dictionary.actions.edit}>
-                <IconButton aria-label={dictionary.actions.edit} onClick={() => onEdit(client)}>
-                  <i className='tabler-edit' />
-                </IconButton>
-              </Tooltip>
+              {canLogActivity && (
+                <Tooltip title={dictionary.actions.activity}>
+                  <IconButton aria-label={dictionary.actions.activity} onClick={() => onActivity(client)}>
+                    <i className='tabler-activity' />
+                  </IconButton>
+                </Tooltip>
+              )}
+              {canUpdate && (
+                <Tooltip title={dictionary.actions.edit}>
+                  <IconButton aria-label={dictionary.actions.edit} onClick={() => onEdit(client)}>
+                    <i className='tabler-edit' />
+                  </IconButton>
+                </Tooltip>
+              )}
             </>
           )}
           <IconButton onClick={closeModal}>
@@ -174,17 +180,18 @@ const ClientProfileModal = ({
         ) : (
           <>
             <Tabs value={tab} onChange={(_, value) => setTab(value)} variant='scrollable' className='px-3'>
-              <Tab icon={<i className='tabler-address-book' />} iconPosition='start' label={dictionary.tabs.overview} />
-              <Tab
+              <Tab value='overview' icon={<i className='tabler-address-book' />} iconPosition='start' label={dictionary.tabs.overview} />
+              {(detailPermissions?.projects || detailPermissions?.contracts) && <Tab
+                value='relationships'
                 icon={<i className='tabler-briefcase' />}
                 iconPosition='start'
                 label={dictionary.tabs.relationships}
-              />
-              <Tab icon={<i className='tabler-receipt' />} iconPosition='start' label={dictionary.tabs.finance} />
-              <Tab icon={<i className='tabler-history' />} iconPosition='start' label={dictionary.tabs.activity} />
+              />}
+              {detailPermissions?.invoices && <Tab value='finance' icon={<i className='tabler-receipt' />} iconPosition='start' label={dictionary.tabs.finance} />}
+              {detailPermissions?.activities && <Tab value='activity' icon={<i className='tabler-history' />} iconPosition='start' label={dictionary.tabs.activity} />}
             </Tabs>
             <div className='flex-1 overflow-y-auto p-5'>
-              {tab === 0 && (
+              {tab === 'overview' && (
                 <div className='flex flex-col md:gap-4 gap-2'>
                   <div className='grid grid-cols-1 gap-5 rounded border border-divider p-5 sm:grid-cols-2'>
                     <Info label={dictionary.fields.contact}>{client.primary_contact_name}</Info>
@@ -239,9 +246,9 @@ const ClientProfileModal = ({
                   )}
                 </div>
               )}
-              {tab === 1 && (
+              {tab === 'relationships' && (
                 <div className='flex flex-col md:gap-4 gap-2'>
-                  <section>
+                  {detailPermissions?.projects && <section>
                     <Typography variant='h6' className='mb-3'>
                       {dictionary.detail.projects}
                     </Typography>
@@ -271,8 +278,8 @@ const ClientProfileModal = ({
                     ) : (
                       <EmptyPanel icon='tabler-briefcase-off' title={dictionary.empty.projects} />
                     )}
-                  </section>
-                  <section>
+                  </section>}
+                  {detailPermissions?.contracts && <section>
                     <Typography variant='h6' className='mb-3'>
                       {dictionary.detail.contracts}
                     </Typography>
@@ -302,10 +309,10 @@ const ClientProfileModal = ({
                     ) : (
                       <EmptyPanel icon='tabler-file-off' title={dictionary.empty.contracts} />
                     )}
-                  </section>
+                  </section>}
                 </div>
               )}
-              {tab === 2 && (
+              {tab === 'finance' && (
                 <div className='flex flex-col gap-5'>
                   <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
                     <div className='rounded bg-successLighter p-4'>
@@ -386,7 +393,7 @@ const ClientProfileModal = ({
                   )}
                 </div>
               )}
-              {tab === 3 && (
+              {tab === 'activity' && (
                 <div>
                   {client.activities.length ? (
                     <div className='flex flex-col md:gap-4 gap-2'>

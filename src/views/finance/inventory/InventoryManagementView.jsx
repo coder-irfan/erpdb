@@ -25,7 +25,7 @@ const EMPTY_DATA = {
   options: { categories: [], statuses: [], staff: [], baseCurrency: 'AFN', exchangeRate: '65.0000' }
 }
 
-const InventoryManagementView = ({ locale, dictionary, canWrite, canDelete }) => {
+const InventoryManagementView = ({ locale, dictionary, canCreate, canUpdate, canCreateMovement, canViewMovements, canDelete }) => {
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const [categoryId, setCategoryId] = useState('')
@@ -182,7 +182,7 @@ const InventoryManagementView = ({ locale, dictionary, canWrite, canDelete }) =>
                 </Button>
               )}
             </TableFiltersPopover>
-            {canWrite && (
+            {canCreate && (
               <Button
                 variant='contained'
                 disabled={loading}
@@ -201,7 +201,9 @@ const InventoryManagementView = ({ locale, dictionary, canWrite, canDelete }) =>
           rowsPerPage={rowsPerPage}
           locale={locale}
           dictionary={dictionary}
-          canWrite={canWrite}
+          canCreate={canCreate}
+          canUpdate={canUpdate}
+          canCreateMovement={canCreateMovement}
           canDelete={canDelete}
           onPageChange={(_, value) => setPage(value)}
           onRowsPerPageChange={event => {
@@ -224,6 +226,7 @@ const InventoryManagementView = ({ locale, dictionary, canWrite, canDelete }) =>
         options={data.options}
         locale={locale}
         dictionary={dictionary}
+        canViewMovements={canViewMovements}
         onClose={() => {
           setFormOpen(false)
           setEditingItem(null)

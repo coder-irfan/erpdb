@@ -22,8 +22,10 @@ const TaskKanbanView = ({
   data,
   locale,
   dictionary,
-  canManage,
+  canCreate,
   canUpdate,
+  canChangeStatus,
+  canLogHours,
   canDelete,
   loading,
   statusUpdating,
@@ -66,7 +68,7 @@ const TaskKanbanView = ({
               key={status.id}
               className={`flex h-full min-h-0 min-w-[290px] max-w-[320px] flex-1 flex-col overflow-hidden rounded p-3 transition-colors ${dropStatusId === status.id ? 'bg-primaryLighter ring-2 ring-primary' : 'bg-actionHover'}`}
               onDragOver={event => {
-                if (canUpdate) {
+                if (canChangeStatus) {
                   event.preventDefault()
                   setDropStatusId(status.id)
                 }
@@ -92,7 +94,7 @@ const TaskKanbanView = ({
                     <Card
                       key={task.id}
                       variant='outlined'
-                      draggable={canUpdate && statusUpdating !== task.id}
+                      draggable={canChangeStatus && statusUpdating !== task.id}
                       className={`h-auto shrink-0 cursor-pointer transition-opacity ${draggingId === task.id ? 'opacity-40' : ''}`}
                       onDragStart={event => {
                         event.dataTransfer.effectAllowed = 'move'
@@ -122,12 +124,12 @@ const TaskKanbanView = ({
                               moreActionsLabel={dictionary.table.actions}
                               actions={[
                                 { label: dictionary.actions.view, icon: 'tabler-eye', onClick: () => onView(task) },
-                                canManage && {
+                                canUpdate && {
                                   label: dictionary.actions.edit,
                                   icon: 'tabler-edit',
                                   onClick: () => onEdit(task)
                                 },
-                                canUpdate && {
+                                canLogHours && {
                                   label: dictionary.actions.logHours,
                                   icon: 'tabler-clock-plus',
                                   onClick: () => onLogHours(task)
@@ -140,8 +142,8 @@ const TaskKanbanView = ({
                                 }
                               ]}
                               statusOptions={
-                                canUpdate
-                                  ? canManage
+                                canChangeStatus
+                                  ? canUpdate
                                     ? data.statuses
                                     : data.statuses.filter(option => ['COMPLETED', 'DONE'].includes(option.value))
                                   : []

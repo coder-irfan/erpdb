@@ -24,7 +24,7 @@ import ProjectTableView from './ProjectTableView'
 const EMPTY_DATA = { projects: [], totalCount: 0, baseCurrency: 'AFN', statuses: [], priorities: [], summary: { activeCount: 0, budget: 0, amountBase: 0, actualHours: 0, estimatedHours: 0, overdueCount: 0 } }
 const EMPTY_OPTIONS = { clients: [], staff: [], contracts: [], statuses: [], priorities: [], countries: [], baseCurrency: 'AFN', exchangeRate: '65.0000' }
 
-const ProjectsView = ({ locale, dictionary, taskDictionary, canWrite, canDelete, canTaskManage, canTaskUpdate, canTaskDelete }) => {
+const ProjectsView = ({ locale, dictionary, taskDictionary, canCreate, canUpdate, canChangeStatus, canDelete, canManageMembers, canManageContract, canAttachTimesheet, detailPermissions, taskPermissions }) => {
   const [view, setView] = useState('KANBAN')
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
@@ -165,19 +165,19 @@ const ProjectsView = ({ locale, dictionary, taskDictionary, canWrite, canDelete,
               {selectFilter(dictionary.filters.priority, priorityId, setPriorityId, options.priorities, dictionary.filters.allPriorities)}
               {activeFilters > 0 && <Button variant='tonal' color='secondary' onClick={resetFilters}>{dictionary.filters.clear}</Button>}
             </TableFiltersPopover>
-            {canWrite && <Button variant='contained' startIcon={<i className='tabler-plus' />} onClick={openCreate}>{dictionary.actions.add}</Button>}
+            {canCreate && <Button variant='contained' startIcon={<i className='tabler-plus' />} onClick={openCreate}>{dictionary.actions.add}</Button>}
           </div>
         </CardContent>
         {view === 'KANBAN' ? (
           <CardContent>
-            <ProjectKanbanView data={data} loading={loading} statusUpdating={statusUpdating} locale={locale} dictionary={dictionary} canWrite={canWrite} canDelete={canDelete} onView={project => openDetail(project, 0)} onEdit={openEdit} onMembers={project => openDetail(project, 1)} onDelete={setDeleteTarget} onStatusChange={changeStatus} />
+            <ProjectKanbanView data={data} loading={loading} statusUpdating={statusUpdating} locale={locale} dictionary={dictionary} canUpdate={canUpdate} canChangeStatus={canChangeStatus} canManageMembers={canManageMembers} canDelete={canDelete} onView={project => openDetail(project, 'overview')} onEdit={openEdit} onMembers={project => openDetail(project, 'members')} onDelete={setDeleteTarget} onStatusChange={changeStatus} />
           </CardContent>
         ) : (
-          <ProjectTableView data={data} loading={loading} statusUpdating={statusUpdating} page={page} rowsPerPage={rowsPerPage} locale={locale} dictionary={dictionary} canWrite={canWrite} canDelete={canDelete} statusOptions={options.statuses} onPageChange={(_, value) => setPage(value)} onRowsPerPageChange={event => { setRowsPerPage(Number(event.target.value)); setPage(0) }} onView={project => openDetail(project, 0)} onEdit={openEdit} onMembers={project => openDetail(project, 1)} onDelete={setDeleteTarget} onStatusChange={changeStatus} onAdd={openCreate} />
+          <ProjectTableView data={data} loading={loading} statusUpdating={statusUpdating} page={page} rowsPerPage={rowsPerPage} locale={locale} dictionary={dictionary} canCreate={canCreate} canUpdate={canUpdate} canChangeStatus={canChangeStatus} canManageMembers={canManageMembers} canDelete={canDelete} statusOptions={options.statuses} onPageChange={(_, value) => setPage(value)} onRowsPerPageChange={event => { setRowsPerPage(Number(event.target.value)); setPage(0) }} onView={project => openDetail(project, 'overview')} onEdit={openEdit} onMembers={project => openDetail(project, 'members')} onDelete={setDeleteTarget} onStatusChange={changeStatus} onAdd={openCreate} />
         )}
       </Card>
       <ProjectFormDrawer open={formOpen} project={editing} options={options} locale={locale} dictionary={dictionary} onClose={() => setFormOpen(false)} onSaved={refresh} />
-      <ProjectDetailModal open={Boolean(detailId)} projectId={detailId} initialTab={detailTab} locale={locale} baseCurrency={data.baseCurrency} dictionary={dictionary} taskDictionary={taskDictionary} options={options} canWrite={canWrite} canTaskManage={canTaskManage} canTaskUpdate={canTaskUpdate} canTaskDelete={canTaskDelete} refreshKey={refreshKey} onClose={() => setDetailId(null)} onEdit={project => { setDetailId(null); openEdit(project) }} onChanged={refresh} />
+      <ProjectDetailModal open={Boolean(detailId)} projectId={detailId} initialTab={detailTab} locale={locale} baseCurrency={data.baseCurrency} dictionary={dictionary} taskDictionary={taskDictionary} options={options} canUpdate={canUpdate} canManageMembers={canManageMembers} canManageContract={canManageContract} canAttachTimesheet={canAttachTimesheet} detailPermissions={detailPermissions} taskPermissions={taskPermissions} refreshKey={refreshKey} onClose={() => setDetailId(null)} onEdit={project => { setDetailId(null); openEdit(project) }} onChanged={refresh} />
       <ConfirmationDeleteModal open={Boolean(deleteTarget)} title={dictionary.delete.title} description={dictionary.delete.description} itemName={deleteTarget?.project_code} confirmText={dictionary.actions.delete} cancelText={dictionary.actions.cancel} loading={deleting} onConfirm={remove} onClose={() => setDeleteTarget(null)} />
     </div>
   )

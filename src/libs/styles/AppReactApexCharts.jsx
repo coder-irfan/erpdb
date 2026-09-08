@@ -68,13 +68,13 @@ const ApexChartWrapper = styled(Box)(({ theme }) => ({
         background: 'var(--mui-palette-customColors-bodyBg)'
       }),
       '&:after': {
-        borderLeftColor: 'var(--mui-palette-grey-50)',
+        borderInlineStartColor: 'var(--mui-palette-grey-50)',
         ...theme.applyStyles('dark', {
-          borderLeftColor: 'var(--mui-palette-customColors-bodyBg)'
+          borderInlineStartColor: 'var(--mui-palette-customColors-bodyBg)'
         })
       },
       '&:before': {
-        borderLeftColor: 'var(--mui-palette-divider)'
+        borderInlineStartColor: 'var(--mui-palette-divider)'
       }
     },
     '& .apexcharts-xaxistooltip-text, & .apexcharts-yaxistooltip-text': {

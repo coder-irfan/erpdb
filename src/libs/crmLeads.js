@@ -3,9 +3,13 @@ import 'server-only'
 import { prisma } from '@/libs/prisma'
 import { serializeData } from '@/libs/serialize'
 
-export const CRM_READ_PERMISSIONS = ['crm:read', 'crm_lead:read']
-export const CRM_WRITE_PERMISSIONS = ['crm:write', 'crm_lead:write']
-export const CRM_DELETE_PERMISSIONS = ['crm:delete', 'crm_lead:delete']
+export const CRM_READ_PERMISSIONS = ['crm_lead:read']
+export const CRM_CREATE_PERMISSIONS = ['crm_lead:create']
+export const CRM_UPDATE_PERMISSIONS = ['crm_lead:update']
+export const CRM_STATUS_PERMISSIONS = ['crm_lead:change_status']
+export const CRM_CONVERT_PERMISSIONS = ['crm_lead:convert']
+export const CRM_ACTIVITY_CREATE_PERMISSIONS = ['crm_lead_activities:create']
+export const CRM_DELETE_PERMISSIONS = ['crm_lead:delete']
 export const CRM_ACTIVITY_TYPES = ['CALL', 'MEETING', 'EMAIL', 'NOTE', 'FOLLOW_UP']
 
 export const getCurrentStaffId = async userId => {

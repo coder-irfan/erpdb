@@ -5,9 +5,9 @@ const PhoneNumber = ({ value, className = '' }) => {
 
   return (
     <QuickContact phone={value} className={className}>
-      <span dir='ltr' className='phone-number inline-block'>
+      <bdi dir='ltr' className='phone-number inline-block'>
         {value}
-      </span>
+      </bdi>
     </QuickContact>
   )
 }

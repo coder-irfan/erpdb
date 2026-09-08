@@ -5,7 +5,8 @@ import { authorizeAction } from '@/libs/actionAuthorization'
 import { activeStaffContractRelation } from '@/libs/hrmContractAccess'
 import {
   LEAVE_DELETE_PERMISSIONS,
-  LEAVE_WRITE_PERMISSIONS,
+  LEAVE_APPROVE_PERMISSIONS,
+  LEAVE_UPDATE_PERMISSIONS,
   calculateLeaveWorkingDays,
   createLeaveAttendance,
   getCurrentStaff,
@@ -35,13 +36,13 @@ export async function PUT(request, routeContext) {
     return responseError('Invalid request body.', 400, 'INVALID_REQUEST')
   }
 
-  const authorization = await authorizeAction([])
+  const authorization = await authorizeAction(LEAVE_UPDATE_PERMISSIONS)
   const dictionary = (await getDictionary(localeFrom(payload?.locale))).hrmLeaves
 
   if (!authorization.authorized) return responseError(dictionary.messages.unauthenticated, 401, 'UNAUTHENTICATED')
 
   const currentStaff = await getCurrentStaff(authorization.session.user.id)
-  const canManage = hasAnyPermission(authorization.session, LEAVE_WRITE_PERMISSIONS)
+  const canManage = hasAnyPermission(authorization.session, LEAVE_APPROVE_PERMISSIONS)
   const existing = await prisma.hrmstaffleave.findUnique({ where: { id }, select: leaveSelect })
 
   if (!existing) return responseError(dictionary.messages.notFound, 404, 'LEAVE_NOT_FOUND')
@@ -184,13 +185,13 @@ export async function PUT(request, routeContext) {
 
 export async function DELETE(request, routeContext) {
   const { id } = await routeContext.params
-  const authorization = await authorizeAction([])
+  const authorization = await authorizeAction(LEAVE_DELETE_PERMISSIONS)
   const dictionary = (await getDictionary(localeFrom(request.nextUrl.searchParams.get('locale')))).hrmLeaves
 
   if (!authorization.authorized) return responseError(dictionary.messages.unauthenticated, 401, 'UNAUTHENTICATED')
 
   const currentStaff = await getCurrentStaff(authorization.session.user.id)
-  const canDelete = hasAnyPermission(authorization.session, LEAVE_DELETE_PERMISSIONS)
+  const canDelete = true
   const existing = await prisma.hrmstaffleave.findUnique({ where: { id }, select: { staff_id: true, status: { select: { value: true } } } })
 
   if (!existing) return responseError(dictionary.messages.notFound, 404, 'LEAVE_NOT_FOUND')

@@ -153,7 +153,7 @@ const buttonGroup = {
             style: {
               '& .MuiButtonGroup-firstButton, & .MuiButtonGroup-middleButton': {
                 '&, &.Mui-disabled': {
-                  borderRight: '1px solid var(--mui-palette-secondary-darkOpacity)'
+                  borderInlineEnd: '1px solid var(--mui-palette-secondary-darkOpacity)'
                 }
               }
             }
@@ -163,7 +163,7 @@ const buttonGroup = {
             style: {
               '& .MuiButtonGroup-firstButton, & .MuiButtonGroup-middleButton': {
                 '&, &.Mui-disabled': {
-                  borderRight: '1px solid var(--mui-palette-secondary-darkOpacity)'
+                  borderInlineEnd: '1px solid var(--mui-palette-secondary-darkOpacity)'
                 }
               }
             }
@@ -173,7 +173,7 @@ const buttonGroup = {
             style: {
               '& .MuiButtonGroup-firstButton, & .MuiButtonGroup-middleButton': {
                 '&, &.Mui-disabled': {
-                  borderRight: '1px solid var(--mui-palette-error-darkOpacity)'
+                  borderInlineEnd: '1px solid var(--mui-palette-error-darkOpacity)'
                 }
               }
             }
@@ -183,7 +183,7 @@ const buttonGroup = {
             style: {
               '& .MuiButtonGroup-firstButton, & .MuiButtonGroup-middleButton': {
                 '&, &.Mui-disabled': {
-                  borderRight: '1px solid var(--mui-palette-warning-darkOpacity)'
+                  borderInlineEnd: '1px solid var(--mui-palette-warning-darkOpacity)'
                 }
               }
             }
@@ -193,7 +193,7 @@ const buttonGroup = {
             style: {
               '& .MuiButtonGroup-firstButton, & .MuiButtonGroup-middleButton': {
                 '&, &.Mui-disabled': {
-                  borderRight: '1px solid var(--mui-palette-info-darkOpacity)'
+                  borderInlineEnd: '1px solid var(--mui-palette-info-darkOpacity)'
                 }
               }
             }
@@ -203,7 +203,7 @@ const buttonGroup = {
             style: {
               '& .MuiButtonGroup-firstButton, & .MuiButtonGroup-middleButton': {
                 '&, &.Mui-disabled': {
-                  borderRight: '1px solid var(--mui-palette-success-darkOpacity)'
+                  borderInlineEnd: '1px solid var(--mui-palette-success-darkOpacity)'
                 }
               }
             }

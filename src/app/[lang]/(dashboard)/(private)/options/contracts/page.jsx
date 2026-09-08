@@ -20,8 +20,8 @@ const ContractOptionsPage = async props => {
   return (
     <ContractOptionsView
       initialData={Object.fromEntries(CATEGORIES.map((category, index) => [category, results[index].success ? results[index].data.options : []]))}
-      canWrite={hasAnyPermission(session, ['options:write'])}
-      canDelete={hasAnyPermission(session, ['options:write', 'options:delete'])}
+      canWrite={hasAnyPermission(session, ['options_contract_policies:manage'])}
+      canDelete={hasAnyPermission(session, ['options_contract_policies:manage'])}
       locale={lang}
       dictionary={dictionary.contractOptions}
       managementDictionary={dictionary.optionsManagement}

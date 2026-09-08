@@ -22,9 +22,13 @@ import {
 import { formatLedgerText } from '@/utils/ledgerDisplay'
 import { calculateAmortizationSchedule } from '@/utils/loanCalculations'
 
-export const LOAN_READ_PERMISSIONS = ['finance:read', 'finance_loan:read']
-export const LOAN_WRITE_PERMISSIONS = ['finance:write', 'finance_loan:write']
-export const LOAN_DELETE_PERMISSIONS = ['finance:delete', 'finance_loan:delete']
+export const LOAN_READ_PERMISSIONS = ['finance_loan:read']
+export const LOAN_CREATE_PERMISSIONS = ['finance_loan:create']
+export const LOAN_UPDATE_PERMISSIONS = ['finance_loan:update']
+export const LOAN_STATUS_PERMISSIONS = ['finance_loan:change_status']
+export const LOAN_APPROVE_PERMISSIONS = ['finance_loan:approve_disburse']
+export const LOAN_REPAY_PERMISSIONS = ['finance_loan:repay']
+export const LOAN_DELETE_PERMISSIONS = ['finance_loan:delete']
 export const ACTIVE_LOAN_VALUES = ACTIVE_LOAN_STATUSES
 export const LOAN_STATUS_VALUES = ['REQUESTED', 'APPROVED', 'ACTIVE', 'PAID_OFF', 'REPAID', 'REJECTED', 'CANCELLED']
 export const LOAN_REPAYMENT_SOURCES = ['SALARY_DEDUCTION', 'MANUAL_CASH', 'MANUAL_BANK', 'LEGACY_MIGRATION']

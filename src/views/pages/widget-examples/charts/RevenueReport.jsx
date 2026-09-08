@@ -234,7 +234,7 @@ const RevenueReport = () => {
   return (
     <Card>
       <Grid container>
-        <Grid size={{ xs: 12, sm: 8 }} className='border-r'>
+        <Grid size={{ xs: 12, sm: 8 }} className='border-e'>
           <CardHeader title='Revenue Report' />
           <CardContent>
             <AppReactApexCharts type='bar' height={319} width='100%' series={barSeries} options={barOptions} />

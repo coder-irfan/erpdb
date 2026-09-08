@@ -46,7 +46,8 @@ const ImgWrapper = styled('div')(({ theme }) => ({
   borderRadius: 'var(--mui-shape-borderRadius)',
   border: '1px solid var(--mui-palette-divider)',
   [theme.breakpoints.down('sm')]: {
-    padding: theme.spacing(4, 4, 0, 4)
+    paddingBlock: theme.spacing(4, 0),
+    paddingInline: theme.spacing(4)
   },
   [theme.breakpoints.up('sm')]: {
     height: 237

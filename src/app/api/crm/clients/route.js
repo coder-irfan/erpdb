@@ -3,7 +3,7 @@ import sanitizeHtml from 'sanitize-html'
 import { safeParse } from 'valibot'
 
 import { authorizeAction } from '@/libs/actionAuthorization'
-import { CRM_CLIENT_READ_PERMISSIONS, CRM_CLIENT_WRITE_PERMISSIONS, normalizeClientListItem } from '@/libs/crmClients'
+import { CRM_CLIENT_CREATE_PERMISSIONS, CRM_CLIENT_READ_PERMISSIONS, normalizeClientListItem } from '@/libs/crmClients'
 import { prisma } from '@/libs/prisma'
 import { createClientSchema } from '@/schemas/crm/clients'
 import { toFiniteNumber } from '@/utils/formatCurrency'
@@ -98,7 +98,7 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
-  const { authorization, dictionary } = await getContext(request, CRM_CLIENT_WRITE_PERMISSIONS)
+  const { authorization, dictionary } = await getContext(request, CRM_CLIENT_CREATE_PERMISSIONS)
 
   if (!authorization.authorized) {
     return errorResponse(authorization.code === 'FORBIDDEN' ? dictionary.messages.forbidden : dictionary.messages.unauthenticated, authorization.code === 'FORBIDDEN' ? 403 : 401, authorization.code)

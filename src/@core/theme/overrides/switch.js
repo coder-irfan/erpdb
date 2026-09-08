@@ -24,18 +24,18 @@ const switchOverrides = {
               },
               '& .MuiSwitch-switchBase': {
                 padding: 7,
-                left: 3,
+                insetInlineStart: 3,
                 '&.Mui-checked': {
-                  left: -3
+                  insetInlineStart: -3
                 }
               }
             })
       }),
       switchBase: ({ ownerState }) => ({
         top: 2,
-        left: 1,
+        insetInlineStart: 1,
         '&.Mui-checked': {
-          left: -7,
+          insetInlineStart: -7,
           color: 'var(--mui-palette-common-white)',
           '& + .MuiSwitch-track': {
             opacity: 1

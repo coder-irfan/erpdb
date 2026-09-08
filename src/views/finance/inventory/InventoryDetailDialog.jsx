@@ -17,11 +17,11 @@ const Item = ({ label, value }) => (
   </div>
 )
 
-const InventoryDetailDialog = ({ item, open, locale, dictionary, onClose }) => {
+const InventoryDetailDialog = ({ item, open, locale, dictionary, canViewMovements, onClose }) => {
   const [movements, setMovements] = useState([])
 
   useEffect(() => {
-    if (!open || !item?.id) return
+    if (!open || !item?.id || !canViewMovements) return
 
     const controller = new AbortController()
 
@@ -32,7 +32,7 @@ const InventoryDetailDialog = ({ item, open, locale, dictionary, onClose }) => {
       .catch(() => {})
 
     return () => controller.abort()
-  }, [item?.id, locale, open])
+  }, [canViewMovements, item?.id, locale, open])
 
   if (!item) return null
 
@@ -53,7 +53,7 @@ const InventoryDetailDialog = ({ item, open, locale, dictionary, onClose }) => {
           <Item label='USD Unit Value' value={formatCurrency(item.unit_value_usd, locale, 'USD')} />
           <Item label='Currency / Locked Rate' value={`${item.currency} / ${item.exchange_rate}`} />
         </div>
-        <section className='rounded-lg border border-divider/70 p-4'>
+        {canViewMovements && <section className='rounded-lg border border-divider/70 p-4'>
           <Typography variant='subtitle2' className='mb-3'>Stock Movement Audit Trail</Typography>
           <div className='overflow-x-auto'>
             <table className='w-full min-w-[760px] text-sm'>
@@ -61,7 +61,7 @@ const InventoryDetailDialog = ({ item, open, locale, dictionary, onClose }) => {
               <tbody>{movements.length ? movements.map(movement => <tr key={movement.id} className='border-be border-divider'><td className='p-2'>{toDateInputValue(movement.occurred_at)}</td><td className='p-2'>{movement.direction === 'IN' ? 'Stock In' : 'Stock Out'}</td><td className={`p-2 text-end ${movement.direction === 'OUT' ? 'text-error' : 'text-success'}`}>{movement.direction === 'OUT' ? '-' : '+'}{movement.quantity}</td><td className='p-2'>{movement.source_vendor || movement.reason?.replaceAll('_', ' ') || '—'}</td><td className='p-2'>{movement.assigned_staff?.full_name || '—'}</td><td className='p-2'>{movement.notes || movement.reference_id || '—'}</td><td className='p-2 text-end font-semibold'>{movement.quantity_after}</td></tr>) : <tr><td colSpan='7' className='p-4 text-center text-textSecondary'>No stock movements recorded.</td></tr>}</tbody>
             </table>
           </div>
-        </section>
+        </section>}
       </div>
     </DetailDialog>
   )

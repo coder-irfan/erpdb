@@ -48,7 +48,7 @@ const EMPTY_OPTIONS = {
   exchangeRate: '65.0000'
 }
 
-const FinanceExpenseView = ({ locale, dictionary, canWrite, canDelete, canApprove, canPay, setup }) => {
+const FinanceExpenseView = ({ locale, dictionary, canCreate, canUpdate, canDelete, canApprove, canReject, canPay, canPrint, canDownloadAttachment, setup }) => {
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const [typeId, setTypeId] = useState('')
@@ -265,7 +265,7 @@ const FinanceExpenseView = ({ locale, dictionary, canWrite, canDelete, canApprov
                 </Button>
               )}
             </TableFiltersPopover>
-            {canWrite && (
+            {canCreate && (
               <Button variant='contained' startIcon={<i className='tabler-plus' />} onClick={openCreate}>
                 {dictionary.actions.add}
               </Button>
@@ -279,10 +279,13 @@ const FinanceExpenseView = ({ locale, dictionary, canWrite, canDelete, canApprov
           rowsPerPage={rowsPerPage}
           locale={locale}
           dictionary={dictionary}
-          canWrite={canWrite}
+          canCreate={canCreate}
+          canUpdate={canUpdate}
           canDelete={canDelete}
           canApprove={canApprove}
+          canReject={canReject}
           canPay={canPay}
+          canPrint={canPrint}
           onPageChange={(_, value) => setPage(value)}
           onRowsPerPageChange={event => {
             setRowsPerPage(Number(event.target.value))
@@ -314,9 +317,11 @@ const FinanceExpenseView = ({ locale, dictionary, canWrite, canDelete, canApprov
         locale={locale}
         baseCurrency={data.baseCurrency}
         dictionary={dictionary}
-        canWrite={canWrite}
+        canUpdate={canUpdate}
         canApprove={canApprove}
+        canReject={canReject}
         canPay={canPay}
+        canDownloadAttachment={canDownloadAttachment}
         refreshKey={detailRefresh}
         onClose={() => setDetailId(null)}
         onEdit={expense => {

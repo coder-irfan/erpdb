@@ -27,9 +27,14 @@ import {
 import { SYSTEM_BASE_CURRENCY, convertToBaseCurrency, toFiniteNumber } from '@/utils/formatCurrency'
 import { getDictionary } from '@/utils/getDictionary'
 
-const READ_PERMISSIONS = ['contracts:read', 'contracts:write']
-const WRITE_PERMISSIONS = ['contracts:write']
-const DELETE_PERMISSIONS = ['contracts:delete']
+const FORM_PERMISSIONS = [
+  'contracts:read',
+  'contracts:create',
+  'contracts:update',
+  'contracts_other:read',
+  'contracts_other:create',
+  'contracts_other:update'
+]
 const DEFAULT_PAGE_SIZE = 10
 const MAX_PAGE_SIZE = 100
 const DRAFT_VALUES = ['DRAFT', 'PENDING', 'PENDING_APPROVAL', 'PENDING_SIGNATURE']
@@ -39,6 +44,9 @@ const normalizeLocale = locale => (i18n.locales.includes(locale) ? locale : i18n
 const normalizeId = value => (typeof value === 'string' ? value.trim() : '')
 
 const normalizeContractContext = value => (CONTRACT_CONTEXTS.includes(value) ? value : null)
+
+const getContractPermission = (contractContext, action) =>
+  `${contractContext === 'OTHERS' ? 'contracts_other' : 'contracts'}:${action}`
 
 const getContextTypeCategories = contractContext => [
   CONTRACT_TYPE_DOMAINS[contractContext],
@@ -491,7 +499,8 @@ const upsertContractVendor = (transaction, values) =>
   })
 
 export const getContracts = async (payload = {}) => {
-  const context = await getContext(payload, READ_PERMISSIONS)
+  const scope = normalizeContractContext(payload.scope) || 'CUSTOMER'
+  const context = await getContext(payload, [getContractPermission(scope, 'read')])
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
@@ -504,7 +513,6 @@ export const getContracts = async (payload = {}) => {
 
   const search = typeof payload.search === 'string' ? payload.search.trim() : ''
   const statusFilter = typeof payload.statusFilter === 'string' ? payload.statusFilter : 'ALL'
-  const scope = normalizeContractContext(payload.scope) || 'CUSTOMER'
   const serviceTypeId = normalizeId(payload.serviceTypeId)
   const clientId = normalizeId(payload.clientId)
   const fromDate = payload.fromDate ? toUtcDateOnly(payload.fromDate) : null
@@ -599,7 +607,7 @@ export const getContracts = async (payload = {}) => {
 }
 
 export const getContractFormOptions = async (payload = {}) => {
-  const context = await getContext(payload, READ_PERMISSIONS)
+  const context = await getContext(payload, FORM_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
@@ -690,7 +698,9 @@ export const getContractFormOptions = async (payload = {}) => {
 }
 
 export const getContractDetail = async (id, payload = {}) => {
-  const context = await getContext(payload, READ_PERMISSIONS)
+  const contractContext = normalizeContractContext(payload.scope) || 'CUSTOMER'
+  const action = payload.intent === 'print' ? 'print' : 'read'
+  const context = await getContext(payload, [getContractPermission(contractContext, action)])
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
   const contractId = normalizeId(id)
@@ -730,10 +740,10 @@ export const getContractDetail = async (id, payload = {}) => {
 }
 
 export const createContract = async (payload = {}, moduleContext = 'CUSTOMER') => {
-  const context = await getContext(payload, WRITE_PERMISSIONS)
+  const contractContext = normalizeContractContext(moduleContext)
+  const context = await getContext(payload, [getContractPermission(contractContext, 'create')])
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
-  const contractContext = normalizeContractContext(moduleContext)
 
   if (!contractContext) {
     return { success: false, code: 'INVALID_CONTRACT_CONTEXT', error: context.translations.validation.invalidOption }
@@ -820,11 +830,11 @@ export const createContract = async (payload = {}, moduleContext = 'CUSTOMER') =
 }
 
 export const updateContract = async (id, payload = {}, moduleContext = 'CUSTOMER') => {
-  const context = await getContext(payload, WRITE_PERMISSIONS)
+  const contractContext = normalizeContractContext(moduleContext)
+  const context = await getContext(payload, [getContractPermission(contractContext, 'update')])
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
   const contractId = normalizeId(id)
-  const contractContext = normalizeContractContext(moduleContext)
 
   const validation = contractContext
     ? safeParse(createContractSchema(context.translations.validation), validationPayload(payload, contractContext))
@@ -933,7 +943,8 @@ export const updateContract = async (id, payload = {}, moduleContext = 'CUSTOMER
 }
 
 export const updateContractStatus = async (id, statusId, payload = {}) => {
-  const context = await getContext(payload, WRITE_PERMISSIONS)
+  const contractContext = normalizeContractContext(payload.scope) || 'CUSTOMER'
+  const context = await getContext(payload, [getContractPermission(contractContext, 'change_status')])
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
   const contractId = normalizeId(id)
@@ -1045,7 +1056,8 @@ export const updateContractStatus = async (id, statusId, payload = {}) => {
 }
 
 export const deleteContract = async (id, payload = {}) => {
-  const context = await getContext(payload, DELETE_PERMISSIONS)
+  const contractContext = normalizeContractContext(payload.scope) || 'CUSTOMER'
+  const context = await getContext(payload, [getContractPermission(contractContext, 'delete')])
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
   const contractId = normalizeId(id)
@@ -1087,7 +1099,7 @@ export const deleteContract = async (id, payload = {}) => {
 }
 
 export const runContractExpirationAudit = async (payload = {}) => {
-  const context = await getContext(payload, WRITE_PERMISSIONS)
+  const context = await getContext(payload, ['contracts:audit'])
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 

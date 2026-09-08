@@ -6,7 +6,7 @@ import {
   formatFromAddress,
   getDatabaseSmtpTransport,
   SMTP_CONFIG_ID,
-  SMTP_MANAGE_PERMISSIONS,
+  SMTP_TEST_PERMISSIONS,
   SMTP_PASSWORD_MASK
 } from '@/libs/smtpConfig'
 import { decryptSmtpPassword } from '@/libs/smtpEncryption'
@@ -134,7 +134,7 @@ const describeSmtpError = error => {
 }
 
 export async function POST(request) {
-  const authorization = await authorizeAction(SMTP_MANAGE_PERMISSIONS)
+  const authorization = await authorizeAction(SMTP_TEST_PERMISSIONS)
 
   if (!authorization.authorized) {
     return errorResponse(

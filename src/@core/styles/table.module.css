@@ -66,6 +66,7 @@
 
     th,
     td {
+      unicode-bidi: isolate;
       font-size: 0.9375rem;
       line-height: 1.4667;
       block-size: 50px;

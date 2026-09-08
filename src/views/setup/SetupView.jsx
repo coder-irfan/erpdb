@@ -138,7 +138,7 @@ const SettingsCard = ({ title, description, children }) => (
   </Card>
 )
 
-const SetupView = ({ dictionary, initialSettings, locale }) => {
+const SetupView = ({ dictionary, initialSettings, locale, canUpdate }) => {
   const router = useRouter()
   const { settings, updateSettings } = useSettings()
   const [activeTab, setActiveTab] = useState('general')
@@ -587,14 +587,14 @@ const SetupView = ({ dictionary, initialSettings, locale }) => {
 
       <div className='sticky bottom-4 z-10 flex justify-end rounded bg-backgroundPaper/90 p-4 shadow-md backdrop-blur'>
         <div className='flex gap-3'>
-          <Button variant='tonal' color='secondary' onClick={handleCancel} disabled={isSaving}>
+          {canUpdate && <Button variant='tonal' color='secondary' onClick={handleCancel} disabled={isSaving}>
             {dictionary.cancel}
-          </Button>
-          <Button variant='contained' onClick={handleSave} disabled={isSaving}>
+          </Button>}
+          {canUpdate && <Button variant='contained' onClick={handleSave} disabled={isSaving}>
             <LoadingButtonContent loading={isSaving} loadingLabel={dictionary.saving}>
               {dictionary.saveAll}
             </LoadingButtonContent>
-          </Button>
+          </Button>}
         </div>
       </div>
 

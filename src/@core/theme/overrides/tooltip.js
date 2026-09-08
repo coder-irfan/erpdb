@@ -33,10 +33,10 @@ const tooltip = {
           marginBottom: '6px !important'
         },
         '&[data-popper-placement*="left"] .MuiTooltip-tooltip': {
-          marginRight: '6px !important'
+          marginInlineEnd: '6px !important'
         },
         '&[data-popper-placement*="right"] .MuiTooltip-tooltip': {
-          marginLeft: '6px !important'
+          marginInlineStart: '6px !important'
         }
       }
     }

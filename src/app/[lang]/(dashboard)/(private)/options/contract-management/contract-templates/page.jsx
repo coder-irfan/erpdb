@@ -21,9 +21,9 @@ const ContractTemplatesPage = async props => {
     <ContractPolicyTable
       initialResult={result.success ? result.data : EMPTY_RESULT}
       initialError={result.success ? null : result.error}
-      canCreate={hasAnyPermission(session, ['options:write', 'options:create'])}
-      canUpdate={hasAnyPermission(session, ['options:write', 'options:update'])}
-      canDelete={hasAnyPermission(session, ['options:write', 'options:delete'])}
+      canCreate={hasAnyPermission(session, ['options_contract_templates:manage'])}
+      canUpdate={hasAnyPermission(session, ['options_contract_templates:manage'])}
+      canDelete={hasAnyPermission(session, ['options_contract_templates:manage'])}
       locale={lang}
       dictionary={dictionary.optionsManagement}
     />

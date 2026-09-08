@@ -13,7 +13,7 @@ import {
 import { parseUtcDate, utcDateKey } from '@/utils/utcDate'
 
 const REPORT_TABS = new Set(['income', 'expenses', 'salary', 'inventory', 'loans'])
-const REPORT_PERMISSIONS = ['finance_reports:read', 'finance:read']
+const REPORT_PERMISSIONS = ['finance_reports:read']
 
 const responseError = (error, status, code) => Response.json({ success: false, error, code }, { status })
 const money = value => roundMoney(value)

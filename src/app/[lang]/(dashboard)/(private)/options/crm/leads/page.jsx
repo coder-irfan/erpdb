@@ -20,8 +20,8 @@ const CrmLeadOptionsPage = async props => {
       initialData={{
         LEAD_SOURCE: sources.success ? sources.data.options : []
       }}
-      canWrite={hasAnyPermission(session, ['options:write', 'crm:write', 'crm_lead:write'])}
-      canDelete={hasAnyPermission(session, ['options:write', 'options:delete'])}
+      canWrite={hasAnyPermission(session, ['options_crm_leads:manage'])}
+      canDelete={hasAnyPermission(session, ['options_crm_leads:manage'])}
       locale={lang}
       dictionary={dictionary.crmLeadOptions}
       managementDictionary={dictionary.optionsManagement}

@@ -49,7 +49,7 @@ const Detail = ({ label, value, valueClassName = '' }) => (
   </div>
 )
 
-const InvoiceDetailModal = ({ open, invoiceId, refreshKey, locale, dictionary, canWrite, onClose, onPrint, onPay }) => {
+const InvoiceDetailModal = ({ open, invoiceId, refreshKey, locale, dictionary, canRecordPayment, canPrint, onClose, onPrint, onPay }) => {
   const [invoice, setInvoice] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -80,7 +80,7 @@ const InvoiceDetailModal = ({ open, invoiceId, refreshKey, locale, dictionary, c
   const payments = invoice?.payment_incomes || []
 
   const canRecordPayment =
-    canWrite && Number(invoice?.remaining_balance) > 0.005 && !['PAID', 'CANCELLED'].includes(invoice?.status.value)
+    canRecordPayment && Number(invoice?.remaining_balance) > 0.005 && !['PAID', 'CANCELLED'].includes(invoice?.status.value)
 
   const displayStatus = invoice?.is_overdue ? 'OVERDUE' : invoice?.status.value
   const remainingBalance = invoice?.status.value === 'PAID' ? 0 : invoice?.remaining_balance
@@ -116,14 +116,14 @@ const InvoiceDetailModal = ({ open, invoiceId, refreshKey, locale, dictionary, c
         <div className='flex shrink-0 items-center gap-1'>
           {invoice && (
             <>
-              <Button
+              {canPrint && <Button
                 size='small'
                 variant='tonal'
                 startIcon={<i className='tabler-printer' />}
                 onClick={() => onPrint(invoice)}
               >
                 <span className='hidden sm:inline'>{dictionary.actions.printDownload}</span>
-              </Button>
+              </Button>}
               {canRecordPayment && (
                 <Button
                   size='small'

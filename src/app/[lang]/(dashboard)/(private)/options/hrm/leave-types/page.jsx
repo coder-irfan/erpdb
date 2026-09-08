@@ -18,9 +18,9 @@ const LeaveTypesPage = async props => {
     <LeaveTypeTable
       initialResult={result.success ? result.data : EMPTY_RESULT}
       initialError={result.success ? null : result.error}
-      canCreate={hasAnyPermission(session, ['options:write', 'options:create'])}
-      canUpdate={hasAnyPermission(session, ['options:write', 'options:update'])}
-      canDelete={hasAnyPermission(session, ['options:write', 'options:delete'])}
+      canCreate={hasAnyPermission(session, ['options_hrm_leave_types:manage'])}
+      canUpdate={hasAnyPermission(session, ['options_hrm_leave_types:manage'])}
+      canDelete={hasAnyPermission(session, ['options_hrm_leave_types:manage'])}
       locale={lang}
       dictionary={dictionary.optionsManagement}
     />

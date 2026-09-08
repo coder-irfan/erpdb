@@ -4,7 +4,9 @@ import { safeParse } from 'valibot'
 import { authorizeAction } from '@/libs/actionAuthorization'
 import { activeStaffContractRelation } from '@/libs/hrmContractAccess'
 import {
-  LEAVE_WRITE_PERMISSIONS,
+  LEAVE_APPROVE_PERMISSIONS,
+  LEAVE_CREATE_PERMISSIONS,
+  LEAVE_READ_PERMISSIONS,
   calculateLeaveWorkingDays,
   createLeaveAttendance,
   getHolidayDateKeys,
@@ -26,14 +28,14 @@ const MAX_PAGE_SIZE = 100
 const localeFrom = value => (['en', 'fa', 'ps'].includes(value) ? value : 'en')
 const responseError = (error, status, code) => Response.json({ success: false, error, code }, { status })
 
-const getContext = async locale => {
-  const authorization = await authorizeAction([])
+const getContext = async (locale, permissions) => {
+  const authorization = await authorizeAction(permissions)
   const dictionary = (await getDictionary(locale)).hrmLeaves
 
   if (!authorization.authorized) return { authorization, dictionary, staff: null, canManage: false }
 
   const staff = await getCurrentStaff(authorization.session.user.id)
-  const canManage = hasAnyPermission(authorization.session, LEAVE_WRITE_PERMISSIONS)
+  const canManage = hasAnyPermission(authorization.session, LEAVE_APPROVE_PERMISSIONS)
 
   return { authorization, dictionary, staff, canManage }
 }
@@ -41,7 +43,7 @@ const getContext = async locale => {
 export async function GET(request) {
   const params = request.nextUrl.searchParams
   const locale = localeFrom(params.get('locale'))
-  const context = await getContext(locale)
+  const context = await getContext(locale, LEAVE_READ_PERMISSIONS)
 
   if (!context.authorization.authorized) return responseError(context.dictionary.messages.unauthenticated, 401, 'UNAUTHENTICATED')
   if (!context.canManage && !context.staff) return responseError(context.dictionary.messages.staffProfileRequired, 403, 'STAFF_PROFILE_REQUIRED')
@@ -158,7 +160,7 @@ export async function POST(request) {
   }
 
   const locale = localeFrom(payload?.locale)
-  const context = await getContext(locale)
+  const context = await getContext(locale, LEAVE_CREATE_PERMISSIONS)
 
   if (!context.authorization.authorized) return responseError(context.dictionary.messages.unauthenticated, 401, 'UNAUTHENTICATED')
   if (!context.canManage && !context.staff) return responseError(context.dictionary.messages.staffProfileRequired, 403, 'STAFF_PROFILE_REQUIRED')

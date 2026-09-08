@@ -9,8 +9,9 @@ const InventoryCategoriesPage = async props => {
   const { lang } = await props.params
   const [dictionary, session] = await Promise.all([getDictionary(lang), getServerSession(authOptions)])
 
-  return <InventoryCategoriesView locale={lang} dictionary={dictionary.inventoryManagement} canWrite={hasAnyPermission(session, ['options:write', 'finance:write', 'finance_inventory:write'])} canDelete={hasAnyPermission(session, ['options:delete', 'finance:delete', 'finance_inventory:delete'])} />
+  const canManage = hasAnyPermission(session, ['options_inventory_categories:manage'])
+
+  return <InventoryCategoriesView locale={lang} dictionary={dictionary.inventoryManagement} canWrite={canManage} canDelete={canManage} />
 }
 
 export default InventoryCategoriesPage
-

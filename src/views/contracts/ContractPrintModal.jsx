@@ -34,7 +34,7 @@ const ContractPrintModal = ({ open, contractId, setup, locale, dictionary, other
 
     setContract(null)
     setError('')
-    getContractDetail(contractId, { locale }).then(result => {
+    getContractDetail(contractId, { locale, scope: other ? 'OTHERS' : 'CUSTOMER', intent: 'print' }).then(result => {
       if (!active) return
       if (result.success) setContract(result.data)
       else setError(result.error || dictionary.messages.loadFailed)

@@ -27,9 +27,12 @@ import {
   toFiniteNumber
 } from '@/utils/formatCurrency'
 
-const READ_PERMISSIONS = ['finance:read', 'finance_income:read']
-const WRITE_PERMISSIONS = ['finance:write', 'finance_income:write']
-const DELETE_PERMISSIONS = ['finance:delete', 'finance_income:delete']
+const READ_PERMISSIONS = ['finance_income:read']
+const FORM_PERMISSIONS = ['finance_income:read', 'finance_income:create', 'finance_income:update']
+const CREATE_PERMISSIONS = ['finance_income:create']
+const UPDATE_PERMISSIONS = ['finance_income:update']
+const MARK_PAID_PERMISSIONS = ['finance_income:mark_paid']
+const DELETE_PERMISSIONS = ['finance_income:delete']
 const DEFAULT_PAGE_SIZE = 10
 const MAX_PAGE_SIZE = 100
 const STATUSES = new Set(['PAID', 'PARTIAL', 'PENDING'])
@@ -506,7 +509,7 @@ export const getFinanceIncomes = async (payload = {}) => {
 }
 
 export const getFinanceIncomeFormOptions = async (payload = {}) => {
-  const context = await getContext(payload, READ_PERMISSIONS)
+  const context = await getContext(payload, FORM_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
@@ -612,7 +615,7 @@ export const getFinanceIncomeDetail = async (id, payload = {}) => {
 }
 
 export const createFinanceIncome = async (payload = {}) => {
-  const context = await getContext(payload, WRITE_PERMISSIONS)
+  const context = await getContext(payload, CREATE_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
@@ -668,7 +671,7 @@ export const createFinanceIncome = async (payload = {}) => {
 }
 
 export const updateFinanceIncome = async (id, payload = {}) => {
-  const context = await getContext(payload, WRITE_PERMISSIONS)
+  const context = await getContext(payload, UPDATE_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
@@ -735,7 +738,7 @@ export const updateFinanceIncome = async (id, payload = {}) => {
 }
 
 export const markFinanceIncomePaid = async (id, payload = {}) => {
-  const context = await getContext(payload, WRITE_PERMISSIONS)
+  const context = await getContext(payload, MARK_PAID_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 

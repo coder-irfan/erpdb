@@ -127,7 +127,7 @@ const NotificationDropdown = ({ dictionary: providedDictionary }) => {
               height: 15,
               minWidth: 15,
               padding: '0 3px',
-              right: -1,
+              insetInlineEnd: -1,
               top: 1
             }
           }}

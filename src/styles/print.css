@@ -1,5 +1,6 @@
 .enterprise-section-title {
-  margin: 0 0 0.75rem;
+  margin-block: 0 0.75rem;
+  margin-inline: 0;
   border-bottom: 1px solid #d1d5db;
   padding-bottom: 0.25rem;
   color: #374151;
@@ -30,13 +31,15 @@
 }
 
 .enterprise-legal-content p {
-  margin: 0 0 0.75rem;
+  margin-block: 0 0.75rem;
+  margin-inline: 0;
 }
 
 .enterprise-legal-content h1,
 .enterprise-legal-content h2,
 .enterprise-legal-content h3 {
-  margin: 1.25rem 0 0.625rem;
+  margin-block: 1.25rem 0.625rem;
+  margin-inline: 0;
   color: #1f2937;
   font-weight: 700;
   line-height: 1.3;

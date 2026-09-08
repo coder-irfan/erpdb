@@ -50,7 +50,8 @@ const UsersTable = ({
   onRoleChange,
   onInvitationRevoke,
   onUserAccessRemove,
-  translations
+  translations,
+  capabilities
 }) => {
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(0)
@@ -143,20 +144,20 @@ const UsersTable = ({
     return (
       <EntityActionsMenu
         actions={[
-          {
+          capabilities.usersAssignRole && {
             label: translations.editUserRole,
             icon: 'tabler-user-cog',
             disabled: protectedUser || busyUserId === user.id,
             onClick: () => openRoleDialog(user)
           },
-          user.status === 'PENDING_ACTIVATION' && {
+          capabilities.usersRevokeInvitation && user.status === 'PENDING_ACTIVATION' && {
             label: translations.revokeInvitation,
             icon: 'tabler-mail-x',
             color: 'error',
             disabled: protectedUser || busyUserId === user.id,
             onClick: () => setConfirmAction({ type: 'revoke', user })
           },
-          user.status !== 'PENDING_ACTIVATION' && {
+          capabilities.usersRemoveAccess && user.status !== 'PENDING_ACTIVATION' && {
             label: translations.removeUserAccess,
             icon: 'tabler-user-x',
             color: 'error',
@@ -165,7 +166,7 @@ const UsersTable = ({
           }
         ]}
         statusOptions={
-          currentStatusIsSelectable
+          capabilities.usersChangeStatus && currentStatusIsSelectable
             ? ['ACTIVE', 'INACTIVE', 'SUSPENDED'].map(status => ({ id: status, label: translations.status[status] }))
             : []
         }
@@ -193,14 +194,14 @@ const UsersTable = ({
               className='is-full sm:is-[300px]'
               slotProps={{ input: { startAdornment: <i className='tabler-search text-textSecondary' /> } }}
             />
-            <Button
+            {capabilities.usersInvite && <Button
               variant='contained'
               startIcon={<i className='tabler-user-plus' />}
               onClick={onInvite}
               className='is-full sm:is-auto'
             >
               {translations.inviteUser}
-            </Button>
+            </Button>}
           </div>
         </CardContent>
         <ResponsiveDataTable

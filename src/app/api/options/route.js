@@ -8,9 +8,8 @@ import { prisma } from '@/libs/prisma'
 import { inventoryCategorySchema } from '@/schemas/inventory'
 
 const OPTION_TYPE = 'INVENTORY_CATEGORY'
-const READ_PERMISSIONS = ['options:read', 'finance:read', 'finance_inventory:read']
-const WRITE_PERMISSIONS = ['options:write', 'finance:write', 'finance_inventory:write']
-const DELETE_PERMISSIONS = ['options:delete', 'finance:delete', 'finance_inventory:delete']
+const READ_PERMISSIONS = ['options_inventory_categories:read']
+const MANAGE_PERMISSIONS = ['options_inventory_categories:manage']
 const localeFrom = value => (['en', 'fa', 'ps'].includes(value) ? value : 'en')
 const errorResponse = (error, status, code) => Response.json({ success: false, error, code }, { status })
 const optionSelect = { id: true, category: true, label: true, value: true, description: true, is_active: true, is_default: true, sort_order: true, created_at: true }
@@ -48,7 +47,7 @@ export async function POST(request) {
 
   try { payload = await request.json() } catch { return errorResponse('Invalid request body.', 400, 'INVALID_REQUEST') }
 
-  const context = await getContext(request, WRITE_PERMISSIONS, payload)
+  const context = await getContext(request, MANAGE_PERMISSIONS, payload)
 
   if (context.error) return context.error
 
@@ -79,7 +78,7 @@ export async function PUT(request) {
 
   try { payload = await request.json() } catch { return errorResponse('Invalid request body.', 400, 'INVALID_REQUEST') }
 
-  const context = await getContext(request, WRITE_PERMISSIONS, payload)
+  const context = await getContext(request, MANAGE_PERMISSIONS, payload)
 
   if (context.error) return context.error
 
@@ -115,7 +114,7 @@ export async function PATCH(request) {
 
   try { payload = await request.json() } catch { return errorResponse('Invalid request body.', 400, 'INVALID_REQUEST') }
 
-  const context = await getContext(request, WRITE_PERMISSIONS, payload)
+  const context = await getContext(request, MANAGE_PERMISSIONS, payload)
 
   if (context.error) return context.error
 
@@ -140,7 +139,7 @@ export async function PATCH(request) {
 }
 
 export async function DELETE(request) {
-  const context = await getContext(request, DELETE_PERMISSIONS)
+  const context = await getContext(request, MANAGE_PERMISSIONS)
 
   if (context.error) return context.error
 

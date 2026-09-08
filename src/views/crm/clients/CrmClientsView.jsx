@@ -26,7 +26,16 @@ const EMPTY = {
   options: { staff: [], countries: [] }
 }
 
-const CrmClientsView = ({ locale, dictionary, currencyCode, canWrite, canDelete }) => {
+const CrmClientsView = ({
+  locale,
+  dictionary,
+  currencyCode,
+  canCreate,
+  canUpdate,
+  canLogActivity,
+  canDelete,
+  detailPermissions
+}) => {
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const [managerId, setManagerId] = useState('')
@@ -194,7 +203,7 @@ const CrmClientsView = ({ locale, dictionary, currencyCode, canWrite, canDelete 
                 <MenuItem value='INACTIVE'>{dictionary.status.INACTIVE}</MenuItem>
               </CustomTextField>
             </TableFiltersPopover>
-            {canWrite && (
+            {canCreate && (
               <Button
                 variant='contained'
                 startIcon={<i className='tabler-plus' />}
@@ -217,7 +226,9 @@ const CrmClientsView = ({ locale, dictionary, currencyCode, canWrite, canDelete 
           locale={locale}
           currencyCode={currencyCode}
           dictionary={dictionary}
-          canWrite={canWrite}
+          canCreate={canCreate}
+          canUpdate={canUpdate}
+          canLogActivity={canLogActivity}
           canDelete={canDelete}
           statusUpdating={statusUpdating}
           onPageChange={(_, next) => setPage(next)}
@@ -254,7 +265,9 @@ const CrmClientsView = ({ locale, dictionary, currencyCode, canWrite, canDelete 
         locale={locale}
         currencyCode={currencyCode}
         dictionary={dictionary}
-        canWrite={canWrite}
+        canUpdate={canUpdate}
+        canLogActivity={canLogActivity}
+        detailPermissions={detailPermissions}
         onClose={() => setDetailId(null)}
         onEdit={edit}
         onActivity={setActivityClient}

@@ -61,12 +61,12 @@ const horizontalMenuData = dictionary => [
       {
         label: dictionary.navigation.contractInvoices,
         href: '/contracts/invoices',
-        permission: 'contracts:read'
+        permission: 'contracts_invoice:read'
       },
       {
         label: dictionary.navigation.otherContracts,
         href: '/contracts/others',
-        permission: 'contracts:read'
+        permission: 'contracts_other:read'
       }
     ]
   },
@@ -106,22 +106,22 @@ const horizontalMenuData = dictionary => [
       {
         label: dictionary.navigation.incomes,
         href: '/finance/income',
-        permission: 'finance:read'
+        permission: 'finance_income:read'
       },
       {
         label: dictionary.navigation.expenses,
         href: '/finance/expenses',
-        permission: 'finance:read'
+        permission: 'finance_expense:read'
       },
       {
         label: dictionary.navigation.salary,
         href: '/finance/salary',
-        permission: 'finance:read'
+        permission: 'finance_salary:read'
       },
       {
         label: dictionary.navigation.loans,
         href: '/finance/loans',
-        permission: 'finance:read'
+        permission: 'finance_loan:read'
       },
       {
         label: dictionary.navigation.inventory,
@@ -148,17 +148,17 @@ const horizontalMenuData = dictionary => [
           {
             label: dictionary.navigation.staffPositions,
             href: '/options/hrm/positions',
-            permission: 'options:read'
+            permission: 'options_hrm_positions:read'
           },
           {
             label: dictionary.navigation.leaveTypes,
             href: '/options/hrm/leave-types',
-            permission: 'hrm_leave:read'
+            permission: 'options_hrm_leave_types:read'
           },
           {
             label: dictionary.navigation.payrollOptions,
             href: '/options/hrm/payroll',
-            permission: 'options:read'
+            permission: 'options_hrm_payroll:read'
           }
         ]
       },
@@ -170,12 +170,12 @@ const horizontalMenuData = dictionary => [
           {
             label: dictionary.navigation.crmLeadOptions,
             href: '/options/crm/leads',
-            permission: 'options:read'
+            permission: 'options_crm_leads:read'
           },
           {
             label: dictionary.navigation.crmVisitorOptions,
             href: '/options/crm/visitors',
-            permission: 'options:read'
+            permission: 'options_crm_visitors:read'
           }
         ]
       },
@@ -187,27 +187,27 @@ const horizontalMenuData = dictionary => [
           {
             label: dictionary.navigation.contractTypes,
             href: '/options/contract-management/contract-types',
-            permission: 'options:read'
+            permission: 'options_contract_types:read'
           },
           {
             label: dictionary.navigation.contractTemplates,
             href: '/options/contract-management/contract-templates',
-            permission: 'options:read'
+            permission: 'options_contract_templates:read'
           },
           {
             label: dictionary.navigation.contractOptions,
             href: '/options/contract-management/contracts',
-            permission: 'options:read'
+            permission: 'options_contract_policies:read'
           },
           {
             label: dictionary.navigation.contractCountries,
             href: '/options/contract-management/countries',
-            permission: 'options:read'
+            permission: 'options_contract_countries:read'
           },
           {
             label: dictionary.navigation.invoiceOptions,
             href: '/options/contract-management/invoices',
-            permission: 'options:read'
+            permission: 'options_invoices:read'
           }
         ]
       },
@@ -219,17 +219,17 @@ const horizontalMenuData = dictionary => [
           {
             label: dictionary.navigation.inventoryCategories,
             href: '/options/finance-management/inventory-categories',
-            permission: 'finance_inventory:read'
+            permission: 'options_inventory_categories:read'
           },
           {
             label: dictionary.navigation.incomeCategories,
             href: '/options/finance/income-categories',
-            permission: 'options:read'
+            permission: 'options_income_categories:read'
           },
           {
             label: dictionary.navigation.expenseCategories,
             href: '/options/finance-management/expense-categories',
-            permission: 'options:read'
+            permission: 'options_expense_categories:read'
           }
         ]
       }
@@ -243,23 +243,22 @@ const horizontalMenuData = dictionary => [
       {
         label: dictionary.navigation.companySetup,
         href: '/setup/company-setup',
-        permission: 'setup.company.manage'
+        permission: 'setup_company:read'
       },
       {
         label: dictionary.emailSettings.menuTitle,
         href: '/setup/email-settings',
-        permission: 'setup.company.manage'
+        permission: 'setup_email:read'
       },
       {
         label: dictionary.navigation.rolesPermissions,
         href: '/setup/roles',
-        permission: 'settings_roles:manage'
+        permission: 'settings_roles:read'
       },
       {
         label: dictionary.navigation.systemAuditLogs,
         href: '/setup/audit-logs',
-        permission: 'audit:read',
-        roles: ['super_admin']
+        permission: 'audit:read'
       }
     ]
   }

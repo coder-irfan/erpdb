@@ -41,7 +41,7 @@ const EMPTY_DATA = {
   options: { statuses: [], paymentMethods: [], staff: [], baseCurrency: 'AFN', exchangeRate: '65.0000' }
 }
 
-const FinanceLoansView = ({ locale, dictionary, canWrite, canManageStatus, setup }) => {
+const FinanceLoansView = ({ locale, dictionary, canCreate, canChangeStatus, canApproveAndDisburse, canRepay, canPrint, setup }) => {
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const [statusId, setStatusId] = useState('')
@@ -210,7 +210,7 @@ const FinanceLoansView = ({ locale, dictionary, canWrite, canManageStatus, setup
                 </Button>
               )}
             </TableFiltersPopover>
-            {canWrite && (
+            {canCreate && (
               <Button
                 variant='contained'
                 startIcon={<i className='tabler-plus' />}
@@ -231,8 +231,10 @@ const FinanceLoansView = ({ locale, dictionary, canWrite, canManageStatus, setup
           rowsPerPage={rowsPerPage}
           locale={locale}
           dictionary={dictionary}
-          canWrite={canWrite}
-          canManageStatus={canManageStatus}
+          canChangeStatus={canChangeStatus}
+          canApproveAndDisburse={canApproveAndDisburse}
+          canRepay={canRepay}
+          canPrint={canPrint}
           statusUpdating={statusUpdating}
           onPageChange={(_, value) => setPage(value)}
           onRowsPerPageChange={event => {

@@ -85,7 +85,7 @@ const AppFullCalendar = styled('div')(({ theme }) => ({
           backgroundColor: 'transparent !important',
           marginInlineEnd: theme.spacing(2),
           color: 'var(--mui-palette-text-secondary) !important',
-          marginLeft: `${theme.spacing(-2)} !important`,
+          marginInlineStart: `${theme.spacing(-2)} !important`,
           padding: `${theme.spacing(1.25, 2)} !important`,
           '&:focus': {
             outline: 0,
@@ -95,7 +95,7 @@ const AppFullCalendar = styled('div')(({ theme }) => ({
             backgroundColor: 'transparent !important'
           },
           '& + div': {
-            marginLeft: 0
+            marginInlineStart: 0
           }
         },
         '.fc-dayGridMonth-button, .fc-timeGridWeek-button, .fc-timeGridDay-button, & .fc-listMonth-button': {
@@ -114,7 +114,7 @@ const AppFullCalendar = styled('div')(({ theme }) => ({
         }
       },
       '& > * > :not(:first-of-type)': {
-        marginLeft: 0
+        marginInlineStart: 0
       },
       '& .fc-toolbar-title': {
         marginInline: theme.spacing(4),
@@ -129,8 +129,7 @@ const AppFullCalendar = styled('div')(({ theme }) => ({
     '& tbody td, & thead th': {
       borderColor: 'var(--mui-palette-divider)',
       '&.fc-col-header-cell': {
-        borderLeft: 0,
-        borderRight: 0
+        borderInline: 0
       },
       '&[role="presentation"]': {
         borderInline: 0
@@ -324,8 +323,7 @@ const AppFullCalendar = styled('div')(({ theme }) => ({
     '& .fc-timegrid': {
       '& .fc-scrollgrid-section': {
         '& .fc-col-header-cell, & .fc-timegrid-axis': {
-          borderLeft: 0,
-          borderRight: 0,
+          borderInline: 0,
           background: 'transparent',
           borderColor: 'var(--mui-palette-divider)'
         },
@@ -356,12 +354,12 @@ const AppFullCalendar = styled('div')(({ theme }) => ({
           height: '3rem',
           borderColor: 'var(--mui-palette-divider)',
           '&.fc-timegrid-slot-label': {
-            borderRight: 0,
+            borderInlineEnd: 0,
             padding: theme.spacing(2),
             verticalAlign: 'top'
           },
           '&.fc-timegrid-slot-lane': {
-            borderLeft: 0
+            borderInlineStart: 0
           },
           '& .fc-timegrid-slot-label-frame': {
             textAlign: 'center',
@@ -437,7 +435,8 @@ const AppFullCalendar = styled('div')(({ theme }) => ({
       '& .fc-list-event-title': {
         ...theme.typography.body1,
         color: 'var(--mui-palette-text-secondary) !important',
-        padding: theme.spacing(2, 4, 2, 2)
+        paddingBlock: theme.spacing(2),
+        paddingInline: theme.spacing(2, 4)
       },
       '& .fc-list-event-time': {
         ...theme.typography.body1,
@@ -479,7 +478,7 @@ const AppFullCalendar = styled('div')(({ theme }) => ({
         display: 'none'
       },
       '& .fc-toolbar-title': {
-        marginLeft: 0
+        marginInlineStart: 0
       }
     }
   }

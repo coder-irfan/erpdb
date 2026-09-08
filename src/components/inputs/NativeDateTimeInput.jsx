@@ -93,7 +93,7 @@ const NativeDateTimeInput = forwardRef(function NativeDateTimeInput(
         disabled={disabled}
         required={required}
         aria-invalid={error || undefined}
-        className={`h-9 w-full rounded-lg border bg-backgroundPaper px-2.5 text-sm font-medium text-textPrimary outline-none transition-all [color-scheme:light] focus:border-primary focus:ring-2 focus:ring-primary/30 disabled:pointer-events-none disabled:bg-backgroundDefault disabled:opacity-30 dark:[color-scheme:dark] ${
+        className={`bidi-ltr h-9 w-full rounded-lg border bg-backgroundPaper px-2.5 text-sm font-medium text-textPrimary outline-none transition-all [color-scheme:light] focus:border-primary focus:ring-2 focus:ring-primary/30 disabled:pointer-events-none disabled:bg-backgroundDefault disabled:opacity-30 dark:[color-scheme:dark] ${
           error ? 'border-error' : 'border-divider'
         }`}
       />

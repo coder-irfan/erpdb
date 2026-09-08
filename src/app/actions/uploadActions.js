@@ -206,42 +206,30 @@ const SVG_ALLOWED_ATTRIBUTES = [
   'yChannelSelector'
 ]
 
-const GENERAL_UPLOAD_PERMISSIONS = [
-  'hrm:write',
-  'projects:write',
-  'contracts:write',
-  'crm:write',
-  'tasks:write',
-  'finance:write',
-  'options:write',
-  'setup:manage',
-  'settings:manage'
-]
-
 const UPLOAD_POLICIES = {
   favicon: {
     allowedMimeTypes: FAVICON_MIME_TYPES,
     directory: 'favicons',
     maxSizeMB: MAX_FAVICON_SIZE_MB,
-    permissions: ['setup:manage', 'settings:manage']
+    permissions: ['setup_branding:update']
   },
   image: {
     allowedMimeTypes: IMAGE_MIME_TYPES,
     directory: 'images',
     maxSizeMB: MAX_GENERAL_UPLOAD_SIZE_MB,
-    permissions: GENERAL_UPLOAD_PERMISSIONS
+    permissions: ['setup_company:update']
   },
   expenseReceipt: {
     allowedMimeTypes: [...IMAGE_MIME_TYPES, 'application/pdf'],
     directory: 'expense-receipts',
     maxSizeMB: 4,
-    permissions: ['finance:write', 'finance_expense:write']
+    permissions: ['finance_expense:create', 'finance_expense:update']
   },
   logo: {
     allowedMimeTypes: IMAGE_MIME_TYPES,
     directory: 'logos',
     maxSizeMB: MAX_LOGO_SIZE_MB,
-    permissions: ['setup:manage', 'settings:manage']
+    permissions: ['setup_branding:update']
   },
   profile: {
     allowedMimeTypes: IMAGE_MIME_TYPES,
@@ -253,7 +241,7 @@ const UPLOAD_POLICIES = {
     allowedMimeTypes: [...IMAGE_MIME_TYPES, 'application/pdf'],
     directory: 'task-attachments',
     maxSizeMB: 4,
-    permissions: ['tasks:write', 'tasks:read_assigned']
+    permissions: ['tasks_attachments:manage']
   }
 }
 

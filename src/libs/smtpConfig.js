@@ -7,7 +7,9 @@ import { decryptSmtpPassword } from '@/libs/smtpEncryption'
 
 export const SMTP_CONFIG_ID = 'global'
 export const SMTP_PASSWORD_MASK = '••••••••••••'
-export const SMTP_MANAGE_PERMISSIONS = ['setup.company.manage']
+export const SMTP_READ_PERMISSIONS = ['setup_email:read']
+export const SMTP_UPDATE_PERMISSIONS = ['setup_email:update']
+export const SMTP_TEST_PERMISSIONS = ['setup_email:test']
 
 const isConfigured = config =>
   Boolean(

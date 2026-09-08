@@ -185,7 +185,7 @@ const TimePickerInput = forwardRef(function TimePickerInput(
           maxLength={5}
           onChange={updateDisplayTime}
           onBlur={commitDisplayTime}
-          className='min-w-0 flex-1 bg-transparent text-sm font-medium tabular-nums text-textPrimary outline-none placeholder:text-textDisabled'
+          className='bidi-ltr min-w-0 flex-1 bg-transparent text-sm font-medium tabular-nums text-textPrimary outline-none placeholder:text-textDisabled'
         />
         <button
           type='button'

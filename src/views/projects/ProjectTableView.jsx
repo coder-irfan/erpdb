@@ -33,18 +33,18 @@ const chipProps = option => {
   return { color: CHIP_COLORS[option.value] || 'default' }
 }
 
-const ProjectTableView = ({ data, loading, statusUpdating, page, rowsPerPage, locale, dictionary, canWrite, canDelete, statusOptions, onPageChange, onRowsPerPageChange, onView, onEdit, onMembers, onDelete, onStatusChange, onAdd }) => {
+const ProjectTableView = ({ data, loading, statusUpdating, page, rowsPerPage, locale, dictionary, canCreate, canUpdate, canChangeStatus, canManageMembers, canDelete, statusOptions, onPageChange, onRowsPerPageChange, onView, onEdit, onMembers, onDelete, onStatusChange, onAdd }) => {
   const renderActions = project => (
     <EntityActionsMenu
       locale={locale}
       moreActionsLabel={dictionary.table.actions}
       actions={[
         { label: dictionary.actions.view, icon: 'tabler-eye', onClick: () => onView(project) },
-        canWrite && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => onEdit(project) },
-        canWrite && { label: dictionary.actions.manageMembers, icon: 'tabler-users-plus', onClick: () => onMembers(project) },
+        canUpdate && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => onEdit(project) },
+        canManageMembers && { label: dictionary.actions.manageMembers, icon: 'tabler-users-plus', onClick: () => onMembers(project) },
         canDelete && { label: dictionary.actions.delete, icon: 'tabler-trash', color: 'error', onClick: () => onDelete(project) }
       ]}
-      statusOptions={canWrite ? statusOptions : []}
+      statusOptions={canChangeStatus ? statusOptions : []}
       currentStatus={project.status_id}
       statusDisabled={statusUpdating === project.id}
       changeStatusLabel={dictionary.actions.changeStatus}
@@ -102,8 +102,8 @@ const ProjectTableView = ({ data, loading, statusUpdating, page, rowsPerPage, lo
           icon: 'tabler-folders-off',
           title: dictionary.empty.title,
           description: dictionary.empty.description,
-          actionLabel: canWrite ? dictionary.actions.add : undefined,
-          onAction: canWrite ? onAdd : undefined
+          actionLabel: canCreate ? dictionary.actions.add : undefined,
+          onAction: canCreate ? onAdd : undefined
         }}
       >
         <div className='no-scrollbar overflow-x-auto scroll-smooth'>
@@ -113,7 +113,7 @@ const ProjectTableView = ({ data, loading, statusUpdating, page, rowsPerPage, lo
         </tr></thead>
         <tbody>
           {loading ? <TableSkeletonRows columns={8} /> : data.projects.length === 0 ? (
-            <TableEmptyStateRow colSpan={8} icon='tabler-folders-off' title={dictionary.empty.title} description={dictionary.empty.description} actionLabel={canWrite ? dictionary.actions.add : null} onAction={canWrite ? onAdd : null} />
+            <TableEmptyStateRow colSpan={8} icon='tabler-folders-off' title={dictionary.empty.title} description={dictionary.empty.description} actionLabel={canCreate ? dictionary.actions.add : null} onAction={canCreate ? onAdd : null} />
           ) : data.projects.map(project => (
             <tr key={project.id} onClick={() => onView(project)}>
               <td><div className='flex min-is-[210px] items-center gap-3'><span className='flex size-9 shrink-0 items-center justify-center rounded bg-primaryLighter text-primary'><i className='tabler-briefcase' /></span><div className='min-is-0'><Chip size='small' variant='tonal' color='primary' label={project.project_code} /><Tooltip title={project.title}><Typography variant='caption' color='text.secondary' className='mt-1 block max-is-[210px] truncate'>{project.title}</Typography></Tooltip></div></div></td>

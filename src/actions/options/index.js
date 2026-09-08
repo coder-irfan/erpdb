@@ -14,9 +14,6 @@ import { createOptionSchema, OPTION_CATEGORY_PATTERN } from '@/schemas/options'
 import { getDictionary } from '@/utils/getDictionary'
 import { parseDurationOption } from '@/utils/contractDuration'
 
-const OPTIONS_READ_PERMISSIONS = ['options:read', 'options:write']
-const OPTIONS_WRITE_PERMISSIONS = ['options:write', 'options:create', 'options:update']
-const OPTIONS_DELETE_PERMISSIONS = ['options:write', 'options:delete']
 const DEFAULT_PAGE_SIZE = 10
 const MAX_PAGE_SIZE = 100
 
@@ -41,6 +38,28 @@ const CATEGORY_PATHS = {
   PAYMENT_METHOD: '/[lang]/options/contract-management/invoices'
 }
 
+const CATEGORY_PERMISSION_KEYS = {
+  STAFF_POSITION: 'options_hrm_positions',
+  LEAVE_TYPE: 'options_hrm_leave_types',
+  PAYROLL_STATUS: 'options_hrm_payroll',
+  PAYROLL_PAYMENT_METHOD: 'options_hrm_payroll',
+  LEAD_STATUS: 'options_crm_leads',
+  LEAD_SOURCE: 'options_crm_leads',
+  VISITOR_PURPOSE: 'options_crm_visitors',
+  CONTRACT_TYPE_HRM: 'options_contract_types',
+  CONTRACT_TYPE_CUSTOMER: 'options_contract_types',
+  CONTRACT_TYPE_OTHER: 'options_contract_types',
+  CONTRACT_POLICY: 'options_contract_templates',
+  CONTRACT_CLAUSE: 'options_contract_policies',
+  CONTRACT_DURATION: 'options_contract_policies',
+  COUNTRY: 'options_contract_countries',
+  INVOICE_STATUS: 'options_invoices',
+  PAYMENT_METHOD: 'options_invoices',
+  INVENTORY_CATEGORY: 'options_inventory_categories',
+  INCOME_TYPE: 'options_income_categories',
+  EXPENSE_TYPE: 'options_expense_categories'
+}
+
 const normalizeLocale = locale => (i18n.locales.includes(locale) ? locale : i18n.defaultLocale)
 const normalizeId = value => (typeof value === 'string' ? value.trim() : '')
 const isValidCategory = category => typeof category === 'string' && OPTION_CATEGORY_PATTERN.test(category)
@@ -53,8 +72,14 @@ const immutableStatusError = translations => ({
     'System workflow statuses are fixed by the application and cannot be changed from options.'
 })
 
+const getCategoryPermission = (category, action) => {
+  const key = CATEGORY_PERMISSION_KEYS[category]
+
+  return key ? [`${key}:${action}`] : ['options:read']
+}
+
 const getReadPermissions = category => [
-  ...OPTIONS_READ_PERMISSIONS,
+  ...getCategoryPermission(category, 'read'),
   ...(category === 'STAFF_POSITION' ? ['hrm:read', 'hrm:write'] : []),
   ...(category === 'LEAVE_TYPE' ? ['hrm:read', 'hrm:write', 'hrm_leave:read', 'hrm_leave:write'] : []),
   ...(category.startsWith('PAYROLL_') ? ['hrm_payroll:read', 'hrm_payroll:write'] : []),
@@ -255,7 +280,7 @@ export const getOptionsByCategory = async (category, payload = {}) => {
 
 export const getOptionsListPaginated = async (payload = {}) => {
   const category = typeof payload.category === 'string' ? payload.category : ''
-  const context = await getActionContext(payload, getReadPermissions(category))
+  const context = await getActionContext(payload, getCategoryPermission(category, 'read'))
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
@@ -306,7 +331,7 @@ export const getOptionsListPaginated = async (payload = {}) => {
 }
 
 export const createOption = async (payload = {}) => {
-  const context = await getActionContext(payload, OPTIONS_WRITE_PERMISSIONS)
+  const context = await getActionContext(payload, getCategoryPermission(payload?.category, 'manage'))
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
@@ -388,7 +413,7 @@ export const createOption = async (payload = {}) => {
 }
 
 export const updateOption = async (id, payload = {}) => {
-  const context = await getActionContext(payload, OPTIONS_WRITE_PERMISSIONS)
+  const context = await getActionContext(payload, getCategoryPermission(payload?.category, 'manage'))
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
@@ -483,27 +508,31 @@ export const updateOption = async (id, payload = {}) => {
 }
 
 export const toggleOptionStatus = async (id, isActive, payload = {}) => {
-  const context = await getActionContext(payload, OPTIONS_WRITE_PERMISSIONS)
+  const optionId = normalizeId(id)
+
+  const currentOption = optionId
+    ? await prisma.option.findUnique({ where: { id: optionId }, select: { category: true } })
+    : null
+
+  const context = await getActionContext(payload, getCategoryPermission(currentOption?.category, 'manage'))
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
-
-  const optionId = normalizeId(id)
 
   if (!optionId || typeof isActive !== 'boolean') {
     return { success: false, code: 'INVALID_STATUS', error: context.translations.validation.statusInvalid }
   }
 
   try {
-    const currentOption = await prisma.option.findUnique({
+    const existingOption = await prisma.option.findUnique({
       where: { id: optionId },
       select: { id: true, category: true }
     })
 
-    if (!currentOption) {
+    if (!existingOption) {
       return { success: false, code: 'OPTION_NOT_FOUND', error: context.translations.messages.notFound }
     }
 
-    if (isSystemStatusCategory(currentOption.category)) return immutableStatusError(context.translations)
+    if (isSystemStatusCategory(existingOption.category)) return immutableStatusError(context.translations)
 
     const option = await prisma.$transaction(async transaction => {
       const updatedOption = await transaction.option.update({ where: { id: optionId }, data: { is_active: isActive } })
@@ -529,11 +558,15 @@ export const toggleOptionStatus = async (id, isActive, payload = {}) => {
 }
 
 export const deleteOption = async (id, payload = {}) => {
-  const context = await getActionContext(payload, OPTIONS_DELETE_PERMISSIONS)
+  const optionId = normalizeId(id)
+
+  const currentOption = optionId
+    ? await prisma.option.findUnique({ where: { id: optionId }, select: { category: true } })
+    : null
+
+  const context = await getActionContext(payload, getCategoryPermission(currentOption?.category, 'manage'))
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
-
-  const optionId = normalizeId(id)
 
   if (!optionId) return { success: false, code: 'OPTION_NOT_FOUND', error: context.translations.messages.notFound }
 

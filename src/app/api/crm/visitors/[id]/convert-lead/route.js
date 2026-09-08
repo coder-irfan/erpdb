@@ -2,7 +2,7 @@ import sanitizeHtml from 'sanitize-html'
 
 import { authorizeAction } from '@/libs/actionAuthorization'
 import { getCompanySetupRecord } from '@/libs/companySetup'
-import { CRM_VISITOR_WRITE_PERMISSIONS } from '@/libs/crmVisitors'
+import { CRM_VISITOR_CONVERT_PERMISSIONS } from '@/libs/crmVisitors'
 import { prisma } from '@/libs/prisma'
 import { getDictionary } from '@/utils/getDictionary'
 
@@ -13,7 +13,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export async function POST(request, context) {
   const locale = localeFrom(request.nextUrl.searchParams.get('locale'))
-  const [authorization, appDictionary] = await Promise.all([authorizeAction(CRM_VISITOR_WRITE_PERMISSIONS), getDictionary(locale)])
+  const [authorization, appDictionary] = await Promise.all([authorizeAction(CRM_VISITOR_CONVERT_PERMISSIONS), getDictionary(locale)])
   const dictionary = appDictionary.crmVisitors
 
   if (!authorization.authorized) return errorResponse(authorization.code === 'FORBIDDEN' ? dictionary.messages.forbidden : dictionary.messages.unauthenticated, authorization.code === 'FORBIDDEN' ? 403 : 401, authorization.code)

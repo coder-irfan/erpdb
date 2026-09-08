@@ -29,12 +29,12 @@ const DualCurrencyAmount = ({
 
   return (
     <span className={`inline-flex flex-col ${className}`.trim()}>
-      <span className={`whitespace-nowrap font-semibold ${primaryClassName}`.trim()}>
+      <bdi dir='ltr' className={`bidi-ltr whitespace-nowrap font-semibold ${primaryClassName}`.trim()}>
         {formatCurrency(baseAmount, locale, SYSTEM_BASE_CURRENCY, displayCurrency)}
-      </span>
-      <span className={`whitespace-nowrap text-xs font-normal text-textSecondary ${secondaryClassName}`.trim()}>
+      </bdi>
+      <bdi dir='ltr' className={`bidi-ltr whitespace-nowrap text-xs font-normal text-textSecondary ${secondaryClassName}`.trim()}>
         ({formatCurrency(baseAmount, locale, SYSTEM_BASE_CURRENCY, equivalentCurrency)})
-      </span>
+      </bdi>
     </span>
   )
 }

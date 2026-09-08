@@ -516,6 +516,14 @@
     "title": "Email & SMTP Settings",
     "description": "Configure the SMTP account used for password resets, invitations, and system notifications.",
     "loading": "Loading SMTP settings...",
+    "sections": {
+      "connection": "Server connection",
+      "connectionDescription": "Enter the credentials provided by your email service.",
+      "sender": "Sender identity",
+      "senderDescription": "Choose the name and address recipients will see.",
+      "delivery": "Security and delivery",
+      "testing": "Test and apply"
+    },
     "fields": {
       "host": "SMTP Host",
       "port": "Port",
@@ -535,6 +543,7 @@
     },
     "safety": {
       "criticalWarning": "Warning: SMTP settings control system-wide email delivery (password resets, invoices, notifications). Test connections before saving.",
+      "compactNotice": "These settings affect all system emails. Test credential changes before saving.",
       "credentialsModified": "Credentials modified. Please run ‘Send Test Email’ to verify the connection before saving.",
       "credentialsValidated": "Connection verified for the updated credentials. You can now save your changes."
     },
@@ -545,6 +554,8 @@
       "cancel": "Cancel"
     },
     "status": {
+      "activeLabel": "Active",
+      "inactiveLabel": "Inactive / ENV Fallback",
       "active": "Dynamic SMTP is active. System email will use this database configuration.",
       "inactive": "Dynamic SMTP is inactive. System email will use the server environment fallback."
     },
@@ -552,6 +563,7 @@
       "save": "Save Changes",
       "saving": "Saving...",
       "test": "Send Test Email",
+      "testChanges": "Test Changes",
       "testing": "Testing connection...",
       "close": "Close"
     },

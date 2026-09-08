@@ -29,7 +29,7 @@ const EMPTY = {
   options: { statuses: [], sources: [], staff: [], countries: [] }
 }
 
-const CrmLeadsView = ({ locale, dictionary, currencyCode, canWrite, canDelete }) => {
+const CrmLeadsView = ({ locale, dictionary, currencyCode, canCreate, canUpdate, canChangeStatus, canConvert, canReadActivities, canLogActivity, canDelete }) => {
   const [view, setView] = useState('table')
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
@@ -228,7 +228,7 @@ const CrmLeadsView = ({ locale, dictionary, currencyCode, canWrite, canDelete })
                 ))}
               </CustomTextField>
             </TableFiltersPopover>
-            {canWrite && (
+            {canCreate && (
               <Button
                 variant='contained'
                 startIcon={<i className='tabler-plus' />}
@@ -254,7 +254,10 @@ const CrmLeadsView = ({ locale, dictionary, currencyCode, canWrite, canDelete })
             locale={locale}
             currencyCode={currencyCode}
             dictionary={dictionary}
-            canWrite={canWrite}
+            canCreate={canCreate}
+            canUpdate={canUpdate}
+            canConvert={canConvert}
+            canLogActivity={canLogActivity}
             canDelete={canDelete}
             onPageChange={(_, next) => setPage(next)}
             onRowsPerPageChange={event => {
@@ -284,7 +287,8 @@ const CrmLeadsView = ({ locale, dictionary, currencyCode, canWrite, canDelete })
               currencyCode={currencyCode}
               dictionary={dictionary}
               loading={loading}
-              canWrite={canWrite}
+              canChangeStatus={canChangeStatus}
+              canLogActivity={canLogActivity}
               onStatusChange={statusChange}
               onActivity={lead => setActivityLeadId(lead.id)}
             />
@@ -298,6 +302,7 @@ const CrmLeadsView = ({ locale, dictionary, currencyCode, canWrite, canDelete })
         baseCurrency={currencyCode}
         locale={locale}
         dictionary={dictionary}
+        canReadActivities={canReadActivities}
         onClose={() => setDrawerOpen(false)}
         onSaved={loadData}
       />

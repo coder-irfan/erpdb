@@ -1,14 +1,14 @@
 import { authorizeAction } from '@/libs/actionAuthorization'
 import { prisma } from '@/libs/prisma'
 import { encryptSmtpPassword } from '@/libs/smtpEncryption'
-import { SMTP_CONFIG_ID, SMTP_MANAGE_PERMISSIONS, SMTP_PASSWORD_MASK } from '@/libs/smtpConfig'
+import { SMTP_CONFIG_ID, SMTP_PASSWORD_MASK, SMTP_READ_PERMISSIONS, SMTP_UPDATE_PERMISSIONS } from '@/libs/smtpConfig'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 const errorResponse = (error, status, code) => Response.json({ success: false, error, code }, { status })
 
-const authorize = async () => {
-  const authorization = await authorizeAction(SMTP_MANAGE_PERMISSIONS)
+const authorize = async permissions => {
+  const authorization = await authorizeAction(permissions)
 
   if (authorization.authorized) return { authorization, response: null }
 
@@ -92,7 +92,7 @@ const validatePayload = payload => {
 }
 
 export async function GET() {
-  const { response } = await authorize()
+  const { response } = await authorize(SMTP_READ_PERMISSIONS)
 
   if (response) return response
 
@@ -111,7 +111,7 @@ export async function GET() {
 }
 
 const saveConfig = async request => {
-  const { authorization, response } = await authorize()
+  const { authorization, response } = await authorize(SMTP_UPDATE_PERMISSIONS)
 
   if (response) return response
 

@@ -40,7 +40,7 @@ const EMPTY_OPTIONS = {
   exchangeRate: '65.0000'
 }
 
-const InvoicesView = ({ locale, dictionary, setup, canWrite, canDelete }) => {
+const InvoicesView = ({ locale, dictionary, setup, canCreate, canUpdate, canChangeStatus, canRecordPayment, canDelete, canPrint }) => {
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const [statusId, setStatusId] = useState('')
@@ -280,7 +280,7 @@ const InvoicesView = ({ locale, dictionary, setup, canWrite, canDelete }) => {
                 </Button>
               )}
             </TableFiltersPopover>
-            {canWrite && (
+            {canCreate && (
               <Button variant='contained' startIcon={<i className='tabler-plus' />} onClick={openCreate}>
                 {dictionary.actions.create}
               </Button>
@@ -295,8 +295,12 @@ const InvoicesView = ({ locale, dictionary, setup, canWrite, canDelete }) => {
           rowsPerPage={rowsPerPage}
           locale={locale}
           dictionary={dictionary}
-          canWrite={canWrite}
+          canCreate={canCreate}
+          canUpdate={canUpdate}
+          canChangeStatus={canChangeStatus}
+          canRecordPayment={canRecordPayment}
           canDelete={canDelete}
+          canPrint={canPrint}
           onPageChange={(_, value) => setPage(value)}
           onRowsPerPageChange={event => {
             setRowsPerPage(Number(event.target.value))
@@ -335,7 +339,8 @@ const InvoicesView = ({ locale, dictionary, setup, canWrite, canDelete }) => {
         refreshKey={detailRefreshKey}
         locale={locale}
         dictionary={dictionary}
-        canWrite={canWrite}
+        canRecordPayment={canRecordPayment}
+        canPrint={canPrint}
         onClose={() => setDetailInvoiceId(null)}
         onPrint={invoice => {
           setDetailInvoiceId(null)

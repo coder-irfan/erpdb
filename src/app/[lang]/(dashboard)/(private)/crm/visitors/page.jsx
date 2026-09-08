@@ -13,8 +13,11 @@ const CrmVisitorsPage = async props => {
     <CrmVisitorsView
       locale={lang}
       dictionary={dictionary.crmVisitors}
-      canWrite={hasAnyPermission(session, ['crm:write', 'crm_visitor:write'])}
-      canDelete={hasAnyPermission(session, ['crm:delete', 'crm_visitor:delete'])}
+      canCreate={hasAnyPermission(session, ['crm_visitor:create'])}
+      canUpdate={hasAnyPermission(session, ['crm_visitor:update'])}
+      canCheckout={hasAnyPermission(session, ['crm_visitor:checkout'])}
+      canConvert={hasAnyPermission(session, ['crm_visitor:convert'])}
+      canDelete={hasAnyPermission(session, ['crm_visitor:delete'])}
     />
   )
 }

@@ -41,7 +41,8 @@ const LeadKanbanBoard = ({
   locale,
   currencyCode,
   dictionary,
-  canWrite,
+  canChangeStatus,
+  canLogActivity,
   loading,
   onStatusChange,
   onActivity
@@ -75,7 +76,7 @@ const LeadKanbanBoard = ({
               key={status.id}
               className={`flex h-full min-h-0 min-bs-0 flex-col overflow-hidden rounded-xl p-3 transition-colors ${dropStatusId === status.id ? 'bg-primaryLighter ring-2 ring-primary' : 'bg-actionHover'}`}
               onDragOver={event => {
-                if (canWrite) {
+                if (canChangeStatus) {
                   event.preventDefault()
                   setDropStatusId(status.id)
                 }
@@ -107,7 +108,7 @@ const LeadKanbanBoard = ({
                       <Card
                         key={lead.id}
                         variant='outlined'
-                        draggable={canWrite}
+                        draggable={canChangeStatus}
                         className={`h-auto shrink-0 cursor-pointer transition-all duration-200 hover:shadow-md ${draggingId === lead.id ? 'opacity-40' : ''}`}
                         onDragStart={event => {
                           event.dataTransfer.effectAllowed = 'move'
@@ -117,7 +118,7 @@ const LeadKanbanBoard = ({
                           setDraggingId(null)
                           setDropStatusId(null)
                         }}
-                        onClick={() => onActivity(lead)}
+                        onClick={() => canLogActivity && onActivity(lead)}
                       >
                         <CardContent className='flex flex-col gap-3'>
                           <div>
@@ -166,7 +167,7 @@ const LeadKanbanBoard = ({
                               label={lead.activities.length}
                             />
                           </div>
-                          {canWrite && (
+                          {canChangeStatus && (
                             <CustomTextField
                               select
                               size='small'

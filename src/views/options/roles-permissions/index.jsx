@@ -37,7 +37,8 @@ const RolesPermissionsView = ({
   permissionGroups,
   initialUsers,
   initialStaff,
-  initialError
+  initialError,
+  capabilities
 }) => {
   const [roles, setRoles] = useState(initialRoles)
   const [users, setUsers] = useState(initialUsers)
@@ -223,7 +224,7 @@ const RolesPermissionsView = ({
     <div className='flex flex-col md:gap-4 gap-2'>
       {initialError && <Alert severity='error'>{initialError}</Alert>}
 
-      <div className='flex justify-end'>
+      {capabilities.rolesCreate && <div className='flex justify-end'>
         <Button
           variant='contained'
           startIcon={<i className='tabler-shield-plus' />}
@@ -231,7 +232,7 @@ const RolesPermissionsView = ({
         >
           {dictionary.createRole}
         </Button>
-      </div>
+      </div>}
 
       <div className='grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3'>
         {roles.map(role => {
@@ -285,21 +286,21 @@ const RolesPermissionsView = ({
                       color={role.isActive ? 'primary' : 'secondary'}
                       checked={role.isActive}
                       onChange={() => handleRoleStatusChange(role)}
-                      disabled={isProtected || busyRoleId === role.id}
+                      disabled={!capabilities.rolesChangeStatus || isProtected || busyRoleId === role.id}
                     />
                   }
                   label={role.isActive ? dictionary.activeRole : dictionary.inactiveRole}
                 />
                 <div className='mt-auto flex flex-wrap gap-2'>
-                  <Button
+                  {capabilities.rolesUpdatePermissions && <Button
                     variant='tonal'
                     startIcon={<i className='tabler-edit' />}
                     disabled={isProtected}
                     onClick={() => setPermissionRole(role)}
                   >
                     {dictionary.editPermissions}
-                  </Button>
-                  {!role.isSystem && (
+                  </Button>}
+                  {capabilities.rolesDelete && !role.isSystem && (
                     <Button
                       variant='tonal'
                       color='error'
@@ -317,7 +318,7 @@ const RolesPermissionsView = ({
         })}
       </div>
 
-      <UsersTable
+      {capabilities.usersRead && <UsersTable
         users={users}
         roles={activeRoles}
         locale={locale}
@@ -327,33 +328,34 @@ const RolesPermissionsView = ({
         onInvitationRevoke={handleInvitationRevoke}
         onUserAccessRemove={handleUserAccessRemove}
         translations={dictionary}
-      />
+        capabilities={capabilities}
+      />}
 
-      <PermissionDrawer
+      {capabilities.rolesUpdatePermissions && <PermissionDrawer
         open={Boolean(permissionRole)}
         role={permissionRole}
         groups={permissionGroups}
         onClose={() => setPermissionRole(null)}
         onSave={handlePermissionSave}
         translations={dictionary}
-      />
+      />}
 
-      <CreateRoleDialog
+      {capabilities.rolesCreate && <CreateRoleDialog
         open={createRoleOpen}
         groups={permissionGroups}
         onClose={() => setCreateRoleOpen(false)}
         onSubmit={handleRoleCreate}
         translations={dictionary}
-      />
+      />}
 
-      <InviteUserDialog
+      {capabilities.usersInvite && <InviteUserDialog
         open={inviteOpen}
         roles={activeRoles}
         staff={staff}
         onClose={() => setInviteOpen(false)}
         onSubmit={handleInvite}
         translations={dictionary}
-      />
+      />}
 
       <ConfirmationDeleteModal
         open={Boolean(roleToDelete)}

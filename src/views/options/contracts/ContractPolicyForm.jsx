@@ -35,7 +35,7 @@ import { CONTRACT_TEMPLATE_TOKEN_GROUPS, contractTemplateToken } from '@/utils/c
 import '@/libs/styles/tiptapEditor.css'
 
 const DEFAULT_VALUES = { name: '', category: 'CONTRACT_POLICY', description: '', is_active: true }
-const FONT_FAMILIES = ['Public Sans', 'Peyda', 'Vazirmatn', 'Arial', 'Georgia', 'Times New Roman', 'monospace']
+const FONT_FAMILIES = ['Public Sans', 'IRANYekan', 'Vazirmatn', 'Arial', 'Georgia', 'Times New Roman', 'monospace']
 const FONT_SIZES = ['12px', '14px', '16px', '18px', '20px', '24px', '28px', '32px']
 const LINE_HEIGHTS = ['1', '1.25', '1.5', '1.75', '2']
 const TOKEN_TOOLTIP_PLACEMENT = { en: 'right', fa: 'left', ps: 'left' }

@@ -7,7 +7,6 @@ import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
-import Divider from '@mui/material/Divider'
 import Drawer from '@mui/material/Drawer'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import IconButton from '@mui/material/IconButton'
@@ -61,7 +60,7 @@ const getLocalizedError = (dictionary, result, fallbackKey) => {
   return dictionary.messages[messageKey]
 }
 
-const SmtpSettingsTab = ({ dictionary, locale }) => {
+const SmtpSettingsTab = ({ dictionary, locale, canUpdate, canTest }) => {
   const [form, setForm] = useState(DEFAULT_FORM)
   const [savedForm, setSavedForm] = useState(DEFAULT_FORM)
   const [recipientEmail, setRecipientEmail] = useState('')
@@ -70,6 +69,7 @@ const SmtpSettingsTab = ({ dictionary, locale }) => {
   const [testError, setTestError] = useState(null)
   const [validatedCredentialSignature, setValidatedCredentialSignature] = useState(null)
   const [confirmationOpen, setConfirmationOpen] = useState(false)
+  const [hasSavedConfig, setHasSavedConfig] = useState(false)
 
   const isDirty = useMemo(() => JSON.stringify(form) !== JSON.stringify(savedForm), [form, savedForm])
   const credentialSignature = useMemo(() => getCredentialSignature(form), [form])
@@ -77,7 +77,7 @@ const SmtpSettingsTab = ({ dictionary, locale }) => {
   const credentialsModified = credentialSignature !== savedCredentialSignature
 
   const credentialsNeedTest =
-    credentialsModified && credentialSignature !== validatedCredentialSignature
+    canTest && credentialsModified && credentialSignature !== validatedCredentialSignature
 
   useEffect(() => {
     let active = true
@@ -92,6 +92,7 @@ const SmtpSettingsTab = ({ dictionary, locale }) => {
 
         const nextForm = { ...DEFAULT_FORM, ...result.data }
 
+        setHasSavedConfig(Boolean(nextForm.updatedAt))
         delete nextForm.updatedAt
         setForm(nextForm)
         setSavedForm(nextForm)
@@ -159,6 +160,7 @@ const SmtpSettingsTab = ({ dictionary, locale }) => {
 
     const nextForm = { ...DEFAULT_FORM, ...result.data }
 
+    setHasSavedConfig(Boolean(nextForm.updatedAt))
     delete nextForm.updatedAt
     setForm(nextForm)
     setSavedForm(nextForm)
@@ -246,193 +248,250 @@ const SmtpSettingsTab = ({ dictionary, locale }) => {
 
   if (isLoading) {
     return (
-      <>
-        <Alert severity='warning' variant='filled' className='mb-4'>
-          {dictionary.safety.criticalWarning}
-        </Alert>
-        <Card>
-          <CardContent className='flex flex-col gap-6' aria-label={dictionary.loading}>
-            <div className='flex items-center gap-3'>
-              <Skeleton variant='rounded' width={44} height={44} animation='wave' />
-              <div className='flex-1'>
-                <Skeleton width='38%' height={28} animation='wave' />
-                <Skeleton width='72%' height={20} animation='wave' />
+      <Card>
+        <CardContent className='flex flex-col gap-5' aria-label={dictionary.loading}>
+          <div className='flex items-start gap-3'>
+            <Skeleton variant='rounded' width={44} height={44} animation='wave' className='shrink-0' />
+            <div className='min-w-0 flex-1'>
+              <div className='flex flex-wrap items-center gap-2'>
+                <Skeleton width={230} height={28} animation='wave' />
+                <Skeleton variant='rounded' width={92} height={24} animation='wave' />
+              </div>
+              <Skeleton width='min(100%, 520px)' height={20} animation='wave' />
+            </div>
+          </div>
+          {Array.from({ length: 3 }, (_, sectionIndex) => (
+            <div key={sectionIndex} className='rounded-lg bg-actionHover p-4 sm:p-5'>
+              <Skeleton width={150} height={24} animation='wave' className='mb-4' />
+              <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+                {Array.from({ length: sectionIndex === 0 ? 4 : 2 }, (_, index) => (
+                  <Skeleton key={index} variant='rounded' width='100%' height={56} animation='wave' />
+                ))}
               </div>
             </div>
-            <Skeleton variant='rounded' width='100%' height={58} animation='wave' />
+          ))}
+          <div className='rounded-lg border border-divider p-4 sm:p-5'>
             <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-              {Array.from({ length: 6 }, (_, index) => (
-                <Skeleton key={index} variant='rounded' width='100%' height={56} animation='wave' />
-              ))}
+              <Skeleton variant='rounded' width='100%' height={56} animation='wave' />
+              <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
+                <Skeleton variant='rounded' width='100%' height={38} animation='wave' />
+                <Skeleton variant='rounded' width='100%' height={38} animation='wave' />
+              </div>
             </div>
-            <Skeleton variant='rounded' width='100%' height={92} animation='wave' />
-            <div className='flex justify-end gap-3'>
-              <Skeleton variant='rounded' width={150} height={38} animation='wave' />
-              <Skeleton variant='rounded' width={130} height={38} animation='wave' />
-            </div>
-          </CardContent>
-        </Card>
-      </>
+          </div>
+        </CardContent>
+      </Card>
     )
   }
 
+  const isDatabaseSmtpActive = hasSavedConfig && savedForm.isSmtpActive
+
   return (
     <>
-      <Alert severity='warning' variant='filled' className='mb-4'>
-        {dictionary.safety.criticalWarning}
-      </Alert>
-
       <Card>
-        <CardContent className='flex flex-col gap-6'>
-          <div className='flex items-start gap-3'>
+        <CardContent className='flex flex-col gap-5'>
+          <header className='flex items-start gap-3'>
             <span className='flex size-11 shrink-0 items-center justify-center rounded bg-primaryLighter text-primary'>
               <i className='tabler-mail-cog text-2xl' />
             </span>
-            <div>
-              <Typography variant='h6'>{dictionary.title}</Typography>
+            <div className='min-w-0 flex-1'>
+              <div className='flex flex-wrap items-center gap-2'>
+                <Typography variant='h6'>{dictionary.title}</Typography>
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
+                    isDatabaseSmtpActive ? 'bg-successLighter text-success' : 'bg-actionHover text-textSecondary'
+                  }`}
+                >
+                  <span
+                    aria-hidden='true'
+                    className={`size-1.5 rounded-full ${isDatabaseSmtpActive ? 'bg-success' : 'bg-textDisabled'}`}
+                  />
+                  {isDatabaseSmtpActive ? dictionary.status.activeLabel : dictionary.status.inactiveLabel}
+                </span>
+              </div>
               <Typography variant='body2' color='text.secondary'>
                 {dictionary.description}
               </Typography>
+              <div className='mt-2 flex items-start gap-1.5 text-textSecondary'>
+                <i className='tabler-info-circle mt-0.5 shrink-0 text-base' aria-hidden='true' />
+                <Typography variant='caption' color='inherit'>
+                  {dictionary.safety.compactNotice}
+                </Typography>
+              </div>
             </div>
-          </div>
+          </header>
 
-          <Alert severity={form.isSmtpActive ? 'info' : 'warning'}>
-            {form.isSmtpActive ? dictionary.status.active : dictionary.status.inactive}
-          </Alert>
-
-          {credentialsModified && (
-            <Alert severity={credentialsNeedTest ? 'warning' : 'success'}>
-              {credentialsNeedTest
-                ? dictionary.safety.credentialsModified
-                : dictionary.safety.credentialsValidated}
-            </Alert>
-          )}
-
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-            <CustomTextField
-              fullWidth
-              required
-              name='smtpHost'
-              label={dictionary.fields.host}
-              value={form.smtpHost}
-              onChange={updateTextField}
-            />
-            <CustomTextField
-              fullWidth
-              required
-              type='number'
-              name='smtpPort'
-              label={dictionary.fields.port}
-              value={form.smtpPort}
-              slotProps={{ htmlInput: { min: 1, max: 65535, step: 1 } }}
-              onChange={updateTextField}
-            />
-            <CustomTextField
-              fullWidth
-              required
-              name='smtpUser'
-              label={dictionary.fields.username}
-              value={form.smtpUser}
-              onChange={updateTextField}
-            />
-            <CustomTextField
-              fullWidth
-              required
-              type='password'
-              name='smtpPass'
-              label={dictionary.fields.password}
-              value={form.smtpPass}
-              onFocus={() => {
-                if (form.smtpPass === SMTP_PASSWORD_MASK) {
-                  setForm(current => ({ ...current, smtpPass: '' }))
-                }
-              }}
-              onBlur={() => {
-                if (!form.smtpPass && savedForm.smtpPass === SMTP_PASSWORD_MASK) {
-                  setForm(current => ({ ...current, smtpPass: SMTP_PASSWORD_MASK }))
-                }
-              }}
-              onChange={updateTextField}
-              helperText={dictionary.hints.password}
-              autoComplete='new-password'
-            />
-            <CustomTextField
-              fullWidth
-              required
-              name='emailFromName'
-              label={dictionary.fields.fromName}
-              value={form.emailFromName}
-              onChange={updateTextField}
-            />
-            <CustomTextField
-              fullWidth
-              required
-              type='email'
-              name='emailFromAddress'
-              label={dictionary.fields.fromEmail}
-              value={form.emailFromAddress}
-              onChange={updateTextField}
-            />
-          </div>
-
-          <div className='grid grid-cols-1 gap-4 rounded border border-divider p-4 md:grid-cols-2'>
-            <div>
-              <FormControlLabel
-                control={<Switch name='smtpSecure' checked={form.smtpSecure} onChange={updateSwitch} />}
-                label={dictionary.fields.secure}
-              />
+          <section className='rounded-lg bg-actionHover p-4 sm:p-5'>
+            <div className='mb-4'>
+              <Typography variant='subtitle1' className='font-semibold'>
+                {dictionary.sections.connection}
+              </Typography>
               <Typography variant='body2' color='text.secondary'>
-                {dictionary.hints.secure}
+                {dictionary.sections.connectionDescription}
               </Typography>
             </div>
-            <div>
-              <FormControlLabel
-                control={<Switch name='isSmtpActive' checked={form.isSmtpActive} onChange={updateSwitch} />}
-                label={dictionary.fields.active}
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+              <CustomTextField
+                fullWidth
+                required
+                name='smtpHost'
+                label={dictionary.fields.host}
+                value={form.smtpHost}
+                onChange={updateTextField}
               />
+              <CustomTextField
+                fullWidth
+                required
+                type='number'
+                name='smtpPort'
+                label={dictionary.fields.port}
+                value={form.smtpPort}
+                slotProps={{ htmlInput: { min: 1, max: 65535, step: 1 } }}
+                onChange={updateTextField}
+              />
+              <CustomTextField
+                fullWidth
+                required
+                name='smtpUser'
+                label={dictionary.fields.username}
+                value={form.smtpUser}
+                onChange={updateTextField}
+              />
+              <CustomTextField
+                fullWidth
+                required
+                type='password'
+                name='smtpPass'
+                label={dictionary.fields.password}
+                value={form.smtpPass}
+                onFocus={() => {
+                  if (form.smtpPass === SMTP_PASSWORD_MASK) {
+                    setForm(current => ({ ...current, smtpPass: '' }))
+                  }
+                }}
+                onBlur={() => {
+                  if (!form.smtpPass && savedForm.smtpPass === SMTP_PASSWORD_MASK) {
+                    setForm(current => ({ ...current, smtpPass: SMTP_PASSWORD_MASK }))
+                  }
+                }}
+                onChange={updateTextField}
+                helperText={dictionary.hints.password}
+                autoComplete='new-password'
+              />
+            </div>
+          </section>
+
+          <section className='rounded-lg bg-actionHover p-4 sm:p-5'>
+            <div className='mb-4'>
+              <Typography variant='subtitle1' className='font-semibold'>
+                {dictionary.sections.sender}
+              </Typography>
               <Typography variant='body2' color='text.secondary'>
-                {dictionary.hints.active}
+                {dictionary.sections.senderDescription}
               </Typography>
             </div>
-          </div>
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+              <CustomTextField
+                fullWidth
+                required
+                name='emailFromName'
+                label={dictionary.fields.fromName}
+                value={form.emailFromName}
+                onChange={updateTextField}
+              />
+              <CustomTextField
+                fullWidth
+                required
+                type='email'
+                name='emailFromAddress'
+                label={dictionary.fields.fromEmail}
+                value={form.emailFromAddress}
+                onChange={updateTextField}
+              />
+            </div>
+          </section>
 
-          <Divider />
+          <section className='rounded-lg bg-actionHover p-4 sm:p-5'>
+            <Typography variant='subtitle1' className='mb-4 font-semibold'>
+              {dictionary.sections.delivery}
+            </Typography>
+            <div className='grid grid-cols-1 gap-5 md:grid-cols-2'>
+              <div>
+                <FormControlLabel
+                  control={<Switch name='smtpSecure' checked={form.smtpSecure} onChange={updateSwitch} />}
+                  label={dictionary.fields.secure}
+                />
+                <Typography variant='body2' color='text.secondary'>
+                  {dictionary.hints.secure}
+                </Typography>
+              </div>
+              <div>
+                <FormControlLabel
+                  control={<Switch name='isSmtpActive' checked={form.isSmtpActive} onChange={updateSwitch} />}
+                  label={dictionary.fields.active}
+                />
+                <Typography variant='body2' color='text.secondary'>
+                  {dictionary.hints.active}
+                </Typography>
+              </div>
+            </div>
+          </section>
 
-          <div className='flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between'>
-            <CustomTextField
-              className='w-full lg:max-w-md'
-              type='email'
-              name='recipientEmail'
-              label={dictionary.fields.recipient}
-              value={recipientEmail}
-              onChange={event => setRecipientEmail(event.target.value)}
-              helperText={dictionary.hints.recipient}
-            />
-            <div className='flex shrink-0 flex-wrap gap-3'>
-              <Button
-                variant='tonal'
-                startIcon={<i className='tabler-send' />}
-                onClick={handleTest}
-                disabled={Boolean(activeAction) || !form.isSmtpActive}
-              >
-                <LoadingButtonContent
-                  loading={activeAction === 'test'}
-                  loadingLabel={dictionary.actions.testing}
+          <section className='rounded-lg border border-divider p-4 sm:p-5'>
+            <Typography variant='subtitle1' className='mb-4 font-semibold'>
+              {dictionary.sections.testing}
+            </Typography>
+            <div className='grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start'>
+              <CustomTextField
+                fullWidth
+                className='min-w-0'
+                type='email'
+                name='recipientEmail'
+                label={dictionary.fields.recipient}
+                value={recipientEmail}
+                onChange={event => setRecipientEmail(event.target.value)}
+                helperText={dictionary.hints.recipient}
+              />
+              <div className='grid w-full grid-cols-1 gap-3 sm:flex sm:w-auto sm:flex-wrap'>
+              {canTest && <Button
+                  className='w-full sm:w-auto'
+                  color={credentialsNeedTest ? 'warning' : 'primary'}
+                  variant={credentialsNeedTest ? 'contained' : 'tonal'}
+                  startIcon={
+                    <i
+                      className={
+                        credentialsNeedTest
+                          ? 'tabler-alert-circle'
+                          : credentialsModified
+                            ? 'tabler-circle-check'
+                            : 'tabler-send'
+                      }
+                    />
+                  }
+                  onClick={handleTest}
+                  disabled={Boolean(activeAction) || !form.isSmtpActive}
+                  title={credentialsNeedTest ? dictionary.safety.credentialsModified : undefined}
                 >
-                  {dictionary.actions.test}
-                </LoadingButtonContent>
-              </Button>
-              <Button
-                variant='contained'
-                onClick={handleSave}
-                disabled={Boolean(activeAction) || !isDirty || credentialsNeedTest}
-              >
-                <LoadingButtonContent loading={activeAction === 'save'} loadingLabel={dictionary.actions.saving}>
-                  {dictionary.actions.save}
-                </LoadingButtonContent>
-              </Button>
+                  <LoadingButtonContent
+                    loading={activeAction === 'test'}
+                    loadingLabel={dictionary.actions.testing}
+                  >
+                    {credentialsNeedTest ? dictionary.actions.testChanges : dictionary.actions.test}
+                  </LoadingButtonContent>
+              </Button>}
+              {canUpdate && <Button
+                  className='w-full sm:w-auto'
+                  variant='contained'
+                  onClick={handleSave}
+                  disabled={Boolean(activeAction) || !isDirty || credentialsNeedTest}
+                >
+                  <LoadingButtonContent loading={activeAction === 'save'} loadingLabel={dictionary.actions.saving}>
+                    {dictionary.actions.save}
+                  </LoadingButtonContent>
+              </Button>}
+              </div>
             </div>
-          </div>
+          </section>
         </CardContent>
       </Card>
 

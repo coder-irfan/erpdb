@@ -4,7 +4,7 @@ import { authorizeAction } from '@/libs/actionAuthorization'
 import { activeStaffContractRelation } from '@/libs/hrmContractAccess'
 import { getCurrentStaff } from '@/libs/hrmLeaves'
 import {
-  ATTENDANCE_WRITE_PERMISSIONS,
+  ATTENDANCE_BULK_UPDATE_PERMISSIONS,
   calculateHours,
   getAttendanceDateGuard,
   normalizeAttendanceInput,
@@ -43,7 +43,7 @@ export async function POST(request) {
 
   const canOverridePayrollLock = hasAttendancePayrollOverrideRole(authorization.session)
 
-  if (!canOverridePayrollLock && !hasAnyPermission(authorization.session, ATTENDANCE_WRITE_PERMISSIONS)) {
+  if (!canOverridePayrollLock && !hasAnyPermission(authorization.session, ATTENDANCE_BULK_UPDATE_PERMISSIONS)) {
     return responseError(dictionary.messages.forbidden, 403, 'FORBIDDEN')
   }
 

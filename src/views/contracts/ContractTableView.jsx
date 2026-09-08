@@ -40,8 +40,11 @@ const ContractTableView = ({
   rowsPerPage,
   locale,
   dictionary,
-  canWrite,
+  canCreate,
+  canUpdate,
+  canChangeStatus,
   canDelete,
+  canPrint,
   onPageChange,
   onRowsPerPageChange,
   onView,
@@ -56,11 +59,11 @@ const ContractTableView = ({
       locale={locale}
       actions={[
         { label: dictionary.actions.view, icon: 'tabler-eye', onClick: () => onView(contract) },
-        { label: dictionary.actions.printDocument || 'Print Document', icon: 'tabler-printer', onClick: () => onPrint(contract) },
-        canWrite && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => onEdit(contract) },
+        canPrint && { label: dictionary.actions.printDocument || 'Print Document', icon: 'tabler-printer', onClick: () => onPrint(contract) },
+        canUpdate && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => onEdit(contract) },
         canDelete && { label: dictionary.actions.delete, icon: 'tabler-trash', color: 'error', onClick: () => onDelete(contract) }
       ]}
-      statusOptions={canWrite ? data.statuses.map(status => ({ ...status, skipConfirmation: status.value === 'TERMINATED' })) : []}
+      statusOptions={canChangeStatus ? data.statuses.map(status => ({ ...status, skipConfirmation: status.value === 'TERMINATED' })) : []}
       currentStatus={contract.status_id}
       statusDisabled={statusUpdating === contract.id}
       changeStatusLabel={dictionary.actions.changeStatus}
@@ -130,8 +133,8 @@ const ContractTableView = ({
           icon: 'tabler-file-off',
           title: dictionary.empty.title,
           description: dictionary.empty.description,
-          actionLabel: canWrite ? dictionary.actions.add : undefined,
-          onAction: canWrite ? onAdd : undefined
+          actionLabel: canCreate ? dictionary.actions.add : undefined,
+          onAction: canCreate ? onAdd : undefined
         }}
       >
         <div className='no-scrollbar overflow-x-auto scroll-smooth'>
@@ -156,8 +159,8 @@ const ContractTableView = ({
               icon='tabler-file-off'
               title={dictionary.empty.title}
               description={dictionary.empty.description}
-              actionLabel={canWrite ? dictionary.actions.add : null}
-              onAction={canWrite ? onAdd : null}
+              actionLabel={canCreate ? dictionary.actions.add : null}
+              onAction={canCreate ? onAdd : null}
             />
           ) : (
             data.contracts.map(contract => {

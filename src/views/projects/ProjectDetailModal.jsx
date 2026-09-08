@@ -202,17 +202,19 @@ const ProjectDetailModal = ({
   dictionary,
   taskDictionary,
   options,
-  canWrite,
-  canTaskManage,
-  canTaskUpdate,
-  canTaskDelete,
+  canUpdate,
+  canManageMembers,
+  canManageContract,
+  canAttachTimesheet,
+  detailPermissions,
+  taskPermissions,
   refreshKey,
-  initialTab = 0,
+  initialTab = 'overview',
   onClose,
   onEdit,
   onChanged
 }) => {
-  const [tab, setTab] = useState(0)
+  const [tab, setTab] = useState('overview')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [project, setProject] = useState(null)
@@ -333,7 +335,7 @@ const ProjectDetailModal = ({
           </Typography>
         </div>
         <div className='flex items-center gap-1'>
-          {canWrite && project && (
+          {canUpdate && project && (
             <Button
               size='small'
               variant='tonal'
@@ -356,26 +358,26 @@ const ProjectDetailModal = ({
         ) : project ? (
           <div className='flex flex-col gap-5'>
             <Tabs value={tab} onChange={(_, value) => setTab(value)} variant='scrollable' scrollButtons='auto'>
-              <Tab
+              <Tab value='overview'
                 icon={<i className='tabler-layout-dashboard' />}
                 iconPosition='start'
                 label={dictionary.detail.overview}
               />
-              <Tab
+              {detailPermissions.members && <Tab value='members'
                 icon={<i className='tabler-users' />}
                 iconPosition='start'
                 label={`${dictionary.detail.team} (${project.members.length})`}
-              />
-              <Tab icon={<i className='tabler-list-check' />} iconPosition='start' label={dictionary.detail.tasks} />
-              <Tab
+              />}
+              {detailPermissions.tasks && <Tab value='tasks' icon={<i className='tabler-list-check' />} iconPosition='start' label={dictionary.detail.tasks} />}
+              {detailPermissions.contract && <Tab value='contract'
                 icon={<i className='tabler-file-certificate' />}
                 iconPosition='start'
                 label={dictionary.detail.contract}
-              />
-              <Tab icon={<i className='tabler-clock' />} iconPosition='start' label={dictionary.detail.timesheets} />
-              <Tab icon={<i className='tabler-chart-pie' />} iconPosition='start' label={dictionary.detail.finances} />
+              />}
+              {detailPermissions.timesheets && <Tab value='timesheets' icon={<i className='tabler-clock' />} iconPosition='start' label={dictionary.detail.timesheets} />}
+              {detailPermissions.finances && <Tab value='finances' icon={<i className='tabler-chart-pie' />} iconPosition='start' label={dictionary.detail.finances} />}
             </Tabs>
-            {tab === 0 && (
+            {tab === 'overview' && (
               <div className='grid grid-cols-1 gap-4 lg:grid-cols-2'>
                 <Card variant='outlined'>
                   <CardContent>
@@ -436,9 +438,9 @@ const ProjectDetailModal = ({
                 </Card>
               </div>
             )}
-            {tab === 1 && (
+            {tab === 'members' && detailPermissions.members && (
               <div className='flex flex-col gap-4'>
-                {canWrite && (
+                {canManageMembers && (
                   <Card variant='outlined'>
                     <CardContent className='grid grid-cols-1 items-end gap-3 md:grid-cols-[1fr_1fr_auto]'>
                       <CustomTextField
@@ -486,7 +488,7 @@ const ProjectDetailModal = ({
                               {dictionary.detail.assigned}: {toDateInputValue(member.assigned_at)}
                             </Typography>
                           </div>
-                          {canWrite && (
+                          {canManageMembers && (
                             <IconButton
                               color='error'
                               disabled={working}
@@ -503,12 +505,12 @@ const ProjectDetailModal = ({
                 )}
               </div>
             )}
-            {tab === 2 && (
-              <TasksView locale={locale} dictionary={taskDictionary} canManage={canTaskManage} canUpdate={canTaskUpdate} canDelete={canTaskDelete} fixedProjectId={project.id} embedded />
+            {tab === 'tasks' && detailPermissions.tasks && (
+              <TasksView locale={locale} dictionary={taskDictionary} {...taskPermissions} fixedProjectId={project.id} embedded />
             )}
-            {tab === 3 && (
+            {tab === 'contract' && detailPermissions.contract && (
               <div className='flex flex-col gap-4'>
-                {canWrite && (
+                {canManageContract && (
                   <Card variant='outlined'>
                     <CardContent className='flex flex-col items-end gap-3 sm:flex-row'>
                       <CustomTextField
@@ -566,7 +568,7 @@ const ProjectDetailModal = ({
                 )}
               </div>
             )}
-            {tab === 4 && (
+            {tab === 'timesheets' && detailPermissions.timesheets && (
               <div className='flex flex-col gap-4'>
                 <Card variant='outlined'>
                   <CardContent>
@@ -596,11 +598,11 @@ const ProjectDetailModal = ({
                 {project.timesheets.length === 0 ? (
                   <EmptyPanel icon='tabler-clock-off' text={dictionary.detail.noTimesheets} />
                 ) : (
-                  <ProjectTimesheetTable rows={project.timesheets} tasks={project.tasks} dictionary={dictionary} canAttach={canTaskUpdate} locked={project.status.value === 'COMPLETED'} working={working} onAttach={attachTimesheet} />
+                  <ProjectTimesheetTable rows={project.timesheets} tasks={project.tasks} dictionary={dictionary} canAttach={canAttachTimesheet} locked={project.status.value === 'COMPLETED'} working={working} onAttach={attachTimesheet} />
                 )}
               </div>
             )}
-            {tab === 5 && (
+            {tab === 'finances' && detailPermissions.finances && (
               <div className='flex flex-col gap-4'>
                 <div className='grid grid-cols-1 gap-4 sm:grid-cols-3'>
                   {financeCards.map(([label, value, colorClass]) => (

@@ -8,7 +8,8 @@ import {
   getInventoryBalances,
   getInventoryOptions,
   INVENTORY_DELETE_PERMISSIONS,
-  INVENTORY_WRITE_PERMISSIONS,
+  INVENTORY_STATUS_PERMISSIONS,
+  INVENTORY_UPDATE_PERMISSIONS,
   inventoryPayload,
   inventorySelect,
   normalizeInventoryItem,
@@ -28,7 +29,7 @@ export async function PUT(request, routeContext) {
   try { payload = await request.json() } catch { return errorResponse('Invalid request body.', 400, 'INVALID_REQUEST') }
 
   const dictionary = getInventoryDictionary(localeFrom(payload?.locale))
-  const authorization = await authorizeAction(INVENTORY_WRITE_PERMISSIONS)
+  const authorization = await authorizeAction(INVENTORY_UPDATE_PERMISSIONS)
 
   if (!authorization.authorized) return errorResponse(authorization.code === 'FORBIDDEN' ? dictionary.messages.forbidden : dictionary.messages.unauthenticated, authorization.code === 'FORBIDDEN' ? 403 : 401, authorization.code)
 
@@ -72,7 +73,7 @@ export async function PATCH(request, routeContext) {
   try { payload = await request.json() } catch { return errorResponse('Invalid request body.', 400, 'INVALID_REQUEST') }
 
   const dictionary = getInventoryDictionary(localeFrom(payload?.locale))
-  const authorization = await authorizeAction(INVENTORY_WRITE_PERMISSIONS)
+  const authorization = await authorizeAction(INVENTORY_STATUS_PERMISSIONS)
 
   if (!authorization.authorized) return errorResponse(authorization.code === 'FORBIDDEN' ? dictionary.messages.forbidden : dictionary.messages.unauthenticated, authorization.code === 'FORBIDDEN' ? 403 : 401, authorization.code)
 

@@ -5,7 +5,7 @@ import { safeParse } from 'valibot'
 import { authorizeAction } from '@/libs/actionAuthorization'
 import { SYSTEM_STATUS_VALUES } from '@/data/systemStatuses'
 import { getCompanySetupRecord } from '@/libs/companySetup'
-import { CRM_DELETE_PERMISSIONS, CRM_WRITE_PERMISSIONS, leadInclude, normalizeLead, parseOptionalDate } from '@/libs/crmLeads'
+import { CRM_DELETE_PERMISSIONS, CRM_UPDATE_PERMISSIONS, leadInclude, normalizeLead, parseOptionalDate } from '@/libs/crmLeads'
 import { prisma } from '@/libs/prisma'
 import { createLeadSchema } from '@/schemas/crm/leads'
 import { SYSTEM_BASE_CURRENCY, convertToBaseCurrency } from '@/utils/formatCurrency'
@@ -25,7 +25,7 @@ const getContext = async (request, permissions) => {
 
 export async function PUT(request, context) {
   const { id } = await context.params
-  const { authorization, dictionary } = await getContext(request, CRM_WRITE_PERMISSIONS)
+  const { authorization, dictionary } = await getContext(request, CRM_UPDATE_PERMISSIONS)
 
   if (!authorization.authorized) return errorResponse(dictionary.messages.forbidden, authorization.code === 'FORBIDDEN' ? 403 : 401, authorization.code)
 

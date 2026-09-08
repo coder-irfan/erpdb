@@ -20,8 +20,8 @@ const PayrollOptionsPage = async props => {
       initialData={{
         PAYROLL_PAYMENT_METHOD: paymentMethods.success ? paymentMethods.data.options : []
       }}
-      canWrite={hasAnyPermission(session, ['options:write'])}
-      canDelete={hasAnyPermission(session, ['options:write', 'options:delete'])}
+      canWrite={hasAnyPermission(session, ['options_hrm_payroll:manage'])}
+      canDelete={hasAnyPermission(session, ['options_hrm_payroll:manage'])}
       locale={lang}
       dictionary={dictionary.payrollOptions}
       managementDictionary={dictionary.optionsManagement}

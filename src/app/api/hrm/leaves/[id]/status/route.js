@@ -1,7 +1,7 @@
 import { Prisma } from '@prisma/client'
 
 import { authorizeAction } from '@/libs/actionAuthorization'
-import { LEAVE_WRITE_PERMISSIONS, createLeaveAttendance, getCurrentStaff, hasOverlappingLeave, leaveSelect, normalizeLeave, removeLeaveAttendance, validateLeaveEntitlement } from '@/libs/hrmLeaves'
+import { LEAVE_APPROVE_PERMISSIONS, createLeaveAttendance, getCurrentStaff, hasOverlappingLeave, leaveSelect, normalizeLeave, removeLeaveAttendance, validateLeaveEntitlement } from '@/libs/hrmLeaves'
 import { prisma } from '@/libs/prisma'
 import { LEAVE_DECISIONS } from '@/schemas/hrm/leaves'
 import { getDictionary } from '@/utils/getDictionary'
@@ -19,7 +19,7 @@ export async function PATCH(request, routeContext) {
     return responseError('Invalid request body.', 400, 'INVALID_REQUEST')
   }
 
-  const authorization = await authorizeAction(LEAVE_WRITE_PERMISSIONS)
+  const authorization = await authorizeAction(LEAVE_APPROVE_PERMISSIONS)
   const dictionary = (await getDictionary(localeFrom(payload?.locale))).hrmLeaves
 
   if (!authorization.authorized) {

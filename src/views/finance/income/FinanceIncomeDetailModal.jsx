@@ -48,7 +48,7 @@ const RelationCard = ({ icon, title, primary, secondary, children }) => (
   </Card>
 )
 
-const FinanceIncomeDetailModal = ({ open, incomeId, locale, baseCurrency, dictionary, canWrite, refreshKey, onClose, onEdit }) => {
+const FinanceIncomeDetailModal = ({ open, incomeId, locale, baseCurrency, dictionary, canUpdate, refreshKey, onClose, onEdit }) => {
   const [income, setIncome] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -86,7 +86,7 @@ const FinanceIncomeDetailModal = ({ open, incomeId, locale, baseCurrency, dictio
           <Typography color='text.secondary'>{income?.income_type?.label || dictionary.common.loading}</Typography>
         </div>
         <div className='flex items-center gap-1'>
-          {canWrite && income && (
+          {canUpdate && income && (
             <Button size='small' variant='tonal' startIcon={<i className='tabler-edit' />} onClick={() => onEdit(income)}>
               {dictionary.actions.edit}
             </Button>

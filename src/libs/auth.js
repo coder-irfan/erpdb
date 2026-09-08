@@ -42,12 +42,18 @@ const getUserAccess = userId =>
     }
   })
 
-const getAccessClaims = user => ({
-  roles: user.roles.map(role => role.name),
-  permissions: [
-    ...new Set(user.roles.flatMap(role => role.role_permissions.map(rolePermission => rolePermission.permission.key)))
-  ]
-})
+const getAccessClaims = user => {
+  const roles = user.roles.map(role => role.name)
+  const allPermissions = roles.includes('super_admin')
+
+  return {
+    roles,
+    all_permissions: allPermissions,
+    permissions: allPermissions
+      ? ['*']
+      : [...new Set(user.roles.flatMap(role => role.role_permissions.map(rolePermission => rolePermission.permission.key)))]
+  }
+}
 
 export const authOptions = {
   adapter: PrismaAdapter(prisma),
@@ -167,12 +173,13 @@ export const authOptions = {
         token.error = USER_DEACTIVATED_CODE
         token.roles = []
         token.permissions = []
+        token.all_permissions = false
 
         return token
       }
 
       const deactivated = isAccessDeactivated(accessUser)
-      const accessClaims = deactivated ? { roles: [], permissions: [] } : getAccessClaims(accessUser)
+      const accessClaims = deactivated ? { roles: [], permissions: [], all_permissions: false } : getAccessClaims(accessUser)
 
       if (user && !deactivated) {
         const currentSessionStartedAt = new Date()
@@ -198,6 +205,7 @@ export const authOptions = {
       token.error = deactivated ? USER_DEACTIVATED_CODE : undefined
       token.roles = accessClaims.roles
       token.permissions = accessClaims.permissions
+      token.all_permissions = accessClaims.all_permissions
 
       return token
     },
@@ -216,6 +224,7 @@ export const authOptions = {
         session.user.staffStatus = token.staffStatus
         session.user.roles = token.roles || []
         session.user.permissions = token.permissions || []
+        session.user.all_permissions = token.all_permissions === true
         session.user.rememberMe = token.rememberMe === true
         session.user.currentSessionStartedAt = token.currentSessionStartedAt || null
         session.user.previousLoginAt = token.previousLoginAt || null

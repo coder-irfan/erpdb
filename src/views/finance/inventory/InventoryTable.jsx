@@ -21,7 +21,9 @@ const InventoryTable = ({
   rowsPerPage,
   locale,
   dictionary,
-  canWrite,
+  canCreate,
+  canUpdate,
+  canCreateMovement,
   canDelete,
   onPageChange,
   onRowsPerPageChange,
@@ -35,8 +37,8 @@ const InventoryTable = ({
     <EntityActionsMenu
       actions={[
         { label: dictionary.actions.view || 'View details', icon: 'tabler-eye', onClick: () => onView(item) },
-        canWrite && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => onEdit(item) },
-        canWrite && { label: dictionary.actions.adjust, icon: 'tabler-arrows-exchange', onClick: () => onAdjust(item) },
+        canUpdate && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => onEdit(item) },
+        canCreateMovement && { label: dictionary.actions.adjust, icon: 'tabler-arrows-exchange', onClick: () => onAdjust(item) },
         canDelete && {
           label: dictionary.actions.delete,
           icon: 'tabler-trash',
@@ -98,8 +100,8 @@ const InventoryTable = ({
           icon: 'tabler-packages',
           title: dictionary.empty.title,
           description: dictionary.empty.description,
-          actionLabel: canWrite ? dictionary.actions.add : undefined,
-          onAction: canWrite ? onCreate : undefined
+          actionLabel: canCreate ? dictionary.actions.add : undefined,
+          onAction: canCreate ? onCreate : undefined
         }}
         onRowClick={onView}
       >
@@ -127,8 +129,8 @@ const InventoryTable = ({
                   icon='tabler-packages'
                   title={dictionary.empty.title}
                   description={dictionary.empty.description}
-                  actionLabel={canWrite ? dictionary.actions.add : null}
-                  onAction={canWrite ? onCreate : null}
+                  actionLabel={canCreate ? dictionary.actions.add : null}
+                  onAction={canCreate ? onCreate : null}
                 />
               ) : (
                 data.items.map(item => {

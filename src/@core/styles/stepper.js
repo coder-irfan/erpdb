@@ -24,7 +24,7 @@ const StepperWrapper = styled(Box)(({ theme }) => {
       },
       '& .step-number': {
         ...theme.typography.h4,
-        marginRight: theme.spacing(2),
+        marginInlineEnd: theme.spacing(2),
         color: 'var(--mui-palette-text-primary) !important'
       },
       '&:not(:has(.step-subtitle)) .step-number': {
@@ -83,7 +83,7 @@ const StepperWrapper = styled(Box)(({ theme }) => {
         },
         '& .MuiStepContent-root': {
           borderInlineStartWidth: 3,
-          marginLeft: theme.spacing(2.25),
+          marginInlineStart: theme.spacing(2.25),
           borderColor: 'var(--mui-palette-primary-main)'
         },
         '& .button-wrapper': {
@@ -94,7 +94,7 @@ const StepperWrapper = styled(Box)(({ theme }) => {
         }
       },
       '& .MuiStepConnector-root': {
-        marginLeft: theme.spacing(2.25),
+        marginInlineStart: theme.spacing(2.25),
         '& .MuiStepConnector-line': {
           borderBlockStartWidth: 0,
           borderInlineStartWidth: 3,

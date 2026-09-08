@@ -2,7 +2,7 @@ import sanitizeHtml from 'sanitize-html'
 import { safeParse } from 'valibot'
 
 import { authorizeAction } from '@/libs/actionAuthorization'
-import { CRM_CLIENT_WRITE_PERMISSIONS } from '@/libs/crmClients'
+import { CRM_CLIENT_ACTIVITY_CREATE_PERMISSIONS } from '@/libs/crmClients'
 import { CRM_ACTIVITY_TYPES, parseOptionalDate, resolveActivityStaffId } from '@/libs/crmLeads'
 import { prisma } from '@/libs/prisma'
 import { createActivitySchema } from '@/schemas/crm/leads'
@@ -14,7 +14,7 @@ const errorResponse = (error, status, code) => Response.json({ success: false, e
 
 export async function POST(request, context) {
   const locale = localeFrom(request.nextUrl.searchParams.get('locale'))
-  const [authorization, appDictionary] = await Promise.all([authorizeAction(CRM_CLIENT_WRITE_PERMISSIONS), getDictionary(locale)])
+  const [authorization, appDictionary] = await Promise.all([authorizeAction(CRM_CLIENT_ACTIVITY_CREATE_PERMISSIONS), getDictionary(locale)])
   const dictionary = appDictionary.crmClients
 
   if (!authorization.authorized) return errorResponse(authorization.code === 'FORBIDDEN' ? dictionary.messages.forbidden : dictionary.messages.unauthenticated, authorization.code === 'FORBIDDEN' ? 403 : 401, authorization.code)

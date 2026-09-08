@@ -5,19 +5,24 @@ import { revalidatePath } from 'next/cache'
 import { safeParse } from 'valibot'
 
 import { i18n } from '@/configs/i18n'
+import { permissionMetadataByKey, permissionRegistry } from '@/data/permissionRegistry'
 import { authorizeAction } from '@/libs/actionAuthorization'
 import { prisma } from '@/libs/prisma'
 import { getDictionary } from '@/utils/getDictionary'
 import { createRolePermissionSchema, createRoleSchema } from '@/utils/validation/roleSchemas'
 
-const ROLE_MANAGEMENT_PERMISSIONS = ['settings_roles:manage']
+const ROLE_READ_PERMISSIONS = ['settings_roles:read']
+const ROLE_CREATE_PERMISSIONS = ['settings_roles:create']
+const ROLE_PERMISSION_UPDATE_PERMISSIONS = ['settings_roles:update_permissions']
+const ROLE_STATUS_PERMISSIONS = ['settings_roles:change_status']
+const ROLE_DELETE_PERMISSIONS = ['settings_roles:delete']
 
 const normalizeLocale = locale => (i18n.locales.includes(locale) ? locale : i18n.defaultLocale)
 
-const getActionContext = async payload => {
+const getActionContext = async (payload, permissions) => {
   const locale = normalizeLocale(payload?.locale)
   const dictionary = await getDictionary(locale)
-  const authorization = await authorizeAction(ROLE_MANAGEMENT_PERMISSIONS)
+  const authorization = await authorizeAction(permissions)
   const translations = dictionary.rolesPermissions
 
   if (!authorization.authorized) {
@@ -34,7 +39,8 @@ const normalizePermission = permission => ({
   id: permission.id,
   key: permission.key,
   module: permission.module,
-  description: permission.description
+  description: permission.description,
+  section: permissionMetadataByKey.get(permission.key)?.section || 'Other permissions'
 })
 
 const normalizeRole = role => ({
@@ -78,7 +84,7 @@ const roleDetailsSelect = {
 const revalidateRolesPage = () => revalidatePath('/[lang]/setup/roles', 'page')
 
 export const getRolesWithPermissions = async (payload = {}) => {
-  const context = await getActionContext(payload)
+  const context = await getActionContext(payload, ROLE_READ_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
@@ -95,7 +101,7 @@ export const getRolesWithPermissions = async (payload = {}) => {
 }
 
 export const getPermissionsGroupedByModule = async (payload = {}) => {
-  const context = await getActionContext(payload)
+  const context = await getActionContext(payload, ROLE_READ_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
@@ -105,26 +111,55 @@ export const getPermissionsGroupedByModule = async (payload = {}) => {
       orderBy: [{ module: 'asc' }, { key: 'asc' }]
     })
 
-    const groupedPermissions = permissions.reduce((groups, permission) => {
-      const existingGroup = groups.find(group => group.module === permission.module)
+    const visibleOrder = new Map(
+      permissionRegistry.filter(permission => permission.visible).map((permission, index) => [permission.key, index])
+    )
+
+    const normalizedPermissions = permissions
+      .filter(permission => permissionMetadataByKey.get(permission.key)?.visible !== false)
+      .map(normalizePermission)
+      .sort((first, second) => {
+        const firstOrder = visibleOrder.get(first.key) ?? Number.MAX_SAFE_INTEGER
+        const secondOrder = visibleOrder.get(second.key) ?? Number.MAX_SAFE_INTEGER
+
+        return firstOrder - secondOrder || first.key.localeCompare(second.key)
+      })
+
+    const groupedPermissions = normalizedPermissions.reduce((groups, permission) => {
+      const metadata = permissionMetadataByKey.get(permission.key)
+      const moduleName = metadata?.module || permission.module || 'Other'
+      const existingGroup = groups.find(group => group.module === moduleName)
 
       if (existingGroup) {
         existingGroup.permissions.push(normalizePermission(permission))
       } else {
-        groups.push({ module: permission.module, permissions: [normalizePermission(permission)] })
+        groups.push({ module: moduleName, permissions: [permission] })
       }
 
       return groups
     }, [])
 
-    return { success: true, data: groupedPermissions }
+    return {
+      success: true,
+      data: groupedPermissions.map(group => ({
+        ...group,
+        sections: group.permissions.reduce((sections, permission) => {
+          const existingSection = sections.find(section => section.name === permission.section)
+
+          if (existingSection) existingSection.permissions.push(permission)
+          else sections.push({ name: permission.section, permissions: [permission] })
+
+          return sections
+        }, [])
+      }))
+    }
   } catch {
     return { success: false, code: 'PERMISSIONS_LOAD_FAILED', error: context.translations.messages.loadFailed }
   }
 }
 
 export const updateRolePermissions = async payload => {
-  const context = await getActionContext(payload)
+  const context = await getActionContext(payload, ROLE_PERMISSION_UPDATE_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
@@ -198,7 +233,7 @@ export const updateRolePermissions = async payload => {
 }
 
 export const createRole = async payload => {
-  const context = await getActionContext(payload)
+  const context = await getActionContext(payload, ROLE_CREATE_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
@@ -274,7 +309,7 @@ export const createRole = async payload => {
 }
 
 export const toggleRoleStatus = async payload => {
-  const context = await getActionContext(payload)
+  const context = await getActionContext(payload, ROLE_STATUS_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
@@ -326,7 +361,7 @@ export const toggleRoleStatus = async payload => {
 }
 
 export const deleteRole = async payload => {
-  const context = await getActionContext(payload)
+  const context = await getActionContext(payload, ROLE_DELETE_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 

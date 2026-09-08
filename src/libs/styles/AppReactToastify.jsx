@@ -73,7 +73,7 @@ const ToastifyWrapper = styled(Box)(({ theme }) => {
       fontSize: theme.typography.body1.fontSize
     },
     '& .Toastify__toast-icon': {
-      marginRight: theme.spacing(3),
+      marginInlineEnd: theme.spacing(3),
       height: 20,
       width: 20,
       '& .Toastify__spinner': {

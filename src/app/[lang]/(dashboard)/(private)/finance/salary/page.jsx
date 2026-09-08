@@ -2,7 +2,7 @@ import { getServerSession } from 'next-auth'
 
 import { getFinanceSalaryDictionary } from '@/data/dictionaries/financeSalary'
 import { authOptions } from '@/libs/auth'
-import { hasAnyPermission, hasPayrollPayoutRole } from '@/utils/rbac'
+import { hasAnyPermission } from '@/utils/rbac'
 import FinanceSalaryView from '@/views/finance/salary/FinanceSalaryView'
 
 const SalaryPage = async props => {
@@ -13,9 +13,12 @@ const SalaryPage = async props => {
     <FinanceSalaryView
       locale={lang}
       dictionary={getFinanceSalaryDictionary(lang)}
-      canWrite={hasAnyPermission(session, ['finance:write', 'finance_salary:write'])}
-      canDelete={hasAnyPermission(session, ['finance:delete', 'finance_salary:delete'])}
-      canExecutePayout={hasPayrollPayoutRole(session)}
+      canGenerate={hasAnyPermission(session, ['finance_salary:generate'])}
+      canUpdate={hasAnyPermission(session, ['finance_salary:update'])}
+      canFinalize={hasAnyPermission(session, ['finance_salary:finalize'])}
+      canPay={hasAnyPermission(session, ['finance_salary:pay'])}
+      canDelete={hasAnyPermission(session, ['finance_salary:delete'])}
+      canPrint={hasAnyPermission(session, ['finance_salary:print'])}
     />
   )
 }

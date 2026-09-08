@@ -15,8 +15,11 @@ const IncomesPage = async props => {
     <FinanceIncomeView
       locale={lang}
       dictionary={getFinanceIncomeDictionary(lang)}
-      canWrite={hasAnyPermission(session, ['finance:write'])}
-      canDelete={hasAnyPermission(session, ['finance:delete'])}
+      canCreate={hasAnyPermission(session, ['finance_income:create'])}
+      canUpdate={hasAnyPermission(session, ['finance_income:update'])}
+      canMarkPaid={hasAnyPermission(session, ['finance_income:mark_paid'])}
+      canDelete={hasAnyPermission(session, ['finance_income:delete'])}
+      canPrint={hasAnyPermission(session, ['finance_income:print'])}
       setup={serializeData(setup)}
     />
   )

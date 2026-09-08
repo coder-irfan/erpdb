@@ -46,7 +46,7 @@ const EMPTY_OPTIONS = {
   exchangeRate: '65.0000'
 }
 
-const FinanceIncomeView = ({ locale, dictionary, canWrite, canDelete, setup }) => {
+const FinanceIncomeView = ({ locale, dictionary, canCreate, canUpdate, canMarkPaid, canDelete, canPrint, setup }) => {
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const [clientId, setClientId] = useState('')
@@ -261,7 +261,7 @@ const FinanceIncomeView = ({ locale, dictionary, canWrite, canDelete, setup }) =
                 </Button>
               )}
             </TableFiltersPopover>
-            {canWrite && (
+            {canCreate && (
               <Button variant='contained' startIcon={<i className='tabler-plus' />} onClick={openCreate}>
                 {dictionary.actions.add}
               </Button>
@@ -276,8 +276,11 @@ const FinanceIncomeView = ({ locale, dictionary, canWrite, canDelete, setup }) =
           rowsPerPage={rowsPerPage}
           locale={locale}
           dictionary={dictionary}
-          canWrite={canWrite}
+          canCreate={canCreate}
+          canUpdate={canUpdate}
+          canMarkPaid={canMarkPaid}
           canDelete={canDelete}
+          canPrint={canPrint}
           onPageChange={(_, value) => setPage(value)}
           onRowsPerPageChange={event => {
             setRowsPerPage(Number(event.target.value))
@@ -307,7 +310,7 @@ const FinanceIncomeView = ({ locale, dictionary, canWrite, canDelete, setup }) =
         locale={locale}
         baseCurrency={data.baseCurrency}
         dictionary={dictionary}
-        canWrite={canWrite}
+        canUpdate={canUpdate}
         refreshKey={detailRefresh}
         onClose={() => setDetailId(null)}
         onEdit={income => {

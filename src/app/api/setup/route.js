@@ -11,15 +11,16 @@ import { DEFAULT_COMPANY_SETUP, getCompanySetupRecord } from '@/libs/companySetu
 import { prisma } from '@/libs/prisma'
 import { createCompanySetupSchema } from '@/schemas/setup'
 import { SYSTEM_BASE_CURRENCY, convertToBaseCurrency, toFiniteNumber } from '@/utils/formatCurrency'
-import { hasAnyPermission } from '@/utils/rbac'
+import { hasAnyPermission, hasPermission } from '@/utils/rbac'
 
-const SETUP_PERMISSIONS = ['setup.company.manage', 'setup:manage', 'settings:manage']
+const SETUP_READ_PERMISSIONS = ['setup_company:read']
+const SETUP_UPDATE_PERMISSIONS = ['setup_company:update', 'setup_branding:update']
 const SAFE_IMAGE_PATH = /^\/(?:images|uploads\/(?:images|logos))\/[a-zA-Z0-9/_-]+\.(?:avif|bmp|gif|ico|jpe?g|png|svg|webp)$/
 const SAFE_FAVICON_PATH = /^(?:\/favicon\.ico|\/(?:images|uploads\/(?:favicons|images))\/[a-zA-Z0-9/_-]+\.(?:ico|png|svg))$/
 
 const jsonError = (error, status, code) => Response.json({ success: false, error, code }, { status })
 
-const getAuthorizedSession = async () => {
+const getAuthorizedSession = async permissions => {
   const session = await getServerSession(authOptions)
 
   if (!session?.user) return { session: null, code: 'UNAUTHENTICATED' }
@@ -28,7 +29,7 @@ const getAuthorizedSession = async () => {
     return { session: null, code: USER_DEACTIVATED_CODE }
   }
 
-  if (!hasAnyPermission(session, SETUP_PERMISSIONS)) return { session: null, code: 'FORBIDDEN' }
+  if (!hasAnyPermission(session, permissions)) return { session: null, code: 'FORBIDDEN' }
 
   return { session, code: null }
 }
@@ -107,7 +108,7 @@ const normalizeLocalPath = (value, pattern) => {
 }
 
 export async function GET() {
-  const authorization = await getAuthorizedSession()
+  const authorization = await getAuthorizedSession(SETUP_READ_PERMISSIONS)
 
   if (!authorization.session) return authorizationError(authorization.code)
 
@@ -132,11 +133,15 @@ export async function GET() {
 }
 
 export async function PUT(request) {
-  const authorization = await getAuthorizedSession()
+  const authorization = await getAuthorizedSession(SETUP_UPDATE_PERMISSIONS)
 
   if (!authorization.session) return authorizationError(authorization.code)
 
   const { session } = authorization
+
+  if (!SETUP_UPDATE_PERMISSIONS.every(permission => hasPermission(session, permission))) {
+    return authorizationError('FORBIDDEN')
+  }
 
   let payload
 
