@@ -2,6 +2,11 @@ import bcrypt from 'bcrypt'
 import { PrismaClient } from '@prisma/client'
 
 import { expandRolePermissionKeys, permissions } from '../data/permissionRegistry.js'
+import {
+  SYSTEM_CONTRACT_PAYMENT_INCOME_OPTION,
+  SYSTEM_INVOICE_STATUS_OPTIONS,
+  SYSTEM_PAYMENT_METHOD_OPTIONS
+} from '../data/systemOptions.js'
 import { seedMockData } from './mockSeed.js'
 
 const prisma = new PrismaClient()
@@ -217,29 +222,12 @@ const contractLevels = [
   { label: 'Enterprise', value: 'ENTERPRISE', sort_order: 3 }
 ]
 
-const invoiceStatuses = [
-  { label: 'Unpaid', value: 'UNPAID', color_code: 'warning', sort_order: 1, is_default: true },
-  { label: 'Partially Paid', value: 'PARTIALLY_PAID', color_code: 'info', sort_order: 2 },
-  { label: 'Paid', value: 'PAID', color_code: 'success', sort_order: 3 },
-  { label: 'Cancelled', value: 'CANCELLED', color_code: 'secondary', sort_order: 4 }
-]
+const invoiceStatuses = SYSTEM_INVOICE_STATUS_OPTIONS
 
-const paymentMethods = [
-  { label: 'Cash', value: 'CASH', sort_order: 1, is_default: true },
-  { label: 'Bank Transfer', value: 'BANK_TRANSFER', sort_order: 2 },
-  { label: 'Card', value: 'CARD', sort_order: 3 },
-  { label: 'Cheque', value: 'CHEQUE', sort_order: 4 }
-]
+const paymentMethods = SYSTEM_PAYMENT_METHOD_OPTIONS
 
 const incomeTypes = [
-  {
-    label: 'Contract Payment',
-    value: 'CONTRACT_PAYMENT',
-    color_code: 'success',
-    sort_order: 1,
-    is_default: true,
-    requires_invoice: true
-  },
+  SYSTEM_CONTRACT_PAYMENT_INCOME_OPTION,
   { label: 'Project Revenue', value: 'PROJECT_REVENUE', color_code: 'primary', sort_order: 2 },
   { label: 'Service Income', value: 'SERVICE_INCOME', color_code: 'info', sort_order: 3 },
   { label: 'Other Income', value: 'OTHER_INCOME', color_code: 'secondary', sort_order: 4 }

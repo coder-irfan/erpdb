@@ -1,6 +1,10 @@
 import { getPermissionImplications } from '@/data/permissionRegistry'
 
-const normalizeRole = role => String(role || '').trim().toLowerCase().replace(/[\s-]+/g, '_')
+const normalizeRole = role =>
+  String(role || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[\s-]+/g, '_')
 
 const getAccessContext = subject => subject?.user || subject || {}
 
@@ -18,8 +22,7 @@ const getRoles = subject => {
   return Array.isArray(roles) ? roles : roles ? [roles] : []
 }
 
-const hasSuperAdminRole = subject =>
-  getRoles(subject).some(role => normalizeRole(role) === 'super_admin')
+const hasSuperAdminRole = subject => getRoles(subject).some(role => normalizeRole(role) === 'super_admin')
 
 const hasWildcardAccess = subject =>
   getAccessContext(subject).all_permissions === true || getPermissions(subject).has('*')
@@ -32,9 +35,7 @@ export const hasAdministrativeRole = session =>
   getRoles(session).some(role => ADMINISTRATIVE_ROLES.has(normalizeRole(role)))
 
 export const hasAttendancePayrollOverrideRole = session =>
-  getRoles(session).some(role =>
-    ATTENDANCE_PAYROLL_OVERRIDE_ROLES.has(normalizeRole(role))
-  )
+  getRoles(session).some(role => ATTENDANCE_PAYROLL_OVERRIDE_ROLES.has(normalizeRole(role)))
 
 export const hasPayrollPayoutRole = session =>
   getRoles(session).some(role => PAYROLL_PAYOUT_ROLES.has(normalizeRole(role)))

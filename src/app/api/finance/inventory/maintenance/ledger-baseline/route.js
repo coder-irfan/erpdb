@@ -8,11 +8,7 @@ export async function POST() {
   const authorization = await authorizeAction(INVENTORY_UPDATE_PERMISSIONS)
 
   if (!authorization.authorized) {
-    return errorResponse(
-      authorization.error,
-      authorization.code === 'FORBIDDEN' ? 403 : 401,
-      authorization.code
-    )
+    return errorResponse(authorization.error, authorization.code === 'FORBIDDEN' ? 403 : 401, authorization.code)
   }
 
   try {

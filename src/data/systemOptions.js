@@ -22,12 +22,3 @@ export const SYSTEM_CONTRACT_PAYMENT_INCOME_OPTION = Object.freeze({
   is_default: true,
   requires_invoice: true
 })
-
-export const SYSTEM_OPTION_DEFINITIONS = Object.freeze({
-  INVOICE_STATUS: SYSTEM_INVOICE_STATUS_OPTIONS,
-  PAYMENT_METHOD: SYSTEM_PAYMENT_METHOD_OPTIONS,
-  INCOME_TYPE: Object.freeze([SYSTEM_CONTRACT_PAYMENT_INCOME_OPTION])
-})
-
-export const getSystemOptionDefinition = (category, value) =>
-  SYSTEM_OPTION_DEFINITIONS[category]?.find(option => option.value === value) || null

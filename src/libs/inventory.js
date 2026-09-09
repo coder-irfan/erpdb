@@ -78,10 +78,12 @@ export const inventoryMovementSelect = {
   created_at: true,
   created_by_user: { select: { id: true, name: true, email: true } },
   assigned_staff: { select: { id: true, first_name: true, last_name: true, position: true } },
-  project: { select: { id: true, project_code: true, title: true, client: { select: { id: true, company_name: true } } } }
+  project: {
+    select: { id: true, project_code: true, title: true, client: { select: { id: true, company_name: true } } }
+  }
 }
 
-const numberString = (value, scale = 2) => value == null ? null : toFiniteNumber(value).toFixed(scale)
+const numberString = (value, scale = 2) => (value == null ? null : toFiniteNumber(value).toFixed(scale))
 const iso = value => value?.toISOString() || null
 
 export const getStockState = item => {
@@ -94,33 +96,42 @@ export const getStockState = item => {
   return 'IN_STOCK'
 }
 
-export const normalizeInventoryItem = item => serializeData({
-  ...item,
-  unit_price: numberString(item.unit_price),
-  amount_base: numberString(item.amount_base),
-  exchange_rate: numberString(item.exchange_rate, 4),
-  total_value: numberString(toFiniteNumber(item.unit_price) * item.quantity_in_stock),
-  total_value_base: numberString(toFiniteNumber(item.amount_base) * item.quantity_in_stock),
-  unit_value_usd: numberString(item.currency === 'USD' ? item.unit_price : convertAfnToUsd(item.unit_price, item.exchange_rate)),
-  total_value_usd: numberString(
-    (item.currency === 'USD' ? toFiniteNumber(item.unit_price) : convertAfnToUsd(item.unit_price, item.exchange_rate)) * item.quantity_in_stock
-  ),
-  stock_state: getStockState(item),
-  created_at: iso(item.created_at),
-  updated_at: iso(item.updated_at)
-})
+export const normalizeInventoryItem = item =>
+  serializeData({
+    ...item,
+    unit_price: numberString(item.unit_price),
+    amount_base: numberString(item.amount_base),
+    exchange_rate: numberString(item.exchange_rate, 4),
+    total_value: numberString(toFiniteNumber(item.unit_price) * item.quantity_in_stock),
+    total_value_base: numberString(toFiniteNumber(item.amount_base) * item.quantity_in_stock),
+    unit_value_usd: numberString(
+      item.currency === 'USD' ? item.unit_price : convertAfnToUsd(item.unit_price, item.exchange_rate)
+    ),
+    total_value_usd: numberString(
+      (item.currency === 'USD'
+        ? toFiniteNumber(item.unit_price)
+        : convertAfnToUsd(item.unit_price, item.exchange_rate)) * item.quantity_in_stock
+    ),
+    stock_state: getStockState(item),
+    created_at: iso(item.created_at),
+    updated_at: iso(item.updated_at)
+  })
 
-export const normalizeInventoryMovement = movement => serializeData({
-  ...movement,
-  source_vendor: formatLedgerText(movement.source_vendor),
-  reason: formatLedgerText(movement.reason),
-  assigned_staff: movement.assigned_staff
-    ? { ...movement.assigned_staff, full_name: `${movement.assigned_staff.first_name} ${movement.assigned_staff.last_name}`.trim() }
-    : null,
-  notes: formatLedgerText(movement.notes),
-  occurred_at: iso(movement.occurred_at),
-  created_at: iso(movement.created_at)
-})
+export const normalizeInventoryMovement = movement =>
+  serializeData({
+    ...movement,
+    source_vendor: formatLedgerText(movement.source_vendor),
+    reason: formatLedgerText(movement.reason),
+    assigned_staff: movement.assigned_staff
+      ? {
+          ...movement.assigned_staff,
+          full_name: `${movement.assigned_staff.first_name} ${movement.assigned_staff.last_name}`.trim()
+        }
+      : null,
+    notes: formatLedgerText(movement.notes),
+    occurred_at: iso(movement.occurred_at),
+    created_at: iso(movement.created_at)
+  })
 
 export const getInventoryBalances = async (client, inventoryIds, asOf = null) => {
   if (!inventoryIds.length) return new Map()
@@ -135,11 +146,27 @@ export const getInventoryBalances = async (client, inventoryIds, asOf = null) =>
   })
 
   const balances = new Map(inventoryIds.map(id => [id, 0]))
+  const idsWithMovements = new Set()
 
   for (const group of groups) {
     const signedQuantity = (group._sum.quantity || 0) * (group.direction === 'OUT' ? -1 : 1)
 
+    idsWithMovements.add(group.inventory_id)
     balances.set(group.inventory_id, (balances.get(group.inventory_id) || 0) + signedQuantity)
+  }
+
+  const legacyIds = inventoryIds.filter(id => !idsWithMovements.has(id))
+
+  if (legacyIds.length) {
+    const legacyItems = await client.inventory.findMany({
+      where: {
+        id: { in: legacyIds },
+        ...(asOf ? { created_at: { lte: asOf } } : {})
+      },
+      select: { id: true, quantity_in_stock: true }
+    })
+
+    for (const item of legacyItems) balances.set(item.id, item.quantity_in_stock || 0)
   }
 
   return balances
@@ -154,34 +181,37 @@ export const ensureInventoryLedgerBaseline = async () => {
 
   if (!legacyItems.length) return 0
 
-  return prisma.$transaction(async transaction => {
-    let created = 0
+  return prisma.$transaction(
+    async transaction => {
+      let created = 0
 
-    for (const item of legacyItems) {
-      const movementCount = await transaction.inventorymovement.count({
-        where: { inventory_id: item.id }
-      })
+      for (const item of legacyItems) {
+        const movementCount = await transaction.inventorymovement.count({
+          where: { inventory_id: item.id }
+        })
 
-      if (movementCount > 0) continue
+        if (movementCount > 0) continue
 
-      await transaction.inventorymovement.create({
-        data: {
-          inventory_id: item.id,
-          movement_type: 'OPENING_BALANCE',
-          direction: 'IN',
-          quantity: item.quantity_in_stock,
-          quantity_before: 0,
-          quantity_after: item.quantity_in_stock,
-          occurred_at: item.created_at,
-          reference_id: `legacy-${item.id}`,
-          notes: 'Opening balance migrated from the legacy stock quantity.'
-        }
-      })
-      created += 1
-    }
+        await transaction.inventorymovement.create({
+          data: {
+            inventory_id: item.id,
+            movement_type: 'OPENING_BALANCE',
+            direction: 'IN',
+            quantity: item.quantity_in_stock,
+            quantity_before: 0,
+            quantity_after: item.quantity_in_stock,
+            occurred_at: item.created_at,
+            reference_id: `legacy-${item.id}`,
+            notes: 'Opening balance migrated from the legacy stock quantity.'
+          }
+        })
+        created += 1
+      }
 
-    return created
-  }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
+      return created
+    },
+    { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }
+  )
 }
 
 export const recordInventoryMovement = async (
@@ -230,7 +260,11 @@ export const recordInventoryMovement = async (
 
   const normalizedReason = String(reason || '').toUpperCase()
 
-  if (normalizedDirection === 'OUT' && normalizedType !== 'TRANSFER_OUT' && !INVENTORY_STOCK_OUT_REASONS.includes(normalizedReason)) {
+  if (
+    normalizedDirection === 'OUT' &&
+    normalizedType !== 'TRANSFER_OUT' &&
+    !INVENTORY_STOCK_OUT_REASONS.includes(normalizedReason)
+  ) {
     throw new Error('INVALID_INVENTORY_REASON')
   }
 
@@ -321,7 +355,10 @@ export const recordInventoryMovement = async (
       occurred_at: occurredAt,
       reference_id: referenceId,
       related_inventory_id: normalizedType.startsWith('TRANSFER_') ? relatedInventoryId : null,
-      source_vendor: normalizedDirection === 'IN' ? sanitizeHtml(sourceVendor || '', { allowedTags: [], allowedAttributes: {} }).trim() || null : null,
+      source_vendor:
+        normalizedDirection === 'IN'
+          ? sanitizeHtml(sourceVendor || '', { allowedTags: [], allowedAttributes: {} }).trim() || null
+          : null,
       reason: normalizedDirection === 'OUT' ? normalizedReason || null : null,
       assigned_staff_id: normalizedReason === 'ASSIGNED_TO_STAFF' ? assignedStaffId : null,
       project_id: normalizedReason === 'CLIENT_PROJECT' ? projectId : null,
@@ -342,7 +379,9 @@ export const recordInventoryMovement = async (
 
 export const inventoryPayload = (payload, setup) => ({
   name: payload?.name || '',
-  sku_code: String(payload?.sku_code || '').trim().toUpperCase(),
+  sku_code: String(payload?.sku_code || '')
+    .trim()
+    .toUpperCase(),
   category_id: payload?.category_id || '',
   quantity_in_stock: String(payload?.quantity_in_stock ?? '0'),
   unit_price: String(payload?.unit_price ?? ''),
@@ -353,13 +392,31 @@ export const inventoryPayload = (payload, setup) => ({
 
 export const getInventoryOptions = async () => {
   const [categories, statuses, staff, setup] = await Promise.all([
-    prisma.option.findMany({ where: { category: 'INVENTORY_CATEGORY', is_active: true }, select: optionSelect, orderBy: [{ sort_order: 'asc' }, { label: 'asc' }] }),
-    prisma.option.findMany({ where: { category: 'INVENTORY_STATUS', is_active: true }, select: optionSelect, orderBy: [{ sort_order: 'asc' }, { label: 'asc' }] }),
-    prisma.hrmstaff.findMany({ where: { status: 'ACTIVE' }, select: { id: true, first_name: true, last_name: true, position: true }, orderBy: [{ first_name: 'asc' }, { last_name: 'asc' }], take: 1000 }),
+    prisma.option.findMany({
+      where: { category: 'INVENTORY_CATEGORY', is_active: true },
+      select: optionSelect,
+      orderBy: [{ sort_order: 'asc' }, { label: 'asc' }]
+    }),
+    prisma.option.findMany({
+      where: { category: 'INVENTORY_STATUS', is_active: true },
+      select: optionSelect,
+      orderBy: [{ sort_order: 'asc' }, { label: 'asc' }]
+    }),
+    prisma.hrmstaff.findMany({
+      where: { status: 'ACTIVE' },
+      select: { id: true, first_name: true, last_name: true, position: true },
+      orderBy: [{ first_name: 'asc' }, { last_name: 'asc' }],
+      take: 1000
+    }),
     getCompanySetupRecord()
   ])
 
-  return { categories, statuses, staff: staff.map(item => ({ ...item, full_name: `${item.first_name} ${item.last_name}`.trim() })), setup }
+  return {
+    categories,
+    statuses,
+    staff: staff.map(item => ({ ...item, full_name: `${item.first_name} ${item.last_name}`.trim() })),
+    setup
+  }
 }
 
 export const prepareInventoryData = async (values, messages, options, current = null) => {

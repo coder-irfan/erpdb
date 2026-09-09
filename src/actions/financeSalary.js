@@ -47,7 +47,7 @@ const PAYROLL_LEDGER_ACCOUNT = 'Payroll Expenses'
 const PAYROLL_EDITABLE_STATUS = 'DRAFT'
 const PAYROLL_LOCKED_STATUSES = STATUS_GROUPS.PAYROLL_LOCKED
 
-export const repairLegacyPayrollStatuses = () =>
+export const repairLegacyPayrollStatuses = async () =>
   prisma.$executeRaw(Prisma.sql`
     UPDATE financesalary AS salary
     LEFT JOIN financeexpense AS payment

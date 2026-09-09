@@ -36,8 +36,7 @@ export const roundMoney = (value, fractionDigits = 2) => {
 
 export const roundAfn = value => roundMoney(value, 0)
 
-export const moneyToFixed = (value, fractionDigits = 2) =>
-  roundMoney(value, fractionDigits).toFixed(fractionDigits)
+export const moneyToFixed = (value, fractionDigits = 2) => roundMoney(value, fractionDigits).toFixed(fractionDigits)
 
 export const subtractMoney = (minuend, subtrahend, fractionDigits = 2) =>
   roundMoney(roundMoney(minuend, fractionDigits) - roundMoney(subtrahend, fractionDigits), fractionDigits)

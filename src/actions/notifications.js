@@ -238,7 +238,9 @@ export const getAuditLogsPage = async ({ page = 1, limit = 10, search = '' } = {
         totalCount,
         page: normalizedPage,
         totalPages: Math.max(1, Math.ceil(totalCount / normalizedLimit)),
-        canDelete: authorization.session.user.permissions?.includes('*') || authorization.session.user.permissions?.includes('audit:delete')
+        canDelete:
+          authorization.session.user.permissions?.includes('*') ||
+          authorization.session.user.permissions?.includes('audit:delete')
       }
     }
   } catch {
