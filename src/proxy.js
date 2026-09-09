@@ -8,8 +8,9 @@ import { getToken } from 'next-auth/jwt'
 
 // Config Imports
 import { i18n } from '@/configs/i18n'
-import { getPermissionImplications } from '@/data/permissionRegistry'
+import { getConfidentialUploadPolicy, isPublicUploadDirectory } from '@/configs/uploadAccess'
 import { USER_DEACTIVATED_CODE, USER_DEACTIVATED_MESSAGE } from '@/libs/authDeactivation'
+import { hasPermission } from '@/utils/rbac'
 
 const publicRoutes = new Set(['/login', '/forgot-password', '/reset-password', '/auth/accept-invite'])
 
@@ -117,19 +118,6 @@ const routePermissionRules = [
   { matches: routePath => routeMatches(routePath, '/dashboard'), permissions: ['dashboard:read'] }
 ]
 
-const hasPermission = (permissions, permission) => {
-  if (permissions.includes('*') || permissions.includes(permission)) return true
-
-  if (getPermissionImplications(permission).some(impliedPermission => permissions.includes(impliedPermission)))
-    return true
-
-  const [resource, action] = permission.split(':')
-  const moduleName = resource?.split('_')[0]
-  const globalPermission = moduleName && action ? `${moduleName}:${action}` : null
-
-  return Boolean(globalPermission && permissions.includes(globalPermission))
-}
-
 export const isRouteAuthorized = (routePath, token) => {
   const rule = routePermissionRules.find(candidate => candidate.matches(routePath))
 
@@ -138,9 +126,7 @@ export const isRouteAuthorized = (routePath, token) => {
   if (rule.roles && !rule.roles.some(role => token?.roles?.includes(role))) return false
   if (token?.all_permissions === true || token?.roles?.includes('super_admin')) return true
 
-  const permissions = Array.isArray(token?.permissions) ? token.permissions : []
-
-  return rule.permissions.some(permission => hasPermission(permissions, permission))
+  return rule.permissions.some(permission => hasPermission(token, permission))
 }
 
 const getPreferredLocale = request => {
@@ -177,6 +163,36 @@ const getTokenState = async request => {
 
 export async function proxy(request) {
   const { pathname } = request.nextUrl
+
+  if (pathname === '/uploads' || pathname.startsWith('/uploads/')) {
+    const [, , directory] = pathname.split('/')
+
+    if (directory && isPublicUploadDirectory(directory)) return NextResponse.next()
+
+    const { token, deactivated } = await getTokenState(request)
+
+    if (!token) {
+      return NextResponse.json(
+        deactivated
+          ? { success: false, error: USER_DEACTIVATED_MESSAGE, code: USER_DEACTIVATED_CODE }
+          : { success: false, error: 'Unauthorized', code: 'UNAUTHENTICATED' },
+        { status: 401 }
+      )
+    }
+
+    if (!getConfidentialUploadPolicy(directory)) {
+      return NextResponse.json(
+        { success: false, error: 'Access to this upload location is forbidden.', code: 'FORBIDDEN' },
+        { status: 403 }
+      )
+    }
+
+    const protectedUrl = request.nextUrl.clone()
+
+    protectedUrl.pathname = `/api/protected-uploads${pathname.slice('/uploads'.length)}`
+
+    return NextResponse.rewrite(protectedUrl)
+  }
 
   if (pathname.startsWith('/api/auth')) {
     return NextResponse.next()
@@ -253,5 +269,8 @@ export async function proxy(request) {
 }
 
 export const config = {
-  matcher: ['/((?!front-pages|images|uploads|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|.*\\..*).*)']
+  matcher: [
+    '/uploads/:path*',
+    '/((?!images|uploads|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|.*\\..*).*)'
+  ]
 }

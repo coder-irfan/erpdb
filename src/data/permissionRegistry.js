@@ -31,7 +31,7 @@ export const permissionRegistry = [
     impliedBy: ['hrm:write']
   }),
   permission('hrm_staff:change_status', 'HRM', 'Employee profiles', 'Activate, archive, or offboard employees', {
-    impliedBy: ['hrm_staff:update', 'hrm:write']
+    impliedBy: ['hrm:write']
   }),
   permission('hrm_staff:delete', 'HRM', 'Employee profiles', 'Delete eligible employee profiles', {
     impliedBy: ['hrm:delete']

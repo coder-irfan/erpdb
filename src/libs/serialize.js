@@ -2,6 +2,8 @@ import 'server-only'
 
 import { Prisma } from '@prisma/client'
 
+import { decimalToNumber } from '@/utils/formatCurrency'
+
 const isDecimal = value => Prisma.Decimal.isDecimal(value)
 
 /**
@@ -10,7 +12,7 @@ const isDecimal = value => Prisma.Decimal.isDecimal(value)
  */
 export const serializeData = data => {
   if (data == null || typeof data !== 'object') return data
-  if (isDecimal(data)) return Number(data.toString())
+  if (isDecimal(data)) return decimalToNumber(data)
   if (data instanceof Date) return data.toISOString()
   if (Array.isArray(data)) return data.map(serializeData)
 

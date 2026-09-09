@@ -20,7 +20,9 @@ import {
   union
 } from 'valibot'
 
-export const STAFF_STATUSES = ['ACTIVE', 'INACTIVE', 'TERMINATED']
+import { SYSTEM_STATUS_VALUES } from '@/data/systemStatuses'
+
+export const STAFF_STATUSES = SYSTEM_STATUS_VALUES.STAFF_STATUS
 
 const defaultMessages = {
   required: 'This field is required.',

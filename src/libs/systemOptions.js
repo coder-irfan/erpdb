@@ -3,40 +3,39 @@ import 'server-only'
 import {
   SYSTEM_CONTRACT_PAYMENT_INCOME_OPTION,
   SYSTEM_INVOICE_STATUS_OPTIONS,
-  SYSTEM_PAYMENT_METHOD_OPTIONS,
-  getSystemOptionDefinition
+  SYSTEM_PAYMENT_METHOD_OPTIONS
 } from '@/data/systemOptions'
 
-export const ensureSystemOption = async (client, category, value) => {
-  const definition = getSystemOptionDefinition(category, value)
+const optionSelect = { id: true, label: true, value: true, is_default: true }
 
-  if (!definition) throw new Error(`Unknown system option: ${category}.${value}`)
-
-  return client.option.upsert({
-    where: { category_value: { category, value } },
-    update: { ...definition, is_active: true },
-    create: { category, ...definition, is_active: true },
+export const getSystemOption = async (client, category, value, { activeOnly = true } = {}) =>
+  client.option.findFirst({
+    where: { category, value, ...(activeOnly ? { is_active: true } : {}) },
     select: { id: true, label: true, value: true, is_default: true }
   })
-}
 
-export const ensureInvoicePaymentSystemOptions = async client => {
-  const statuses = []
-  const paymentMethods = []
-
-  for (const status of SYSTEM_INVOICE_STATUS_OPTIONS) {
-    statuses.push(await ensureSystemOption(client, 'INVOICE_STATUS', status.value))
-  }
-
-  for (const method of SYSTEM_PAYMENT_METHOD_OPTIONS) {
-    paymentMethods.push(await ensureSystemOption(client, 'PAYMENT_METHOD', method.value))
-  }
-
-  const incomeType = await ensureSystemOption(
-    client,
-    'INCOME_TYPE',
-    SYSTEM_CONTRACT_PAYMENT_INCOME_OPTION.value
-  )
+export const getInvoicePaymentSystemOptions = async client => {
+  const [statuses, paymentMethods, incomeType] = await Promise.all([
+    client.option.findMany({
+      where: {
+        category: 'INVOICE_STATUS',
+        value: { in: SYSTEM_INVOICE_STATUS_OPTIONS.map(option => option.value) },
+        is_active: true
+      },
+      select: optionSelect,
+      orderBy: [{ sort_order: 'asc' }, { label: 'asc' }]
+    }),
+    client.option.findMany({
+      where: {
+        category: 'PAYMENT_METHOD',
+        value: { in: SYSTEM_PAYMENT_METHOD_OPTIONS.map(option => option.value) },
+        is_active: true
+      },
+      select: optionSelect,
+      orderBy: [{ sort_order: 'asc' }, { label: 'asc' }]
+    }),
+    getSystemOption(client, 'INCOME_TYPE', SYSTEM_CONTRACT_PAYMENT_INCOME_OPTION.value)
+  ])
 
   return {
     statuses,
@@ -47,13 +46,21 @@ export const ensureInvoicePaymentSystemOptions = async client => {
 }
 
 export const resolveInvoicePaymentSystemOptions = async (client, paymentMethodId) => {
-  const systemOptions = await ensureInvoicePaymentSystemOptions(client)
+  const systemOptions = await getInvoicePaymentSystemOptions(client)
   const requestedPaymentMethod = paymentMethodId
     ? await client.option.findFirst({
         where: { id: paymentMethodId, category: 'PAYMENT_METHOD', is_active: true },
         select: { id: true, label: true, value: true, is_default: true }
       })
     : null
+
+  if (paymentMethodId && !requestedPaymentMethod) {
+    throw new Error('PAYMENT_METHOD_NOT_CONFIGURED')
+  }
+
+  if (!systemOptions.defaultPaymentMethod || !systemOptions.incomeType) {
+    throw new Error('INVOICE_PAYMENT_OPTIONS_NOT_CONFIGURED')
+  }
 
   return {
     paymentMethod: requestedPaymentMethod || systemOptions.defaultPaymentMethod,

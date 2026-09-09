@@ -1,6 +1,6 @@
-import { toFiniteNumber } from '@/utils/formatCurrency'
+import { toNullableFiniteNumber } from '@/utils/formatCurrency'
 
-const toNumber = value => (value === null || value === undefined || value === '' ? null : toFiniteNumber(value))
+const toNumber = toNullableFiniteNumber
 
 const parseObject = value => {
   if (typeof value !== 'string') return null

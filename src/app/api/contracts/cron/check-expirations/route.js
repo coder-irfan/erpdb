@@ -1,32 +1,14 @@
-import { timingSafeEqual } from 'node:crypto'
-
 import { NextResponse } from 'next/server'
 
 import { runContractExpirationAuditCore } from '@/libs/contractExpirationAudit'
+import { isCronRequestAuthorized } from '@/libs/cronAuthorization'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 export const maxDuration = 60
 
-const isAuthorized = request => {
-  const configuredSecret = process.env.CRON_SECRET
-
-  if (!configuredSecret) return false
-
-  const authorization = request.headers.get('authorization') || ''
-  const headerSecret = request.headers.get('x-cron-secret')
-  const suppliedSecret = authorization.startsWith('Bearer ') ? authorization.slice(7) : headerSecret
-
-  if (!suppliedSecret) return false
-
-  const expected = Buffer.from(configuredSecret)
-  const received = Buffer.from(suppliedSecret)
-
-  return expected.length === received.length && timingSafeEqual(expected, received)
-}
-
 const runAudit = async request => {
-  if (!isAuthorized(request)) {
+  if (!isCronRequestAuthorized(request)) {
     return NextResponse.json({ success: false, error: 'Unauthorized cron request.' }, { status: 401 })
   }
 
@@ -39,5 +21,4 @@ const runAudit = async request => {
   }
 }
 
-export const GET = runAudit
 export const POST = runAudit

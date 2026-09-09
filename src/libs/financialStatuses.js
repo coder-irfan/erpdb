@@ -1,11 +1,12 @@
 import 'server-only'
 
+import { STATUS_GROUPS } from '@/data/systemStatuses'
 import { toFiniteNumber } from '@/utils/formatCurrency'
 
 export const CENT_TOLERANCE = 0.005
-export const ACTIVE_OPERATIONAL_STATUSES = Object.freeze(['ACTIVE', 'IN_PROGRESS'])
-export const ACTIVE_LOAN_STATUSES = Object.freeze(['APPROVED', 'ACTIVE'])
-export const CLOSED_LOAN_STATUSES = Object.freeze(['PAID_OFF', 'REPAID', 'REJECTED', 'CLOSED', 'CANCELLED'])
+export const ACTIVE_OPERATIONAL_STATUSES = STATUS_GROUPS.ACTIVE_OPERATIONAL
+export const ACTIVE_LOAN_STATUSES = STATUS_GROUPS.ACTIVE_LOAN
+export const CLOSED_LOAN_STATUSES = STATUS_GROUPS.CLOSED_LOAN
 
 export const deriveSettlementStatus = (total, paid, {
   unpaid = 'UNPAID',

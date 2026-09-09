@@ -1,7 +1,7 @@
 import { Prisma } from '@prisma/client'
 
 import { authorizeAction } from '@/libs/actionAuthorization'
-import { LEAVE_APPROVE_PERMISSIONS, createLeaveAttendance, getCurrentStaff, hasOverlappingLeave, leaveSelect, normalizeLeave, removeLeaveAttendance, validateLeaveEntitlement } from '@/libs/hrmLeaves'
+import { LEAVE_APPROVE_PERMISSIONS, assertLeavePayrollUnlocked, createLeaveAttendance, getCurrentStaff, hasOverlappingLeave, leaveSelect, normalizeLeave, removeLeaveAttendance, validateLeaveEntitlement } from '@/libs/hrmLeaves'
 import { prisma } from '@/libs/prisma'
 import { LEAVE_DECISIONS } from '@/schemas/hrm/leaves'
 import { getDictionary } from '@/utils/getDictionary'
@@ -47,6 +47,11 @@ export async function PATCH(request, routeContext) {
 
   try {
     const updated = await prisma.$transaction(async transaction => {
+      await assertLeavePayrollUnlocked(transaction, {
+        staffId: existing.staff_id,
+        ranges: [{ startDate: existing.start_date, endDate: existing.end_date }]
+      })
+
       if (payload.status === 'APPROVED') {
         const overlap = await hasOverlappingLeave(transaction, {
           staffId: existing.staff_id,
@@ -110,6 +115,10 @@ export async function PATCH(request, routeContext) {
 
     if (error?.code === 'LEAVE_BALANCE_EXCEEDED') {
       return responseError(`This leave exceeds the employee's remaining yearly balance (${error.entitlement.balance.remaining} days).`, 409, 'LEAVE_BALANCE_EXCEEDED')
+    }
+
+    if (error?.code === 'PAYROLL_PERIOD_LOCKED') {
+      return responseError(error.message, 409, error.code)
     }
 
     return responseError(dictionary.messages.operationFailed, 500, 'LEAVE_STATUS_UPDATE_FAILED')

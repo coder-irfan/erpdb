@@ -1,6 +1,4 @@
-import { getPermissionImplications } from '@/data/permissionRegistry'
-
-const SUPER_ADMIN_ROLES = new Set(['Super Admin', 'super_admin'])
+import { hasPermission } from '@/utils/rbac'
 
 const normalizePermissions = userPermissions => {
   if (userPermissions instanceof Set) return userPermissions
@@ -8,38 +6,13 @@ const normalizePermissions = userPermissions => {
   return new Set(Array.isArray(userPermissions) ? userPermissions : [])
 }
 
-const hasSuperAdminRole = userRole => {
-  const roles = Array.isArray(userRole) ? userRole : [userRole]
-
-  return roles.some(role => SUPER_ADMIN_ROLES.has(role))
-}
-
-const hasNavigationPermission = (permissions, requiredPermission) => {
-  if (!requiredPermission || permissions.has(requiredPermission) || permissions.has('*')) return Boolean(requiredPermission)
-
-  if (getPermissionImplications(requiredPermission).some(permission => permissions.has(permission))) return true
-
-  if (
-    requiredPermission === 'setup.company.manage' &&
-    (permissions.has('setup:manage') || permissions.has('settings:manage'))
-  ) {
-    return true
-  }
-
-  const [resource, action] = requiredPermission.split(':')
-  const moduleName = resource?.split('_')[0]
-  const globalPermission = moduleName && action ? `${moduleName}:${action}` : null
-
-  if (globalPermission && permissions.has(globalPermission)) return true
-
-  return [...permissions].some(permission => permission.startsWith(`${requiredPermission}_`))
-}
-
 export const filterNavByPermissions = (menuData, userPermissions, userRole) => {
   if (!Array.isArray(menuData)) return []
-  if (hasSuperAdminRole(userRole)) return menuData
 
   const permissions = normalizePermissions(userPermissions)
+  const accessContext = { permissions, roles: userRole }
+
+  if (hasPermission(accessContext, '*')) return menuData
 
   return menuData.reduce((filteredItems, item) => {
     if (Array.isArray(item.children)) {
@@ -56,7 +29,7 @@ export const filterNavByPermissions = (menuData, userPermissions, userRole) => {
       if (!item.roles.some(role => roles.includes(role))) return filteredItems
     }
 
-    if (hasNavigationPermission(permissions, item.permission)) filteredItems.push(item)
+    if (hasPermission(accessContext, item.permission)) filteredItems.push(item)
 
     return filteredItems
   }, [])

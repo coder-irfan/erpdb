@@ -7,12 +7,15 @@ import { safeParse } from 'valibot'
 
 import { i18n } from '@/configs/i18n'
 import { getProjectsDictionary } from '@/data/dictionaries/projects'
+import { STATUS_GROUPS, SYSTEM_STATUS_VALUES } from '@/data/systemStatuses'
 import { authorizeAction } from '@/libs/actionAuthorization'
 import { getCompanySetupRecord } from '@/libs/companySetup'
 import { isOverdue } from '@/libs/financialStatuses'
 import { activeStaffContractRelation } from '@/libs/hrmContractAccess'
+import { WORK_ATTENDANCE_STATUSES } from '@/libs/hrmTimesheets'
 import { prisma } from '@/libs/prisma'
 import { nextSequentialNumber, withSequentialNumberRetry } from '@/libs/sequentialNumbers'
+import { authorizeStatusChange } from '@/libs/statusChangeAuthorization'
 import { createProjectSchema } from '@/schemas/projects'
 import { toUtcDateOnly } from '@/utils/contractDuration'
 import { SYSTEM_BASE_CURRENCY, convertToBaseCurrency, toFiniteNumber } from '@/utils/formatCurrency'
@@ -27,10 +30,9 @@ const STATUS_PERMISSIONS = ['projects:change_status']
 const MEMBER_PERMISSIONS = ['projects_members:manage']
 const CONTRACT_PERMISSIONS = ['projects_contracts:manage']
 const DELETE_PERMISSIONS = ['projects:delete']
-const PROJECT_STATUS_VALUES = Object.freeze(['PLANNING', 'IN_PROGRESS', 'ON_HOLD', 'COMPLETED', 'CANCELLED'])
-const ACTIVE_VALUES = Object.freeze(['PLANNING', 'IN_PROGRESS', 'ON_HOLD'])
-const CLOSED_VALUES = ['COMPLETED', 'CANCELLED']
-const APPROVED_TIMESHEET_STATUS = 'APPROVED'
+const PROJECT_STATUS_VALUES = SYSTEM_STATUS_VALUES.PROJECT_STATUS
+const ACTIVE_VALUES = STATUS_GROUPS.ACTIVE_PROJECT
+const CLOSED_VALUES = STATUS_GROUPS.CLOSED_PROJECT
 const DEFAULT_PAGE_SIZE = 10
 const MAX_PAGE_SIZE = 100
 
@@ -239,8 +241,8 @@ export const getProjects = async (payload = {}) => {
       prisma.project.findMany({ where, select: projectSelect, orderBy: { created_at: 'desc' }, ...(isKanban ? { take: 500 } : { skip: (page - 1) * limit, take: limit }) }),
       prisma.project.count({ where: activeWhere }),
       prisma.project.aggregate({ _sum: { budget: true, amount_base: true } }),
-      prisma.hrmstafftimesheet.groupBy({ by: ['project_id'], where: { project_id: { not: null }, status: APPROVED_TIMESHEET_STATUS }, _sum: { hours_worked: true } }),
-      prisma.hrmstafftimesheet.aggregate({ where: { status: APPROVED_TIMESHEET_STATUS, project: { is: { status: { is: { value: { in: ACTIVE_VALUES } } } } } }, _sum: { hours_worked: true } }),
+      prisma.hrmstafftimesheet.groupBy({ by: ['project_id'], where: { project_id: { not: null }, status: { in: WORK_ATTENDANCE_STATUSES }, hours_worked: { not: null } }, _sum: { hours_worked: true } }),
+      prisma.hrmstafftimesheet.aggregate({ where: { status: { in: WORK_ATTENDANCE_STATUSES }, hours_worked: { not: null }, project: { is: { status: { is: { value: { in: ACTIVE_VALUES } } } } } }, _sum: { hours_worked: true } }),
       prisma.project.aggregate({ where: activeWhere, _sum: { estimated_hours: true } }),
       prisma.project.count({ where: { end_date: { lt: today }, status: { is: { value: { not: 'COMPLETED' } } } } }),
       prisma.setup.findUnique({ where: { scope: 'GLOBAL' }, select: { currency_code: true } }),
@@ -287,7 +289,7 @@ export const getProjectDetail = async (id, payload = {}) => {
       where: { id: projectId },
       select: {
         ...projectSelect,
-        timesheets: { where: { status: APPROVED_TIMESHEET_STATUS }, select: { id: true, task_id: true, date: true, status: true, hours_worked: true, notes: true, check_in_time: true, check_out_time: true, staff: { select: staffSelect }, task: { select: { id: true, title: true } } }, orderBy: { date: 'desc' } },
+        timesheets: { where: { status: { in: WORK_ATTENDANCE_STATUSES }, hours_worked: { not: null } }, select: { id: true, task_id: true, date: true, status: true, hours_worked: true, notes: true, check_in_time: true, check_out_time: true, staff: { select: staffSelect }, task: { select: { id: true, title: true } } }, orderBy: { date: 'desc' } },
         tasks: { select: { id: true, title: true }, orderBy: { created_at: 'desc' } },
         expenses: { where: { approval_status: 'PAID' }, select: { id: true, vendor_payee: true, approval_status: true, expense_date: true, details: true, sub_total: true, currency: true, amount_base: true, expense_type: { select: optionSelect }, spent_by: { select: staffSelect } }, orderBy: { created_at: 'desc' } },
         incomes: { select: { id: true, name: true, status: true, total_amount: true, paid_amount: true, currency: true, amount_base: true, created_at: true, income_type: { select: optionSelect }, received_by: { select: staffSelect } }, orderBy: { created_at: 'desc' } }
@@ -364,6 +366,21 @@ export const updateProject = async (id, payload = {}) => {
     const current = await prisma.project.findUnique({ where: { id: projectId }, select: { id: true, project_code: true, country_id: true, status_id: true, priority_id: true, actual_hours: true, actual_end_date: true } })
 
     if (!current) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
+
+    const statusAuthorized = await authorizeStatusChange({
+      session: context.session,
+      currentStatus: current.status_id,
+      requestedStatus: validation.output.status_id,
+      permission: STATUS_PERMISSIONS[0],
+      action: 'PROJECT_STATUS_CHANGE_DENIED',
+      module: 'PROJECTS',
+      details: { projectId, projectCode: current.project_code }
+    })
+
+    if (!statusAuthorized) {
+      return { success: false, status: 403, code: 'FORBIDDEN', error: context.translations.messages.forbidden }
+    }
+
     const prepared = await prepareProjectData(validation.output, context.translations, current)
 
     if (!prepared.success) return { success: false, code: 'VALIDATION_ERROR', error: prepared.error }
@@ -407,7 +424,7 @@ export const updateProjectStatus = async (id, statusId, payload = {}) => {
 
     const updated = await prisma.$transaction(async transaction => {
       const approved = await transaction.hrmstafftimesheet.aggregate({
-        where: { project_id: projectId, status: APPROVED_TIMESHEET_STATUS },
+        where: { project_id: projectId, status: { in: WORK_ATTENDANCE_STATUSES }, hours_worked: { not: null } },
         _sum: { hours_worked: true }
       })
 

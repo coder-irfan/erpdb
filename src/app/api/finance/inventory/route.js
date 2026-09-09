@@ -4,7 +4,6 @@ import { safeParse } from 'valibot'
 import { getInventoryDictionary } from '@/data/dictionaries/inventory'
 import { authorizeAction } from '@/libs/actionAuthorization'
 import {
-  ensureInventoryLedgerBaseline,
   getInventoryBalances,
   getInventoryOptions,
   getStockState,
@@ -56,7 +55,6 @@ export async function GET(request) {
   }
 
   try {
-    await ensureInventoryLedgerBaseline()
     const options = await getInventoryOptions()
 
     const [filteredRows, allRows] = await Promise.all([

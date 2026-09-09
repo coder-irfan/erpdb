@@ -8,6 +8,7 @@ import { safeParse } from 'valibot'
 import { i18n } from '@/configs/i18n'
 import { CONTRACT_STATUS_VALUES } from '@/data/contracts'
 import { CONTRACT_TYPE_DOMAINS } from '@/data/contractTypes'
+import { STATUS_GROUPS } from '@/data/systemStatuses'
 import { authorizeAction } from '@/libs/actionAuthorization'
 import { runContractExpirationAuditCore } from '@/libs/contractExpirationAudit'
 import { getContractStatusOptions } from '@/libs/contractStatuses'
@@ -38,7 +39,7 @@ const FORM_PERMISSIONS = [
 
 const DEFAULT_PAGE_SIZE = 10
 const MAX_PAGE_SIZE = 100
-const DRAFT_VALUES = ['DRAFT', 'PENDING', 'PENDING_APPROVAL', 'PENDING_SIGNATURE']
+const DRAFT_VALUES = STATUS_GROUPS.DRAFT_CONTRACT
 const CONTRACT_CONTEXTS = ['CUSTOMER', 'OTHERS']
 
 const normalizeLocale = locale => (i18n.locales.includes(locale) ? locale : i18n.defaultLocale)

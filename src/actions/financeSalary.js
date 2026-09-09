@@ -7,6 +7,7 @@ import { safeParse } from 'valibot'
 
 import { i18n } from '@/configs/i18n'
 import { getFinanceSalaryDictionary } from '@/data/dictionaries/financeSalary'
+import { STATUS_GROUPS, WORK_ATTENDANCE_STATUS_VALUES } from '@/data/systemStatuses'
 import { authorizeAction } from '@/libs/actionAuthorization'
 import { getCompanySetupRecord } from '@/libs/companySetup'
 import { ACTIVE_LOAN_STATUSES } from '@/libs/financialStatuses'
@@ -44,9 +45,9 @@ const MAX_PAGE_SIZE = 100
 const ACTIVE_LOAN_VALUES = ACTIVE_LOAN_STATUSES
 const PAYROLL_LEDGER_ACCOUNT = 'Payroll Expenses'
 const PAYROLL_EDITABLE_STATUS = 'DRAFT'
-const PAYROLL_LOCKED_STATUSES = ['FINALIZED', 'PAID']
+const PAYROLL_LOCKED_STATUSES = STATUS_GROUPS.PAYROLL_LOCKED
 
-const repairLegacyPayrollStatuses = () =>
+export const repairLegacyPayrollStatuses = () =>
   prisma.$executeRaw(Prisma.sql`
     UPDATE financesalary AS salary
     LEFT JOIN financeexpense AS payment
@@ -339,6 +340,8 @@ const applyPayrollLoanDeductions = async (transaction, salary, setup, userId, ex
       loanId: loan.id,
       repaymentId: repayment.repayment.id,
       amount: repayment.appliedAmount.toFixed(2),
+      principalAmount: repayment.principalAmount.toFixed(2),
+      interestAmount: repayment.interestAmount.toFixed(2),
       currency: loan.currency
     })
   }
@@ -470,9 +473,6 @@ export const getFinanceSalaries = async (payload = {}) => {
   }
 
   try {
-    // Prisma cannot deserialize legacy enum values, so repair them before any typed salary query runs.
-    await repairLegacyPayrollStatuses()
-
     const range = getMonthRange(month)
     const currentDate = getDateKeyInTimeZone('Asia/Kabul')
 
@@ -726,7 +726,7 @@ export const generateMonthlyPayroll = async (month, payload = {}) => {
 
       const normalizedStatus = row.status?.toUpperCase()
 
-      if (normalizedStatus === 'PRESENT') current.presentDates.add(dateKey(row.date))
+      if (WORK_ATTENDANCE_STATUS_VALUES.includes(normalizedStatus)) current.presentDates.add(dateKey(row.date))
       current.hours += toFiniteNumber(row.hours_worked)
       attendance.set(row.staff_id, current)
     })
@@ -1067,8 +1067,6 @@ export const finalizeMonthlyPayroll = async (month, payload = {}) => {
   if (isActiveOrFuturePayrollMonth(validation.output.month)) return activePayrollPeriodError(context.translations)
 
   try {
-    const setup = await getCompanySetupRecord()
-
     const result = await prisma.$transaction(
       async transaction => {
         const payroll = await transaction.financesalary.findMany({
@@ -1087,40 +1085,12 @@ export const finalizeMonthlyPayroll = async (month, payload = {}) => {
 
         if (draftIds.length === 0) return { error: 'ALREADY_FINALIZED' }
 
-        const executionTimestamp = new Date()
-
         for (const salary of drafts) {
-          const settlement = await applyPayrollLoanDeductions(
-            transaction,
-            salary,
-            setup,
-            context.session.user.id,
-            executionTimestamp
-          )
-
-          const correctedPayable = Math.max(
-            0,
-            subtractMoney(
-              toFiniteNumber(salary.earned_salary) + toFiniteNumber(salary.bonus_amount),
-              settlement.appliedDeduction + toFiniteNumber(salary.unpaid_leave_deduction)
-            )
-          )
-
           await transaction.financesalary.update({
             where: { id: salary.id },
             data: {
               status: 'FINALIZED',
-              loan_deduction: new Prisma.Decimal(settlement.appliedDeduction),
-              loan_status: settlement.appliedDeduction > 0.005 ? 'DEDUCTED' : 'NOT_APPLICABLE',
-              payable_amount: new Prisma.Decimal(correctedPayable),
-              amount_base: new Prisma.Decimal(
-                convertToBaseCurrency(
-                  correctedPayable,
-                  salary.currency,
-                  salary.exchange_rate,
-                  SYSTEM_BASE_CURRENCY
-                )
-              )
+              loan_status: toFiniteNumber(salary.loan_deduction) > 0.005 ? 'PENDING' : 'NOT_APPLICABLE'
             }
           })
         }
@@ -1130,7 +1100,12 @@ export const finalizeMonthlyPayroll = async (month, payload = {}) => {
             user_id: context.session.user.id,
             action: 'FINANCE_PAYROLL_FINALIZED',
             module: 'FINANCE',
-            details: { timesheetMonth: validation.output.month, salaryIds: draftIds, count: draftIds.length }
+            details: {
+              timesheetMonth: validation.output.month,
+              salaryIds: draftIds,
+              count: draftIds.length,
+              loanDeductionsPosted: false
+            }
           }
         })
 

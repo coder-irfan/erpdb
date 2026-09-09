@@ -4,7 +4,6 @@ import { safeParse } from 'valibot'
 import { getInventoryDictionary } from '@/data/dictionaries/inventory'
 import { authorizeAction } from '@/libs/actionAuthorization'
 import {
-  ensureInventoryLedgerBaseline,
   getInventoryBalances,
   getInventoryOptions,
   INVENTORY_DELETE_PERMISSIONS,
@@ -34,7 +33,6 @@ export async function PUT(request, routeContext) {
   if (!authorization.authorized) return errorResponse(authorization.code === 'FORBIDDEN' ? dictionary.messages.forbidden : dictionary.messages.unauthenticated, authorization.code === 'FORBIDDEN' ? 403 : 401, authorization.code)
 
   try {
-    await ensureInventoryLedgerBaseline()
     const [current, options] = await Promise.all([prisma.inventory.findUnique({ where: { id }, select: inventorySelect }), getInventoryOptions()])
 
     if (!current) return errorResponse(dictionary.messages.notFound, 404, 'INVENTORY_NOT_FOUND')

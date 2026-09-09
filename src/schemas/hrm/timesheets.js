@@ -1,6 +1,8 @@
 import { literal, maxLength, nonEmpty, object, optional, picklist, pipe, regex, string, trim, union } from 'valibot'
 
-export const ATTENDANCE_STATUSES = ['PRESENT', 'ABSENT', 'LEAVE']
+import { MANUAL_ATTENDANCE_STATUS_VALUES } from '@/data/systemStatuses'
+
+export const ATTENDANCE_STATUSES = MANUAL_ATTENDANCE_STATUS_VALUES
 export const TIME_PATTERN = /^(?:[01]\d|2[0-3]):[0-5]\d$/
 export const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 

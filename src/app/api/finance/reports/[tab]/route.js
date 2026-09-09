@@ -1,7 +1,7 @@
 import { authorizeAction } from '@/libs/actionAuthorization'
 import { getCompanySetupRecord } from '@/libs/companySetup'
 import { ACTIVE_LOAN_STATUSES, isActiveStatus } from '@/libs/financialStatuses'
-import { ensureInventoryLedgerBaseline, getInventoryBalances } from '@/libs/inventory'
+import { getInventoryBalances } from '@/libs/inventory'
 import { prisma } from '@/libs/prisma'
 import {
   SYSTEM_BASE_CURRENCY,
@@ -352,8 +352,6 @@ const getSalaryReport = async ({ start, end, displayCurrency, reportRate }) => {
 }
 
 const getInventoryReport = async ({ end, displayCurrency, reportRate }) => {
-  await ensureInventoryLedgerBaseline()
-
   const records = await prisma.inventory.findMany({
     where: { created_at: { lte: end } },
     select: {

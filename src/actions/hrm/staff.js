@@ -6,9 +6,11 @@ import { Prisma } from '@prisma/client'
 import { safeParse } from 'valibot'
 
 import { i18n } from '@/configs/i18n'
+import { STATUS_GROUPS } from '@/data/systemStatuses'
 import { authorizeAction } from '@/libs/actionAuthorization'
 import { getCompanySetupRecord } from '@/libs/companySetup'
 import { prisma } from '@/libs/prisma'
+import { authorizeStatusChange } from '@/libs/statusChangeAuthorization'
 import { createStaffSchema, STAFF_STATUSES } from '@/schemas/hrm/staff'
 import { SYSTEM_BASE_CURRENCY, convertToBaseCurrency } from '@/utils/formatCurrency'
 import { getDictionary } from '@/utils/getDictionary'
@@ -188,9 +190,30 @@ const ensureUserAvailable = async (userId, staffId = null) => {
 
 const revalidateStaffPage = () => revalidatePath('/[lang]/hrm/staff', 'page')
 
-const OFFBOARDING_STATUSES = new Set(['INACTIVE', 'TERMINATED'])
-const CLOSED_PROJECT_STATUSES = ['COMPLETED', 'CANCELLED', 'ARCHIVED']
-const CLOSED_TASK_STATUSES = ['COMPLETED', 'CANCELLED', 'ARCHIVED']
+const OFFBOARDING_STATUSES = new Set(STATUS_GROUPS.OFFBOARDING_STAFF)
+const CLOSED_PROJECT_STATUSES = STATUS_GROUPS.CLOSED_ASSIGNMENT
+const CLOSED_TASK_STATUSES = STATUS_GROUPS.CLOSED_ASSIGNMENT
+
+const restoreStaffAccess = async (transaction, { staffId, userId }) => {
+  const today = toUtcDateOnly(new Date())
+
+  const activeContractCount = await transaction.hrmstaffcontract.count({
+    where: {
+      staff_id: staffId,
+      status: { is: { value: 'ACTIVE' } },
+      OR: [{ end_date: null }, { end_date: { gte: today } }]
+    }
+  })
+
+  if (!userId) return { activeContractCount, accountActivated: false, assignmentEligible: activeContractCount > 0 }
+
+  await transaction.user.update({
+    where: { id: userId },
+    data: { account_status: 'ACTIVE' }
+  })
+
+  return { activeContractCount, accountActivated: true, assignmentEligible: activeContractCount > 0 }
+}
 
 const applyStaffOffboarding = async (transaction, { staffId, userIds, effectiveDate }) => {
   const linkedUserIds = [...new Set(userIds.filter(Boolean))]
@@ -426,6 +449,10 @@ export const createStaff = async payload => {
           })
         : null
 
+      const reactivation = isOffboarding
+        ? null
+        : await restoreStaffAccess(transaction, { staffId: staff.id, userId: staff.user_id })
+
       await transaction.auditlog.create({
         data: {
           user_id: context.session.user.id,
@@ -436,7 +463,8 @@ export const createStaff = async payload => {
             staffName: `${staff.first_name} ${staff.last_name}`.trim(),
             email: staff.email,
             status: staff.status,
-            offboarding
+            offboarding,
+            reactivation
           }
         }
       })
@@ -501,6 +529,20 @@ export const updateStaff = async (id, payload = {}) => {
       return { success: false, code: 'STAFF_NOT_FOUND', error: context.translations.messages.notFound }
     }
 
+    const statusAuthorized = await authorizeStatusChange({
+      session: context.session,
+      currentStatus: currentStaff.status,
+      requestedStatus: validation.output.status,
+      permission: STAFF_STATUS_PERMISSIONS[0],
+      action: 'HRM_STAFF_STATUS_CHANGE_DENIED',
+      module: 'HRM',
+      details: { staffId }
+    })
+
+    if (!statusAuthorized) {
+      return { success: false, status: 403, code: 'FORBIDDEN', error: context.translations.messages.forbidden }
+    }
+
     if (duplicateEmail) {
       return { success: false, code: 'EMAIL_EXISTS', error: context.translations.messages.emailExists }
     }
@@ -534,6 +576,10 @@ export const updateStaff = async (id, payload = {}) => {
           })
         : null
 
+      const reactivation = isOffboarding
+        ? null
+        : await restoreStaffAccess(transaction, { staffId, userId: staff.user_id })
+
       await transaction.auditlog.create({
         data: {
           user_id: context.session.user.id,
@@ -544,7 +590,8 @@ export const updateStaff = async (id, payload = {}) => {
             staffName: `${staff.first_name} ${staff.last_name}`.trim(),
             previousStatus: currentStaff.status,
             status: staff.status,
-            offboarding
+            offboarding,
+            reactivation
           }
         }
       })
@@ -615,6 +662,10 @@ export const updateStaffStatus = async (id, newStatus, payload = {}) => {
           })
         : null
 
+      const reactivation = isOffboarding
+        ? null
+        : await restoreStaffAccess(transaction, { staffId, userId: staff.user_id })
+
       await transaction.auditlog.create({
         data: {
           user_id: context.session.user.id,
@@ -625,7 +676,8 @@ export const updateStaffStatus = async (id, newStatus, payload = {}) => {
             staffName: `${staff.first_name} ${staff.last_name}`.trim(),
             previousStatus: currentStaff.status,
             status: newStatus,
-            offboarding
+            offboarding,
+            reactivation
           }
         }
       })

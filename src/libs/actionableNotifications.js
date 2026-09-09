@@ -6,7 +6,6 @@ import ps from '@/data/dictionaries/ps.json'
 import { prisma } from '@/libs/prisma'
 
 const DAY = 24 * 60 * 60 * 1000
-const SYNC_COOLDOWN = 15 * 1000
 const CLOSED_CONTRACTS = ['EXPIRED', 'TERMINATED', 'CANCELLED', 'COMPLETED']
 const CLOSED_WORK = ['COMPLETED', 'DONE', 'CANCELLED']
 
@@ -50,9 +49,6 @@ const SYNC_PREFIXES = [
   'loan-installment-overdue:',
   'user-activation-pending:'
 ]
-
-let lastSyncAt = 0
-let activeSync = null
 
 const roleIdsFor = (roleMap, names) => names.map(name => roleMap.get(name)).filter(Boolean)
 
@@ -761,21 +757,4 @@ export const syncActionableNotifications = async () => {
   }
 
   return records.length
-}
-
-export const ensureActionableNotificationsSynced = async () => {
-  if (activeSync) return activeSync
-  if (Date.now() - lastSyncAt < SYNC_COOLDOWN) return 0
-
-  activeSync = syncActionableNotifications()
-    .then(count => {
-      lastSyncAt = Date.now()
-
-      return count
-    })
-    .finally(() => {
-      activeSync = null
-    })
-
-  return activeSync
 }

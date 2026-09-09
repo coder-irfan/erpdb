@@ -4,6 +4,7 @@ import sanitizeHtml from 'sanitize-html'
 
 import { Prisma } from '@prisma/client'
 
+import { SYSTEM_STATUS_VALUES } from '@/data/systemStatuses'
 import { getCompanySetupRecord } from '@/libs/companySetup'
 import { ACTIVE_LOAN_STATUSES } from '@/libs/financialStatuses'
 import { prisma } from '@/libs/prisma'
@@ -30,7 +31,7 @@ export const LOAN_APPROVE_PERMISSIONS = ['finance_loan:approve_disburse']
 export const LOAN_REPAY_PERMISSIONS = ['finance_loan:repay']
 export const LOAN_DELETE_PERMISSIONS = ['finance_loan:delete']
 export const ACTIVE_LOAN_VALUES = ACTIVE_LOAN_STATUSES
-export const LOAN_STATUS_VALUES = ['REQUESTED', 'APPROVED', 'ACTIVE', 'PAID_OFF', 'REPAID', 'REJECTED', 'CANCELLED']
+export const LOAN_STATUS_VALUES = SYSTEM_STATUS_VALUES.LOAN_STATUS
 export const LOAN_REPAYMENT_SOURCES = ['SALARY_DEDUCTION', 'MANUAL_CASH', 'MANUAL_BANK', 'LEGACY_MIGRATION']
 
 const LOAN_TRANSITIONS = {
@@ -252,7 +253,12 @@ export const prepareLoanData = async (values, messages, setup, current = null) =
   const effectiveExchangeRate =
     current && current.currency === values.currency ? toFiniteNumber(current.exchange_rate) : exchangeRate
 
-  const remainingBalance = Math.max(0, subtractMoney(totalAmount, repaidAmount))
+  const contractualBalance =
+    values.loan_type === 'CORPORATE'
+      ? schedule.reduce((sum, installment) => sum + toFiniteNumber(installment.payment_amount), 0)
+      : totalAmount
+
+  const remainingBalance = Math.max(0, subtractMoney(contractualBalance, repaidAmount))
 
   return {
     success: true,
@@ -356,6 +362,35 @@ export const applyLoanStatusTransition = async (transaction, { loanId, nextStatu
   })
 }
 
+const allocateCorporateRepayments = (schedule, totalPaid) => {
+  let unallocated = Math.max(0, roundMoney(totalPaid))
+  let principalPaid = 0
+  let interestPaid = 0
+
+  const installments = schedule.map(item => {
+    const paymentAmount = toFiniteNumber(item.payment_amount)
+    const interestAmount = toFiniteNumber(item.interest_amount)
+    const principalAmount = toFiniteNumber(item.principal_amount)
+    const applied = Math.min(unallocated, paymentAmount)
+    const appliedInterest = Math.min(applied, interestAmount)
+    const appliedPrincipal = Math.min(principalAmount, Math.max(0, subtractMoney(applied, appliedInterest)))
+
+    unallocated = Math.max(0, subtractMoney(unallocated, applied))
+    principalPaid = roundMoney(principalPaid + appliedPrincipal)
+    interestPaid = roundMoney(interestPaid + appliedInterest)
+
+    return {
+      ...item,
+      applied,
+      appliedPrincipal,
+      appliedInterest,
+      settled: paymentAmount - applied <= 0.005
+    }
+  })
+
+  return { installments, principalPaid, interestPaid, unallocated }
+}
+
 export const applyLoanRepayment = async (
   transaction,
   {
@@ -380,13 +415,15 @@ export const applyLoanRepayment = async (
     where: { id: loanId },
     select: {
       id: true,
+      loan_type: true,
       total_amount: true,
       repaid_amount: true,
       remaining_balance: true,
       issue_date: true,
       currency: true,
       exchange_rate: true,
-      status: { select: { value: true } }
+      status: { select: { value: true } },
+      repayment_schedule: { orderBy: { installment_number: 'asc' } }
     }
   })
 
@@ -396,6 +433,23 @@ export const applyLoanRepayment = async (
 
   if (!ACTIVE_LOAN_VALUES.includes(loan.status.value)) {
     throw new LoanLedgerError('LOAN_NOT_ACTIVE', 'Only approved or active loans can receive repayments.')
+  }
+
+  const normalizedReference = cleanLoanText(referenceId)
+
+  if (['MANUAL_CASH', 'MANUAL_BANK'].includes(source) && !normalizedReference) {
+    throw new LoanLedgerError('REPAYMENT_REFERENCE_REQUIRED', 'A unique payment reference is required.')
+  }
+
+  if (normalizedReference) {
+    const duplicate = await transaction.loanrepayment.findFirst({
+      where: { loan_id: loan.id, source, reference_id: normalizedReference },
+      select: { id: true }
+    })
+
+    if (duplicate) {
+      throw new LoanLedgerError('DUPLICATE_REPAYMENT_REFERENCE', 'This repayment reference has already been posted.')
+    }
   }
 
   if (paymentMethodId) {
@@ -435,8 +489,14 @@ export const applyLoanRepayment = async (
     authoritativeRepaid = legacyRepaid
   }
 
-  const totalAmount = toFiniteNumber(loan.total_amount)
-  const outstanding = Math.max(0, subtractMoney(totalAmount, authoritativeRepaid))
+  const principalAmount = toFiniteNumber(loan.total_amount)
+  const isCorporate = loan.loan_type === 'CORPORATE' && loan.repayment_schedule.length > 0
+
+  const contractualAmount = isCorporate
+    ? loan.repayment_schedule.reduce((sum, installment) => sum + toFiniteNumber(installment.payment_amount), 0)
+    : principalAmount
+
+  const outstanding = Math.max(0, subtractMoney(contractualAmount, authoritativeRepaid))
   const requestedAmount = roundMoney(amount)
 
   if (outstanding <= 0.005) throw new LoanLedgerError('LOAN_ALREADY_REPAID', 'The loan is already repaid.')
@@ -449,13 +509,31 @@ export const applyLoanRepayment = async (
     })
   }
 
-  if (!repaymentDate || Number.isNaN(repaymentDate.getTime()) || repaymentDate < loan.issue_date) {
-    throw new LoanLedgerError('INVALID_REPAYMENT_DATE', 'Repayment date cannot be before the loan issue date.')
+  const today = toUtcDateOnly(new Date())
+
+  if (
+    !repaymentDate ||
+    Number.isNaN(repaymentDate.getTime()) ||
+    repaymentDate < loan.issue_date ||
+    repaymentDate > today
+  ) {
+    throw new LoanLedgerError('INVALID_REPAYMENT_DATE', 'Repayment date must be between the loan issue date and today.')
   }
 
   const appliedAmount = roundMoney(Math.min(requestedAmount, outstanding))
-  const nextRepaid = Math.min(totalAmount, roundMoney(authoritativeRepaid + appliedAmount))
-  const nextRemaining = Math.max(0, subtractMoney(totalAmount, nextRepaid))
+  const nextRepaid = Math.min(contractualAmount, roundMoney(authoritativeRepaid + appliedAmount))
+  const nextRemaining = Math.max(0, subtractMoney(contractualAmount, nextRepaid))
+
+  const beforeAllocation = isCorporate
+    ? allocateCorporateRepayments(loan.repayment_schedule, authoritativeRepaid)
+    : { principalPaid: authoritativeRepaid, interestPaid: 0, installments: [] }
+
+  const afterAllocation = isCorporate
+    ? allocateCorporateRepayments(loan.repayment_schedule, nextRepaid)
+    : { principalPaid: nextRepaid, interestPaid: 0, installments: [] }
+
+  const appliedPrincipal = roundMoney(afterAllocation.principalPaid - beforeAllocation.principalPaid)
+  const appliedInterest = roundMoney(afterAllocation.interestPaid - beforeAllocation.interestPaid)
 
   const paidOffStatus =
     nextRemaining <= 0.005
@@ -485,15 +563,47 @@ export const applyLoanRepayment = async (
       repayment_date: repaymentDate,
       payment_method_id: paymentMethodId,
       source,
-      reference_id: referenceId,
+      reference_id: normalizedReference || null,
       currency: loan.currency,
       exchange_rate: new Prisma.Decimal(postingRate),
       fx_snapshot_at: fxSnapshotAt,
       amount_base: new Prisma.Decimal(normalizeToAfn(appliedAmount, loan.currency, postingRate)),
       created_by_user_id: createdByUserId,
-      notes: cleanLoanText(notes) || null
+      notes:
+        cleanLoanText(
+          [
+            notes,
+            isCorporate
+              ? `Principal ${appliedPrincipal.toFixed(2)}; interest ${appliedInterest.toFixed(2)} ${loan.currency}`
+              : null
+          ]
+            .filter(Boolean)
+            .join(' | ')
+        ) || null
     }
   })
+
+  for (const installment of afterAllocation.installments) {
+    const protectedStatus = ['WAIVED', 'CANCELLED'].includes(installment.status)
+
+    const nextStatus = protectedStatus
+      ? installment.status
+      : installment.settled
+        ? 'PAID'
+        : installment.applied > 0.005
+          ? 'PARTIALLY_PAID'
+          : installment.due_date < today
+            ? 'OVERDUE'
+            : 'SCHEDULED'
+
+    await transaction.loanrepaymentschedule.update({
+      where: { id: installment.id },
+      data: {
+        status: nextStatus,
+        paid_at: nextStatus === 'PAID' ? installment.paid_at || repaymentDate : null
+      }
+    })
+  }
 
   const updatedLoan = await transaction.financeloan.update({
     where: { id: loan.id },
@@ -505,7 +615,14 @@ export const applyLoanRepayment = async (
     select: loanSelect
   })
 
-  return { loan: updatedLoan, repayment, appliedAmount, remainingBalance: nextRemaining }
+  return {
+    loan: updatedLoan,
+    repayment,
+    appliedAmount,
+    principalAmount: appliedPrincipal,
+    interestAmount: appliedInterest,
+    remainingBalance: nextRemaining
+  }
 }
 
 export const getLoanSetup = getCompanySetupRecord

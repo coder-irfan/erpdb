@@ -7,9 +7,11 @@ import { safeParse } from 'valibot'
 
 import { i18n } from '@/configs/i18n'
 import { getTasksDictionary } from '@/data/dictionaries/tasks'
+import { STATUS_GROUPS, SYSTEM_STATUS_VALUES } from '@/data/systemStatuses'
 import { authorizeAction } from '@/libs/actionAuthorization'
-import { ACTIVE_OPERATIONAL_STATUSES, isOverdue } from '@/libs/financialStatuses'
+import { isOverdue } from '@/libs/financialStatuses'
 import { prisma } from '@/libs/prisma'
+import { authorizeStatusChange } from '@/libs/statusChangeAuthorization'
 import { createTaskSchema, logTaskHoursSchema } from '@/schemas/tasks'
 import { toUtcDateOnly } from '@/utils/contractDuration'
 import { toFiniteNumber } from '@/utils/formatCurrency'
@@ -27,11 +29,12 @@ const SUBTASK_PERMISSIONS = ['tasks_subtasks:manage']
 const ATTACHMENT_PERMISSIONS = ['tasks_attachments:manage']
 const COMMENT_PERMISSIONS = ['tasks_comments:manage']
 const DELETE_PERMISSIONS = ['tasks:delete']
-const ACTIVE_VALUES = ACTIVE_OPERATIONAL_STATUSES
-const COMPLETED_VALUES = ['COMPLETED', 'DONE']
+const TASK_STATUS_VALUES = SYSTEM_STATUS_VALUES.TASK_STATUS
+const ACTIVE_VALUES = STATUS_GROUPS.ACTIVE_TASK_LEGACY
+const COMPLETED_VALUES = STATUS_GROUPS.COMPLETED_TASK_LEGACY
 const DEFAULT_PAGE_SIZE = 10
 const MAX_PAGE_SIZE = 100
-const TO_DO_VALUES = ['TO_DO', 'TODO']
+const TO_DO_VALUES = STATUS_GROUPS.TODO_TASK_LEGACY
 
 const normalizeLocale = locale => (i18n.locales.includes(locale) ? locale : i18n.defaultLocale)
 const normalizeId = value => (typeof value === 'string' ? value.trim() : '')
@@ -189,7 +192,7 @@ const validateTaskRelations = async (values, current = null) => {
 
   const [project, status, priority, staffCount] = await Promise.all([
     prisma.project.findUnique({ where: { id: values.project_id }, select: { id: true } }),
-    prisma.option.findFirst({ where: { id: values.status_id, category: 'TASK_STATUS', ...(current?.status_id === values.status_id ? {} : { is_active: true }) }, select: { id: true, value: true } }),
+    prisma.option.findFirst({ where: { id: values.status_id, category: 'TASK_STATUS', value: { in: TASK_STATUS_VALUES }, ...(current?.status_id === values.status_id ? {} : { is_active: true }) }, select: { id: true, value: true } }),
     prisma.option.findFirst({ where: { id: values.priority_id, category: 'TASK_PRIORITY', ...(current?.priority_id === values.priority_id ? {} : { is_active: true }) }, select: { id: true } }),
     assigneeIds.length
       ? prisma.projectmember.count({
@@ -239,7 +242,7 @@ export const getTasks = async (payload = {}) => {
       prisma.task.count({ where: { AND: [visibility, { status: { is: { value: { in: ACTIVE_VALUES } } } }] } }),
       prisma.task.count({ where: { AND: [visibility, { due_date: { lt: today } }, { status: { is: { value: { notIn: COMPLETED_VALUES } } } }] } }),
       prisma.task.aggregate({ where: visibility, _sum: { actual_hours: true, estimated_hours: true } }),
-      prisma.option.findMany({ where: { category: 'TASK_STATUS', is_active: true }, select: optionSelect, orderBy: [{ sort_order: 'asc' }, { label: 'asc' }] }),
+      prisma.option.findMany({ where: { category: 'TASK_STATUS', value: { in: TASK_STATUS_VALUES }, is_active: true }, select: optionSelect, orderBy: [{ sort_order: 'asc' }, { label: 'asc' }] }),
       prisma.option.findMany({ where: { category: 'TASK_PRIORITY', is_active: true }, select: optionSelect, orderBy: [{ sort_order: 'asc' }, { label: 'asc' }] })
     ])
 
@@ -260,7 +263,7 @@ export const getTaskFormOptions = async (payload = {}) => {
     const [projects, staff, options] = await Promise.all([
       prisma.project.findMany({ where: projectWhere, select: { id: true, project_code: true, title: true, status: { select: { value: true } }, members: { select: { staff_id: true } } }, orderBy: { title: 'asc' }, take: 500 }),
       prisma.hrmstaff.findMany({ where: context.globalRead ? { status: { not: 'TERMINATED' } } : { id: context.staffId || '__NONE__' }, select: staffSelect, orderBy: [{ first_name: 'asc' }, { last_name: 'asc' }], take: 500 }),
-      prisma.option.findMany({ where: { category: { in: ['TASK_STATUS', 'TASK_PRIORITY'] }, is_active: true }, select: { ...optionSelect, category: true }, orderBy: [{ category: 'asc' }, { sort_order: 'asc' }, { label: 'asc' }] })
+      prisma.option.findMany({ where: { category: { in: ['TASK_STATUS', 'TASK_PRIORITY'] }, is_active: true, OR: [{ category: 'TASK_PRIORITY' }, { value: { in: TASK_STATUS_VALUES } }] }, select: { ...optionSelect, category: true }, orderBy: [{ category: 'asc' }, { sort_order: 'asc' }, { label: 'asc' }] })
     ])
 
     return { success: true, data: { projects, staff: staff.map(withFullName), statuses: options.filter(option => option.category === 'TASK_STATUS'), priorities: options.filter(option => option.category === 'TASK_PRIORITY') } }
@@ -337,6 +340,21 @@ export const updateTask = async (id, payload = {}) => {
     const current = await prisma.task.findUnique({ where: { id: taskId }, select: { id: true, status_id: true, priority_id: true, completed_at: true, created_at: true } })
 
     if (!current) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
+
+    const statusAuthorized = await authorizeStatusChange({
+      session: context.session,
+      currentStatus: current.status_id,
+      requestedStatus: validation.output.status_id,
+      permission: STATUS_PERMISSIONS[0],
+      action: 'TASK_STATUS_CHANGE_DENIED',
+      module: 'TASKS',
+      details: { taskId }
+    })
+
+    if (!statusAuthorized) {
+      return { success: false, status: 403, code: 'FORBIDDEN', error: context.translations.messages.forbidden }
+    }
+
     const earliestDueDate = toUtcDateOnly(new Date()) > toUtcDateOnly(current.created_at) ? toUtcDateOnly(new Date()) : toUtcDateOnly(current.created_at)
 
     if (!validDueDate(validation.output.due_date, earliestDueDate)) {

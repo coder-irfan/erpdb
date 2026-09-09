@@ -6,7 +6,6 @@ import { safeParse } from 'valibot'
 import { getInventoryDictionary } from '@/data/dictionaries/inventory'
 import { authorizeAction } from '@/libs/actionAuthorization'
 import {
-  ensureInventoryLedgerBaseline,
   getInventoryOptions,
   INVENTORY_MOVEMENT_CREATE_PERMISSIONS,
   INVENTORY_MOVEMENT_READ_PERMISSIONS,
@@ -27,8 +26,6 @@ export async function GET(request, routeContext) {
   const authorization = await authorizeAction(INVENTORY_MOVEMENT_READ_PERMISSIONS)
 
   if (!authorization.authorized) return errorResponse(authorization.code === 'FORBIDDEN' ? dictionary.messages.forbidden : dictionary.messages.unauthenticated, authorization.code === 'FORBIDDEN' ? 403 : 401, authorization.code)
-
-  await ensureInventoryLedgerBaseline()
 
   const page = Math.max(1, Number.parseInt(request.nextUrl.searchParams.get('page') || '1', 10) || 1)
   const limit = Math.min(100, Math.max(1, Number.parseInt(request.nextUrl.searchParams.get('limit') || '25', 10) || 25))

@@ -7,6 +7,7 @@ import {
   LEAVE_DELETE_PERMISSIONS,
   LEAVE_APPROVE_PERMISSIONS,
   LEAVE_UPDATE_PERMISSIONS,
+  assertLeavePayrollUnlocked,
   calculateLeaveWorkingDays,
   createLeaveAttendance,
   getCurrentStaff,
@@ -105,6 +106,16 @@ export async function PUT(request, routeContext) {
     if (totalDays < 0.5) return responseError(dictionary.validation.dateRangeInvalid, 400, 'INVALID_DATE_RANGE')
 
     const updated = await prisma.$transaction(async transaction => {
+      await assertLeavePayrollUnlocked(transaction, {
+        staffId: existing.staff_id,
+        ranges: [{ startDate: existing.start_date, endDate: existing.end_date }]
+      })
+
+      await assertLeavePayrollUnlocked(transaction, {
+        staffId: validation.output.staff_id,
+        ranges: [{ startDate, endDate }]
+      })
+
       const overlap = await hasOverlappingLeave(transaction, {
         staffId: validation.output.staff_id,
         startDate,
@@ -177,6 +188,10 @@ export async function PUT(request, routeContext) {
       return responseError(`Requested leave exceeds the remaining yearly balance (${error.entitlement.balance.remaining} days).`, 409, 'LEAVE_BALANCE_EXCEEDED')
     }
 
+    if (error?.code === 'PAYROLL_PERIOD_LOCKED') {
+      return responseError(error.message, 409, error.code)
+    }
+
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') return responseError(dictionary.messages.notFound, 404, 'LEAVE_NOT_FOUND')
 
     return responseError(dictionary.messages.operationFailed, 500, 'LEAVE_UPDATE_FAILED')
@@ -192,7 +207,11 @@ export async function DELETE(request, routeContext) {
 
   const currentStaff = await getCurrentStaff(authorization.session.user.id)
   const canDelete = true
-  const existing = await prisma.hrmstaffleave.findUnique({ where: { id }, select: { staff_id: true, status: { select: { value: true } } } })
+
+  const existing = await prisma.hrmstaffleave.findUnique({
+    where: { id },
+    select: { staff_id: true, start_date: true, end_date: true, status: { select: { value: true } } }
+  })
 
   if (!existing) return responseError(dictionary.messages.notFound, 404, 'LEAVE_NOT_FOUND')
 
@@ -202,13 +221,22 @@ export async function DELETE(request, routeContext) {
 
   try {
     await prisma.$transaction(async transaction => {
+      await assertLeavePayrollUnlocked(transaction, {
+        staffId: existing.staff_id,
+        ranges: [{ startDate: existing.start_date, endDate: existing.end_date }]
+      })
+
       await removeLeaveAttendance(transaction, id)
       await transaction.hrmstaffleave.delete({ where: { id } })
       await transaction.auditlog.create({ data: { user_id: authorization.session.user.id, action: 'LEAVE_DELETED', module: 'HRM', details: { leaveId: id, staffId: existing.staff_id } } })
     }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
 
     return Response.json({ success: true, message: dictionary.messages.deleted })
-  } catch {
+  } catch (error) {
+    if (error?.code === 'PAYROLL_PERIOD_LOCKED') {
+      return responseError(error.message, 409, error.code)
+    }
+
     return responseError(dictionary.messages.operationFailed, 500, 'LEAVE_DELETE_FAILED')
   }
 }

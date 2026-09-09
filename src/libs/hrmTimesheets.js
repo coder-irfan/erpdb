@@ -2,6 +2,7 @@ import 'server-only'
 
 import { Prisma } from '@prisma/client'
 
+import { WORK_ATTENDANCE_STATUS_VALUES } from '@/data/systemStatuses'
 import { activeStaffContractRelation } from '@/libs/hrmContractAccess'
 import { prisma } from '@/libs/prisma'
 import { combineUtcDateTime, getDateKeyInTimeZone, toUtcDateOnly, utcDateKey } from '@/utils/utcDate'
@@ -12,6 +13,7 @@ export const ATTENDANCE_CREATE_PERMISSIONS = ['hrm_timesheet:create']
 export const ATTENDANCE_UPDATE_PERMISSIONS = ['hrm_timesheet:update']
 export const ATTENDANCE_BULK_UPDATE_PERMISSIONS = ['hrm_timesheet:bulk_update']
 export const ATTENDANCE_DELETE_PERMISSIONS = ['hrm_timesheet:delete']
+export const WORK_ATTENDANCE_STATUSES = WORK_ATTENDANCE_STATUS_VALUES
 
 const attendanceSelect = {
   id: true,
@@ -118,6 +120,35 @@ export const calculateHours = (date, checkIn, checkOut) => {
   return new Prisma.Decimal((difference / 3_600_000).toFixed(2))
 }
 
+export const syncProjectActualHours = async (transaction, projectIds) => {
+  const ids = [...new Set(projectIds.filter(Boolean))]
+
+  if (ids.length === 0) return 0
+
+  const totals = await transaction.hrmstafftimesheet.groupBy({
+    by: ['project_id'],
+    where: {
+      project_id: { in: ids },
+      status: { in: WORK_ATTENDANCE_STATUSES },
+      hours_worked: { not: null }
+    },
+    _sum: { hours_worked: true }
+  })
+
+  const hoursByProject = new Map(totals.map(row => [row.project_id, row._sum.hours_worked || new Prisma.Decimal(0)]))
+
+  await Promise.all(
+    ids.map(projectId =>
+      transaction.project.update({
+        where: { id: projectId },
+        data: { actual_hours: hoursByProject.get(projectId) || new Prisma.Decimal(0) }
+      })
+    )
+  )
+
+  return ids.length
+}
+
 const leaveRequestPattern = /^Approved leave request (.+)$/i
 
 export const normalizeAttendance = (record, leaveLabels = new Map()) => {
@@ -143,7 +174,7 @@ export const normalizeAttendance = (record, leaveLabels = new Map()) => {
 }
 
 export const normalizeAttendanceInput = (values, date) => {
-  const isPresent = values.status === 'PRESENT'
+  const isPresent = WORK_ATTENDANCE_STATUSES.includes(values.status)
   const checkIn = isPresent ? values.check_in_time || null : null
   const checkOut = isPresent ? values.check_out_time || null : null
 
@@ -263,7 +294,7 @@ export const getAttendanceDashboard = async ({
     attendanceStaff,
     guard,
     summary: {
-      total_present: dailyRecords.filter(record => record.status === 'PRESENT').length,
+      total_present: dailyRecords.filter(record => WORK_ATTENDANCE_STATUSES.includes(record.status)).length,
       total_absent: dailyRecords.filter(record => record.status === 'ABSENT').length,
       total_leave: dailyRecords.filter(record => record.status?.startsWith('LEAVE')).length,
       unmarked_count: unmarkedStaff.length

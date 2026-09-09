@@ -9,6 +9,7 @@ import { safeParse } from 'valibot'
 
 import { i18n } from '@/configs/i18n'
 import { getFinanceIncomeDictionary } from '@/data/dictionaries/financeIncome'
+import { STATUS_GROUPS } from '@/data/systemStatuses'
 import { authorizeAction } from '@/libs/actionAuthorization'
 import { getCompanySetupRecord } from '@/libs/companySetup'
 import { deriveReceivableStatus, isOverdue } from '@/libs/financialStatuses'
@@ -35,7 +36,10 @@ const MARK_PAID_PERMISSIONS = ['finance_income:mark_paid']
 const DELETE_PERMISSIONS = ['finance_income:delete']
 const DEFAULT_PAGE_SIZE = 10
 const MAX_PAGE_SIZE = 100
-const STATUSES = new Set(['PAID', 'PARTIAL', 'PENDING'])
+const STATUSES = new Set(STATUS_GROUPS.FINANCE_INCOME)
+
+const POSTED_INCOME_LOCKED_MESSAGE =
+  'A posted income receipt cannot be changed or deleted without an explicit accounting reversal.'
 
 const optionSelect = {
   id: true,
@@ -271,6 +275,7 @@ const prepareIncomeData = async (values, translations, actorUserId, currentIncom
             remaining_balance: true,
             currency: true,
             exchange_rate: true,
+            issued_date: true,
             status: { select: { value: true } }
           }
         })
@@ -302,6 +307,10 @@ const prepareIncomeData = async (values, translations, actorUserId, currentIncom
     !incomeType ||
     !incomeType.is_active
   ) {
+    return { success: false, error: translations.validation.invalidRelation }
+  }
+
+  if (invoice?.status.value === 'CANCELLED') {
     return { success: false, error: translations.validation.invalidRelation }
   }
 
@@ -375,8 +384,14 @@ const prepareIncomeData = async (values, translations, actorUserId, currentIncom
   const amountBase = normalizeToAfn(totalAmount, settledCurrency, settledExchangeRate)
   const reminderDate = paymentValues.remaining > 0.005 && values.remind_date ? toUtcDateOnly(values.remind_date) : null
   const paymentDate = toUtcDateOnly(values.payment_date)
+  const today = toUtcDateOnly(new Date())
 
-  if ((values.remind_date && paymentValues.remaining > 0.005 && !reminderDate) || !paymentDate) {
+  if (
+    (values.remind_date && paymentValues.remaining > 0.005 && !reminderDate) ||
+    !paymentDate ||
+    paymentDate > today ||
+    (invoice && paymentDate < invoice.issued_date)
+  ) {
     return { success: false, error: translations.validation.dateInvalid }
   }
 
@@ -694,6 +709,7 @@ export const updateFinanceIncome = async (id, payload = {}) => {
         status: true,
         invoice_id: true,
         total_amount: true,
+        paid_amount: true,
         currency: true,
         exchange_rate: true,
         fx_snapshot_at: true
@@ -701,6 +717,10 @@ export const updateFinanceIncome = async (id, payload = {}) => {
     })
 
     if (!current) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
+
+    if (toFiniteNumber(current.paid_amount) > 0.005 || ['PAID', 'PARTIAL'].includes(current.status)) {
+      return { success: false, code: 'POSTED_INCOME_LOCKED', error: POSTED_INCOME_LOCKED_MESSAGE }
+    }
 
     const prepared = await prepareIncomeData(validation.output, context.translations, context.session.user.id, current)
 
@@ -754,15 +774,46 @@ export const markFinanceIncomePaid = async (id, payload = {}) => {
           total_amount: true,
           paid_amount: true,
           status: true,
+          payment_date: true,
+          client_id: true,
+          contract_id: true,
           currency: true,
           exchange_rate: true,
-          fx_snapshot_at: true
+          fx_snapshot_at: true,
+          invoice: {
+            select: {
+              id: true,
+              client_id: true,
+              contract_id: true,
+              issued_date: true,
+              status: { select: { value: true } }
+            }
+          }
         }
       }),
       getCompanySetupRecord()
     ])
 
     if (!income) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
+
+    if (income.status === 'PAID' || toFiniteNumber(income.paid_amount) >= toFiniteNumber(income.total_amount) - 0.005) {
+      return { success: true, message: context.translations.messages.markedPaid }
+    }
+
+    const paymentDate = income.payment_date ? toUtcDateOnly(income.payment_date) : null
+    const today = toUtcDateOnly(new Date())
+
+    if (
+      !paymentDate ||
+      paymentDate > today ||
+      (income.invoice &&
+        (income.invoice.status.value === 'CANCELLED' ||
+          paymentDate < income.invoice.issued_date ||
+          income.client_id !== income.invoice.client_id ||
+          income.contract_id !== income.invoice.contract_id))
+    ) {
+      return { success: false, code: 'INVALID_PAYMENT_RELATION', error: context.translations.validation.invalidRelation }
+    }
 
     const executionTimestamp = new Date()
 
@@ -827,10 +878,22 @@ export const deleteFinanceIncome = async (id, payload = {}) => {
   try {
     const income = await prisma.financeincome.findUnique({
       where: { id: incomeId },
-      select: { id: true, name: true, invoice_id: true, total_amount: true, currency: true }
+      select: {
+        id: true,
+        name: true,
+        invoice_id: true,
+        status: true,
+        paid_amount: true,
+        total_amount: true,
+        currency: true
+      }
     })
 
     if (!income) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
+
+    if (toFiniteNumber(income.paid_amount) > 0.005 || ['PAID', 'PARTIAL'].includes(income.status)) {
+      return { success: false, code: 'ACCOUNTING_REVERSAL_REQUIRED', error: POSTED_INCOME_LOCKED_MESSAGE }
+    }
 
     await prisma.$transaction(async transaction => {
       await transaction.financeincome.delete({ where: { id: income.id } })

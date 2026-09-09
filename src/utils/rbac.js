@@ -2,37 +2,53 @@ import { getPermissionImplications } from '@/data/permissionRegistry'
 
 const normalizeRole = role => String(role || '').trim().toLowerCase().replace(/[\s-]+/g, '_')
 
-const hasSuperAdminRole = session =>
-  (session?.user?.roles || []).some(role => normalizeRole(role) === 'super_admin')
+const getAccessContext = subject => subject?.user || subject || {}
 
-const hasWildcardAccess = session =>
-  session?.user?.all_permissions === true || (session?.user?.permissions || []).includes('*')
+const getPermissions = subject => {
+  const permissions = getAccessContext(subject).permissions
+
+  if (permissions instanceof Set) return permissions
+
+  return new Set(Array.isArray(permissions) ? permissions : [])
+}
+
+const getRoles = subject => {
+  const roles = getAccessContext(subject).roles
+
+  return Array.isArray(roles) ? roles : roles ? [roles] : []
+}
+
+const hasSuperAdminRole = subject =>
+  getRoles(subject).some(role => normalizeRole(role) === 'super_admin')
+
+const hasWildcardAccess = subject =>
+  getAccessContext(subject).all_permissions === true || getPermissions(subject).has('*')
 
 const PAYROLL_PAYOUT_ROLES = new Set(['super_admin', 'admin', 'finance_manager'])
 const ATTENDANCE_PAYROLL_OVERRIDE_ROLES = new Set(['super_admin', 'hr_admin'])
 const ADMINISTRATIVE_ROLES = new Set(['super_admin', 'administrator', 'admin'])
 
 export const hasAdministrativeRole = session =>
-  (session?.user?.roles || []).some(role => ADMINISTRATIVE_ROLES.has(normalizeRole(role)))
+  getRoles(session).some(role => ADMINISTRATIVE_ROLES.has(normalizeRole(role)))
 
 export const hasAttendancePayrollOverrideRole = session =>
-  (session?.user?.roles || []).some(role =>
+  getRoles(session).some(role =>
     ATTENDANCE_PAYROLL_OVERRIDE_ROLES.has(normalizeRole(role))
   )
 
 export const hasPayrollPayoutRole = session =>
-  (session?.user?.roles || []).some(role => PAYROLL_PAYOUT_ROLES.has(normalizeRole(role)))
+  getRoles(session).some(role => PAYROLL_PAYOUT_ROLES.has(normalizeRole(role)))
 
-export const hasPermission = (session, requiredPermissionKey) => {
+export const hasPermission = (subject, requiredPermissionKey) => {
   if (!requiredPermissionKey) return false
 
-  const permissions = session?.user?.permissions || []
+  const permissions = getPermissions(subject)
 
   return (
-    hasSuperAdminRole(session) ||
-    hasWildcardAccess(session) ||
-    permissions.includes(requiredPermissionKey) ||
-    getPermissionImplications(requiredPermissionKey).some(permission => permissions.includes(permission))
+    hasSuperAdminRole(subject) ||
+    hasWildcardAccess(subject) ||
+    permissions.has(requiredPermissionKey) ||
+    getPermissionImplications(requiredPermissionKey).some(permission => permissions.has(permission))
   )
 }
 

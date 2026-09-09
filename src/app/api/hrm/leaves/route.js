@@ -7,6 +7,7 @@ import {
   LEAVE_APPROVE_PERMISSIONS,
   LEAVE_CREATE_PERMISSIONS,
   LEAVE_READ_PERMISSIONS,
+  assertLeavePayrollUnlocked,
   calculateLeaveWorkingDays,
   createLeaveAttendance,
   getHolidayDateKeys,
@@ -231,6 +232,13 @@ export async function POST(request) {
     if (totalDays < 0.5) return responseError(context.dictionary.validation.dateRangeInvalid, 400, 'INVALID_DATE_RANGE')
 
     const created = await prisma.$transaction(async transaction => {
+      if (isApproved) {
+        await assertLeavePayrollUnlocked(transaction, {
+          staffId: validation.output.staff_id,
+          ranges: [{ startDate, endDate }]
+        })
+      }
+
       const overlap = await hasOverlappingLeave(transaction, {
         staffId: validation.output.staff_id,
         startDate,
@@ -297,6 +305,10 @@ export async function POST(request) {
 
     if (error?.code === 'LEAVE_BALANCE_EXCEEDED') {
       return responseError(`Requested leave exceeds the remaining yearly balance (${error.entitlement.balance.remaining} days).`, 409, 'LEAVE_BALANCE_EXCEEDED')
+    }
+
+    if (error?.code === 'PAYROLL_PERIOD_LOCKED') {
+      return responseError(error.message, 409, error.code)
     }
 
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003') return responseError(context.dictionary.messages.invalidRelations, 409, 'INVALID_RELATIONS')

@@ -1,6 +1,8 @@
 import 'server-only'
 
+import { STATUS_GROUPS, WORK_ATTENDANCE_STATUS_VALUES } from '@/data/systemStatuses'
 import { prisma } from '@/libs/prisma'
+import { syncProjectActualHours } from '@/libs/hrmTimesheets'
 import { calculateLeaveWorkingDays, getLeaveWorkingDateKeys, leaveDateToString } from '@/utils/leaveDates'
 
 export { calculateLeaveDays, calculateLeaveWorkingDays, parseLeaveDate } from '@/utils/leaveDates'
@@ -10,6 +12,51 @@ export const LEAVE_CREATE_PERMISSIONS = ['hrm_leave:create']
 export const LEAVE_UPDATE_PERMISSIONS = ['hrm_leave:update']
 export const LEAVE_APPROVE_PERMISSIONS = ['hrm_leave:approve']
 export const LEAVE_DELETE_PERMISSIONS = ['hrm_leave:delete']
+
+const LEAVE_ATTENDANCE_STATUSES = STATUS_GROUPS.LEAVE_ATTENDANCE
+
+const getMonthKeys = (startDate, endDate) => {
+  const start = new Date(Date.UTC(startDate.getUTCFullYear(), startDate.getUTCMonth(), 1))
+  const end = new Date(Date.UTC(endDate.getUTCFullYear(), endDate.getUTCMonth(), 1))
+  const months = []
+
+  for (const cursor = start; cursor <= end; cursor.setUTCMonth(cursor.getUTCMonth() + 1)) {
+    months.push(`${cursor.getUTCFullYear()}-${String(cursor.getUTCMonth() + 1).padStart(2, '0')}`)
+  }
+
+  return months
+}
+
+export const getLeavePayrollLock = async (transaction, { staffId, ranges }) => {
+  const monthKeys = [
+    ...new Set(
+      ranges.flatMap(({ startDate, endDate }) => getMonthKeys(startDate, endDate))
+    )
+  ]
+
+  if (monthKeys.length === 0) return null
+
+  return transaction.financesalary.findFirst({
+    where: {
+      staff_id: staffId,
+      timesheet_month: { in: monthKeys },
+      status: { in: ['FINALIZED', 'PAID'] }
+    },
+    select: { id: true, timesheet_month: true, status: true }
+  })
+}
+
+export const assertLeavePayrollUnlocked = async (transaction, parameters) => {
+  const payrollLock = await getLeavePayrollLock(transaction, parameters)
+
+  if (!payrollLock) return
+
+  const error = new Error('Payroll for this leave period has been finalized. The leave record is read-only.')
+
+  error.code = 'PAYROLL_PERIOD_LOCKED'
+  error.payroll = payrollLock
+  throw error
+}
 
 export const getCurrentStaff = userId =>
   prisma.hrmstaff.findUnique({
@@ -82,6 +129,7 @@ export const createLeaveAttendance = async (transaction, leave) => {
   if (dates.length === 0) return 0
 
   let synchronized = 0
+  const affectedProjectIds = []
 
   for (const date of dates) {
     const existing = await transaction.hrmstafftimesheet.findUnique({
@@ -96,6 +144,8 @@ export const createLeaveAttendance = async (transaction, leave) => {
         notes: true
       }
     })
+
+    if (existing?.project_id) affectedProjectIds.push(existing.project_id)
 
     await transaction.hrmleaveattendancebackup.upsert({
       where: { leave_id_date: { leave_id: leave.id, date } },
@@ -114,28 +164,49 @@ export const createLeaveAttendance = async (transaction, leave) => {
       }
     })
 
-    await transaction.hrmstafftimesheet.upsert({
-      where: { staff_id_date: { staff_id: leave.staff_id, date } },
-      update: {
-        leave_id: leave.id,
-        project_id: null,
-        status: leave.is_paid ? 'LEAVE_PAID' : 'LEAVE_UNPAID',
-        check_in_time: null,
-        check_out_time: null,
-        hours_worked: null,
-        notes: `Approved leave request ${leave.id}`
-      },
-      create: {
-        leave_id: leave.id,
-        staff_id: leave.staff_id,
-        date,
-        status: leave.is_paid ? 'LEAVE_PAID' : 'LEAVE_UNPAID',
-        notes: `Approved leave request ${leave.id}`
-      }
-    })
+    const preservesWorkedTime =
+      leave.duration_type === 'HALF_DAY' &&
+      existing &&
+      (WORK_ATTENDANCE_STATUS_VALUES.includes(existing.status) ||
+        existing.hours_worked != null ||
+        existing.check_in_time != null ||
+        existing.check_out_time != null)
+
+    if (preservesWorkedTime) {
+      const leaveNote = `Approved half-day leave request ${leave.id}`
+
+      await transaction.hrmstafftimesheet.update({
+        where: { id: existing.id },
+        data: {
+          leave_id: leave.id,
+          notes: existing.notes ? `${existing.notes}\n${leaveNote}` : leaveNote
+        }
+      })
+    } else {
+      await transaction.hrmstafftimesheet.upsert({
+        where: { staff_id_date: { staff_id: leave.staff_id, date } },
+        update: {
+          leave_id: leave.id,
+          status: leave.is_paid ? 'LEAVE_PAID' : 'LEAVE_UNPAID',
+          check_in_time: null,
+          check_out_time: null,
+          hours_worked: null,
+          notes: `Approved leave request ${leave.id}`
+        },
+        create: {
+          leave_id: leave.id,
+          staff_id: leave.staff_id,
+          date,
+          status: leave.is_paid ? 'LEAVE_PAID' : 'LEAVE_UNPAID',
+          notes: `Approved leave request ${leave.id}`
+        }
+      })
+    }
 
     synchronized += 1
   }
+
+  await syncProjectActualHours(transaction, affectedProjectIds)
 
   return synchronized
 }
@@ -145,6 +216,16 @@ export const removeLeaveAttendance = async (transaction, leaveId) => {
     where: { leave_id: leaveId },
     orderBy: { date: 'asc' }
   })
+
+  const linkedRecords = await transaction.hrmstafftimesheet.findMany({
+    where: { leave_id: leaveId },
+    select: { project_id: true }
+  })
+
+  const affectedProjectIds = [
+    ...backups.map(backup => backup.original_project_id),
+    ...linkedRecords.map(record => record.project_id)
+  ]
 
   for (const backup of backups) {
     if (backup.record_existed) {
@@ -169,11 +250,16 @@ export const removeLeaveAttendance = async (transaction, leaveId) => {
 
   if (backups.length === 0) {
     await transaction.hrmstafftimesheet.deleteMany({
-      where: { leave_id: leaveId, status: { in: ['LEAVE', 'LEAVE_PAID', 'LEAVE_UNPAID'] } }
+      where: { leave_id: leaveId, status: { in: LEAVE_ATTENDANCE_STATUSES } }
+    })
+    await transaction.hrmstafftimesheet.updateMany({
+      where: { leave_id: leaveId },
+      data: { leave_id: null }
     })
   }
 
   await transaction.hrmleaveattendancebackup.deleteMany({ where: { leave_id: leaveId } })
+  await syncProjectActualHours(transaction, affectedProjectIds)
 
   return backups.length
 }

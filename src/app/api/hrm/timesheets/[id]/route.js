@@ -10,6 +10,7 @@ import {
   getAttendanceDateGuard,
   normalizeAttendance,
   normalizeAttendanceInput,
+  syncProjectActualHours,
   attendanceSelect
 } from '@/libs/hrmTimesheets'
 import { getCurrentStaff } from '@/libs/hrmLeaves'
@@ -64,7 +65,7 @@ export async function PUT(request, context) {
   if (!validation.success) return responseError(validation.issues[0]?.message, 400, 'VALIDATION_ERROR')
 
   try {
-    const existing = await prisma.hrmstafftimesheet.findUnique({ where: { id }, select: { id: true, staff_id: true, date: true, leave_id: true } })
+    const existing = await prisma.hrmstafftimesheet.findUnique({ where: { id }, select: { id: true, staff_id: true, project_id: true, date: true, leave_id: true } })
 
     if (!existing) return responseError(dictionary.messages.notFound, 404, 'TIMESHEET_NOT_FOUND')
     if (!canManage && existing.staff_id !== currentStaff.id) return responseError(dictionary.messages.forbidden, 403, 'FORBIDDEN')
@@ -93,6 +94,8 @@ export async function PUT(request, context) {
         data: normalizeAttendanceInput(validation.output, date),
         select: attendanceSelect
       })
+
+      await syncProjectActualHours(transaction, [existing.project_id])
 
       await transaction.auditlog.create({
         data: {
@@ -143,7 +146,7 @@ export async function DELETE(request, context) {
   try {
     const existing = await prisma.hrmstafftimesheet.findUnique({
       where: { id },
-      select: { id: true, staff_id: true, date: true, leave_id: true }
+      select: { id: true, staff_id: true, project_id: true, date: true, leave_id: true }
     })
 
     if (!existing) return responseError(dictionary.messages.notFound, 404, 'TIMESHEET_NOT_FOUND')
@@ -161,6 +164,8 @@ export async function DELETE(request, context) {
 
     await prisma.$transaction(async transaction => {
       const deleted = await transaction.hrmstafftimesheet.delete({ where: { id }, select: { staff_id: true, date: true } })
+
+      await syncProjectActualHours(transaction, [existing.project_id])
 
       await transaction.auditlog.create({
         data: {

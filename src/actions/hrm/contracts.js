@@ -15,6 +15,7 @@ import { getContractStatusOptions } from '@/libs/contractStatuses'
 import { getContractTypeOptions } from '@/libs/contractTypes'
 import { prisma } from '@/libs/prisma'
 import { nextSequentialNumber, withSequentialNumberRetry } from '@/libs/sequentialNumbers'
+import { authorizeStatusChange } from '@/libs/statusChangeAuthorization'
 import { getBrandingSettings } from '@/libs/systemSettings'
 import { createStaffContractSchema } from '@/schemas/hrm/contracts'
 import { appendContractClauses } from '@/utils/contractClauses'
@@ -422,33 +423,49 @@ const lifecycleData = ({ status, values, previousStatus = null }) => {
 }
 
 const syncStaffAccess = async (transaction, { staffId, status, terminationDate = null }) => {
-  if (!['ACTIVE', 'TERMINATED'].includes(status)) return
+  if (!['ACTIVE', 'EXPIRED', 'TERMINATED'].includes(status)) return null
+
+  const today = toDate(new Date())
+
+  const activeContractCount = await transaction.hrmstaffcontract.count({
+    where: {
+      staff_id: staffId,
+      status: { is: { value: 'ACTIVE' } },
+      OR: [{ end_date: null }, { end_date: { gte: today } }]
+    }
+  })
+
+  const hasActiveContract = activeContractCount > 0
 
   const staff = await transaction.hrmstaff.update({
     where: { id: staffId },
-    data:
-      status === 'ACTIVE'
-        ? {
-            status: 'ACTIVE',
-            termination_date: null
-          }
-        : { status: 'TERMINATED', termination_date: terminationDate },
+    data: hasActiveContract
+      ? {
+          status: 'ACTIVE',
+          termination_date: null
+        }
+      : {
+          status: 'TERMINATED',
+          termination_date: terminationDate || today
+        },
     select: { user_id: true }
   })
 
-  if (!staff.user_id) return
+  if (!staff.user_id) return { activeContractCount, accountUpdated: false, sessionsRevoked: 0 }
 
   await transaction.user.update({
     where: { id: staff.user_id },
-    data: { account_status: status === 'ACTIVE' ? 'ACTIVE' : 'INACTIVE' }
+    data: { account_status: hasActiveContract ? 'ACTIVE' : 'INACTIVE' }
   })
 
-  if (status === 'TERMINATED') {
-    await transaction.session.deleteMany({ where: { userId: staff.user_id } })
-  }
+  const sessions = hasActiveContract
+    ? { count: 0 }
+    : await transaction.session.deleteMany({ where: { userId: staff.user_id } })
+
+  return { activeContractCount, accountUpdated: true, sessionsRevoked: sessions.count }
 }
 
-const expireDueContracts = async () => {
+export const runStaffContractExpiration = async () => {
   const expiredStatus = await prisma.option.findFirst({
     where: { category: 'CONTRACT_STATUS', value: 'EXPIRED', is_active: true },
     select: { id: true }
@@ -456,17 +473,51 @@ const expireDueContracts = async () => {
 
   if (!expiredStatus) return
 
-  await prisma.hrmstaffcontract.updateMany({
-    where: {
-      status: { is: { value: 'ACTIVE' } },
-      end_date: { lt: toDate(new Date()) }
-    },
-    data: {
-      status_id: expiredStatus.id,
-      payroll_frozen: true,
-      renewal_review_required: true
+  const today = toDate(new Date())
+
+  await prisma.$transaction(async transaction => {
+    const dueContracts = await transaction.hrmstaffcontract.findMany({
+      where: {
+        status: { is: { value: 'ACTIVE' } },
+        end_date: { lt: today }
+      },
+      select: { staff_id: true, end_date: true }
+    })
+
+    if (dueContracts.length === 0) return
+
+    await transaction.hrmstaffcontract.updateMany({
+      where: {
+        status: { is: { value: 'ACTIVE' } },
+        end_date: { lt: today }
+      },
+      data: {
+        status_id: expiredStatus.id,
+        payroll_frozen: true,
+        renewal_review_required: true
+      }
+    })
+
+    const latestEndDateByStaff = new Map()
+
+    for (const contract of dueContracts) {
+      const previous = latestEndDateByStaff.get(contract.staff_id)
+
+      if (!previous || contract.end_date > previous) latestEndDateByStaff.set(contract.staff_id, contract.end_date)
     }
-  })
+
+    for (const [staffId, endDate] of latestEndDateByStaff) {
+      await syncStaffAccess(transaction, { staffId, status: 'EXPIRED', terminationDate: endDate })
+    }
+
+    await transaction.auditlog.create({
+      data: {
+        action: 'HRM_CONTRACTS_AUTO_EXPIRED',
+        module: 'HRM',
+        details: { contractCount: dueContracts.length, staffCount: latestEndDateByStaff.size }
+      }
+    })
+  }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
 }
 
 const revalidateContractPaths = (id = null) => {
@@ -512,8 +563,6 @@ export const getStaffContracts = async (payload = {}) => {
   }
 
   try {
-    await expireDueContracts()
-
     const today = new Date()
     const inThirtyDays = new Date(today)
 
@@ -675,8 +724,6 @@ export const getStaffContractById = async (id, payload = {}) => {
   if (!contractId) return { success: false, code: 'CONTRACT_NOT_FOUND', error: context.translations.messages.notFound }
 
   try {
-    await expireDueContracts()
-
     const [contract, setup, branding] = await Promise.all([
       prisma.hrmstaffcontract.findUnique({ where: { id: contractId }, select: contractSelect }),
       getCompanySetupRecord(),
@@ -843,6 +890,7 @@ export const updateStaffContract = async (id, payload = {}) => {
       where: { id: contractId },
       select: {
         id: true,
+        staff_id: true,
         contract_number: true,
         contract_type_id: true,
         template_id: true,
@@ -853,6 +901,20 @@ export const updateStaffContract = async (id, payload = {}) => {
     })
 
     if (!existing) return { success: false, code: 'CONTRACT_NOT_FOUND', error: context.translations.messages.notFound }
+
+    const statusAuthorized = await authorizeStatusChange({
+      session: context.session,
+      currentStatus: existing.status_id,
+      requestedStatus: validation.output.status_id,
+      permission: CONTRACT_STATUS_PERMISSIONS[0],
+      action: 'HRM_CONTRACT_STATUS_CHANGE_DENIED',
+      module: 'HRM',
+      details: { contractId, contractNumber: existing.contract_number }
+    })
+
+    if (!statusAuthorized) {
+      return { success: false, status: 403, code: 'FORBIDDEN', error: context.translations.messages.forbidden }
+    }
 
     const relations = await getValidatedRelations(validation.output, existing)
 
@@ -913,23 +975,31 @@ export const updateStaffContract = async (id, payload = {}) => {
         select: contractSelect
       })
 
-      await syncStaffAccess(transaction, {
+      const accessSync = await syncStaffAccess(transaction, {
         staffId: updated.staff_id,
         status: relations.status.value,
-        terminationDate: effects.termination_date
+        terminationDate: effects.termination_date || (relations.status.value === 'EXPIRED' ? updated.end_date : null)
       })
+
+      if (existing.staff_id !== updated.staff_id) {
+        await syncStaffAccess(transaction, {
+          staffId: existing.staff_id,
+          status: 'TERMINATED',
+          terminationDate: toDate(new Date())
+        })
+      }
 
       await transaction.auditlog.create({
         data: {
           user_id: context.session.user.id,
           action: 'HRM_CONTRACT_UPDATED',
           module: 'HRM',
-          details: { contractId, contractNumber: updated.contract_number, staffId: updated.staff_id }
+          details: { contractId, contractNumber: updated.contract_number, staffId: updated.staff_id, accessSync }
         }
       })
 
       return updated
-    })
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
 
     revalidateContractPaths(contract.id)
 
@@ -1022,10 +1092,10 @@ export const updateStaffContractStatus = async (id, statusId, payload = {}) => {
         select: contractSelect
       })
 
-      await syncStaffAccess(transaction, {
+      const accessSync = await syncStaffAccess(transaction, {
         staffId: updated.staff_id,
         status: status.value,
-        terminationDate: effects.termination_date
+        terminationDate: effects.termination_date || (status.value === 'EXPIRED' ? updated.end_date : null)
       })
 
       await transaction.auditlog.create({
@@ -1041,13 +1111,14 @@ export const updateStaffContractStatus = async (id, statusId, payload = {}) => {
             terminationDate: effects.termination_date,
             terminationReason: effects.termination_reason,
             payrollFrozen: effects.payroll_frozen,
-            finalSettlementRequired: effects.final_settlement_required
+            finalSettlementRequired: effects.final_settlement_required,
+            accessSync
           }
         }
       })
 
       return updated
-    })
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
 
     revalidateContractPaths(contract.id)
 

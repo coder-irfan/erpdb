@@ -13,6 +13,7 @@ import {
   normalizeAttendanceInput,
   parseDate,
   resolveOpenProjectTimeTarget,
+  syncProjectActualHours,
   attendanceSelect
 } from '@/libs/hrmTimesheets'
 import { getCurrentStaff } from '@/libs/hrmLeaves'
@@ -240,6 +241,8 @@ export async function POST(request) {
         },
         select: attendanceSelect
       })
+
+      await syncProjectActualHours(transaction, [created.project_id])
 
       await transaction.auditlog.create({
         data: {

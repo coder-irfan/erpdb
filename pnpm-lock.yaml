@@ -11,12 +11,6 @@ importers:
       '@auth/prisma-adapter':
         specifier: 2.11.1
         version: 2.11.1(@prisma/client@6.19.1(prisma@6.19.0(typescript@5.9.3))(typescript@5.9.3))(nodemailer@9.0.5)
-      '@emoji-mart/data':
-        specifier: 1.2.1
-        version: 1.2.1
-      '@emoji-mart/react':
-        specifier: 1.1.1
-        version: 1.1.1(emoji-mart@5.6.0)(react@19.2.3)
       '@emotion/cache':
         specifier: 11.14.0
         version: 11.14.0
@@ -35,33 +29,9 @@ importers:
       '@formatjs/intl-localematcher':
         specifier: 0.6.2
         version: 0.6.2
-      '@formkit/drag-and-drop':
-        specifier: 0.5.3
-        version: 0.5.3
       '@fortawesome/fontawesome-svg-core':
         specifier: ^7.3.1
         version: 7.3.1
-      '@fullcalendar/common':
-        specifier: 5.11.5
-        version: 5.11.5
-      '@fullcalendar/core':
-        specifier: 6.1.20
-        version: 6.1.20
-      '@fullcalendar/daygrid':
-        specifier: 6.1.20
-        version: 6.1.20(@fullcalendar/core@6.1.20)
-      '@fullcalendar/interaction':
-        specifier: 6.1.20
-        version: 6.1.20(@fullcalendar/core@6.1.20)
-      '@fullcalendar/list':
-        specifier: 6.1.20
-        version: 6.1.20(@fullcalendar/core@6.1.20)
-      '@fullcalendar/react':
-        specifier: 6.1.20
-        version: 6.1.20(@fullcalendar/core@6.1.20)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)
-      '@fullcalendar/timegrid':
-        specifier: 6.1.20
-        version: 6.1.20(@fullcalendar/core@6.1.20)
       '@hookform/resolvers':
         specifier: 5.2.2
         version: 5.2.2(react-hook-form@7.69.0(react@19.2.3))
@@ -149,9 +119,6 @@ importers:
       driver.js:
         specifier: ^1.8.0
         version: 1.8.0
-      emoji-mart:
-        specifier: 5.6.0
-        version: 5.6.0
       fs-extra:
         specifier: 11.3.3
         version: 11.3.3
@@ -164,9 +131,6 @@ importers:
       lucide-react:
         specifier: ^1.30.0
         version: 1.30.0(react@19.2.3)
-      mapbox-gl:
-        specifier: 3.17.0
-        version: 3.17.0
       negotiator:
         specifier: 1.0.0
         version: 1.0.0
@@ -200,15 +164,9 @@ importers:
       react-hook-form:
         specifier: 7.69.0
         version: 7.69.0(react@19.2.3)
-      react-map-gl:
-        specifier: 8.1.0
-        version: 8.1.0(mapbox-gl@3.17.0)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)
       react-perfect-scrollbar:
         specifier: 1.5.8
         version: 1.5.8(react-dom@19.2.3(react@19.2.3))(react@19.2.3)
-      react-player:
-        specifier: 3.4.0
-        version: 3.4.0(@svta/cml-cta@1.0.1(@svta/cml-structured-field-values@1.0.1(@svta/cml-utils@1.0.1))(@svta/cml-utils@1.0.1))(@svta/cml-structured-field-values@1.0.1(@svta/cml-utils@1.0.1))(@svta/cml-utils@1.0.1)(@types/react-dom@19.2.3(@types/react@19.2.7))(@types/react@19.2.7)(react-dom@19.2.3(react@19.2.3))(react@19.2.3)
       react-redux:
         specifier: 9.2.0
         version: 9.2.0(@types/react@19.2.7)(react@19.2.3)(redux@5.0.1)

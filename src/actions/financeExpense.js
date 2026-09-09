@@ -9,6 +9,7 @@ import { safeParse } from 'valibot'
 
 import { i18n } from '@/configs/i18n'
 import { getFinanceExpenseDictionary } from '@/data/dictionaries/financeExpense'
+import { STATUS_GROUPS } from '@/data/systemStatuses'
 import { authorizeAction } from '@/libs/actionAuthorization'
 import { getCompanySetupRecord } from '@/libs/companySetup'
 import { prisma } from '@/libs/prisma'
@@ -34,7 +35,7 @@ const PAY_PERMISSIONS = ['finance_expense:pay']
 const DEFAULT_PAGE_SIZE = 10
 const MAX_PAGE_SIZE = 100
 const RECEIPT_PATH_PATTERN = /^\/uploads\/(?:images|expense-receipts)\/[a-zA-Z0-9._-]+$/
-const APPROVAL_STATUSES = new Set(['DRAFT', 'PENDING_APPROVAL', 'APPROVED', 'PAID', 'REJECTED'])
+const APPROVAL_STATUSES = new Set(STATUS_GROUPS.EXPENSE_APPROVAL)
 
 const optionSelect = {
   id: true,

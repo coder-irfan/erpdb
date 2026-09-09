@@ -7,6 +7,7 @@ import path from 'node:path'
 import sanitizeHtml from 'sanitize-html'
 import { safeParse } from 'valibot'
 
+import { getConfidentialUploadPolicy, isPublicUploadDirectory } from '@/configs/uploadAccess'
 import { authorizeAction } from '@/libs/actionAuthorization'
 import {
   createUploadFileSchema,
@@ -388,6 +389,10 @@ export const uploadFileAction = async formData => {
   const policy = UPLOAD_POLICIES[uploadType]
 
   if (!policy) return failure('INVALID_UPLOAD_TYPE', 'This upload type is not supported.')
+
+  if (!isPublicUploadDirectory(policy.directory) && !getConfidentialUploadPolicy(policy.directory)) {
+    return failure('INVALID_UPLOAD_TYPE', 'This upload type does not have a secure delivery policy.')
+  }
 
   const authorization = await authorizeAction(policy.permissions)
 

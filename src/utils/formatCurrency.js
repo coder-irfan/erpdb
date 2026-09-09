@@ -15,6 +15,11 @@ export const toFiniteNumber = value => {
   return Number.isFinite(numericValue) ? numericValue : 0
 }
 
+export const toNullableFiniteNumber = value =>
+  value === null || value === undefined || value === '' ? null : toFiniteNumber(value)
+
+export const decimalToNumber = value => toFiniteNumber(value)
+
 /**
  * Round monetary values at the system boundary instead of truncating them.
  * Keeping this in one place also prevents binary floating-point residue from
@@ -30,6 +35,9 @@ export const roundMoney = (value, fractionDigits = 2) => {
 }
 
 export const roundAfn = value => roundMoney(value, 0)
+
+export const moneyToFixed = (value, fractionDigits = 2) =>
+  roundMoney(value, fractionDigits).toFixed(fractionDigits)
 
 export const subtractMoney = (minuend, subtrahend, fractionDigits = 2) =>
   roundMoney(roundMoney(minuend, fractionDigits) - roundMoney(subtrahend, fractionDigits), fractionDigits)

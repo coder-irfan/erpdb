@@ -1,7 +1,6 @@
 'use server'
 
 import { authorizeAction } from '@/libs/actionAuthorization'
-import { ensureActionableNotificationsSynced } from '@/libs/actionableNotifications'
 import { prisma } from '@/libs/prisma'
 
 const AUDIT_READ_PERMISSIONS = ['audit:read']
@@ -62,8 +61,6 @@ export const getNotificationFeed = async ({ limit = 30, locale = 'en' } = {}) =>
   if (!authorization.authorized) return { success: false, code: authorization.code, error: authorization.error }
 
   try {
-    await ensureActionableNotificationsSynced()
-
     const notifications = await prisma.notification.findMany({
       where: {
         AND: [

@@ -9,7 +9,8 @@ import {
   getAttendanceDateGuard,
   normalizeAttendanceInput,
   parseDate,
-  resolveOpenProjectTimeTarget
+  resolveOpenProjectTimeTarget,
+  syncProjectActualHours
 } from '@/libs/hrmTimesheets'
 import { prisma } from '@/libs/prisma'
 import { createTimesheetSchema, DATE_PATTERN } from '@/schemas/hrm/timesheets'
@@ -135,7 +136,7 @@ export async function POST(request) {
       }),
       prisma.hrmstafftimesheet.findMany({
         where: { date: day, staff_id: { in: ids } },
-        select: { staff_id: true, leave_id: true }
+        select: { staff_id: true, project_id: true, leave_id: true }
       })
     ])
 
@@ -149,28 +150,35 @@ export async function POST(request) {
 
     const targetByStaff = new Map(records.map((record, index) => [record.staff_id, timeTargets[index]]))
 
-    const operations = editableRecords.map(item =>
-      prisma.hrmstafftimesheet.upsert({
-        where: { staff_id_date: { staff_id: item.staff_id, date: day } },
-        create: {
-          staff_id: item.staff_id,
-          date: day,
-          project_id: targetByStaff.get(item.staff_id).project_id,
-          task_id: targetByStaff.get(item.staff_id).task_id,
-          ...normalizeAttendanceInput(item, date)
-        },
-        update: {
-          ...((item.project_id || item.task_id) && {
-            project_id: targetByStaff.get(item.staff_id).project_id,
-            task_id: targetByStaff.get(item.staff_id).task_id
-          }),
-          ...normalizeAttendanceInput(item, date)
-        }
-      })
-    )
+    const affectedProjectIds = [
+      ...existing.map(item => item.project_id),
+      ...timeTargets.map(target => target.project_id)
+    ]
 
-    operations.push(
-      prisma.auditlog.create({
+    await prisma.$transaction(async transaction => {
+      await Promise.all(
+        editableRecords.map(item =>
+          transaction.hrmstafftimesheet.upsert({
+            where: { staff_id_date: { staff_id: item.staff_id, date: day } },
+            create: {
+              staff_id: item.staff_id,
+              date: day,
+              project_id: targetByStaff.get(item.staff_id).project_id,
+              task_id: targetByStaff.get(item.staff_id).task_id,
+              ...normalizeAttendanceInput(item, date)
+            },
+            update: {
+              project_id: targetByStaff.get(item.staff_id).project_id,
+              task_id: targetByStaff.get(item.staff_id).task_id,
+              ...normalizeAttendanceInput(item, date)
+            }
+          })
+        )
+      )
+
+      await syncProjectActualHours(transaction, affectedProjectIds)
+
+      await transaction.auditlog.create({
         data: {
           user_id: authorization.session.user.id,
           action: 'ATTENDANCE_BULK_SAVED',
@@ -184,9 +192,7 @@ export async function POST(request) {
           }
         }
       })
-    )
-
-    await prisma.$transaction(operations)
+    })
 
     return Response.json({
       success: true,

@@ -1,7 +1,7 @@
 'use server'
 
 import { i18n } from '@/configs/i18n'
-import { SYSTEM_STATUS_VALUES } from '@/data/systemStatuses'
+import { STATUS_GROUPS, SYSTEM_STATUS_VALUES } from '@/data/systemStatuses'
 import { authorizeAction } from '@/libs/actionAuthorization'
 import { getCompanySetupRecord } from '@/libs/companySetup'
 import { ACTIVE_OPERATIONAL_STATUSES, CLOSED_LOAN_STATUSES } from '@/libs/financialStatuses'
@@ -10,20 +10,16 @@ import { prisma } from '@/libs/prisma'
 import { formatAfghanDate, formatAfghanMonthYear } from '@/utils/afghanDate'
 import { resolveDashboardPeriod } from '@/utils/dashboardPeriod'
 import { hasPermission } from '@/utils/rbac'
-import { roundMoney, subtractMoney } from '@/utils/formatCurrency'
+import { roundMoney, subtractMoney, toFiniteNumber } from '@/utils/formatCurrency'
 
 const DAY_IN_MS = 86_400_000
-const CLOSED_LEADS = ['WON', 'LOST', 'CONVERTED', 'CLOSED']
-const CLOSED_CONTRACTS = ['EXPIRED', 'TERMINATED', 'CANCELLED', 'COMPLETED']
+const CLOSED_LEADS = STATUS_GROUPS.CLOSED_LEAD
+const CLOSED_CONTRACTS = STATUS_GROUPS.CLOSED_CONTRACT
 const ACTIVE_PROJECTS = ACTIVE_OPERATIONAL_STATUSES
-const CLOSED_TASKS = ['COMPLETED', 'DONE', 'CANCELLED']
+const CLOSED_TASKS = STATUS_GROUPS.CLOSED_DASHBOARD_TASK
 const CLOSED_LOANS = CLOSED_LOAN_STATUSES
 
-const toNumber = value => {
-  const number = Number(value ?? 0)
-
-  return Number.isFinite(number) ? number : 0
-}
+const toNumber = toFiniteNumber
 
 const round = value => roundMoney(value)
 const iso = value => value?.toISOString() || null
@@ -59,11 +55,6 @@ const dateWindow = (start, endExclusive) => ({
 
 const rangeWindow = range => dateWindow(range.start, range.endExclusive)
 const previousRangeWindow = range => dateWindow(range.previousStart, range.previousEndExclusive)
-
-const monthWindow = (start, endExclusive) => ({
-  ...(start && { gte: monthKey(start) }),
-  ...(endExclusive && { lte: monthKey(addDays(endExclusive, -1)) })
-})
 
 const growth = (current, previous) => {
   if (!previous) return current ? 100 : 0
@@ -151,8 +142,18 @@ const getCapabilities = session => {
 
 const loadFinanceAnalytics = async ({ range, locale }) => {
   const incomeSelect = {
-    created_at: true,
+    payment_date: true,
     income_type_id: true,
+    status: true,
+    total_amount: true,
+    paid_amount: true,
+    remind_amount: true,
+    amount_base: true,
+    currency: true,
+    exchange_rate: true
+  }
+
+  const receivableSelect = {
     status: true,
     total_amount: true,
     paid_amount: true,
@@ -160,63 +161,52 @@ const loadFinanceAnalytics = async ({ range, locale }) => {
     amount_base: true
   }
 
-  const expenseSelect = { expense_date: true, expense_type_id: true, amount_base: true }
-  const salarySelect = { timesheet_month: true, amount_base: true }
+  const expenseSelect = { paid_at: true, expense_type_id: true, payroll_salary_id: true, amount_base: true }
 
-  const [income, expenses, salaries, previousIncome, previousExpenses, previousSalaries] = await Promise.all([
-    prisma.financeincome.findMany({ where: { created_at: rangeWindow(range) }, select: incomeSelect }),
-    prisma.financeexpense.findMany({
-      where: { approval_status: 'PAID', expense_date: rangeWindow(range) },
-      select: expenseSelect
+  const [income, receivables, expenses, previousIncome, previousExpenses] = await Promise.all([
+    prisma.financeincome.findMany({
+      where: { payment_date: rangeWindow(range), paid_amount: { gt: 0 } },
+      select: incomeSelect
     }),
-    prisma.financesalary.findMany({
-      where: { timesheet_month: monthWindow(range.start, range.endExclusive) },
-      select: salarySelect
+    prisma.financeincome.findMany({ where: { created_at: rangeWindow(range) }, select: receivableSelect }),
+    prisma.financeexpense.findMany({
+      where: { approval_status: 'PAID', paid_at: rangeWindow(range) },
+      select: expenseSelect
     }),
     range.previousStart
       ? prisma.financeincome.findMany({
-          where: { created_at: previousRangeWindow(range) },
+          where: { payment_date: previousRangeWindow(range), paid_amount: { gt: 0 } },
           select: incomeSelect
         })
       : [],
     range.previousStart
       ? prisma.financeexpense.findMany({
-          where: { approval_status: 'PAID', expense_date: previousRangeWindow(range) },
+          where: { approval_status: 'PAID', paid_at: previousRangeWindow(range) },
           select: expenseSelect
-        })
-      : [],
-    range.previousStart
-      ? prisma.financesalary.findMany({
-          where: { timesheet_month: monthWindow(range.previousStart, range.previousEndExclusive) },
-          select: salarySelect
         })
       : []
   ])
 
-  const salaryDates = salaries.map(row => new Date(`${row.timesheet_month}-01T00:00:00.000Z`))
-
   const { buckets, keyFor } = buildPeriodBuckets({
     range,
-    dates: [...income.map(row => row.created_at), ...expenses.map(row => row.expense_date), ...salaryDates],
+    dates: [...income.map(row => row.payment_date), ...expenses.map(row => row.paid_at)],
     locale
   })
 
   const bucketMap = new Map(buckets.map(bucket => [bucket.key, bucket]))
 
   income.forEach(row => {
-    const bucket = bucketMap.get(keyFor(row.created_at))
+    const bucket = bucketMap.get(keyFor(row.payment_date))
 
-    if (bucket) bucket.income += toNumber(row.amount_base)
+    if (bucket) bucket.income += paidBase(row)
   })
   expenses.forEach(row => {
-    const bucket = bucketMap.get(keyFor(row.expense_date))
+    const bucket = bucketMap.get(keyFor(row.paid_at))
 
-    if (bucket) bucket.expense += toNumber(row.amount_base)
-  })
-  salaries.forEach((row, index) => {
-    const bucket = bucketMap.get(keyFor(salaryDates[index]))
-
-    if (bucket) bucket.salary += toNumber(row.amount_base)
+    if (bucket) {
+      if (row.payroll_salary_id) bucket.salary += toNumber(row.amount_base)
+      else bucket.expense += toNumber(row.amount_base)
+    }
   })
 
   const cashFlow = buckets.map(({ key, value, ...bucket }) => ({
@@ -228,28 +218,30 @@ const loadFinanceAnalytics = async ({ range, locale }) => {
     net: round(bucket.income - bucket.expense - bucket.salary)
   }))
 
-  const incomeTotals = rows => ({
-    total: rows.reduce((sum, row) => sum + toNumber(row.amount_base), 0),
-    collected: rows.reduce((sum, row) => sum + (row.status === 'PAID' ? toNumber(row.amount_base) : paidBase(row)), 0),
-    pending: rows.reduce((sum, row) => sum + (row.status === 'PAID' ? 0 : outstandingBase(row)), 0)
-  })
-
   const sumAmount = rows => rows.reduce((sum, row) => sum + toNumber(row.amount_base), 0)
-  const currentIncome = incomeTotals(income)
-  const previousIncomeTotals = incomeTotals(previousIncome)
-  const currentExpense = sumAmount(expenses) + sumAmount(salaries)
-  const previousExpense = sumAmount(previousExpenses) + sumAmount(previousSalaries)
-  const currentNet = subtractMoney(currentIncome.total, currentExpense)
-  const previousNet = subtractMoney(previousIncomeTotals.total, previousExpense)
+  const currentCollected = income.reduce((sum, row) => sum + paidBase(row), 0)
+  const previousCollected = previousIncome.reduce((sum, row) => sum + paidBase(row), 0)
+
+  const currentPending = receivables.reduce(
+    (sum, row) => sum + (row.status === 'PAID' ? 0 : outstandingBase(row)),
+    0
+  )
+
+  const currentExpense = sumAmount(expenses)
+  const previousExpense = sumAmount(previousExpenses)
+  const currentNet = subtractMoney(currentCollected, currentExpense)
+  const previousNet = subtractMoney(previousCollected, previousExpense)
   const incomeGroups = new Map()
   const expenseGroups = new Map()
+  let payrollExpense = 0
 
   income.forEach(row =>
-    incomeGroups.set(row.income_type_id, toNumber(incomeGroups.get(row.income_type_id)) + toNumber(row.amount_base))
+    incomeGroups.set(row.income_type_id, toNumber(incomeGroups.get(row.income_type_id)) + paidBase(row))
   )
-  expenses.forEach(row =>
-    expenseGroups.set(row.expense_type_id, toNumber(expenseGroups.get(row.expense_type_id)) + toNumber(row.amount_base))
-  )
+  expenses.forEach(row => {
+    if (row.payroll_salary_id) payrollExpense += toNumber(row.amount_base)
+    else expenseGroups.set(row.expense_type_id, toNumber(expenseGroups.get(row.expense_type_id)) + toNumber(row.amount_base))
+  })
 
   const options = await prisma.option.findMany({
     where: { id: { in: [...incomeGroups.keys(), ...expenseGroups.keys()] } },
@@ -262,9 +254,9 @@ const loadFinanceAnalytics = async ({ range, locale }) => {
     kpis: {
       netProfit: round(currentNet),
       netGrowth: range.previousStart ? growth(currentNet, previousNet) : null,
-      revenue: round(currentIncome.collected),
-      pendingRevenue: round(currentIncome.pending),
-      revenueGrowth: range.previousStart ? growth(currentIncome.collected, previousIncomeTotals.collected) : null,
+      revenue: round(currentCollected),
+      pendingRevenue: round(currentPending),
+      revenueGrowth: range.previousStart ? growth(currentCollected, previousCollected) : null,
       expenses: round(currentExpense),
       expenseGrowth: range.previousStart ? growth(currentExpense, previousExpense) : null,
       netSparkline: cashFlow.map(row => row.net),
@@ -288,8 +280,8 @@ const loadFinanceAnalytics = async ({ range, locale }) => {
         value: round(value),
         color: optionMap.get(id)?.color_code || 'warning'
       })),
-      ...(sumAmount(salaries) > 0
-        ? [{ id: 'PAYROLL', label: 'Payroll', value: round(sumAmount(salaries)), color: 'info' }]
+      ...(payrollExpense > 0
+        ? [{ id: 'PAYROLL', label: 'Payroll', value: round(payrollExpense), color: 'info' }]
         : [])
     ]
       .filter(item => item.value > 0)

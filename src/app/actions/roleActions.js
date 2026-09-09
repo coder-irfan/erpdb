@@ -18,6 +18,43 @@ const ROLE_STATUS_PERMISSIONS = ['settings_roles:change_status']
 const ROLE_DELETE_PERMISSIONS = ['settings_roles:delete']
 
 const normalizeLocale = locale => (i18n.locales.includes(locale) ? locale : i18n.defaultLocale)
+const normalizeRoleName = role => String(role || '').trim().toLowerCase().replace(/[\s-]+/g, '_')
+const isSuperAdmin = session => (session?.user?.roles || []).some(role => normalizeRoleName(role) === 'super_admin')
+
+const auditPermissionDelegationDenial = async (context, details) => {
+  try {
+    await prisma.auditlog.create({
+      data: {
+        user_id: context.session.user.id,
+        action: 'ROLE_PERMISSION_DELEGATION_DENIED',
+        module: 'SETTINGS',
+        details
+      }
+    })
+  } catch (error) {
+    console.error('A denied role permission change could not be written to the audit log.', error)
+  }
+}
+
+const validatePermissionDelegation = async (context, permissionIds) => {
+  const permissions = await prisma.permission.findMany({
+    where: { id: { in: permissionIds }, key: { not: '*' } },
+    select: { id: true, key: true }
+  })
+
+  if (permissions.length !== permissionIds.length) return { valid: false, code: 'INVALID_PERMISSIONS' }
+  if (isSuperAdmin(context.session)) return { valid: true, permissions }
+
+  const heldPermissionKeys = new Set(context.session.user.permissions || [])
+
+  const unauthorizedKeys = permissions
+    .filter(permission => !heldPermissionKeys.has(permission.key))
+    .map(permission => permission.key)
+
+  return unauthorizedKeys.length > 0
+    ? { valid: false, code: 'FORBIDDEN', unauthorizedKeys }
+    : { valid: true, permissions }
+}
 
 const getActionContext = async (payload, permissions) => {
   const locale = normalizeLocale(payload?.locale)
@@ -190,11 +227,25 @@ export const updateRolePermissions = async payload => {
       return { success: false, code: 'PROTECTED_ROLE', error: context.translations.messages.protectedRole }
     }
 
-    const permissionCount = await prisma.permission.count({
-      where: { id: { in: validation.output.permissionIds }, key: { not: '*' } }
-    })
+    if (!isSuperAdmin(context.session) && context.session.user.roles.some(name => normalizeRoleName(name) === normalizeRoleName(role.name))) {
+      await auditPermissionDelegationDenial(context, { roleId: role.id, reason: 'SELF_ROLE_EDIT' })
 
-    if (permissionCount !== validation.output.permissionIds.length) {
+      return { success: false, status: 403, code: 'FORBIDDEN', error: context.translations.messages.forbidden }
+    }
+
+    const delegation = await validatePermissionDelegation(context, validation.output.permissionIds)
+
+    if (!delegation.valid) {
+      if (delegation.code === 'FORBIDDEN') {
+        await auditPermissionDelegationDenial(context, {
+          roleId: role.id,
+          reason: 'PERMISSION_CEILING',
+          unauthorizedKeys: delegation.unauthorizedKeys
+        })
+
+        return { success: false, status: 403, code: 'FORBIDDEN', error: context.translations.messages.forbidden }
+      }
+
       return { success: false, code: 'INVALID_PERMISSIONS', error: context.translations.messages.invalidPermissions }
     }
 
@@ -261,11 +312,19 @@ export const createRole = async payload => {
       return { success: false, code: 'ROLE_EXISTS', error: context.translations.messages.roleExists }
     }
 
-    const permissionCount = await prisma.permission.count({
-      where: { id: { in: validation.output.permissionIds }, key: { not: '*' } }
-    })
+    const delegation = await validatePermissionDelegation(context, validation.output.permissionIds)
 
-    if (permissionCount !== validation.output.permissionIds.length) {
+    if (!delegation.valid) {
+      if (delegation.code === 'FORBIDDEN') {
+        await auditPermissionDelegationDenial(context, {
+          roleName: validation.output.name,
+          reason: 'PERMISSION_CEILING',
+          unauthorizedKeys: delegation.unauthorizedKeys
+        })
+
+        return { success: false, status: 403, code: 'FORBIDDEN', error: context.translations.messages.forbidden }
+      }
+
       return { success: false, code: 'INVALID_PERMISSIONS', error: context.translations.messages.invalidPermissions }
     }
 

@@ -8,14 +8,15 @@ import { Prisma } from '@prisma/client'
 import { safeParse } from 'valibot'
 
 import { i18n } from '@/configs/i18n'
-import { SYSTEM_STATUS_VALUES } from '@/data/systemStatuses'
+import { STATUS_GROUPS, SYSTEM_STATUS_VALUES } from '@/data/systemStatuses'
 import { authorizeAction } from '@/libs/actionAuthorization'
 import { getCompanySetupRecord } from '@/libs/companySetup'
 import { InvoiceSettlementError, settlementTransactionOptions, syncInvoiceSettlement } from '@/libs/invoiceSettlement'
 import { prisma } from '@/libs/prisma'
 import { serializeData } from '@/libs/serialize'
+import { authorizeStatusChange } from '@/libs/statusChangeAuthorization'
 import { nextSequentialNumber, withSequentialNumberRetry } from '@/libs/sequentialNumbers'
-import { ensureInvoicePaymentSystemOptions, resolveInvoicePaymentSystemOptions } from '@/libs/systemOptions'
+import { resolveInvoicePaymentSystemOptions } from '@/libs/systemOptions'
 import { createInvoiceSchema, recordInvoicePaymentSchema } from '@/schemas/invoices'
 import { toUtcDateOnly } from '@/utils/contractDuration'
 import {
@@ -37,13 +38,20 @@ const DELETE_PERMISSIONS = ['contracts_invoice:delete']
 const PAYMENT_PERMISSIONS = ['contracts_invoice:record_payment']
 const DEFAULT_PAGE_SIZE = 10
 const MAX_PAGE_SIZE = 100
-const OUTSTANDING_STATUSES = ['UNPAID', 'PARTIALLY_PAID']
-const SYSTEM_SETTLEMENT_STATUSES = ['PAID', 'PARTIALLY_PAID']
+const OUTSTANDING_STATUSES = STATUS_GROUPS.OUTSTANDING_INVOICE
+const SYSTEM_SETTLEMENT_STATUSES = STATUS_GROUPS.SETTLED_INVOICE
 const INVOICE_STATUS_VALUES = SYSTEM_STATUS_VALUES.INVOICE_STATUS
 const MONEY_TOLERANCE = 0.005
 
 const normalizeLocale = locale => (i18n.locales.includes(locale) ? locale : i18n.defaultLocale)
 const normalizeId = value => (typeof value === 'string' ? value.trim() : '')
+
+const hasPostedSettlement = invoice =>
+  Boolean(invoice.payment_incomes?.length) ||
+  toFiniteNumber(invoice.paid_amount) > MONEY_TOLERANCE ||
+  (invoice.status?.value !== 'CANCELLED' &&
+    toFiniteNumber(invoice.remaining_balance) < toFiniteNumber(invoice.amount) - MONEY_TOLERANCE) ||
+  SYSTEM_SETTLEMENT_STATUSES.includes(invoice.status?.value)
 
 const getContext = async (payload, permissions) => {
   const locale = normalizeLocale(payload?.locale)
@@ -407,8 +415,6 @@ export const getInvoiceFormOptions = async (payload = {}) => {
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
   try {
-    await ensureInvoicePaymentSystemOptions(prisma)
-
     const [contracts, statuses, paymentMethods, durationOptions, setup] = await Promise.all([
       prisma.contract.findMany({
         where: {
@@ -587,12 +593,29 @@ export const updateInvoice = async (id, payload = {}) => {
 
     if (!current) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
 
+    const statusAuthorized = await authorizeStatusChange({
+      session: context.session,
+      currentStatus: current.status_id,
+      requestedStatus: validation.output.status_id,
+      permission: STATUS_PERMISSIONS[0],
+      action: 'INVOICE_STATUS_CHANGE_DENIED',
+      module: 'CONTRACTS',
+      details: { invoiceId, invoiceNumber: current.invoice_number }
+    })
+
+    if (!statusAuthorized) {
+      return { success: false, status: 403, code: 'FORBIDDEN', error: context.translations.messages.forbidden }
+    }
+
     const prepared = await prepareInvoiceData(validation.output, context.translations, current)
 
     if (!prepared.success) return { success: false, code: 'VALIDATION_ERROR', error: prepared.error }
 
-    const hasPayments = current.payment_incomes.length > 0
-    const accountingLocked = hasPayments || SYSTEM_SETTLEMENT_STATUSES.includes(current.status.value)
+    const accountingLocked = hasPostedSettlement(current)
+
+    if (accountingLocked && prepared.statusValue === 'CANCELLED' && current.status.value !== 'CANCELLED') {
+      return { success: false, code: 'ACCOUNTING_REVERSAL_REQUIRED', error: context.translations.messages.paidLocked }
+    }
 
     if (
       accountingLocked &&
@@ -600,14 +623,15 @@ export const updateInvoice = async (id, payload = {}) => {
         prepared.data.client_id !== current.client_id ||
         prepared.data.currency !== current.currency ||
         Math.abs(toFiniteNumber(prepared.data.amount) - toFiniteNumber(current.amount)) > MONEY_TOLERANCE ||
-        Math.abs(toFiniteNumber(prepared.data.exchange_rate) - toFiniteNumber(current.exchange_rate)) > 0.00005)
+        Math.abs(toFiniteNumber(prepared.data.exchange_rate) - toFiniteNumber(current.exchange_rate)) > 0.00005 ||
+        prepared.data.issued_date.getTime() !== current.issued_date.getTime())
     ) {
       return { success: false, code: 'PAYMENT_FIELDS_LOCKED', error: context.translations.messages.paidLocked }
     }
 
     const updateData = accountingLocked
       ? {
-          issued_date: prepared.data.issued_date,
+          issued_date: current.issued_date,
           due_date: prepared.data.due_date,
           status_id: current.status_id
         }
@@ -618,6 +642,31 @@ export const updateInvoice = async (id, payload = {}) => {
         }
 
     await prisma.$transaction(async transaction => {
+      const latest = await transaction.contractinvoice.findUnique({
+        where: { id: invoiceId },
+        select: {
+          amount: true,
+          paid_amount: true,
+          remaining_balance: true,
+          status: { select: { value: true } },
+          payment_incomes: { select: { id: true }, take: 1 }
+        }
+      })
+
+      if (!latest) {
+        const error = new Error('INVOICE_NOT_FOUND')
+
+        error.code = 'INVOICE_NOT_FOUND'
+        throw error
+      }
+
+      if (!accountingLocked && hasPostedSettlement(latest)) {
+        const error = new Error('ACCOUNTING_LOCK_CHANGED')
+
+        error.code = 'ACCOUNTING_LOCK_CHANGED'
+        throw error
+      }
+
       await transaction.contractinvoice.update({ where: { id: invoiceId }, data: updateData })
       await transaction.auditlog.create({
         data: {
@@ -627,12 +676,16 @@ export const updateInvoice = async (id, payload = {}) => {
           details: { invoiceId, invoiceNumber: current.invoice_number }
         }
       })
-    })
+    }, settlementTransactionOptions)
 
     revalidateInvoices()
 
     return { success: true, message: context.translations.messages.updated }
-  } catch {
+  } catch (error) {
+    if (error?.code === 'ACCOUNTING_LOCK_CHANGED') {
+      return { success: false, code: 'PAYMENT_FIELDS_LOCKED', error: context.translations.messages.paidLocked }
+    }
+
     return { success: false, code: 'UPDATE_FAILED', error: context.translations.messages.operationFailed }
   }
 }
@@ -678,14 +731,12 @@ export const updateInvoiceStatus = async (id, statusId, payload = {}) => {
       return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
     }
 
-    const hasPayments = invoice.payment_incomes.length > 0
-
-    if (
-      (hasPayments || SYSTEM_SETTLEMENT_STATUSES.includes(invoice.status.value)) &&
-      nextStatus.value !== 'CANCELLED' &&
-      invoice.status_id !== nextStatus.id
-    ) {
-      return { success: false, code: 'PAID_LOCKED', error: context.translations.messages.paidLocked }
+    if (hasPostedSettlement(invoice) && invoice.status_id !== nextStatus.id) {
+      return {
+        success: false,
+        code: nextStatus.value === 'CANCELLED' ? 'ACCOUNTING_REVERSAL_REQUIRED' : 'PAID_LOCKED',
+        error: context.translations.messages.paidLocked
+      }
     }
 
     if (SYSTEM_SETTLEMENT_STATUSES.includes(nextStatus.value) && invoice.status_id !== nextStatus.id) {
@@ -696,18 +747,47 @@ export const updateInvoiceStatus = async (id, statusId, payload = {}) => {
       return { success: true, message: context.translations.messages.statusUpdated }
     }
 
-    const statusData =
-      nextStatus.value === 'CANCELLED'
-        ? { status_id: nextStatus.id, remaining_balance: new Prisma.Decimal(0) }
-        : {
-            status_id: nextStatus.id,
-            paid_amount: new Prisma.Decimal(0),
-            remaining_balance: invoice.amount
-          }
+    await prisma.$transaction(async transaction => {
+      const latest = await transaction.contractinvoice.findUnique({
+        where: { id: invoice.id },
+        select: {
+          id: true,
+          amount: true,
+          paid_amount: true,
+          remaining_balance: true,
+          status_id: true,
+          status: { select: { value: true } },
+          payment_incomes: { select: { id: true }, take: 1 }
+        }
+      })
 
-    await prisma.$transaction([
-      prisma.contractinvoice.update({ where: { id: invoice.id }, data: statusData }),
-      prisma.auditlog.create({
+      if (!latest) {
+        const error = new Error('INVOICE_NOT_FOUND')
+
+        error.code = 'INVOICE_NOT_FOUND'
+        throw error
+      }
+
+      if (hasPostedSettlement(latest) && latest.status_id !== nextStatus.id) {
+        const error = new Error('ACCOUNTING_REVERSAL_REQUIRED')
+
+        error.code = 'ACCOUNTING_REVERSAL_REQUIRED'
+        throw error
+      }
+
+      await transaction.contractinvoice.update({
+        where: { id: latest.id },
+        data:
+          nextStatus.value === 'CANCELLED'
+            ? { status_id: nextStatus.id, remaining_balance: new Prisma.Decimal(0) }
+            : {
+                status_id: nextStatus.id,
+                paid_amount: new Prisma.Decimal(0),
+                remaining_balance: latest.amount
+              }
+      })
+
+      await transaction.auditlog.create({
         data: {
           user_id: context.session.user.id,
           action: 'INVOICE_STATUS_UPDATED',
@@ -722,12 +802,16 @@ export const updateInvoiceStatus = async (id, statusId, payload = {}) => {
           }
         }
       })
-    ])
+    }, settlementTransactionOptions)
 
     revalidateInvoices()
 
     return { success: true, message: context.translations.messages.statusUpdated }
-  } catch {
+  } catch (error) {
+    if (error?.code === 'ACCOUNTING_REVERSAL_REQUIRED') {
+      return { success: false, code: error.code, error: context.translations.messages.paidLocked }
+    }
+
     return { success: false, code: 'STATUS_UPDATE_FAILED', error: context.translations.messages.operationFailed }
   }
 }
@@ -744,10 +828,19 @@ export const deleteInvoice = async (id, payload = {}) => {
     const invoice = await prisma.contractinvoice.findUnique({ where: { id: invoiceId }, select: invoiceSelect })
 
     if (!invoice) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
-    if (invoice.payment_incomes.length > 0 || invoice.status.value === 'PAID')
+    if (hasPostedSettlement(invoice))
       return { success: false, code: 'PAID_LOCKED', error: context.translations.messages.paidDeleteBlocked }
 
     await prisma.$transaction(async transaction => {
+      const latest = await transaction.contractinvoice.findUnique({ where: { id: invoiceId }, select: invoiceSelect })
+
+      if (!latest || hasPostedSettlement(latest)) {
+        const error = new Error('ACCOUNTING_REVERSAL_REQUIRED')
+
+        error.code = 'ACCOUNTING_REVERSAL_REQUIRED'
+        throw error
+      }
+
       await transaction.contractinvoice.delete({ where: { id: invoiceId } })
       await transaction.auditlog.create({
         data: {
@@ -757,12 +850,16 @@ export const deleteInvoice = async (id, payload = {}) => {
           details: { invoiceId, invoiceNumber: invoice.invoice_number }
         }
       })
-    })
+    }, settlementTransactionOptions)
 
     revalidateInvoices()
 
     return { success: true, message: context.translations.messages.deleted }
-  } catch {
+  } catch (error) {
+    if (error?.code === 'ACCOUNTING_REVERSAL_REQUIRED') {
+      return { success: false, code: error.code, error: context.translations.messages.paidDeleteBlocked }
+    }
+
     return { success: false, code: 'DELETE_FAILED', error: context.translations.messages.operationFailed }
   }
 }
@@ -797,6 +894,8 @@ export const recordInvoicePayment = async (id, payload = {}) => {
     ])
 
     if (!invoice) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
+    if (invoice.status.value === 'CANCELLED')
+      return { success: false, code: 'INVOICE_CANCELLED', error: context.translations.messages.paidLocked }
     if (invoice.status.value === 'PAID' || toFiniteNumber(invoice.remaining_balance) <= 0.005)
       return { success: false, code: 'ALREADY_PAID', error: context.translations.messages.alreadyPaid }
 
@@ -807,6 +906,12 @@ export const recordInvoicePayment = async (id, payload = {}) => {
     }
 
     const paymentDate = toUtcDateOnly(validation.output.payment_date)
+    const today = toUtcDateOnly(new Date())
+
+    if (!paymentDate || paymentDate < invoice.issued_date || paymentDate > today) {
+      return { success: false, code: 'INVALID_PAYMENT_DATE', error: context.translations.validation.dateRangeInvalid }
+    }
+
     const executionTimestamp = new Date()
     const snapshotRate = toFiniteNumber(invoice.exchange_rate)
     const paymentBaseAfn = normalizeToAfn(paymentAmount, invoice.currency, snapshotRate)
@@ -818,6 +923,33 @@ export const recordInvoicePayment = async (id, payload = {}) => {
     })
 
     const income = await prisma.$transaction(async transaction => {
+      const currentInvoice = await transaction.contractinvoice.findUnique({
+        where: { id: invoice.id },
+        select: {
+          contract_id: true,
+          client_id: true,
+          issued_date: true,
+          currency: true,
+          exchange_rate: true,
+          status: { select: { value: true } }
+        }
+      })
+
+      if (
+        !currentInvoice ||
+        currentInvoice.status.value === 'CANCELLED' ||
+        currentInvoice.contract_id !== invoice.contract_id ||
+        currentInvoice.client_id !== invoice.client_id ||
+        currentInvoice.currency !== invoice.currency ||
+        Math.abs(toFiniteNumber(currentInvoice.exchange_rate) - snapshotRate) > 0.00005 ||
+        paymentDate < currentInvoice.issued_date
+      ) {
+        throw new InvoiceSettlementError(
+          'INVOICE_CHANGED',
+          'The invoice changed while the payment was being recorded. Reload and try again.'
+        )
+      }
+
       const { paymentMethod, incomeType } = await resolveInvoicePaymentSystemOptions(
         transaction,
         validation.output.payment_method_id
@@ -882,8 +1014,13 @@ export const recordInvoicePayment = async (id, payload = {}) => {
 
     return { success: true, data: { incomeId: income.id }, message: context.translations.messages.paymentRecorded }
   } catch (error) {
-    if (error instanceof InvoiceSettlementError && error.code === 'INVOICE_OVERPAYMENT') {
-      return { success: false, code: error.code, error: context.translations.validation.fullPaymentRequired }
+    if (error instanceof InvoiceSettlementError) {
+      return {
+        success: false,
+        code: error.code,
+        error:
+          error.code === 'INVOICE_OVERPAYMENT' ? context.translations.validation.fullPaymentRequired : error.message
+      }
     }
 
     return { success: false, code: 'PAYMENT_FAILED', error: context.translations.messages.paymentFailed }
