@@ -87,14 +87,9 @@ const UserDropdown = ({ dictionary }) => {
         overlap='circular'
         badgeContent={<BadgeContentSpan onClick={handleDropdownOpen} />}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-        className='mis-2'
+        className='topbar-avatar-action'
       >
-        <UserAvatar
-          user={session?.user}
-          size={38}
-          onClick={handleDropdownOpen}
-          className='cursor-pointer'
-        />
+        <UserAvatar user={session?.user} size={32} onClick={handleDropdownOpen} className='cursor-pointer' />
       </Badge>
       <Popper
         open={open}
@@ -126,7 +121,9 @@ const UserDropdown = ({ dictionary }) => {
                   <Divider className='mlb-1' />
                   <MenuItem className='mli-2 gap-3' onClick={e => handleDropdownClose(e, '/settings/profile')}>
                     <i className='tabler-user' />
-                    <Typography color='text.primary'>{dictionary?.profile?.menuLabel || 'Profile / Account Settings'}</Typography>
+                    <Typography color='text.primary'>
+                      {dictionary?.profile?.menuLabel || 'Profile / Account Settings'}
+                    </Typography>
                   </MenuItem>
                   <div className='flex items-center plb-2 pli-3'>
                     <Button

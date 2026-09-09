@@ -85,15 +85,16 @@ const LanguageDropdown = () => {
         ref={anchorRef}
         onClick={handleToggle}
         color='inherit'
-        className='text-textPrimary min-is-0 gap-0 normal-case lg:gap-2'
+        className='topbar-action-pill topbar-language-action min-is-0 items-center justify-center'
       >
         <ReactCountryFlag
           svg
           countryCode={selectedLanguage.countryCode}
           aria-label={labels.flagLabel.replace('{country}', selectedLanguage.countryCode)}
-          className='text-xl'
+          className='text-lg leading-none'
         />
         <span className='hidden lg:inline-flex'>{labels[selectedLanguage.langCode]}</span>
+        <i className='tabler-chevron-down hidden text-base leading-none sm:inline-flex' aria-hidden='true' />
       </Button>
       <Popper
         open={open}

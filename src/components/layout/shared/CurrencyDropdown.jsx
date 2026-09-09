@@ -63,11 +63,12 @@ const CurrencyDropdown = () => {
           aria-haspopup='menu'
           aria-expanded={open}
           onClick={handleToggle}
-          className='min-is-0 whitespace-nowrap px-2 text-textPrimary sm:px-2.5'
-          startIcon={<i className='tabler-currency-exchange text-base' />}
+          className='topbar-action-pill topbar-currency-action min-is-0 items-center justify-center whitespace-nowrap'
         >
-          <span className='font-semibold'>{selected.symbol}</span>
-          <span className='ms-1 text-xs'>{selected.label}</span>
+          <i className='tabler-currency-exchange hidden text-base sm:inline-flex' aria-hidden='true' />
+          <span className='hidden font-semibold sm:inline'>{selected.symbol}</span>
+          <span className='font-semibold sm:font-normal'>{selected.label}</span>
+          <i className='tabler-chevron-down hidden text-base leading-none sm:inline-flex' aria-hidden='true' />
         </Button>
       </Tooltip>
       <Popper

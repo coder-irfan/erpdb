@@ -21,13 +21,13 @@ const NavbarContent = ({ dictionary }) => (
       'flex flex-wrap items-center justify-between gap-2 sm:flex-nowrap sm:gap-4 is-full'
     )}
   >
-    <div className='flex items-center gap-1 sm:gap-2'>
+    <div className='topbar-utility-bar'>
       <NavToggle />
       <SidebarCollapseToggle />
       <LayoutToggle />
       <NavSearch dictionary={dictionary} />
     </div>
-    <div className='flex shrink-0 flex-wrap items-center justify-end gap-0.5'>
+    <div className='topbar-action-bar'>
       <GuideButton />
       <LanguageDropdown />
       <CurrencyDropdown />

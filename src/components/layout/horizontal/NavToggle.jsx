@@ -12,7 +12,7 @@ const NavToggle = () => {
   return (
     <IconButton
       color='inherit'
-      className='text-textPrimary lg:hidden'
+      className='topbar-icon-action lg:hidden'
       aria-label='Open navigation menu'
       onClick={() => toggleVerticalNav()}
     >

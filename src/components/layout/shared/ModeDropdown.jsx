@@ -63,7 +63,7 @@ const ModeDropdown = () => {
         open={open ? false : tooltipOpen ? true : false}
         slotProps={{ popper: { className: 'capitalize' } }}
       >
-        <IconButton ref={anchorRef} onClick={handleToggle} className='text-textPrimary'>
+        <IconButton ref={anchorRef} onClick={handleToggle} className='topbar-icon-action'>
           <i className={getModeIcon()} />
         </IconButton>
       </Tooltip>

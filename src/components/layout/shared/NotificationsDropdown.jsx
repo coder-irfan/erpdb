@@ -110,7 +110,7 @@ const NotificationDropdown = ({ dictionary: providedDictionary }) => {
           setOpen(value => !value)
           void refresh()
         }}
-        className='text-textPrimary'
+        className='topbar-icon-action'
         aria-label={dictionary.title}
       >
         <Badge

@@ -84,7 +84,7 @@ const ShortcutsDropdown = ({ shortcuts }) => {
 
   return (
     <>
-      <IconButton ref={anchorRef} onClick={handleToggle} className='text-textPrimary'>
+      <IconButton ref={anchorRef} onClick={handleToggle} className='topbar-icon-action'>
         <i className='tabler-layout-grid-add' />
       </IconButton>
       <Popper

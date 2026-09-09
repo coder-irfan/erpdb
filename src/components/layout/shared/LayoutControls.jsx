@@ -13,7 +13,12 @@ export const LayoutToggle = () => {
 
   return (
     <Tooltip title={label} arrow>
-      <IconButton color='inherit' className='hidden lg:inline-flex' aria-label={label} onClick={toggleLayout}>
+      <IconButton
+        color='inherit'
+        className='topbar-icon-action hidden lg:inline-flex'
+        aria-label={label}
+        onClick={toggleLayout}
+      >
         <i className={showSidebar ? 'tabler-layout-sidebar-left-expand' : 'tabler-layout-navbar-expand'} />
       </IconButton>
     </Tooltip>
@@ -32,7 +37,12 @@ export const SidebarCollapseToggle = () => {
 
   return (
     <Tooltip title={label} arrow>
-      <IconButton color='inherit' className='hidden lg:inline-flex' aria-label={label} onClick={handleClick}>
+      <IconButton
+        color='inherit'
+        className='topbar-icon-action hidden lg:inline-flex'
+        aria-label={label}
+        onClick={handleClick}
+      >
         <i className={isCollapsed ? 'tabler-layout-sidebar-left-expand' : 'tabler-layout-sidebar-left-collapse'} />
       </IconButton>
     </Tooltip>
