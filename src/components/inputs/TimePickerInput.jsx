@@ -149,8 +149,12 @@ const TimePickerInput = forwardRef(function TimePickerInput(
   const openPicker = () => {
     if (disabled) return
 
-    if (typeof pickerRef.current?.showPicker === 'function') pickerRef.current.showPicker()
-    else pickerRef.current?.click()
+    try {
+      if (typeof pickerRef.current?.showPicker === 'function') pickerRef.current.showPicker()
+      else pickerRef.current?.click()
+    } catch {
+      pickerRef.current?.focus()
+    }
   }
 
   const nativeProps = { ...slotProps?.htmlInput, ...inputProps }

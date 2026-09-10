@@ -2,16 +2,11 @@
 
 import { useEffect, useState } from 'react'
 
-import Button from '@mui/material/Button'
-import Dialog from '@mui/material/Dialog'
-import DialogActions from '@mui/material/DialogActions'
-import DialogContent from '@mui/material/DialogContent'
-import DialogTitle from '@mui/material/DialogTitle'
 import Typography from '@mui/material/Typography'
 import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
-import LoadingButtonContent from '@/components/LoadingButtonContent'
+import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
 import { formatCurrency, toFiniteNumber } from '@/utils/formatCurrency'
 
 const FinanceLoanRepaymentDialog = ({ open, loan, locale, dictionary, onClose, onSaved }) => {
@@ -61,13 +56,21 @@ const FinanceLoanRepaymentDialog = ({ open, loan, locale, dictionary, onClose, o
   }
 
   return (
-    <Dialog open={open} onClose={saving ? undefined : onClose} fullWidth maxWidth='lg'>
-      <DialogTitle>{dictionary.repayment.title}</DialogTitle>
-      <DialogContent dividers className='flex flex-col gap-4'>
-        <Typography color='text.secondary'>
-          {dictionary.repayment.description.replace('{loan}', loan?.loan_number || '')}
-        </Typography>
-        <div className='rounded bg-errorLighter p-3'>
+    <ConfirmationDeleteModal
+      open={open}
+      title={dictionary.repayment.title}
+      description={dictionary.repayment.description.replace('{loan}', loan?.loan_number || '')}
+      confirmText={dictionary.repayment.confirm}
+      cancelText={dictionary.actions.cancel}
+      locale={locale}
+      color='success'
+      loading={saving}
+      confirmDisabled={enteredAmount <= 0 || Boolean(overBalanceError)}
+      onConfirm={submit}
+      onClose={onClose}
+    >
+      <div className='flex flex-col gap-4'>
+        <div className='rounded border border-error/20 bg-errorLighter p-3 text-center'>
           <Typography variant='caption' color='text.secondary'>
             {dictionary.fields.remaining}
           </Typography>
@@ -85,23 +88,8 @@ const FinanceLoanRepaymentDialog = ({ open, loan, locale, dictionary, onClose, o
           helperText={overBalanceError}
           inputProps={{ min: 0.01, max: remainingBalance, step: '0.01' }}
         />
-      </DialogContent>
-      <DialogActions className='gap-2 p-5'>
-        <Button variant='tonal' color='secondary' disabled={saving} onClick={onClose}>
-          {dictionary.actions.cancel}
-        </Button>
-        <Button
-          variant='contained'
-          color='success'
-          disabled={saving || enteredAmount <= 0 || Boolean(overBalanceError)}
-          onClick={submit}
-        >
-          <LoadingButtonContent loading={saving} loadingLabel={dictionary.actions.saving}>
-            {dictionary.repayment.confirm}
-          </LoadingButtonContent>
-        </Button>
-      </DialogActions>
-    </Dialog>
+      </div>
+    </ConfirmationDeleteModal>
   )
 }
 

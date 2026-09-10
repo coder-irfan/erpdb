@@ -95,6 +95,8 @@ const TimesheetsView = ({
   const [payrollOverrideEnabled, setPayrollOverrideEnabled] = useState(false)
 
   const changeDate = nextDate => {
+    if (!nextDate || nextDate > initialDate) return
+
     setSelectedDate(nextDate)
     setPage(0)
     setDrawerOpen(false)
@@ -379,6 +381,7 @@ const TimesheetsView = ({
                   label={dictionary.date.date}
                   value={selectedDate}
                   className='is-full'
+                  inputProps={{ max: initialDate }}
                   slotProps={{ htmlInput: { max: initialDate }, inputLabel: { shrink: true } }}
                   onChange={event => changeDate(event.target.value)}
                 />

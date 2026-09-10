@@ -27,6 +27,7 @@ const ConfirmationDeleteModal = ({
   cancelText,
   locale = 'en',
   loading = false,
+  confirmDisabled = false,
   color = 'error',
   children,
   onConfirm,
@@ -84,7 +85,7 @@ const ConfirmationDeleteModal = ({
           <Button variant='tonal' color='secondary' onClick={handleClose} disabled={loading}>
             {cancelText || shared.actions.cancel}
           </Button>
-          <Button variant='contained' color={color} onClick={onConfirm} disabled={loading} autoFocus>
+          <Button variant='contained' color={color} onClick={onConfirm} disabled={loading || confirmDisabled} autoFocus>
             <LoadingButtonContent loading={loading} loadingLabel={confirmText || shared.actions.delete}>
               {confirmText || shared.actions.delete}
             </LoadingButtonContent>

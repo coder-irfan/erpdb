@@ -43,11 +43,14 @@ const StaffListTable = ({
   canCreate,
   canUpdate,
   canChangeStatus,
+  canAssignContract,
+  contractFormOptions,
   detailPermissions,
   baseCurrency,
   locale,
   dictionary,
-  contractDictionary
+  contractDictionary,
+  contractFormDictionary
 }) => {
   const [staff, setStaff] = useState(initialResult.staff)
   const [stats, setStats] = useState(initialStats)
@@ -435,7 +438,9 @@ const StaffListTable = ({
         locale={locale}
         dictionary={dictionary}
         contractDictionary={contractDictionary}
-        detailPermissions={detailPermissions}
+        contractFormDictionary={contractFormDictionary}
+        contractFormOptions={contractFormOptions}
+        detailPermissions={{ ...detailPermissions, assignContracts: canAssignContract }}
         onClose={() => setDetailStaffId(null)}
       />
     </div>

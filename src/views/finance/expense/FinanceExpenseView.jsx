@@ -183,6 +183,16 @@ const FinanceExpenseView = ({
 
   const runTransition = async () => {
     if (!transitionTarget) return
+
+    const selectedPaymentMethod =
+      transitionType === 'PAY' ? options.paymentMethods.find(method => method.id === transitionValue) : null
+
+    if (transitionType === 'PAY' && !selectedPaymentMethod) {
+      toast.error(dictionary.validation.invalidRelation)
+
+      return
+    }
+
     setTransitioning(true)
 
     const result =
@@ -190,7 +200,10 @@ const FinanceExpenseView = ({
         ? await approveFinanceExpense(transitionTarget.id, { locale })
         : transitionType === 'REJECT'
           ? await rejectFinanceExpense(transitionTarget.id, { locale, reason: transitionValue })
-          : await markFinanceExpensePaid(transitionTarget.id, { locale, payment_method_id: transitionValue })
+          : await markFinanceExpensePaid(transitionTarget.id, {
+              locale,
+              payment_method_id: selectedPaymentMethod.id
+            })
 
     if (result.success) {
       toast.success(result.message)

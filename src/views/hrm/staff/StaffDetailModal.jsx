@@ -29,6 +29,7 @@ import { formatStatusLabel } from '@/utils/formatStatusLabel'
 
 import StaffAttendanceHistory from './StaffAttendanceHistory'
 import StaffContractPrintModal from '../contracts/StaffContractPrintModal'
+import ContractFormDrawer from '@/views/contracts/ContractFormDrawer'
 
 import tableStyles from '@core/styles/table.module.css'
 
@@ -52,13 +53,24 @@ const DetailItem = ({ label, value }) => (
   </div>
 )
 
-const StaffDetailModal = ({ open, staffId, locale, dictionary, contractDictionary, detailPermissions, onClose }) => {
+const StaffDetailModal = ({
+  open,
+  staffId,
+  locale,
+  dictionary,
+  contractDictionary,
+  contractFormDictionary,
+  contractFormOptions,
+  detailPermissions,
+  onClose
+}) => {
   const [staff, setStaff] = useState(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [activeTab, setActiveTab] = useState('profile')
   const [printingContract, setPrintingContract] = useState(null)
   const [printLoadingId, setPrintLoadingId] = useState(null)
+  const [contractDrawerOpen, setContractDrawerOpen] = useState(false)
 
   useEffect(() => {
     if (!open || !staffId) return undefined
@@ -91,6 +103,13 @@ const StaffDetailModal = ({ open, staffId, locale, dictionary, contractDictionar
       active = false
     }
   }, [dictionary.messages.loadFailed, locale, open, staffId])
+
+  const reloadStaff = async () => {
+    const result = await getStaffById(staffId, { locale })
+
+    if (result.success) setStaff(result.data)
+    else toast.error(result.error || dictionary.messages.loadFailed)
+  }
 
   const closeModal = () => onClose()
 
@@ -147,17 +166,28 @@ const StaffDetailModal = ({ open, staffId, locale, dictionary, contractDictionar
             </div>
 
             <Tabs value={activeTab} onChange={(_, value) => setActiveTab(value)} variant='scrollable'>
-              <Tab value='profile' icon={<i className='tabler-user' />} iconPosition='start' label={dictionary.details.profileTab} />
-              {detailPermissions.contracts && <Tab value='contracts'
-                icon={<i className='tabler-file-certificate' />}
+              <Tab
+                value='profile'
+                icon={<i className='tabler-user' />}
                 iconPosition='start'
-                label={`${dictionary.details.contracts} (${staff.contracts.length})`}
-              />}
-              {detailPermissions.attendance && <Tab value='attendance'
-                icon={<i className='tabler-calendar-time' />}
-                iconPosition='start'
-                label={dictionary.details.attendanceTab}
-              />}
+                label={dictionary.details.profileTab}
+              />
+              {detailPermissions.contracts && (
+                <Tab
+                  value='contracts'
+                  icon={<i className='tabler-file-certificate' />}
+                  iconPosition='start'
+                  label={`${dictionary.details.contracts} (${staff.contracts.length})`}
+                />
+              )}
+              {detailPermissions.attendance && (
+                <Tab
+                  value='attendance'
+                  icon={<i className='tabler-calendar-time' />}
+                  iconPosition='start'
+                  label={dictionary.details.attendanceTab}
+                />
+              )}
             </Tabs>
 
             {activeTab === 'profile' ? (
@@ -189,18 +219,20 @@ const StaffDetailModal = ({ open, staffId, locale, dictionary, contractDictionar
                   </Typography>
                   <div className='grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3'>
                     <DetailItem label={dictionary.fields.position} value={staff.position} />
-                    {detailPermissions.salary && <DetailItem
-                      label={dictionary.fields.salary}
-                      value={
-                        <DualCurrencyAmount
-                          amount={staff.salary}
-                          amountBase={staff.amount_base}
-                          currency={staff.salary_currency}
-                          exchangeRate={staff.salary_exchange_rate}
-                          locale={locale}
-                        />
-                      }
-                    />}
+                    {detailPermissions.salary && (
+                      <DetailItem
+                        label={dictionary.fields.salary}
+                        value={
+                          <DualCurrencyAmount
+                            amount={staff.salary}
+                            amountBase={staff.amount_base}
+                            currency={staff.salary_currency}
+                            exchangeRate={staff.salary_exchange_rate}
+                            locale={locale}
+                          />
+                        }
+                      />
+                    )}
                     <DetailItem label={dictionary.fields.joinDate} value={formatDate(staff.join_date, locale)} />
                     <DetailItem label={dictionary.fields.systemUser} value={staff.user?.name || staff.user?.email} />
                     <DetailItem label={dictionary.details.createdAt} value={formatDate(staff.created_at, locale)} />
@@ -230,6 +262,8 @@ const StaffDetailModal = ({ open, staffId, locale, dictionary, contractDictionar
                       icon='tabler-file-certificate'
                       title={dictionary.details.noContractsTitle}
                       description={dictionary.details.noContracts}
+                      actionLabel={detailPermissions.assignContracts ? dictionary.details.assignContract : null}
+                      onAction={detailPermissions.assignContracts ? () => setContractDrawerOpen(true) : null}
                     />
                   </tbody>
                 </table>
@@ -256,10 +290,7 @@ const StaffDetailModal = ({ open, staffId, locale, dictionary, contractDictionar
                         />
                       </div>
                       <div className='grid grid-cols-1 gap-4 border-y border-divider py-4 sm:grid-cols-2 xl:grid-cols-4'>
-                        <DetailItem
-                          label={dictionary.fields.position}
-                          value={contract.position || staff.position}
-                        />
+                        <DetailItem label={dictionary.fields.position} value={contract.position || staff.position} />
                         <DetailItem
                           label={contractDictionary.fields.startDate}
                           value={formatDate(contract.start_date, locale)}
@@ -281,17 +312,19 @@ const StaffDetailModal = ({ open, staffId, locale, dictionary, contractDictionar
                           }
                         />
                       </div>
-                      {detailPermissions.printContracts && <div className='flex justify-end'>
-                        <Button
-                          variant='tonal'
-                          size='small'
-                          startIcon={<i className='tabler-printer' />}
-                          disabled={printLoadingId === contract.id}
-                          onClick={() => printContract(contract.id)}
-                        >
-                          {dictionary.details.printContract}
-                        </Button>
-                      </div>}
+                      {detailPermissions.printContracts && (
+                        <div className='flex justify-end'>
+                          <Button
+                            variant='tonal'
+                            size='small'
+                            startIcon={<i className='tabler-printer' />}
+                            disabled={printLoadingId === contract.id}
+                            onClick={() => printContract(contract.id)}
+                          >
+                            {dictionary.details.printContract}
+                          </Button>
+                        </div>
+                      )}
                     </CardContent>
                   </Card>
                 ))}
@@ -315,6 +348,19 @@ const StaffDetailModal = ({ open, staffId, locale, dictionary, contractDictionar
         dictionary={contractDictionary}
         onClose={() => setPrintingContract(null)}
       />
+      {staff && detailPermissions.assignContracts && (
+        <ContractFormDrawer
+          open={contractDrawerOpen}
+          contract={null}
+          formOptions={contractFormOptions}
+          locale={locale}
+          dictionary={contractFormDictionary}
+          contractContext='HRM'
+          initialValues={{ staff_id: staff.id }}
+          onClose={() => setContractDrawerOpen(false)}
+          onSaved={reloadStaff}
+        />
+      )}
     </Dialog>
   )
 }

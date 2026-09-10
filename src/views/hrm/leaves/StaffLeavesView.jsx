@@ -50,6 +50,19 @@ const formatDate = (value, locale) =>
 const getInitials = staff =>
   `${staff?.first_name?.charAt(0) || ''}${staff?.last_name?.charAt(0) || ''}`.toUpperCase() || '?'
 
+const getKabulToday = () => {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Kabul',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(new Date())
+
+  const datePart = type => parts.find(part => part.type === type)?.value
+
+  return `${datePart('year')}-${datePart('month')}-${datePart('day')}`
+}
+
 const StaffLeavesView = ({ locale, dictionary }) => {
   const [data, setData] = useState(EMPTY_DATA)
   const [page, setPage] = useState(0)
@@ -65,6 +78,7 @@ const StaffLeavesView = ({ locale, dictionary }) => {
   const [editingLeave, setEditingLeave] = useState(null)
   const [viewingLeave, setViewingLeave] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
+  const [approvalTarget, setApprovalTarget] = useState(null)
 
   const loadLeaves = useCallback(async () => {
     setLoading(true)
@@ -133,16 +147,40 @@ const StaffLeavesView = ({ locale, dictionary }) => {
       if (!response.ok || !result.success) {
         toast.error(result.error || dictionary.messages.operationFailed)
 
-        return
+        return false
       }
 
       toast.success(result.message)
       await loadLeaves()
+
+      return true
     } catch {
       toast.error(dictionary.messages.operationFailed)
+
+      return false
     } finally {
       setBusyId(null)
     }
+  }
+
+  const approveLeave = leave => {
+    const endDate = String(leave.end_date || '').slice(0, 10)
+
+    if (endDate && endDate < getKabulToday()) {
+      setApprovalTarget(leave)
+
+      return
+    }
+
+    void updateStatus(leave, 'APPROVED')
+  }
+
+  const confirmPastLeaveApproval = async () => {
+    if (!approvalTarget) return
+
+    const approved = await updateStatus(approvalTarget, 'APPROVED')
+
+    if (approved) setApprovalTarget(null)
   }
 
   const deleteLeave = async () => {
@@ -190,7 +228,7 @@ const StaffLeavesView = ({ locale, dictionary }) => {
               label: dictionary.actions.approve,
               icon: 'tabler-check',
               disabled: busyId === leave.id,
-              onClick: () => updateStatus(leave, 'APPROVED')
+              onClick: () => approveLeave(leave)
             },
           data.canManage &&
             isPending && {
@@ -531,6 +569,18 @@ const StaffLeavesView = ({ locale, dictionary }) => {
         locale={locale}
         dictionary={dictionary}
         onClose={() => setViewingLeave(null)}
+      />
+
+      <ConfirmationDeleteModal
+        open={Boolean(approvalTarget)}
+        title={dictionary.approvalSafety.title}
+        description={dictionary.approvalSafety.description}
+        confirmText={dictionary.approvalSafety.confirm}
+        cancelText={dictionary.actions.cancel}
+        color='warning'
+        loading={busyId === approvalTarget?.id}
+        onConfirm={confirmPastLeaveApproval}
+        onClose={() => setApprovalTarget(null)}
       />
 
       <ConfirmationDeleteModal

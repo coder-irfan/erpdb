@@ -99,6 +99,7 @@ const translations = {
       contract: 'Contract',
       invoice: 'Invoice',
       receiver: 'Processing Officer',
+      receiptVoucher: 'Receipt Voucher',
       paymentDetails: 'Payment Details',
       exchangeRate: 'Locked Exchange Rate',
       createdAt: 'Created',

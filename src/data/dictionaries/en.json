@@ -1096,6 +1096,7 @@
       },
       "noContractsTitle": "No Contract History Found",
       "noContracts": "No contract history is linked to this employee.",
+      "assignContract": "Assign Contract",
       "printContract": "Print Contract"
     },
     "messages": {
@@ -1337,6 +1338,11 @@
     "delete": {
       "title": "Delete Leave Request",
       "description": "Are you sure you want to delete this leave request? This action cannot be undone."
+    },
+    "approvalSafety": {
+      "title": "Approve Past Leave?",
+      "description": "This leave period has already ended. Approving it will retroactively update historical attendance and leave balances.",
+      "confirm": "Approve Past Leave"
     },
     "pagination": {
       "rowsPerPage": "Rows per page:",
@@ -3029,7 +3035,9 @@
     },
     "details": {
       "title": "Invoice Details",
-      "overview": "Invoice Overview"
+      "overview": "Invoice Overview",
+      "overviewTab": "Invoice & Line Items",
+      "paymentsTab": "Payments & Balance"
     },
     "form": {
       "createTitle": "Create Invoice",
@@ -3308,6 +3316,13 @@
     }
   },
   "financeSalary": {
+    "detailTabs": {
+      "employee": "Employee & Payroll",
+      "attendance": "Attendance & Rates",
+      "compensation": "Earnings & Deductions",
+      "timesheet": "Timesheet Summary",
+      "noTimesheet": "No timesheet summary is available for this payroll record."
+    },
     "metrics": {
       "total": "Total Monthly Payroll",
       "paid": "Paid Salaries",

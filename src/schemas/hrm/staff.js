@@ -44,30 +44,36 @@ const optionalText = (messages, maxLengthValue = 500) =>
 
 const salaryValue = messages =>
   pipe(
-    union([
-      pipe(number(messages.salaryInvalid), finite(messages.salaryInvalid)),
-      pipe(
-        string(messages.salaryInvalid),
-        trim(),
-        nonEmpty(messages.salaryInvalid),
-        transform(value => Number(value)),
-        number(messages.salaryInvalid),
-        finite(messages.salaryInvalid)
-      )
-    ]),
+    union(
+      [
+        pipe(number(messages.salaryInvalid), finite(messages.salaryInvalid)),
+        pipe(
+          string(messages.salaryInvalid),
+          trim(),
+          nonEmpty(messages.salaryInvalid),
+          transform(value => Number(value)),
+          number(messages.salaryInvalid),
+          finite(messages.salaryInvalid)
+        )
+      ],
+      messages.salaryInvalid
+    ),
     minValue(0.01, messages.salaryPositive)
   )
 
 const joinDateValue = messages =>
-  union([
-    pipe(
-      string(messages.joinDateInvalid),
-      trim(),
-      nonEmpty(messages.joinDateInvalid),
-      isoDate(messages.joinDateInvalid)
-    ),
-    date(messages.joinDateInvalid)
-  ])
+  union(
+    [
+      pipe(
+        string(messages.joinDateInvalid),
+        trim(),
+        nonEmpty(messages.joinDateInvalid),
+        isoDate(messages.joinDateInvalid)
+      ),
+      date(messages.joinDateInvalid)
+    ],
+    messages.joinDateInvalid
+  )
 
 export const createStaffSchema = customMessages => {
   const messages = { ...defaultMessages, ...customMessages }

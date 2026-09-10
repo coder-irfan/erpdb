@@ -1,6 +1,8 @@
 'use client'
 
-import { forwardRef } from 'react'
+import { forwardRef, useRef } from 'react'
+
+import { CalendarClock } from 'lucide-react'
 
 import DatePickerInput from './DatePickerInput'
 import TimePickerInput from './TimePickerInput'
@@ -51,6 +53,23 @@ const NativeDateTimeInput = forwardRef(function NativeDateTimeInput(
 ) {
   const inputType = type || (mode === 'datetime' ? 'datetime-local' : mode === 'time' ? 'time' : 'date')
   const inputId = id || name
+  const inputRef = useRef(null)
+
+  const setInputRef = node => {
+    inputRef.current = node
+    if (typeof ref === 'function') ref(node)
+    else if (ref) ref.current = node
+  }
+
+  const openPicker = () => {
+    if (disabled) return
+
+    try {
+      inputRef.current?.showPicker?.()
+    } catch {
+      inputRef.current?.focus()
+    }
+  }
 
   const sharedProps = {
     ...props,
@@ -74,38 +93,50 @@ const NativeDateTimeInput = forwardRef(function NativeDateTimeInput(
   if (inputType === 'date') return <DatePickerInput {...sharedProps} ref={ref} />
 
   return (
-    <label className={`block min-w-0 ${className}`} htmlFor={inputId}>
+    <div className={`block min-w-0 ${className}`}>
       {label && (
-        <span className='mb-1 inline-flex items-center gap-1 text-xs font-medium text-textSecondary'>
+        <label htmlFor={inputId} className='mb-1 inline-flex items-center gap-1 text-xs font-medium text-textSecondary'>
           <span>{label}</span>
           {required && <span className='inline-flex items-center font-bold leading-none text-error'>*</span>}
-        </span>
+        </label>
       )}
-      <input
-        {...props}
-        {...slotProps?.htmlInput}
-        {...inputProps}
-        ref={ref}
-        id={inputId}
-        name={name}
-        type={inputType}
-        {...(value !== undefined ? { value: normalizeValue(value, inputType) } : {})}
-        onChange={event => {
-          if (!event) return
-          onChange?.(event)
-        }}
-        onBlur={onBlur}
-        disabled={disabled}
-        required={required}
-        aria-invalid={error || undefined}
-        className={`bidi-ltr h-9 w-full rounded-lg border bg-backgroundPaper px-2.5 text-sm font-medium text-textPrimary outline-none transition-all [color-scheme:light] focus:border-primary focus:ring-2 focus:ring-primary/30 disabled:pointer-events-none disabled:bg-backgroundDefault disabled:opacity-30 dark:[color-scheme:dark] ${
-          error ? 'border-error' : 'border-divider'
-        }`}
-      />
+      <div className='relative'>
+        <input
+          {...props}
+          {...slotProps?.htmlInput}
+          {...inputProps}
+          ref={setInputRef}
+          id={inputId}
+          name={name}
+          type={inputType}
+          {...(value !== undefined ? { value: normalizeValue(value, inputType) } : {})}
+          onChange={event => {
+            if (!event) return
+            onChange?.(event)
+          }}
+          onBlur={onBlur}
+          onClick={openPicker}
+          disabled={disabled}
+          required={required}
+          aria-invalid={error || undefined}
+          className={`bidi-ltr h-9 w-full rounded-lg border bg-backgroundPaper px-2.5 pe-10 text-sm font-medium text-textPrimary outline-none transition-all [color-scheme:light] focus:border-primary focus:ring-2 focus:ring-primary/30 disabled:pointer-events-none disabled:bg-backgroundDefault disabled:opacity-30 dark:[color-scheme:dark] ${
+            error ? 'border-error' : 'border-divider'
+          }`}
+        />
+        <button
+          type='button'
+          disabled={disabled}
+          onClick={openPicker}
+          className='absolute end-1.5 top-1 flex size-7 items-center justify-center rounded-md bg-backgroundPaper text-textSecondary transition-colors hover:bg-actionHover hover:text-primary disabled:pointer-events-none disabled:opacity-30'
+          aria-label={`Open ${label || 'date and time'} picker`}
+        >
+          <CalendarClock size={16} strokeWidth={1.8} />
+        </button>
+      </div>
       {helperText && (
         <span className={`mt-1 block text-xs ${error ? 'text-error' : 'text-textSecondary'}`}>{helperText}</span>
       )}
-    </label>
+    </div>
   )
 })
 

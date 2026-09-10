@@ -629,7 +629,7 @@ export const markFinanceExpensePaid = async (id, payload = {}) => {
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
   const expenseId = normalizeId(id)
-  const paymentMethodId = normalizeId(payload.payment_method_id)
+  const paymentMethodId = normalizeId(payload.payment_method_id?.id || payload.payment_method_id)
 
   try {
     const [expense, paymentMethod, processor] = await Promise.all([
@@ -656,7 +656,7 @@ export const markFinanceExpensePaid = async (id, payload = {}) => {
 
     if (!expense) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
 
-    if (!paymentMethod || !processor) {
+    if (!paymentMethod) {
       return { success: false, code: 'INVALID_RELATION', error: context.translations.validation.invalidRelation }
     }
 
@@ -673,7 +673,7 @@ export const markFinanceExpensePaid = async (id, payload = {}) => {
         data: {
           approval_status: 'PAID',
           payment_method_id: paymentMethod.id,
-          processed_by_id: processor.id,
+          processed_by_id: processor?.id || null,
           paid_at: paidAt
         }
       })
@@ -701,7 +701,7 @@ export const markFinanceExpensePaid = async (id, payload = {}) => {
           module: 'FINANCE',
           details: {
             expenseId: expense.id,
-            processedByStaffId: processor.id,
+            processedByStaffId: processor?.id || null,
             paymentMethod: paymentMethod.label,
             paidAt: paidAt.toISOString(),
             debitBaseAfn: expense.amount_base.toString()

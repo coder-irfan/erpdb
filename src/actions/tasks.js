@@ -260,13 +260,17 @@ export const getTaskFormOptions = async (payload = {}) => {
   try {
     const projectWhere = context.globalRead ? {} : context.staffId ? { OR: [{ project_manager_id: context.staffId }, { members: { some: { staff_id: context.staffId } } }, { tasks: { some: visibilityWhere(context) } }] } : { id: '__NONE__' }
 
-    const [projects, staff, options] = await Promise.all([
-      prisma.project.findMany({ where: projectWhere, select: { id: true, project_code: true, title: true, status: { select: { value: true } }, members: { select: { staff_id: true } } }, orderBy: { title: 'asc' }, take: 500 }),
-      prisma.hrmstaff.findMany({ where: context.globalRead ? { status: { not: 'TERMINATED' } } : { id: context.staffId || '__NONE__' }, select: staffSelect, orderBy: [{ first_name: 'asc' }, { last_name: 'asc' }], take: 500 }),
+    const [projectsWithMembers, options] = await Promise.all([
+      prisma.project.findMany({ where: projectWhere, select: { id: true, project_code: true, title: true, status: { select: { value: true } }, members: { where: { staff: { is: { status: { not: 'TERMINATED' } } } }, select: { staff_id: true, staff: { select: staffSelect } } } }, orderBy: { title: 'asc' }, take: 500 }),
       prisma.option.findMany({ where: { category: { in: ['TASK_STATUS', 'TASK_PRIORITY'] }, is_active: true, OR: [{ category: 'TASK_PRIORITY' }, { value: { in: TASK_STATUS_VALUES } }] }, select: { ...optionSelect, category: true }, orderBy: [{ category: 'asc' }, { sort_order: 'asc' }, { label: 'asc' }] })
     ])
 
-    return { success: true, data: { projects, staff: staff.map(withFullName), statuses: options.filter(option => option.category === 'TASK_STATUS'), priorities: options.filter(option => option.category === 'TASK_PRIORITY') } }
+    const staff = [...new Map(projectsWithMembers.flatMap(project => project.members.map(member => [member.staff_id, withFullName(member.staff)]))).values()]
+      .sort((left, right) => left.full_name.localeCompare(right.full_name))
+
+    const projects = projectsWithMembers.map(project => ({ ...project, members: project.members.map(member => ({ staff_id: member.staff_id })) }))
+
+    return { success: true, data: { projects, staff, statuses: options.filter(option => option.category === 'TASK_STATUS'), priorities: options.filter(option => option.category === 'TASK_PRIORITY') } }
   } catch {
     return { success: false, code: 'OPTIONS_LOAD_FAILED', error: context.translations.messages.optionsLoadFailed }
   }

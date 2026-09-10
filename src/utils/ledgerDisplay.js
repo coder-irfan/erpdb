@@ -28,7 +28,6 @@ const parseJson = value => {
   if (!trimmed || !/^[{[]/.test(trimmed)) return value
 
   try {
-
     return JSON.parse(trimmed)
   } catch {
     return value
@@ -39,8 +38,9 @@ export const formatPaymentMethod = value => {
   const parsed = parseJson(value)
 
   if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-
-    return formatPaymentMethod(parsed.payment_method || parsed.paymentMethod || parsed.method || parsed.label || parsed.value)
+    return formatPaymentMethod(
+      parsed.payment_method || parsed.paymentMethod || parsed.method || parsed.label || parsed.value
+    )
   }
 
   const method = String(parsed || '').trim()
@@ -64,7 +64,13 @@ export const formatLedgerText = value => {
   if (parsed.seeded === true) entries.push('Seeded Entry')
 
   Object.entries(parsed).forEach(([key, entry]) => {
-    if (['payment_method', 'paymentMethod', 'seeded'].includes(key) || entry == null || entry === '') return
+    if (
+      ['payment_method', 'paymentMethod', 'seeded'].includes(key) ||
+      /(?:^id$|_id$|Id$)/.test(key) ||
+      entry == null ||
+      entry === ''
+    )
+      return
     const formattedValue = typeof entry === 'object' ? formatLedgerText(entry) : humanizeKey(entry)
 
     entries.push(formattedValue === humanizeKey(key) ? formattedValue : `${humanizeKey(key)}: ${formattedValue}`)
