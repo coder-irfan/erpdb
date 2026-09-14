@@ -471,11 +471,13 @@ export const runStaffContractExpiration = async () => {
     select: { id: true }
   })
 
-  if (!expiredStatus) return
+  if (!expiredStatus) {
+    return { expiredContracts: 0, affectedStaff: 0, skipped: true, reason: 'EXPIRED_STATUS_NOT_CONFIGURED' }
+  }
 
   const today = toDate(new Date())
 
-  await prisma.$transaction(async transaction => {
+  return prisma.$transaction(async transaction => {
     const dueContracts = await transaction.hrmstaffcontract.findMany({
       where: {
         status: { is: { value: 'ACTIVE' } },
@@ -484,7 +486,7 @@ export const runStaffContractExpiration = async () => {
       select: { staff_id: true, end_date: true }
     })
 
-    if (dueContracts.length === 0) return
+    if (dueContracts.length === 0) return { expiredContracts: 0, affectedStaff: 0 }
 
     await transaction.hrmstaffcontract.updateMany({
       where: {
@@ -517,6 +519,8 @@ export const runStaffContractExpiration = async () => {
         details: { contractCount: dueContracts.length, staffCount: latestEndDateByStaff.size }
       }
     })
+
+    return { expiredContracts: dueContracts.length, affectedStaff: latestEndDateByStaff.size }
   }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
 }
 

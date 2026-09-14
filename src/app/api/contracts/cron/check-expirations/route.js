@@ -21,4 +21,5 @@ const runAudit = async request => {
   }
 }
 
+export const GET = runAudit
 export const POST = runAudit

@@ -14,6 +14,12 @@ import { hasPermission } from '@/utils/rbac'
 
 const publicRoutes = new Set(['/login', '/forgot-password', '/reset-password', '/auth/accept-invite'])
 
+const cronWebhookRoutes = new Set([
+  '/api/contracts/cron/check-expirations',
+  '/api/hrm/contracts/cron/check-expirations',
+  '/api/notifications/cron/sync'
+])
+
 const routeMatches = (routePath, basePath) => routePath === basePath || routePath.startsWith(`${basePath}/`)
 
 const routePermissionRules = [
@@ -194,7 +200,7 @@ export async function proxy(request) {
     return NextResponse.rewrite(protectedUrl)
   }
 
-  if (pathname.startsWith('/api/auth')) {
+  if (pathname.startsWith('/api/auth') || cronWebhookRoutes.has(pathname)) {
     return NextResponse.next()
   }
 

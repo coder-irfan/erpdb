@@ -21,4 +21,5 @@ const sync = async request => {
   }
 }
 
+export const GET = sync
 export const POST = sync

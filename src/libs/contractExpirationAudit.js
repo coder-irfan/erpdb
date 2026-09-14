@@ -105,16 +105,32 @@ const expireEndedContracts = async ({ today, expiredStatusId, initiatedBy }) => 
 }
 
 const dispatchNotification = async ({ contract, recipient, reminderType, send, result }) => {
-  const existing = await prisma.contractnotification.findFirst({
-    where: {
-      contract_id: contract.id,
-      reminder_type: reminderType,
-      recipient_email: recipient.email
-    },
-    select: { id: true }
+  const reservation = await prisma.$transaction(async transaction => {
+    await transaction.$queryRaw`SELECT id FROM contract WHERE id = ${contract.id} FOR UPDATE`
+
+    const existing = await transaction.contractnotification.findFirst({
+      where: {
+        contract_id: contract.id,
+        reminder_type: reminderType,
+        recipient_email: recipient.email
+      },
+      select: { id: true }
+    })
+
+    if (existing) return null
+
+    return transaction.contractnotification.create({
+      data: {
+        contract_id: contract.id,
+        reminder_type: reminderType,
+        recipient_email: recipient.email,
+        status: 'SENDING'
+      },
+      select: { id: true }
+    })
   })
 
-  if (existing) {
+  if (!reservation) {
     result.skipped += 1
 
     return false
@@ -122,22 +138,29 @@ const dispatchNotification = async ({ contract, recipient, reminderType, send, r
 
   try {
     await send()
-    await prisma.contractnotification.create({
-      data: {
-        contract_id: contract.id,
-        reminder_type: reminderType,
-        recipient_email: recipient.email,
-        status: 'SENT'
-      }
+  } catch {
+    await prisma.contractnotification.deleteMany({
+      where: { id: reservation.id, status: 'SENDING' }
     })
-    result.sent += 1
+    result.failed += 1
 
-    return true
+    return false
+  }
+
+  try {
+    await prisma.contractnotification.update({
+      where: { id: reservation.id },
+      data: { status: 'SENT', sent_at: new Date() }
+    })
   } catch {
     result.failed += 1
 
     return false
   }
+
+  result.sent += 1
+
+  return true
 }
 
 export const runContractExpirationAuditCore = async ({ locale = 'en', initiatedBy = null, now = new Date() } = {}) => {

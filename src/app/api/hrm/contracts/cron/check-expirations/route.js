@@ -7,16 +7,19 @@ export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 export const maxDuration = 60
 
-export async function POST(request) {
+const runExpiration = async request => {
   if (!isCronRequestAuthorized(request)) {
     return NextResponse.json({ success: false, error: 'Unauthorized cron request.' }, { status: 401 })
   }
 
   try {
-    await runStaffContractExpiration()
+    const data = await runStaffContractExpiration()
 
-    return NextResponse.json({ success: true, executedAt: new Date().toISOString() })
+    return NextResponse.json({ success: true, executedAt: new Date().toISOString(), data })
   } catch {
     return NextResponse.json({ success: false, error: 'Staff contract expiration failed.' }, { status: 500 })
   }
 }
+
+export const GET = runExpiration
+export const POST = runExpiration
