@@ -90,7 +90,7 @@ const InventoryTable = ({
           },
           {
             id: 'total-value',
-            label: 'Asset Inventory Value',
+            label: dictionary.table.totalValue,
             render: item => <DualCurrencyAmount amount={item.total_value} amountBase={item.total_value_base} currency={item.currency} exchangeRate={item.exchange_rate} locale={locale} />
           },
           { id: 'reorder', label: dictionary.table.reorderLevel, render: item => item.reorder_level },
@@ -113,8 +113,8 @@ const InventoryTable = ({
                 <th>{dictionary.table.item}</th>
                 <th>{dictionary.table.category}</th>
                 <th className='text-end'>{dictionary.table.quantity}</th>
-                <th className='text-end'>Purchase Unit Cost</th>
-                <th className='text-end'>Asset Inventory Value</th>
+                <th className='text-end'>{dictionary.table.unitPrice}</th>
+                <th className='text-end'>{dictionary.table.totalValue}</th>
                 <th className='text-end'>{dictionary.table.reorderLevel}</th>
                 <th>{dictionary.table.status}</th>
                 <th className='text-end'>{dictionary.table.actions}</th>

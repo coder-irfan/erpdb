@@ -785,7 +785,10 @@ const DashboardHome = ({ initialData, dictionary }) => {
       key: 'operations',
       title: dictionary.kpis.operations,
       value: operations.ratio,
-      hint: replace(dictionary.kpis.operationsHint, { checked: operations.checkedIn }),
+      hint: replace(dictionary.kpis.operationsHint, {
+        projects: operations.activeProjects,
+        tasks: operations.pendingTasks
+      }),
       series: operations.sparkline,
       color: 'warning',
       icon: 'tabler-briefcase-2'

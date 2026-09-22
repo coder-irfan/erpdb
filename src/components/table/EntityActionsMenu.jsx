@@ -18,16 +18,20 @@ const EntityActionsMenu = ({
   onStatusChange,
   statusDisabled = false,
   locale = 'en',
-  changeStatusLabel = 'Change Status',
-  moreActionsLabel = 'Actions'
+  changeStatusLabel,
+  moreActionsLabel
 }) => {
-  const statusConfirmation = getSharedDictionary(locale).confirmation.status
+  const shared = getSharedDictionary(locale)
+  const statusConfirmation = shared.confirmation.status
+  const resolvedChangeStatusLabel = changeStatusLabel || shared.actions.changeStatus
+  const resolvedMoreActionsLabel = moreActionsLabel || shared.actions.moreActions
   const menuId = useId()
   const [anchorEl, setAnchorEl] = useState(null)
   const [statusAnchorEl, setStatusAnchorEl] = useState(null)
   const [pendingStatus, setPendingStatus] = useState(null)
   const [pendingAction, setPendingAction] = useState(null)
   const [confirming, setConfirming] = useState(false)
+  const [confirmationError, setConfirmationError] = useState('')
 
   const closeAll = () => {
     setStatusAnchorEl(null)
@@ -41,10 +45,10 @@ const EntityActionsMenu = ({
 
   return (
     <>
-      <Tooltip title={moreActionsLabel}>
+      <Tooltip title={resolvedMoreActionsLabel}>
         <span>
           <IconButton
-            aria-label={moreActionsLabel}
+            aria-label={resolvedMoreActionsLabel}
             aria-controls={anchorEl ? menuId : undefined}
             aria-haspopup='menu'
             aria-expanded={anchorEl ? 'true' : undefined}
@@ -77,7 +81,10 @@ const EntityActionsMenu = ({
               const requiresConfirmation = action.requiresConfirmation ??
                 /tabler-(toggle|check|x|cash)/.test(action.icon || '')
 
-              if (requiresConfirmation && !action.skipConfirmation) setPendingAction(action)
+              if (requiresConfirmation && !action.skipConfirmation) {
+                setConfirmationError('')
+                setPendingAction(action)
+              }
               else action.onClick()
             }}
           >
@@ -94,7 +101,7 @@ const EntityActionsMenu = ({
             onClick={event => setStatusAnchorEl(event.currentTarget)}
           >
             <i className='tabler-switch-horizontal mie-2 text-xl' />
-            <span className='grow'>{changeStatusLabel}</span>
+            <span className='grow'>{resolvedChangeStatusLabel}</span>
             <i className='tabler-chevron-right mis-4 text-lg rtl:rotate-180' />
           </MenuItem>
         )}
@@ -114,8 +121,12 @@ const EntityActionsMenu = ({
             disabled={(status.id || status.value) === currentStatus}
             onClick={() => {
               closeAll()
+
               if (status.skipConfirmation) onStatusChange(status.id || status.value)
-              else setPendingStatus(status)
+              else {
+                setConfirmationError('')
+                setPendingStatus(status)
+              }
             }}
           >
             <i
@@ -132,19 +143,38 @@ const EntityActionsMenu = ({
         confirmText={statusConfirmation.confirm}
         cancelText={statusConfirmation.cancel}
         loading={confirming}
+        error={confirmationError}
         onClose={() => {
+          setConfirmationError('')
           setPendingStatus(null)
           setPendingAction(null)
         }}
         onConfirm={async () => {
           if (!pendingStatus && !pendingAction) return
           setConfirming(true)
+          setConfirmationError('')
 
           try {
-            if (pendingStatus) await onStatusChange(pendingStatus.id || pendingStatus.value)
-            else await pendingAction.onClick()
+            const result = pendingStatus
+              ? await onStatusChange(pendingStatus.id || pendingStatus.value)
+              : await pendingAction.onClick()
+
+            if (result === false || result?.success === false) {
+              setConfirmationError(result?.error || shared.delete.operationFailed)
+
+              return result
+            }
+
             setPendingStatus(null)
             setPendingAction(null)
+
+            return result
+          } catch (error) {
+            const message = error instanceof Error ? error.message : shared.delete.operationFailed
+
+            setConfirmationError(message)
+
+            return { success: false, error: message }
           } finally {
             setConfirming(false)
           }

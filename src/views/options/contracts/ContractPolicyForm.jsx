@@ -291,14 +291,14 @@ const ContractPolicyForm = ({ open, option, locale, dictionary, onClose, onSaved
               <CustomTextField
                 select
                 value=''
-                label='Insert template field'
+                label={dictionary.editor.insertTemplateField}
                 disabled={isSubmitting || !editor}
                 onChange={event => insertTemplateToken(event.target.value)}
                 className='is-full sm:is-[300px]'
                 slotProps={{
                   select: {
                     displayEmpty: true,
-                    renderValue: () => 'Choose a field to insert…'
+                    renderValue: () => dictionary.editor.chooseTemplateField
                   }
                 }}
               >

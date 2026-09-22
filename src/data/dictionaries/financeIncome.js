@@ -146,11 +146,54 @@ const translations = {
       markedPaid: 'Income marked as fully paid.',
       operationFailed: 'The income operation could not be completed.',
       invoiceInUse: 'The selected invoice is already linked to another income record.'
+    },
+    print: {
+      title: 'OFFICIAL PAYMENT RECEIPT',
+      invoiceReference: 'Invoice Reference',
+      paymentReference: 'Payment Reference',
+      payerSignature: 'Payer Signature / Stamp',
+      receivedByCashier: 'Received By / Cashier',
+      cashierSignature: 'Received By Signature & Cashier Stamp',
+      payerDetails: 'Payer & Collection Details',
+      receivedFrom: 'Received From',
+      incomeCategory: 'Category / Income Type',
+      associatedProject: 'Associated Project',
+      contractRef: 'Contract Ref',
+      collectedBy: 'Collected / Received By',
+      paymentBreakdown: 'Payment Breakdown',
+      descriptionReason: 'Description / Reason',
+      totalReceived: 'Total Received Amount',
+      baseEquivalent: 'Base Equivalent',
+      nextPaymentDue: 'Next Payment Due'
     }
   }
 }
 
-translations.fa = { ...translations.en, actions: { ...translations.en.actions, printReceipt: 'چاپ رسید' } }
-translations.ps = { ...translations.en, actions: { ...translations.en.actions, printReceipt: 'رسید چاپول' } }
+translations.fa = {
+  ...translations.en,
+  actions: { ...translations.en.actions, printReceipt: 'چاپ رسید' },
+  print: {
+    title: 'رسید رسمی پرداخت', invoiceReference: 'مرجع فاکتور', paymentReference: 'مرجع پرداخت',
+    payerSignature: 'امضا / مهر پرداخت‌کننده', receivedByCashier: 'دریافت‌کننده / صندوقدار',
+    cashierSignature: 'امضای دریافت‌کننده و مهر صندوقدار', payerDetails: 'جزئیات پرداخت‌کننده و وصول',
+    receivedFrom: 'دریافت از', incomeCategory: 'دسته / نوع درآمد', associatedProject: 'پروژه مرتبط',
+    contractRef: 'مرجع قرارداد', collectedBy: 'وصول / دریافت توسط', paymentBreakdown: 'جزئیات پرداخت',
+    descriptionReason: 'شرح / دلیل', totalReceived: 'مجموع مبلغ دریافت‌شده',
+    baseEquivalent: 'معادل پایه', nextPaymentDue: 'سررسید پرداخت بعدی'
+  }
+}
+translations.ps = {
+  ...translations.en,
+  actions: { ...translations.en.actions, printReceipt: 'رسید چاپول' },
+  print: {
+    title: 'د ورکړې رسمي رسید', invoiceReference: 'د بل مرجع', paymentReference: 'د ورکړې مرجع',
+    payerSignature: 'د ورکوونکي لاسلیک / مهر', receivedByCashier: 'ترلاسه کوونکی / خزانه دار',
+    cashierSignature: 'د ترلاسه کوونکي لاسلیک او د خزانه دار مهر', payerDetails: 'د ورکوونکي او راټولولو جزئیات',
+    receivedFrom: 'ترلاسه شوی له', incomeCategory: 'کټګوري / د عاید ډول', associatedProject: 'اړونده پروژه',
+    contractRef: 'د قرارداد مرجع', collectedBy: 'راټول / ترلاسه کوونکی', paymentBreakdown: 'د ورکړې تفصیل',
+    descriptionReason: 'تشریح / دلیل', totalReceived: 'ټول ترلاسه شوی مبلغ',
+    baseEquivalent: 'بنسټیز معادل', nextPaymentDue: 'د راتلونکې ورکړې نېټه'
+  }
+}
 
 export const getFinanceIncomeDictionary = locale => translations[locale] || translations.en

@@ -124,6 +124,7 @@ const translations = {
       completed: 'Completed',
       unassigned: 'Unassigned',
       noTeam: 'No team',
+      noActiveOptions: 'No active options available',
       loading: 'Loading...',
       of: 'of',
       rowsPerPage: 'Rows per page:'
@@ -286,6 +287,7 @@ const fa = {
     completed: 'تکمیل‌شده',
     unassigned: 'تعیین‌نشده',
     noTeam: 'بدون تیم',
+    noActiveOptions: 'گزینه فعالی موجود نیست',
     loading: 'در حال بارگذاری...',
     of: 'از',
     rowsPerPage: 'ردیف در هر صفحه:'
@@ -447,6 +449,7 @@ const ps = {
     completed: 'بشپړ شوی',
     unassigned: 'نه دی ټاکل شوی',
     noTeam: 'بې ټیمه',
+    noActiveOptions: 'فعال انتخابونه نشته',
     loading: 'پورته کېږي...',
     of: 'له',
     rowsPerPage: 'په هر مخ کې ردیفونه:'

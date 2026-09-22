@@ -325,12 +325,12 @@ const FinanceIncomeView = ({ locale, dictionary, canCreate, canUpdate, canMarkPa
       />
       <FinancePrintDialog
         open={Boolean(printTarget)}
-        title='OFFICIAL PAYMENT RECEIPT'
+        title={dictionary.print.title}
         printLabel={dictionary.actions.printReceipt}
         closeLabel={dictionary.actions.close}
         onClose={() => setPrintTarget(null)}
       >
-        {printTarget && <FinanceIncomePrint income={printTarget} setup={setup} locale={locale} />}
+        {printTarget && <FinanceIncomePrint income={printTarget} setup={setup} locale={locale} dictionary={dictionary} />}
       </FinancePrintDialog>
       <ConfirmationDeleteModal
         open={Boolean(deleteTarget)}

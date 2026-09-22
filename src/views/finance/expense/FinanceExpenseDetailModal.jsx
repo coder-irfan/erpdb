@@ -151,7 +151,7 @@ const FinanceExpenseDetailModal = ({
               onChange={(_, value) => setActiveTab(value)}
               variant='fullWidth'
               className='border-be border-divider px-3'
-              aria-label='Expense detail sections'
+              aria-label={dictionary.detail.title}
             >
               <Tab value='overview' label={dictionary.detail.overviewTab} />
               <Tab value='audit' label={dictionary.detail.auditTab} />

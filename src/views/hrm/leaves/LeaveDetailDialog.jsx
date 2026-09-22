@@ -18,14 +18,14 @@ const LeaveDetailDialog = ({ leave, open, locale, dictionary, onClose }) => {
     <div className='flex flex-col gap-5 sm:gap-6'>
       <Chip className='w-fit' size='small' variant='tonal' color={{ APPROVED: 'success', REJECTED: 'error', PENDING: 'warning' }[leave.status.value] || 'default'} label={formatStatusLabel(leave.status.value, dictionary.status[leave.status.value] || leave.status.label)} />
       <div className='grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3'>
-        <Item label='Leave type' value={leave.leave_type.label} />
-        <Item label='Start date' value={date(leave.start_date, locale)} />
-        <Item label='End date' value={date(leave.end_date, locale)} />
-        <Item label='Duration' value={`${leave.total_days} day${Number(leave.total_days) === 1 ? '' : 's'}`} />
-        <Item label='Paid leave' value={leave.is_paid ? 'Yes' : 'No'} />
-        <Item label='Approved by' value={leave.approved_by?.full_name} />
+        <Item label={dictionary.fields.leaveType} value={leave.leave_type.label} />
+        <Item label={dictionary.fields.startDate} value={date(leave.start_date, locale)} />
+        <Item label={dictionary.fields.endDate} value={date(leave.end_date, locale)} />
+        <Item label={dictionary.table.duration} value={dictionary.table.days.replace('{count}', leave.total_days)} />
+        <Item label={dictionary.fields.paidLeaveLabel} value={leave.is_paid ? dictionary.common.yes : dictionary.common.no} />
+        <Item label={dictionary.table.approvedBy} value={leave.approved_by?.full_name} />
       </div>
-      <section className='rounded-lg border border-divider/70 p-4'><Typography variant='subtitle2'>Reason</Typography><Typography color='text.secondary' className='mt-2 whitespace-pre-wrap text-sm'>{formatMetadata(leave.reason) || '—'}</Typography></section>
+      <section className='rounded-lg border border-divider/70 p-4'><Typography variant='subtitle2'>{dictionary.table.reason}</Typography><Typography color='text.secondary' className='mt-2 whitespace-pre-wrap text-sm'>{formatMetadata(leave.reason) || '—'}</Typography></section>
     </div>
   </DetailDialog>
 }

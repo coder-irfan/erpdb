@@ -112,8 +112,8 @@ const StaffContractDetailDialog = ({ contract, open, locale, dictionary, onClose
           />
           <DetailItem label={dictionary.fields.startDate} value={formatDate(contract.start_date, locale)} />
           <DetailItem label={dictionary.fields.endDate} value={formatDate(contract.end_date, locale)} />
-          <DetailItem label={dictionary.fields.duration || 'Duration'} value={contract.duration_label} />
-          <DetailItem label='Exchange Rate' value={contract.staff.salary_currency === 'USD' ? contract.staff.salary_exchange_rate : '1.0000'} />
+          <DetailItem label={dictionary.fields.duration} value={contract.duration_label} />
+          <DetailItem label={dictionary.fields.exchangeRate} value={contract.staff.salary_currency === 'USD' ? contract.staff.salary_exchange_rate : '1.0000'} />
         </div>
         <Divider />
         <div>

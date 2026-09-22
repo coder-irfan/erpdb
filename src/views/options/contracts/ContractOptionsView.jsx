@@ -52,7 +52,7 @@ const ClauseEditorButton = ({ label, icon, active = false, disabled = false, onC
   </Tooltip>
 )
 
-const LegalClauseEditor = ({ value, disabled, onChange }) => {
+const LegalClauseEditor = ({ value, disabled, labels, onChange }) => {
   const editor = useEditor({
     immediatelyRender: false,
     extensions: [StarterKit.configure({ heading: { levels: [2, 3] }, codeBlock: false })],
@@ -85,48 +85,48 @@ const LegalClauseEditor = ({ value, disabled, onChange }) => {
     <div className='overflow-hidden rounded border border-divider transition-colors focus-within:border-primary'>
       <div className='flex items-center gap-1 border-be border-divider bg-actionHover p-2'>
         <ClauseEditorButton
-          label='Bold'
+          label={labels.bold}
           icon='tabler-bold'
           active={editor?.isActive('bold')}
           disabled={editorDisabled}
           onClick={() => editor?.chain().focus().toggleBold().run()}
         />
         <ClauseEditorButton
-          label='Italic'
+          label={labels.italic}
           icon='tabler-italic'
           active={editor?.isActive('italic')}
           disabled={editorDisabled}
           onClick={() => editor?.chain().focus().toggleItalic().run()}
         />
         <ClauseEditorButton
-          label='Bulleted list'
+          label={labels.bulletList}
           icon='tabler-list'
           active={editor?.isActive('bulletList')}
           disabled={editorDisabled}
           onClick={() => editor?.chain().focus().toggleBulletList().run()}
         />
         <ClauseEditorButton
-          label='Numbered list'
+          label={labels.orderedList}
           icon='tabler-list-numbers'
           active={editor?.isActive('orderedList')}
           disabled={editorDisabled}
           onClick={() => editor?.chain().focus().toggleOrderedList().run()}
         />
         <ClauseEditorButton
-          label='Quoted clause'
+          label={labels.blockquote}
           icon='tabler-blockquote'
           active={editor?.isActive('blockquote')}
           disabled={editorDisabled}
           onClick={() => editor?.chain().focus().toggleBlockquote().run()}
         />
         <ClauseEditorButton
-          label='Undo'
+          label={labels.undo}
           icon='tabler-arrow-back-up'
           disabled={editorDisabled || !editor?.can().chain().focus().undo().run()}
           onClick={() => editor?.chain().focus().undo().run()}
         />
         <ClauseEditorButton
-          label='Redo'
+          label={labels.redo}
           icon='tabler-arrow-forward-up'
           disabled={editorDisabled || !editor?.can().chain().focus().redo().run()}
           onClick={() => editor?.chain().focus().redo().run()}
@@ -153,8 +153,6 @@ const localeMap = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
 
 const formatDate = (value, locale) =>
   new Intl.DateTimeFormat(localeMap[locale] || 'en-US', { dateStyle: 'medium' }).format(new Date(value))
-
-const INVALID_DURATION_MESSAGE = 'Please use English numbers and units (e.g., 1 Year, 6 Months, 90 Days).'
 
 export const CONTRACT_OPTION_SECTIONS = [
   { category: 'CONTRACT_DURATION', key: 'durations', icon: 'tabler-calendar-time' },
@@ -220,7 +218,7 @@ const ContractOptionsView = ({
     if (!name.trim()) return setNameError(managementDictionary.validation.required)
 
     if (formCategory === 'CONTRACT_DURATION' && !parseDurationOption(name)) {
-      setNameError(INVALID_DURATION_MESSAGE)
+      setNameError(dictionary.durationHint)
 
       return
     }
@@ -232,7 +230,7 @@ const ContractOptionsView = ({
       const result = editingOption ? await updateOption(editingOption.id, payload) : await createOption(payload)
 
       if (!result.success) {
-        if (result.code === 'INVALID_CONTRACT_DURATION') setNameError(INVALID_DURATION_MESSAGE)
+        if (result.code === 'INVALID_CONTRACT_DURATION') setNameError(dictionary.durationHint)
         else toast.error(result.error)
 
         return
@@ -425,7 +423,7 @@ const ContractOptionsView = ({
       <Dialog open={Boolean(formCategory)} onClose={loading ? undefined : resetForm} fullWidth maxWidth='sm'>
         <DialogTitle className='flex items-center justify-between gap-4'>
           <span>{editingOption ? dictionary.common.edit : dictionary.common.add}</span>
-          <IconButton onClick={resetForm} disabled={loading} aria-label={managementDictionary.common.close || 'Close'}>
+          <IconButton onClick={resetForm} disabled={loading} aria-label={managementDictionary.common.close}>
             <i className='tabler-x' />
           </IconButton>
         </DialogTitle>
@@ -447,7 +445,12 @@ const ContractOptionsView = ({
               <Typography variant='body2' className='mb-2 font-medium'>
                 {dictionary.common.description}
               </Typography>
-              <LegalClauseEditor value={description} disabled={loading} onChange={setDescription} />
+              <LegalClauseEditor
+                value={description}
+                disabled={loading}
+                labels={managementDictionary.editor}
+                onChange={setDescription}
+              />
             </div>
           ) : (
             <CustomTextField
@@ -540,7 +543,7 @@ const ContractOptionsView = ({
           ) : (
             <div className='flex min-bs-[240px] flex-col items-center justify-center rounded-xl border border-dashed border-divider bg-backgroundPaper text-center'>
               <i className='tabler-file-off mb-3 text-4xl text-textDisabled' />
-              <Typography color='text.secondary'>No clause text has been provided.</Typography>
+              <Typography color='text.secondary'>{dictionary.common.noClauseText}</Typography>
             </div>
           )}
         </DialogContent>

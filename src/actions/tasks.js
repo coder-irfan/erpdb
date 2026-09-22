@@ -239,14 +239,14 @@ export const getTasks = async (payload = {}) => {
     const [totalCount, tasks, inProgress, overdue, hours, statuses, priorities] = await prisma.$transaction([
       prisma.task.count({ where: filters }),
       prisma.task.findMany({ where: filters, select: taskSelect, orderBy: { created_at: 'desc' }, ...(isKanban ? { take: 500 } : { skip: (page - 1) * limit, take: limit }) }),
-      prisma.task.count({ where: { AND: [visibility, { status: { is: { value: { in: ACTIVE_VALUES } } } }] } }),
-      prisma.task.count({ where: { AND: [visibility, { due_date: { lt: today } }, { status: { is: { value: { notIn: COMPLETED_VALUES } } } }] } }),
-      prisma.task.aggregate({ where: visibility, _sum: { actual_hours: true, estimated_hours: true } }),
+      prisma.task.count({ where: { AND: [filters, { status: { is: { value: { in: ACTIVE_VALUES } } } }] } }),
+      prisma.task.count({ where: { AND: [filters, { due_date: { lt: today } }, { status: { is: { value: { notIn: COMPLETED_VALUES } } } }] } }),
+      prisma.task.aggregate({ where: filters, _sum: { actual_hours: true, estimated_hours: true } }),
       prisma.option.findMany({ where: { category: 'TASK_STATUS', value: { in: TASK_STATUS_VALUES }, is_active: true }, select: optionSelect, orderBy: [{ sort_order: 'asc' }, { label: 'asc' }] }),
       prisma.option.findMany({ where: { category: 'TASK_PRIORITY', is_active: true }, select: optionSelect, orderBy: [{ sort_order: 'asc' }, { label: 'asc' }] })
     ])
 
-    return { success: true, data: { tasks: tasks.map(normalizeTask), totalCount, statuses, priorities, page, scope: context.globalRead ? 'GLOBAL' : 'ASSIGNED', currentStaffId: context.staffId, summary: { total: await prisma.task.count({ where: visibility }), inProgress, overdue, actualHours: toFiniteNumber(hours._sum.actual_hours), estimatedHours: toFiniteNumber(hours._sum.estimated_hours) } } }
+    return { success: true, data: { tasks: tasks.map(normalizeTask), totalCount, statuses, priorities, page, scope: context.globalRead ? 'GLOBAL' : 'ASSIGNED', currentStaffId: context.staffId, summary: { total: totalCount, inProgress, overdue, actualHours: toFiniteNumber(hours._sum.actual_hours), estimatedHours: toFiniteNumber(hours._sum.estimated_hours) } } }
   } catch {
     return { success: false, code: 'TASKS_LOAD_FAILED', error: context.translations.messages.loadFailed }
   }

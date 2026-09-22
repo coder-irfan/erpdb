@@ -29,7 +29,6 @@ import { formatStatusLabel } from '@/utils/formatStatusLabel'
 
 import StaffAttendanceHistory from './StaffAttendanceHistory'
 import StaffContractPrintModal from '../contracts/StaffContractPrintModal'
-import ContractFormDrawer from '@/views/contracts/ContractFormDrawer'
 
 import tableStyles from '@core/styles/table.module.css'
 
@@ -59,9 +58,9 @@ const StaffDetailModal = ({
   locale,
   dictionary,
   contractDictionary,
-  contractFormDictionary,
-  contractFormOptions,
   detailPermissions,
+  onAssignContract,
+  onExited,
   onClose
 }) => {
   const [staff, setStaff] = useState(null)
@@ -70,7 +69,6 @@ const StaffDetailModal = ({
   const [activeTab, setActiveTab] = useState('profile')
   const [printingContract, setPrintingContract] = useState(null)
   const [printLoadingId, setPrintLoadingId] = useState(null)
-  const [contractDrawerOpen, setContractDrawerOpen] = useState(false)
 
   useEffect(() => {
     if (!open || !staffId) return undefined
@@ -104,13 +102,6 @@ const StaffDetailModal = ({
     }
   }, [dictionary.messages.loadFailed, locale, open, staffId])
 
-  const reloadStaff = async () => {
-    const result = await getStaffById(staffId, { locale })
-
-    if (result.success) setStaff(result.data)
-    else toast.error(result.error || dictionary.messages.loadFailed)
-  }
-
   const closeModal = () => onClose()
 
   const printContract = async contractId => {
@@ -129,7 +120,7 @@ const StaffDetailModal = ({
   }
 
   return (
-    <Dialog open={open} onClose={closeModal} fullWidth maxWidth='md'>
+    <Dialog open={open} onClose={closeModal} fullWidth maxWidth='md' slotProps={{ transition: { onExited } }}>
       <DialogTitle className='flex items-start justify-between gap-4'>
         <div>
           <Typography variant='h5'>{dictionary.details.title}</Typography>
@@ -263,7 +254,7 @@ const StaffDetailModal = ({
                       title={dictionary.details.noContractsTitle}
                       description={dictionary.details.noContracts}
                       actionLabel={detailPermissions.assignContracts ? dictionary.details.assignContract : null}
-                      onAction={detailPermissions.assignContracts ? () => setContractDrawerOpen(true) : null}
+                      onAction={detailPermissions.assignContracts ? () => onAssignContract?.(staff) : null}
                     />
                   </tbody>
                 </table>
@@ -348,19 +339,6 @@ const StaffDetailModal = ({
         dictionary={contractDictionary}
         onClose={() => setPrintingContract(null)}
       />
-      {staff && detailPermissions.assignContracts && (
-        <ContractFormDrawer
-          open={contractDrawerOpen}
-          contract={null}
-          formOptions={contractFormOptions}
-          locale={locale}
-          dictionary={contractFormDictionary}
-          contractContext='HRM'
-          initialValues={{ staff_id: staff.id }}
-          onClose={() => setContractDrawerOpen(false)}
-          onSaved={reloadStaff}
-        />
-      )}
     </Dialog>
   )
 }

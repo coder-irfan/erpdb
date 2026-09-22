@@ -16,25 +16,26 @@ const ContractInvoicePrint = ({ invoice, setup, locale, dictionary }) => {
   const baseCurrency = setup.currency_code || 'AFN'
   const remainingBalance = invoice.status.value === 'PAID' ? 0 : invoice.remaining_balance
   const payments = invoice.payment_incomes || []
+
   const labels = {
     reference: dictionary.fields.invoiceNumber,
     issuedDate: dictionary.fields.issueDate,
-    signatures: 'Signatures',
-    recipientSignature: 'Client Acknowledgment',
-    authorizedRepresentative: 'Finance / Accounts Approval',
-    employeeSignatureLine: 'Client Acknowledgment',
-    employerSignatureLine: 'Finance / Accounts Approval',
-    date: 'Date',
-    officialSeal: 'Official Seal',
-    confidentiality: 'Confidential & Proprietary',
-    page: 'Page',
-    of: 'of',
+    signatures: print.signatures,
+    recipientSignature: print.clientAcknowledgment,
+    authorizedRepresentative: print.financeApproval,
+    employeeSignatureLine: print.clientAcknowledgment,
+    employerSignatureLine: print.financeApproval,
+    date: print.date,
+    officialSeal: print.officialSeal,
+    confidentiality: print.confidentiality,
+    page: print.page,
+    of: print.of,
     taxId: print.taxId
   }
 
   return (
     <PrintLayout
-      title='COMMERCIAL INVOICE'
+      title={print.commercialInvoice}
       documentNumber={invoice.invoice_number}
       date={toDateInputValue(invoice.issued_date)}
       setup={setup}
@@ -43,9 +44,9 @@ const ContractInvoicePrint = ({ invoice, setup, locale, dictionary }) => {
         { label: dictionary.fields.dueDate, value: toDateInputValue(invoice.due_date) },
         { label: dictionary.fields.status, value: statusLabel }
       ]}
-      recipientLabel='Client Acknowledgment'
+      recipientLabel={print.clientAcknowledgment}
       recipientName={invoice.client.primary_contact_name}
-      authorizedTitle='Finance / Accounts Approval'
+      authorizedTitle={print.financeApproval}
     >
       <div className='flex flex-col gap-6 pb-2'>
         <section className='grid grid-cols-2 gap-4'>
@@ -53,9 +54,9 @@ const ContractInvoicePrint = ({ invoice, setup, locale, dictionary }) => {
             <h2 className='enterprise-section-title'>{print.billTo}</h2>
             <dl className='grid gap-3'>
               <Detail label={dictionary.filters.client} value={invoice.client.company_name} />
-              <Detail label='Contact Person' value={invoice.client.primary_contact_name} />
+              <Detail label={print.contactPerson} value={invoice.client.primary_contact_name} />
               <Detail
-                label='Email / Phone'
+                label={print.emailPhone}
                 value={
                   <>
                     {invoice.client.email}
@@ -71,7 +72,7 @@ const ContractInvoicePrint = ({ invoice, setup, locale, dictionary }) => {
             <h2 className='enterprise-section-title'>{dictionary.fields.contract}</h2>
             <dl className='grid gap-3'>
               <Detail
-                label='Associated Contract'
+                label={print.associatedContract}
                 value={`${invoice.contract.contract_number} — ${invoice.contract.title}`}
               />
               <Detail label={print.service} value={invoice.contract.contract_type?.label} />
@@ -80,12 +81,12 @@ const ContractInvoicePrint = ({ invoice, setup, locale, dictionary }) => {
           </section>
         </section>
         <section>
-          <h2 className='enterprise-section-title'>Payment Breakdown</h2>
+          <h2 className='enterprise-section-title'>{print.paymentBreakdown}</h2>
           <table className='w-full border-collapse text-xs'>
             <thead className='bg-gray-100 text-[10px] uppercase tracking-wide text-gray-600'>
               <tr>
                 <th className='w-12 border border-gray-200 px-3 py-2'>#</th>
-                <th className='border border-gray-200 px-3 py-2 text-start'>Description</th>
+                <th className='border border-gray-200 px-3 py-2 text-start'>{print.description}</th>
                 <th className='border border-gray-200 px-3 py-2 text-start'>{dictionary.fields.dueDate}</th>
                 <th className='border border-gray-200 px-3 py-2 text-end'>{dictionary.fields.amount}</th>
               </tr>
@@ -94,7 +95,7 @@ const ContractInvoicePrint = ({ invoice, setup, locale, dictionary }) => {
               <tr>
                 <td className='border border-gray-200 px-3 py-2 text-center'>1</td>
                 <td className='border border-gray-200 px-3 py-2 font-semibold'>
-                  {invoice.contract.title} (Invoice Installment)
+                  {invoice.contract.title} ({print.invoiceInstallment})
                 </td>
                 <td className='border border-gray-200 px-3 py-2'>{toDateInputValue(invoice.due_date)}</td>
                 <td className='border border-gray-200 px-3 py-2 text-end font-semibold'>
@@ -105,22 +106,22 @@ const ContractInvoicePrint = ({ invoice, setup, locale, dictionary }) => {
           </table>
           <div className='ms-auto mt-4 max-w-[340px] text-xs'>
             <div className='flex justify-between border-b border-gray-200 py-2'>
-              <span>{dictionary.fields.totalInvoiceAmount || 'Total Invoice Amount'}</span>
+              <span>{dictionary.fields.totalInvoiceAmount}</span>
               <strong>{formatCurrency(invoice.amount, locale, invoice.currency)}</strong>
             </div>
             <div className='flex justify-between border-b border-gray-200 py-2'>
-              <span>{dictionary.fields.totalAmountPaid || 'Total Amount Paid'}</span>
+              <span>{dictionary.fields.totalAmountPaid}</span>
               <strong className='text-green-700'>
                 {formatCurrency(invoice.paid_amount, locale, invoice.currency)}
               </strong>
             </div>
             <div className='flex justify-between border-b-2 border-gray-700 py-2.5 text-sm'>
-              <strong>{dictionary.fields.remainingBalance || 'Remaining Amount Due'}</strong>
+              <strong>{dictionary.fields.remainingBalance}</strong>
               <strong>{formatCurrency(remainingBalance, locale, invoice.currency)}</strong>
             </div>
             {invoice.currency !== baseCurrency && (
               <div className='flex justify-between py-2 text-gray-500'>
-                <span>Base Equivalent</span>
+                <span>{print.baseEquivalent}</span>
                 <strong>{formatCurrency(invoice.amount_base, locale, baseCurrency)}</strong>
               </div>
             )}
@@ -128,7 +129,7 @@ const ContractInvoicePrint = ({ invoice, setup, locale, dictionary }) => {
         </section>
         {payments.length > 0 && (
           <section>
-            <h2 className='enterprise-section-title'>{dictionary.payment.history || 'Recorded Payments'}</h2>
+            <h2 className='enterprise-section-title'>{dictionary.payment.history}</h2>
             <table className='w-full border-collapse text-xs'>
               <thead className='bg-gray-100 text-[10px] uppercase tracking-wide text-gray-600'>
                 <tr>

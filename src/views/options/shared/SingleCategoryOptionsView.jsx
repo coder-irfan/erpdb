@@ -289,7 +289,7 @@ const SingleCategoryOptionsView = ({
                   disabled={saving}
                 />
               )}
-              label='Require invoice, client, contract, and project'
+              label={dictionary.fields.requiresInvoice}
             />
           )}
           <CustomTextField

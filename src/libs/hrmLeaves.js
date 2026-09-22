@@ -128,29 +128,28 @@ export const createLeaveAttendance = async (transaction, leave) => {
 
   if (dates.length === 0) return 0
 
-  let synchronized = 0
-  const affectedProjectIds = []
+  const existingRecords = await transaction.hrmstafftimesheet.findMany({
+    where: { staff_id: leave.staff_id, date: { in: dates } },
+    select: {
+      id: true,
+      date: true,
+      status: true,
+      project_id: true,
+      check_in_time: true,
+      check_out_time: true,
+      hours_worked: true,
+      notes: true
+    }
+  })
 
-  for (const date of dates) {
-    const existing = await transaction.hrmstafftimesheet.findUnique({
-      where: { staff_id_date: { staff_id: leave.staff_id, date } },
-      select: {
-        id: true,
-        status: true,
-        project_id: true,
-        check_in_time: true,
-        check_out_time: true,
-        hours_worked: true,
-        notes: true
-      }
-    })
+  const existingByDate = new Map(existingRecords.map(record => [record.date.getTime(), record]))
+  const affectedProjectIds = existingRecords.map(record => record.project_id).filter(Boolean)
 
-    if (existing?.project_id) affectedProjectIds.push(existing.project_id)
+  await transaction.hrmleaveattendancebackup.createMany({
+    data: dates.map(date => {
+      const existing = existingByDate.get(date.getTime())
 
-    await transaction.hrmleaveattendancebackup.upsert({
-      where: { leave_id_date: { leave_id: leave.id, date } },
-      update: {},
-      create: {
+      return {
         leave_id: leave.id,
         staff_id: leave.staff_id,
         date,
@@ -162,10 +161,47 @@ export const createLeaveAttendance = async (transaction, leave) => {
         original_hours_worked: existing?.hours_worked || null,
         original_notes: existing?.notes || null
       }
+    }),
+    skipDuplicates: true
+  })
+
+  if (leave.duration_type !== 'HALF_DAY') {
+    const missingDates = dates.filter(date => !existingByDate.has(date.getTime()))
+
+    if (missingDates.length > 0) {
+      await transaction.hrmstafftimesheet.createMany({
+        data: missingDates.map(date => ({
+          leave_id: leave.id,
+          staff_id: leave.staff_id,
+          date,
+          status: leave.is_paid ? 'LEAVE_PAID' : 'LEAVE_UNPAID',
+          notes: `Approved leave request ${leave.id}`
+        })),
+        skipDuplicates: true
+      })
+    }
+
+    await transaction.hrmstafftimesheet.updateMany({
+      where: { staff_id: leave.staff_id, date: { in: dates } },
+      data: {
+        leave_id: leave.id,
+        status: leave.is_paid ? 'LEAVE_PAID' : 'LEAVE_UNPAID',
+        check_in_time: null,
+        check_out_time: null,
+        hours_worked: null,
+        notes: `Approved leave request ${leave.id}`
+      }
     })
 
+    await syncProjectActualHours(transaction, affectedProjectIds)
+
+    return dates.length
+  }
+
+  for (const date of dates) {
+    const existing = existingByDate.get(date.getTime())
+
     const preservesWorkedTime =
-      leave.duration_type === 'HALF_DAY' &&
       existing &&
       (WORK_ATTENDANCE_STATUS_VALUES.includes(existing.status) ||
         existing.hours_worked != null ||
@@ -203,12 +239,11 @@ export const createLeaveAttendance = async (transaction, leave) => {
       })
     }
 
-    synchronized += 1
   }
 
   await syncProjectActualHours(transaction, affectedProjectIds)
 
-  return synchronized
+  return dates.length
 }
 
 export const removeLeaveAttendance = async (transaction, leaveId) => {

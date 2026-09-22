@@ -49,7 +49,7 @@ const ContractPrintModal = ({ open, contractId, setup, locale, dictionary, other
 
   const document = contract && (
     <PrintLayout
-      title={other ? contract.title || 'OFFICIAL AGREEMENT' : 'CUSTOMER SERVICE AGREEMENT'}
+      title={other ? contract.title || dictionary.print.officialAgreement : dictionary.print.customerAgreement}
       documentNumber={contract.contract_number}
       date={toDateInputValue(contract.start_date)}
       metadata={[{ label: dictionary.fields.endDate, value: toDateInputValue(contract.end_date) }]}
@@ -57,11 +57,11 @@ const ContractPrintModal = ({ open, contractId, setup, locale, dictionary, other
       labels={{
         reference: dictionary.table.number,
         issuedDate: dictionary.fields.startDate,
-        signatures: 'Signatures',
-        recipientSignature: other ? 'Party A Signature' : 'Authorized Client Representative',
-        authorizedRepresentative: other ? 'Party B Signature' : 'Account Manager / Director Signature',
-        employeeSignatureLine: other ? 'Party A Signature' : 'Authorized Client Representative',
-        employerSignatureLine: other ? 'Party B Signature' : 'Account Manager / Director Signature'
+        signatures: dictionary.print.signatures,
+        recipientSignature: other ? dictionary.print.partyASignature : dictionary.print.clientRepresentative,
+        authorizedRepresentative: other ? dictionary.print.partyBSignature : dictionary.print.managerSignature,
+        employeeSignatureLine: other ? dictionary.print.partyASignature : dictionary.print.clientRepresentative,
+        employerSignatureLine: other ? dictionary.print.partyBSignature : dictionary.print.managerSignature
       }}
       recipientName={other ? contract.vendor?.contact_name : contract.client?.primary_contact_name}
       authorizedName={contract.account_manager?.full_name}
@@ -70,7 +70,7 @@ const ContractPrintModal = ({ open, contractId, setup, locale, dictionary, other
         {other ? (
           <>
             <section>
-              <h2 className='enterprise-section-title'>Agreement Metadata</h2>
+              <h2 className='enterprise-section-title'>{dictionary.print.agreementMetadata}</h2>
               <div className='grid grid-cols-2 gap-4'>
                 <div className='rounded border border-gray-200 bg-gray-50/50 p-3 text-xs'>
                   <p>
@@ -89,19 +89,19 @@ const ContractPrintModal = ({ open, contractId, setup, locale, dictionary, other
                     <strong>{dictionary.fields.serviceType}:</strong> {contract.contract_type?.label || '—'}
                   </p>
                   <p>
-                    <strong>Renewal Status:</strong> {contract.renewal_status || '—'}
+                    <strong>{dictionary.print.renewalStatus}:</strong> {contract.renewal_status || '—'}
                   </p>
                   <p>
-                    <strong>Third-Party Company / Vendor:</strong> {contract.vendor?.company_name || '—'}
+                    <strong>{dictionary.fields.vendorName}:</strong> {contract.vendor?.company_name || '—'}
                   </p>
                   <p>
-                    <strong>Vendor Representative:</strong> {contract.vendor?.contact_name || '—'}
+                    <strong>{dictionary.fields.vendorRepresentative}:</strong> {contract.vendor?.contact_name || '—'}
                   </p>
                   <p>
-                    <strong>Vendor Email:</strong> {contract.vendor?.email || '—'}
+                    <strong>{dictionary.fields.vendorEmail}:</strong> {contract.vendor?.email || '—'}
                   </p>
                   <p>
-                    <strong>Internal Owner:</strong> {contract.account_manager?.full_name || '—'}
+                    <strong>{dictionary.fields.internalOwner}:</strong> {contract.account_manager?.full_name || '—'}
                   </p>
                   <p>
                     <strong>{dictionary.fields.country}:</strong> {contract.country?.label || '—'}
@@ -110,11 +110,11 @@ const ContractPrintModal = ({ open, contractId, setup, locale, dictionary, other
               </div>
             </section>
             <section>
-              <h2 className='enterprise-section-title'>Agreement Terms & Clauses</h2>
+              <h2 className='enterprise-section-title'>{dictionary.detail.agreementTerms}</h2>
               <div
                 className='enterprise-legal-content print-document-body rounded border border-gray-200 bg-white px-4 py-3 text-justify text-xs leading-relaxed text-gray-800'
                 dangerouslySetInnerHTML={{
-                  __html: contract.content_html || '<p>No agreement template was saved with this contract.</p>'
+                  __html: contract.content_html || `<p>${dictionary.detail.noAgreementTemplate}</p>`
                 }}
               />
             </section>
@@ -122,18 +122,18 @@ const ContractPrintModal = ({ open, contractId, setup, locale, dictionary, other
         ) : (
           <>
             <section>
-              <h2 className='enterprise-section-title'>Parties to the Agreement</h2>
+              <h2 className='enterprise-section-title'>{dictionary.print.parties}</h2>
               <div className='grid grid-cols-2 gap-4'>
                 <div className='rounded border border-gray-200 bg-gray-50/50 p-3 text-xs'>
                   <p>
-                    <strong>Party A — Service Provider</strong>
+                    <strong>{dictionary.print.partyAProvider}</strong>
                   </p>
                   <p>{setup.company_name}</p>
                   <p>{contract.account_manager?.full_name || setup.signatory_name}</p>
                 </div>
                 <div className='rounded border border-gray-200 bg-gray-50/50 p-3 text-xs'>
                   <p>
-                    <strong>Party B — Client</strong>
+                    <strong>{dictionary.print.partyBClient}</strong>
                   </p>
                   <p>{contract.client?.company_name || '—'}</p>
                   <p>{contract.client?.primary_contact_name || '—'}</p>
@@ -142,11 +142,11 @@ const ContractPrintModal = ({ open, contractId, setup, locale, dictionary, other
               </div>
             </section>
             <section>
-              <h2 className='enterprise-section-title'>Terms & Contract Summary</h2>
+              <h2 className='enterprise-section-title'>{dictionary.print.contractSummary}</h2>
               <table className='w-full border-collapse text-xs'>
                 <tbody>
                   <tr>
-                    <SummaryCell label='Contract Type'>{contract.contract_type?.label}</SummaryCell>
+                    <SummaryCell label={dictionary.fields.contractType}>{contract.contract_type?.label}</SummaryCell>
                     <SummaryCell label={dictionary.fields.level}>{contract.level?.label}</SummaryCell>
                   </tr>
                   <tr>
@@ -164,7 +164,7 @@ const ContractPrintModal = ({ open, contractId, setup, locale, dictionary, other
                   <tr>
                     <SummaryCell label={dictionary.fields.amount} colSpan={3}>
                       <strong>{formatCurrency(contract.total_amount, locale, contract.currency)}</strong>
-                      {' (Base: '}
+                      {` (${dictionary.print.baseAmount}: `}
                       {formatCurrency(contract.amount_base, locale, setup.currency_code || 'AFN')}
                       {')'}
                     </SummaryCell>
@@ -173,11 +173,11 @@ const ContractPrintModal = ({ open, contractId, setup, locale, dictionary, other
               </table>
             </section>
             <section>
-              <h2 className='enterprise-section-title'>Agreement Terms & Clauses</h2>
+              <h2 className='enterprise-section-title'>{dictionary.detail.agreementTerms}</h2>
               <div
                 className='enterprise-legal-content print-document-body rounded border border-gray-200 bg-white px-4 py-3 text-justify text-xs leading-relaxed text-gray-800'
                 dangerouslySetInnerHTML={{
-                  __html: contract.content_html || '<p>No agreement template was saved with this contract.</p>'
+                  __html: contract.content_html || `<p>${dictionary.detail.noAgreementTemplate}</p>`
                 }}
               />
             </section>
@@ -190,7 +190,7 @@ const ContractPrintModal = ({ open, contractId, setup, locale, dictionary, other
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth='md'>
       <DialogTitle className='no-print flex justify-between gap-3'>
-        <span>{other ? 'OFFICIAL AGREEMENT' : 'CUSTOMER SERVICE AGREEMENT'}</span>
+        <span>{other ? dictionary.print.officialAgreement : dictionary.print.customerAgreement}</span>
         <div className='flex gap-2'>
           <Button
             disabled={!contract}
@@ -198,7 +198,7 @@ const ContractPrintModal = ({ open, contractId, setup, locale, dictionary, other
             startIcon={<i className='tabler-printer' />}
             onClick={() => window.print()}
           >
-            Print Document
+            {dictionary.actions.printDocument}
           </Button>
           <Button variant='tonal' onClick={onClose}>
             {dictionary.actions.cancel}

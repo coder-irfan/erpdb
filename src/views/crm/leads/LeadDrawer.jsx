@@ -49,6 +49,7 @@ const getDefaults = (lead, options, baseCurrency) =>
 
 const LeadDrawer = ({ open, lead, options, baseCurrency, locale, dictionary, onClose, onSaved }) => {
   const countries = useActiveCountries(open, options.countries || [])
+
   const countryOptions = useMemo(
     () => lead?.country && !countries.some(item => item.id === lead.country.id)
       ? [...countries, { ...lead.country, disabled: true }]
@@ -154,7 +155,7 @@ const LeadDrawer = ({ open, lead, options, baseCurrency, locale, dictionary, onC
                   error={Boolean(errors.country_id)}
                   helperText={errors.country_id?.message}
                 >
-                  {!countryOptions.length && <MenuItem disabled value=''>No active countries available</MenuItem>}
+                  {!countryOptions.length && <MenuItem disabled value=''>{dictionary.drawer.noActiveCountries}</MenuItem>}
                   {countryOptions.map(item => (
                     <MenuItem disabled={item.disabled} key={item.id} value={item.id}>{item.label}</MenuItem>
                   ))}

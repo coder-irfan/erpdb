@@ -74,7 +74,7 @@ const FinanceLoanDetailModal = ({ open, loan, locale, dictionary, onClose }) => 
                   value={<DualCurrencyAmount amount={loan.remaining_balance} currency={loan.currency} exchangeRate={loan.exchange_rate} locale={locale} primaryClassName='text-error' />}
                   className='text-error'
                 />
-                <Item label='AFN Base Amount' value={formatCurrency(loan.amount_base, locale, 'AFN')} />
+                <Item label={dictionary.fields.amountBase} value={formatCurrency(loan.amount_base, locale, 'AFN')} />
                 <Item label={dictionary.fields.exchangeRate} value={loan.exchange_rate} />
                 <Item label={dictionary.fields.currency} value={loan.currency} />
                 <Item label={dictionary.fields.status} value={loan.status.label} />
@@ -122,14 +122,14 @@ const FinanceLoanDetailModal = ({ open, loan, locale, dictionary, onClose }) => 
           {loan.repayments?.length > 0 && (
             <Card variant='outlined'>
               <CardContent>
-                <Typography variant='h6' className='mb-4'>Repayment Ledger</Typography>
+                <Typography variant='h6' className='mb-4'>{dictionary.detail.repaymentLedger}</Typography>
                 <div className='flex flex-col gap-3'>
                   {loan.repayments.map(repayment => (
                     <div key={repayment.id} className='grid grid-cols-1 gap-2 border-be border-divider pb-3 last:border-0 last:pb-0 sm:grid-cols-4'>
-                      <Item label='Date' value={toDateInputValue(repayment.repayment_date)} />
-                      <Item label='Amount' value={<DualCurrencyAmount amount={repayment.amount} amountBase={repayment.amount_base} currency={repayment.currency} exchangeRate={repayment.exchange_rate} locale={locale} />} />
-                      <Item label='Payment Method' value={formatPaymentMethod(repayment.payment_method || repayment.source) || formatLedgerText(repayment.source)} />
-                      <Item label='Notes' value={formatLedgerText(repayment.notes) || dictionary.common.notAvailable} />
+                      <Item label={dictionary.detail.date} value={toDateInputValue(repayment.repayment_date)} />
+                      <Item label={dictionary.detail.amount} value={<DualCurrencyAmount amount={repayment.amount} amountBase={repayment.amount_base} currency={repayment.currency} exchangeRate={repayment.exchange_rate} locale={locale} />} />
+                      <Item label={dictionary.detail.paymentMethod} value={formatPaymentMethod(repayment.payment_method || repayment.source) || formatLedgerText(repayment.source)} />
+                      <Item label={dictionary.detail.notes} value={formatLedgerText(repayment.notes) || dictionary.common.notAvailable} />
                     </div>
                   ))}
                 </div>

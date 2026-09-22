@@ -22,8 +22,8 @@ const translations = {
       expensesHint: 'Operating expenses and payroll',
       pipeline: 'Active pipeline value',
       pipelineHint: '{count} active leads and contracts',
-      operations: 'Active work & operations',
-      operationsHint: '{checked} workforce check-ins in this period',
+      operations: 'Active Projects : Pending Tasks',
+      operationsHint: '{projects} active projects · {tasks} pending tasks',
       workforce: 'Workforce attendance',
       workforceHint: '{rate}% of active staff checked in'
     },
@@ -122,8 +122,8 @@ const translations = {
       expensesHint: 'مصارف عملیاتی و معاشات',
       pipeline: 'ارزش پایپ‌لاین فعال',
       pipelineHint: '{count} سرنخ و قرارداد فعال',
-      operations: 'کار و عملیات فعال',
-      operationsHint: '{checked} حضور ثبت‌شده در این دوره',
+      operations: 'پروژه‌های فعال : وظایف در انتظار',
+      operationsHint: '{projects} پروژه فعال · {tasks} وظیفه در انتظار',
       workforce: 'حضور نیروی کار',
       workforceHint: '{rate}% کارمندان فعال حاضر شده‌اند'
     },
@@ -222,8 +222,8 @@ const translations = {
       expensesHint: 'عملیاتي لګښتونه او معاشونه',
       pipeline: 'د فعال پایپ‌لاین ارزښت',
       pipelineHint: '{count} فعال لیډونه او قراردادونه',
-      operations: 'فعال کار او عملیات',
-      operationsHint: '{checked} د دې مودې حاضري',
+      operations: 'فعالې پروژې : پاتې دندې',
+      operationsHint: '{projects} فعالې پروژې · {tasks} پاتې دندې',
       workforce: 'د کارکوونکو حاضري',
       workforceHint: '{rate}% فعال کارکوونکي حاضر دي'
     },

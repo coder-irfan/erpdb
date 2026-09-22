@@ -42,7 +42,7 @@ export const createContractSchema = customMessages => {
     lead_id: optional(pipe(string(), trim()), ''),
     title: pipe(string(messages.required), trim(), nonEmpty(messages.required), maxLength(191, messages.titleTooLong)),
     contract_type_id: pipe(string(messages.required), trim(), nonEmpty(messages.required)),
-    template_id: optional(pipe(string(), trim()), ''),
+    template_id: pipe(string(messages.required), trim(), nonEmpty(messages.required)),
     contract_duration: optional(pipe(string(), trim()), ''),
     legal_clause_ids: optional(array(pipe(string(), trim(), nonEmpty(messages.required))), []),
     total_amount: pipe(string(messages.amountInvalid), trim(), regex(POSITIVE_NUMBER_PATTERN, messages.amountInvalid)),

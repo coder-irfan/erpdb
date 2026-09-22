@@ -720,7 +720,8 @@
       "checkOut": "وتل",
       "hours": "کاري ساعتونه",
       "project": "تړلې پروژه",
-      "notes": "یادښتونه"
+      "notes": "یادښتونه",
+      "email": "برېښنالیک"
     },
     "status": {
       "PRESENT": "حاضر",
@@ -873,7 +874,12 @@
       "phone": "ټیلیفون",
       "tazkiraNo": "د تذکرې شمېره",
       "fatherName": "د پلار نوم",
-      "address": "پته"
+      "address": "پته",
+      "duration": "موده",
+      "exchangeRate": "د تبادلې نرخ",
+      "legalClauses": "شاملېدونکې حقوقي مادې وټاکئ",
+      "terminationDate": "د فسخ نېټه",
+      "terminationReason": "د فسخ دلیل"
     },
     "filters": {
       "search": "د قراردادونو لټون",
@@ -924,6 +930,7 @@
       "description": "کارکوونکی او پالیسي وټاکئ؛ قانوني سند د خوندي کولو پر مهال جوړېږي.",
       "templateHelpTitle": "په اتومات ډول ډکېدونکي ځایونه",
       "templateHelpSubtitle": "کله چې قرارداد جوړېږي، دا ځایونه د کارکوونکي له پروفایل څخه په اتومات ډول ډکېږي:",
+      "legalClausesHelp": "ټاکل شوې مادې د قرارداد په سند کې ساتل کېږي.",
       "templateFields": {
         "staffName": "د کارکوونکي نوم",
         "tazkira": "تذکره / ملي پېژندپاڼه",
@@ -939,10 +946,21 @@
       "selectContractType": "د قرارداد ډول وټاکئ",
       "selectStatus": "د قرارداد حالت وټاکئ"
     },
+    "durationHelper": {
+      "title": "د تمدید موده",
+      "helperText": "یوه موده وټاکئ یا د پای نېټه په لاسي ډول دننه کړئ.",
+      "manualEndDate": "لاسي پای نېټه",
+      "invalidDuration": "ناسم - لاسي پای نېټه وکاروئ"
+    },
     "details": {
       "title": "د قرارداد تفصیل",
       "documentSnapshot": "جوړ شوی قراردادي سند",
       "noContent": "د قرارداد د سند منځپانګه نشته."
+    },
+    "termination": {
+      "title": "د کارکوونکي قرارداد فسخ کول",
+      "description": "فسخ معاش کنګلوي، وروستۍ تصفیه نښه کوي، د کارکوونکي ریکارډ آرشیف کوي او تړلې کارن ناستې سمدستي لغوه کوي.",
+      "confirm": "فسخ تایید کړئ"
     },
     "print": {
       "title": "د کارکوونکي د استخدام قرارداد",
@@ -1307,13 +1325,40 @@
       "description": "د غوښتنې معلومات ولیکئ؛ موده په اوتومات ډول حسابېږي.",
       "calculatedDays": "حساب شوې ورځې"
     },
+    "tabs": {
+      "general": "د رخصتۍ غوښتنه",
+      "approval": "بیلانس او تایید"
+    },
+    "duration": {
+      "fullDay": "بشپړه ورځ",
+      "halfDay": "نیمه ورځ",
+      "morning": "سهار",
+      "afternoon": "ماسپښین"
+    },
+    "balance": {
+      "title": "د رخصتۍ بیلانس",
+      "netWorkingDays": "خالصې کاري ورځې (جمعې او رسمي رخصتۍ نه حسابېږي)",
+      "notConfigured": "د دې رخصتۍ لپاره کلنۍ ونډه نه ده ټاکل شوې.",
+      "projected": "اجازه: {allowed} / اخیستل شوې: {taken} / په تمه: {pending} ← {projectedPending} / پاتې: {remaining} ← {projectedRemaining} ورځې",
+      "current": "اجازه: {allowed} / اخیستل شوې: {taken} / په تمه: {pending} / پاتې: {remaining}",
+      "unpaid": "بې معاشه رخصتي (له {allowed} کلنیو ورځو نه کمېږي)",
+      "insufficient": "غوښتل شوې ورځې ({requested}) له موجود بیلانس ({remaining}) زیاتې دي."
+    },
+    "common": {
+      "yes": "هو",
+      "no": "نه"
+    },
     "fields": {
       "staff": "کارکوونکی",
       "leaveType": "د رخصتۍ ډول",
       "startDate": "د پیل نېټه",
       "endDate": "د پای نېټه",
       "reason": "لامل / یادښت",
-      "initialStatus": "لومړنی حالت"
+      "initialStatus": "لومړنی حالت",
+      "durationType": "د مودې ډول",
+      "halfDayShift": "د نیمې ورځې نوبت",
+      "paidLeave": "با معاشه رخصتي: {value}",
+      "paidLeaveLabel": "با معاشه رخصتي"
     },
     "placeholders": {
       "selectStaff": "کارکوونکی وټاکئ...",
@@ -1373,7 +1418,9 @@
       "notFound": "ټاکل شوې غوښتنه ونه موندل شوه.",
       "invalidRelations": "یو یا ډېر ټاکل شوي ارزښتونه ناسم دي.",
       "overlappingLeave": "دغه کارکوونکی د دې نېټې د یوې برخې لپاره بله پاتې یا منظوره رخصتي لري.",
-      "selfApprovalBlocked": "مدیران نشي کولی خپله رخصتي منظوره کړي."
+      "selfApprovalBlocked": "مدیران نشي کولی خپله رخصتي منظوره کړي.",
+      "leaveBalanceExceeded": "دا رخصتي د کارکوونکي له پاتې کلني توازن ({days} ورځو) څخه زیاته ده.",
+      "statusChanged": "دا د رخصتۍ غوښتنه بل کارن تازه کړې ده. پاڼه تازه او بیا هڅه وکړئ."
     },
     "validation": {
       "required": "دا ځای اړین دی.",
@@ -1437,7 +1484,8 @@
     "drawer": {
       "addTitle": "نوی فرصت جوړول",
       "editTitle": "فرصت سمول",
-      "description": "د فرصت، اړیکې، مالکیت او تعقیب معلومات ولیکئ."
+      "description": "د فرصت، اړیکې، مالکیت او تعقیب معلومات ولیکئ.",
+      "noActiveCountries": "فعال هېوادونه نشته"
     },
     "actions": {
       "newLead": "نوی فرصت",
@@ -1700,7 +1748,8 @@
     "form": {
       "addTitle": "پېرودونکی زیات کړئ",
       "editTitle": "پېرودونکی سمول",
-      "description": "د پېرودونکي اړیکه، مسؤلیت او د حساب معلومات وساتئ."
+      "description": "د پېرودونکي اړیکه، مسؤلیت او د حساب معلومات وساتئ.",
+      "noActiveCountries": "فعال هېوادونه نشته"
     },
     "tabs": {
       "overview": "لنډیز او اړیکه",
@@ -1996,6 +2045,12 @@
         "icon": "tabler-building-bank"
       }
     },
+    "loanPortfolios": {
+      "internal": "د کارکوونکو داخلي مخکینۍ ورکړې",
+      "external": "د شرکت بهرنی پور",
+      "internalTable": "د کارکوونکو ترلاسه کېدونکي او د معاش کسرونه",
+      "externalTable": "د شرکت مسؤلیتونه او ورکړل کېدونکي پورونه"
+    },
     "filters": {
       "search": "راپور لټول",
       "searchPlaceholder": "په اوسني راپور کې لټون...",
@@ -2150,7 +2205,13 @@
       "description": "هېڅ مالي ریکارډ له ټاکلو فلټرونو او نېټې مودې سره سمون نه خوري."
     },
     "print": {
-      "generated": "جوړ شوی"
+      "generated": "جوړ شوی",
+      "reportPeriod": "د راپور موده",
+      "preparedBy": "چمتو کوونکی / مشر محاسب",
+      "financeOfficer": "مالي رئیس",
+      "approvedBy": "تاییدوونکی / مالي رئیس",
+      "executiveRegister": "اجرایوي ثبت",
+      "noRecords": "د ټاکل شوې راپور مودې لپاره ریکارډونه نشته."
     },
     "messages": {
       "loadFailed": "مالي راپور پورته نه شو."
@@ -2202,7 +2263,8 @@
       "deleteDescription": "دا د عاید کټګوري ړنګه شي؟ له عاید ریکارډونو سره تړلې کټګورۍ نه شي ړنګېدای.",
       "fields": {
         "name": "سرلیک / نوم",
-        "description": "تشریح"
+        "description": "تشریح",
+        "requiresInvoice": "بل، پېرودونکی، قرارداد او پروژه اړین کړئ"
       }
     },
     "expenseCategories": {
@@ -2274,7 +2336,9 @@
       "deleteTable": "جدول ړنګول",
       "undo": "بېرته ګرځول",
       "redo": "بیا کول",
-      "sourceCode": "HTML سرچینه"
+      "sourceCode": "HTML سرچینه",
+      "insertTemplateField": "د قالب ډګر ورزیات کړئ",
+      "chooseTemplateField": "د ورزیاتولو لپاره یو ډګر وټاکئ…"
     },
     "contractPolicies": {
       "title": "د قرارداد پالیسۍ",
@@ -2336,11 +2400,15 @@
         "name": "د رخصتۍ د ډول نوم",
         "namePlaceholder": "لکه کلنۍ رخصتي",
         "description": "توضیحات",
-        "descriptionPlaceholder": "شرایط، بیلانس یا داخلي لارښود"
+        "descriptionPlaceholder": "شرایط، بیلانس یا داخلي لارښود",
+        "allowedDays": "په کال کې اصلي مجازې ورځې",
+        "allowedDaysHelp": "د هر کارکوونکي کلنی بیلانس پلي کولو لپاره کارول کېږي."
       },
       "table": {
         "title": "د رخصتۍ ډول",
-        "description": "توضیحات"
+        "description": "توضیحات",
+        "yearlyAllowance": "کلنۍ ونډه",
+        "days": "{count} ورځې"
       }
     },
     "messages": {
@@ -2785,7 +2853,12 @@
       "actions": "کړنې",
       "contract": "قرارداد او سرلیک",
       "serviceDuration": "خدمت او موده",
-      "endRemaining": "پای او پاتې"
+      "endRemaining": "پای او پاتې",
+      "vendor": "پلورونکی",
+      "contractPurpose": "د قرارداد موخه",
+      "template": "د قرارداد قالب",
+      "duration": "موده",
+      "internalOwner": "داخلي مسئول"
     },
     "remaining": {
       "days": "{days} ورځې",
@@ -2814,7 +2887,12 @@
       "termsSection": "شرایط او خواوې",
       "financialSection": "مالي شرایط",
       "endDateHelp": "له ټاکل شوې مودې څخه په اوتومات ډول محاسبه کېږي.",
-      "selectDurationHelp": "لومړی د پیل نېټه او موده وټاکئ."
+      "selectDurationHelp": "لومړی د پیل نېټه او موده وټاکئ.",
+      "noActiveOptions": "فعال انتخابونه نشته",
+      "legalClausesHelp": "ټاکل شوې مادې د قرارداد په سند کې ساتل کېږي.",
+      "thirdPartySection": "د درېیم اړخ جزئیات",
+      "contractDetailsSection": "د قرارداد جزئیات",
+      "financialStatusSection": "مالي او حالت"
     },
     "fields": {
       "client": "پېرودونکی",
@@ -2838,7 +2916,25 @@
       "level": "د خدمت کچه",
       "manager": "د حساب مدیر",
       "autoRenew": "قرارداد په اوتومات ډول نوی کړئ",
-      "email": "برېښنالیک"
+      "email": "برېښنالیک",
+      "customerClient": "پېرودونکی / مراجع",
+      "legalClauses": "شاملېدونکې حقوقي مادې وټاکئ",
+      "linkedLead": "اړوند لیډ (اختیاري)",
+      "agreementTemplate": "د هوکړې قالب",
+      "existingVendor": "شته پلورونکی وټاکئ (اختیاري)",
+      "vendorName": "د درېیم اړخ شرکت / پلورونکي نوم",
+      "vendorRepresentative": "د پلورونکي استازی / د اړیکې کس",
+      "vendorEmail": "د پلورونکي برېښنالیک",
+      "vendorPhone": "د پلورونکي ټیلیفون",
+      "vendorAddress": "د پلورونکي پته",
+      "agreementTitle": "د هوکړې سرلیک / موضوع",
+      "countryJurisdiction": "هېواد / قضايي حوزه",
+      "internalOwner": "داخلي مسئول / ځواب ویونکی مشر",
+      "internalOwnerPosition": "د داخلي مسئول دنده",
+      "internalOwnerContact": "د داخلي مسئول اړیکه",
+      "contractAmount": "د قرارداد اندازه",
+      "terminationDate": "د فسخ نېټه",
+      "terminationReason": "د فسخ دلیل"
     },
     "placeholders": {
       "client": "پېرودونکی ولټوئ او وټاکئ",
@@ -2851,6 +2947,12 @@
       "country": "هېواد وټاکئ",
       "level": "د خدمت کچه وټاکئ",
       "manager": "د حساب مدیر ولټوئ"
+    },
+    "durationHelper": {
+      "title": "د تمدید موده",
+      "helperText": "یوه موده وټاکئ یا د پای نېټه په لاسي ډول دننه کړئ.",
+      "manualEndDate": "لاسي پای نېټه",
+      "invalidDuration": "ناسم - لاسي پای نېټه وکاروئ"
     },
     "detail": {
       "title": "د قرارداد تفصیل",
@@ -2865,7 +2967,11 @@
       "managerContact": "د مدیر اړیکه",
       "noNotifications": "خبرتیا نه ده لېږل شوې",
       "noNotificationsDescription": "د دې قرارداد د پای یادونې به دلته ښکاره شي.",
-      "createdAt": "د جوړېدو نېټه"
+      "createdAt": "د جوړېدو نېټه",
+      "agreement": "هوکړه",
+      "agreementTerms": "د هوکړې شرایط او مادې",
+      "savedSnapshot": "د قرارداد ساتل شوې نسخه",
+      "noAgreementTemplate": "له دې قرارداد سره د هوکړې قالب نه دی ساتل شوی."
     },
     "reminders": {
       "30_DAY": "د ۳۰ ورځو د پای یادونه",
@@ -2875,7 +2981,33 @@
     },
     "empty": {
       "title": "قرارداد ونه موندل شو",
-      "description": "قرارداد جوړ کړئ یا اوسنی لټون او ټب بدل کړئ."
+      "description": "قرارداد جوړ کړئ یا اوسنی لټون او ټب بدل کړئ.",
+      "othersTitle": "نور قراردادونه ونه موندل شول",
+      "othersDescription": "د پلورونکي، اجارې یا متفرقه قرارداد جوړ کړئ یا فلټرونه بدل کړئ."
+    },
+    "print": {
+      "officialAgreement": "رسمي هوکړه",
+      "customerAgreement": "د پېرودونکي د خدمت هوکړه",
+      "signatures": "لاسلیکونه",
+      "partyASignature": "د لومړي اړخ لاسلیک",
+      "partyBSignature": "د دوهم اړخ لاسلیک",
+      "clientRepresentative": "د پېرودونکي مجاز استازی",
+      "managerSignature": "د حساب مدیر / رئیس لاسلیک",
+      "agreementMetadata": "د هوکړې معلومات",
+      "renewalStatus": "د نوي کولو حالت",
+      "parties": "د هوکړې اړخونه",
+      "partyAProvider": "لومړی اړخ — خدمت وړاندې کوونکی",
+      "partyBClient": "دوهم اړخ — پېرودونکی",
+      "contractSummary": "د شرایطو او قرارداد لنډیز",
+      "baseAmount": "بنسټیزه اندازه"
+    },
+    "termination": {
+      "title": "قرارداد فسخ کول",
+      "description": "د {contract} فسخ کول نوي بلونه او د نوي کولو بهیر بندوي.",
+      "thisContract": "دا قرارداد",
+      "auditHelp": "دا دلیل د پلټنې په راپور کې ساتل کېږي.",
+      "terminating": "د فسخ کېدو په حال کې…",
+      "confirm": "قرارداد فسخ کړئ"
     },
     "delete": {
       "title": "قرارداد ړنګ کړئ",
@@ -2987,7 +3119,8 @@
       "save": "بدلونونه ساتل",
       "saving": "ساتل کېږي…",
       "cancel": "لغوه",
-      "empty": "انتخاب نشته"
+      "empty": "انتخاب نشته",
+      "noClauseText": "د حقوقي مادې متن نه دی ورکړل شوی."
     }
   },
   "contractInvoices": {
@@ -3071,6 +3204,12 @@
     "placeholders": {
       "contract": "قرارداد ولټوئ او وټاکئ"
     },
+    "durationHelper": {
+      "title": "د تادیې موده",
+      "helperText": "یوه موده وټاکئ یا د سررسېدنې نېټه په لاسي ډول دننه کړئ.",
+      "manualEndDate": "لاسي سررسېدنې نېټه",
+      "invalidDuration": "ناسم - لاسي سررسېدنې نېټه وکاروئ"
+    },
     "payment": {
       "title": "د بل ورکړه ثبت کړئ",
       "date": "د ورکړې نېټه",
@@ -3098,7 +3237,23 @@
       "amountDue": "د ورکړې اندازه",
       "thankYou": "ستاسو له همکارۍ مننه.",
       "footer": "د ورکړې پر مهال د بل شمېره ولیکئ.",
-      "stamp": "د شرکت مهر"
+      "stamp": "د شرکت مهر",
+      "commercialInvoice": "سوداګریز بل",
+      "signatures": "لاسلیکونه",
+      "clientAcknowledgment": "د پېرودونکي تایید",
+      "financeApproval": "د مالي / حسابونو تایید",
+      "date": "نېټه",
+      "officialSeal": "رسمي مهر",
+      "confidentiality": "محرم او اختصاصي",
+      "page": "مخ",
+      "of": "له",
+      "contactPerson": "د اړیکې کس",
+      "emailPhone": "برېښنالیک / ټیلیفون",
+      "associatedContract": "اړوند قرارداد",
+      "paymentBreakdown": "د ورکړې تفصیل",
+      "description": "تشریح",
+      "invoiceInstallment": "د بل قسط",
+      "baseEquivalent": "بنسټیز معادل"
     },
     "empty": {
       "title": "بل ونه موندل شو",
@@ -3247,6 +3402,18 @@
         "DAMAGED_LOST_WRITTEN_OFF": "زیانمن / ورک / له حسابه ایستل شوی"
       }
     },
+    "audit": {
+      "title": "د زېرمې د حرکت د پلټنې لړۍ",
+      "currencyRate": "اسعار / تړل شوی نرخ",
+      "date": "نېټه",
+      "movement": "حرکت",
+      "quantity": "شمېر",
+      "sourceReason": "سرچینه / لامل",
+      "assignedStaff": "ټاکل شوی کارکوونکی",
+      "notesReference": "یادښت / حواله",
+      "balance": "پاتې",
+      "empty": "د زېرمې حرکت نه دی ثبت شوی."
+    },
     "categoryActions": {
       "add": "کټګوري زیاتول",
       "edit": "کټګوري سمول",
@@ -3329,7 +3496,14 @@
       "attendance": "حاضري او نرخونه",
       "compensation": "عایدات او کسرونه",
       "timesheet": "د وختپاڼې لنډیز",
-      "noTimesheet": "د دې معاش ریکارډ لپاره د وختپاڼې لنډیز نشته."
+      "noTimesheet": "د دې معاش ریکارډ لپاره د وختپاڼې لنډیز نشته.",
+      "workingDays": "کاري ورځې",
+      "payableDays": "د ورکړې ورځې",
+      "days": "{count} ورځې",
+      "absentLeave": "غیابت / رخصتي",
+      "absentLeaveValue": "{absent} غیابت · {paid} با معاشه رخصتي",
+      "contractRef": "د قرارداد مرجع: {number}",
+      "unpaidDays": "بې معاشه ورځې: {count}"
     },
     "metrics": {
       "total": "ټول میاشتنی معاش",
@@ -3371,6 +3545,7 @@
       "view": "تفصیلات کتل",
       "edit": "امتیاز زیاتول / معاش سمول",
       "markPaid": "ورکړل شوی نښه کول",
+      "markAllPaid": "ټول ورکړل شوي نښه کول",
       "delete": "ریکارډ ړنګول",
       "cancel": "لغوه",
       "save": "سمونونه ساتل",
@@ -3440,6 +3615,7 @@
         "earnedSalary": "ترلاسه شوی معاش (تناسبی)",
         "bonus": "امتیاز / د فعالیت مبلغ",
         "loanDeduction": "د پور / مخکېنۍ پیسې کسر",
+        "unpaidLeaveDeduction": "د بې معاشه رخصتۍ کسر",
         "totalNetPayable": "ټوله خالصه ورکړه",
         "equivalent": "معادل",
         "exchangeRate": "د تبادلې نرخ",
@@ -3485,7 +3661,14 @@
       "targetLedger": "د هدف دفتر حساب",
       "payrollExpensesLedger": "د معاش لګښتونه",
       "workingDaysToDate": "تر اوسنۍ نېټې کاري ورځې",
-      "confirmEarly": "تایید او ورکړه اجرا کړئ"
+      "confirmEarly": "تایید او ورکړه اجرا کړئ",
+      "bulkTitle": "ټول معاشونه ورکړل شوي نښه کول",
+      "bulkDescription": "د {month} د {count} نهایي معاشونو څخه {eligible} ورکړئ. {skipped} معاشونه چې قرارداد یې ورک یا پای ته رسېدلی وي پرېښودل کېږي؛ د وړ کسانو کسرونه او حسابي ثبتونه به په یوه معامله کې ترسره شي.",
+      "bulkConfirm": "ټول ورکړل شوي نښه کول"
+    },
+    "contract": {
+      "missingBadge": "قرارداد پای ته رسېدلی / ورک دی",
+      "missingTooltip": "دا معاش تر هغه نه شي ورکول کېدای چې یو فعال قرارداد دا دوره پوښي. د نورو وړ کارکوونکو ورکړه نه بندېږي."
     },
     "validation": {
       "required": "دا ډګر اړین دی.",
@@ -3512,6 +3695,11 @@
       "updated": "د معاش سمونونه وساتل شول.",
       "created": "د معاش ریکارډ جوړ شو.",
       "paid": "معاش ورکړل او د پور بېرته ورکړه ثبت شوه.",
+      "batchPaid": "{count} معاشونه په بریالیتوب ورکړل شوي ونښلول شول.",
+      "batchPaidWithSkipped": "{count} معاشونه ورکړل شول؛ {skipped} د ورک یا پای ته رسېدلي قرارداد له امله پرېښودل شول.",
+      "noPayableSalaries": "تر هغه چې لږ تر لږه یو فعال قرارداد دا دوره پوښلې نه وي، هېڅ معاش نه شي ورکول کېدای.",
+      "batchNotFinalized": "د ډلې له ورکړې مخکې باید د دې دورې ټول معاشونه نهایي شوي وي.",
+      "contractPayrollFrozen": "معاش ځکه کنګل دی چې {name} د دې دورې لپاره فعال قرارداد نه لري.",
       "alreadyPaid": "دا معاش مخکې ورکړل شوی.",
       "finalized": "معاش نهایي شو. د دې دورې حاضري اوس تړل شوې ده.",
       "alreadyFinalized": "د دې دورې معاش مخکې نهایي شوی.",
@@ -3552,6 +3740,15 @@
       "EXTERNAL": "بهرنۍ اداره",
       "BANK": "بانک / شرکت",
       "CORPORATE": "شرکتي پور"
+    },
+    "tabs": {
+      "staff": "د کارکوونکو پورونه او د معاش مخکې ورکړې",
+      "corporate": "د شرکت پورونه او ژمنې"
+    },
+    "lenderTypes": {
+      "BANK": "بانک",
+      "EXTERNAL_BUSINESS": "بهرنۍ سوداګري",
+      "OWNER": "د رئیس / مالک پور"
     },
     "table": {
       "loan": "پور",
@@ -3597,12 +3794,37 @@
       "repaid": "بېرته ورکړل شوی مبلغ",
       "remaining": "پاتې مبلغ",
       "status": "حالت",
-      "repayment": "د بېرته ورکړې مبلغ"
+      "repayment": "د بېرته ورکړې مبلغ",
+      "lenderName": "د پور ورکوونکي / ادارې نوم",
+      "lenderType": "د پور ورکوونکي ډول",
+      "repaymentStartDate": "د بېرته ورکړې د پیل نېټه",
+      "interestRate": "کلنی سود (%)",
+      "tenureMonths": "موده (میاشتې)",
+      "disbursementAccount": "د ورکړې بانکي حساب",
+      "autoDeduct": "له معاش پاڼې اتومات کسر"
     },
     "form": {
       "title": "پور جوړول",
       "description": "د کارکوونکي مخکې ورکړه یا بهرنۍ تمویل د تړل شوو اسعارو ارزښتونو سره ثبت کړئ.",
-      "calculation": "مالي مخکتنه"
+      "calculation": "مالي مخکتنه",
+      "baseEquivalent": "افغانۍ بنسټیز مبلغ / ډالري معادل",
+      "amortizationSchedule": "محاسبه شوی د قسطونو جدول",
+      "amountsIn": "مبلغونه په {currency} ښودل کېږي"
+    },
+    "schedule": {
+      "due": "ټاکلې نېټه",
+      "principal": "اصل",
+      "interest": "سود",
+      "payment": "ورکړه",
+      "balance": "پاتې"
+    },
+    "approval": {
+      "title": "د کارکوونکي پور تایید او ورکړه",
+      "payoutAccount": "د ورکړې حساب",
+      "cashWallet": "نغدي صندوق",
+      "bankAccount": "بانکي حساب",
+      "loading": "تایید او ورکول کېږي...",
+      "confirm": "تایید او ورکړه"
     },
     "repayment": {
       "title": "د پور بېرته ورکړه ثبتول",
@@ -3613,7 +3835,48 @@
       "title": "د پور معلومات",
       "financial": "مالي وېش",
       "borrower": "پور اخیستونکی او منظوري",
-      "statement": "د پور حساب"
+      "statement": "د پور حساب",
+      "repaymentLedger": "د بېرته ورکړې دفتر",
+      "date": "نېټه",
+      "amount": "مبلغ",
+      "paymentMethod": "د ورکړې طریقه",
+      "notes": "یادښتونه"
+    },
+    "print": {
+      "staffTitle": "د کارکوونکي د پور ورکړې او بېرته ترلاسه کولو سند",
+      "corporateTitle": "د شرکت د پور ورکړې سند",
+      "employee": "کارکوونکی",
+      "lender": "پور ورکوونکی",
+      "employeeBorrowerSignature": "د کارکوونکي / پور اخیستونکي لاسلیک",
+      "lenderRepresentative": "پور ورکوونکی / مجاز استازی",
+      "financeApproval": "تاییدوونکی / مالي مدیر",
+      "employeeSignature": "د کارکوونکي لاسلیک",
+      "lenderSignature": "د پور ورکوونکي لاسلیک",
+      "employeeTerms": "د کارکوونکي او بېرته ترلاسه کولو شرایط",
+      "lenderTerms": "د پور ورکوونکي او پور شرایط",
+      "position": "دنده",
+      "currencyRate": "اسعار / تړل شوی نرخ",
+      "afnPerUsd": "افغانۍ پر ډالر",
+      "payslipDeduction": "له معاش پاڼې اتومات کسر",
+      "authorized": "مجاز",
+      "notAuthorized": "غیرمجاز",
+      "interestTenure": "سود / موده",
+      "months": "میاشتې",
+      "financialSummary": "مالي لنډیز",
+      "monthlyRepayment": "میاشتنۍ بېرته ورکړه",
+      "repaymentHistory": "د بېرته ورکړې تاریخي دفتر",
+      "paymentDate": "د ورکړې نېټه",
+      "method": "طریقه",
+      "amount": "مبلغ",
+      "runningBalance": "روان پاتې بیلانس",
+      "noRepayments": "بېرته ورکړه نه ده ثبت شوې.",
+      "amortizationSchedule": "د قسطونو جدول",
+      "dueDate": "ټاکلې نېټه",
+      "principal": "اصل",
+      "interest": "سود",
+      "payment": "ورکړه",
+      "principalBalance": "د اصل پاتې بیلانس",
+      "acknowledgment": "زه د پور پورته مبلغ ترلاسه کول تاییدوم او تر بشپړې ورکړې پورې د یادو معاشي کسرونو اجازه ورکوم."
     },
     "common": {
       "notAvailable": "-",
@@ -3659,11 +3922,14 @@
     "actions": {
       "confirm": "تایید",
       "cancel": "لغوه",
-      "delete": "ړنګول"
+      "delete": "ړنګول",
+      "changeStatus": "حالت بدلول",
+      "moreActions": "کړنې"
     },
     "delete": {
       "title": "د ړنګولو تایید",
-      "description": "ایا ډاډه یاست چې غواړئ دا مورد ړنګ کړئ؟ دا کړنه بېرته نه راګرځي."
+      "description": "ایا ډاډه یاست چې غواړئ دا مورد ړنګ کړئ؟ دا کړنه بېرته نه راګرځي.",
+      "operationFailed": "کړنه بشپړه نه شوه. بیا هڅه وکړئ."
     },
     "confirmation": {
       "status": {

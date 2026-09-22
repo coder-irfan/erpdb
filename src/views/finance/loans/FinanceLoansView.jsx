@@ -168,13 +168,13 @@ const FinanceLoansView = ({
             value='STAFF'
             icon={<i className='tabler-users' />}
             iconPosition='start'
-            label='Staff Loans & Salary Advances'
+            label={dictionary.tabs.staff}
           />
           <Tab
             value='CORPORATE'
             icon={<i className='tabler-building-bank' />}
             iconPosition='start'
-            label='Corporate Debt & Liabilities'
+            label={dictionary.tabs.corporate}
           />
         </Tabs>
         <CardContent className='flex flex-wrap items-center justify-between gap-4'>
@@ -296,18 +296,18 @@ const FinanceLoansView = ({
         fullWidth
         maxWidth='xs'
       >
-        <DialogTitle>Approve & Disburse Staff Loan</DialogTitle>
+        <DialogTitle>{dictionary.approval.title}</DialogTitle>
         <DialogContent dividers className='flex flex-col gap-4 text-start'>
           <CustomTextField
             fullWidth
             select
-            label='Payout Account'
+            label={dictionary.approval.payoutAccount}
             value={payoutMethodId}
             onChange={event => setPayoutMethodId(event.target.value)}
           >
             {data.options.paymentMethods.map(method => (
               <MenuItem key={method.id} value={method.id}>
-                {method.value === 'CASH' ? 'Cash Wallet' : 'Bank Account'}
+                {method.value === 'CASH' ? dictionary.approval.cashWallet : dictionary.approval.bankAccount}
               </MenuItem>
             ))}
           </CustomTextField>
@@ -327,8 +327,8 @@ const FinanceLoansView = ({
             disabled={Boolean(statusUpdating) || !payoutMethodId}
             onClick={approveAndDisburse}
           >
-            <LoadingButtonContent loading={Boolean(statusUpdating)} loadingLabel='Approving & Disbursing...'>
-              Approve & Disburse
+            <LoadingButtonContent loading={Boolean(statusUpdating)} loadingLabel={dictionary.approval.loading}>
+              {dictionary.approval.confirm}
             </LoadingButtonContent>
           </Button>
         </DialogActions>

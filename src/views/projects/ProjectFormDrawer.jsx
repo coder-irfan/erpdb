@@ -47,6 +47,7 @@ const emptyValues = options => ({
 
 const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose, onSaved }) => {
   const countries = useActiveCountries(open, options.countries || [])
+
   const countryOptions = useMemo(
     () => project?.country && !countries.some(item => item.id === project.country.id)
       ? [...countries, { ...project.country, disabled: true }]
@@ -182,7 +183,7 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
             }
           }}
         >
-          {!items.length && <MenuItem disabled value=''>No active options available</MenuItem>}
+          {!items.length && <MenuItem disabled value=''>{dictionary.common.noActiveOptions}</MenuItem>}
           {items.map(item => (
             <MenuItem disabled={item.disabled} key={item.id} value={item.id}>
               {item.label}

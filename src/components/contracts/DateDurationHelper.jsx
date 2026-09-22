@@ -12,6 +12,7 @@ const DateDurationHelper = ({
   endDate,
   durationId = '',
   durationOptions = [],
+  labels,
   onDurationChange,
   onEndDateChange
 }) => {
@@ -53,17 +54,17 @@ const DateDurationHelper = ({
     <CustomTextField
       select
       fullWidth
-      label='Renewal Term'
+      label={labels.title}
       value={durationId || ''}
       disabled={!startDate}
-      helperText='Choose a term or enter the end date manually.'
+      helperText={labels.helperText}
       onChange={selectDuration}
     >
-      <MenuItem value=''>Manual end date</MenuItem>
+      <MenuItem value=''>{labels.manualEndDate}</MenuItem>
       {parsedOptions.map(({ option, duration }) => (
         <MenuItem key={option.id || option.value} value={option.id} disabled={!duration}>
           {option.label}
-          {!duration ? ' (invalid - use manual end date)' : ''}
+          {!duration ? ` (${labels.invalidDuration})` : ''}
         </MenuItem>
       ))}
     </CustomTextField>

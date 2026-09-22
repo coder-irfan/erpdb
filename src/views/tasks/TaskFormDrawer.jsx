@@ -35,7 +35,17 @@ const emptyValues = (options, defaultProjectId = '') => ({
   due_date: ''
 })
 
-const TaskFormDrawer = ({ open, task, options, defaultProjectId = '', locale, dictionary, onClose, onSaved }) => {
+const TaskFormDrawer = ({
+  open,
+  task,
+  options,
+  defaultProjectId = '',
+  aboveDialog = false,
+  locale,
+  dictionary,
+  onClose,
+  onSaved
+}) => {
   const {
     control,
     getValues,
@@ -172,6 +182,7 @@ const TaskFormDrawer = ({ open, task, options, defaultProjectId = '', locale, di
       open={open}
       onClose={isSubmitting ? undefined : onClose}
       PaperProps={{ className: 'is-full sm:is-[680px]' }}
+      sx={aboveDialog ? { zIndex: theme => theme.zIndex.modal + 1 } : undefined}
     >
       <div className='form-surface-header flex items-start justify-between gap-4 border-be border-divider p-5'>
         <div>

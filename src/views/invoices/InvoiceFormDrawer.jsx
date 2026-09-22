@@ -281,6 +281,7 @@ const InvoiceFormDrawer = ({ open, invoice, options, locale, dictionary, onClose
           })}
           <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
             <DateDurationHelper
+              labels={dictionary.durationHelper}
               startDate={issuedDate}
               endDate={dueDate}
               durationId={durationId}

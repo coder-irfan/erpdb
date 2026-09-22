@@ -247,16 +247,18 @@ const FinanceSalaryDetailModal = ({ open, salaryId, locale, dictionary, refreshK
               <Card variant='outlined'>
                 <CardContent>
                   <Typography variant='h6' className='mb-4'>
-                    Timesheet Summary
+                    {dictionary.detailTabs.timesheet}
                   </Typography>
                   {salary.timesheet_summary ? (
                     <>
                       <div className='grid grid-cols-2 gap-3 sm:grid-cols-3'>
-                        <SummaryMetric label='Working Days' value={`${timesheetSummary.workingDays ?? '---'} Days`} />
-                        <SummaryMetric label='Payable Days' value={`${timesheetSummary.payableDays ?? '---'} Days`} />
+                        <SummaryMetric label={dictionary.detailTabs.workingDays} value={dictionary.detailTabs.days.replace('{count}', timesheetSummary.workingDays ?? '---')} />
+                        <SummaryMetric label={dictionary.detailTabs.payableDays} value={dictionary.detailTabs.days.replace('{count}', timesheetSummary.payableDays ?? '---')} />
                         <SummaryMetric
-                          label='Absent / Leave'
-                          value={`${timesheetSummary.absentDays ?? '---'} Absent · ${timesheetSummary.paidLeaveDays ?? 0} Paid Leave`}
+                          label={dictionary.detailTabs.absentLeave}
+                          value={dictionary.detailTabs.absentLeaveValue
+                            .replace('{absent}', timesheetSummary.absentDays ?? '---')
+                            .replace('{paid}', timesheetSummary.paidLeaveDays ?? 0)}
                         />
                       </div>
                       {(timesheetSummary.contractNumber || timesheetSummary.unpaidDays !== null) && (
@@ -266,7 +268,7 @@ const FinanceSalaryDetailModal = ({ open, salaryId, locale, dictionary, refreshK
                               size='small'
                               variant='tonal'
                               color='primary'
-                              label={`Contract Ref: ${timesheetSummary.contractNumber}`}
+                              label={dictionary.detailTabs.contractRef.replace('{number}', timesheetSummary.contractNumber)}
                             />
                           )}
                           {timesheetSummary.unpaidDays !== null && (
@@ -274,7 +276,7 @@ const FinanceSalaryDetailModal = ({ open, salaryId, locale, dictionary, refreshK
                               size='small'
                               variant='tonal'
                               color='warning'
-                              label={`Unpaid Days: ${timesheetSummary.unpaidDays}`}
+                              label={dictionary.detailTabs.unpaidDays.replace('{count}', timesheetSummary.unpaidDays)}
                             />
                           )}
                         </div>

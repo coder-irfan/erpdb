@@ -18,7 +18,7 @@ const FinanceLoanPrintVoucherModal = ({ open, loan, setup, locale, dictionary, o
       closeLabel={dictionary.actions.close}
       onClose={onClose}
     >
-      <FinanceLoanPrint loan={loan} setup={setup} locale={locale} />
+      <FinanceLoanPrint loan={loan} setup={setup} locale={locale} dictionary={dictionary} />
     </PrintPreviewModal>
   )
 }

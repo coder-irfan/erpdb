@@ -472,11 +472,27 @@ const getLoansReport = async ({ start, end, displayCurrency, reportRate }) => {
     orderBy: { created_at: 'desc' }
   })
 
-  let activeUsd = 0
-  let repaidUsd = 0
-  let monthlyUsd = 0
-  let issuedUsd = 0
-  let remainingUsd = 0
+  const createPortfolio = () => ({
+    activeUsd: 0,
+    repaidUsd: 0,
+    monthlyUsd: 0,
+    issuedUsd: 0,
+    remainingUsd: 0,
+    rows: []
+  })
+
+  const combined = createPortfolio()
+  const internal = createPortfolio()
+  const external = createPortfolio()
+
+  const addToPortfolio = (portfolio, row, values, isActive) => {
+    if (isActive) portfolio.activeUsd += values.remaining.usd
+    portfolio.issuedUsd += values.total.usd
+    portfolio.repaidUsd += values.repaid.usd
+    portfolio.remainingUsd += values.remaining.usd
+    portfolio.monthlyUsd += values.monthly.usd
+    portfolio.rows.push(row)
+  }
 
   const rows = records.map(record => {
     const total = convertAmount(record.total_amount, record.currency, record.exchange_rate, displayCurrency, reportRate)
@@ -508,18 +524,13 @@ const getLoansReport = async ({ start, end, displayCurrency, reportRate }) => {
     const status = optionName(record.status)
     const isActive = isActiveStatus(record.status?.value || status, ACTIVE_LOAN_STATUSES)
 
-    if (isActive) activeUsd += remaining.usd
-    issuedUsd += total.usd
-    repaidUsd += repaid.usd
-    remainingUsd += remaining.usd
-    monthlyUsd += monthly.usd
-
-    return {
+    const row = {
       id: record.id,
       loan_number: record.loan_number,
       borrower: staffName(record.staff) || record.entity_name || '',
       staff: reportStaff(record.staff),
       type: record.loan_type,
+      portfolio: record.loan_type === 'STAFF' ? 'internal' : 'external',
       currency: record.currency,
       exchange_rate: money(record.exchange_rate),
       original_total: money(record.total_amount),
@@ -531,24 +542,41 @@ const getLoansReport = async ({ start, end, displayCurrency, reportRate }) => {
       issue_date: dateKey(record.issue_date),
       status
     }
+
+    const values = { total, repaid, remaining, monthly }
+
+    addToPortfolio(combined, row, values, isActive)
+    addToPortfolio(record.loan_type === 'STAFF' ? internal : external, row, values, isActive)
+
+    return row
   })
 
-  return {
+  const normalizePortfolio = portfolio => ({
+    display_currency: displayCurrency,
     summary: {
-      active_loan_balance: money(usdToDisplay(activeUsd, displayCurrency, reportRate)),
-      total_repaid: money(usdToDisplay(repaidUsd, displayCurrency, reportRate)),
-      monthly_recovery: money(usdToDisplay(monthlyUsd, displayCurrency, reportRate)),
-      total_issued: money(usdToDisplay(issuedUsd, displayCurrency, reportRate))
+      active_loan_balance: money(usdToDisplay(portfolio.activeUsd, displayCurrency, reportRate)),
+      total_repaid: money(usdToDisplay(portfolio.repaidUsd, displayCurrency, reportRate)),
+      monthly_recovery: money(usdToDisplay(portfolio.monthlyUsd, displayCurrency, reportRate)),
+      total_issued: money(usdToDisplay(portfolio.issuedUsd, displayCurrency, reportRate))
     },
-    rows,
+    rows: portfolio.rows,
     charts: {
       distribution: {
         type: 'donut',
         labels: ['issued', 'repaid', 'remaining'],
-        series: [issuedUsd, repaidUsd, remainingUsd].map(value =>
+        series: [portfolio.issuedUsd, portfolio.repaidUsd, portfolio.remainingUsd].map(value =>
           money(usdToDisplay(value, displayCurrency, reportRate))
         )
       }
+    }
+  })
+
+  return {
+    ...normalizePortfolio(combined),
+    rows,
+    portfolios: {
+      internal: normalizePortfolio(internal),
+      external: normalizePortfolio(external)
     }
   }
 }

@@ -32,6 +32,7 @@ const EMPTY = {
 
 const ClientFormDrawer = ({ open, client, staff, countries = [], locale, dictionary, onClose, onSaved }) => {
   const activeCountries = useActiveCountries(open, countries)
+
   const countryOptions = useMemo(
     () => client?.country && !activeCountries.some(item => item.id === client.country.id)
       ? [...activeCountries, { ...client.country, disabled: true }]
@@ -193,7 +194,7 @@ const ClientFormDrawer = ({ open, client, staff, countries = [], locale, diction
                 error={Boolean(errors.country_id)}
                 helperText={errors.country_id?.message}
               >
-                {!countryOptions.length && <MenuItem disabled value=''>No active countries available</MenuItem>}
+                {!countryOptions.length && <MenuItem disabled value=''>{dictionary.form.noActiveCountries}</MenuItem>}
                 {countryOptions.map(item => <MenuItem disabled={item.disabled} key={item.id} value={item.id}>{item.label}</MenuItem>)}
               </CustomTextField>
             )}

@@ -80,6 +80,7 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
   const { currency: displayCurrency, exchangeRate, setCurrency } = useCurrency()
   const initialRate = String(toFiniteNumber(setup.usd_afn_exchange_rate) || 65)
   const [reportType, setReportType] = useState('income')
+  const [loanPortfolio, setLoanPortfolio] = useState('internal')
   const [datePreset, setDatePreset] = useState('this_year')
   const [startDate, setStartDate] = useState(initialRange.start)
   const [endDate, setEndDate] = useState(initialRange.end)
@@ -142,21 +143,24 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
     [locale]
   )
 
+  const activeData =
+    reportType === 'loans' ? data.portfolios?.[loanPortfolio] || { ...EMPTY_REPORT, display_currency: data.display_currency } : data
+
   const categoryOptions = useMemo(
     () =>
       [
         ...new Set(
-          (Array.isArray(data.rows) ? data.rows : [])
+          (Array.isArray(activeData.rows) ? activeData.rows : [])
             .filter(Boolean)
             .map(row => rowCategory(reportType, row))
             .filter(Boolean)
         )
       ].sort(),
-    [data.rows, reportType]
+    [activeData.rows, reportType]
   )
 
   const rows = useMemo(() => {
-    const sourceRows = Array.isArray(data.rows) ? data.rows.filter(Boolean) : []
+    const sourceRows = Array.isArray(activeData.rows) ? activeData.rows.filter(Boolean) : []
     const query = search.trim().toLocaleLowerCase(locale)
 
     return sourceRows.filter(row => {
@@ -168,14 +172,23 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
 
       return matchesCategory && matchesSearch
     })
-  }, [category, data.rows, locale, reportType, search])
+  }, [activeData.rows, category, locale, reportType, search])
 
   const pageRows = rows.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
   const activeReport = dictionary.tabs[reportType]
-  const printDocumentProps = { data: { ...data, rows }, setup, locale, startDate, endDate }
+
+  const printDocumentProps = {
+    data: { ...activeData, rows },
+    setup,
+    locale,
+    startDate,
+    endDate,
+    dictionary,
+    reportTitle: reportType === 'loans' ? dictionary.loanPortfolios[loanPortfolio] : undefined
+  }
 
   const stats = useMemo(() => {
-    const summary = data.summary || {}
+    const summary = activeData.summary || {}
     const currency = value => formatCurrency(value, locale, displayCurrency)
 
     const configurations = {
@@ -244,7 +257,7 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
     }
 
     return configurations[reportType]
-  }, [data.summary, dictionary.common.notAvailable, dictionary.kpis, displayCurrency, locale, reportType])
+  }, [activeData.summary, dictionary.common.notAvailable, dictionary.kpis, displayCurrency, locale, reportType])
 
   const activeFilterCount =
     Number(Boolean(search.trim())) +
@@ -558,6 +571,32 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
             />
           ))}
         </Tabs>
+        {reportType === 'loans' && (
+          <Tabs
+            value={loanPortfolio}
+            variant='scrollable'
+            scrollButtons='auto'
+            className='border-bs border-divider px-3'
+            onChange={(_, value) => {
+              setLoanPortfolio(value)
+              setCategory('')
+              setPage(0)
+            }}
+          >
+            <Tab
+              value='internal'
+              icon={<i className='tabler-user-dollar' />}
+              iconPosition='start'
+              label={dictionary.loanPortfolios.internal}
+            />
+            <Tab
+              value='external'
+              icon={<i className='tabler-building-bank' />}
+              iconPosition='start'
+              label={dictionary.loanPortfolios.external}
+            />
+          </Tabs>
+        )}
       </Card>
 
       <div className='report-print-header hidden border-b-2 border-black pb-5 text-black'>
@@ -599,7 +638,9 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
       <Card className='report-table-card border border-divider/70 shadow-sm'>
         <CardContent className='flex flex-wrap items-center justify-between gap-2'>
           <div>
-            <Typography variant='h5'>{activeReport.tableTitle}</Typography>
+            <Typography variant='h5'>
+              {reportType === 'loans' ? dictionary.loanPortfolios[`${loanPortfolio}Table`] : activeReport.tableTitle}
+            </Typography>
             <Typography variant='body2' color='text.secondary'>
               {dictionary.common.records.replace('{count}', String(rows.length))}
             </Typography>
@@ -644,7 +685,7 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
 
       <FinanceReportCharts
         tab={reportType}
-        charts={data.charts}
+        charts={activeData.charts}
         loading={loading}
         dictionary={dictionary.charts}
         locale={locale}

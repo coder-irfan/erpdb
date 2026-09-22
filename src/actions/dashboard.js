@@ -407,7 +407,7 @@ const loadWorkforceSnapshot = async ({ range, locale }) => {
   }
 }
 
-const loadOperationsAnalytics = async ({ projectWhere, range, locale, canViewAttendance }) => {
+const loadOperationsAnalytics = async ({ projectWhere, range, locale }) => {
   const createdInRange = { created_at: rangeWindow(range) }
 
   const activeWhere = {
@@ -420,18 +420,9 @@ const loadOperationsAnalytics = async ({ projectWhere, range, locale, canViewAtt
     AND: [taskScope, createdInRange, { status: { is: { value: { notIn: CLOSED_TASKS } } } }]
   }
 
-  const attendanceWhere = canViewAttendance
-    ? {
-        date: rangeWindow(range),
-        check_in_time: { not: null },
-        ...(Object.keys(projectWhere).length ? { project: { is: projectWhere } } : {})
-      }
-    : { id: '__NO_ATTENDANCE__' }
-
-  const [activeCount, pendingTasks, checkedIn, projects, activityProjects, activityTasks] = await Promise.all([
+  const [activeCount, pendingTasks, projects, activityProjects, activityTasks] = await Promise.all([
     prisma.project.count({ where: activeWhere }),
     prisma.task.count({ where: pendingTaskWhere }),
-    canViewAttendance ? prisma.hrmstafftimesheet.count({ where: attendanceWhere }) : 0,
     prisma.project.findMany({
       where: activeWhere,
       take: 6,
@@ -482,7 +473,6 @@ const loadOperationsAnalytics = async ({ projectWhere, range, locale, canViewAtt
   return {
     activeProjects: activeCount,
     pendingTasks,
-    checkedIn,
     ratio: `${activeCount}:${pendingTasks}`,
     sparkline: buckets.map(bucket => bucket.value),
     projects: projects.map(project => {
@@ -812,12 +802,7 @@ export const getDashboardData = async (payload = {}) => {
           })
         : null,
       capabilities.projects
-        ? loadOperationsAnalytics({
-            projectWhere,
-            range,
-            locale,
-            canViewAttendance: capabilities.hrm || capabilities.isProjectManager
-          })
+        ? loadOperationsAnalytics({ projectWhere, range, locale })
         : null,
       capabilities.hrm ? loadWorkforceSnapshot({ range, locale }) : null,
       loadUrgentActions({ capabilities, today, staffId: staff?.id }),

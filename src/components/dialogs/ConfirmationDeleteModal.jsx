@@ -1,5 +1,8 @@
 'use client'
 
+import { useEffect, useState } from 'react'
+
+import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
 import Dialog from '@mui/material/Dialog'
 import DialogContent from '@mui/material/DialogContent'
@@ -27,6 +30,7 @@ const ConfirmationDeleteModal = ({
   cancelText,
   locale = 'en',
   loading = false,
+  error = '',
   confirmDisabled = false,
   color = 'error',
   children,
@@ -34,12 +38,43 @@ const ConfirmationDeleteModal = ({
   onClose
 }) => {
   const shared = getSharedDictionary(locale)
+  const [internalLoading, setInternalLoading] = useState(false)
+  const [internalError, setInternalError] = useState('')
   const resolvedDescription = description || message || shared.delete.description
+  const pending = loading || internalLoading
+  const visibleError = error || internalError
   const hasItemToken = Boolean(itemName && resolvedDescription.includes('{name}'))
   const descriptionParts = hasItemToken ? resolvedDescription.split('{name}') : null
 
+  useEffect(() => {
+    if (open) setInternalError('')
+  }, [open])
+
   const handleClose = () => {
-    if (!loading) onClose?.()
+    if (!pending) onClose?.()
+  }
+
+  const handleConfirm = async () => {
+    if (pending || confirmDisabled) return
+
+    setInternalLoading(true)
+    setInternalError('')
+
+    try {
+      const result = await onConfirm?.()
+
+      if (result === false || result?.success === false) {
+        setInternalError(result?.error || shared.delete.operationFailed)
+      }
+    } catch (confirmationError) {
+      setInternalError(
+        confirmationError instanceof Error && confirmationError.message
+          ? confirmationError.message
+          : shared.delete.operationFailed
+      )
+    } finally {
+      setInternalLoading(false)
+    }
   }
 
   return (
@@ -81,12 +116,17 @@ const ConfirmationDeleteModal = ({
           </div>
         )}
         {children && <div className='mt-4 w-full text-start'>{children}</div>}
+        {visibleError && (
+          <Alert severity='error' className='mt-4 w-full text-start'>
+            {visibleError}
+          </Alert>
+        )}
         <div className='mt-6 grid w-full grid-cols-2 gap-3'>
-          <Button variant='tonal' color='secondary' onClick={handleClose} disabled={loading}>
+          <Button variant='tonal' color='secondary' onClick={handleClose} disabled={pending}>
             {cancelText || shared.actions.cancel}
           </Button>
-          <Button variant='contained' color={color} onClick={onConfirm} disabled={loading || confirmDisabled} autoFocus>
-            <LoadingButtonContent loading={loading} loadingLabel={confirmText || shared.actions.delete}>
+          <Button variant='contained' color={color} onClick={handleConfirm} disabled={pending || confirmDisabled} autoFocus>
+            <LoadingButtonContent loading={pending} loadingLabel={confirmText || shared.actions.delete}>
               {confirmText || shared.actions.delete}
             </LoadingButtonContent>
           </Button>

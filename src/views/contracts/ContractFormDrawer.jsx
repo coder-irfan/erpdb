@@ -34,6 +34,8 @@ const getDefaultStatus = statuses =>
   statuses[0]?.id ||
   ''
 
+const getDefaultOption = options => options.find(option => option.is_default)?.id || options[0]?.id || ''
+
 const SectionTitle = ({ children }) => children
 
 const getEmptyValues = formOptions => ({
@@ -48,7 +50,7 @@ const getEmptyValues = formOptions => ({
   staff_id: '',
   title: '',
   contract_type_id: '',
-  template_id: '',
+  template_id: getDefaultOption(formOptions.templates || []),
   contract_duration: '',
   legal_clause_ids: (formOptions.clauses || []).filter(clause => clause.is_default).map(clause => clause.id),
   termination_reason: '',
@@ -196,7 +198,7 @@ const ContractFormDrawer = ({
             ...initialValues,
             staff_id: initialValues.staff_id || '',
             contract_type_id: initialValues.contract_type_id || '',
-            template_id: initialValues.template_id || '',
+            template_id: initialValues.template_id || getDefaultOption(formOptions.templates || []),
             contract_duration: initialValues.contract_duration || initialValues.duration_id || '',
             legal_clause_ids: Array.isArray(initialValues.legal_clause_ids) ? initialValues.legal_clause_ids : [],
             currency: initialValues.currency || formOptions.baseCurrency || 'AFN',
@@ -266,6 +268,7 @@ const ContractFormDrawer = ({
           select
           value={field.value || ''}
           label={label}
+          required={['contract_type_id', 'template_id', 'status_id'].includes(name)}
           error={Boolean(errors[name])}
           helperText={errors[name]?.message}
           slotProps={{
@@ -277,7 +280,7 @@ const ContractFormDrawer = ({
         >
           {!options.length && (
             <MenuItem disabled value=''>
-              No active countries/options available
+              {dictionary.form.noActiveOptions}
             </MenuItem>
           )}
           {options.map(option => (
@@ -304,7 +307,7 @@ const ContractFormDrawer = ({
           renderInput={params => (
             <CustomTextField
               {...params}
-              label='Customer / Client'
+              label={dictionary.fields.customerClient}
               error={Boolean(errors.client_id)}
               helperText={errors.client_id?.message}
             />
@@ -329,8 +332,8 @@ const ContractFormDrawer = ({
           renderInput={params => (
             <CustomTextField
               {...params}
-              label='Select Legal Clauses to Include'
-              helperText='Selected clauses are saved into the contract document snapshot.'
+              label={dictionary.fields.legalClauses}
+              helperText={dictionary.form.legalClausesHelp}
               error={Boolean(errors.legal_clause_ids)}
             />
           )}
@@ -363,7 +366,7 @@ const ContractFormDrawer = ({
         <FormSectionCards
           labels={[dictionary.form.generalSection, dictionary.form.termsSection, dictionary.form.financialSection]}
         >
-          {targetCategory === 'OTHERS' && <SectionTitle>Third-Party Details</SectionTitle>}
+          {targetCategory === 'OTHERS' && <SectionTitle>{dictionary.form.thirdPartySection}</SectionTitle>}
 
           {targetCategory === 'HRM' && (
             <>
@@ -401,6 +404,7 @@ const ContractFormDrawer = ({
                   slotProps: { inputLabel: { shrink: true } }
                 })}
                 <DateDurationHelper
+                  labels={dictionary.durationHelper}
                   startDate={startDate}
                   endDate={endDate}
                   durationId={durationId}
@@ -432,10 +436,10 @@ const ContractFormDrawer = ({
               {clientField}
               {selectField(
                 'lead_id',
-                'Linked Lead (Optional)',
+                dictionary.fields.linkedLead,
                 (formOptions.leads || []).map(lead => ({ ...lead, label: lead.title }))
               )}
-              {selectField('template_id', 'Agreement Template', formOptions.templates || [])}
+              {selectField('template_id', dictionary.fields.agreementTemplate, formOptions.templates || [])}
               {legalClausesField}
               {field('title', dictionary.fields.title)}
             </>
@@ -481,37 +485,40 @@ const ContractFormDrawer = ({
                         </div>
                       </li>
                     )}
-                    renderInput={params => <CustomTextField {...params} label='Select Existing Vendor (Optional)' />}
+                    renderInput={params => (
+                      <CustomTextField {...params} label={dictionary.fields.existingVendor} />
+                    )}
                   />
                 )}
               />
               <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
-                {field('vendor_name', 'Third-Party Company / Vendor Name', {
+                {field('vendor_name', dictionary.fields.vendorName, {
                   required: true
                 })}
-                {field('vendor_contact_name', 'Vendor Representative / Contact Person', { required: true })}
-                {field('vendor_contact_email', 'Vendor Contact Email', { required: true, type: 'email' })}
-                {field('vendor_phone', 'Vendor Contact Phone')}
+                {field('vendor_contact_name', dictionary.fields.vendorRepresentative, { required: true })}
+                {field('vendor_contact_email', dictionary.fields.vendorEmail, { required: true, type: 'email' })}
+                {field('vendor_phone', dictionary.fields.vendorPhone)}
               </div>
-              {field('vendor_address', 'Vendor Address', { multiline: true, minRows: 2 })}
+              {field('vendor_address', dictionary.fields.vendorAddress, { multiline: true, minRows: 2 })}
             </>
           )}
 
-          {targetCategory === 'OTHERS' && <SectionTitle>Contract Details</SectionTitle>}
+          {targetCategory === 'OTHERS' && <SectionTitle>{dictionary.form.contractDetailsSection}</SectionTitle>}
 
           {targetCategory === 'OTHERS' && (
             <>
-              {field('title', 'Agreement Title / Subject')}
-              {selectField('template_id', 'Contract Template', formOptions.templates || [])}
+              {field('title', dictionary.fields.agreementTitle)}
+              {selectField('template_id', dictionary.fields.template, formOptions.templates || [])}
               {legalClausesField}
               <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
-                {selectField('contract_type_id', 'Contract Type', typeOptions)}
-                {selectField('country_id', 'Country / Jurisdiction', countryOptions)}
+                {selectField('contract_type_id', dictionary.fields.contractType, typeOptions)}
+                {selectField('country_id', dictionary.fields.countryJurisdiction, countryOptions)}
                 {field('start_date', dictionary.fields.startDate, {
                   type: 'date',
                   slotProps: { inputLabel: { shrink: true } }
                 })}
                 <DateDurationHelper
+                  labels={dictionary.durationHelper}
                   startDate={startDate}
                   endDate={endDate}
                   durationId={durationId}
@@ -526,13 +533,12 @@ const ContractFormDrawer = ({
                 })}
                 {selectField(
                   'account_manager_id',
-                  'Internal Owner / Responsible Lead',
+                  dictionary.fields.internalOwner,
                   (formOptions.staff || []).map(person => ({
                     ...person,
                     label: `${person.full_name}${person.position ? ` - ${person.position}` : ''}`
                   }))
                 )}
-                {selectField('country_id', 'Country / Jurisdiction', countryOptions)}
               </div>
             </>
           )}
@@ -540,12 +546,13 @@ const ContractFormDrawer = ({
           {targetCategory === 'CUSTOMER' && (
             <>
               <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
-                {selectField('contract_type_id', 'Contract Type', typeOptions)}
+                {selectField('contract_type_id', dictionary.fields.contractType, typeOptions)}
                 {field('start_date', dictionary.fields.startDate, {
                   type: 'date',
                   slotProps: { inputLabel: { shrink: true } }
                 })}
                 <DateDurationHelper
+                  labels={dictionary.durationHelper}
                   startDate={startDate}
                   endDate={endDate}
                   durationId={durationId}
@@ -596,12 +603,12 @@ const ContractFormDrawer = ({
             </>
           )}
 
-          {targetCategory === 'OTHERS' && <SectionTitle>Financial &amp; Status</SectionTitle>}
+          {targetCategory === 'OTHERS' && <SectionTitle>{dictionary.form.financialStatusSection}</SectionTitle>}
 
           {targetCategory === 'OTHERS' && (
             <>
               <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
-                {field('total_amount', 'Contract Amount', {
+                {field('total_amount', dictionary.fields.contractAmount, {
                   type: 'number',
                   inputProps: { min: 0, step: '0.01' }
                 })}
@@ -645,11 +652,11 @@ const ContractFormDrawer = ({
 
           {selectedStatus?.value === 'TERMINATED' && (
             <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
-              {field('termination_date', 'Termination Date', {
+              {field('termination_date', dictionary.fields.terminationDate, {
                 type: 'date',
                 slotProps: { inputLabel: { shrink: true } }
               })}
-              {field('termination_reason', 'Termination Reason', {
+              {field('termination_reason', dictionary.fields.terminationReason, {
                 multiline: true,
                 minRows: 3
               })}

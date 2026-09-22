@@ -60,7 +60,7 @@ const OthersContractTableView = ({
       actions={[
         { label: dictionary.actions.view, icon: 'tabler-eye', onClick: () => onView(contract) },
         canPrint && {
-          label: dictionary.actions.printDocument || 'Print Document',
+          label: dictionary.actions.printDocument,
           icon: 'tabler-printer',
           onClick: () => onPrint(contract)
         },
@@ -117,7 +117,7 @@ const OthersContractTableView = ({
         mobileMetadata={[
           {
             id: 'vendor',
-            label: 'Vendor',
+            label: dictionary.table.vendor,
             render: contract => (
               <div className='flex items-center gap-2'>
                 <UserAvatar user={{ name: contract.vendor?.company_name || contract.title }} size={32} />
@@ -125,17 +125,21 @@ const OthersContractTableView = ({
               </div>
             )
           },
-          { id: 'type', label: 'Contract Purpose', render: contract => contract.contract_type.label },
-          { id: 'template', label: 'Contract Template', render: contract => contract.template?.label || '—' },
-          { id: 'owner', label: 'Internal Owner', render: contract => contract.account_manager?.full_name || '—' },
+          { id: 'type', label: dictionary.table.contractPurpose, render: contract => contract.contract_type.label },
+          { id: 'template', label: dictionary.table.template, render: contract => contract.template?.label || '—' },
+          {
+            id: 'owner',
+            label: dictionary.table.internalOwner,
+            render: contract => contract.account_manager?.full_name || '—'
+          },
           {
             id: 'duration',
-            label: 'Contract Duration',
+            label: dictionary.table.duration,
             render: contract => `${toDateInputValue(contract.start_date)} \u2192 ${toDateInputValue(contract.end_date)}`
           },
           {
             id: 'amount',
-            label: 'Total Amount',
+            label: dictionary.table.amount,
             render: contract => (
               <DualCurrencyAmount
                 amount={contract.total_amount}
@@ -149,8 +153,8 @@ const OthersContractTableView = ({
         ]}
         emptyState={{
           icon: 'tabler-building-store',
-          title: 'No other contracts found',
-          description: 'Create a vendor, lease, or miscellaneous contract or adjust the filters.',
+          title: dictionary.empty.othersTitle,
+          description: dictionary.empty.othersDescription,
           actionLabel: canCreate ? dictionary.actions.add : undefined,
           onAction: canCreate ? onAdd : undefined
         }}
@@ -159,14 +163,14 @@ const OthersContractTableView = ({
           <table className={tableStyles.table}>
             <thead>
               <tr>
-                <th>Contract</th>
-                <th>Vendor</th>
-                <th>Contract Purpose</th>
-                <th>Contract Template</th>
-                <th>Duration</th>
-                <th>Internal Owner</th>
-                <th className='text-end'>Amount</th>
-                <th>Status</th>
+                <th>{dictionary.table.contract}</th>
+                <th>{dictionary.table.vendor}</th>
+                <th>{dictionary.table.contractPurpose}</th>
+                <th>{dictionary.table.template}</th>
+                <th>{dictionary.table.duration}</th>
+                <th>{dictionary.table.internalOwner}</th>
+                <th className='text-end'>{dictionary.table.amount}</th>
+                <th>{dictionary.table.status}</th>
                 <th className='text-end'>{dictionary.table.actions}</th>
               </tr>
             </thead>
@@ -177,8 +181,8 @@ const OthersContractTableView = ({
                 <TableEmptyStateRow
                   colSpan={9}
                   icon='tabler-building-store'
-                  title='No other contracts found'
-                  description='Create a vendor, lease, or miscellaneous contract or adjust the filters.'
+                  title={dictionary.empty.othersTitle}
+                  description={dictionary.empty.othersDescription}
                   actionLabel={canCreate ? dictionary.actions.add : null}
                   onAction={canCreate ? onAdd : null}
                 />

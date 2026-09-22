@@ -18,6 +18,7 @@ import {
   generateMonthlyPayroll,
   getFinanceSalaries,
   getFinanceSalaryOptions,
+  markAllSalariesPaid,
   markSalaryPaid
 } from '@/actions/financeSalary'
 import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
@@ -58,8 +59,12 @@ const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/
 const EMPTY_DATA = {
   salaries: [],
   totalCount: 0,
+  payoutCount: 0,
+  payableCount: 0,
+  blockedPaymentCount: 0,
   hasGeneratedPayroll: false,
   hasDraftPayroll: false,
+  allSalariesFinalized: false,
   isPayrollFinalized: false,
   baseCurrency: 'AFN',
   summary: { total: 0, paid: 0, pending: 0, loanDeductions: 0 },
@@ -101,6 +106,9 @@ const FinanceSalaryView = ({
   const [payTarget, setPayTarget] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [busyId, setBusyId] = useState(null)
+  const [bulkPayOpen, setBulkPayOpen] = useState(false)
+  const [bulkPaying, setBulkPaying] = useState(false)
+  const [bulkPayError, setBulkPayError] = useState('')
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -194,6 +202,33 @@ const FinanceSalaryView = ({
     setBusyId(null)
   }
 
+  const payAll = async () => {
+    setBulkPaying(true)
+    setBulkPayError('')
+
+    try {
+      const result = await markAllSalariesPaid(month, { locale })
+
+      if (!result.success) {
+        setBulkPayError(result.error || dictionary.messages.operationFailed)
+
+        return result
+      }
+
+      toast.success(result.message)
+      setBulkPayOpen(false)
+      await refresh()
+
+      return result
+    } catch {
+      setBulkPayError(dictionary.messages.operationFailed)
+
+      return { success: false, error: dictionary.messages.operationFailed }
+    } finally {
+      setBulkPaying(false)
+    }
+  }
+
   const selectMonth = value => {
     setMonthInput(value)
 
@@ -210,6 +245,7 @@ const FinanceSalaryView = ({
   const payrollGenerated = data.hasGeneratedPayroll
   const ongoingMonth = data.payoutContext.currentDate?.slice(0, 7) || currentMonth()
   const activeOrFuturePeriod = month >= ongoingMonth
+  const canMarkAllPaid = canPay && data.allSalariesFinalized && !activeOrFuturePeriod
 
   const localeTag = LOCALE_TAGS[locale] || LOCALE_TAGS.en
 
@@ -335,6 +371,21 @@ const FinanceSalaryView = ({
                         ? dictionary.actions.finalize.replace('{month}', selectedMonthLabel)
                         : dictionary.actions.generate.replace('{month}', selectedMonthLabel)}
                 </LoadingButtonContent>
+              </Button>
+            )}
+            {canMarkAllPaid && (
+              <Button
+                data-tour='primary-action-btn'
+                variant='contained'
+                color='success'
+                startIcon={<i className='tabler-cash-check' />}
+                disabled={bulkPaying}
+                onClick={() => {
+                  setBulkPayError('')
+                  setBulkPayOpen(true)
+                }}
+              >
+                {dictionary.actions.markAllPaid}
               </Button>
             )}
           </div>
@@ -469,6 +520,25 @@ const FinanceSalaryView = ({
           </div>
         </DialogContent>
       </Dialog>
+      <ConfirmationDeleteModal
+        open={bulkPayOpen}
+        title={dictionary.pay.bulkTitle}
+        description={dictionary.pay.bulkDescription
+          .replace('{count}', String(data.payoutCount))
+          .replace('{eligible}', String(data.payableCount))
+          .replace('{skipped}', String(data.blockedPaymentCount))
+          .replace('{month}', selectedMonthLabel)}
+        confirmText={dictionary.pay.bulkConfirm}
+        cancelText={dictionary.actions.cancel}
+        color='success'
+        loading={bulkPaying}
+        error={bulkPayError}
+        onConfirm={payAll}
+        onClose={() => {
+          setBulkPayError('')
+          setBulkPayOpen(false)
+        }}
+      />
       <ConfirmationDeleteModal
         open={Boolean(deleteTarget)}
         title={dictionary.delete.title}

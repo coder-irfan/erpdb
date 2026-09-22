@@ -85,10 +85,10 @@ const LeaveTypeForm = ({ open, option, locale, dictionary, onClose, onSaved }) =
           <CustomTextField
             fullWidth
             type='number'
-            label='Default Allowed Days per Year'
+            label={dictionary.leaveTypes.fields.allowedDays}
             inputProps={{ min: 0, max: 999, step: 0.5 }}
             error={Boolean(errors.allowed_days_per_year)}
-            helperText={errors.allowed_days_per_year?.message || 'Used to enforce each employee’s yearly balance.'}
+            helperText={errors.allowed_days_per_year?.message || dictionary.leaveTypes.fields.allowedDaysHelp}
             disabled={isSubmitting}
             {...register('allowed_days_per_year')}
           />

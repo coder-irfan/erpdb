@@ -23,6 +23,7 @@ import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
 import { formatCurrency } from '@/utils/formatCurrency'
 import { formatStatusLabel } from '@/utils/formatStatusLabel'
 import { getAvailableStaffUsers, getStaffList, getStaffStats, updateStaffStatus } from '@/actions/hrm/staff'
+import ContractFormDrawer from '@/views/contracts/ContractFormDrawer'
 
 import StaffDetailModal from './StaffDetailModal'
 import StaffDrawer from './StaffDrawer'
@@ -68,6 +69,8 @@ const StaffListTable = ({
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [editingStaff, setEditingStaff] = useState(null)
   const [detailStaffId, setDetailStaffId] = useState(null)
+  const [pendingContractStaff, setPendingContractStaff] = useState(null)
+  const [contractStaff, setContractStaff] = useState(null)
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -178,13 +181,17 @@ const StaffListTable = ({
         if (!result.success) {
           toast.error(result.error)
 
-          return
+          return result
         }
 
         toast.success(result.message)
         await refreshData()
+
+        return result
       } catch {
         toast.error(dictionary.messages.operationFailed)
+
+        return { success: false, error: dictionary.messages.operationFailed }
       } finally {
         setBusyStaffId(null)
       }
@@ -438,10 +445,29 @@ const StaffListTable = ({
         locale={locale}
         dictionary={dictionary}
         contractDictionary={contractDictionary}
-        contractFormDictionary={contractFormDictionary}
-        contractFormOptions={contractFormOptions}
         detailPermissions={{ ...detailPermissions, assignContracts: canAssignContract }}
+        onAssignContract={employee => {
+          setPendingContractStaff(employee)
+          setDetailStaffId(null)
+        }}
+        onExited={() => {
+          if (!pendingContractStaff) return
+
+          setContractStaff(pendingContractStaff)
+          setPendingContractStaff(null)
+        }}
         onClose={() => setDetailStaffId(null)}
+      />
+      <ContractFormDrawer
+        open={Boolean(contractStaff)}
+        contract={null}
+        formOptions={contractFormOptions}
+        locale={locale}
+        dictionary={contractFormDictionary}
+        contractContext='HRM'
+        initialValues={{ staff_id: contractStaff?.id || '' }}
+        onClose={() => setContractStaff(null)}
+        onSaved={refreshData}
       />
     </div>
   )

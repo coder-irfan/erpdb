@@ -15,7 +15,8 @@ const parsePaymentDetails = value => {
   }
 }
 
-const FinanceIncomePrint = ({ income, setup, locale }) => {
+const FinanceIncomePrint = ({ income, setup, locale, dictionary }) => {
+  const print = dictionary.print
   const payer = income.client?.company_name || income.client?.primary_contact_name || 'N/A'
   const legacyDetails = parsePaymentDetails(income.pay_details)
   const createdYear = new Date(income.created_at).getUTCFullYear()
@@ -49,31 +50,31 @@ const FinanceIncomePrint = ({ income, setup, locale }) => {
 
   return (
     <PrintLayout
-      title='OFFICIAL PAYMENT RECEIPT'
+      title={print.title}
       documentNumber={voucherNumber}
       date={paymentDate}
       setup={setup}
       metadata={[
-        { label: 'Invoice Reference', value: invoiceReference },
-        { label: 'Payment Reference', value: paymentReference },
-        { label: 'Status', value: income.status }
+        { label: print.invoiceReference, value: invoiceReference },
+        { label: print.paymentReference, value: paymentReference },
+        { label: dictionary.fields.status, value: income.status }
       ]}
-      recipientLabel='Payer Signature / Stamp'
+      recipientLabel={print.payerSignature}
       recipientName={payer}
       authorizedName={income.received_by?.full_name}
-      authorizedTitle={income.received_by?.position || 'Received By / Cashier'}
-      labels={{ authorizedRepresentative: 'Received By Signature & Cashier Stamp', recipientSignature: 'Payer Signature / Stamp' }}
+      authorizedTitle={income.received_by?.position || print.receivedByCashier}
+      labels={{ authorizedRepresentative: print.cashierSignature, recipientSignature: print.payerSignature }}
     >
       <div className='flex flex-col gap-5 pb-2 text-xs'>
         <section>
-          <h2 className='enterprise-section-title'>Payer & Collection Details</h2>
+          <h2 className='enterprise-section-title'>{print.payerDetails}</h2>
           <div className='grid grid-cols-2 gap-4'>
             {[
-              ['Received From', payer],
-              ['Category / Income Type', income.income_type?.label || 'N/A'],
-              ['Associated Project', income.project?.title || 'N/A'],
-              ['Contract Ref', income.contract?.contract_number || 'N/A'],
-              ['Collected / Received By', receiver]
+              [print.receivedFrom, payer],
+              [print.incomeCategory, income.income_type?.label || dictionary.common.notAvailable],
+              [print.associatedProject, income.project?.title || dictionary.common.notAvailable],
+              [print.contractRef, income.contract?.contract_number || dictionary.common.notAvailable],
+              [print.collectedBy, receiver]
             ].map(([label, value]) => (
               <div key={label} className='rounded border border-gray-200 bg-gray-50/50 p-3'>
                 <p className='text-[10px] font-semibold uppercase text-gray-500'>{label}</p>
@@ -84,14 +85,14 @@ const FinanceIncomePrint = ({ income, setup, locale }) => {
         </section>
 
         <section>
-          <h2 className='enterprise-section-title'>Payment Breakdown</h2>
+          <h2 className='enterprise-section-title'>{print.paymentBreakdown}</h2>
           <table className='w-full border-collapse'>
             <thead>
               <tr className='bg-gray-50'>
-                <th className='border border-gray-200 p-2 text-start'>Description / Reason</th>
-                <th className='border border-gray-200 p-2 text-end'>Total Amount</th>
-                <th className='border border-gray-200 p-2 text-end'>Amount Paid</th>
-                <th className='border border-gray-200 p-2 text-end'>Outstanding Balance</th>
+                <th className='border border-gray-200 p-2 text-start'>{print.descriptionReason}</th>
+                <th className='border border-gray-200 p-2 text-end'>{dictionary.fields.totalAmount}</th>
+                <th className='border border-gray-200 p-2 text-end'>{dictionary.fields.paidAmount}</th>
+                <th className='border border-gray-200 p-2 text-end'>{dictionary.fields.remainingAmount}</th>
               </tr>
             </thead>
             <tbody>
@@ -110,18 +111,18 @@ const FinanceIncomePrint = ({ income, setup, locale }) => {
 
         <section className='ms-auto w-full max-w-[92mm] rounded border border-gray-200 text-xs'>
           <div className='flex justify-between border-b border-gray-200 p-2'>
-            <span>Total Received Amount</span>
+            <span>{print.totalReceived}</span>
             <strong>{formatCurrency(income.paid_amount, locale, income.currency)}</strong>
           </div>
           {income.currency !== baseCurrency && (
             <div className='flex justify-between border-b border-gray-200 p-2'>
-              <span>Base Equivalent</span>
+              <span>{print.baseEquivalent}</span>
               <strong>{formatCurrency(receivedBase, locale, baseCurrency)}</strong>
             </div>
           )}
           {hasBalance && (
             <div className='flex justify-between p-2'>
-              <span>Next Payment Due</span>
+              <span>{print.nextPaymentDue}</span>
               <strong>{toDateInputValue(income.remind_date) || 'N/A'}</strong>
             </div>
           )}

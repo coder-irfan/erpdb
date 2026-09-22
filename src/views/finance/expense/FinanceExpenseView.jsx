@@ -364,12 +364,12 @@ const FinanceExpenseView = ({
       />
       <FinancePrintDialog
         open={Boolean(printTarget)}
-        title='PAYMENT / EXPENSE VOUCHER'
+        title={dictionary.print.title}
         printLabel={dictionary.actions.printVoucher}
         closeLabel={dictionary.actions.close}
         onClose={() => setPrintTarget(null)}
       >
-        {printTarget && <FinanceExpensePrint expense={printTarget} setup={setup} locale={locale} />}
+        {printTarget && <FinanceExpensePrint expense={printTarget} setup={setup} locale={locale} dictionary={dictionary} />}
       </FinancePrintDialog>
       <ConfirmationDeleteModal
         open={Boolean(deleteTarget)}

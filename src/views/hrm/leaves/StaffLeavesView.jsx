@@ -79,6 +79,7 @@ const StaffLeavesView = ({ locale, dictionary }) => {
   const [viewingLeave, setViewingLeave] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [approvalTarget, setApprovalTarget] = useState(null)
+  const [approvalError, setApprovalError] = useState('')
 
   const loadLeaves = useCallback(async () => {
     setLoading(true)
@@ -147,40 +148,45 @@ const StaffLeavesView = ({ locale, dictionary }) => {
       if (!response.ok || !result.success) {
         toast.error(result.error || dictionary.messages.operationFailed)
 
-        return false
+        return { success: false, error: result.error || dictionary.messages.operationFailed }
       }
 
       toast.success(result.message)
       await loadLeaves()
 
-      return true
+      return result
     } catch {
       toast.error(dictionary.messages.operationFailed)
 
-      return false
+      return { success: false, error: dictionary.messages.operationFailed }
     } finally {
       setBusyId(null)
     }
   }
 
-  const approveLeave = leave => {
+  const approveLeave = async leave => {
     const endDate = String(leave.end_date || '').slice(0, 10)
 
     if (endDate && endDate < getKabulToday()) {
+      setApprovalError('')
       setApprovalTarget(leave)
 
-      return
+      return true
     }
 
-    void updateStatus(leave, 'APPROVED')
+    return updateStatus(leave, 'APPROVED')
   }
 
   const confirmPastLeaveApproval = async () => {
     if (!approvalTarget) return
 
-    const approved = await updateStatus(approvalTarget, 'APPROVED')
+    setApprovalError('')
+    const result = await updateStatus(approvalTarget, 'APPROVED')
 
-    if (approved) setApprovalTarget(null)
+    if (result.success) setApprovalTarget(null)
+    else setApprovalError(result.error || dictionary.messages.operationFailed)
+
+    return result
   }
 
   const deleteLeave = async () => {
@@ -579,8 +585,12 @@ const StaffLeavesView = ({ locale, dictionary }) => {
         cancelText={dictionary.actions.cancel}
         color='warning'
         loading={busyId === approvalTarget?.id}
+        error={approvalError}
         onConfirm={confirmPastLeaveApproval}
-        onClose={() => setApprovalTarget(null)}
+        onClose={() => {
+          setApprovalError('')
+          setApprovalTarget(null)
+        }}
       />
 
       <ConfirmationDeleteModal

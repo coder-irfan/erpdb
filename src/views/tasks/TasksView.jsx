@@ -67,6 +67,14 @@ const TasksView = ({
   const [deleting, setDeleting] = useState(false)
   const [statusUpdating, setStatusUpdating] = useState(null)
   const [refreshKey, setRefreshKey] = useState(0)
+  const scopedProjectId = fixedProjectId || projectId
+
+  useEffect(() => {
+    if (!fixedProjectId) return
+
+    setProjectId(fixedProjectId)
+    setPage(0)
+  }, [fixedProjectId])
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -85,7 +93,7 @@ const TasksView = ({
       page: page + 1,
       limit: rowsPerPage,
       search,
-      projectId,
+      projectId: scopedProjectId,
       priorityId,
       statusId,
       assigneeId,
@@ -101,7 +109,7 @@ const TasksView = ({
     locale,
     page,
     priorityId,
-    projectId,
+    scopedProjectId,
     rowsPerPage,
     search,
     statusId,
@@ -346,6 +354,7 @@ const TasksView = ({
             : options
         }
         defaultProjectId={fixedProjectId}
+        aboveDialog={embedded}
         locale={locale}
         dictionary={dictionary}
         onClose={() => setFormOpen(false)}

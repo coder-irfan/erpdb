@@ -66,7 +66,7 @@ const FinanceSalaryTable = ({
           salary.timesheet_month < activeMonth && {
             label: dictionary.actions.markPaid,
             icon: 'tabler-circle-check',
-            disabled: busyId === salary.id,
+            disabled: busyId === salary.id || !salary.contract_payable,
             onClick: () => onPay(salary)
           },
         canDelete &&
@@ -91,7 +91,14 @@ const FinanceSalaryTable = ({
           <div className='flex min-is-0 items-center gap-3'>
             <UserAvatar user={salary.staff} size={40} />
             <div className='min-is-0'>
-              <Typography className='truncate font-medium'>{salary.staff.full_name}</Typography>
+              <div className='flex flex-wrap items-center gap-1.5'>
+                <Typography className='truncate font-medium'>{salary.staff.full_name}</Typography>
+                {salary.status === 'FINALIZED' && !salary.contract_payable && (
+                  <Tooltip title={dictionary.contract.missingTooltip}>
+                    <Chip size='small' variant='tonal' color='warning' label={dictionary.contract.missingBadge} />
+                  </Tooltip>
+                )}
+              </div>
               <Typography variant='caption' color='text.secondary' className='block truncate'>
                 {salary.staff.position}
               </Typography>
@@ -207,6 +214,17 @@ const FinanceSalaryTable = ({
                           <Typography className='max-is-[190px] truncate font-medium'>
                             {salary.staff.full_name}
                           </Typography>
+                          {salary.status === 'FINALIZED' && !salary.contract_payable && (
+                            <Tooltip title={dictionary.contract.missingTooltip}>
+                              <Chip
+                                size='small'
+                                variant='tonal'
+                                color='warning'
+                                label={dictionary.contract.missingBadge}
+                                className='mt-1'
+                              />
+                            </Tooltip>
+                          )}
                           <Typography
                             variant='caption'
                             color='text.secondary'

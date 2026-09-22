@@ -206,7 +206,11 @@ const LeaveTypeTable = ({ initialResult, initialError, canCreate, canUpdate, can
           )}
           renderMobileActions={renderOptionActions}
           mobileMetadata={[
-            { id: 'allowance', label: 'Yearly allowance', render: option => `${option.allowed_days_per_year ?? 0} days` },
+            {
+              id: 'allowance',
+              label: dictionary.leaveTypes.table.yearlyAllowance,
+              render: option => dictionary.leaveTypes.table.days.replace('{count}', option.allowed_days_per_year ?? 0)
+            },
             {
               id: 'created',
               label: dictionary.common.createdDate,
@@ -227,7 +231,7 @@ const LeaveTypeTable = ({ initialResult, initialError, canCreate, canUpdate, can
               <tr>
                 <th>{dictionary.leaveTypes.table.title}</th>
                 <th>{dictionary.leaveTypes.table.description}</th>
-                <th>Yearly allowance</th>
+                <th>{dictionary.leaveTypes.table.yearlyAllowance}</th>
                 <th>{dictionary.common.status}</th>
                 <th>{dictionary.common.createdDate}</th>
                 <th className='text-end'>{dictionary.common.actions}</th>

@@ -205,15 +205,15 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
             />
           ) : (
             <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
-              {field('entity_name', 'Lender Name / Entity')}
+              {field('entity_name', dictionary.fields.lenderName)}
               <Controller
                 name='lender_type'
                 control={control}
                 render={({ field }) => (
-                  <CustomTextField {...field} select label='Lender Type'>
-                    <MenuItem value='BANK'>Bank</MenuItem>
-                    <MenuItem value='EXTERNAL_BUSINESS'>External Business</MenuItem>
-                    <MenuItem value='OWNER'>Director / Owner Loan</MenuItem>
+                  <CustomTextField {...field} select label={dictionary.fields.lenderType}>
+                    <MenuItem value='BANK'>{dictionary.lenderTypes.BANK}</MenuItem>
+                    <MenuItem value='EXTERNAL_BUSINESS'>{dictionary.lenderTypes.EXTERNAL_BUSINESS}</MenuItem>
+                    <MenuItem value='OWNER'>{dictionary.lenderTypes.OWNER}</MenuItem>
                   </CustomTextField>
                 )}
               />
@@ -247,18 +247,18 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
               type: 'date',
               slotProps: { inputLabel: { shrink: true } }
             })}
-            {field('repayment_start_date', 'Repayment Start Date', {
+            {field('repayment_start_date', dictionary.fields.repaymentStartDate, {
               type: 'date',
               slotProps: { inputLabel: { shrink: true } }
             })}
             {loanType === 'CORPORATE' && (
               <>
-                {field('annual_interest_rate', 'Annual Interest Rate (%)', {
+                {field('annual_interest_rate', dictionary.fields.interestRate, {
                   type: 'number',
                   inputProps: { min: 0, step: '0.0001' }
                 })}
-                {field('tenure_months', 'Tenure (Months)', { type: 'number', inputProps: { min: 1, step: 1 } })}
-                {field('disbursement_bank_account', 'Disbursement Bank Account')}
+                {field('tenure_months', dictionary.fields.tenureMonths, { type: 'number', inputProps: { min: 1, step: 1 } })}
+                {field('disbursement_bank_account', dictionary.fields.disbursementAccount)}
               </>
             )}
           </div>
@@ -269,7 +269,7 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
               render={({ field }) => (
                 <FormControlLabel
                   control={<Switch checked={field.value} onChange={event => field.onChange(event.target.checked)} />}
-                  label='Auto-Deduct from Payslip'
+                  label={dictionary.fields.autoDeduct}
                 />
               )}
             />
@@ -291,7 +291,7 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
                 </div>
                 <div>
                   <Typography variant='caption' color='text.secondary'>
-                    AFN Base Amount / USD Equivalent
+                    {dictionary.form.baseEquivalent}
                   </Typography>
                   <Typography className='font-semibold text-primary'>
                     <DualCurrencyAmount
@@ -310,21 +310,21 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
             <Card variant='outlined'>
               <CardContent>
                 <Typography variant='h6' className='mb-3'>
-                  Calculated Amortization Schedule
+                  {dictionary.form.amortizationSchedule}
                 </Typography>
                 <Typography variant='body2' color='text.secondary' className='mb-3'>
-                  Amounts shown in {currency}
+                  {dictionary.form.amountsIn.replace('{currency}', currency)}
                 </Typography>
                 <div className='max-h-72 overflow-auto'>
                   <table className='w-full text-sm'>
                     <thead>
                       <tr>
                         <th className='p-2 text-start'>#</th>
-                        <th className='p-2 text-start'>Due</th>
-                        <th className='p-2 text-end'>Principal</th>
-                        <th className='p-2 text-end'>Interest</th>
-                        <th className='p-2 text-end'>Payment</th>
-                        <th className='p-2 text-end'>Balance</th>
+                        <th className='p-2 text-start'>{dictionary.schedule.due}</th>
+                        <th className='p-2 text-end'>{dictionary.schedule.principal}</th>
+                        <th className='p-2 text-end'>{dictionary.schedule.interest}</th>
+                        <th className='p-2 text-end'>{dictionary.schedule.payment}</th>
+                        <th className='p-2 text-end'>{dictionary.schedule.balance}</th>
                       </tr>
                     </thead>
                     <tbody>

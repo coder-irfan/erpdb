@@ -36,18 +36,18 @@ const TimesheetDetailDialog = ({ record, open, dictionary, onClose }) => {
           label={formatStatusLabel(record.status, dictionary.status[record.status])}
         />
         <div className='grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3'>
-          <Item label='Date' value={record.date} />
-          <Item label='Check in' value={record.check_in_time} />
-          <Item label='Check out' value={record.check_out_time} />
+          <Item label={dictionary.fields.date} value={record.date} />
+          <Item label={dictionary.fields.checkIn} value={record.check_in_time} />
+          <Item label={dictionary.fields.checkOut} value={record.check_out_time} />
           <Item
-            label='Hours worked'
+            label={dictionary.fields.hours}
             value={record.hours_worked ? `${Number(record.hours_worked).toFixed(2)} ${dictionary.hoursShort}` : '—'}
           />
-          <Item label='Email' value={<QuickContact email={record.staff.email}>{record.staff.email}</QuickContact>} />
-          <Item label='Project' value={record.project?.title} />
+          <Item label={dictionary.fields.email} value={<QuickContact email={record.staff.email}>{record.staff.email}</QuickContact>} />
+          <Item label={dictionary.fields.project} value={record.project?.title} />
         </div>
         <section className='rounded-lg border border-divider/70 p-4'>
-          <Typography variant='subtitle2'>Notes</Typography>
+          <Typography variant='subtitle2'>{dictionary.fields.notes}</Typography>
           <Typography color='text.secondary' className='mt-2 whitespace-pre-wrap text-sm'>
             {formatMetadata(record.notes) || '—'}
           </Typography>

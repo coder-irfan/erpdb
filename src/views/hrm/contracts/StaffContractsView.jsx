@@ -518,22 +518,21 @@ const StaffContractsView = ({
         fullWidth
         maxWidth='sm'
       >
-        <DialogTitle>Terminate staff contract</DialogTitle>
+        <DialogTitle>{dictionary.termination.title}</DialogTitle>
         <DialogContent className='flex flex-col gap-4 pt-2'>
           <Typography color='text.secondary'>
-            Termination freezes payroll, flags final settlement, archives the staff record, and revokes linked user
-            sessions immediately.
+            {dictionary.termination.description}
           </Typography>
           <NativeDateTimeInput
             locale={locale}
-            label='Termination Date'
+            label={dictionary.fields.terminationDate}
             value={terminationDate}
             onChange={event => setTerminationDate(event.target.value)}
           />
           <CustomTextField
             multiline
             minRows={3}
-            label='Termination Reason'
+            label={dictionary.fields.terminationReason}
             value={terminationReason}
             onChange={event => setTerminationReason(event.target.value)}
           />
@@ -545,7 +544,7 @@ const StaffContractsView = ({
             onClick={() => setTerminationTarget(null)}
             disabled={Boolean(busyId)}
           >
-            Cancel
+            {dictionary.actions.cancel}
           </Button>
           <Button
             color='error'
@@ -558,7 +557,7 @@ const StaffContractsView = ({
               })
             }
           >
-            Confirm termination
+            {dictionary.termination.confirm}
           </Button>
         </DialogActions>
       </Dialog>

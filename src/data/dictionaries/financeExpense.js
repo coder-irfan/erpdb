@@ -178,11 +178,50 @@ const translations = {
       approveDescription: 'Confirm that this expense has been reviewed and is ready for payment.',
       approveConfirmation: 'Are you sure you want to approve {voucher}?',
       rejectConfirmation: 'Are you sure you want to reject {voucher}?'
+    },
+    print: {
+      title: 'PAYMENT / EXPENSE VOUCHER',
+      financeDirector: 'Finance Director',
+      approvalStatus: 'Approval Status',
+      projectScope: 'Project Scope',
+      vendorSignature: 'Vendor / Payee Signature',
+      financeApproval: 'Approved By / Finance Director',
+      disbursementDetails: 'Disbursement Details',
+      pendingPayment: 'Pending Payment',
+      lineItems: 'Line Item Particulars',
+      itemDescription: 'Item Description',
+      baseEquivalent: 'Base Equivalent',
+      rate: 'Rate',
+      totalDisbursed: 'TOTAL DISBURSED',
+      preparedBy: 'Prepared By',
+      processedBy: 'Processed By'
     }
   }
 }
 
-translations.fa = { ...translations.en, actions: { ...translations.en.actions, printVoucher: 'چاپ سند پرداخت' } }
-translations.ps = { ...translations.en, actions: { ...translations.en.actions, printVoucher: 'د تادیې سند چاپول' } }
+translations.fa = {
+  ...translations.en,
+  actions: { ...translations.en.actions, printVoucher: 'چاپ سند پرداخت' },
+  print: {
+    title: 'سند پرداخت / هزینه', financeDirector: 'مدیر مالی', approvalStatus: 'وضعیت تأیید',
+    projectScope: 'محدوده پروژه', vendorSignature: 'امضای فروشنده / دریافت‌کننده',
+    financeApproval: 'تأییدکننده / مدیر مالی', disbursementDetails: 'جزئیات پرداخت',
+    pendingPayment: 'در انتظار پرداخت', lineItems: 'جزئیات اقلام', itemDescription: 'شرح قلم',
+    baseEquivalent: 'معادل پایه', rate: 'نرخ', totalDisbursed: 'مجموع پرداخت‌شده',
+    preparedBy: 'تهیه‌کننده', processedBy: 'اجراکننده'
+  }
+}
+translations.ps = {
+  ...translations.en,
+  actions: { ...translations.en.actions, printVoucher: 'د تادیې سند چاپول' },
+  print: {
+    title: 'د ورکړې / لګښت سند', financeDirector: 'مالي مدیر', approvalStatus: 'د تایید حالت',
+    projectScope: 'د پروژې ساحه', vendorSignature: 'د پلورونکي / اخیستونکي لاسلیک',
+    financeApproval: 'تاییدوونکی / مالي مدیر', disbursementDetails: 'د ورکړې جزئیات',
+    pendingPayment: 'د ورکړې په تمه', lineItems: 'د توکو جزئیات', itemDescription: 'د توکي تشریح',
+    baseEquivalent: 'بنسټیز معادل', rate: 'نرخ', totalDisbursed: 'ټوله ورکړل شوې اندازه',
+    preparedBy: 'چمتو کوونکی', processedBy: 'اجرا کوونکی'
+  }
+}
 
 export const getFinanceExpenseDictionary = locale => translations[locale] || translations.en

@@ -216,7 +216,7 @@ const StaffLeaveDrawer = ({
         noValidate
       >
         <FormSectionCards
-          labels={[dictionary.tabs?.general || 'Leave request', dictionary.tabs?.approval || 'Balance and approval']}
+          labels={[dictionary.tabs.general, dictionary.tabs.approval]}
         >
           <Controller
             name='staff_id'
@@ -272,7 +272,7 @@ const StaffLeaveDrawer = ({
                 {...field}
                 select
                 fullWidth
-                label='Duration Type'
+                label={dictionary.fields.durationType}
                 value={field.value || 'FULL_DAY'}
                 disabled={isSubmitting}
                 onChange={event => {
@@ -280,8 +280,8 @@ const StaffLeaveDrawer = ({
                   if (event.target.value === 'FULL_DAY') setValue('half_day_shift', '')
                 }}
               >
-                <MenuItem value='FULL_DAY'>Full Day(s)</MenuItem>
-                <MenuItem value='HALF_DAY'>Half Day</MenuItem>
+                <MenuItem value='FULL_DAY'>{dictionary.duration.fullDay}</MenuItem>
+                <MenuItem value='HALF_DAY'>{dictionary.duration.halfDay}</MenuItem>
               </CustomTextField>
             )}
           />
@@ -322,21 +322,21 @@ const StaffLeaveDrawer = ({
                     select
                     fullWidth
                     required
-                    label='Half-Day Shift'
+                    label={dictionary.fields.halfDayShift}
                     value={field.value || ''}
                     disabled={isSubmitting}
                     error={Boolean(errors.half_day_shift)}
                     helperText={errors.half_day_shift?.message}
                   >
-                    <MenuItem value='MORNING'>Morning</MenuItem>
-                    <MenuItem value='AFTERNOON'>Afternoon</MenuItem>
+                    <MenuItem value='MORNING'>{dictionary.duration.morning}</MenuItem>
+                    <MenuItem value='AFTERNOON'>{dictionary.duration.afternoon}</MenuItem>
                   </CustomTextField>
                 )}
               />
             )}
           </div>
           <div className='flex items-center justify-between rounded border border-primary/20 bg-primaryLighter p-4'>
-            <Typography color='text.secondary'>Net Working Days (Fridays and public holidays excluded)</Typography>
+            <Typography color='text.secondary'>{dictionary.balance.netWorkingDays}</Typography>
             <Typography variant='h5' color={calculatedDays > 0 ? 'primary.main' : 'error.main'}>
               {Math.max(0, calculatedDays)}
             </Typography>
@@ -348,13 +348,23 @@ const StaffLeaveDrawer = ({
           )}
           {balance && (
             <div className='rounded border border-divider p-4'>
-              <Typography variant='subtitle2'>Leave balance</Typography>
+              <Typography variant='subtitle2'>{dictionary.balance.title}</Typography>
               <Typography color='text.secondary'>
                 {balance.allowed == null
-                  ? 'Yearly allowance is not configured for this leave type.'
+                  ? dictionary.balance.notConfigured
                   : isPaid
-                    ? `Allowed: ${balance.allowed} / Taken: ${balance.taken} / Pending: ${balance.pending} \u2192 ${projectedPending} / Remaining: ${balance.remaining} \u2192 ${projectedRemaining} days`
-                    : `Allowed: ${balance.allowed} / Taken: ${balance.taken} / Pending: ${balance.pending} / Remaining: ${balance.remaining}`}
+                    ? dictionary.balance.projected
+                        .replace('{allowed}', balance.allowed)
+                        .replace('{taken}', balance.taken)
+                        .replace('{pending}', balance.pending)
+                        .replace('{projectedPending}', projectedPending)
+                        .replace('{remaining}', balance.remaining)
+                        .replace('{projectedRemaining}', projectedRemaining)
+                    : dictionary.balance.current
+                        .replace('{allowed}', balance.allowed)
+                        .replace('{taken}', balance.taken)
+                        .replace('{pending}', balance.pending)
+                        .replace('{remaining}', balance.remaining)}
               </Typography>
               {!isPaid && (
                 <Typography
@@ -362,14 +372,16 @@ const StaffLeaveDrawer = ({
                   color='warning.dark'
                   variant='body2'
                 >
-                  Unpaid Leave (Does not deduct from {balance.allowed ?? 0} annual days)
+                  {dictionary.balance.unpaid.replace('{allowed}', balance.allowed ?? 0)}
                 </Typography>
               )}
             </div>
           )}
           {hasInsufficientPaidBalance && (
             <Alert severity='warning'>
-              Requested days ({calculatedDays}) exceed available balance ({balance.remaining}).
+              {dictionary.balance.insufficient
+                .replace('{requested}', calculatedDays)
+                .replace('{remaining}', balance.remaining)}
             </Alert>
           )}
           <Controller
@@ -380,7 +392,10 @@ const StaffLeaveDrawer = ({
                 control={
                   <Switch checked={Boolean(field.value)} onChange={event => field.onChange(event.target.checked)} />
                 }
-                label={`Paid Leave: ${field.value ? 'Yes' : 'No'}`}
+                label={dictionary.fields.paidLeave.replace(
+                  '{value}',
+                  field.value ? dictionary.common.yes : dictionary.common.no
+                )}
                 disabled={isSubmitting || !canManage}
               />
             )}

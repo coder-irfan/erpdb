@@ -40,8 +40,8 @@ const getInitials = name =>
     .join('')
     .toUpperCase() || '?'
 
-const AttendanceDrawerSkeleton = ({ rows = 4 }) => (
-  <div className='space-y-3' aria-busy='true' aria-label='Loading attendance staff'>
+const AttendanceDrawerSkeleton = ({ label, rows = 4 }) => (
+  <div className='space-y-3' aria-busy='true' aria-label={label}>
     {Array.from({ length: rows }).map((_, index) => (
       <div key={index} className='rounded-xl border border-divider bg-backgroundPaper/70 p-4'>
         <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
@@ -217,7 +217,7 @@ const AttendanceDrawer = ({
           </div>
 
           {loading ? (
-            <AttendanceDrawerSkeleton />
+            <AttendanceDrawerSkeleton label={dictionary.drawer.title} />
           ) : (
             visibleEntries.map(entry => {
               const rowDisabled = controlsDisabled || entry.locked

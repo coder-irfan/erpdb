@@ -222,8 +222,8 @@ const StaffContractDrawer = ({ open, contract, options, locale, dictionary, onCl
                 renderInput={params => (
                   <CustomTextField
                     {...params}
-                    label='Select Legal Clauses to Include'
-                    helperText='Selected clauses are saved into the contract document snapshot.'
+                    label={dictionary.fields.legalClauses}
+                    helperText={dictionary.drawer.legalClausesHelp}
                   />
                 )}
               />
@@ -233,7 +233,7 @@ const StaffContractDrawer = ({ open, contract, options, locale, dictionary, onCl
             {selectedStaff && (
               <div className='rounded border border-primary/20 bg-primaryLighter p-4 sm:col-span-2'>
                 <Typography variant='caption' color='text.secondary'>
-                  {dictionary.fields.position || 'Position'} · {dictionary.fields.baseSalary}
+                  {dictionary.fields.position} · {dictionary.fields.baseSalary}
                 </Typography>
                 <Typography className='font-medium'>
                   {selectedStaff.position || '—'} ·{' '}
@@ -278,6 +278,7 @@ const StaffContractDrawer = ({ open, contract, options, locale, dictionary, onCl
               {...register('start_date')}
             />
             <DateDurationHelper
+              labels={dictionary.durationHelper}
               startDate={startDate}
               endDate={endDate}
               durationId={durationId}

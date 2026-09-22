@@ -468,6 +468,7 @@ const ContractsView = ({
       <ContractTerminationDialog
         open={Boolean(terminationTarget)}
         contract={terminationTarget?.contract}
+        dictionary={dictionary}
         loading={Boolean(terminationTarget && statusUpdating === terminationTarget.contract.id)}
         onClose={() => setTerminationTarget(null)}
         onConfirm={reason => performStatusChange(terminationTarget.contract, terminationTarget.statusId, reason)}

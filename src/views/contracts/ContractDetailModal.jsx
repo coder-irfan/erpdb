@@ -148,7 +148,7 @@ const ContractDetailModal = ({
               <Tab
                 icon={<i className='tabler-file-certificate' />}
                 iconPosition='start'
-                label='Agreement'
+                label={dictionary.detail.agreement}
               />
               <Tab
                 icon={<i className='tabler-bell' />}
@@ -183,8 +183,8 @@ const ContractDetailModal = ({
                       <DetailItem label={dictionary.fields.endDate} value={toDateInputValue(contract.end_date)} />
                       <DetailItem label={dictionary.table.remaining} value={remainingText} />
                       {!isOther && <DetailItem label={dictionary.fields.duration} value={formatContractDuration(contract.duration_option, contract.contract_duration)} />}
-                      <DetailItem label={isOther ? 'Internal Owner / Responsible Lead' : dictionary.fields.manager} value={contract.account_manager?.full_name} />
-                      {isOther && <DetailItem label='Internal Owner Position' value={contract.account_manager?.position} />}
+                      <DetailItem label={isOther ? dictionary.fields.internalOwner : dictionary.fields.manager} value={contract.account_manager?.full_name} />
+                      {isOther && <DetailItem label={dictionary.fields.internalOwnerPosition} value={contract.account_manager?.position} />}
                     </div>
                   </CardContent>
                 </Card>
@@ -197,17 +197,17 @@ const ContractDetailModal = ({
                       <Typography variant='h6'>{dictionary.detail.contacts}</Typography>
                     </div>
                     <div className='grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3'>
-                      <DetailItem label={isOther ? 'Third-Party Company / Vendor Name' : dictionary.fields.client} value={isOther ? contract.vendor?.company_name : contract.client?.company_name} />
+                      <DetailItem label={isOther ? dictionary.fields.vendorName : dictionary.fields.client} value={isOther ? contract.vendor?.company_name : contract.client?.company_name} />
                       <DetailItem
-                        label={isOther ? 'Vendor Representative / Contact Person' : dictionary.detail.clientContact}
+                        label={isOther ? dictionary.fields.vendorRepresentative : dictionary.detail.clientContact}
                         value={isOther ? contract.vendor?.contact_name : contract.client?.primary_contact_name}
                       />
                       <DetailItem
-                        label={isOther ? 'Vendor Contact Email' : dictionary.fields.email}
+                        label={isOther ? dictionary.fields.vendorEmail : dictionary.fields.email}
                         value={<QuickContact email={isOther ? contract.vendor?.email : contract.client?.email}>{isOther ? contract.vendor?.email : contract.client?.email}</QuickContact>}
                       />
-                      {isOther && <DetailItem label='Vendor Contact Phone' value={<QuickContact phone={contract.vendor?.phone}>{contract.vendor?.phone}</QuickContact>} />}
-                      {isOther && <DetailItem label='Vendor Address' value={contract.vendor?.address} />}
+                      {isOther && <DetailItem label={dictionary.fields.vendorPhone} value={<QuickContact phone={contract.vendor?.phone}>{contract.vendor?.phone}</QuickContact>} />}
+                      {isOther && <DetailItem label={dictionary.fields.vendorAddress} value={contract.vendor?.address} />}
                       <DetailItem label={dictionary.fields.serviceType} value={contract.contract_type.label} />
                       <DetailItem label={dictionary.fields.template || 'Contract Template'} value={contract.template?.label} />
                       <DetailItem label={dictionary.fields.country} value={contract.country?.label} />
@@ -217,7 +217,7 @@ const ContractDetailModal = ({
                         value={contract.auto_renew ? dictionary.common.yes : dictionary.common.no}
                       />
                       <DetailItem
-                        label={isOther ? 'Internal Owner Contact' : dictionary.detail.managerContact}
+                        label={isOther ? dictionary.fields.internalOwnerContact : dictionary.detail.managerContact}
                         value={
                           contract.account_manager?.email ? (
                             <QuickContact email={contract.account_manager.email}>
@@ -244,9 +244,9 @@ const ContractDetailModal = ({
                         <i className='tabler-file-certificate text-xl' />
                       </span>
                       <div>
-                        <Typography variant='h6'>Agreement Terms & Clauses</Typography>
+                        <Typography variant='h6'>{dictionary.detail.agreementTerms}</Typography>
                         <Typography variant='body2' color='text.secondary'>
-                          {contract.template?.label || 'Saved contract snapshot'}
+                          {contract.template?.label || dictionary.detail.savedSnapshot}
                         </Typography>
                       </div>
                     </div>
@@ -255,7 +255,7 @@ const ContractDetailModal = ({
                   <div
                     className='policy-document-preview rounded border border-divider bg-backgroundPaper p-6'
                     dangerouslySetInnerHTML={{
-                      __html: contract.content_html || '<p>No agreement template was saved with this contract.</p>'
+                      __html: contract.content_html || `<p>${dictionary.detail.noAgreementTemplate}</p>`
                     }}
                   />
                 </CardContent>
