@@ -1,24 +1,13 @@
 'use client'
 
-import {
-  Document,
-  Font,
-  Image,
-  Page,
-  PDFDownloadLink,
-  PDFViewer,
-  StyleSheet,
-  Text,
-  View
-} from '@react-pdf/renderer'
+import { Document, Font, Image, Page, PDFDownloadLink, PDFViewer, StyleSheet, Text, View } from '@react-pdf/renderer'
 
 // PDF rendering cannot use the app's WOFF2 files. These CDN-hosted TTF files
 // keep Persian and Pashto glyphs/shaping available in browser-generated PDFs.
 const VAZIRMATN_REGULAR_URL =
   'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Regular.ttf'
 
-const VAZIRMATN_BOLD_URL =
-  'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Bold.ttf'
+const VAZIRMATN_BOLD_URL = 'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Bold.ttf'
 
 Font.register({
   family: 'Vazirmatn',
@@ -70,13 +59,16 @@ const styles = StyleSheet.create({
     paddingRight: 28.35,
     paddingBottom: 66,
     paddingLeft: 28.35,
-    color: '#172033',
+    color: '#0F172A',
     fontFamily: 'Helvetica',
     fontSize: 9.5,
     lineHeight: 1.42
   },
   header: {
     marginBottom: 12
+  },
+  body: {
+    flex: 1
   },
   headerRow: {
     alignItems: 'flex-start',
@@ -89,33 +81,33 @@ const styles = StyleSheet.create({
     paddingRight: 12
   },
   logo: {
-    width: 42,
-    height: 42,
+    width: 50,
+    height: 50,
     objectFit: 'contain',
-    marginRight: 8
+    marginRight: 10
   },
   companyName: {
     fontSize: 10,
     fontWeight: 700,
-    color: '#172033'
+    color: '#0F172A'
   },
   companyContact: {
-    marginTop: 2,
-    color: '#5A6475',
-    fontSize: 7.5,
-    lineHeight: 1.25
+    marginTop: 1.5,
+    color: '#0F172A',
+    fontSize: 7.25,
+    lineHeight: 1.3
   },
   documentIdentity: {
     width: '46%'
   },
   documentTitle: {
-    color: '#172033',
+    color: '#0F172A',
     fontSize: 15,
     fontWeight: 700,
     lineHeight: 1.15
   },
   documentMeta: {
-    color: '#5A6475',
+    color: '#0F172A',
     fontSize: 8,
     marginTop: 5
   },
@@ -135,7 +127,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF'
   },
   descriptionText: {
-    color: '#273247',
+    color: '#0F172A',
     fontSize: 9.5,
     lineHeight: 1.45
   },
@@ -143,7 +135,7 @@ const styles = StyleSheet.create({
     fontSize: 10.5,
     fontWeight: 700,
     marginBottom: 5,
-    color: '#172033'
+    color: '#0F172A'
   },
   partiesRow: {
     flexDirection: 'row'
@@ -152,8 +144,12 @@ const styles = StyleSheet.create({
     width: '50%',
     borderWidth: 0.65,
     borderColor: '#D8DEE9',
+    borderTopWidth: 2,
     borderRadius: 2,
     overflow: 'hidden'
+  },
+  partyCardFull: {
+    width: '100%'
   },
   partyCardFirst: {
     marginRight: 4
@@ -164,17 +160,19 @@ const styles = StyleSheet.create({
   partyTitle: {
     paddingHorizontal: 7,
     paddingVertical: 4.5,
-    backgroundColor: '#F4F7FB',
-    color: '#273247',
-    fontSize: 8.5,
-    fontWeight: 700
+    backgroundColor: '#F8FAFC',
+    color: '#0F172A',
+    fontSize: 8,
+    fontWeight: 700,
+    letterSpacing: 0.5
   },
   partyBody: {
     padding: 7
   },
   partyName: {
-    fontSize: 9.5,
+    fontSize: 9,
     fontWeight: 700,
+    color: '#0F172A',
     marginBottom: 4
   },
   detailRow: {
@@ -183,13 +181,16 @@ const styles = StyleSheet.create({
   },
   detailLabel: {
     width: '38%',
-    color: '#687386',
-    fontSize: 7.5
+    color: '#64748B',
+    fontSize: 7,
+    fontWeight: 700,
+    letterSpacing: 0.2
   },
   detailValue: {
     width: '62%',
-    color: '#273247',
-    fontSize: 8
+    color: '#0F172A',
+    fontSize: 9,
+    fontWeight: 700
   },
   metadataGrid: {
     flexDirection: 'row',
@@ -216,40 +217,39 @@ const styles = StyleSheet.create({
     borderLeftColor: '#E5E9F0'
   },
   metadataLabel: {
-    color: '#687386',
-    fontSize: 7.5,
+    color: '#64748B',
+    fontSize: 7,
+    fontWeight: 700,
+    letterSpacing: 0.2,
     marginBottom: 2
   },
   metadataValue: {
-    color: '#172033',
+    color: '#0F172A',
     fontSize: 9,
     fontWeight: 700
   },
-  termsList: {
-    borderTopWidth: 0.65,
-    borderTopColor: '#D8DEE9'
-  },
+  termsList: {},
   clause: {
     flexDirection: 'row',
-    paddingVertical: 5,
-    borderBottomWidth: 0.65,
-    borderBottomColor: '#E5E9F0'
+    paddingBottom: 5,
+    marginBottom: 3
   },
   clauseNumber: {
     width: 18,
-    color: '#687386',
+    color: '#0F172A',
     fontSize: 8.5,
     fontWeight: 700
   },
   clauseText: {
     flex: 1,
-    color: '#273247',
+    color: '#0F172A',
     fontSize: 9.5,
     lineHeight: 1.45
   },
   signatureBlock: {
     borderWidth: 0.65,
     borderColor: '#D8DEE9',
+    borderTopWidth: 2,
     borderRadius: 2,
     overflow: 'hidden'
   },
@@ -258,9 +258,13 @@ const styles = StyleSheet.create({
   },
   signatureColumn: {
     width: '50%',
-    minHeight: 92,
-    padding: 9,
+    minHeight: 100,
+    padding: 8,
     justifyContent: 'space-between'
+  },
+  signatureColumnCompact: {
+    minHeight: 76,
+    padding: 7
   },
   signatureColumnFirst: {
     borderRightWidth: 0.65,
@@ -271,30 +275,30 @@ const styles = StyleSheet.create({
     borderLeftColor: '#D8DEE9'
   },
   signatureLabel: {
-    color: '#273247',
+    color: '#0F172A',
     fontSize: 9,
     fontWeight: 700
   },
   signatureLine: {
     borderTopWidth: 0.65,
-    borderTopColor: '#8791A4',
-    paddingTop: 4,
-    color: '#687386',
+    borderTopColor: '#D8DEE9',
+    paddingTop: 3,
+    color: '#0F172A',
     fontSize: 7.5
   },
   sealBox: {
     width: 64,
     height: 48,
     borderWidth: 0.65,
-    borderColor: '#AEB8C8',
+    borderColor: '#64748B',
     borderStyle: 'dashed',
     justifyContent: 'center',
     alignItems: 'center',
     alignSelf: 'flex-end',
-    marginTop: 8
+    marginTop: 5
   },
   sealText: {
-    color: '#687386',
+    color: '#0F172A',
     fontSize: 7,
     textAlign: 'center'
   },
@@ -311,12 +315,18 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between'
   },
   footerContact: {
-    color: '#687386',
+    color: '#0F172A',
     fontSize: 7.25,
     width: '74%'
   },
+  footerAddress: {
+    color: '#0F172A',
+    fontSize: 7.5,
+    fontWeight: 700,
+    width: '74%'
+  },
   pageNumber: {
-    color: '#687386',
+    color: '#0F172A',
     fontSize: 7.25,
     width: '26%'
   }
@@ -347,10 +357,10 @@ const asText = value => {
 
 const termText = term => (typeof term === 'string' ? term : asText(term?.text))
 
-const contactSummary = companyInfo =>
-  [companyInfo?.address, companyInfo?.phone, companyInfo?.email, companyInfo?.website]
-    .filter(Boolean)
-    .join('  •  ')
+const contactLines = companyInfo =>
+  [companyInfo?.address, companyInfo?.phone, companyInfo?.email, companyInfo?.website].filter(Boolean)
+
+const primaryTint = color => (/^#[0-9a-f]{6}$/i.test(color) ? `${color}14` : '#EFF6FF')
 
 /**
  * An isolated A4 contract document. It intentionally does not import or alter
@@ -371,6 +381,8 @@ export default function MasterContractPdf({
 }) {
   const isRtl = RTL_LOCALES.has(locale)
   const primaryColor = companyInfo.primaryColor || DEFAULT_PRIMARY_COLOR
+  const parties = (isRtl ? [partyB, partyA] : [partyA, partyB]).filter(party => party.title || party.name)
+  const hasSingleParty = parties.length === 1
 
   const copy = COPY[locale] || COPY.en
 
@@ -381,7 +393,6 @@ export default function MasterContractPdf({
   }
 
   const rowDirectionStyle = { flexDirection: isRtl ? 'row-reverse' : 'row' }
-  const partyOrder = isRtl ? [partyB, partyA] : [partyA, partyB]
 
   const partyStyles = isRtl
     ? [styles.partyCardSecond, styles.partyCardFirst]
@@ -393,12 +404,19 @@ export default function MasterContractPdf({
         <View style={styles.header} wrap={false}>
           <View style={[styles.headerRow, rowDirectionStyle]}>
             <View style={[styles.brand, rowDirectionStyle]}>
-              {companyInfo.logoUrl ? <Image src={companyInfo.logoUrl} style={styles.logo} /> : null}
+              {companyInfo.logoUrl ? (
+                <Image
+                  src={companyInfo.logoUrl}
+                  style={[styles.logo, { width: 50, height: 50, objectFit: 'contain' }]}
+                />
+              ) : null}
               <View style={directionStyle}>
                 <Text style={styles.companyName}>{asText(companyInfo.name)}</Text>
-                {contactSummary(companyInfo) ? (
-                  <Text style={styles.companyContact}>{contactSummary(companyInfo)}</Text>
-                ) : null}
+                {contactLines(companyInfo).map((line, index) => (
+                  <Text key={`${line}-${index}`} style={styles.companyContact}>
+                    {asText(line)}
+                  </Text>
+                ))}
               </View>
             </View>
             <View style={[styles.documentIdentity, directionStyle]}>
@@ -415,111 +433,128 @@ export default function MasterContractPdf({
           <View style={[styles.divider, { backgroundColor: primaryColor }]} />
         </View>
 
-        {(partyA.title || partyA.name || partyB.title || partyB.name) && (
-          <View style={styles.section} wrap={false}>
-            <View style={[styles.partiesRow, rowDirectionStyle]}>
-              {partyOrder.map((party, index) => (
-                <View key={`${party.title || 'party'}-${index}`} style={[styles.partyCard, partyStyles[index]]}>
-                  <Text style={[styles.partyTitle, directionStyle]}>{asText(party.title)}</Text>
-                  <View style={styles.partyBody}>
-                    <Text style={[styles.partyName, directionStyle]}>{asText(party.name)}</Text>
-                    {(party.details || []).map((detail, detailIndex) => (
-                      <View key={`${detail.label}-${detailIndex}`} style={[styles.detailRow, rowDirectionStyle]}>
-                        <Text style={[styles.detailLabel, directionStyle]}>{asText(detail.label)}</Text>
-                        <Text style={[styles.detailValue, directionStyle]}>{asText(detail.value)}</Text>
-                      </View>
-                    ))}
-                  </View>
-                </View>
-              ))}
-            </View>
-          </View>
-        )}
-
-        {metadataGrid.length > 0 && (
-          <View style={styles.section} wrap={false}>
-            <View style={[styles.metadataGrid, rowDirectionStyle]}>
-              {metadataGrid.map((item, index) => (
-                <View
-                  key={`${item.label}-${index}`}
-                  style={[
-                    styles.metadataCell,
-                    index % 2 === 0 ? (isRtl ? styles.metadataCellRtl : styles.metadataCellLeft) : null,
-                    directionStyle
-                  ]}
-                >
-                  <Text style={styles.metadataLabel}>{asText(item.label)}</Text>
-                  <Text style={styles.metadataValue}>{asText(item.value)}</Text>
-                </View>
-              ))}
-            </View>
-          </View>
-        )}
-
-        {asText(description) && (
-          <View style={styles.section} wrap={false}>
-            <View style={styles.descriptionBox}>
-              <Text style={[styles.descriptionText, directionStyle]}>{asText(description)}</Text>
-            </View>
-          </View>
-        )}
-
-        {terms.length > 0 && (
-          <View style={styles.section}>
-            <Text style={[styles.sectionTitle, directionStyle]}>{copy.terms}</Text>
-            <View style={styles.termsList}>
-              {terms.map((term, index) => (
-                <View key={typeof term === 'object' && term?.id ? term.id : index} style={[styles.clause, rowDirectionStyle]} wrap={false}>
-                  <Text
+        <View style={styles.body}>
+          {parties.length > 0 && (
+            <View style={styles.section} wrap={false}>
+              <View style={[styles.partiesRow, rowDirectionStyle]}>
+                {parties.map((party, index) => (
+                  <View
+                    key={`${party.title || 'party'}-${index}`}
                     style={[
-                      styles.clauseNumber,
-                      directionStyle,
-                      isRtl ? { marginLeft: 5, textAlign: 'right' } : null
+                      styles.partyCard,
+                      hasSingleParty ? styles.partyCardFull : partyStyles[index],
+                      { borderTopColor: primaryColor }
                     ]}
                   >
-                    {index + 1}.
-                  </Text>
-                  <Text style={[styles.clauseText, directionStyle]}>{termText(term)}</Text>
-                </View>
-              ))}
-            </View>
-          </View>
-        )}
-
-        {(signatures.partyALabel || signatures.partyBLabel || signatures.showSealBox) && (
-          <View style={styles.section} wrap={false}>
-            <Text style={[styles.sectionTitle, directionStyle]}>{copy.signatures}</Text>
-            <View style={styles.signatureBlock}>
-              <View style={[styles.signatureRow, rowDirectionStyle]}>
-                <View
-                  style={[
-                    styles.signatureColumn,
-                    isRtl ? styles.signatureColumnRtlFirst : styles.signatureColumnFirst
-                  ]}
-                >
-                  <Text style={[styles.signatureLabel, directionStyle]}>
-                    {asText(isRtl ? signatures.partyBLabel : signatures.partyALabel)}
-                  </Text>
-                  <Text style={[styles.signatureLine, directionStyle]}>{copy.signatureDate}</Text>
-                </View>
-                <View style={styles.signatureColumn}>
-                  <Text style={[styles.signatureLabel, directionStyle]}>
-                    {asText(isRtl ? signatures.partyALabel : signatures.partyBLabel)}
-                  </Text>
-                  {signatures.showSealBox ? (
-                    <View style={styles.sealBox}>
-                      <Text style={styles.sealText}>{copy.seal}</Text>
+                    <Text style={[styles.partyTitle, directionStyle]}>{asText(party.title).toUpperCase()}</Text>
+                    <View style={styles.partyBody}>
+                      <Text style={[styles.partyName, directionStyle]}>{asText(party.name)}</Text>
+                      {(party.details || []).map((detail, detailIndex) => (
+                        <View key={`${detail.label}-${detailIndex}`} style={[styles.detailRow, rowDirectionStyle]}>
+                          <Text style={[styles.detailLabel, directionStyle]}>{asText(detail.label).toUpperCase()}</Text>
+                          <Text style={[styles.detailValue, directionStyle]}>{asText(detail.value)}</Text>
+                        </View>
+                      ))}
                     </View>
-                  ) : null}
-                  <Text style={[styles.signatureLine, directionStyle]}>{copy.signatureDate}</Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+          )}
+
+          {metadataGrid.length > 0 && (
+            <View style={styles.section} wrap={false}>
+              <View style={[styles.metadataGrid, rowDirectionStyle]}>
+                {metadataGrid.map((item, index) => (
+                  <View
+                    key={`${item.label}-${index}`}
+                    style={[
+                      styles.metadataCell,
+                      index % 2 === 0 ? (isRtl ? styles.metadataCellRtl : styles.metadataCellLeft) : null,
+                      directionStyle
+                    ]}
+                  >
+                    <Text style={styles.metadataLabel}>{asText(item.label).toUpperCase()}</Text>
+                    <Text style={styles.metadataValue}>{asText(item.value)}</Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+          )}
+
+          {asText(description) && (
+            <View style={styles.section} wrap={false}>
+              <View style={styles.descriptionBox}>
+                <Text style={[styles.descriptionText, directionStyle]}>{asText(description)}</Text>
+              </View>
+            </View>
+          )}
+
+          {terms.length > 0 && (
+            <View style={styles.section}>
+              <Text style={[styles.sectionTitle, directionStyle]}>{copy.terms}</Text>
+              <View style={styles.termsList}>
+                {terms.map((term, index) => (
+                  <View
+                    key={typeof term === 'object' && term?.id ? term.id : index}
+                    style={[styles.clause, rowDirectionStyle]}
+                    wrap={false}
+                  >
+                    <Text
+                      style={[
+                        styles.clauseNumber,
+                        directionStyle,
+                        isRtl ? { marginLeft: 5, textAlign: 'right' } : null
+                      ]}
+                    >
+                      {index + 1}.
+                    </Text>
+                    <Text style={[styles.clauseText, directionStyle]}>{termText(term)}</Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+          )}
+
+          {(signatures.partyALabel || signatures.partyBLabel || signatures.showSealBox) && (
+            <View style={[styles.section, { marginTop: 'auto', marginBottom: 0 }]} wrap={false}>
+              <Text style={[styles.sectionTitle, directionStyle]}>{copy.signatures}</Text>
+              <View style={[styles.signatureBlock, { borderTopColor: primaryColor }]}>
+                <View style={[styles.signatureRow, rowDirectionStyle]}>
+                  <View
+                    style={[
+                      styles.signatureColumn,
+                      signatures.compact ? styles.signatureColumnCompact : null,
+                      isRtl ? styles.signatureColumnRtlFirst : styles.signatureColumnFirst
+                    ]}
+                  >
+                    <Text style={[styles.signatureLabel, directionStyle]}>
+                      {asText(isRtl ? signatures.partyBLabel : signatures.partyALabel)}
+                    </Text>
+                    <Text style={[styles.signatureLine, directionStyle]}>{copy.signatureDate}</Text>
+                  </View>
+                  <View style={[styles.signatureColumn, signatures.compact ? styles.signatureColumnCompact : null]}>
+                    <Text style={[styles.signatureLabel, directionStyle]}>
+                      {asText(isRtl ? signatures.partyALabel : signatures.partyBLabel)}
+                    </Text>
+                    {signatures.showSealBox ? (
+                      <View style={[styles.sealBox, { backgroundColor: primaryTint(primaryColor) }]}>
+                        <Text style={styles.sealText}>{copy.seal}</Text>
+                      </View>
+                    ) : null}
+                    <Text style={[styles.signatureLine, directionStyle]}>{copy.signatureDate}</Text>
+                  </View>
                 </View>
               </View>
             </View>
-          </View>
-        )}
+          )}
+        </View>
 
         <View style={[styles.footer, rowDirectionStyle]} fixed>
-          <Text style={[styles.footerContact, directionStyle]}>{contactSummary(companyInfo)}</Text>
+          <View style={directionStyle}>
+            <Text style={styles.footerAddress}>{asText(companyInfo.address)}</Text>
+            <Text style={styles.footerContact}>{contactLines(companyInfo).slice(1).join('  •  ')}</Text>
+          </View>
           <Text
             style={[styles.pageNumber, directionStyle]}
             render={({ pageNumber, totalPages }) => `${copy.page} ${pageNumber} ${copy.of} ${totalPages}`}
@@ -531,9 +566,18 @@ export default function MasterContractPdf({
 }
 
 /** Renders the document in an iframe suitable for placement inside a modal or drawer. */
-export function MasterContractPdfPreview({ viewerStyle, viewerTitle = 'Contract PDF preview', showToolbar = true, ...documentProps }) {
+export function MasterContractPdfPreview({
+  viewerStyle,
+  viewerTitle = 'Contract PDF preview',
+  showToolbar = true,
+  ...documentProps
+}) {
   return (
-    <PDFViewer title={viewerTitle} showToolbar={showToolbar} style={{ width: '100%', height: '100%', border: 0, ...viewerStyle }}>
+    <PDFViewer
+      title={viewerTitle}
+      showToolbar={showToolbar}
+      style={{ width: '100%', height: '100%', border: 0, ...viewerStyle }}
+    >
       <MasterContractPdf {...documentProps} />
     </PDFViewer>
   )
@@ -549,9 +593,9 @@ export function MasterContractPdfDownloadLink({ children, fileName, ...documentP
     <PDFDownloadLink document={<MasterContractPdf {...documentProps} />} fileName={`${safeName || 'contract'}.pdf`}>
       {state => {
         if (typeof children === 'function') return children(state)
-        if (state.loading) return 'Preparing PDF…' 
-        
-return children || 'Download PDF'
+        if (state.loading) return 'Preparing PDF…'
+
+        return children || 'Download PDF'
       }}
     </PDFDownloadLink>
   )

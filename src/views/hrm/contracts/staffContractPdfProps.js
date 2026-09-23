@@ -1,5 +1,3 @@
-import { formatCurrency } from '@/utils/formatCurrency'
-
 const DATE_LOCALES = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
 const EMPTY_VALUE = '—'
 
@@ -55,10 +53,16 @@ const formatGuarantor = staff => {
 }
 
 const formatSalary = (staff, locale) => {
-  const currency = staff?.salary_currency || 'AFN'
-  const formatted = formatCurrency(staff?.salary, locale, currency)
+  const currency = (staff?.salary_currency || 'AFN').toUpperCase()
+  const amount = Number(staff?.salary)
+  const value = Number.isFinite(amount) ? amount : 0
 
-  return currency.toUpperCase() === 'USD' ? `${formatted} USD` : formatted
+  const formatted = new Intl.NumberFormat(DATE_LOCALES[locale] || DATE_LOCALES.en, {
+    minimumFractionDigits: currency === 'USD' ? 2 : 0,
+    maximumFractionDigits: currency === 'USD' ? 2 : 0
+  }).format(value)
+
+  return currency === 'USD' ? `$${formatted} USD` : `${formatted} ${currency}`
 }
 
 const buildLegalTerms = contract => {
@@ -85,7 +89,8 @@ export const buildStaffContractPdfProps = ({ contract, setup = {}, locale = 'en'
     description: htmlToTextLines(contract.template?.description).join('\n'),
     locale,
     companyInfo: {
-      logoUrl: setup.company_logo,
+      // getCompanySetupRecord supplies company_logo; branding remains a resilient fallback for legacy setup records.
+      logoUrl: setup.company_logo || setup.lightLogoUrl || setup.logoUrl || null,
       name: setup.company_name,
       address: setup.company_address,
       phone: setup.company_phone,
@@ -93,15 +98,7 @@ export const buildStaffContractPdfProps = ({ contract, setup = {}, locale = 'en'
       website: setup.company_website,
       primaryColor: setup.primaryColorLight
     },
-    partyA: {
-      title: 'Employer',
-      name: textValue(setup.company_name),
-      details: [
-        { label: 'Representative Name', value: textValue(representativeName) },
-        { label: 'Representative Title', value: textValue(representativeTitle) },
-        { label: 'Company Address', value: textValue(setup.company_address) }
-      ]
-    },
+    partyA: {},
     partyB: {
       title: 'Employee Details',
       name: textValue(staff.full_name),
@@ -126,7 +123,8 @@ export const buildStaffContractPdfProps = ({ contract, setup = {}, locale = 'en'
     signatures: {
       partyALabel: `${textValue(representativeName)} — ${textValue(representativeTitle)}`,
       partyBLabel: textValue(staff.full_name),
-      showSealBox: true
+      showSealBox: true,
+      compact: true
     }
   }
 }
