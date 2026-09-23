@@ -22,6 +22,18 @@ const decodeHtml = value =>
     .replaceAll('&lt;', '<')
     .replaceAll('&gt;', '>')
 
+const resolveLogoUrl = logoUrl => {
+  if (!logoUrl || typeof logoUrl !== 'string') return null
+  if (/^(?:https?:|data:|blob:)/i.test(logoUrl)) return logoUrl
+  if (!logoUrl.startsWith('/')) return logoUrl
+
+  const browserOrigin = typeof window !== 'undefined' ? window.location.origin : ''
+  const publicBaseUrl = process.env.NEXT_PUBLIC_APP_URL || process.env.NEXTAUTH_URL || ''
+  const baseUrl = browserOrigin || publicBaseUrl
+
+  return baseUrl ? `${baseUrl.replace(/\/$/, '')}${logoUrl}` : logoUrl
+}
+
 const htmlToTextLines = html => {
   if (!html) return []
 
@@ -40,6 +52,17 @@ const htmlToTextLines = html => {
 }
 
 const uniqueTerms = terms => [...new Set(terms.filter(Boolean))]
+
+const splitContractContent = contentHtml => {
+  const [termsHtml, clausesHtml] = String(contentHtml || '').split(
+    /<hr\s*\/?>\s*<h2[^>]*>\s*Selected\s+Legal\s+Clauses\s*<\/h2>/i
+  )
+
+  return {
+    terms: htmlToTextLines(termsHtml),
+    clauses: htmlToTextLines(clausesHtml)
+  }
+}
 
 const formatGuarantor = staff => {
   const name = staff?.guarantor_name?.trim()
@@ -65,22 +88,21 @@ const formatSalary = (staff, locale) => {
   return currency === 'USD' ? `$${formatted} USD` : `${formatted} ${currency}`
 }
 
-const buildLegalTerms = contract => {
-  const contractTerms = htmlToTextLines(contract.content_html)
-
-  const operationalTerms = [
+const buildLegalClauses = contract => {
+  const operationalClauses = [
     `Probation: The first ${contract.probation_days || 90} days constitute the probation period, subject to applicable employment law and documented performance review.`,
     `Termination and resignation notice: Either party must provide at least ${contract.notice_period_days || 30} days written notice, except where immediate termination is permitted by law.`,
     'Final settlement: On termination, earned salary, approved benefits, recoverable advances, and any lawful severance must be reconciled before final clearance.'
   ]
 
-  return uniqueTerms([...contractTerms, ...operationalTerms])
+  return uniqueTerms([...splitContractContent(contract.content_html).clauses, ...operationalClauses])
 }
 
 export const buildStaffContractPdfProps = ({ contract, setup = {}, locale = 'en' }) => {
   const staff = contract.staff || {}
   const representativeName = setup.signatory_name || setup.company_name
   const representativeTitle = setup.signatory_title || EMPTY_VALUE
+  const contractContent = splitContractContent(contract.content_html)
 
   return {
     documentTitle: 'STAFF EMPLOYMENT CONTRACT',
@@ -90,7 +112,7 @@ export const buildStaffContractPdfProps = ({ contract, setup = {}, locale = 'en'
     locale,
     companyInfo: {
       // getCompanySetupRecord supplies company_logo; branding remains a resilient fallback for legacy setup records.
-      logoUrl: setup.company_logo || setup.lightLogoUrl || setup.logoUrl || null,
+      logoUrl: resolveLogoUrl(setup.company_logo || setup.lightLogoUrl || setup.logoUrl || null),
       name: setup.company_name,
       address: setup.company_address,
       phone: setup.company_phone,
@@ -98,7 +120,15 @@ export const buildStaffContractPdfProps = ({ contract, setup = {}, locale = 'en'
       website: setup.company_website,
       primaryColor: setup.primaryColorLight
     },
-    partyA: {},
+    partyA: {
+      title: 'Employer',
+      name: textValue(setup.company_name),
+      details: [
+        { label: 'Representative Name', value: textValue(representativeName) },
+        { label: 'Representative Title', value: textValue(representativeTitle) },
+        { label: 'Company Address', value: textValue(setup.company_address) }
+      ]
+    },
     partyB: {
       title: 'Employee Details',
       name: textValue(staff.full_name),
@@ -119,12 +149,12 @@ export const buildStaffContractPdfProps = ({ contract, setup = {}, locale = 'en'
       { label: 'End Date', value: formatDate(contract.end_date, locale) },
       { label: 'Agreed Salary', value: formatSalary(staff, locale) }
     ],
-    terms: buildLegalTerms(contract),
+    terms: contractContent.terms,
+    clauses: buildLegalClauses(contract),
     signatures: {
       partyALabel: `${textValue(representativeName)} — ${textValue(representativeTitle)}`,
       partyBLabel: textValue(staff.full_name),
-      showSealBox: true,
-      compact: true
+      showSealBox: true
     }
   }
 }
