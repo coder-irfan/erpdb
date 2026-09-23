@@ -1,54 +1,40 @@
 'use client'
 
-import PrintLayout from '@/components/print/PrintLayout'
-import PrintPreviewModal from '@/components/print/PrintPreviewModal'
+import Button from '@mui/material/Button'
+import Dialog from '@mui/material/Dialog'
+import DialogActions from '@mui/material/DialogActions'
+import DialogContent from '@mui/material/DialogContent'
+import DialogTitle from '@mui/material/DialogTitle'
 
-import StaffContractPrintDocument, { formatDate } from './StaffContractPrintDocument'
+import { MasterContractPdfDownloadLink, MasterContractPdfPreview } from '@/components/pdf/MasterContractPdf'
+
+import { buildStaffContractPdfProps } from './staffContractPdfProps'
 
 const ContractPrintModal = ({ open, contract, setup, locale, dictionary, onClose }) => {
   if (!contract) return null
 
+  const pdfProps = buildStaffContractPdfProps({ contract, setup, locale })
+  const fileName = `${contract.contract_number || 'staff-contract'}.pdf`
+
   return (
-    <PrintPreviewModal
-      open={open}
-      title={dictionary.print.title}
-      description={`${contract.contract_number} - ${contract.staff.full_name}`}
-      printLabel={dictionary.actions.printSavePdf || dictionary.actions.print}
-      closeLabel={dictionary.actions.close || dictionary.actions.cancel}
-      onClose={onClose}
-    >
-      <PrintLayout
-        title={dictionary.print.title}
-        documentNumber={contract.contract_number}
-        date={formatDate(contract.start_date, locale)}
-        setup={setup}
-        labels={{
-          reference: dictionary.print.reference,
-          issuedDate: dictionary.print.issuedDate,
-          signatures: dictionary.print.signatures,
-          recipientSignature: dictionary.print.employeeSignature,
-          authorizedRepresentative: dictionary.print.employerSignature,
-          employeeSignatureLine: dictionary.print.employeeSignature,
-          employerSignatureLine: dictionary.print.employerSignature,
-          officialSeal: dictionary.print.officialSeal,
-          confidentiality: dictionary.print.confidentiality,
-          date: dictionary.print.date,
-          page: dictionary.print.page,
-          of: dictionary.print.of,
-          taxId: dictionary.print.taxId
-        }}
-        recipientName={contract.staff.full_name}
-        authorizedName={setup?.signatory_name}
-        authorizedTitle={setup?.signatory_title}
-      >
-        <StaffContractPrintDocument
-          contract={contract}
-          setup={setup || {}}
-          locale={locale}
-          dictionary={dictionary}
-        />
-      </PrintLayout>
-    </PrintPreviewModal>
+    <Dialog open={open} onClose={onClose} fullWidth maxWidth='lg'>
+      <DialogTitle>{pdfProps.documentTitle}</DialogTitle>
+      <DialogContent dividers sx={{ height: '74vh', backgroundColor: '#FFFFFF', p: 0 }}>
+        <MasterContractPdfPreview {...pdfProps} viewerStyle={{ backgroundColor: '#FFFFFF' }} />
+      </DialogContent>
+      <DialogActions>
+        <Button color='secondary' variant='tonal' onClick={onClose}>
+          {dictionary.actions.close || dictionary.actions.cancel}
+        </Button>
+        <MasterContractPdfDownloadLink {...pdfProps} fileName={fileName}>
+          {({ loading }) => (
+            <Button component='span' variant='contained' disabled={loading} startIcon={<i className='tabler-download' />}>
+              {loading ? 'Preparing PDF…' : dictionary.actions.printSavePdf || 'Download PDF'}
+            </Button>
+          )}
+        </MasterContractPdfDownloadLink>
+      </DialogActions>
+    </Dialog>
   )
 }
 

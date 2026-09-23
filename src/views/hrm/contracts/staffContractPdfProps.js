@@ -1,0 +1,132 @@
+import { formatCurrency } from '@/utils/formatCurrency'
+
+const DATE_LOCALES = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
+const EMPTY_VALUE = '—'
+
+const formatDate = (value, locale) => {
+  if (!value) return EMPTY_VALUE
+
+  const date = new Date(value)
+
+  return Number.isNaN(date.getTime())
+    ? EMPTY_VALUE
+    : new Intl.DateTimeFormat(DATE_LOCALES[locale] || DATE_LOCALES.en, { dateStyle: 'long' }).format(date)
+}
+
+const textValue = value => (value === null || value === undefined || value === '' ? EMPTY_VALUE : String(value))
+
+const decodeHtml = value =>
+  value
+    .replaceAll('&nbsp;', ' ')
+    .replaceAll('&amp;', '&')
+    .replaceAll('&quot;', '"')
+    .replaceAll('&#039;', "'")
+    .replaceAll('&lt;', '<')
+    .replaceAll('&gt;', '>')
+
+const htmlToTextLines = html => {
+  if (!html) return []
+
+  const text = decodeHtml(
+    String(html)
+      .replace(/<\s*br\s*\/?>/gi, '\n')
+      .replace(/<\s*li[^>]*>/gi, '• ')
+      .replace(/<\/(?:p|div|li|h[1-6]|blockquote|tr|table|ul|ol)\s*>/gi, '\n')
+      .replace(/<[^>]*>/g, ' ')
+  )
+
+  return text
+    .split('\n')
+    .map(line => line.replace(/\s+/g, ' ').trim())
+    .filter(Boolean)
+}
+
+const uniqueTerms = terms => [...new Set(terms.filter(Boolean))]
+
+const formatGuarantor = staff => {
+  const name = staff?.guarantor_name?.trim()
+  const phone = staff?.guarantor_phone?.trim()
+
+  if (name && phone) return `${name} (${phone})`
+  if (name) return name
+  if (phone) return `(${phone})`
+
+  return EMPTY_VALUE
+}
+
+const formatSalary = (staff, locale) => {
+  const currency = staff?.salary_currency || 'AFN'
+  const formatted = formatCurrency(staff?.salary, locale, currency)
+
+  return currency.toUpperCase() === 'USD' ? `${formatted} USD` : formatted
+}
+
+const buildLegalTerms = contract => {
+  const contractTerms = htmlToTextLines(contract.content_html)
+
+  const operationalTerms = [
+    `Probation: The first ${contract.probation_days || 90} days constitute the probation period, subject to applicable employment law and documented performance review.`,
+    `Termination and resignation notice: Either party must provide at least ${contract.notice_period_days || 30} days written notice, except where immediate termination is permitted by law.`,
+    'Final settlement: On termination, earned salary, approved benefits, recoverable advances, and any lawful severance must be reconciled before final clearance.'
+  ]
+
+  return uniqueTerms([...contractTerms, ...operationalTerms])
+}
+
+export const buildStaffContractPdfProps = ({ contract, setup = {}, locale = 'en' }) => {
+  const staff = contract.staff || {}
+  const representativeName = setup.signatory_name || setup.company_name
+  const representativeTitle = setup.signatory_title || EMPTY_VALUE
+
+  return {
+    documentTitle: 'STAFF EMPLOYMENT CONTRACT',
+    contractCode: contract.contract_number,
+    issueDate: formatDate(contract.created_at, locale),
+    description: htmlToTextLines(contract.template?.description).join('\n'),
+    locale,
+    companyInfo: {
+      logoUrl: setup.company_logo,
+      name: setup.company_name,
+      address: setup.company_address,
+      phone: setup.company_phone,
+      email: setup.company_email,
+      website: setup.company_website,
+      primaryColor: setup.primaryColorLight
+    },
+    partyA: {
+      title: 'Employer',
+      name: textValue(setup.company_name),
+      details: [
+        { label: 'Representative Name', value: textValue(representativeName) },
+        { label: 'Representative Title', value: textValue(representativeTitle) },
+        { label: 'Company Address', value: textValue(setup.company_address) }
+      ]
+    },
+    partyB: {
+      title: 'Employee Details',
+      name: textValue(staff.full_name),
+      details: [
+        { label: "Father's Name", value: textValue(staff.father_name) },
+        { label: 'Tazkira Number', value: textValue(staff.tazkira_no) },
+        { label: 'Position / Role', value: textValue(staff.position) },
+        { label: 'Phone', value: textValue(staff.phone) },
+        { label: 'Email', value: textValue(staff.email) },
+        { label: 'Address', value: textValue(staff.address) },
+        { label: 'Guarantor', value: formatGuarantor(staff) }
+      ]
+    },
+    metadataGrid: [
+      { label: 'Contract Type', value: textValue(contract.contract_type?.label) },
+      { label: 'Job Position', value: textValue(staff.position) },
+      { label: 'Start Date', value: formatDate(contract.start_date, locale) },
+      { label: 'End Date', value: formatDate(contract.end_date, locale) },
+      { label: 'Agreed Salary', value: formatSalary(staff, locale) }
+    ],
+    terms: buildLegalTerms(contract),
+    signatures: {
+      partyALabel: `${textValue(representativeName)} — ${textValue(representativeTitle)}`,
+      partyBLabel: textValue(staff.full_name),
+      showSealBox: true
+    }
+  }
+}
