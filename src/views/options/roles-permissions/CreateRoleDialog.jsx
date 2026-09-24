@@ -4,7 +4,6 @@ import { useEffect } from 'react'
 
 import Button from '@mui/material/Button'
 import Divider from '@mui/material/Divider'
-import Drawer from '@mui/material/Drawer'
 import IconButton from '@mui/material/IconButton'
 import Typography from '@mui/material/Typography'
 import { valibotResolver } from '@hookform/resolvers/valibot'
@@ -12,6 +11,7 @@ import { useForm } from 'react-hook-form'
 
 import CustomTextField from '@core/components/mui/TextField'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
+import FormModal from '@/components/dialogs/FormModal'
 import FormSectionCards from '@/components/forms/FormSectionCards'
 import { createRoleSchema } from '@/utils/validation/roleSchemas'
 
@@ -73,11 +73,10 @@ const CreateRoleDialog = ({ open, groups, onClose, onSubmit, translations }) => 
   }
 
   return (
-    <Drawer
-      anchor='right'
+    <FormModal
+      size='4xl'
       open={open}
       onClose={isSubmitting ? undefined : handleClose}
-      slotProps={{ paper: { className: 'is-full sm:is-[680px] lg:is-[760px]' } }}
     >
       <div className='form-surface-header flex items-start justify-between gap-4 border-be border-divider p-6'>
         <div>
@@ -146,7 +145,7 @@ const CreateRoleDialog = ({ open, groups, onClose, onSubmit, translations }) => 
           </Button>
         </div>
       </form>
-    </Drawer>
+    </FormModal>
   )
 }
 

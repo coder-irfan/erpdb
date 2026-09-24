@@ -6,7 +6,6 @@ import Link from 'next/link'
 
 import Button from '@mui/material/Button'
 import Divider from '@mui/material/Divider'
-import Drawer from '@mui/material/Drawer'
 import IconButton from '@mui/material/IconButton'
 import MenuItem from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
@@ -16,6 +15,7 @@ import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
+import FormModal from '@/components/dialogs/FormModal'
 import FormSectionCards from '@/components/forms/FormSectionCards'
 import NativeDateTimeInput from '@/components/inputs/NativeDateTimeInput'
 import { createStaff, updateStaff } from '@/actions/hrm/staff'
@@ -197,11 +197,10 @@ const StaffDrawer = ({ open, staff, users, locale, dictionary, baseCurrency, onC
   })
 
   return (
-    <Drawer
-      anchor='right'
+    <FormModal
+      size='4xl'
       open={open}
       onClose={handleClose}
-      slotProps={{ paper: { className: 'is-full sm:is-[620px]' } }}
     >
       <div className='form-surface-header flex items-start justify-between gap-4 border-be border-divider p-6'>
         <div>
@@ -376,7 +375,7 @@ const StaffDrawer = ({ open, staff, users, locale, dictionary, baseCurrency, onC
           </Button>
         </div>
       </form>
-    </Drawer>
+    </FormModal>
   )
 }
 

@@ -6,7 +6,6 @@ import Alert from '@mui/material/Alert'
 import Avatar from '@mui/material/Avatar'
 import Button from '@mui/material/Button'
 import Divider from '@mui/material/Divider'
-import Drawer from '@mui/material/Drawer'
 import IconButton from '@mui/material/IconButton'
 import Skeleton from '@mui/material/Skeleton'
 import ToggleButton from '@mui/material/ToggleButton'
@@ -16,6 +15,7 @@ import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
+import FormModal from '@/components/dialogs/FormModal'
 import TimePickerInput from '@/components/inputs/TimePickerInput'
 import { EMPTY_TABLE_CELL } from '@/libs/tableCell'
 
@@ -179,11 +179,10 @@ const AttendanceDrawer = ({
   }
 
   return (
-    <Drawer
-      anchor='right'
+    <FormModal
+      size='4xl'
       open={open}
       onClose={saving ? undefined : onClose}
-      PaperProps={{ className: 'is-full sm:is-[min(920px,100vw)] xl:is-[750px]' }}
     >
       <div className='form-surface-header flex items-start justify-between gap-4 border-be border-divider px-4 py-5 sm:px-6'>
         <div>
@@ -357,7 +356,7 @@ const AttendanceDrawer = ({
           </div>
         </div>
       </div>
-    </Drawer>
+    </FormModal>
   )
 }
 

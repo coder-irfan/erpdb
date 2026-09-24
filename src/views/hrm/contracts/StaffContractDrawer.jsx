@@ -6,7 +6,6 @@ import Autocomplete from '@mui/material/Autocomplete'
 import Button from '@mui/material/Button'
 import Chip from '@mui/material/Chip'
 import Divider from '@mui/material/Divider'
-import Drawer from '@mui/material/Drawer'
 import IconButton from '@mui/material/IconButton'
 import MenuItem from '@mui/material/MenuItem'
 import Tooltip from '@mui/material/Tooltip'
@@ -19,6 +18,7 @@ import CustomTextField from '@core/components/mui/TextField'
 import { createStaffContract, updateStaffContract } from '@/actions/hrm/contracts'
 import DateDurationHelper from '@/components/contracts/DateDurationHelper'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
+import FormModal from '@/components/dialogs/FormModal'
 import FormSectionCards from '@/components/forms/FormSectionCards'
 import NativeDateTimeInput from '@/components/inputs/NativeDateTimeInput'
 import { createStaffContractSchema } from '@/schemas/hrm/contracts'
@@ -131,11 +131,10 @@ const StaffContractDrawer = ({ open, contract, options, locale, dictionary, onCl
   }
 
   return (
-    <Drawer
-      anchor='right'
+    <FormModal
+      size='4xl'
       open={open}
       onClose={isSubmitting ? undefined : onClose}
-      PaperProps={{ className: 'is-full sm:is-[540px]' }}
     >
       <div className='form-surface-header flex items-start justify-between gap-4 border-be border-divider p-6'>
         <div>
@@ -371,7 +370,7 @@ const StaffContractDrawer = ({ open, contract, options, locale, dictionary, onCl
           </Button>
         </div>
       </form>
-    </Drawer>
+    </FormModal>
   )
 }
 

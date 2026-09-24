@@ -6,7 +6,6 @@ import { valibotResolver } from '@hookform/resolvers/valibot'
 import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
-import Drawer from '@mui/material/Drawer'
 import IconButton from '@mui/material/IconButton'
 import MenuItem from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
@@ -16,6 +15,7 @@ import { toast } from 'sonner'
 import CustomTextField from '@core/components/mui/TextField'
 import { updateFinanceSalary } from '@/actions/financeSalary'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
+import FormModal from '@/components/dialogs/FormModal'
 import FormSectionCards from '@/components/forms/FormSectionCards'
 import { parseSalaryTimesheetSummary } from '@/libs/salaryTimesheetSummary'
 import { financeSalaryAdjustmentSchema } from '@/schemas/financeSalary'
@@ -91,11 +91,10 @@ const FinanceSalaryAdjustmentDrawer = ({ open, salary, baseCurrency, locale, dic
   )
 
   return (
-    <Drawer
-      anchor='right'
+    <FormModal
+      size='3xl'
       open={open}
       onClose={isSubmitting ? undefined : onClose}
-      slotProps={{ paper: { className: 'is-full sm:is-[620px]' } }}
     >
       <div className='form-surface-header flex items-start justify-between gap-4 border-be border-divider p-5'>
         <div>
@@ -230,7 +229,7 @@ const FinanceSalaryAdjustmentDrawer = ({ open, salary, baseCurrency, locale, dic
           </Button>
         </div>
       </form>
-    </Drawer>
+    </FormModal>
   )
 }
 

@@ -65,6 +65,8 @@ const COPY = {
 
 const styles = StyleSheet.create({
   page: {
+    position: 'relative',
+    overflow: 'hidden',
     paddingTop: 100,
     paddingRight: 36,
     paddingBottom: 80,
@@ -82,6 +84,8 @@ const styles = StyleSheet.create({
     bottom: 0,
     width: '100%',
     height: '100%',
+    objectFit: 'cover',
+    objectPosition: 'center',
     zIndex: -1
   },
   body: {

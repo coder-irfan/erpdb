@@ -5,7 +5,6 @@ import { useEffect, useMemo, useState } from 'react'
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import Autocomplete from '@mui/material/Autocomplete'
 import Button from '@mui/material/Button'
-import Drawer from '@mui/material/Drawer'
 import IconButton from '@mui/material/IconButton'
 import MenuItem from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
@@ -16,6 +15,7 @@ import CustomTextField from '@core/components/mui/TextField'
 import { createInvoice, updateInvoice } from '@/actions/invoices'
 import DateDurationHelper from '@/components/contracts/DateDurationHelper'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
+import FormModal from '@/components/dialogs/FormModal'
 import FormSectionCards from '@/components/forms/FormSectionCards'
 import NativeDateTimeInput from '@/components/inputs/NativeDateTimeInput'
 import { createInvoiceSchema } from '@/schemas/invoices'
@@ -173,11 +173,10 @@ const InvoiceFormDrawer = ({ open, invoice, options, locale, dictionary, onClose
   }
 
   return (
-    <Drawer
-      anchor='right'
+    <FormModal
+      size='3xl'
       open={open}
       onClose={isSubmitting ? undefined : onClose}
-      PaperProps={{ className: 'is-full sm:is-[620px]' }}
     >
       <div className='form-surface-header flex items-start justify-between gap-4 border-be border-divider p-5'>
         <div>
@@ -332,7 +331,7 @@ const InvoiceFormDrawer = ({ open, invoice, options, locale, dictionary, onClose
           </Button>
         </div>
       </form>
-    </Drawer>
+    </FormModal>
   )
 }
 

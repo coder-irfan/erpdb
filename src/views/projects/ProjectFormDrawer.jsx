@@ -5,7 +5,6 @@ import { useEffect, useMemo } from 'react'
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import Autocomplete from '@mui/material/Autocomplete'
 import Button from '@mui/material/Button'
-import Drawer from '@mui/material/Drawer'
 import IconButton from '@mui/material/IconButton'
 import MenuItem from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
@@ -15,6 +14,7 @@ import { toast } from 'sonner'
 import CustomTextField from '@core/components/mui/TextField'
 import { createProject, updateProject } from '@/actions/projects'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
+import FormModal from '@/components/dialogs/FormModal'
 import FormSectionCards from '@/components/forms/FormSectionCards'
 import useActiveCountries from '@/hooks/useActiveCountries'
 import RichTextEditor from '@/components/forms/RichTextEditor'
@@ -195,11 +195,10 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
   )
 
   return (
-    <Drawer
-      anchor='right'
+    <FormModal
+      size='4xl'
       open={open}
       onClose={isSubmitting ? undefined : onClose}
-      PaperProps={{ className: 'is-full sm:is-[720px]' }}
     >
       <div className='form-surface-header flex items-start justify-between gap-4 border-be border-divider p-5'>
         <div>
@@ -370,7 +369,7 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
           </Button>
         </div>
       </form>
-    </Drawer>
+    </FormModal>
   )
 }
 

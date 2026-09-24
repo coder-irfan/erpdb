@@ -4,7 +4,6 @@ import { useEffect, useMemo } from 'react'
 
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import Button from '@mui/material/Button'
-import Drawer from '@mui/material/Drawer'
 import IconButton from '@mui/material/IconButton'
 import MenuItem from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
@@ -13,6 +12,7 @@ import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
+import FormModal from '@/components/dialogs/FormModal'
 import FormSectionCards from '@/components/forms/FormSectionCards'
 import useActiveCountries from '@/hooks/useActiveCountries'
 import { createClientSchema } from '@/schemas/crm/clients'
@@ -105,11 +105,10 @@ const ClientFormDrawer = ({ open, client, staff, countries = [], locale, diction
   )
 
   return (
-    <Drawer
-      anchor='right'
+    <FormModal
+      size='3xl'
       open={open}
       onClose={isSubmitting ? undefined : onClose}
-      PaperProps={{ className: 'is-full sm:is-[600px]' }}
     >
       <div className='form-surface-header flex items-start justify-between gap-4 border-be border-divider p-5'>
         <div>
@@ -212,7 +211,7 @@ const ClientFormDrawer = ({ open, client, staff, countries = [], locale, diction
           </Button>
         </div>
       </form>
-    </Drawer>
+    </FormModal>
   )
 }
 

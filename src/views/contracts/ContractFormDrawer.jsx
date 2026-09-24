@@ -5,7 +5,6 @@ import { useEffect, useMemo } from 'react'
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import Autocomplete from '@mui/material/Autocomplete'
 import Button from '@mui/material/Button'
-import Drawer from '@mui/material/Drawer'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import IconButton from '@mui/material/IconButton'
 import MenuItem from '@mui/material/MenuItem'
@@ -19,6 +18,7 @@ import { createContract, updateContract } from '@/actions/contracts'
 import { createStaffContract, updateStaffContract } from '@/actions/hrm/contracts'
 import DateDurationHelper from '@/components/contracts/DateDurationHelper'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
+import FormModal from '@/components/dialogs/FormModal'
 import FormSectionCards from '@/components/forms/FormSectionCards'
 import useActiveCountries from '@/hooks/useActiveCountries'
 import NativeDateTimeInput from '@/components/inputs/NativeDateTimeInput'
@@ -343,11 +343,10 @@ const ContractFormDrawer = ({
   )
 
   return (
-    <Drawer
-      anchor='right'
+    <FormModal
+      size='4xl'
       open={open}
       onClose={isSubmitting ? undefined : onClose}
-      PaperProps={{ className: 'is-full sm:is-[680px]' }}
     >
       <div className='form-surface-header flex items-start justify-between gap-4 border-be border-divider p-5'>
         <div>
@@ -674,7 +673,7 @@ const ContractFormDrawer = ({
           </Button>
         </div>
       </form>
-    </Drawer>
+    </FormModal>
   )
 }
 

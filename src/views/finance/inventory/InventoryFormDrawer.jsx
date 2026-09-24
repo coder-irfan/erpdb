@@ -4,7 +4,6 @@ import { useEffect, useMemo } from 'react'
 
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import Button from '@mui/material/Button'
-import Drawer from '@mui/material/Drawer'
 import IconButton from '@mui/material/IconButton'
 import MenuItem from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
@@ -13,6 +12,7 @@ import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
+import FormModal from '@/components/dialogs/FormModal'
 import FormSectionCards from '@/components/forms/FormSectionCards'
 import { inventoryItemSchema } from '@/schemas/inventory'
 import { convertToBaseCurrency, formatCurrency, toFiniteNumber } from '@/utils/formatCurrency'
@@ -91,11 +91,10 @@ const InventoryFormDrawer = ({ open, item, options, locale, dictionary, onClose,
   )
 
   return (
-    <Drawer
-      anchor='right'
+    <FormModal
+      size='3xl'
       open={open}
       onClose={isSubmitting ? undefined : onClose}
-      slotProps={{ paper: { className: 'is-full sm:is-[680px]' } }}
     >
       <div className='form-surface-header flex items-start justify-between gap-4 border-be border-divider p-5'>
         <div>
@@ -210,7 +209,7 @@ const InventoryFormDrawer = ({ open, item, options, locale, dictionary, onClose,
           </Button>
         </div>
       </form>
-    </Drawer>
+    </FormModal>
   )
 }
 

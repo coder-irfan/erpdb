@@ -7,7 +7,6 @@ import Autocomplete from '@mui/material/Autocomplete'
 import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
-import Drawer from '@mui/material/Drawer'
 import IconButton from '@mui/material/IconButton'
 import MenuItem from '@mui/material/MenuItem'
 import FormControlLabel from '@mui/material/FormControlLabel'
@@ -18,6 +17,7 @@ import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
+import FormModal from '@/components/dialogs/FormModal'
 import FormSectionCards from '@/components/forms/FormSectionCards'
 import { createFinanceLoanSchema } from '@/schemas/financeLoan'
 import { toDateInputValue } from '@/utils/contractDuration'
@@ -146,11 +146,10 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
   )
 
   return (
-    <Drawer
-      anchor='right'
+    <FormModal
+      size='4xl'
       open={open}
       onClose={isSubmitting ? undefined : onClose}
-      slotProps={{ paper: { className: 'is-full sm:is-[680px]' } }}
     >
       <div className='form-surface-header flex items-start justify-between gap-4 border-be border-divider p-5'>
         <div>
@@ -364,7 +363,7 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
           </Button>
         </div>
       </form>
-    </Drawer>
+    </FormModal>
   )
 }
 

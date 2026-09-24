@@ -5,7 +5,6 @@ import { useEffect } from 'react'
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import Button from '@mui/material/Button'
 import Chip from '@mui/material/Chip'
-import Drawer from '@mui/material/Drawer'
 import IconButton from '@mui/material/IconButton'
 import MenuItem from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
@@ -14,6 +13,7 @@ import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
+import FormModal from '@/components/dialogs/FormModal'
 import NativeDateTimeInput from '@/components/inputs/NativeDateTimeInput'
 import { createActivitySchema } from '@/schemas/crm/leads'
 
@@ -69,11 +69,10 @@ const LeadActivityDrawer = ({ open, lead, locale, dictionary, onClose, onSaved }
     )
 
   return (
-    <Drawer
-      anchor='right'
+    <FormModal
+      size='2xl'
       open={open}
       onClose={isSubmitting ? undefined : onClose}
-      PaperProps={{ className: 'is-full sm:is-[520px]' }}
     >
       <div className='form-surface-header flex items-center justify-between border-be border-divider p-5'>
         <div>
@@ -208,7 +207,7 @@ const LeadActivityDrawer = ({ open, lead, locale, dictionary, onClose, onSaved }
           </div>
         </div>
       </div>
-    </Drawer>
+    </FormModal>
   )
 }
 

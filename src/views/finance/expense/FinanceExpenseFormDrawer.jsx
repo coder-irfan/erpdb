@@ -8,7 +8,6 @@ import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Chip from '@mui/material/Chip'
-import Drawer from '@mui/material/Drawer'
 import IconButton from '@mui/material/IconButton'
 import MenuItem from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
@@ -19,6 +18,7 @@ import CustomTextField from '@core/components/mui/TextField'
 import { createFinanceExpense, updateFinanceExpense } from '@/actions/financeExpense'
 import FileUpload from '@/components/common/FileUpload'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
+import FormModal from '@/components/dialogs/FormModal'
 import FormSectionCards from '@/components/forms/FormSectionCards'
 import { createFinanceExpenseSchema } from '@/schemas/financeExpense'
 import { toDateInputValue } from '@/utils/contractDuration'
@@ -165,11 +165,10 @@ const FinanceExpenseFormDrawer = ({ open, expense, options, locale, dictionary, 
   )
 
   return (
-    <Drawer
-      anchor='right'
+    <FormModal
+      size='4xl'
       open={open}
       onClose={isSubmitting ? undefined : onClose}
-      slotProps={{ paper: { className: 'is-full sm:is-[700px]' } }}
     >
       <div className='form-surface-header flex items-start justify-between gap-4 border-be border-divider p-5'>
         <div>
@@ -351,7 +350,7 @@ const FinanceExpenseFormDrawer = ({ open, expense, options, locale, dictionary, 
           </Button>
         </div>
       </form>
-    </Drawer>
+    </FormModal>
   )
 }
 

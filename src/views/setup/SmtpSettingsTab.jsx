@@ -7,7 +7,6 @@ import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
-import Drawer from '@mui/material/Drawer'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import IconButton from '@mui/material/IconButton'
 import Skeleton from '@mui/material/Skeleton'
@@ -17,6 +16,7 @@ import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
 import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
+import FormModal from '@/components/dialogs/FormModal'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
 
 const SMTP_PASSWORD_MASK = '••••••••••••'
@@ -495,8 +495,8 @@ const SmtpSettingsTab = ({ dictionary, locale, canUpdate, canTest }) => {
         </CardContent>
       </Card>
 
-      <Drawer anchor='right' open={Boolean(testError)} onClose={() => setTestError(null)}>
-        <Box className='flex w-[min(92vw,420px)] flex-col gap-5 p-6' role='alert'>
+      <FormModal size='2xl' open={Boolean(testError)} onClose={() => setTestError(null)}>
+        <Box className='flex flex-col gap-5 p-6' role='alert'>
           <div className='flex items-start justify-between gap-3'>
             <div>
               <Typography variant='h5'>{dictionary.drawer.title}</Typography>
@@ -522,7 +522,7 @@ const SmtpSettingsTab = ({ dictionary, locale, canUpdate, canTest }) => {
             {dictionary.actions.close}
           </Button>
         </Box>
-      </Drawer>
+      </FormModal>
 
       <ConfirmationDeleteModal
         open={confirmationOpen}
