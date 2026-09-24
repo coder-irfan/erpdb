@@ -32,7 +32,7 @@ const TextFieldStyled = styled(TextField)(({ theme }) => ({
     }
   },
   '& .MuiInputBase-root': {
-    backgroundColor: 'transparent !important',
+    backgroundColor: theme.palette.mode === 'dark' ? '#000 !important' : '#fff !important',
     border: `1px solid var(--mui-palette-customColors-inputBorder)`,
     transition: 'border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out',
     '&:not(.Mui-focused):not(.Mui-disabled):not(.Mui-error):hover': {

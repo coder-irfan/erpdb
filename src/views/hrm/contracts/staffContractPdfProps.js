@@ -1,6 +1,6 @@
 const DATE_LOCALES = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
 const EMPTY_VALUE = '—'
-const DEFAULT_LETTERHEAD_PATH = '/images/letterhead.webp'
+const DEFAULT_LETTERHEAD_PATH = '/images/letterhead.png'
 
 const formatDate = (value, locale) => {
   if (!value) return EMPTY_VALUE

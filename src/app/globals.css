@@ -840,7 +840,7 @@ table td {
   display: none;
 }
 
-/* Enterprise form surfaces: fixed chrome, one scroll region, and touch-safe controls. */
+/* Enterprise form surfaces: one scroll region and touch-safe controls. */
 .form-surface-header {
   position: sticky;
   inset-block-start: 0;
@@ -855,14 +855,9 @@ table td {
 }
 
 .form-surface-actions {
-  position: sticky;
-  inset-block-end: 0;
-  z-index: 20;
+  position: relative;
   flex-shrink: 0;
   border-block-start: 1px solid var(--mui-palette-divider);
-  background: rgb(var(--mui-palette-background-paperChannel) / 0.7);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
   padding-block: 0.75rem !important;
 }
 

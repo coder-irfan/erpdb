@@ -322,7 +322,7 @@ const AttendanceDrawer = ({
         </div>
 
         <Divider />
-        <div className='form-surface-actions sticky bottom-0 flex flex-wrap items-center justify-between gap-3 border-bs border-divider bg-background/95 p-4 backdrop-blur sm:px-6'>
+        <div className='form-surface-actions flex flex-wrap items-center justify-between gap-3 border-bs border-divider p-4 sm:px-6'>
           <div className='flex flex-wrap items-center gap-x-3 gap-y-1'>
             {statusSummary.map(({ status, count }) => (
               <Typography

@@ -22,7 +22,7 @@ const COLOR_PRIMARY = '#0F172A'
 const COLOR_TEXT = '#0F172A'
 const COLOR_MUTED = '#334155'
 const COLOR_BORDER = '#334155'
-const DEFAULT_LETTERHEAD_PATH = '/images/letterhead.webp'
+const DEFAULT_LETTERHEAD_PATH = '/images/letterhead.png'
 
 const COPY = {
   en: {
@@ -86,10 +86,11 @@ const styles = StyleSheet.create({
     height: '100%',
     objectFit: 'cover',
     objectPosition: 'center',
-    zIndex: -1
+    zIndex: 0
   },
   body: {
-    flex: 1
+    flex: 1,
+    zIndex: 1
   },
   titleBand: {
     marginBottom: 10,
@@ -241,7 +242,8 @@ const styles = StyleSheet.create({
     left: 36,
     right: 36,
     flexDirection: 'row',
-    justifyContent: 'flex-end'
+    justifyContent: 'flex-end',
+    zIndex: 1
   },
   pageNumber: {
     color: COLOR_MUTED,
