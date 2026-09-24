@@ -133,7 +133,8 @@ const styles = StyleSheet.create({
     fontWeight: 700,
     textTransform: 'uppercase',
     letterSpacing: 0.3,
-    marginBottom: 4
+    marginBottom: 2,
+    marginTop: 4
   },
 
   // Multi-column Details Grid (Seamless Table Borders)
@@ -146,8 +147,8 @@ const styles = StyleSheet.create({
   },
   detailCell: {
     minHeight: 36,
-    paddingHorizontal: 6,
-    paddingVertical: 5,
+    paddingHorizontal: 5,
+    paddingVertical: 4,
     borderRightWidth: 1,
     borderBottomWidth: 1,
     borderColor: COLOR_BORDER,
@@ -159,7 +160,7 @@ const styles = StyleSheet.create({
     fontWeight: 700,
     textTransform: 'uppercase',
     letterSpacing: 0.3,
-    marginBottom: 2
+    marginBottom: 1
   },
   detailCellValue: {
     color: COLOR_TEXT,
