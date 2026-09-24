@@ -184,8 +184,6 @@ const styles = StyleSheet.create({
   },
 
   signatureSection: {
-    borderTopWidth: 1,
-    borderTopColor: COLOR_PRIMARY,
     paddingTop: 10,
     marginTop: 'auto'
   },
