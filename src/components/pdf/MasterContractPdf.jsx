@@ -27,9 +27,12 @@ Font.register({
 })
 
 const RTL_LOCALES = new Set(['fa', 'ps'])
-const DARK_LINE = '#515151'
-const MAIN_TEXT = '#0F172A'
-const EMPTY_VALUE = '—'
+
+// Modern Executive Color Palette
+const COLOR_PRIMARY = '#0F172A' 
+const COLOR_TEXT = '#1E293B'
+const COLOR_MUTED = '#64748B'   
+const COLOR_BORDER = '#CBD5E1'    
 
 const COPY = {
   en: {
