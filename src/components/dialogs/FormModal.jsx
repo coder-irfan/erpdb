@@ -48,9 +48,9 @@ const FormModal = ({ children, size = '3xl', slotProps, transitionDuration = 300
               maxWidth: `${maxWidth}px !important`,
               height: 'auto !important',
               minHeight: '0 !important',
-              maxHeight: '85vh !important',
+              maxHeight: '75vh !important',
               margin: '16px !important',
-              borderRadius: 'var(--mui-shape-customBorderRadius-lg) !important',
+              borderRadius: '16px !important',
               overflowY: 'auto',
               overflowX: 'hidden'
             },

@@ -66,7 +66,7 @@ const DatePickerInput = forwardRef(function DatePickerInput(
   return (
     <div className={`block min-w-0 ${className}`}>
       {label && (
-        <label htmlFor={inputId} className='mb-1 inline-flex items-center gap-1 text-xs font-medium text-textSecondary'>
+        <label htmlFor={inputId} className='mb-1.5 inline-flex items-center gap-1 text-xs font-semibold text-textSecondary'>
           <span>{label}</span>
           {required && <span className='inline-flex items-center font-bold leading-none text-error'>*</span>}
         </label>
@@ -98,7 +98,7 @@ const DatePickerInput = forwardRef(function DatePickerInput(
         />
       </div>
       {helperText && (
-        <span id={`${inputId}-helper`} className={`mt-1 block text-xs ${error ? 'text-error' : 'text-textSecondary'}`}>
+        <span id={`${inputId}-helper`} className={`mt-1 block text-[11px] ${error ? 'text-error' : 'text-textSecondary/80'}`}>
           {helperText}
         </span>
       )}

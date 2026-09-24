@@ -846,7 +846,7 @@ table td {
   inset-block-start: 0;
   z-index: 20;
   flex-shrink: 0;
-  background-color: rgb(var(--mui-palette-primary-mainChannel) / 0.08);
+  background-color: rgb(var(--mui-palette-background-paperChannel));
 }
 
 .form-surface-scroll {
@@ -856,9 +856,12 @@ table td {
 }
 
 .form-surface-actions {
-  position: relative;
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 20;
   flex-shrink: 0;
   border-block-start: 1px solid var(--mui-palette-divider);
+  background: rgb(var(--mui-palette-background-paperChannel) / 0.92);
   padding-block: 0.75rem !important;
 }
 
@@ -870,15 +873,79 @@ table td {
   grid-column: 1 / -1 !important;
   border: 1px solid var(--mui-palette-divider);
   border-radius: 0.75rem;
-  background: #f8f8f8;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 2%);
+  background: var(--mui-palette-action-hover);
   padding: 1.25rem;
 }
 
 [data-dark] .form-section-card,
 .dark .form-section-card {
-  border-color: rgb(255 255 255 / 8%);
-  background: var(--mui-palette-action-hover, rgb(255 255 255 / 3%));
+  border-color: var(--mui-palette-divider);
+  background: var(--mui-palette-action-hover);
+}
+
+.form-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block-end: 1rem;
+  color: var(--mui-palette-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.form-section-heading::before {
+  inline-size: 0.25rem;
+  block-size: 1rem;
+  border-radius: 999px;
+  background: var(--mui-palette-primary-main);
+  content: '';
+}
+
+.form-section-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 1.25rem 1rem;
+  min-inline-size: 0;
+}
+
+.form-section-grid > * {
+  grid-column: span 12 / span 12;
+  min-inline-size: 0;
+}
+
+.form-section-grid > .grid {
+  display: grid;
+  grid-column: span 12 / span 12;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 1.25rem 1rem;
+}
+
+.form-section-grid > .grid > * {
+  grid-column: span 12 / span 12;
+  min-inline-size: 0;
+}
+
+@media (min-width: 768px) {
+  .form-section-grid > .grid > * {
+    grid-column: span 6 / span 6;
+  }
+
+  .form-section-grid > .grid[class*='grid-cols-3'] > * {
+    grid-column: span 4 / span 4;
+  }
+
+  .form-section-grid > .grid[class*='grid-cols-4'] > * {
+    grid-column: span 3 / span 3;
+  }
+
+  .form-section-grid > .grid > :is(.col-span-full, .col-span-12),
+  .form-section-grid > .grid > :has(textarea),
+  .form-section-grid > .grid > :has([contenteditable='true']) {
+    grid-column: span 12 / span 12;
+  }
 }
 
 .form-section-card > .grid > :is(div, section):has(> .grid) {
@@ -930,10 +997,21 @@ table td {
   overflow: visible;
 }
 
+.form-modal-paper .form-surface-header {
+  padding: 1.5rem !important;
+  background: rgb(var(--mui-palette-primary-mainChannel) / 0.08);
+}
+
 .form-modal-paper .form-surface-scroll {
   min-block-size: auto;
   flex: 0 0 auto;
   overflow: visible;
+  padding: 1.5rem !important;
+}
+
+.form-modal-paper .form-surface-actions {
+  padding: 1rem 1.5rem !important;
+  background: rgb(var(--mui-palette-background-paperChannel) / 0.94);
 }
 
 .MuiDrawer-paper:has(form) form > div:last-child:has(button[type='submit']) {

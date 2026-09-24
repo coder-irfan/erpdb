@@ -19,7 +19,8 @@ const TextFieldStyled = styled(TextField)(({ theme }) => ({
     lineHeight: 1.153,
     position: 'relative',
     fontSize: theme.typography.body2.fontSize,
-    marginBottom: theme.spacing(1),
+    marginBottom: theme.spacing(1.5),
+    fontWeight: 600,
     color: 'var(--mui-palette-text-primary)',
     '&:not(.Mui-error).MuiFormLabel-colorPrimary.Mui-focused': {
       color: 'var(--mui-palette-primary-main) !important'
@@ -131,9 +132,10 @@ const TextFieldStyled = styled(TextField)(({ theme }) => ({
     },
   },
   '& .MuiFormHelperText-root': {
-    lineHeight: 1.154,
-    margin: theme.spacing(1, 0, 0),
-    fontSize: theme.typography.body2.fontSize,
+    lineHeight: 1.3,
+    margin: theme.spacing(0.75, 0, 0),
+    fontSize: '0.6875rem',
+    color: 'rgb(var(--mui-palette-text-secondaryChannel) / 0.8)',
     '&.Mui-error': {
       color: 'var(--mui-palette-error-main)'
     },

@@ -111,8 +111,8 @@ const ClientActivityDialog = ({ open, client, locale, dictionary, onClose, onSav
         </IconButton>
       </div>
       <div className='overflow-y-auto px-5 py-6'>
-        <form onSubmit={handleSubmit(submit)} className='form-section-card mb-8 flex flex-col gap-4' noValidate>
-          <h4 className='border-be border-divider/80 pb-2 text-xs font-semibold uppercase tracking-wider text-textSecondary'>
+        <form onSubmit={handleSubmit(submit)} className='form-section-card form-section-grid mb-8' noValidate>
+          <h4 className='form-section-heading'>
             {dictionary.activity.add}
           </h4>
           <Controller
