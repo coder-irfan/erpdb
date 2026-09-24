@@ -67,10 +67,6 @@ const styles = StyleSheet.create({
   page: {
     position: 'relative',
     overflow: 'hidden',
-    paddingTop: 100,
-    paddingRight: 36,
-    paddingBottom: 70,
-    paddingLeft: 36,
     color: COLOR_TEXT,
     fontFamily: 'Helvetica',
     fontSize: 9,
@@ -84,12 +80,11 @@ const styles = StyleSheet.create({
     bottom: 0,
     width: '100%',
     height: '100%',
-    objectFit: 'fill',
-    zIndex: -10
+    objectFit: 'fill'
   },
   body: {
-    flex: 1,
-    zIndex: 1
+    position: 'relative',
+    flex: 1
   },
   titleBand: {
     marginBottom: 10,
@@ -241,8 +236,7 @@ const styles = StyleSheet.create({
     left: 36,
     right: 36,
     flexDirection: 'row',
-    justifyContent: 'flex-end',
-    zIndex: 1
+    justifyContent: 'flex-end'
   },
   pageNumber: {
     color: COLOR_MUTED,
@@ -376,22 +370,20 @@ export default function MasterContractPdf({
 
   return (
     <Document title={documentTitle} author={companyInfo.name} language={locale}>
-      <Page
-        size={resolvedPageSize}
-        style={[
-          styles.page,
-          directionStyle,
-          {
-            paddingTop: density.paddingTop,
-            paddingRight: density.paddingHorizontal,
-            paddingBottom: density.paddingBottom,
-            paddingLeft: density.paddingHorizontal
-          }
-        ]}
-      >
+      <Page size={resolvedPageSize} style={[styles.page, directionStyle]}>
         {resolvedLetterheadUrl ? <Image fixed src={resolvedLetterheadUrl} style={styles.letterheadBackground} /> : null}
 
-        <View style={styles.body}>
+        <View
+          style={[
+            styles.body,
+            {
+              paddingTop: density.paddingTop,
+              paddingRight: density.paddingHorizontal,
+              paddingBottom: density.paddingBottom,
+              paddingLeft: density.paddingHorizontal
+            }
+          ]}
+        >
           <View style={[styles.titleBand, directionStyle, { marginBottom: density.sectionMargin }]} wrap={false}>
             <Text style={[styles.documentTitle, { fontSize: 11 * density.fontScale }]}>{documentTitle}</Text>
             {(contractCode || issueDate) && (
