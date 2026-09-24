@@ -34,6 +34,12 @@ const resolveLogoUrl = logoUrl => {
   return baseUrl ? `${baseUrl.replace(/\/$/, '')}${logoUrl}` : logoUrl
 }
 
+const normalizePageSize = pageSize => {
+  const normalized = String(pageSize || 'A4').toUpperCase()
+
+  return ['A4', 'A5', 'LETTER'].includes(normalized) ? normalized : 'A4'
+}
+
 const htmlToTextLines = html => {
   if (!html) return []
 
@@ -110,6 +116,10 @@ export const buildStaffContractPdfProps = ({ contract, setup = {}, locale = 'en'
     issueDate: formatDate(contract.created_at, locale),
     description: htmlToTextLines(contract.template?.description).join('\n'),
     locale,
+    letterheadUrl: resolveLogoUrl(
+      setup.letterheadUrl || setup.letterhead_url || setup.company_letterhead_url || setup.document_letterhead_url || null
+    ),
+    pageSize: normalizePageSize(setup.document_page_size || setup.page_size || setup.pageSize),
     companyInfo: {
       // getCompanySetupRecord supplies company_logo; branding remains a resilient fallback for legacy setup records.
       logoUrl: resolveLogoUrl(setup.company_logo || setup.lightLogoUrl || setup.logoUrl || null),

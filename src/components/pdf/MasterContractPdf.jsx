@@ -64,44 +64,24 @@ const COPY = {
 
 const styles = StyleSheet.create({
   page: {
-    paddingTop: 28,
-    paddingRight: 32,
-    paddingBottom: 48,
-    paddingLeft: 32,
+    paddingTop: 100,
+    paddingRight: 36,
+    paddingBottom: 80,
+    paddingLeft: 36,
     color: COLOR_TEXT,
     fontFamily: 'Helvetica',
     fontSize: 9,
     lineHeight: 1.4
   },
-  header: {
-    alignItems: 'center',
-    marginBottom: 10
-  },
-  logo: {
-    width: 48,
-    height: 48,
-    objectFit: 'contain',
-    marginBottom: 4
-  },
-  companyName: {
-    color: COLOR_PRIMARY,
-    fontSize: 11,
-    fontWeight: 700,
-    textAlign: 'center',
-    letterSpacing: 0.3
-  },
-  companyContact: {
-    color: COLOR_MUTED,
-    fontSize: 8,
-    marginTop: 2,
-    textAlign: 'center'
-  },
-  headerDivider: {
-    alignSelf: 'stretch',
-    borderBottomWidth: 1,
-    borderBottomColor: COLOR_PRIMARY,
-    marginTop: 8,
-    marginBottom: 12
+  letterheadBackground: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    width: '100%',
+    height: '100%',
+    zIndex: -1
   },
   body: {
     flex: 1
@@ -255,26 +235,17 @@ const styles = StyleSheet.create({
   },
   footer: {
     position: 'absolute',
-    bottom: 16,
-    left: 32,
-    right: 32,
+    bottom: 28,
+    left: 36,
+    right: 36,
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    borderTopWidth: 0.5,
-    borderTopColor: COLOR_BORDER,
-    paddingTop: 4
-  },
-  footerAddress: {
-    color: COLOR_MUTED,
-    fontSize: 7,
-    width: '75%'
+    justifyContent: 'flex-end'
   },
   pageNumber: {
     color: COLOR_MUTED,
     fontSize: 7,
     textAlign: 'right',
-    width: '25%'
+    width: '100%'
   }
 })
 
@@ -296,16 +267,31 @@ const asText = value => {
 
 const normalizeItems = items => (Array.isArray(items) ? items.filter(Boolean) : [])
 
-const resolveLogoUrl = logoUrl => {
-  if (!logoUrl || typeof logoUrl !== 'string') return null
-  if (/^(?:https?:|data:|blob:)/i.test(logoUrl)) return logoUrl
-  if (!logoUrl.startsWith('/')) return logoUrl
+const resolveAssetUrl = assetUrl => {
+  if (!assetUrl || typeof assetUrl !== 'string') return null
+  if (/^(?:https?:|data:|blob:)/i.test(assetUrl)) return assetUrl
+  if (!assetUrl.startsWith('/')) return assetUrl
 
   const browserOrigin = typeof window !== 'undefined' ? window.location.origin : ''
   const publicBaseUrl = process.env.NEXT_PUBLIC_APP_URL || process.env.NEXTAUTH_URL || ''
   const baseUrl = browserOrigin || publicBaseUrl
 
-  return baseUrl ? `${baseUrl.replace(/\/$/, '')}${logoUrl}` : logoUrl
+  return baseUrl ? `${baseUrl.replace(/\/$/, '')}${assetUrl}` : assetUrl
+}
+
+const normalizePageSize = pageSize =>
+  ['A4', 'A5', 'LETTER'].includes(String(pageSize).toUpperCase()) ? String(pageSize).toUpperCase() : 'A4'
+
+const pageDensity = pageSize => {
+  if (pageSize === 'A5') {
+    return { cellPadding: 3, fontScale: 0.84, footerBottom: 20, footerHorizontal: 24, paddingBottom: 60, paddingHorizontal: 24, paddingTop: 74, sectionMargin: 5 }
+  }
+
+  if (pageSize === 'LETTER') {
+    return { cellPadding: 4, fontScale: 0.96, footerBottom: 26, footerHorizontal: 34, paddingBottom: 76, paddingHorizontal: 34, paddingTop: 96, sectionMargin: 8 }
+  }
+
+  return { cellPadding: 5, fontScale: 1, footerBottom: 28, footerHorizontal: 36, paddingBottom: 80, paddingHorizontal: 36, paddingTop: 100, sectionMargin: 10 }
 }
 
 const collectPartyFields = party => {
@@ -324,6 +310,8 @@ export default function MasterContractPdf({
   contractCode,
   issueDate,
   description,
+  letterheadUrl,
+  pageSize = 'A4',
   locale = 'en',
   companyInfo = {},
   partyA = {},
@@ -335,6 +323,8 @@ export default function MasterContractPdf({
 }) {
   const isRtl = RTL_LOCALES.has(locale)
   const copy = COPY[locale] || COPY.en
+  const resolvedPageSize = normalizePageSize(pageSize)
+  const density = pageDensity(resolvedPageSize)
 
   const directionStyle = {
     direction: isRtl ? 'rtl' : 'ltr',
@@ -343,29 +333,33 @@ export default function MasterContractPdf({
   }
 
   const rowDirectionStyle = { flexDirection: isRtl ? 'row-reverse' : 'row' }
-  const logoUrl = resolveLogoUrl(companyInfo.logoUrl)
-  const headerContact = [companyInfo.phone, companyInfo.email].filter(Boolean).join('  •  ')
+  const resolvedLetterheadUrl = resolveAssetUrl(letterheadUrl)
   const detailFields = [...collectPartyFields(partyA), ...collectPartyFields(partyB), ...normalizeItems(metadataGrid)]
-  const columnCount = detailFields.length >= 8 ? 4 : 3
+  const columnCount = resolvedPageSize === 'A5' ? 3 : detailFields.length >= 8 ? 4 : 3
   const cellWidth = `${100 / columnCount}%`
   const contractTerms = normalizeItems(terms)
   const legalClauses = normalizeItems(clauses)
 
   return (
     <Document title={documentTitle} author={companyInfo.name} language={locale}>
-      <Page size='A4' style={[styles.page, directionStyle]}>
-        <View style={styles.header} wrap={false}>
-          {logoUrl ? (
-            <Image src={logoUrl} style={[styles.logo, { width: 50, height: 50, objectFit: 'contain' }]} />
-          ) : null}
-          <Text style={styles.companyName}>{asText(companyInfo.name)}</Text>
-          {headerContact ? <Text style={styles.companyContact}>{headerContact}</Text> : null}
-          <View style={styles.headerDivider} />
-        </View>
+      <Page
+        size={resolvedPageSize}
+        style={[
+          styles.page,
+          directionStyle,
+          {
+            paddingTop: density.paddingTop,
+            paddingRight: density.paddingHorizontal,
+            paddingBottom: density.paddingBottom,
+            paddingLeft: density.paddingHorizontal
+          }
+        ]}
+      >
+        {resolvedLetterheadUrl ? <Image fixed src={resolvedLetterheadUrl} style={styles.letterheadBackground} /> : null}
 
         <View style={styles.body}>
-          <View style={[styles.titleBand, directionStyle]} wrap={false}>
-            <Text style={styles.documentTitle}>{documentTitle}</Text>
+          <View style={[styles.titleBand, directionStyle, { marginBottom: density.sectionMargin }]} wrap={false}>
+            <Text style={[styles.documentTitle, { fontSize: 11 * density.fontScale }]}>{documentTitle}</Text>
             {(contractCode || issueDate) && (
               <Text style={styles.documentMeta}>
                 {[contractCode && `${copy.code}: ${contractCode}`, issueDate && `${copy.issued}: ${issueDate}`]
@@ -376,16 +370,16 @@ export default function MasterContractPdf({
           </View>
 
           {detailFields.length > 0 && (
-            <View style={styles.section} wrap={false}>
-              <Text style={[styles.sectionTitle, directionStyle]}>{copy.details}</Text>
+            <View style={[styles.section, { marginBottom: density.sectionMargin }]} wrap={false}>
+              <Text style={[styles.sectionTitle, directionStyle, { fontSize: 9 * density.fontScale }]}>{copy.details}</Text>
               <View style={[styles.detailsGrid, rowDirectionStyle]}>
                 {detailFields.map((field, index) => (
                   <View
                     key={`${field.label}-${index}`}
-                    style={[styles.detailCell, { width: cellWidth }, directionStyle]}
+                    style={[styles.detailCell, { width: cellWidth, padding: density.cellPadding }, directionStyle]}
                   >
-                    <Text style={styles.detailCellLabel}>{asText(field.label).toUpperCase()}</Text>
-                    <Text style={styles.detailCellValue}>{asText(field.value)}</Text>
+                    <Text style={[styles.detailCellLabel, { fontSize: 6.5 * density.fontScale }]}>{asText(field.label).toUpperCase()}</Text>
+                    <Text style={[styles.detailCellValue, { fontSize: 7.5 * density.fontScale }]}>{asText(field.value)}</Text>
                   </View>
                 ))}
               </View>
@@ -393,14 +387,14 @@ export default function MasterContractPdf({
           )}
 
           {(description || contractTerms.length > 0) && (
-            <View style={styles.section}>
-              <Text style={[styles.sectionTitle, directionStyle]}>{copy.terms}</Text>
+            <View style={[styles.section, { marginBottom: density.sectionMargin }]}>
+              <Text style={[styles.sectionTitle, directionStyle, { fontSize: 9 * density.fontScale }]}>{copy.terms}</Text>
               <View style={styles.termsBox}>
-                {description ? <Text style={[styles.termsText, directionStyle]}>{asText(description)}</Text> : null}
+                {description ? <Text style={[styles.termsText, directionStyle, { fontSize: 8.5 * density.fontScale }]}>{asText(description)}</Text> : null}
                 {contractTerms.map((term, index) => (
                   <Text
                     key={typeof term === 'object' && term?.id ? term.id : index}
-                    style={[styles.termBullet, directionStyle]}
+                    style={[styles.termBullet, directionStyle, { fontSize: 8.5 * density.fontScale }]}
                   >
                     {termText(term)}
                   </Text>
@@ -410,18 +404,18 @@ export default function MasterContractPdf({
           )}
 
           {legalClauses.length > 0 && (
-            <View style={styles.section}>
-              <Text style={[styles.sectionTitle, directionStyle]}>{copy.clauses}</Text>
+            <View style={[styles.section, { marginBottom: density.sectionMargin }]}>
+              <Text style={[styles.sectionTitle, directionStyle, { fontSize: 9 * density.fontScale }]}>{copy.clauses}</Text>
               {legalClauses.map((clause, index) => (
                 <View
                   key={typeof clause === 'object' && clause?.id ? clause.id : index}
                   style={[styles.clause, rowDirectionStyle]}
                   wrap={false}
                 >
-                  <Text style={[styles.clauseNumber, directionStyle, isRtl ? { marginLeft: 4 } : null]}>
+                  <Text style={[styles.clauseNumber, directionStyle, { fontSize: 8 * density.fontScale }, isRtl ? { marginLeft: 4 } : null]}>
                     {index + 1}.
                   </Text>
-                  <Text style={[styles.clauseText, directionStyle]}>{termText(clause)}</Text>
+                  <Text style={[styles.clauseText, directionStyle, { fontSize: 8 * density.fontScale }]}>{termText(clause)}</Text>
                 </View>
               ))}
             </View>
@@ -453,8 +447,7 @@ export default function MasterContractPdf({
           )}
         </View>
 
-        <View style={[styles.footer, rowDirectionStyle]} fixed>
-          <Text style={[styles.footerAddress, directionStyle]}>{asText(companyInfo.address)}</Text>
+        <View style={[styles.footer, rowDirectionStyle, { bottom: density.footerBottom, left: density.footerHorizontal, right: density.footerHorizontal }]} fixed>
           <Text
             style={[styles.pageNumber, directionStyle]}
             render={({ pageNumber, totalPages }) => `${copy.page} ${pageNumber} ${copy.of} ${totalPages}`}
