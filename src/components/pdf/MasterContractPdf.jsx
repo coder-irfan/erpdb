@@ -20,8 +20,9 @@ const RTL_LOCALES = new Set(['fa', 'ps'])
 // Modern Executive Color Palette
 const COLOR_PRIMARY = '#0F172A'
 const COLOR_TEXT = '#0F172A'
-const COLOR_MUTED = '#334155'
+const COLOR_MUTED = '#3d4a5d'
 const COLOR_BORDER = '#334155'
+const COLOR_BG = '#f9fafb'
 const DEFAULT_LETTERHEAD_PATH = '/images/letterhead.png'
 
 const COPY = {
@@ -123,7 +124,8 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     borderTopWidth: 0.5,
     borderLeftWidth: 0.5,
-    borderColor: COLOR_BORDER
+    borderColor: COLOR_BORDER,
+    backgroundColor: COLOR_BG
   },
   detailCell: {
     minHeight: 36,
@@ -179,11 +181,12 @@ const styles = StyleSheet.create({
     flex: 1,
     color: COLOR_TEXT,
     fontSize: 8,
-    fontStyle: 'italic',
     lineHeight: 1.35
   },
 
   signatureSection: {
+    borderTopWidth: 0.5,
+    borderTopColor: 'COLOR_MUTED',
     paddingTop: 10,
     marginTop: 'auto'
   },
@@ -193,7 +196,7 @@ const styles = StyleSheet.create({
     fontWeight: 700,
     textTransform: 'uppercase',
     letterSpacing: 0.3,
-    marginBottom: 8
+    marginBottom: 6
   },
   signatureRow: {
     flexDirection: 'row',
@@ -218,9 +221,9 @@ const styles = StyleSheet.create({
     fontWeight: 700
   },
   signatureLine: {
-    borderTopWidth: 0.75,
+    borderTopWidth: 0.5,
     borderTopColor: COLOR_MUTED,
-    paddingTop: 4,
+    paddingTop: 2,
     color: COLOR_MUTED,
     fontSize: 7.5
   },
@@ -286,7 +289,7 @@ const pageDensity = pageSize => {
       fontScale: 0.84,
       footerBottom: 20,
       footerHorizontal: 24,
-      paddingBottom: 70,
+      paddingBottom: 80,
       paddingHorizontal: 24,
       paddingTop: 64,
       sectionMargin: 5
@@ -299,7 +302,7 @@ const pageDensity = pageSize => {
       fontScale: 0.96,
       footerBottom: 26,
       footerHorizontal: 34,
-      paddingBottom: 86,
+      paddingBottom: 96,
       paddingHorizontal: 34,
       paddingTop: 86,
       sectionMargin: 8
@@ -311,7 +314,7 @@ const pageDensity = pageSize => {
     fontScale: 1,
     footerBottom: 28,
     footerHorizontal: 36,
-    paddingBottom: 80,
+    paddingBottom: 90,
     paddingHorizontal: 36,
     paddingTop: 90,
     sectionMargin: 10

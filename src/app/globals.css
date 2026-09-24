@@ -997,7 +997,7 @@ table td {
   overflow: visible;
 }
 
-.form-modal-paper .form-surface-header {
+.form-modal-paper {
   padding: 1.5rem !important;
   background: rgb(var(--mui-palette-primary-mainChannel) / 0.08);
 }
