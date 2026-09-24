@@ -1,22 +1,11 @@
 'use client'
 
-import {
-  Document,
-  Font,
-  Image,
-  Page,
-  PDFDownloadLink,
-  PDFViewer,
-  StyleSheet,
-  Text,
-  View
-} from '@react-pdf/renderer'
+import { Document, Font, Image, Page, PDFDownloadLink, PDFViewer, StyleSheet, Text, View } from '@react-pdf/renderer'
 
 const VAZIRMATN_REGULAR_URL =
   'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Regular.ttf'
 
-const VAZIRMATN_BOLD_URL =
-  'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Bold.ttf'
+const VAZIRMATN_BOLD_URL = 'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Bold.ttf'
 
 Font.register({
   family: 'Vazirmatn',
@@ -29,10 +18,10 @@ Font.register({
 const RTL_LOCALES = new Set(['fa', 'ps'])
 
 // Modern Executive Color Palette
-const COLOR_PRIMARY = '#0F172A' 
-const COLOR_TEXT = '#1E293B'
-const COLOR_MUTED = '#64748B'   
-const COLOR_BORDER = '#CBD5E1'    
+const COLOR_PRIMARY = '#0F172A'
+const COLOR_TEXT = '#0F172A'
+const COLOR_MUTED = '#334155'
+const COLOR_BORDER = '#334155'
 
 const COPY = {
   en: {
@@ -146,13 +135,14 @@ const styles = StyleSheet.create({
     letterSpacing: 0.3,
     marginBottom: 4
   },
-  // Multi-column Details Grid
+
+  // Multi-column Details Grid (Seamless Table Borders)
   detailsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    borderWidth: 1,
-    borderColor: COLOR_BORDER,
-    borderRadius: 2
+    borderTopWidth: 1,
+    borderLeftWidth: 1,
+    borderColor: COLOR_BORDER
   },
   detailCell: {
     minHeight: 36,
@@ -177,13 +167,12 @@ const styles = StyleSheet.create({
     fontWeight: 700,
     lineHeight: 1.2
   },
+
+  // Terms Box (Clean Text, No Border/BG, Added Margin Top)
   termsBox: {
-    paddingHorizontal: 8,
-    paddingVertical: 6,
-    borderWidth: 1,
-    borderColor: COLOR_BORDER,
-    borderRadius: 2,
-    backgroundColor: '#FAFAFA'
+    marginTop: 6,
+    paddingHorizontal: 0,
+    paddingVertical: 2
   },
   termsText: {
     color: COLOR_TEXT,
@@ -213,7 +202,7 @@ const styles = StyleSheet.create({
     fontStyle: 'italic',
     lineHeight: 1.35
   },
-  // Signatures Section (Exact 50 / 50 Layout)
+
   signatureSection: {
     borderTopWidth: 1,
     borderTopColor: COLOR_PRIMARY,
@@ -230,11 +219,19 @@ const styles = StyleSheet.create({
   },
   signatureRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between'
+    width: '100%'
   },
   signatureColumn: {
-    width: '48%', // Clean 50/50 balance with spacing gap
+    flex: 1,
     minHeight: 65,
+    paddingRight: 12,
+    justifyContent: 'space-between'
+  },
+  signatureColumnSecond: {
+    flex: 1,
+    minHeight: 65,
+    paddingLeft: 12,
+    paddingRight: 0,
     justifyContent: 'space-between'
   },
   signatureLabel: {
@@ -248,18 +245,6 @@ const styles = StyleSheet.create({
     paddingTop: 4,
     color: COLOR_MUTED,
     fontSize: 7.5
-  },
-  sealBox: {
-    width: 60,
-    height: 50,
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    borderColor: COLOR_BORDER,
-    alignItems: 'center',
-    justifyContent: 'center',
-    alignSelf: 'flex-end',
-    marginBottom: 4,
-    borderRadius: 2
   },
   sealText: {
     color: COLOR_MUTED,
@@ -369,7 +354,9 @@ export default function MasterContractPdf({
     <Document title={documentTitle} author={companyInfo.name} language={locale}>
       <Page size='A4' style={[styles.page, directionStyle]}>
         <View style={styles.header} wrap={false}>
-          {logoUrl ? <Image src={logoUrl} style={[styles.logo, { width: 50, height: 50, objectFit: 'contain' }]} /> : null}
+          {logoUrl ? (
+            <Image src={logoUrl} style={[styles.logo, { width: 50, height: 50, objectFit: 'contain' }]} />
+          ) : null}
           <Text style={styles.companyName}>{asText(companyInfo.name)}</Text>
           {headerContact ? <Text style={styles.companyContact}>{headerContact}</Text> : null}
           <View style={styles.headerDivider} />
@@ -392,7 +379,10 @@ export default function MasterContractPdf({
               <Text style={[styles.sectionTitle, directionStyle]}>{copy.details}</Text>
               <View style={[styles.detailsGrid, rowDirectionStyle]}>
                 {detailFields.map((field, index) => (
-                  <View key={`${field.label}-${index}`} style={[styles.detailCell, { width: cellWidth }, directionStyle]}>
+                  <View
+                    key={`${field.label}-${index}`}
+                    style={[styles.detailCell, { width: cellWidth }, directionStyle]}
+                  >
                     <Text style={styles.detailCellLabel}>{asText(field.label).toUpperCase()}</Text>
                     <Text style={styles.detailCellValue}>{asText(field.value)}</Text>
                   </View>
@@ -407,8 +397,11 @@ export default function MasterContractPdf({
               <View style={styles.termsBox}>
                 {description ? <Text style={[styles.termsText, directionStyle]}>{asText(description)}</Text> : null}
                 {contractTerms.map((term, index) => (
-                  <Text key={typeof term === 'object' && term?.id ? term.id : index} style={[styles.termBullet, directionStyle]}>
-                  {termText(term)}
+                  <Text
+                    key={typeof term === 'object' && term?.id ? term.id : index}
+                    style={[styles.termBullet, directionStyle]}
+                  >
+                    {termText(term)}
                   </Text>
                 ))}
               </View>
@@ -419,8 +412,14 @@ export default function MasterContractPdf({
             <View style={styles.section}>
               <Text style={[styles.sectionTitle, directionStyle]}>{copy.clauses}</Text>
               {legalClauses.map((clause, index) => (
-                <View key={typeof clause === 'object' && clause?.id ? clause.id : index} style={[styles.clause, rowDirectionStyle]} wrap={false}>
-                  <Text style={[styles.clauseNumber, directionStyle, isRtl ? { marginLeft: 4 } : null]}>{index + 1}.</Text>
+                <View
+                  key={typeof clause === 'object' && clause?.id ? clause.id : index}
+                  style={[styles.clause, rowDirectionStyle]}
+                  wrap={false}
+                >
+                  <Text style={[styles.clauseNumber, directionStyle, isRtl ? { marginLeft: 4 } : null]}>
+                    {index + 1}.
+                  </Text>
                   <Text style={[styles.clauseText, directionStyle]}>{termText(clause)}</Text>
                 </View>
               ))}
@@ -432,11 +431,15 @@ export default function MasterContractPdf({
               <Text style={[styles.signatureHeading, directionStyle]}>{copy.signatures}</Text>
               <View style={[styles.signatureRow, rowDirectionStyle]}>
                 <View style={styles.signatureColumn}>
-                  <Text style={[styles.signatureLabel, directionStyle]}>{asText(isRtl ? signatures.partyBLabel : signatures.partyALabel)}</Text>
+                  <Text style={[styles.signatureLabel, directionStyle]}>
+                    {asText(isRtl ? signatures.partyBLabel : signatures.partyALabel)}
+                  </Text>
                   <Text style={[styles.signatureLine, directionStyle]}>{copy.signatureDate}</Text>
                 </View>
                 <View style={styles.signatureColumnSecond}>
-                  <Text style={[styles.signatureLabel, directionStyle]}>{asText(isRtl ? signatures.partyALabel : signatures.partyBLabel)}</Text>
+                  <Text style={[styles.signatureLabel, directionStyle]}>
+                    {asText(isRtl ? signatures.partyALabel : signatures.partyBLabel)}
+                  </Text>
                   {signatures.showSealBox ? (
                     <View style={styles.sealBox}>
                       <Text style={styles.sealText}>{copy.seal}</Text>
@@ -461,9 +464,18 @@ export default function MasterContractPdf({
   )
 }
 
-export function MasterContractPdfPreview({ viewerStyle, viewerTitle = 'Contract PDF preview', showToolbar = true, ...documentProps }) {
+export function MasterContractPdfPreview({
+  viewerStyle,
+  viewerTitle = 'Contract PDF preview',
+  showToolbar = true,
+  ...documentProps
+}) {
   return (
-    <PDFViewer title={viewerTitle} showToolbar={showToolbar} style={{ width: '100%', height: '100%', border: 0, ...viewerStyle }}>
+    <PDFViewer
+      title={viewerTitle}
+      showToolbar={showToolbar}
+      style={{ width: '100%', height: '100%', border: 0, ...viewerStyle }}
+    >
       <MasterContractPdf {...documentProps} />
     </PDFViewer>
   )
