@@ -146,11 +146,7 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
   )
 
   return (
-    <FormModal
-      size='4xl'
-      open={open}
-      onClose={isSubmitting ? undefined : onClose}
-    >
+    <FormModal size='4xl' open={open} onClose={isSubmitting ? undefined : onClose}>
       <div className='form-surface-header flex items-start justify-between gap-4 border-be border-divider p-5'>
         <div>
           <Typography variant='h5'>{dictionary.form.title}</Typography>
@@ -161,7 +157,7 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
         </IconButton>
       </div>
       <form
-        className='form-surface-scroll flex flex-1 flex-col gap-5 px-5 pt-5'
+        className='form-surface-scroll flex flex-1 flex-col gap-5 p-5'
         onSubmit={handleSubmit(submit, submitInvalid)}
         noValidate
       >
@@ -256,7 +252,10 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
                   type: 'number',
                   inputProps: { min: 0, step: '0.0001' }
                 })}
-                {field('tenure_months', dictionary.fields.tenureMonths, { type: 'number', inputProps: { min: 1, step: 1 } })}
+                {field('tenure_months', dictionary.fields.tenureMonths, {
+                  type: 'number',
+                  inputProps: { min: 1, step: 1 }
+                })}
                 {field('disbursement_bank_account', dictionary.fields.disbursementAccount)}
               </>
             )}

@@ -131,11 +131,7 @@ const StaffContractDrawer = ({ open, contract, options, locale, dictionary, onCl
   }
 
   return (
-    <FormModal
-      size='4xl'
-      open={open}
-      onClose={isSubmitting ? undefined : onClose}
-    >
+    <FormModal size='4xl' open={open} onClose={isSubmitting ? undefined : onClose}>
       <div className='form-surface-header flex items-start justify-between gap-4 border-be border-divider p-6'>
         <div>
           <Typography variant='h5'>{contract ? dictionary.drawer.editTitle : dictionary.drawer.addTitle}</Typography>
@@ -146,7 +142,7 @@ const StaffContractDrawer = ({ open, contract, options, locale, dictionary, onCl
         </IconButton>
       </div>
       <Divider />
-      <form className='form-surface-scroll flex flex-1 flex-col gap-5 px-5 pt-5' onSubmit={handleSubmit(submitForm)}>
+      <form className='form-surface-scroll flex flex-1 flex-col gap-5 p-5 ' onSubmit={handleSubmit(submitForm)}>
         <FormSectionCards
           labels={[
             dictionary.tabs?.general || 'Contract assignment',

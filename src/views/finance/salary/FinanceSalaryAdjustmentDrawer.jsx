@@ -91,11 +91,7 @@ const FinanceSalaryAdjustmentDrawer = ({ open, salary, baseCurrency, locale, dic
   )
 
   return (
-    <FormModal
-      size='3xl'
-      open={open}
-      onClose={isSubmitting ? undefined : onClose}
-    >
+    <FormModal size='3xl' open={open} onClose={isSubmitting ? undefined : onClose}>
       <div className='form-surface-header flex items-start justify-between gap-4 border-be border-divider p-5'>
         <div>
           <Typography variant='h5'>{dictionary.form.title}</Typography>
@@ -105,11 +101,7 @@ const FinanceSalaryAdjustmentDrawer = ({ open, salary, baseCurrency, locale, dic
           <i className='tabler-x' />
         </IconButton>
       </div>
-      <form
-        className='form-surface-scroll flex flex-1 flex-col gap-5 px-5 pt-5'
-        onSubmit={handleSubmit(submit)}
-        noValidate
-      >
+      <form className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' onSubmit={handleSubmit(submit)} noValidate>
         <FormSectionCards labels={[dictionary.tabs?.general || 'Salary adjustment']}>
           <Typography color='text.secondary'>{dictionary.form.description}</Typography>
           <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>

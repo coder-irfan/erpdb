@@ -173,11 +173,7 @@ const InvoiceFormDrawer = ({ open, invoice, options, locale, dictionary, onClose
   }
 
   return (
-    <FormModal
-      size='3xl'
-      open={open}
-      onClose={isSubmitting ? undefined : onClose}
-    >
+    <FormModal size='3xl' open={open} onClose={isSubmitting ? undefined : onClose}>
       <div className='form-surface-header flex items-start justify-between gap-4 border-be border-divider p-5'>
         <div>
           <Typography variant='h5'>{invoice ? dictionary.form.editTitle : dictionary.form.createTitle}</Typography>
@@ -187,11 +183,7 @@ const InvoiceFormDrawer = ({ open, invoice, options, locale, dictionary, onClose
           <i className='tabler-x' />
         </IconButton>
       </div>
-      <form
-        onSubmit={handleSubmit(submit)}
-        className='form-surface-scroll flex flex-1 flex-col gap-5 px-5 pt-5'
-        noValidate
-      >
+      <form onSubmit={handleSubmit(submit)} className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' noValidate>
         <FormSectionCards
           labels={[
             dictionary.tabs?.general || 'Invoice information',

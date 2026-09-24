@@ -175,11 +175,7 @@ const FinanceIncomeFormDrawer = ({ open, income, options, locale, dictionary, on
   )
 
   return (
-    <FormModal
-      size='4xl'
-      open={open}
-      onClose={isSubmitting ? undefined : onClose}
-    >
+    <FormModal size='4xl' open={open} onClose={isSubmitting ? undefined : onClose}>
       <div className='form-surface-header flex items-start justify-between gap-4 border-be border-divider p-5'>
         <div>
           <Typography variant='h5'>{income ? dictionary.form.editTitle : dictionary.form.addTitle}</Typography>
@@ -189,11 +185,7 @@ const FinanceIncomeFormDrawer = ({ open, income, options, locale, dictionary, on
           <i className='tabler-x' />
         </IconButton>
       </div>
-      <form
-        className='form-surface-scroll flex flex-1 flex-col gap-5 px-5 pt-5'
-        onSubmit={handleSubmit(submit)}
-        noValidate
-      >
+      <form className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' onSubmit={handleSubmit(submit)} noValidate>
         <FormSectionCards
           labels={[
             dictionary.tabs?.general || 'Income information',

@@ -49,9 +49,10 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
   const countries = useActiveCountries(open, options.countries || [])
 
   const countryOptions = useMemo(
-    () => project?.country && !countries.some(item => item.id === project.country.id)
-      ? [...countries, { ...project.country, disabled: true }]
-      : countries,
+    () =>
+      project?.country && !countries.some(item => item.id === project.country.id)
+        ? [...countries, { ...project.country, disabled: true }]
+        : countries,
     [countries, project]
   )
 
@@ -183,7 +184,11 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
             }
           }}
         >
-          {!items.length && <MenuItem disabled value=''>{dictionary.common.noActiveOptions}</MenuItem>}
+          {!items.length && (
+            <MenuItem disabled value=''>
+              {dictionary.common.noActiveOptions}
+            </MenuItem>
+          )}
           {items.map(item => (
             <MenuItem disabled={item.disabled} key={item.id} value={item.id}>
               {item.label}
@@ -195,11 +200,7 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
   )
 
   return (
-    <FormModal
-      size='4xl'
-      open={open}
-      onClose={isSubmitting ? undefined : onClose}
-    >
+    <FormModal size='4xl' open={open} onClose={isSubmitting ? undefined : onClose}>
       <div className='form-surface-header flex items-start justify-between gap-4 border-be border-divider p-5'>
         <div>
           <Typography variant='h5'>{project ? dictionary.form.editTitle : dictionary.form.addTitle}</Typography>
@@ -209,11 +210,7 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
           <i className='tabler-x' />
         </IconButton>
       </div>
-      <form
-        className='form-surface-scroll flex flex-1 flex-col gap-5 px-5 pt-5'
-        onSubmit={handleSubmit(submit)}
-        noValidate
-      >
+      <form className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' onSubmit={handleSubmit(submit)} noValidate>
         <FormSectionCards
           labels={[
             dictionary.tabs?.general || 'Project information',

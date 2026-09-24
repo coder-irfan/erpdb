@@ -34,9 +34,10 @@ const ClientFormDrawer = ({ open, client, staff, countries = [], locale, diction
   const activeCountries = useActiveCountries(open, countries)
 
   const countryOptions = useMemo(
-    () => client?.country && !activeCountries.some(item => item.id === client.country.id)
-      ? [...activeCountries, { ...client.country, disabled: true }]
-      : activeCountries,
+    () =>
+      client?.country && !activeCountries.some(item => item.id === client.country.id)
+        ? [...activeCountries, { ...client.country, disabled: true }]
+        : activeCountries,
     [activeCountries, client]
   )
 
@@ -105,11 +106,7 @@ const ClientFormDrawer = ({ open, client, staff, countries = [], locale, diction
   )
 
   return (
-    <FormModal
-      size='3xl'
-      open={open}
-      onClose={isSubmitting ? undefined : onClose}
-    >
+    <FormModal size='3xl' open={open} onClose={isSubmitting ? undefined : onClose}>
       <div className='form-surface-header flex items-start justify-between gap-4 border-be border-divider p-5'>
         <div>
           <Typography variant='h5'>{client ? dictionary.form.editTitle : dictionary.form.addTitle}</Typography>
@@ -119,11 +116,7 @@ const ClientFormDrawer = ({ open, client, staff, countries = [], locale, diction
           <i className='tabler-x' />
         </IconButton>
       </div>
-      <form
-        onSubmit={handleSubmit(submit)}
-        className='form-surface-scroll flex flex-1 flex-col gap-5 px-5 pt-5'
-        noValidate
-      >
+      <form onSubmit={handleSubmit(submit)} className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' noValidate>
         <FormSectionCards
           labels={[
             dictionary.tabs?.general || 'Client information',
@@ -193,8 +186,16 @@ const ClientFormDrawer = ({ open, client, staff, countries = [], locale, diction
                 error={Boolean(errors.country_id)}
                 helperText={errors.country_id?.message}
               >
-                {!countryOptions.length && <MenuItem disabled value=''>{dictionary.form.noActiveCountries}</MenuItem>}
-                {countryOptions.map(item => <MenuItem disabled={item.disabled} key={item.id} value={item.id}>{item.label}</MenuItem>)}
+                {!countryOptions.length && (
+                  <MenuItem disabled value=''>
+                    {dictionary.form.noActiveCountries}
+                  </MenuItem>
+                )}
+                {countryOptions.map(item => (
+                  <MenuItem disabled={item.disabled} key={item.id} value={item.id}>
+                    {item.label}
+                  </MenuItem>
+                ))}
               </CustomTextField>
             )}
           />
