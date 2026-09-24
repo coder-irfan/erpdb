@@ -286,9 +286,9 @@ const pageDensity = pageSize => {
       fontScale: 0.84,
       footerBottom: 20,
       footerHorizontal: 24,
-      paddingBottom: 60,
+      paddingBottom: 70,
       paddingHorizontal: 24,
-      paddingTop: 74,
+      paddingTop: 64,
       sectionMargin: 5
     }
   }
@@ -299,9 +299,9 @@ const pageDensity = pageSize => {
       fontScale: 0.96,
       footerBottom: 26,
       footerHorizontal: 34,
-      paddingBottom: 76,
+      paddingBottom: 86,
       paddingHorizontal: 34,
-      paddingTop: 96,
+      paddingTop: 86,
       sectionMargin: 8
     }
   }
@@ -311,9 +311,9 @@ const pageDensity = pageSize => {
     fontScale: 1,
     footerBottom: 28,
     footerHorizontal: 36,
-    paddingBottom: 70,
+    paddingBottom: 80,
     paddingHorizontal: 36,
-    paddingTop: 100,
+    paddingTop: 90,
     sectionMargin: 10
   }
 }
