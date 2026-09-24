@@ -121,16 +121,16 @@ const styles = StyleSheet.create({
   detailsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    borderTopWidth: 1,
-    borderLeftWidth: 1,
+    borderTopWidth: 0.75,
+    borderLeftWidth: 0.75,
     borderColor: COLOR_BORDER
   },
   detailCell: {
     minHeight: 36,
     paddingHorizontal: 5,
     paddingVertical: 4,
-    borderRightWidth: 1,
-    borderBottomWidth: 1,
+    borderRightWidth: 0.5,
+    borderBottomWidth: 0.5,
     borderColor: COLOR_BORDER,
     justifyContent: 'center'
   },
