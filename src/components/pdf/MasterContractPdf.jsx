@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
     fontWeight: 700,
     textTransform: 'uppercase',
     letterSpacing: 0.3,
-    marginBottom: 1
+    marginBottom: 0.5
   },
   detailCellValue: {
     color: COLOR_TEXT,
@@ -284,14 +284,41 @@ const normalizePageSize = pageSize =>
 
 const pageDensity = pageSize => {
   if (pageSize === 'A5') {
-    return { cellPadding: 3, fontScale: 0.84, footerBottom: 20, footerHorizontal: 24, paddingBottom: 60, paddingHorizontal: 24, paddingTop: 74, sectionMargin: 5 }
+    return {
+      cellPadding: 3,
+      fontScale: 0.84,
+      footerBottom: 20,
+      footerHorizontal: 24,
+      paddingBottom: 60,
+      paddingHorizontal: 24,
+      paddingTop: 74,
+      sectionMargin: 5
+    }
   }
 
   if (pageSize === 'LETTER') {
-    return { cellPadding: 4, fontScale: 0.96, footerBottom: 26, footerHorizontal: 34, paddingBottom: 76, paddingHorizontal: 34, paddingTop: 96, sectionMargin: 8 }
+    return {
+      cellPadding: 4,
+      fontScale: 0.96,
+      footerBottom: 26,
+      footerHorizontal: 34,
+      paddingBottom: 76,
+      paddingHorizontal: 34,
+      paddingTop: 96,
+      sectionMargin: 8
+    }
   }
 
-  return { cellPadding: 5, fontScale: 1, footerBottom: 28, footerHorizontal: 36, paddingBottom: 80, paddingHorizontal: 36, paddingTop: 100, sectionMargin: 10 }
+  return {
+    cellPadding: 5,
+    fontScale: 1,
+    footerBottom: 28,
+    footerHorizontal: 36,
+    paddingBottom: 80,
+    paddingHorizontal: 36,
+    paddingTop: 100,
+    sectionMargin: 10
+  }
 }
 
 const collectPartyFields = party => {
@@ -371,15 +398,21 @@ export default function MasterContractPdf({
 
           {detailFields.length > 0 && (
             <View style={[styles.section, { marginBottom: density.sectionMargin }]} wrap={false}>
-              <Text style={[styles.sectionTitle, directionStyle, { fontSize: 9 * density.fontScale }]}>{copy.details}</Text>
+              <Text style={[styles.sectionTitle, directionStyle, { fontSize: 9 * density.fontScale }]}>
+                {copy.details}
+              </Text>
               <View style={[styles.detailsGrid, rowDirectionStyle]}>
                 {detailFields.map((field, index) => (
                   <View
                     key={`${field.label}-${index}`}
                     style={[styles.detailCell, { width: cellWidth, padding: density.cellPadding }, directionStyle]}
                   >
-                    <Text style={[styles.detailCellLabel, { fontSize: 6.5 * density.fontScale }]}>{asText(field.label).toUpperCase()}</Text>
-                    <Text style={[styles.detailCellValue, { fontSize: 7.5 * density.fontScale }]}>{asText(field.value)}</Text>
+                    <Text style={[styles.detailCellLabel, { fontSize: 6.5 * density.fontScale }]}>
+                      {asText(field.label).toUpperCase()}
+                    </Text>
+                    <Text style={[styles.detailCellValue, { fontSize: 7.5 * density.fontScale }]}>
+                      {asText(field.value)}
+                    </Text>
                   </View>
                 ))}
               </View>
@@ -388,9 +421,15 @@ export default function MasterContractPdf({
 
           {(description || contractTerms.length > 0) && (
             <View style={[styles.section, { marginBottom: density.sectionMargin }]}>
-              <Text style={[styles.sectionTitle, directionStyle, { fontSize: 9 * density.fontScale }]}>{copy.terms}</Text>
+              <Text style={[styles.sectionTitle, directionStyle, { fontSize: 9 * density.fontScale }]}>
+                {copy.terms}
+              </Text>
               <View style={styles.termsBox}>
-                {description ? <Text style={[styles.termsText, directionStyle, { fontSize: 8.5 * density.fontScale }]}>{asText(description)}</Text> : null}
+                {description ? (
+                  <Text style={[styles.termsText, directionStyle, { fontSize: 8.5 * density.fontScale }]}>
+                    {asText(description)}
+                  </Text>
+                ) : null}
                 {contractTerms.map((term, index) => (
                   <Text
                     key={typeof term === 'object' && term?.id ? term.id : index}
@@ -405,17 +444,28 @@ export default function MasterContractPdf({
 
           {legalClauses.length > 0 && (
             <View style={[styles.section, { marginBottom: density.sectionMargin }]}>
-              <Text style={[styles.sectionTitle, directionStyle, { fontSize: 9 * density.fontScale }]}>{copy.clauses}</Text>
+              <Text style={[styles.sectionTitle, directionStyle, { fontSize: 9 * density.fontScale }]}>
+                {copy.clauses}
+              </Text>
               {legalClauses.map((clause, index) => (
                 <View
                   key={typeof clause === 'object' && clause?.id ? clause.id : index}
                   style={[styles.clause, rowDirectionStyle]}
                   wrap={false}
                 >
-                  <Text style={[styles.clauseNumber, directionStyle, { fontSize: 8 * density.fontScale }, isRtl ? { marginLeft: 4 } : null]}>
+                  <Text
+                    style={[
+                      styles.clauseNumber,
+                      directionStyle,
+                      { fontSize: 8 * density.fontScale },
+                      isRtl ? { marginLeft: 4 } : null
+                    ]}
+                  >
                     {index + 1}.
                   </Text>
-                  <Text style={[styles.clauseText, directionStyle, { fontSize: 8 * density.fontScale }]}>{termText(clause)}</Text>
+                  <Text style={[styles.clauseText, directionStyle, { fontSize: 8 * density.fontScale }]}>
+                    {termText(clause)}
+                  </Text>
                 </View>
               ))}
             </View>
@@ -447,7 +497,14 @@ export default function MasterContractPdf({
           )}
         </View>
 
-        <View style={[styles.footer, rowDirectionStyle, { bottom: density.footerBottom, left: density.footerHorizontal, right: density.footerHorizontal }]} fixed>
+        <View
+          style={[
+            styles.footer,
+            rowDirectionStyle,
+            { bottom: density.footerBottom, left: density.footerHorizontal, right: density.footerHorizontal }
+          ]}
+          fixed
+        >
           <Text
             style={[styles.pageNumber, directionStyle]}
             render={({ pageNumber, totalPages }) => `${copy.page} ${pageNumber} ${copy.of} ${totalPages}`}
