@@ -195,8 +195,7 @@ const styles = StyleSheet.create({
     fontSize: 8.5,
     fontWeight: 700,
     textTransform: 'uppercase',
-    letterSpacing: 0.3,
-    marginBottom: 6
+    letterSpacing: 0.3
   },
   signatureRow: {
     flexDirection: 'row',
@@ -204,13 +203,13 @@ const styles = StyleSheet.create({
   },
   signatureColumn: {
     flex: 1,
-    minHeight: 65,
+    minHeight: 20,
     paddingRight: 12,
     justifyContent: 'space-between'
   },
   signatureColumnSecond: {
     flex: 1,
-    minHeight: 65,
+    minHeight: 20,
     paddingLeft: 12,
     paddingRight: 0,
     justifyContent: 'space-between'
@@ -223,7 +222,7 @@ const styles = StyleSheet.create({
   signatureLine: {
     borderTopWidth: 0.5,
     borderTopColor: COLOR_MUTED,
-    paddingTop: 2,
+    paddingTop: 4,
     color: COLOR_MUTED,
     fontSize: 7.5
   },

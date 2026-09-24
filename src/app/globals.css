@@ -997,9 +997,9 @@ table td {
   overflow: visible;
 }
 
-.form-modal-paper {
+.form-modal-paper .form-surface-header {
   padding: 1.5rem !important;
-  background: rgb(var(--mui-palette-primary-mainChannel) / 0.08);
+  background: rgb(var(--mui-palette-primary-mainChannel));
 }
 
 .form-modal-paper .form-surface-scroll {
@@ -1010,7 +1010,8 @@ table td {
 }
 
 .form-modal-paper .form-surface-actions {
-  padding: 1rem 1.5rem !important;
+  padding-block: 1rem !important;
+  padding-inline: 1.5rem !important;
   background: rgb(var(--mui-palette-background-paperChannel) / 0.94);
 }
 
