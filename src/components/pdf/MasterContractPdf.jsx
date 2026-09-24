@@ -66,7 +66,7 @@ const COPY = {
     terms: 'د تړون شرطونه / تشریح',
     clauses: 'حقوقي مادې',
     signatures: 'لاسلیکونه',
-    signatureDate: 'لاسلیک / نېټه',
+    signatureDate: 'اسلیک / نېټه',
     seal: 'رسمي مهر',
     page: 'پاڼه',
     of: 'له'
@@ -75,188 +75,220 @@ const COPY = {
 
 const styles = StyleSheet.create({
   page: {
-    paddingTop: 24,
-    paddingRight: 28.35,
-    paddingBottom: 56,
-    paddingLeft: 28.35,
-    color: MAIN_TEXT,
+    paddingTop: 28,
+    paddingRight: 32,
+    paddingBottom: 48,
+    paddingLeft: 32,
+    color: COLOR_TEXT,
     fontFamily: 'Helvetica',
     fontSize: 9,
-    lineHeight: 1.35
+    lineHeight: 1.4
   },
   header: {
     alignItems: 'center',
     marginBottom: 10
   },
   logo: {
-    width: 50,
-    height: 50,
+    width: 48,
+    height: 48,
     objectFit: 'contain',
     marginBottom: 4
   },
   companyName: {
-    color: MAIN_TEXT,
-    fontSize: 10.5,
+    color: COLOR_PRIMARY,
+    fontSize: 11,
     fontWeight: 700,
-    textAlign: 'center'
+    textAlign: 'center',
+    letterSpacing: 0.3
   },
   companyContact: {
-    color: MAIN_TEXT,
-    fontSize: 7.5,
+    color: COLOR_MUTED,
+    fontSize: 8,
     marginTop: 2,
     textAlign: 'center'
   },
   headerDivider: {
     alignSelf: 'stretch',
     borderBottomWidth: 1,
-    borderBottomColor: '#616d7d',
-    marginTop: 8
+    borderBottomColor: COLOR_PRIMARY,
+    marginTop: 8,
+    marginBottom: 12
   },
   body: {
     flex: 1
   },
   titleBand: {
-    marginBottom: 8
+    marginBottom: 10,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-end'
   },
   documentTitle: {
-    color: MAIN_TEXT,
-    fontSize: 10.5,
-    fontWeight: 700
+    color: COLOR_PRIMARY,
+    fontSize: 11,
+    fontWeight: 700,
+    textTransform: 'uppercase',
+    letterSpacing: 0.4
   },
   documentMeta: {
-    color: MAIN_TEXT,
+    color: COLOR_MUTED,
     fontSize: 8,
-    marginTop: 2
+    textAlign: 'right'
   },
   section: {
-    marginBottom: 8
+    marginBottom: 10
   },
   sectionTitle: {
-    color: MAIN_TEXT,
-    fontSize: 9.5,
+    color: COLOR_PRIMARY,
+    fontSize: 9,
     fontWeight: 700,
+    textTransform: 'uppercase',
+    letterSpacing: 0.3,
     marginBottom: 4
   },
+  // Multi-column Details Grid
   detailsGrid: {
     flexDirection: 'row',
-    flexWrap: 'wrap'
+    flexWrap: 'wrap',
+    borderWidth: 1,
+    borderColor: COLOR_BORDER,
+    borderRadius: 2
   },
   detailCell: {
-    minHeight: 34,
-    paddingHorizontal: 5,
-    paddingVertical: 4
+    minHeight: 36,
+    paddingHorizontal: 6,
+    paddingVertical: 5,
+    borderRightWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: COLOR_BORDER,
+    justifyContent: 'center'
   },
   detailCellLabel: {
-    color: MAIN_TEXT,
-    fontSize: 7,
+    color: COLOR_MUTED,
+    fontSize: 6.5,
     fontWeight: 700,
-    letterSpacing: 0.2,
+    textTransform: 'uppercase',
+    letterSpacing: 0.3,
     marginBottom: 2
   },
   detailCellValue: {
-    color: MAIN_TEXT,
-    fontSize: 7,
+    color: COLOR_TEXT,
+    fontSize: 7.5,
     fontWeight: 700,
-    lineHeight: 1.25
+    lineHeight: 1.2
   },
   termsBox: {
-    paddingHorizontal: 7,
-    paddingVertical: 6
+    paddingHorizontal: 8,
+    paddingVertical: 6,
+    borderWidth: 1,
+    borderColor: COLOR_BORDER,
+    borderRadius: 2,
+    backgroundColor: '#FAFAFA'
   },
   termsText: {
-    color: MAIN_TEXT,
-    fontSize: 9,
-    lineHeight: 1.4
+    color: COLOR_TEXT,
+    fontSize: 8.5,
+    lineHeight: 1.45
   },
   termBullet: {
-    color: MAIN_TEXT,
-    fontSize: 8.75,
-    lineHeight: 1.35,
-    marginTop: 2
+    color: COLOR_TEXT,
+    fontSize: 8.5,
+    lineHeight: 1.4,
+    marginTop: 3
   },
   clause: {
     flexDirection: 'row',
-    marginBottom: 3
+    marginBottom: 4
   },
   clauseNumber: {
-    width: 16,
-    color: MAIN_TEXT,
-    fontSize: 8.25,
-    fontStyle: 'italic'
+    width: 18,
+    color: COLOR_MUTED,
+    fontSize: 8,
+    fontWeight: 700
   },
   clauseText: {
     flex: 1,
-    color: MAIN_TEXT,
-    fontSize: 8.25,
+    color: COLOR_TEXT,
+    fontSize: 8,
     fontStyle: 'italic',
-    lineHeight: 1.3
+    lineHeight: 1.35
   },
+  // Signatures Section (Exact 50 / 50 Layout)
   signatureSection: {
     borderTopWidth: 1,
-    borderTopColor: DARK_LINE,
-    paddingTop: 7,
+    borderTopColor: COLOR_PRIMARY,
+    paddingTop: 10,
     marginTop: 'auto'
   },
   signatureHeading: {
-    color: MAIN_TEXT,
-    fontSize: 9,
+    color: COLOR_PRIMARY,
+    fontSize: 8.5,
     fontWeight: 700,
-    marginBottom: 5
+    textTransform: 'uppercase',
+    letterSpacing: 0.3,
+    marginBottom: 8
   },
   signatureRow: {
-    flexDirection: 'row'
-  },
-  signatureColumn: {
-    width: '50%',
-    minHeight: 58,
-    paddingRight: 12,
+    flexDirection: 'row',
     justifyContent: 'space-between'
   },
-  signatureColumnSecond: {
-    paddingLeft: 12,
-    paddingRight: 0
+  signatureColumn: {
+    width: '48%', // Clean 50/50 balance with spacing gap
+    minHeight: 65,
+    justifyContent: 'space-between'
   },
   signatureLabel: {
-    color: MAIN_TEXT,
+    color: COLOR_PRIMARY,
     fontSize: 8.5,
     fontWeight: 700
   },
   signatureLine: {
     borderTopWidth: 0.75,
-    borderTopColor: DARK_LINE,
-    paddingTop: 3,
-    color: MAIN_TEXT,
-    fontSize: 7.25
+    borderTopColor: COLOR_MUTED,
+    paddingTop: 4,
+    color: COLOR_MUTED,
+    fontSize: 7.5
   },
   sealBox: {
+    width: 60,
+    height: 50,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: COLOR_BORDER,
     alignItems: 'center',
-    alignSelf: 'flex-end',
     justifyContent: 'center',
-    marginBottom: 3
+    alignSelf: 'flex-end',
+    marginBottom: 4,
+    borderRadius: 2
   },
   sealText: {
-    color: MAIN_TEXT,
-    fontSize: 7,
-    textAlign: 'center'
+    color: COLOR_MUTED,
+    fontSize: 6.5,
+    textAlign: 'center',
+    textTransform: 'uppercase'
   },
   footer: {
     position: 'absolute',
-    bottom: 20,
-    left: 28.35,
-    right: 28.35,
+    bottom: 16,
+    left: 32,
+    right: 32,
     flexDirection: 'row',
-    justifyContent: 'space-between'
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    borderTopWidth: 0.5,
+    borderTopColor: COLOR_BORDER,
+    paddingTop: 4
   },
   footerAddress: {
-    color: MAIN_TEXT,
-    fontSize: 7.25,
-    width: '76%'
+    color: COLOR_MUTED,
+    fontSize: 7,
+    width: '75%'
   },
   pageNumber: {
-    color: MAIN_TEXT,
-    fontSize: 7.25,
+    color: COLOR_MUTED,
+    fontSize: 7,
     textAlign: 'right',
-    width: '24%'
+    width: '25%'
   }
 })
 
