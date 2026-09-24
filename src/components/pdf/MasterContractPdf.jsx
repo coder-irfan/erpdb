@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     paddingTop: 100,
     paddingRight: 36,
-    paddingBottom: 80,
+    paddingBottom: 70,
     paddingLeft: 36,
     color: COLOR_TEXT,
     fontFamily: 'Helvetica',
@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
     objectFit: 'fill',
-    zIndex: -1
+    zIndex: -10
   },
   body: {
     flex: 1,
@@ -317,7 +317,7 @@ const pageDensity = pageSize => {
     fontScale: 1,
     footerBottom: 28,
     footerHorizontal: 36,
-    paddingBottom: 80,
+    paddingBottom: 70,
     paddingHorizontal: 36,
     paddingTop: 100,
     sectionMargin: 10
