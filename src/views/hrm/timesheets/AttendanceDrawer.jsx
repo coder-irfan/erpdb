@@ -197,8 +197,8 @@ const AttendanceDrawer = ({
       </div>
       <Divider />
 
-      <div className='flex flex-1 flex-col overflow-hidden'>
-        <div className='flex flex-1 flex-col gap-6 overflow-y-auto px-4 pb-4 sm:px-6'>
+      <div className='flex flex-col'>
+        <div className='flex flex-col gap-6 px-4 pb-4 sm:px-6'>
           <div className='space-y-4 pt-5 sm:px-0'>
             {blockedMessage && <Alert severity='warning'>{blockedMessage}</Alert>}
             <CustomTextField

@@ -10,7 +10,7 @@ const MODAL_WIDTHS = {
 
 /**
  * Shared shell for create/edit forms. The form itself remains responsible for
- * its sticky header, scroll region, sections, and actions.
+ * its header, sections, and actions. The modal paper owns vertical scrolling.
  */
 const FormModal = ({ children, size = '3xl', slotProps, transitionDuration = 300, ...props }) => {
   const maxWidth = MODAL_WIDTHS[size] || MODAL_WIDTHS['3xl']
@@ -41,6 +41,7 @@ const FormModal = ({ children, size = '3xl', slotProps, transitionDuration = 300
         },
         paper: {
           ...slotProps?.paper,
+          className: ['form-modal-paper', slotProps?.paper?.className].filter(Boolean).join(' '),
           sx: [
             {
               width: `min(${maxWidth}px, calc(100% - 32px)) !important`,
@@ -50,7 +51,8 @@ const FormModal = ({ children, size = '3xl', slotProps, transitionDuration = 300
               maxHeight: '85vh !important',
               margin: '16px !important',
               borderRadius: 'var(--mui-shape-customBorderRadius-lg) !important',
-              overflow: 'hidden'
+              overflowY: 'auto',
+              overflowX: 'hidden'
             },
             ...(Array.isArray(slotProps?.paper?.sx)
               ? slotProps.paper.sx

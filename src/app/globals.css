@@ -921,12 +921,18 @@ table td {
   min-block-size: 0;
 }
 
-.MuiDialog-paper > form {
+.form-modal-paper > form {
   display: flex;
-  min-block-size: 0;
-  flex: 1 1 auto;
+  min-block-size: auto;
+  flex: 0 0 auto;
   flex-direction: column;
-  overflow: hidden;
+  overflow: visible;
+}
+
+.form-modal-paper .form-surface-scroll {
+  min-block-size: auto;
+  flex: 0 0 auto;
+  overflow: visible;
 }
 
 .MuiDrawer-paper:has(form) form > div:last-child:has(button[type='submit']) {
