@@ -1,5 +1,6 @@
 const DATE_LOCALES = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
 const EMPTY_VALUE = '—'
+const DEFAULT_LETTERHEAD_PATH = '/images/letterhead.png'
 
 const formatDate = (value, locale) => {
   if (!value) return EMPTY_VALUE
@@ -38,6 +39,17 @@ const normalizePageSize = pageSize => {
   const normalized = String(pageSize || 'A4').toUpperCase()
 
   return ['A4', 'A5', 'LETTER'].includes(normalized) ? normalized : 'A4'
+}
+
+const resolveLetterheadUrl = setup => {
+  const configuredLetterhead = [
+    setup.letterheadUrl,
+    setup.letterhead_url,
+    setup.company_letterhead_url,
+    setup.document_letterhead_url
+  ].find(value => typeof value === 'string' && value.trim())
+
+  return resolveLogoUrl(configuredLetterhead || DEFAULT_LETTERHEAD_PATH)
 }
 
 const htmlToTextLines = html => {
@@ -116,9 +128,7 @@ export const buildStaffContractPdfProps = ({ contract, setup = {}, locale = 'en'
     issueDate: formatDate(contract.created_at, locale),
     description: htmlToTextLines(contract.template?.description).join('\n'),
     locale,
-    letterheadUrl: resolveLogoUrl(
-      setup.letterheadUrl || setup.letterhead_url || setup.company_letterhead_url || setup.document_letterhead_url || null
-    ),
+    letterheadUrl: resolveLetterheadUrl(setup),
     pageSize: normalizePageSize(setup.document_page_size || setup.page_size || setup.pageSize),
     companyInfo: {
       // getCompanySetupRecord supplies company_logo; branding remains a resilient fallback for legacy setup records.

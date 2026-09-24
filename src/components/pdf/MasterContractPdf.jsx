@@ -22,6 +22,7 @@ const COLOR_PRIMARY = '#0F172A'
 const COLOR_TEXT = '#0F172A'
 const COLOR_MUTED = '#334155'
 const COLOR_BORDER = '#334155'
+const DEFAULT_LETTERHEAD_PATH = '/images/letterhead.png'
 
 const COPY = {
   en: {
@@ -357,7 +358,11 @@ export default function MasterContractPdf({
   }
 
   const rowDirectionStyle = { flexDirection: isRtl ? 'row-reverse' : 'row' }
-  const resolvedLetterheadUrl = resolveAssetUrl(letterheadUrl)
+
+  const resolvedLetterheadUrl = resolveAssetUrl(
+    typeof letterheadUrl === 'string' && letterheadUrl.trim() ? letterheadUrl.trim() : DEFAULT_LETTERHEAD_PATH
+  )
+
   const detailFields = [...collectPartyFields(partyA), ...collectPartyFields(partyB), ...normalizeItems(metadataGrid)]
   const columnCount = resolvedPageSize === 'A5' ? 3 : detailFields.length >= 8 ? 4 : 3
   const cellWidth = `${100 / columnCount}%`
