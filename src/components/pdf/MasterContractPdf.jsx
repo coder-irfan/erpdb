@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
 
   // Terms Box (Clean Text, No Border/BG, Added Margin Top)
   termsBox: {
-    marginTop: 6,
+    marginTop: 10,
     paddingHorizontal: 0,
     paddingVertical: 2
   },
@@ -163,8 +163,7 @@ const styles = StyleSheet.create({
   termBullet: {
     color: COLOR_TEXT,
     fontSize: 8.5,
-    lineHeight: 1.4,
-    marginTop: 3
+    lineHeight: 1.4
   },
   clause: {
     flexDirection: 'row',
