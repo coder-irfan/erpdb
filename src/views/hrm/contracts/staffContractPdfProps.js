@@ -126,7 +126,6 @@ export const buildStaffContractPdfProps = ({ contract, setup = {}, locale = 'en'
       details: [
         { label: 'Representative Name', value: textValue(representativeName) },
         { label: 'Representative Title', value: textValue(representativeTitle) },
-        { label: 'Company Address', value: textValue(setup.company_address) }
       ]
     },
     partyB: {

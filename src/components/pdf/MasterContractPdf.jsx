@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
   headerDivider: {
     alignSelf: 'stretch',
     borderBottomWidth: 1,
-    borderBottomColor: '#334155',
+    borderBottomColor: '#616d7d',
     marginTop: 8
   },
   body: {
@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
   },
   documentTitle: {
     color: MAIN_TEXT,
-    fontSize: 12.5,
+    fontSize: 10.5,
     fontWeight: 700
   },
   documentMeta: {
@@ -140,8 +140,6 @@ const styles = StyleSheet.create({
   },
   detailCell: {
     minHeight: 34,
-    borderWidth: 1,
-    borderColor: DARK_LINE,
     paddingHorizontal: 5,
     paddingVertical: 4
   },
@@ -154,13 +152,11 @@ const styles = StyleSheet.create({
   },
   detailCellValue: {
     color: MAIN_TEXT,
-    fontSize: 9,
+    fontSize: 7,
     fontWeight: 700,
     lineHeight: 1.25
   },
   termsBox: {
-    borderWidth: 1,
-    borderColor: DARK_LINE,
     paddingHorizontal: 7,
     paddingVertical: 6
   },
@@ -200,7 +196,7 @@ const styles = StyleSheet.create({
   },
   signatureHeading: {
     color: MAIN_TEXT,
-    fontSize: 9.5,
+    fontSize: 9,
     fontWeight: 700,
     marginBottom: 5
   },
@@ -230,11 +226,6 @@ const styles = StyleSheet.create({
     fontSize: 7.25
   },
   sealBox: {
-    width: 60,
-    height: 40,
-    borderWidth: 0.75,
-    borderColor: DARK_LINE,
-    borderStyle: 'dashed',
     alignItems: 'center',
     alignSelf: 'flex-end',
     justifyContent: 'center',
@@ -382,7 +373,7 @@ export default function MasterContractPdf({
                 {description ? <Text style={[styles.termsText, directionStyle]}>{asText(description)}</Text> : null}
                 {contractTerms.map((term, index) => (
                   <Text key={typeof term === 'object' && term?.id ? term.id : index} style={[styles.termBullet, directionStyle]}>
-                    • {termText(term)}
+                  {termText(term)}
                   </Text>
                 ))}
               </View>
