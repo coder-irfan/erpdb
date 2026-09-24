@@ -1,6 +1,6 @@
 const DATE_LOCALES = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
 const EMPTY_VALUE = '—'
-const DEFAULT_LETTERHEAD_PATH = '/images/letterhead.png'
+const DEFAULT_LETTERHEAD_PATH = '/images/letterhead.webp'
 
 const formatDate = (value, locale) => {
   if (!value) return EMPTY_VALUE
@@ -145,7 +145,7 @@ export const buildStaffContractPdfProps = ({ contract, setup = {}, locale = 'en'
       name: textValue(setup.company_name),
       details: [
         { label: 'Representative Name', value: textValue(representativeName) },
-        { label: 'Representative Title', value: textValue(representativeTitle) },
+        { label: 'Representative Title', value: textValue(representativeTitle) }
       ]
     },
     partyB: {

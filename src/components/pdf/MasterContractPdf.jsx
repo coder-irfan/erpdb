@@ -22,7 +22,7 @@ const COLOR_PRIMARY = '#0F172A'
 const COLOR_TEXT = '#0F172A'
 const COLOR_MUTED = '#334155'
 const COLOR_BORDER = '#334155'
-const DEFAULT_LETTERHEAD_PATH = '/images/letterhead.png'
+const DEFAULT_LETTERHEAD_PATH = '/images/letterhead.webp'
 
 const COPY = {
   en: {
