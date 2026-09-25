@@ -59,14 +59,15 @@ const PermissionDrawer = ({ open, role, groups, onClose, onSave, translations, i
           <i className='tabler-x' />
         </IconButton>
       </DialogTitle>
-      <DialogContent dividers className='max-bs-none'>
-        <div className='flex flex-col gap-5'>
+      <DialogContent dividers className='form-dialog-grid grid max-bs-none grid-cols-12 gap-5'>
+        <div className='form-field-full grid grid-cols-12 gap-5'>
           <CustomTextField
             fullWidth
             disabled={Boolean(isEditing || role?.id)}
             label={translations.createRoleForm.name}
             value={role?.name ?? ''}
             helperText={translations.createRoleForm.lockedHelper}
+            className='form-field-pair'
             sx={{
               '& .MuiInputBase-root.Mui-disabled': {
                 bgcolor: 'action.hover',
@@ -85,13 +86,15 @@ const PermissionDrawer = ({ open, role, groups, onClose, onSave, translations, i
               }
             }}
           />
-          <PermissionMatrix
-            groups={groups}
-            selectedPermissionIds={selectedPermissionIds}
-            onChange={setSelectedPermissionIds}
-            translations={translations}
-            disabled={isSaving}
-          />
+          <div className='form-field-full'>
+            <PermissionMatrix
+              groups={groups}
+              selectedPermissionIds={selectedPermissionIds}
+              onChange={setSelectedPermissionIds}
+              translations={translations}
+              disabled={isSaving}
+            />
+          </div>
         </div>
       </DialogContent>
       <DialogActions className='p-6'>

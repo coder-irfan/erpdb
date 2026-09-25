@@ -75,7 +75,7 @@ const PositionForm = ({ open, option, locale, dictionary, onClose, onSaved }) =>
       <form onSubmit={handleSubmit(submitForm)} noValidate>
         <input type='hidden' {...register('category')} />
         <DialogTitle>{option ? dictionary.positions.editTitle : dictionary.positions.addTitle}</DialogTitle>
-        <DialogContent dividers className='flex flex-col gap-5'>
+        <DialogContent dividers className='form-dialog-grid grid grid-cols-12 gap-5'>
           <CustomTextField
             fullWidth
             label={dictionary.positions.fields.name}

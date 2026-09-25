@@ -433,7 +433,7 @@ const ContractOptionsView = ({
             <i className='tabler-x' />
           </IconButton>
         </DialogTitle>
-        <DialogContent dividers className='flex flex-col gap-4'>
+        <DialogContent dividers className='form-dialog-grid grid grid-cols-12 gap-4'>
           <CustomTextField
             fullWidth
             label={dictionary.common.name}

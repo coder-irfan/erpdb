@@ -173,7 +173,7 @@ const InvoiceFormDrawer = ({ open, invoice, options, locale, dictionary, onClose
   }
 
   return (
-    <FormModal size='3xl' open={open} onClose={isSubmitting ? undefined : onClose}>
+    <FormModal size='4xl' open={open} onClose={isSubmitting ? undefined : onClose}>
       <div className='form-surface-header flex items-start justify-between gap-4 border-be border-divider p-5'>
         <div>
           <Typography variant='h5'>{invoice ? dictionary.form.editTitle : dictionary.form.createTitle}</Typography>
@@ -230,7 +230,7 @@ const InvoiceFormDrawer = ({ open, invoice, options, locale, dictionary, onClose
             disabled
             helperText={client ? client.email : dictionary.form.selectContractHelp}
           />
-          <div className='grid grid-cols-1 gap-4 sm:grid-cols-3'>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 sm:[&>*]:col-span-6 md:[&>*]:col-span-4'>
             {field('amount', dictionary.fields.amount, {
               type: 'number',
               disabled: hasPayments,
@@ -270,7 +270,7 @@ const InvoiceFormDrawer = ({ open, invoice, options, locale, dictionary, onClose
             type: 'date',
             slotProps: { inputLabel: { shrink: true } }
           })}
-          <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             <DateDurationHelper
               labels={dictionary.durationHelper}
               startDate={issuedDate}

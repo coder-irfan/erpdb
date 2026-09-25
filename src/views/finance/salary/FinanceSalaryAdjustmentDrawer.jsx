@@ -91,7 +91,7 @@ const FinanceSalaryAdjustmentDrawer = ({ open, salary, baseCurrency, locale, dic
   )
 
   return (
-    <FormModal size='3xl' open={open} onClose={isSubmitting ? undefined : onClose}>
+    <FormModal size='4xl' open={open} onClose={isSubmitting ? undefined : onClose}>
       <div className='form-surface-header flex items-start justify-between gap-4 border-be border-divider p-5'>
         <div>
           <Typography variant='h5'>{dictionary.form.title}</Typography>
@@ -104,7 +104,7 @@ const FinanceSalaryAdjustmentDrawer = ({ open, salary, baseCurrency, locale, dic
       <form className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' onSubmit={handleSubmit(submit)} noValidate>
         <FormSectionCards labels={[dictionary.tabs?.general || 'Salary adjustment']}>
           <Typography color='text.secondary'>{dictionary.form.description}</Typography>
-          <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             {field('worked_days', dictionary.fields.workedDays, {
               type: 'number',
               inputProps: { min: 0, max: salary?.total_month_days, step: 0.5 }
@@ -144,7 +144,7 @@ const FinanceSalaryAdjustmentDrawer = ({ open, salary, baseCurrency, locale, dic
               <Typography variant='h6' className='mb-4'>
                 Timesheet Summary
               </Typography>
-              <div className='grid grid-cols-2 gap-3 sm:grid-cols-3'>
+              <div className='grid grid-cols-12 gap-3 [&>*]:col-span-12 sm:[&>*]:col-span-6 md:[&>*]:col-span-4'>
                 <div className='rounded-lg bg-actionHover p-3'>
                   <Typography variant='caption' color='text.secondary'>
                     Working Days
@@ -173,7 +173,7 @@ const FinanceSalaryAdjustmentDrawer = ({ open, salary, baseCurrency, locale, dic
               <Typography variant='h6' className='mb-4'>
                 {dictionary.form.liveCalculation}
               </Typography>
-              <div className='grid grid-cols-2 gap-4'>
+              <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 sm:[&>*]:col-span-6'>
                 <div>
                   <Typography variant='caption' color='text.secondary'>
                     {dictionary.fields.dailyRate}

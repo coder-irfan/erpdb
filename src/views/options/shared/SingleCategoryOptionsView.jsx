@@ -266,7 +266,7 @@ const SingleCategoryOptionsView = ({
 
       <Dialog open={formOpen} onClose={closeForm} fullWidth maxWidth='sm' PaperProps={{ className: 'form-dialog-paper' }}>
         <DialogTitle>{editingOption ? dictionary.editTitle : dictionary.addTitle}</DialogTitle>
-        <DialogContent dividers className='flex flex-col gap-4'>
+        <DialogContent dividers className='form-dialog-grid grid grid-cols-12 gap-4'>
           <CustomTextField
             autoFocus
             fullWidth

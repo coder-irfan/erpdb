@@ -517,9 +517,10 @@ const StaffContractsView = ({
         onClose={busyId ? undefined : () => setTerminationTarget(null)}
         fullWidth
         maxWidth='sm'
+        PaperProps={{ className: 'form-dialog-paper' }}
       >
         <DialogTitle>{dictionary.termination.title}</DialogTitle>
-        <DialogContent className='flex flex-col gap-4 pt-2'>
+        <DialogContent className='form-dialog-grid grid grid-cols-12 gap-4 pt-2'>
           <Typography color='text.secondary'>
             {dictionary.termination.description}
           </Typography>
@@ -528,6 +529,7 @@ const StaffContractsView = ({
             label={dictionary.fields.terminationDate}
             value={terminationDate}
             onChange={event => setTerminationDate(event.target.value)}
+            className='form-field-pair'
           />
           <CustomTextField
             multiline
@@ -535,6 +537,7 @@ const StaffContractsView = ({
             label={dictionary.fields.terminationReason}
             value={terminationReason}
             onChange={event => setTerminationReason(event.target.value)}
+            className='form-field-full'
           />
         </DialogContent>
         <DialogActions>

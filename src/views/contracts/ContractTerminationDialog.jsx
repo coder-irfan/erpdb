@@ -35,7 +35,7 @@ const ContractTerminationDialog = ({ open, contract, dictionary, loading, onClos
     <Dialog open={open} onClose={loading ? undefined : onClose} fullWidth maxWidth='sm'>
       <form onSubmit={submit}>
         <DialogTitle>{dictionary.termination.title}</DialogTitle>
-        <DialogContent dividers className='flex flex-col gap-4'>
+        <DialogContent dividers className='form-dialog-grid grid grid-cols-12 gap-4'>
           <Typography color='text.secondary'>
             {dictionary.termination.description.replace(
               '{contract}',

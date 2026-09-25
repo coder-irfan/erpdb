@@ -295,15 +295,17 @@ const FinanceLoansView = ({
         onClose={statusUpdating ? undefined : () => setApprovalTarget(null)}
         fullWidth
         maxWidth='xs'
+        PaperProps={{ className: 'form-dialog-paper' }}
       >
         <DialogTitle>{dictionary.approval.title}</DialogTitle>
-        <DialogContent dividers className='flex flex-col gap-4 text-start'>
+        <DialogContent dividers className='form-dialog-grid grid grid-cols-12 gap-4 text-start'>
           <CustomTextField
             fullWidth
             select
             label={dictionary.approval.payoutAccount}
             value={payoutMethodId}
             onChange={event => setPayoutMethodId(event.target.value)}
+            className='form-field-full'
           >
             {data.options.paymentMethods.map(method => (
               <MenuItem key={method.id} value={method.id}>

@@ -195,7 +195,7 @@ const FinanceIncomeFormDrawer = ({ open, income, options, locale, dictionary, on
         >
           {field('name', dictionary.fields.name)}
 
-          <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             {relationField(
               'invoice_id',
               dictionary.fields.invoice,
@@ -343,7 +343,7 @@ const FinanceIncomeFormDrawer = ({ open, income, options, locale, dictionary, on
             })}
           </div>
 
-          <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             {field('total_amount', dictionary.fields.totalAmount, {
               type: 'number',
               inputProps: { min: 0, step: '0.01', readOnly: Boolean(invoiceId) }
@@ -387,7 +387,7 @@ const FinanceIncomeFormDrawer = ({ open, income, options, locale, dictionary, on
                   label={dictionary.status[derivedStatus]}
                 />
               </div>
-              <div className='grid grid-cols-2 gap-4 sm:grid-cols-4'>
+              <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 sm:[&>*]:col-span-6 md:[&>*]:col-span-3'>
                 <div>
                   <Typography variant='caption' color='text.secondary'>
                     {dictionary.fields.remainingAmount}

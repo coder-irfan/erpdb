@@ -239,7 +239,7 @@ const StaffDrawer = ({ open, staff, users, locale, dictionary, baseCurrency, onC
           />
 
           <SectionTitle>{dictionary.sections.personal}</SectionTitle>
-          <div className='grid grid-cols-1 gap-5 sm:grid-cols-2'>
+          <div className='grid grid-cols-12 gap-5 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             <CustomTextField fullWidth label={dictionary.fields.firstName} {...fieldProps('first_name')} />
             <CustomTextField fullWidth label={dictionary.fields.lastName} {...fieldProps('last_name')} />
             <CustomTextField fullWidth label={dictionary.fields.fatherName} {...fieldProps('father_name')} />
@@ -257,7 +257,7 @@ const StaffDrawer = ({ open, staff, users, locale, dictionary, baseCurrency, onC
           </div>
 
           <SectionTitle>{dictionary.sections.employment}</SectionTitle>
-          <div className='grid grid-cols-1 gap-5 sm:grid-cols-2'>
+          <div className='grid grid-cols-12 gap-5 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             <div>
               <Typography variant='body2' color='text.primary'>
                 {dictionary.fields.position}
@@ -342,7 +342,7 @@ const StaffDrawer = ({ open, staff, users, locale, dictionary, baseCurrency, onC
           </div>
 
           <SectionTitle>{dictionary.sections.guarantor}</SectionTitle>
-          <div className='grid grid-cols-1 gap-5 sm:grid-cols-2'>
+          <div className='grid grid-cols-12 gap-5 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             <CustomTextField fullWidth label={dictionary.fields.guarantorName} {...fieldProps('guarantor_name')} />
             <CustomTextField fullWidth label={dictionary.fields.guarantorPhone} {...fieldProps('guarantor_phone')} />
             <CustomTextField

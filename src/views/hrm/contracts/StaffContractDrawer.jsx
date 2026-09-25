@@ -224,7 +224,7 @@ const StaffContractDrawer = ({ open, contract, options, locale, dictionary, onCl
               />
             )}
           />
-          <div className='grid grid-cols-1 gap-5 sm:grid-cols-2'>
+          <div className='grid grid-cols-12 gap-5 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             {selectedStaff && (
               <div className='rounded border border-primary/20 bg-primaryLighter p-4 sm:col-span-2'>
                 <Typography variant='caption' color='text.secondary'>

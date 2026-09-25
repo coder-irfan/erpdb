@@ -4,7 +4,6 @@
 import { useState } from 'react'
 
 // MUI Imports
-import Grid from '@mui/material/Grid'
 import Dialog from '@mui/material/Dialog'
 import Button from '@mui/material/Button'
 import DialogTitle from '@mui/material/DialogTitle'
@@ -66,41 +65,40 @@ const EditUserInfo = ({ open, setOpen, data }) => {
         </Typography>
       </DialogTitle>
       <form onSubmit={e => e.preventDefault()}>
-        <DialogContent className='overflow-visible pbs-0 sm:pli-16'>
-          <Grid container spacing={5}>
-            <Grid size={{ xs: 12, sm: 6 }}>
+        <DialogContent className='form-dialog-grid grid grid-cols-12 gap-5 overflow-visible pbs-0 sm:pli-16'>
+            <div className='col-span-12 md:col-span-6'>
               <CustomTextField
                 fullWidth
                 label='First Name'
                 value={userData?.firstName}
                 onChange={e => setUserData({ ...userData, firstName: e.target.value })}
               />
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
+            </div>
+            <div className='col-span-12 md:col-span-6'>
               <CustomTextField
                 fullWidth
                 label='Last Name'
                 value={userData?.lastName}
                 onChange={e => setUserData({ ...userData, lastName: e.target.value })}
               />
-            </Grid>
-            <Grid size={{ xs: 12 }}>
+            </div>
+            <div className='col-span-12 md:col-span-6'>
               <CustomTextField
                 fullWidth
                 label='User Name'
                 value={userData?.userName}
                 onChange={e => setUserData({ ...userData, userName: e.target.value })}
               />
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
+            </div>
+            <div className='col-span-12 md:col-span-6'>
               <CustomTextField
                 fullWidth
                 label='Billing Email'
                 value={userData?.billingEmail}
                 onChange={e => setUserData({ ...userData, billingEmail: e.target.value })}
               />
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
+            </div>
+            <div className='col-span-12 sm:col-span-6 md:col-span-4'>
               <CustomTextField
                 select
                 fullWidth
@@ -114,24 +112,24 @@ const EditUserInfo = ({ open, setOpen, data }) => {
                   </MenuItem>
                 ))}
               </CustomTextField>
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
+            </div>
+            <div className='col-span-12 sm:col-span-6 md:col-span-4'>
               <CustomTextField
                 fullWidth
                 label='Tax ID'
                 value={userData?.taxId}
                 onChange={e => setUserData({ ...userData, taxId: e.target.value })}
               />
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
+            </div>
+            <div className='col-span-12 sm:col-span-6 md:col-span-4'>
               <CustomTextField
                 fullWidth
                 label='Contact'
                 value={userData?.contact}
                 onChange={e => setUserData({ ...userData, contact: e.target.value })}
               />
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
+            </div>
+            <div className='col-span-12'>
               <CustomTextField
                 select
                 fullWidth
@@ -157,8 +155,8 @@ const EditUserInfo = ({ open, setOpen, data }) => {
                   </MenuItem>
                 ))}
               </CustomTextField>
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
+            </div>
+            <div className='col-span-12 md:col-span-6'>
               <CustomTextField
                 select
                 fullWidth
@@ -172,14 +170,13 @@ const EditUserInfo = ({ open, setOpen, data }) => {
                   </MenuItem>
                 ))}
               </CustomTextField>
-            </Grid>
-            <Grid size={{ xs: 12 }}>
+            </div>
+            <div className='col-span-12'>
               <FormControlLabel
                 control={<Switch defaultChecked={userData?.useAsBillingAddress} />}
                 label='Use as a billing address?'
               />
-            </Grid>
-          </Grid>
+            </div>
         </DialogContent>
         <DialogActions className='justify-center pbs-0 sm:pbe-16 sm:pli-16'>
           <Button variant='contained' onClick={handleClose} type='submit'>

@@ -10,7 +10,6 @@ import DialogContent from '@mui/material/DialogContent'
 import DialogActions from '@mui/material/DialogActions'
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
-import Grid from '@mui/material/Grid'
 import MenuItem from '@mui/material/MenuItem'
 import Switch from '@mui/material/Switch'
 import FormControlLabel from '@mui/material/FormControlLabel'
@@ -93,11 +92,11 @@ const AddEditAddress = ({ open, setOpen, data }) => {
         </Typography>
       </DialogTitle>
       <form onSubmit={e => e.preventDefault()}>
-        <DialogContent className='pbs-0 sm:pli-16'>
+        <DialogContent className='form-dialog-grid grid grid-cols-12 gap-6 pbs-0 sm:pli-16'>
           <DialogCloseButton onClick={() => setOpen(false)} disableRipple>
             <i className='tabler-x' />
           </DialogCloseButton>
-          <Grid container spacing={6}>
+          <>
             {customInputData.map((item, index) => {
               let asset
 
@@ -106,7 +105,7 @@ const AddEditAddress = ({ open, setOpen, data }) => {
               }
 
               return (
-                <Grid size={{ xs: 12, sm: 6 }} key={index}>
+                <div className='col-span-12 md:col-span-6' key={index}>
                   <CustomInputVertical
                     type='radio'
                     key={index}
@@ -115,10 +114,10 @@ const AddEditAddress = ({ open, setOpen, data }) => {
                     name='addressType'
                     handleChange={handleChange}
                   />
-                </Grid>
+                </div>
               )
             })}
-            <Grid size={{ xs: 12, sm: 6 }}>
+            <div className='col-span-12 md:col-span-6'>
               <CustomTextField
                 fullWidth
                 label='First Name'
@@ -127,8 +126,8 @@ const AddEditAddress = ({ open, setOpen, data }) => {
                 value={addressData?.firstName}
                 onChange={e => setAddressData({ ...addressData, firstName: e.target.value })}
               />
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
+            </div>
+            <div className='col-span-12 md:col-span-6'>
               <CustomTextField
                 fullWidth
                 label='Last Name'
@@ -137,8 +136,8 @@ const AddEditAddress = ({ open, setOpen, data }) => {
                 value={addressData?.lastName}
                 onChange={e => setAddressData({ ...addressData, lastName: e.target.value })}
               />
-            </Grid>
-            <Grid size={{ xs: 12 }}>
+            </div>
+            <div className='col-span-12 md:col-span-6'>
               <CustomTextField
                 select
                 fullWidth
@@ -154,8 +153,8 @@ const AddEditAddress = ({ open, setOpen, data }) => {
                   </MenuItem>
                 ))}
               </CustomTextField>
-            </Grid>
-            <Grid size={{ xs: 12 }}>
+            </div>
+            <div className='col-span-12'>
               <CustomTextField
                 fullWidth
                 label='Address Line 1'
@@ -164,8 +163,8 @@ const AddEditAddress = ({ open, setOpen, data }) => {
                 value={addressData?.address1}
                 onChange={e => setAddressData({ ...addressData, address1: e.target.value })}
               />
-            </Grid>
-            <Grid size={{ xs: 12 }}>
+            </div>
+            <div className='col-span-12'>
               <CustomTextField
                 fullWidth
                 label='Address Line 2'
@@ -174,8 +173,8 @@ const AddEditAddress = ({ open, setOpen, data }) => {
                 value={addressData?.address2}
                 onChange={e => setAddressData({ ...addressData, address2: e.target.value })}
               />
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
+            </div>
+            <div className='col-span-12'>
               <CustomTextField
                 fullWidth
                 label='Landmark'
@@ -184,8 +183,8 @@ const AddEditAddress = ({ open, setOpen, data }) => {
                 value={addressData?.landmark}
                 onChange={e => setAddressData({ ...addressData, landmark: e.target.value })}
               />
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
+            </div>
+            <div className='col-span-12 sm:col-span-6 md:col-span-4'>
               <CustomTextField
                 fullWidth
                 label='City'
@@ -194,8 +193,8 @@ const AddEditAddress = ({ open, setOpen, data }) => {
                 value={addressData?.city}
                 onChange={e => setAddressData({ ...addressData, city: e.target.value })}
               />
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
+            </div>
+            <div className='col-span-12 sm:col-span-6 md:col-span-4'>
               <CustomTextField
                 fullWidth
                 label='State'
@@ -204,8 +203,8 @@ const AddEditAddress = ({ open, setOpen, data }) => {
                 value={addressData?.state}
                 onChange={e => setAddressData({ ...addressData, state: e.target.value })}
               />
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
+            </div>
+            <div className='col-span-12 sm:col-span-6 md:col-span-4'>
               <CustomTextField
                 fullWidth
                 label='Zip Code'
@@ -215,11 +214,11 @@ const AddEditAddress = ({ open, setOpen, data }) => {
                 value={addressData?.zipCode}
                 onChange={e => setAddressData({ ...addressData, zipCode: e.target.value })}
               />
-            </Grid>
-            <Grid size={{ xs: 12 }}>
+            </div>
+            <div className='col-span-12'>
               <FormControlLabel control={<Switch defaultChecked />} label='Make this default shipping address' />
-            </Grid>
-          </Grid>
+            </div>
+          </>
         </DialogContent>
         <DialogActions className='justify-center pbs-0 sm:pbe-16 sm:pli-16'>
           <Button variant='contained' onClick={() => setOpen(false)} type='submit'>

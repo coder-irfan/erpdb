@@ -95,7 +95,7 @@ const CreateRoleDialog = ({ open, groups, onClose, onSubmit, translations }) => 
       <form className='flex min-bs-0 flex-1 flex-col' onSubmit={handleSubmit(submitForm)} noValidate>
         <div className='form-surface-scroll flex flex-1 flex-col gap-6 p-6'>
           <FormSectionCards labels={[translations.createRoleForm.title, translations.permissions || 'Permissions']}>
-          <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             <CustomTextField
               fullWidth
               label={translations.createRoleForm.displayName}

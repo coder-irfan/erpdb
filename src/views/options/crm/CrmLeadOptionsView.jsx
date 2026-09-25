@@ -293,7 +293,7 @@ const CrmLeadOptionsView = ({ initialData, canWrite, canDelete, locale, dictiona
 
       <Dialog open={Boolean(category)} onClose={closeForm} fullWidth maxWidth='sm' PaperProps={{ className: 'form-dialog-paper' }}>
         <DialogTitle>{editingOption ? managementDictionary.common.edit : dictionary.common.add}</DialogTitle>
-        <DialogContent dividers className='flex flex-col gap-4'>
+        <DialogContent dividers className='form-dialog-grid grid grid-cols-12 gap-4'>
           <CustomTextField
             label={dictionary.common.name}
             value={name}

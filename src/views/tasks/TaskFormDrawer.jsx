@@ -178,7 +178,7 @@ const TaskFormDrawer = ({
 
   return (
     <FormModal
-      size='3xl'
+      size='4xl'
       open={open}
       onClose={isSubmitting ? undefined : onClose}
       sx={aboveDialog ? { zIndex: theme => theme.zIndex.modal + 1 } : undefined}
@@ -271,7 +271,7 @@ const TaskFormDrawer = ({
               />
             )}
           />
-          <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             {select('status_id', dictionary.fields.status, options.statuses)}
             {select('priority_id', dictionary.fields.priority, options.priorities)}
             {field('estimated_hours', dictionary.fields.estimatedHours, {

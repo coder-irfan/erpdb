@@ -39,7 +39,7 @@ const VisitorEmailDialog = ({ open, visitor, dictionary, onClose, onConfirm }) =
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth='xs' PaperProps={{ className: 'form-dialog-paper' }}>
       <DialogTitle>{dictionary.convert.title}</DialogTitle>
-      <DialogContent dividers>
+      <DialogContent dividers className='form-dialog-grid grid grid-cols-12 gap-4'>
         <Typography color='text.secondary'>{dictionary.convert.description}</Typography>
         <CustomTextField
           autoFocus
@@ -53,7 +53,7 @@ const VisitorEmailDialog = ({ open, visitor, dictionary, onClose, onConfirm }) =
             setEmail(event.target.value)
             if (emailError) setEmailError('')
           }}
-          className='mt-4 is-full'
+          className='form-field-full is-full'
         />
       </DialogContent>
       <DialogActions className='p-5'>

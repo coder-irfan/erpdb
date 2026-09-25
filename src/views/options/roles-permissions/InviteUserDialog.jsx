@@ -63,7 +63,7 @@ const InviteUserDialog = ({ open, roles, staff, onClose, onSubmit, translations 
         </IconButton>
       </DialogTitle>
       <form onSubmit={handleSubmit(submitForm)} noValidate>
-        <DialogContent dividers className='flex flex-col gap-5'>
+        <DialogContent dividers className='form-dialog-grid grid grid-cols-12 gap-5'>
           <CustomTextField
             fullWidth
             label={translations.inviteForm.fullName}

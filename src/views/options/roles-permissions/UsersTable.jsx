@@ -351,7 +351,7 @@ const UsersTable = ({
         PaperProps={{ className: 'form-dialog-paper' }}
       >
         <DialogTitle>{translations.editUserRole}</DialogTitle>
-        <DialogContent dividers className='flex flex-col gap-4'>
+        <DialogContent dividers className='form-dialog-grid grid grid-cols-12 gap-4'>
           <Typography color='text.secondary'>{roleUser?.name || roleUser?.email}</Typography>
           <CustomTextField
             fullWidth

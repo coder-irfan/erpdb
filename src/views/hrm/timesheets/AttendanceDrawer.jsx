@@ -274,7 +274,7 @@ const AttendanceDrawer = ({
 
                   <div className='mt-4 border-bs border-divider pt-4'>
                     {showTimes ? (
-                      <div className='grid min-is-0 grid-cols-2 gap-3 sm:grid-cols-2'>
+                      <div className='grid min-is-0 grid-cols-12 gap-3 [&>*]:col-span-12 md:[&>*]:col-span-6'>
                         <TimePickerInput
                           locale={locale}
                           size='small'

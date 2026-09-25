@@ -4,7 +4,6 @@
 import { useEffect, useState } from 'react'
 
 // MUI Imports
-import Grid from '@mui/material/Grid'
 import Dialog from '@mui/material/Dialog'
 import Button from '@mui/material/Button'
 import Switch from '@mui/material/Switch'
@@ -60,9 +59,8 @@ const BillingCard = ({ open, setOpen, data }) => {
         </Typography>
       </DialogTitle>
       <form onSubmit={e => e.preventDefault()}>
-        <DialogContent className='overflow-visible pbs-0 p-6 sm:pli-16'>
-          <Grid container spacing={6}>
-            <Grid size={{ xs: 12 }}>
+        <DialogContent className='form-dialog-grid grid grid-cols-12 gap-6 overflow-visible p-6 pbs-0 sm:pli-16'>
+            <div className='col-span-12'>
               <CustomTextField
                 fullWidth
                 name='number'
@@ -72,8 +70,8 @@ const BillingCard = ({ open, setOpen, data }) => {
                 value={cardData.cardNumber}
                 onChange={e => setCardData({ ...cardData, cardNumber: e.target.value })}
               />
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6 }}>
+            </div>
+            <div className='col-span-12 md:col-span-6'>
               <CustomTextField
                 fullWidth
                 name='name'
@@ -83,8 +81,8 @@ const BillingCard = ({ open, setOpen, data }) => {
                 value={cardData.name}
                 onChange={e => setCardData({ ...cardData, name: e.target.value })}
               />
-            </Grid>
-            <Grid size={{ xs: 6, sm: 3 }}>
+            </div>
+            <div className='col-span-12 sm:col-span-6 md:col-span-3'>
               <CustomTextField
                 fullWidth
                 name='expiry'
@@ -94,8 +92,8 @@ const BillingCard = ({ open, setOpen, data }) => {
                 value={cardData.expiryDate}
                 onChange={e => setCardData({ ...cardData, expiryDate: e.target.value })}
               />
-            </Grid>
-            <Grid size={{ xs: 6, sm: 3 }}>
+            </div>
+            <div className='col-span-12 sm:col-span-6 md:col-span-3'>
               <CustomTextField
                 fullWidth
                 name='cvv'
@@ -105,11 +103,10 @@ const BillingCard = ({ open, setOpen, data }) => {
                 value={cardData.cardCvv}
                 onChange={e => setCardData({ ...cardData, cardCvv: e.target.value })}
               />
-            </Grid>
-            <Grid size={{ xs: 12 }}>
+            </div>
+            <div className='col-span-12'>
               <FormControlLabel control={<Switch defaultChecked />} label='Save Card for future billing?' />
-            </Grid>
-          </Grid>
+            </div>
         </DialogContent>
         <DialogActions className='justify-center pbs-0 p-6 sm:pbe-16 sm:pli-16'>
           <Button variant='contained' type='submit' onClick={handleClose}>

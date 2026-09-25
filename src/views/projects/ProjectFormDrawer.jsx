@@ -219,7 +219,7 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
           ]}
         >
           {field('title', dictionary.fields.title)}
-          <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             <Controller
               name='contract_id'
               control={control}
@@ -279,7 +279,7 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
               />
             )}
           />
-          <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             <Controller
               name='project_manager_id'
               control={control}
@@ -312,7 +312,7 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
             {field('project_sponsor', dictionary.fields.sponsor)}
           </div>
           <div className='rounded border border-divider p-4'>
-            <div className='grid grid-cols-1 gap-4 sm:grid-cols-3'>
+            <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 sm:[&>*]:col-span-6 md:[&>*]:col-span-4'>
               {field('budget', dictionary.fields.budget, { type: 'number', inputProps: { min: 0, step: '0.01' } })}
               <Controller
                 name='currency'
@@ -338,7 +338,13 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
               </Typography>
             </div>
           </div>
-          <div className={`grid grid-cols-1 gap-4 ${project ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
+          <div
+            className={`grid grid-cols-12 gap-4 ${
+              project
+                ? '[&>*]:col-span-12 sm:[&>*]:col-span-6 md:[&>*]:col-span-4'
+                : '[&>*]:col-span-12 md:[&>*]:col-span-6'
+            }`}
+          >
             {field('start_date', dictionary.fields.startDate, {
               type: 'date',
               slotProps: { inputLabel: { shrink: true } }

@@ -273,7 +273,7 @@ const ContractPolicyForm = ({ open, option, locale, dictionary, onClose, onSaved
             <i className='tabler-x' />
           </IconButton>
         </DialogTitle>
-        <DialogContent dividers className='flex flex-col gap-5'>
+        <DialogContent dividers className='form-dialog-grid grid grid-cols-12 gap-5'>
           <CustomTextField
             fullWidth
             label={dictionary.contractPolicies.fields.name}

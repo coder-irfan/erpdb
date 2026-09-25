@@ -106,7 +106,7 @@ const ClientFormDrawer = ({ open, client, staff, countries = [], locale, diction
   )
 
   return (
-    <FormModal size='3xl' open={open} onClose={isSubmitting ? undefined : onClose}>
+    <FormModal size='4xl' open={open} onClose={isSubmitting ? undefined : onClose}>
       <div className='form-surface-header flex items-start justify-between gap-4 border-be border-divider p-5'>
         <div>
           <Typography variant='h5'>{client ? dictionary.form.editTitle : dictionary.form.addTitle}</Typography>
@@ -123,7 +123,7 @@ const ClientFormDrawer = ({ open, client, staff, countries = [], locale, diction
             dictionary.tabs?.relationship || 'Relationship management'
           ]}
         >
-          <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             {field('company_name', dictionary.fields.company)}
             {field('primary_contact_name', dictionary.fields.contact)}
             {field('email', dictionary.fields.email, { type: 'email' })}

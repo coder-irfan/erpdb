@@ -203,7 +203,7 @@ const FinanceExpenseFormDrawer = ({ open, expense, options, locale, dictionary, 
             minRows: 3
           })}
 
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             <Controller
               name='expense_type_id'
               control={control}
@@ -277,7 +277,7 @@ const FinanceExpenseFormDrawer = ({ open, expense, options, locale, dictionary, 
               <Typography variant='h6' className='mb-3'>
                 {dictionary.form.calculation}
               </Typography>
-              <div className='grid grid-cols-1 gap-4 sm:grid-cols-3'>
+              <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 sm:[&>*]:col-span-6 md:[&>*]:col-span-4'>
                 <div>
                   <Typography variant='caption' color='text.secondary'>
                     {dictionary.form.subtotalPreview}

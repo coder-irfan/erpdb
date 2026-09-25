@@ -91,7 +91,7 @@ const InventoryFormDrawer = ({ open, item, options, locale, dictionary, onClose,
   )
 
   return (
-    <FormModal size='3xl' open={open} onClose={isSubmitting ? undefined : onClose}>
+    <FormModal size='4xl' open={open} onClose={isSubmitting ? undefined : onClose}>
       <div className='form-surface-header flex items-start justify-between gap-4 border-be border-divider p-5'>
         <div>
           <Typography variant='h5'>{item ? dictionary.form.editTitle : dictionary.form.addTitle}</Typography>
@@ -105,7 +105,7 @@ const InventoryFormDrawer = ({ open, item, options, locale, dictionary, onClose,
         <FormSectionCards
           labels={[dictionary.tabs?.general || 'Item information', dictionary.tabs?.valuation || 'Stock and valuation']}
         >
-          <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             {field('name', dictionary.fields.name)}
             {field('sku_code', dictionary.fields.sku, {
               disabled: true,
@@ -168,7 +168,7 @@ const InventoryFormDrawer = ({ open, item, options, locale, dictionary, onClose,
               inputProps: { min: 0.0001, step: '0.0001' }
             })}
           </div>
-          <div className='grid grid-cols-2 gap-4 rounded border border-divider p-4'>
+          <div className='grid grid-cols-12 gap-4 rounded border border-divider p-4 [&>*]:col-span-12 sm:[&>*]:col-span-6'>
             <div>
               <Typography variant='caption' color='text.secondary'>
                 Calculated USD Unit Value

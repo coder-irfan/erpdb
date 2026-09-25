@@ -56,8 +56,8 @@ const SMSDialog = handleAuthDialogClose => {
           Enter your mobile phone number with country code and we will send you a verification code.
         </Typography>
       </DialogTitle>
-      <DialogContent className='overflow-visible pbs-0 sm:pbe-16 sm:pli-16'>
-        <CustomTextField fullWidth type='number' label='Mobile Number' />
+      <DialogContent className='form-dialog-grid grid grid-cols-12 gap-4 overflow-visible pbs-0 sm:pbe-16 sm:pli-16'>
+        <CustomTextField fullWidth type='number' label='Mobile Number' className='form-field-full' />
       </DialogContent>
       <DialogActions className='pbs-0 sm:pbe-16 sm:pli-16'>
         <Button variant='tonal' type='reset' color='secondary' onClick={handleAuthDialogClose}>
@@ -83,7 +83,7 @@ const AppDialog = handleAuthDialogClose => {
       <DialogTitle variant='h4' className='text-center sm:pbs-16 sm:pbe-6 sm:pli-16'>
         Add Authenticator App
       </DialogTitle>
-      <DialogContent className='flex flex-col gap-6 pbs-0 sm:pli-16'>
+      <DialogContent className='form-dialog-grid grid grid-cols-12 gap-6 pbs-0 sm:pli-16'>
         <div className='flex flex-col gap-2'>
           <Typography variant='h5'>Authenticator Apps</Typography>
           <Typography>
@@ -99,7 +99,7 @@ const AppDialog = handleAuthDialogClose => {
             <AlertTitle>ASDLKNASDA9AHS678dGhASD78AB</AlertTitle>
             If you having trouble using the QR code, select manual entry on your app
           </Alert>
-          <CustomTextField fullWidth label='Enter Authentication Code' />
+          <CustomTextField fullWidth label='Enter Authentication Code' className='form-field-full' />
         </div>
       </DialogContent>
       <DialogActions className='pbs-0 sm:pbe-16 sm:pli-16'>

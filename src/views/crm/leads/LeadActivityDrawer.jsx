@@ -70,7 +70,7 @@ const LeadActivityDrawer = ({ open, lead, locale, dictionary, onClose, onSaved }
 
   return (
     <FormModal
-      size='2xl'
+      size='4xl'
       open={open}
       onClose={isSubmitting ? undefined : onClose}
     >

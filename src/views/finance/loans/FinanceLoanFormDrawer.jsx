@@ -199,7 +199,7 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
               )}
             />
           ) : (
-            <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
+            <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
               {field('entity_name', dictionary.fields.lenderName)}
               <Controller
                 name='lender_type'
@@ -214,7 +214,7 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
               />
             </div>
           )}
-          <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             {field('total_amount', dictionary.fields.total, {
               type: 'number',
               inputProps: { min: 0.01, step: '0.01' }
@@ -278,7 +278,7 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
               <Typography variant='h6' className='mb-3'>
                 {dictionary.form.calculation}
               </Typography>
-              <div className='grid grid-cols-2 gap-4'>
+              <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 sm:[&>*]:col-span-6'>
                 <div>
                   <Typography variant='caption' color='text.secondary'>
                     {dictionary.fields.total}

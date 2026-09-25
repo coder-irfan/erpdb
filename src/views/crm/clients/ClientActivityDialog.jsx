@@ -97,7 +97,7 @@ const ClientActivityDialog = ({ open, client, locale, dictionary, onClose, onSav
 
   return (
     <FormModal
-      size='2xl'
+      size='4xl'
       open={open}
       onClose={isSubmitting ? undefined : onClose}
     >

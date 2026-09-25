@@ -17,12 +17,12 @@ import DialogCloseButton from '../DialogCloseButton'
 const AddContent = ({ handleClose }) => {
   return (
     <>
-      <DialogContent className='overflow-visible pbs-0 sm:pli-16'>
+      <DialogContent className='form-dialog-grid grid grid-cols-12 gap-4 overflow-visible pbs-0 sm:pli-16'>
         <CustomTextField
           fullWidth
           label='Permission Name'
           variant='outlined'
-          className='mbe-2'
+          className='form-field-full mbe-2'
         />
         <FormControlLabel control={<Checkbox />} label='Set as core permission' />
       </DialogContent>
@@ -40,7 +40,7 @@ const AddContent = ({ handleClose }) => {
 
 const EditContent = ({ handleClose, data }) => {
   return (
-    <DialogContent className='overflow-visible pbs-0 sm:pli-16'>
+    <DialogContent className='form-dialog-grid grid grid-cols-12 gap-4 overflow-visible pbs-0 sm:pli-16'>
       <Alert severity='warning' className='mbe-8'>
         <AlertTitle>Warning!</AlertTitle>
         By editing the permission name, you might break the system permissions functionality. Please ensure you&#39;re
@@ -73,6 +73,7 @@ const PermissionDialog = ({ open, setOpen, data }) => {
       open={open}
       onClose={handleClose}
       closeAfterTransition={false}
+      PaperProps={{ className: 'form-dialog-paper' }}
       sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
     >
       <DialogCloseButton onClick={() => setOpen(false)} disableRipple>

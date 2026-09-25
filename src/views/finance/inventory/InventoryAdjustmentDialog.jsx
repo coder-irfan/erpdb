@@ -152,11 +152,11 @@ const InventoryAdjustmentDialog = ({ open, item, options, locale, dictionary, on
       PaperProps={{ className: 'form-dialog-paper' }}
     >
       <DialogTitle>{dictionary.adjust.title}</DialogTitle>
-      <DialogContent dividers className='flex flex-col gap-4'>
+      <DialogContent dividers className='form-dialog-grid grid grid-cols-12 gap-4'>
         <Typography color='text.secondary'>
           {interpolate(dictionary.adjust.description, { item: item?.name || '' })}
         </Typography>
-        <div className='grid grid-cols-2 gap-3 rounded bg-actionHover p-3'>
+        <div className='grid grid-cols-12 gap-3 rounded bg-actionHover p-3 [&>*]:col-span-12 sm:[&>*]:col-span-6'>
           <div>
             <Typography variant='caption' color='text.secondary'>{dictionary.fields.currentStock}</Typography>
             <Typography variant='h6'>{item?.quantity_in_stock || 0}</Typography>

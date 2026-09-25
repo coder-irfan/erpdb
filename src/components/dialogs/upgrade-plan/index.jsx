@@ -34,6 +34,7 @@ const UpgradePlan = ({ open, setOpen }) => {
         open={open}
         onClose={handleClose}
         closeAfterTransition={false}
+        PaperProps={{ className: 'form-dialog-paper' }}
         sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
       >
         <DialogCloseButton onClick={() => setOpen(false)} disableRipple>
@@ -45,8 +46,8 @@ const UpgradePlan = ({ open, setOpen }) => {
             Choose the best plan for user
           </Typography>
         </DialogTitle>
-        <DialogContent className='overflow-visible pbs-0 sm:pli-16 sm:pbe-16'>
-          <div className='flex items-end gap-4 flex-col sm:flex-row'>
+        <DialogContent className='form-dialog-grid grid grid-cols-12 gap-6 overflow-visible pbs-0 sm:pli-16 sm:pbe-16'>
+          <div className='form-field-full flex flex-col items-end gap-4 sm:flex-row'>
             <CustomTextField select fullWidth label='Choose Plan' defaultValue='Standard' id='user-view-plans-select'>
               <MenuItem value='Basic'>Basic - $0/month</MenuItem>
               <MenuItem value='Standard'>Standard - $99/month</MenuItem>
@@ -57,8 +58,8 @@ const UpgradePlan = ({ open, setOpen }) => {
               Upgrade
             </Button>
           </div>
-          <Divider className='mlb-6' />
-          <div className='flex flex-col gap-1'>
+          <Divider className='form-field-full mlb-6' />
+          <div className='form-field-full flex flex-col gap-1'>
             <Typography variant='body2'>User current plan is standard plan</Typography>
             <div className='flex items-center justify-between flex-wrap gap-2'>
               <div className='flex justify-center items-baseline gap-1'>

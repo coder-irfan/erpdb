@@ -108,7 +108,7 @@ const RoleDialog = ({ open, setOpen, title }) => {
         </Typography>
       </DialogTitle>
       <form onSubmit={e => e.preventDefault()}>
-        <DialogContent className='overflow-visible flex flex-col gap-6 pbs-0 sm:pli-16'>
+        <DialogContent className='form-dialog-grid grid grid-cols-12 gap-6 overflow-visible pbs-0 sm:pli-16'>
           <CustomTextField
             label='Role Name'
             variant='outlined'

@@ -424,7 +424,7 @@ const FinanceExpenseView = ({
         onClose={transitioning ? undefined : () => setTransitionTarget(null)}
         fullWidth
         maxWidth='xs'
-        PaperProps={{ className: 'confirmation-dialog' }}
+        PaperProps={{ className: 'form-dialog-paper' }}
       >
         <DialogTitle>
           {
@@ -433,13 +433,14 @@ const FinanceExpenseView = ({
             ]
           }
         </DialogTitle>
-        <DialogContent dividers>
+        <DialogContent dividers className='form-dialog-grid grid grid-cols-12 gap-4'>
           <CustomTextField
             fullWidth
             select
             label={dictionary.fields.paymentMethod}
             value={transitionValue}
             onChange={event => setTransitionValue(event.target.value)}
+            className='form-field-full'
           >
             {options.paymentMethods.map(method => (
               <MenuItem key={method.id} value={method.id}>

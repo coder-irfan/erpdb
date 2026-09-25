@@ -195,7 +195,7 @@ const StaffLeaveDrawer = ({
 
   return (
     <FormModal
-      size='3xl'
+      size='4xl'
       open={open}
       onClose={closeDrawer}
     >
@@ -284,7 +284,7 @@ const StaffLeaveDrawer = ({
               </CustomTextField>
             )}
           />
-          <div className='grid grid-cols-1 items-end gap-5 sm:grid-cols-2'>
+          <div className='grid grid-cols-12 items-end gap-5 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             <div className='self-end'>
               <NativeDateTimeInput
                 fullWidth

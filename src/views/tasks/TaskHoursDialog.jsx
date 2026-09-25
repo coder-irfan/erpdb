@@ -58,7 +58,7 @@ const TaskHoursDialog = ({ open, task, locale, dictionary, onClose, onSaved }) =
           <i className='tabler-x' />
         </IconButton>
       </DialogTitle>
-      <DialogContent dividers className='flex flex-col gap-4'>
+      <DialogContent dividers className='form-dialog-grid grid grid-cols-12 gap-4'>
         <Typography color='text.secondary'>{dictionary.hours.description}</Typography>
         <Typography variant='body2'>{dictionary.hours.current.replace('{hours}', task?.actual_hours || 0)}</Typography>
         <Controller
@@ -73,6 +73,7 @@ const TaskHoursDialog = ({ open, task, locale, dictionary, onClose, onSaved }) =
               error={Boolean(errors.hours)}
               helperText={errors.hours?.message}
               inputProps={{ min: 0.01, step: '0.25' }}
+              className='form-field-pair'
             />
           )}
         />
@@ -88,6 +89,7 @@ const TaskHoursDialog = ({ open, task, locale, dictionary, onClose, onSaved }) =
               helperText={errors.work_date?.message}
               inputProps={{ min: toDateInputValue(task?.created_at), max: toDateInputValue(new Date()) }}
               slotProps={{ inputLabel: { shrink: true } }}
+              className='form-field-pair'
             />
           )}
         />
@@ -102,6 +104,7 @@ const TaskHoursDialog = ({ open, task, locale, dictionary, onClose, onSaved }) =
               label={dictionary.fields.workNotes}
               error={Boolean(errors.notes)}
               helperText={errors.notes?.message || dictionary.hours.notesOptional}
+              className='form-field-full'
             />
           )}
         />

@@ -132,7 +132,7 @@ const VisitorFormDrawer = ({ open, visitor, staff, locale, dictionary, onClose, 
 
   return (
     <FormModal
-      size='3xl'
+      size='4xl'
       open={open}
       onClose={closeDrawer}
       transitionDuration={300}
@@ -150,7 +150,7 @@ const VisitorFormDrawer = ({ open, visitor, staff, locale, dictionary, onClose, 
       <form onSubmit={handleSubmit(submit)} className='flex min-bs-0 flex-1 flex-col' noValidate>
         <div className='form-surface-scroll p-5'>
           <FormSectionCards labels={[dictionary.tabs.general, dictionary.tabs.visit]}>
-            <div className='grid grid-cols-1 gap-5 sm:grid-cols-2'>
+            <div className='grid grid-cols-12 gap-5 [&>*]:col-span-12 md:[&>*]:col-span-6'>
               <Controller
                 name='full_name'
                 control={control}

@@ -43,13 +43,13 @@ const InvoicePaymentDialog = ({ open, invoice, paymentMethods, locale, dictionar
     <Dialog open={open} onClose={isSubmitting ? undefined : onClose} fullWidth maxWidth='sm'>
       <DialogTitle>{dictionary.payment.title}</DialogTitle>
       <form onSubmit={handleSubmit(submit)} noValidate>
-        <DialogContent dividers className='flex flex-col gap-4'>
+        <DialogContent dividers className='form-dialog-grid grid grid-cols-12 gap-4'>
           <div className='rounded border border-divider bg-actionHover p-4'>
             <Typography className='font-semibold'>{invoice?.invoice_number}</Typography>
             <Typography color='text.secondary'>{invoice?.client.company_name}</Typography>
             <Typography variant='h6' className='mt-2 text-success'>{invoice ? formatCurrency(invoice.remaining_balance || invoice.amount, locale, invoice.currency) : '—'}</Typography>
           </div>
-          <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             {field('payment_date', dictionary.payment.date, { type: 'date', slotProps: { inputLabel: { shrink: true } } })}
             {field('amount', dictionary.payment.amount, { type: 'number', inputProps: { min: 0.01, max: Number(invoice?.remaining_balance || 0), step: '0.01' } })}
           </div>
