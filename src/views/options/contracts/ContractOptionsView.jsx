@@ -420,7 +420,13 @@ const ContractOptionsView = ({
         </Card>
       ))}
 
-      <Dialog open={Boolean(formCategory)} onClose={loading ? undefined : resetForm} fullWidth maxWidth='sm'>
+      <Dialog
+        open={Boolean(formCategory)}
+        onClose={loading ? undefined : resetForm}
+        fullWidth
+        maxWidth='sm'
+        PaperProps={{ className: 'form-dialog-paper' }}
+      >
         <DialogTitle className='flex items-center justify-between gap-4'>
           <span>{editingOption ? dictionary.common.edit : dictionary.common.add}</span>
           <IconButton onClick={resetForm} disabled={loading} aria-label={managementDictionary.common.close}>

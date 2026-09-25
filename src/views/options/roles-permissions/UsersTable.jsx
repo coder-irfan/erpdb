@@ -343,7 +343,13 @@ const UsersTable = ({
         />
       </Card>
 
-      <Dialog open={Boolean(roleUser)} onClose={closeRoleDialog} fullWidth maxWidth='xs'>
+      <Dialog
+        open={Boolean(roleUser)}
+        onClose={closeRoleDialog}
+        fullWidth
+        maxWidth='xs'
+        PaperProps={{ className: 'form-dialog-paper' }}
+      >
         <DialogTitle>{translations.editUserRole}</DialogTitle>
         <DialogContent dividers className='flex flex-col gap-4'>
           <Typography color='text.secondary'>{roleUser?.name || roleUser?.email}</Typography>

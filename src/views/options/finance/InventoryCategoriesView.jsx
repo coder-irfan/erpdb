@@ -266,7 +266,7 @@ const InventoryCategoriesView = ({ locale, dictionary, canWrite, canDelete }) =>
         </table>
         </div>
       </ResponsiveDataTable>
-      <Dialog open={formOpen} onClose={closeForm} fullWidth maxWidth='sm'>
+      <Dialog open={formOpen} onClose={closeForm} fullWidth maxWidth='sm' PaperProps={{ className: 'form-dialog-paper' }}>
         <DialogTitle>{editing ? dictionary.categoryForm.editTitle : dictionary.categoryForm.addTitle}</DialogTitle>
         <DialogContent dividers className='flex flex-col gap-4'>
           <CustomTextField

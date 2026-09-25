@@ -18,7 +18,7 @@ const dialog = skin => ({
               boxShadow: 'none'
             }),
         [theme.breakpoints.down('sm')]: {
-          '&.MuiDialog-paperFullWidth:not(.confirmation-dialog)': {
+          '&.MuiDialog-paperFullWidth:not(.confirmation-dialog):not(.form-modal-paper)': {
             width: '100%',
             maxWidth: 'none',
             height: '100dvh',

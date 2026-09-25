@@ -46,9 +46,9 @@ const FormModal = ({ children, size = '3xl', slotProps, transitionDuration = 300
             {
               width: `min(${maxWidth}px, calc(100% - 32px)) !important`,
               maxWidth: `${maxWidth}px !important`,
-              height: 'auto !important',
+              height: { xs: '88vh !important', md: 'auto !important' },
               minHeight: '0 !important',
-              maxHeight: '75vh !important',
+              maxHeight: { xs: '90vh !important', md: '85vh !important' },
               margin: '16px !important',
               borderRadius: '16px !important',
               overflowY: 'auto',

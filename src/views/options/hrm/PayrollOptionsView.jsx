@@ -288,7 +288,7 @@ const PayrollOptionsView = ({ initialData, canWrite, canDelete, locale, dictiona
         </Card>
       ))}
 
-      <Dialog open={Boolean(formCategory)} onClose={closeForm} fullWidth maxWidth='sm'>
+      <Dialog open={Boolean(formCategory)} onClose={closeForm} fullWidth maxWidth='sm' PaperProps={{ className: 'form-dialog-paper' }}>
         <DialogTitle>{editingOption ? managementDictionary.common.edit : dictionary.common.add}</DialogTitle>
         <DialogContent dividers className='flex flex-col gap-4'>
           <CustomTextField

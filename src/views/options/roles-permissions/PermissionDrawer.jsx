@@ -46,6 +46,7 @@ const PermissionDrawer = ({ open, role, groups, onClose, onSave, translations, i
       onClose={isSaving ? undefined : onClose}
       fullWidth
       maxWidth='lg'
+      PaperProps={{ className: 'form-dialog-paper' }}
     >
       <DialogTitle className='flex items-start justify-between gap-4'>
         <div>
@@ -58,7 +59,7 @@ const PermissionDrawer = ({ open, role, groups, onClose, onSave, translations, i
           <i className='tabler-x' />
         </IconButton>
       </DialogTitle>
-      <DialogContent dividers className='max-bs-[70vh]'>
+      <DialogContent dividers className='max-bs-none'>
         <div className='flex flex-col gap-5'>
           <CustomTextField
             fullWidth

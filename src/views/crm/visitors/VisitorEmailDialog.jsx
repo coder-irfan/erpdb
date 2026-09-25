@@ -37,7 +37,7 @@ const VisitorEmailDialog = ({ open, visitor, dictionary, onClose, onConfirm }) =
   }
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth='xs'>
+    <Dialog open={open} onClose={onClose} fullWidth maxWidth='xs' PaperProps={{ className: 'form-dialog-paper' }}>
       <DialogTitle>{dictionary.convert.title}</DialogTitle>
       <DialogContent dividers>
         <Typography color='text.secondary'>{dictionary.convert.description}</Typography>

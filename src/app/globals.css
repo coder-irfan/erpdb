@@ -856,9 +856,7 @@ table td {
 }
 
 .form-surface-actions {
-  position: sticky;
-  inset-block-end: 0;
-  z-index: 20;
+  position: relative;
   flex-shrink: 0;
   border-block-start: 1px solid var(--mui-palette-divider);
   background: rgb(var(--mui-palette-background-paperChannel) / 0.92);
@@ -928,7 +926,24 @@ table td {
   min-inline-size: 0;
 }
 
+@media (min-width: 640px) {
+  .form-section-grid > .grid[class*='grid-cols-3'] > *,
+  .form-section-grid > .grid[class*='grid-cols-4'] > *,
+  .form-section-grid > :not(.grid):has(input[type='number']) {
+    grid-column: span 6 / span 6;
+  }
+}
+
 @media (min-width: 768px) {
+  .form-section-grid > :is(.MuiFormControl-root, .MuiAutocomplete-root),
+  .form-section-grid > div:has(> input) {
+    grid-column: span 6 / span 6;
+  }
+
+  .form-section-grid > :not(.grid):has(input[type='number']) {
+    grid-column: span 4 / span 4;
+  }
+
   .form-section-grid > .grid > * {
     grid-column: span 6 / span 6;
   }
@@ -999,7 +1014,7 @@ table td {
 
 .form-modal-paper .form-surface-header {
   padding: 1.5rem !important;
-  background: rgb(var(--mui-palette-primary-mainChannel));
+  background: var(--mui-palette-background-paper);
 }
 
 .form-modal-paper .form-surface-scroll {
@@ -1040,6 +1055,84 @@ table td {
   border-radius: 0.75rem;
   background: var(--mui-palette-action-hover);
   padding: 1rem;
+}
+
+/* Native MUI form dialogs use the same responsive canvas as the shared FormModal. */
+.MuiDialog-paper:is(.form-dialog-paper, :has(form)):not(.confirmation-dialog):not(.form-modal-paper) {
+  min-block-size: 0 !important;
+  max-block-size: 85vh !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  border-radius: 1rem !important;
+}
+
+.MuiDialog-paper:is(.form-dialog-paper, :has(form)):not(.confirmation-dialog):not(.form-modal-paper) > .MuiDialogTitle-root,
+.MuiDialog-paper:is(.form-dialog-paper, :has(form)):not(.confirmation-dialog):not(.form-modal-paper) > form > .MuiDialogTitle-root {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: var(--mui-palette-background-paper);
+}
+
+.MuiDialog-paper:is(.form-dialog-paper, :has(form)):not(.confirmation-dialog):not(.form-modal-paper) > .MuiDialogContent-root,
+.MuiDialog-paper:is(.form-dialog-paper, :has(form)):not(.confirmation-dialog):not(.form-modal-paper) > form > .MuiDialogContent-root {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 1.25rem 1rem;
+  min-inline-size: 0;
+}
+
+.MuiDialog-paper:is(.form-dialog-paper, :has(form)):not(.confirmation-dialog):not(.form-modal-paper) > .MuiDialogContent-root > *,
+.MuiDialog-paper:is(.form-dialog-paper, :has(form)):not(.confirmation-dialog):not(.form-modal-paper) > form > .MuiDialogContent-root > * {
+  grid-column: span 12 / span 12;
+  min-inline-size: 0;
+}
+
+.MuiDialog-paper:is(.form-dialog-paper, :has(form)):not(.confirmation-dialog):not(.form-modal-paper) > .MuiDialogActions-root,
+.MuiDialog-paper:is(.form-dialog-paper, :has(form)):not(.confirmation-dialog):not(.form-modal-paper) > form > .MuiDialogActions-root {
+  position: relative;
+  z-index: 1;
+  border-block-start: 1px solid var(--mui-palette-divider);
+  background: rgb(var(--mui-palette-background-paperChannel) / 0.94);
+  padding: 1rem 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .MuiDialog-paper:is(.form-dialog-paper, :has(form)):not(.confirmation-dialog):not(.form-modal-paper) {
+    inline-size: min(896px, calc(100% - 64px)) !important;
+    max-inline-size: 896px !important;
+  }
+
+  .MuiDialog-paper:is(.form-dialog-paper, :has(form)):not(.confirmation-dialog):not(.form-modal-paper) > .MuiDialogContent-root > :is(.MuiFormControl-root, .MuiAutocomplete-root, .MuiFormControlLabel-root, .MuiToggleButtonGroup-root),
+  .MuiDialog-paper:is(.form-dialog-paper, :has(form)):not(.confirmation-dialog):not(.form-modal-paper) > .MuiDialogContent-root > div:has(> input),
+  .MuiDialog-paper:is(.form-dialog-paper, :has(form)):not(.confirmation-dialog):not(.form-modal-paper) > form > .MuiDialogContent-root > :is(.MuiFormControl-root, .MuiAutocomplete-root, .MuiFormControlLabel-root, .MuiToggleButtonGroup-root),
+  .MuiDialog-paper:is(.form-dialog-paper, :has(form)):not(.confirmation-dialog):not(.form-modal-paper) > form > .MuiDialogContent-root > div:has(> input) {
+    grid-column: span 6 / span 6;
+  }
+
+  .MuiDialog-paper:is(.form-dialog-paper, :has(form)):not(.confirmation-dialog):not(.form-modal-paper) > .MuiDialogContent-root > :has(input[type='number']),
+  .MuiDialog-paper:is(.form-dialog-paper, :has(form)):not(.confirmation-dialog):not(.form-modal-paper) > form > .MuiDialogContent-root > :has(input[type='number']) {
+    grid-column: span 4 / span 4;
+  }
+
+  .MuiDialog-paper:is(.form-dialog-paper, :has(form)):not(.confirmation-dialog):not(.form-modal-paper) > .MuiDialogContent-root > :is(.col-span-full, .col-span-12),
+  .MuiDialog-paper:is(.form-dialog-paper, :has(form)):not(.confirmation-dialog):not(.form-modal-paper) > .MuiDialogContent-root > :has(textarea),
+  .MuiDialog-paper:is(.form-dialog-paper, :has(form)):not(.confirmation-dialog):not(.form-modal-paper) > .MuiDialogContent-root > :has([contenteditable='true']),
+  .MuiDialog-paper:is(.form-dialog-paper, :has(form)):not(.confirmation-dialog):not(.form-modal-paper) > form > .MuiDialogContent-root > :is(.col-span-full, .col-span-12),
+  .MuiDialog-paper:is(.form-dialog-paper, :has(form)):not(.confirmation-dialog):not(.form-modal-paper) > form > .MuiDialogContent-root > :has(textarea),
+  .MuiDialog-paper:is(.form-dialog-paper, :has(form)):not(.confirmation-dialog):not(.form-modal-paper) > form > .MuiDialogContent-root > :has([contenteditable='true']) {
+    grid-column: span 12 / span 12;
+  }
+}
+
+@media (max-width: 767px) {
+  .MuiDialog-paper:is(.form-dialog-paper, :has(form)):not(.confirmation-dialog):not(.form-modal-paper) {
+    inline-size: calc(100% - 32px) !important;
+    max-inline-size: calc(100% - 32px) !important;
+    block-size: 88vh !important;
+    max-block-size: 90vh !important;
+    margin: 1rem !important;
+  }
 }
 
 @media (min-width: 640px) {
