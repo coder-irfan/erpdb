@@ -4,11 +4,7 @@ const translations = {
       total: 'Total Expenses',
       project: 'Project Expenses',
       overhead: 'Operational Overhead',
-      month: "This Month's Spend",
-      baseCurrency: 'Reported in {currency}',
-      projectHint: 'Linked project costs',
-      overheadHint: 'General company expenses',
-      monthHint: 'Current calendar month'
+      month: "This Month's Spend"
     },
     filters: {
       search: 'Search expenses',

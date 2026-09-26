@@ -9,30 +9,24 @@ const TaskStatsCards = ({ summary, dictionary }) => {
     {
       title: dictionary.metrics.total,
       value: summary.total,
-      hint: dictionary.metrics.totalHint,
       icon: 'tabler-list-check',
       classes: 'bg-primaryLighter text-primary'
     },
     {
       title: dictionary.metrics.progress,
       value: summary.inProgress,
-      hint: dictionary.metrics.progressHint,
       icon: 'tabler-progress',
       classes: 'bg-infoLighter text-info'
     },
     {
       title: dictionary.metrics.overdue,
       value: summary.overdue,
-      hint: dictionary.metrics.overdueHint,
       icon: 'tabler-alert-triangle',
       classes: 'bg-errorLighter text-error'
     },
     {
       title: dictionary.metrics.hours,
       value: `${summary.actualHours} / ${summary.estimatedHours}`,
-      hint: dictionary.metrics.hoursHint
-        .replace('{actual}', summary.actualHours)
-        .replace('{estimated}', summary.estimatedHours),
       icon: 'tabler-clock-hour-4',
       classes: 'bg-successLighter text-success'
     }
@@ -50,11 +44,8 @@ const TaskStatsCards = ({ summary, dictionary }) => {
               <Typography color='text.secondary' variant='body2'>
                 {card.title}
               </Typography>
-              <Typography variant='h5' className='my-1 truncate'>
+              <Typography variant='h5' className='mt-1 truncate'>
                 {card.value}
-              </Typography>
-              <Typography color='text.secondary' variant='caption' className='line-clamp-1'>
-                {card.hint}
               </Typography>
             </div>
             <span className={`flex size-11 shrink-0 items-center justify-center rounded ${card.classes}`}>

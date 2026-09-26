@@ -7,7 +7,6 @@ import Divider from '@mui/material/Divider'
 import Typography from '@mui/material/Typography'
 
 import UserAvatar from '@/components/common/UserAvatar'
-import QuickContact from '@/components/common/QuickContact'
 import DetailDialog from '@/components/dialogs/DetailDialog'
 import { formatCurrency } from '@/utils/formatCurrency'
 import { formatStatusLabel } from '@/utils/formatStatusLabel'
@@ -43,7 +42,7 @@ const StaffContractDetailDialog = ({ contract, open, locale, dictionary, onClose
   if (!contract) return null
 
   return (
-    <DetailDialog open={open} onClose={onClose} title={contract.staff.full_name} subtitle={contract.contract_number}>
+    <DetailDialog open={open} onClose={onClose} showHeader={false}>
       <div className='flex flex-wrap items-center justify-between gap-3'>
         <div className='flex items-center gap-3'>
           <UserAvatar user={contract.staff} size={48} />
@@ -78,6 +77,9 @@ const StaffContractDetailDialog = ({ contract, open, locale, dictionary, onClose
               dictionary.status[contract.status.value] || contract.status.label
             )}
           />
+          <Button size='small' color='secondary' variant='tonal' onClick={onClose}>
+            {dictionary.actions.close}
+          </Button>
         </div>
       </div>
       <div className='mt-5 flex flex-col gap-5 sm:mt-6 sm:gap-6'>
@@ -121,15 +123,12 @@ const StaffContractDetailDialog = ({ contract, open, locale, dictionary, onClose
             {dictionary.details.documentSnapshot}
           </Typography>
           <div
-            className='policy-document-preview rounded border border-divider bg-backgroundPaper p-6'
+            className='policy-document-preview rounded bg-actionHover p-6'
             dangerouslySetInnerHTML={{ __html: contract.content_html || `<p>${dictionary.details.noContent}</p>` }}
           />
         </div>
       </div>
       <DialogActions className='p-4 mt-2'>
-        <Button color='secondary' variant='tonal' onClick={onClose}>
-          {dictionary.actions.close}
-        </Button>
         <Button variant='contained' startIcon={<i className='tabler-edit' />} onClick={() => onEdit(contract)}>
           {dictionary.actions.edit}
         </Button>

@@ -263,7 +263,7 @@ const StaffLeaveDrawer = ({
               </CustomTextField>
             )}
           />
-          <div className='grid grid-cols-3 items-end gap-5 [&>*]:col-span-12'>
+          <div className='grid grid-cols-1 items-end gap-5 md:grid-cols-3'>
             <Controller
               name='duration_type'
               control={control}

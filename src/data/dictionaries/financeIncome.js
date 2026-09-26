@@ -4,11 +4,7 @@ const translations = {
       totalIncome: 'Total Income',
       totalCollected: 'Total Collected',
       pendingReceivables: 'Pending Receivables',
-      overdueReceivables: 'Overdue Receivables',
-      baseCurrency: 'Reported in {currency}',
-      collectedHint: 'Cash received to date',
-      pendingHint: 'Outstanding balances',
-      overdueHint: 'Past reminder date'
+      overdueReceivables: 'Overdue Receivables'
     },
     filters: {
       search: 'Search income',

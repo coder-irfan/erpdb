@@ -218,7 +218,7 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
             dictionary.tabs?.financial || 'Financial terms'
           ]}
         >
-          <div className='grid grid-cols-3 gap-4 [&>*]:col-span-12'>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             {field('title', dictionary.fields.title)}
             <Controller
               name='contract_id'
@@ -305,7 +305,7 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
             {select('priority_id', dictionary.fields.priority, options.priorities)}
             {select('country_id', dictionary.fields.country || 'Country / Jurisdiction', countryOptions)}
           </div>
-          <div className='grid grid-cols-3 gap-4 [&>*]:col-span-12'>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             {field('estimated_hours', dictionary.fields.estimatedHours, {
               type: 'number',
               inputProps: { min: 0, step: '0.25' }

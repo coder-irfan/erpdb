@@ -8,7 +8,7 @@ import { toFiniteNumber } from '@/utils/formatCurrency'
 import { useCurrency } from '@/contexts/CurrencyContext'
 
 const ContractStatsCards = ({ summary, locale, currency, dictionary, variant = 'default' }) => {
-  const { currentCurrency, formatCurrency } = useCurrency()
+  const { formatCurrency } = useCurrency()
 
   const toneClasses = {
     success: 'bg-successLighter text-success',
@@ -21,28 +21,24 @@ const ContractStatsCards = ({ summary, locale, currency, dictionary, variant = '
     {
       label: dictionary.kpis.active,
       value: summary.activeCount,
-      detail: formatCurrency(toFiniteNumber(summary.activeValue), locale, currency),
       icon: 'tabler-file-check',
       tone: 'success'
     },
     {
       label: dictionary.kpis.expiring,
       value: summary.expiringCount,
-      detail: formatCurrency(toFiniteNumber(summary.expiringValue), locale, currency),
       icon: 'tabler-clock-exclamation',
       tone: 'warning'
     },
     {
       label: dictionary.kpis.monthlyRevenue,
       value: formatCurrency(toFiniteNumber(summary.monthlyActiveRevenue), locale, currency),
-      detail: dictionary.kpis.baseCurrency.replace('{currency}', currentCurrency),
       icon: 'tabler-cash',
       tone: 'primary'
     },
     {
       label: dictionary.kpis.drafts,
       value: summary.draftCount,
-      detail: dictionary.kpis.awaiting,
       icon: 'tabler-signature',
       tone: 'info'
     }
@@ -52,28 +48,24 @@ const ContractStatsCards = ({ summary, locale, currency, dictionary, variant = '
     {
       label: 'Total Contracts',
       value: summary.totalCount || 0,
-      detail: 'Other and third-party agreements',
       icon: 'tabler-files',
       tone: 'primary'
     },
     {
       label: 'Active',
       value: summary.activeCount,
-      detail: 'Currently active',
       icon: 'tabler-file-check',
       tone: 'success'
     },
     {
       label: 'Expiring Soon',
       value: summary.expiringCount,
-      detail: 'Within 30 days',
       icon: 'tabler-clock-exclamation',
       tone: 'warning'
     },
     {
       label: 'Total Value',
       value: formatCurrency(toFiniteNumber(summary.totalValue), locale, currency),
-      detail: dictionary.kpis.baseCurrency.replace('{currency}', currentCurrency),
       icon: 'tabler-cash',
       tone: 'info'
     }
@@ -95,9 +87,6 @@ const ContractStatsCards = ({ summary, locale, currency, dictionary, variant = '
               </Typography>
               <Typography variant='h5' className='mt-1 truncate'>
                 {card.value}
-              </Typography>
-              <Typography variant='caption' color='text.secondary' className='block truncate'>
-                {card.detail}
               </Typography>
             </div>
             <div className={`flex size-11 shrink-0 items-center justify-center rounded ${toneClasses[card.tone]}`}>

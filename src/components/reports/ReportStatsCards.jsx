@@ -30,7 +30,7 @@ const ReportStatsCards = ({ items, loading, className = '' }) => (
               {loading ? (
                 <Skeleton variant='rounded' width={120} height={32} className='mt-2' />
               ) : (
-                <Typography variant='h4' className='mt-1 font-semibold'>
+                <Typography variant='h5' className='mt-1 font-semibold'>
                   {item.value}
                 </Typography>
               )}

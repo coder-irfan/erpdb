@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 
-import AvatarGroup from '@mui/material/AvatarGroup'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Chip from '@mui/material/Chip'
@@ -122,7 +121,7 @@ const ProjectKanbanView = ({ data, locale, dictionary, canUpdate, canChangeStatu
                           <Tooltip title={project.project_manager?.full_name || dictionary.common.unassigned}>
                             <span><UserAvatar user={project.project_manager || { name: dictionary.common.unassigned }} size={30} /></span>
                           </Tooltip>
-                          {project.members.length > 0 && <AvatarGroup max={2} className='mt-1 justify-end'>{project.members.map(member => <Tooltip key={member.id} title={member.staff.full_name}><UserAvatar user={member.staff} size={24} /></Tooltip>)}</AvatarGroup>}
+                          {project.members.length > 0 && <div className='mt-1 flex items-center justify-end gap-1'>{project.members.slice(0, 2).map(member => <Tooltip key={member.id} title={member.staff.full_name}><span><UserAvatar user={member.staff} size={24} /></span></Tooltip>)}{project.members.length > 2 && <Typography variant='caption' color='text.secondary' className='text-xs'>+{project.members.length - 2}</Typography>}</div>}
                         </div>
                         <DualCurrencyAmount amount={project.budget} amountBase={project.amount_base} currency={project.currency} exchangeRate={project.exchange_rate} locale={locale} className='items-end' />
                       </div>

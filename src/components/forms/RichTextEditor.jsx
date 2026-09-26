@@ -100,7 +100,10 @@ const RichTextEditor = ({
       <Typography variant='body2' className={`mb-1 ${error ? 'text-error' : 'text-textSecondary'}`}>
         {label}
       </Typography>
-      <div className={`overflow-hidden rounded border ${error ? 'border-error' : 'border-divider'}`}>
+      <div
+        className={`overflow-hidden rounded border ${error ? 'border-error' : 'border-divider'}`}
+        style={{ backgroundColor: 'var(--mui-palette-background-paper)' }}
+      >
         <div
           className={`flex flex-wrap gap-1 border-be border-divider bg-actionHover p-1${compact ? ' sm:gap-1.5' : ''}`}
         >

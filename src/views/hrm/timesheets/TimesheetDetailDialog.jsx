@@ -48,7 +48,7 @@ const TimesheetDetailDialog = ({ record, open, dictionary, onClose }) => {
           <Item label={dictionary.fields.email} value={<QuickContact email={record.staff.email}>{record.staff.email}</QuickContact>} />
           <Item label={dictionary.fields.project} value={record.project?.title} />
         </div>
-        <section className='rounded-lg border border-divider/70 p-4'>
+        <section className='rounded-lg bg-actionHover p-4'>
           <Typography variant='subtitle2'>{dictionary.fields.notes}</Typography>
           <Typography color='text.secondary' className='mt-2 whitespace-pre-wrap text-sm'>
             {formatMetadata(record.notes) || '—'}

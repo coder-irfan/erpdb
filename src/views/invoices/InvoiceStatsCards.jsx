@@ -23,28 +23,24 @@ const InvoiceStatsCards = ({ summary, locale, currency, dictionary }) => {
       value: summary.totalInvoiced,
       icon: 'tabler-receipt-2',
       tone: 'primary',
-      detail: dictionary.kpis.allInvoices
     },
     {
       label: dictionary.kpis.paidRevenue,
       value: summary.paidRevenue,
       icon: 'tabler-cash-banknote',
       tone: 'success',
-      detail: dictionary.kpis.paidInvoices
     },
     {
       label: dictionary.kpis.overdueInvoices,
       value: summary.overdueAmount,
       icon: 'tabler-alert-circle',
       tone: 'error',
-      detail: dictionary.kpis.overdueCount.replace('{count}', summary.overdueCount)
     },
     {
       label: dictionary.kpis.outstanding,
       value: summary.outstandingBalance,
       icon: 'tabler-hourglass',
       tone: 'warning',
-      detail: dictionary.kpis.pendingInvoices
     }
   ]
 
@@ -59,9 +55,6 @@ const InvoiceStatsCards = ({ summary, locale, currency, dictionary }) => {
               </Typography>
               <Typography variant='h5' className='mt-1 truncate'>
                 {formatCurrency(toFiniteNumber(card.value), locale, currency)}
-              </Typography>
-              <Typography variant='caption' color='text.secondary' className='block truncate'>
-                {card.detail}
               </Typography>
             </div>
             <span className={`flex size-11 shrink-0 items-center justify-center rounded ${STYLES[card.tone]}`}>

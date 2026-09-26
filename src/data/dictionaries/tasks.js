@@ -2,13 +2,9 @@ const translations = {
   en: {
     metrics: {
       total: 'Total Tasks',
-      totalHint: 'Tasks visible to you',
       progress: 'In Progress',
-      progressHint: 'Currently active work',
       overdue: 'Overdue Tasks',
-      overdueHint: 'Past due and not completed',
-      hours: 'Hours Logged',
-      hoursHint: '{actual} actual of {estimated} estimated'
+      hours: 'Hours Logged'
     },
     views: { kanban: 'Kanban View', table: 'Table View' },
     filters: {

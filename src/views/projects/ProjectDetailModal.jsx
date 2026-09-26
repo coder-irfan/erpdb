@@ -162,7 +162,7 @@ const ProjectFinanceTable = ({ project, dictionary, locale }) => {
         }
       ]}
     >
-      <div className='no-scrollbar overflow-x-auto'>
+      <div className='no-scrollbar overflow-x-auto rounded-xl bg-actionHover p-2'>
         <table className='w-full'>
           <thead>
           <tr>

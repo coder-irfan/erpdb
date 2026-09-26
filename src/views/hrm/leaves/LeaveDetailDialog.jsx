@@ -26,7 +26,7 @@ const LeaveDetailDialog = ({ leave, open, locale, dictionary, onClose }) => {
         <Item label={dictionary.fields.paidLeaveLabel} value={leave.is_paid ? dictionary.common.yes : dictionary.common.no} />
         <Item label={dictionary.table.approvedBy} value={leave.approved_by?.full_name} />
       </div>
-      <section className='rounded-lg border border-divider/70 p-4'><Typography variant='subtitle2'>{dictionary.table.reason}</Typography><Typography color='text.secondary' className='mt-2 whitespace-pre-wrap text-sm'>{formatMetadata(leave.reason) || '—'}</Typography></section>
+      <section className='rounded-lg bg-actionHover p-4'><Typography variant='subtitle2'>{dictionary.table.reason}</Typography><Typography color='text.secondary' className='mt-2 whitespace-pre-wrap text-sm'>{formatMetadata(leave.reason) || '—'}</Typography></section>
     </div>
   </DetailDialog>
 }

@@ -7,34 +7,30 @@ import Typography from '@mui/material/Typography'
 import { useCurrency } from '@/contexts/CurrencyContext'
 
 const FinanceExpenseStatsCards = ({ summary, locale, currency, dictionary }) => {
-  const { currentCurrency, formatCurrency } = useCurrency()
+  const { formatCurrency } = useCurrency()
 
   const cards = [
     {
       label: dictionary.metrics.total,
       value: summary.total,
-      hint: dictionary.metrics.baseCurrency.replace('{currency}', currentCurrency),
       icon: 'tabler-receipt-tax',
       tone: 'bg-errorLighter text-error'
     },
     {
       label: dictionary.metrics.project,
       value: summary.project,
-      hint: dictionary.metrics.projectHint,
       icon: 'tabler-briefcase',
       tone: 'bg-primaryLighter text-primary'
     },
     {
       label: dictionary.metrics.overhead,
       value: summary.overhead,
-      hint: dictionary.metrics.overheadHint,
       icon: 'tabler-building-bank',
       tone: 'bg-secondaryLighter text-warning'
     },
     {
       label: dictionary.metrics.month,
       value: summary.month,
-      hint: dictionary.metrics.monthHint,
       icon: 'tabler-calendar-dollar',
       tone: 'bg-infoLighter text-info'
     }
@@ -54,9 +50,6 @@ const FinanceExpenseStatsCards = ({ summary, locale, currency, dictionary }) => 
               </Typography>
               <Typography variant='h5' className='mt-1 truncate'>
                 {formatCurrency(card.value, locale, currency)}
-              </Typography>
-              <Typography variant='caption' color='text.secondary' className='block truncate'>
-                {card.hint}
               </Typography>
             </div>
             <span className={`flex size-11 shrink-0 items-center justify-center rounded ${card.tone}`}>

@@ -2,13 +2,9 @@ const translations = {
   en: {
     metrics: {
       active: 'Active Projects',
-      activeHint: 'Currently in progress',
       budget: 'Total Budget',
-      budgetHint: 'Converted to {currency}',
       hours: 'Hours Overview',
-      hoursHint: '{actual} logged of {estimated} estimated',
-      overdue: 'Overdue Projects',
-      overdueHint: 'Past due without completion'
+      overdue: 'Overdue Projects'
     },
     filters: {
       search: 'Search projects',
@@ -165,13 +161,9 @@ const translations = {
 const fa = {
   metrics: {
     active: 'پروژه‌های فعال',
-    activeHint: 'در حال اجرا',
     budget: 'بودجه مجموعی',
-    budgetHint: 'تبدیل‌شده به {currency}',
     hours: 'نمای کلی ساعت‌ها',
-    hoursHint: '{actual} ثبت‌شده از {estimated} تخمینی',
-    overdue: 'پروژه‌های تأخیرشده',
-    overdueHint: 'از موعد گذشته و تکمیل‌نشده'
+    overdue: 'پروژه‌های تأخیرشده'
   },
   filters: {
     search: 'جستجوی پروژه‌ها',
@@ -327,13 +319,9 @@ const fa = {
 const ps = {
   metrics: {
     active: 'فعالې پروژې',
-    activeHint: 'اوس روانې دي',
     budget: 'ټوله بودیجه',
-    budgetHint: '{currency} ته بدله شوې',
     hours: 'د ساعتونو لنډیز',
-    hoursHint: '{actual} ثبت شوي له {estimated} اټکل شوو څخه',
-    overdue: 'ځنډېدلې پروژې',
-    overdueHint: 'له نېټې تېرې او نابشپړې'
+    overdue: 'ځنډېدلې پروژې'
   },
   filters: {
     search: 'پروژې ولټوئ',

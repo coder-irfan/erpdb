@@ -11,21 +11,18 @@ const STAFF_CARDS = [
   {
     label: 'Staff Receivables Total',
     key: 'staffReceivables',
-    hint: 'Outstanding balances owed by staff',
     icon: 'tabler-user-dollar',
     tone: 'bg-primaryLighter text-primary'
   },
   {
     label: 'Monthly Payroll Recovery',
     key: 'payrollRecovery',
-    hint: 'Auto-deductions scheduled this month',
     icon: 'tabler-calendar-dollar',
     tone: 'bg-infoLighter text-info'
   },
   {
     label: 'Active Staff Borrowers',
     key: 'activeStaffBorrowers',
-    hint: 'Employees with active staff loans',
     icon: 'tabler-users',
     tone: 'bg-successLighter text-success',
     count: true
@@ -33,7 +30,6 @@ const STAFF_CARDS = [
   {
     label: 'Recovered This Month',
     key: 'staffRecoveredThisMonth',
-    hint: 'Payroll and manual repayments collected',
     icon: 'tabler-cash-banknote',
     tone: 'bg-successLighter text-success'
   }
@@ -43,21 +39,18 @@ const CORPORATE_CARDS = [
   {
     label: 'Corporate Debt Total',
     key: 'corporateDebt',
-    hint: 'Outstanding principal owed to lenders',
     icon: 'tabler-building-bank',
     tone: 'bg-secondaryLighter text-warning'
   },
   {
     label: 'Monthly Debt Obligation',
     key: 'monthlyDebtObligation',
-    hint: 'Principal and interest due this month',
     icon: 'tabler-calendar-dollar',
     tone: 'bg-errorLighter text-error'
   },
   {
     label: 'Active Corporate Loans',
     key: 'activeCorporateLoans',
-    hint: 'Active external and bank loans',
     icon: 'tabler-file-dollar',
     tone: 'bg-infoLighter text-info',
     count: true
@@ -65,7 +58,6 @@ const CORPORATE_CARDS = [
   {
     label: 'Paid To Lenders This Month',
     key: 'corporatePaidThisMonth',
-    hint: 'Repayments paid to external lenders',
     icon: 'tabler-transfer-out',
     tone: 'bg-primaryLighter text-primary'
   }
@@ -96,9 +88,6 @@ const FinanceLoanStatsCards = ({ summary, loanType, locale, loading }) => {
                     : formatCurrency(summary[card.key], locale, 'AFN')}
                 </Typography>
               )}
-              <Typography variant='caption' color='text.secondary' className='block truncate'>
-                {card.hint}
-              </Typography>
             </div>
             <span className={`flex size-11 shrink-0 items-center justify-center rounded ${card.tone}`}>
               <i className={`${card.icon} text-2xl`} />

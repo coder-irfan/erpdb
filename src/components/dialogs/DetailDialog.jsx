@@ -6,9 +6,9 @@ import IconButton from '@mui/material/IconButton'
 import Typography from '@mui/material/Typography'
 
 /** A consistent, accessible shell for read-only record details. */
-const DetailDialog = ({ open, onClose, title, subtitle, children, headerAction, headerAvatar, ariaLabel = 'Close details' }) => (
+const DetailDialog = ({ open, onClose, title, subtitle, children, headerAction, headerAvatar, showHeader = true, ariaLabel = 'Close details' }) => (
   <Dialog open={open} onClose={onClose} fullWidth maxWidth={false} PaperProps={{ className: 'm-0 h-full max-h-none w-full max-w-none rounded-none sm:m-8 sm:h-auto sm:max-h-[calc(100%-64px)] sm:max-w-6xl sm:rounded-[var(--mui-shape-customBorderRadius-lg)]' }}>
-    <div className='sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-divider bg-backgroundPaper px-4 py-4 sm:px-6 sm:py-5'>
+    {showHeader && <div className='sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-divider bg-backgroundPaper px-4 py-4 sm:px-6 sm:py-5'>
       <div className='flex min-is-0 items-center gap-3'>
         {headerAvatar}
         <div className='min-is-0'>
@@ -22,7 +22,7 @@ const DetailDialog = ({ open, onClose, title, subtitle, children, headerAction, 
           <i className='tabler-x text-xl' />
         </IconButton>
       </div>
-    </div>
+    </div>}
     <DialogContent className='p-4 text-sm sm:p-6 sm:text-base'>{children}</DialogContent>
   </Dialog>
 )

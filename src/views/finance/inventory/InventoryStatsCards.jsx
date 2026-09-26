@@ -13,21 +13,18 @@ const InventoryStatsCards = ({ summary, locale, dictionary }) => {
     {
       label: 'Total Inventory Value',
       value: formatCurrency(summary.totalValue, locale, 'AFN'),
-      hint: dictionary.metrics.usdHint,
       icon: 'tabler-report-money',
       tone: 'bg-primaryLighter text-primary'
     },
     {
       label: 'Low Stock Alerts Count',
       value: summary.lowStock,
-      hint: dictionary.metrics.lowStockHint,
       icon: 'tabler-alert-triangle',
       tone: 'bg-secondaryLighter text-warning'
     },
     {
       label: 'Out of Stock Count',
       value: summary.outOfStock,
-      hint: dictionary.metrics.outOfStockHint,
       icon: 'tabler-package-off',
       tone: 'bg-errorLighter text-error'
     }
@@ -47,9 +44,6 @@ const InventoryStatsCards = ({ summary, locale, dictionary }) => {
               </Typography>
               <Typography variant='h5' className='mt-1 truncate'>
                 {card.value}
-              </Typography>
-              <Typography variant='caption' color='text.secondary' className='block truncate'>
-                {card.hint}
               </Typography>
             </div>
             <span className={`flex size-11 shrink-0 items-center justify-center rounded ${card.tone}`}>

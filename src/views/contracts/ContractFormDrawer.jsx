@@ -426,7 +426,7 @@ const ContractFormDrawer = ({
 
           {targetCategory === 'CUSTOMER' && (
             <>
-              <div className='grid grid-cols-3 gap-4 [&>*]:col-span-12'>
+              <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
                 {clientField}
                 {selectField(
                   'lead_id',

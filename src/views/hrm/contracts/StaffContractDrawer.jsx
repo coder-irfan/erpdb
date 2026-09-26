@@ -263,7 +263,7 @@ const StaffContractDrawer = ({ open, contract, options, locale, dictionary, onCl
               </Typography>
             </div>
           )}
-          <div className='grid grid-cols-3 gap-5 [&>*]:col-span-12'>
+          <div className='grid grid-cols-1 gap-5 md:grid-cols-3'>
             <NativeDateTimeInput
               fullWidth
               required
