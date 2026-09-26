@@ -4,7 +4,6 @@ import Chip from '@mui/material/Chip'
 import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 
-import UserAvatar from '@/components/common/UserAvatar'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import DashboardTablePagination from '@/components/table/DashboardTablePagination'
 import EntityActionsMenu from '@/components/table/EntityActionsMenu'
@@ -139,16 +138,6 @@ const FinanceExpenseTable = ({
         )}
         renderMobileActions={renderActions}
         mobileMetadata={[
-          {
-            id: 'scope',
-            label: dictionary.table.scope,
-            render: expense => expense.project?.title || dictionary.common.generalOverhead
-          },
-          {
-            id: 'spent-by',
-            label: dictionary.table.scope,
-            render: expense => expense.spent_by?.full_name || dictionary.common.unassigned
-          },
           { id: 'date', label: dictionary.table.date, render: expense => toDateInputValue(expense.expense_date) },
           {
             id: 'quantity',
@@ -183,20 +172,19 @@ const FinanceExpenseTable = ({
               <tr>
                 <th>{dictionary.table.details}</th>
                 <th>{dictionary.table.type}</th>
-                <th>{dictionary.table.status}</th>
-                <th>{dictionary.table.scope}</th>
                 <th>{dictionary.table.date}</th>
                 <th>{dictionary.table.quantity}</th>
                 <th className='text-end'>{dictionary.table.subtotal}</th>
+                <th>{dictionary.table.status}</th>
                 <th className='text-end'>{dictionary.table.actions}</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                <TableSkeletonRows columns={8} />
+                <TableSkeletonRows columns={7} />
               ) : data.expenses.length === 0 ? (
                 <TableEmptyStateRow
-                  colSpan={8}
+                  colSpan={7}
                   icon='tabler-receipt-off'
                   title={dictionary.empty.title}
                   description={dictionary.empty.description}
@@ -241,40 +229,6 @@ const FinanceExpenseTable = ({
                       />
                     </td>
                     <td>
-                      <Chip
-                        size='small'
-                        variant='tonal'
-                        color={STATUS_COLORS[expense.approval_status] || 'secondary'}
-                        label={dictionary.status[expense.approval_status]}
-                      />
-                    </td>
-                    <td>
-                      <div className='min-is-[200px]'>
-                        {expense.project ? (
-                          <Tooltip title={`${expense.project.project_code} · ${expense.project.title}`}>
-                            <Typography variant='body2' className='max-is-[210px] truncate font-medium'>
-                              {expense.project.title}
-                            </Typography>
-                          </Tooltip>
-                        ) : (
-                          <Typography variant='body2' color='text.secondary'>
-                            {dictionary.common.generalOverhead}
-                          </Typography>
-                        )}
-                        <div className='mt-1 flex items-center gap-2'>
-                          <UserAvatar user={expense.spent_by || { name: dictionary.common.unassigned }} size={28} />
-                          <Typography variant='caption' color='text.secondary' className='max-is-[150px] truncate'>
-                            {expense.spent_by?.full_name || dictionary.common.unassigned}
-                          </Typography>
-                          {expense.spent_by?.position && (
-                            <Typography variant='caption' color='text.secondary' className='max-is-[120px] truncate'>
-                              · {expense.spent_by.position}
-                            </Typography>
-                          )}
-                        </div>
-                      </div>
-                    </td>
-                    <td>
                       <Typography variant='body2' className='min-is-[105px] whitespace-nowrap'>
                         {toDateInputValue(expense.expense_date)}
                       </Typography>
@@ -292,6 +246,14 @@ const FinanceExpenseTable = ({
                         exchangeRate={expense.exchange_rate}
                         locale={locale}
                         className='min-is-[150px] items-end'
+                      />
+                    </td>
+                    <td>
+                      <Chip
+                        size='small'
+                        variant='tonal'
+                        color={STATUS_COLORS[expense.approval_status] || 'secondary'}
+                        label={dictionary.status[expense.approval_status]}
                       />
                     </td>
                     <td className='text-end' onClick={event => event.stopPropagation()}>

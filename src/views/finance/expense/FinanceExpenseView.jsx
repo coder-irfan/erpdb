@@ -424,7 +424,7 @@ const FinanceExpenseView = ({
         onClose={transitioning ? undefined : () => setTransitionTarget(null)}
         fullWidth
         maxWidth='xs'
-        PaperProps={{ className: 'form-dialog-paper' }}
+        PaperProps={{ className: 'form-dialog-paper w-[calc(100%-32px)] max-w-[500px]' }}
       >
         <DialogTitle>
           {

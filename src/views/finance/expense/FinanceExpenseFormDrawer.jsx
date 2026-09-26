@@ -27,6 +27,8 @@ import { convertToBaseCurrency, formatCurrency, toFiniteNumber } from '@/utils/f
 const defaultExpenseType = options =>
   options.expenseTypes.find(option => option.is_default)?.id || options.expenseTypes[0]?.id || ''
 
+const SectionTitle = ({ children }) => children
+
 const emptyValues = options => ({
   vendor_payee: '',
   details: '',
@@ -182,6 +184,7 @@ const FinanceExpenseFormDrawer = ({ open, expense, options, locale, dictionary, 
             dictionary.tabs?.payment || 'Payment and evidence'
           ]}
         >
+          <SectionTitle>{dictionary.tabs?.general || 'Expense information'}</SectionTitle>
           <div className='flex items-center justify-between gap-3 rounded border border-divider p-3'>
             <div>
               <Typography variant='caption' color='text.secondary'>
@@ -198,12 +201,7 @@ const FinanceExpenseFormDrawer = ({ open, expense, options, locale, dictionary, 
           </div>
 
           {field('vendor_payee', dictionary.fields.vendorPayee, { className: 'form-field-full' })}
-          {field('details', dictionary.fields.details, {
-            multiline: true,
-            minRows: 3
-          })}
-
-          <div className='grid grid-cols-3 gap-4 [&>*]:col-span-12'>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             <Controller
               name='expense_type_id'
               control={control}
@@ -241,7 +239,14 @@ const FinanceExpenseFormDrawer = ({ open, expense, options, locale, dictionary, 
               item => `${item.project_code} · ${item.title}`
             )}
           </div>
-          <div className='grid grid-cols-3 gap-4 [&>*]:col-span-12'>
+          {field('details', dictionary.fields.details, {
+            className: 'form-field-full',
+            multiline: true,
+            minRows: 3
+          })}
+
+          <SectionTitle>{dictionary.tabs?.payment || 'Payment and evidence'}</SectionTitle>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             {relationField(
               'spent_by_id',
               dictionary.fields.spentBy,

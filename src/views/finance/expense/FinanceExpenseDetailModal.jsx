@@ -24,7 +24,7 @@ import { formatCurrency } from '@/utils/formatCurrency'
 import { isImageUpload, resolveUploadUrl } from '@/utils/uploadUrl'
 
 const InfoItem = ({ label, value, accent = '' }) => (
-  <div className='min-is-0'>
+  <div className='min-is-0 rounded-lg bg-backgroundPaper/70 p-3'>
     <Typography variant='caption' color='text.secondary'>
       {label}
     </Typography>
@@ -160,7 +160,7 @@ const FinanceExpenseDetailModal = ({
               {activeTab === 'overview' ? (
                 <div className='flex flex-col gap-5'>
                   <Card className='border border-primary/20 bg-primaryLighter shadow-none'>
-                    <CardContent className='flex flex-wrap items-center justify-between gap-4'>
+                    <CardContent className='flex flex-wrap items-center justify-between gap-4 p-4'>
                       <div>
                         <Typography variant='caption' color='text.secondary'>
                           {dictionary.fields.voucherNumber}
@@ -178,19 +178,19 @@ const FinanceExpenseDetailModal = ({
                     </CardContent>
                   </Card>
 
-                  <Card variant='outlined'>
-                    <CardContent>
+                  <Card className='bg-actionHover shadow-none'>
+                    <CardContent className='p-4'>
                       <Typography variant='h6' className='mb-4'>
                         {dictionary.detail.context}
                       </Typography>
-                      <div className='grid grid-cols-1 gap-5 sm:grid-cols-2'>
-                        <div className='sm:col-span-2'>
+                      <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
+                        <div className='rounded-lg bg-backgroundPaper/70 p-3 sm:col-span-2'>
                           <Typography variant='caption' color='text.secondary'>
                             {dictionary.fields.details}
                           </Typography>
                           <Typography className='mt-1 whitespace-pre-wrap'>{expense.details}</Typography>
                         </div>
-                        <div className='flex items-center gap-3'>
+                        <div className='flex items-center gap-3 rounded-lg bg-backgroundPaper/70 p-3'>
                           <span className='flex size-11 shrink-0 items-center justify-center rounded bg-primaryLighter text-primary'>
                             <i className='tabler-briefcase text-xl' />
                           </span>
@@ -206,7 +206,7 @@ const FinanceExpenseDetailModal = ({
                             </Typography>
                           </div>
                         </div>
-                        <div className='flex items-center gap-3'>
+                        <div className='flex items-center gap-3 rounded-lg bg-backgroundPaper/70 p-3'>
                           <UserAvatar user={expense.spent_by || { name: dictionary.common.unassigned }} size={48} />
                           <div className='min-is-0'>
                             <Typography variant='caption' color='text.secondary'>
@@ -229,12 +229,12 @@ const FinanceExpenseDetailModal = ({
                     </CardContent>
                   </Card>
 
-                  <Card variant='outlined'>
-                    <CardContent>
+                  <Card className='bg-actionHover shadow-none'>
+                    <CardContent className='p-4'>
                       <Typography variant='h6' className='mb-4'>
                         {dictionary.detail.financial}
                       </Typography>
-                      <div className='mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2'>
+                      <div className='mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2'>
                         <div className='rounded bg-errorLighter p-4'>
                           <Typography variant='caption' color='text.secondary'>
                             {dictionary.fields.subtotal}
@@ -281,8 +281,8 @@ const FinanceExpenseDetailModal = ({
                   </Card>
 
                   {expense.receipt_url && canDownloadAttachment && (
-                    <Card variant='outlined'>
-                      <CardContent>
+                    <Card className='bg-actionHover shadow-none'>
+                      <CardContent className='p-4'>
                         <div className='mb-3 flex flex-wrap items-center justify-between gap-3'>
                           <Typography variant='h6'>{dictionary.detail.receipt}</Typography>
                           <Button
@@ -312,7 +312,7 @@ const FinanceExpenseDetailModal = ({
                             </span>
                           </button>
                         ) : (
-                          <div className='flex items-center gap-3 rounded border border-divider p-4'>
+                          <div className='flex items-center gap-3 rounded-lg bg-backgroundPaper/70 p-3'>
                             <i className='tabler-file-download text-3xl text-primary' />
                             <Typography>{expense.receipt_url.split('/').pop()}</Typography>
                           </div>
@@ -323,8 +323,8 @@ const FinanceExpenseDetailModal = ({
                 </div>
               ) : (
                 <div className='flex flex-col gap-5'>
-                  <Card variant='outlined'>
-                    <CardContent>
+                  <Card className='bg-actionHover shadow-none'>
+                    <CardContent className='p-4'>
                       <Typography variant='h6' className='mb-4'>
                         {dictionary.detail.approval}
                       </Typography>
@@ -344,8 +344,8 @@ const FinanceExpenseDetailModal = ({
                       )}
                     </CardContent>
                   </Card>
-                  <Card variant='outlined'>
-                    <CardContent>
+                  <Card className='bg-actionHover shadow-none'>
+                    <CardContent className='p-4'>
                       <Typography variant='h6' className='mb-4'>
                         {dictionary.detail.systemTimestamps}
                       </Typography>
