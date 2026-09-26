@@ -48,6 +48,8 @@ const emptyValues = options => ({
 
 const STATUS_COLORS = { PAID: 'success', PARTIAL: 'warning', PENDING: 'error' }
 
+const SectionTitle = ({ children }) => children
+
 const FinanceIncomeFormDrawer = ({ open, income, options, locale, dictionary, onClose, onSaved }) => {
   const {
     control,
@@ -187,13 +189,10 @@ const FinanceIncomeFormDrawer = ({ open, income, options, locale, dictionary, on
       </div>
       <form className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' onSubmit={handleSubmit(submit)} noValidate>
         <FormSectionCards
-          labels={[
-            dictionary.tabs?.general || 'Income information',
-            dictionary.tabs?.source || 'Source and allocation',
-            dictionary.tabs?.financial || 'Financial details'
-          ]}
+          labels={[dictionary.tabs?.general || 'Income information', dictionary.tabs?.source || 'Source and allocation']}
         >
-          <div className='grid grid-cols-3 gap-4 [&>*]:col-span-12'>
+          <SectionTitle>{dictionary.tabs?.general || 'Income information'}</SectionTitle>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             {field('name', dictionary.fields.name)}
             {relationField(
               'invoice_id',
@@ -253,7 +252,7 @@ const FinanceIncomeFormDrawer = ({ open, income, options, locale, dictionary, on
                 Boolean(invoiceId)
               )}
           </div>
-          <div className='grid grid-cols-3 gap-4 [&>*]:col-span-12'>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             {isClientIncome &&
               relationField(
                 'contract_id',
@@ -327,7 +326,7 @@ const FinanceIncomeFormDrawer = ({ open, income, options, locale, dictionary, on
               )}
             />
           </div>
-          <div className='grid grid-cols-3 gap-4 [&>*]:col-span-12'>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             {relationField(
               'received_by_id',
               dictionary.fields.receivedBy,
@@ -345,7 +344,12 @@ const FinanceIncomeFormDrawer = ({ open, income, options, locale, dictionary, on
               slotProps: { inputLabel: { shrink: true } }
             })}
           </div>
+          {field('pay_details', dictionary.fields.paymentDetails, {
+            multiline: true,
+            minRows: 3
+          })}
 
+          <SectionTitle>{dictionary.tabs?.source || 'Source and allocation'}</SectionTitle>
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             {field('total_amount', dictionary.fields.totalAmount, {
               type: 'number',
@@ -429,10 +433,6 @@ const FinanceIncomeFormDrawer = ({ open, income, options, locale, dictionary, on
           {field('notes', dictionary.fields.notes, {
             multiline: true,
             minRows: 2
-          })}
-          {field('pay_details', dictionary.fields.paymentDetails, {
-            multiline: true,
-            minRows: 3
           })}
         </FormSectionCards>
         <div className='form-surface-actions -mx-5 -mb-5 mt-auto flex justify-end gap-3 px-5 pt-5'>

@@ -14,7 +14,6 @@ import IconButton from '@mui/material/IconButton'
 import Typography from '@mui/material/Typography'
 
 import { getFinanceIncomeDetail } from '@/actions/financeIncome'
-import UserAvatar from '@/components/common/UserAvatar'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import DetailSkeleton from '@/components/dialogs/DetailSkeleton'
 import { toDateInputValue } from '@/utils/contractDuration'
@@ -33,7 +32,7 @@ const InfoItem = ({ label, value, accent = '' }) => (
 )
 
 const RelationCard = ({ icon, title, primary, secondary, children }) => (
-  <Card variant='outlined'>
+  <Card className='bg-actionHover shadow-none'>
     <CardContent className='flex h-full flex-col gap-3'>
       <div className='flex items-center gap-3'>
         <span className='flex size-10 shrink-0 items-center justify-center rounded bg-primaryLighter text-primary'>
@@ -57,7 +56,7 @@ const RelationCard = ({ icon, title, primary, secondary, children }) => (
 )
 
 const ProcessingCard = ({ icon, label, children }) => (
-  <div className='rounded-lg border border-divider/70 bg-backgroundDefault/40 p-3'>
+  <div className='rounded-lg bg-backgroundDefault/40 p-3'>
     <div className='mb-2 flex items-center gap-2 text-textSecondary'>
       <i className={`${icon} text-base`} />
       <Typography variant='caption'>{label}</Typography>
@@ -143,7 +142,7 @@ const FinanceIncomeDetailModal = ({
           <Alert severity='error'>{error}</Alert>
         ) : income ? (
           <div className='flex flex-col gap-5'>
-            <Card variant='outlined'>
+            <Card className='bg-actionHover shadow-none'>
               <CardContent>
                 <Typography variant='h6' className='mb-4'>
                   {dictionary.detail.financial}
@@ -191,7 +190,10 @@ const FinanceIncomeDetailModal = ({
                     value={formatCurrency(income.amount_base, locale, baseCurrency)}
                     accent='font-semibold'
                   />
-                  <InfoItem label={dictionary.fields.currency} value={income.currency} />
+                  <InfoItem
+                    label={dictionary.detail.receiver}
+                    value={income.received_by?.full_name || dictionary.common.unassigned}
+                  />
                   <InfoItem label={dictionary.detail.exchangeRate} value={income.exchange_rate} />
                   <InfoItem
                     label={dictionary.fields.totalUsd}
@@ -202,7 +204,7 @@ const FinanceIncomeDetailModal = ({
               </CardContent>
             </Card>
 
-            <div>
+            <div className='rounded-xl bg-actionHover p-4'>
               <Typography variant='h6' className='mb-3'>
                 {dictionary.detail.linkedRecords}
               </Typography>
@@ -242,7 +244,7 @@ const FinanceIncomeDetailModal = ({
               </div>
             </div>
 
-            <Card variant='outlined'>
+            <Card className='bg-actionHover shadow-none'>
               <CardContent>
                 <Typography variant='h6' className='mb-4'>
                   {dictionary.detail.processing}
@@ -270,21 +272,7 @@ const FinanceIncomeDetailModal = ({
                     </Typography>
                   </ProcessingCard>
                 </div>
-                <div className='mt-3 grid grid-cols-1 gap-3 md:grid-cols-[240px_1fr]'>
-                  <div className='flex items-center gap-3 rounded-lg border border-divider/70 bg-backgroundDefault/40 p-3'>
-                    <UserAvatar user={income.received_by || { name: dictionary.common.unassigned }} size={48} />
-                    <div className='min-is-0'>
-                      <Typography variant='caption' color='text.secondary'>
-                        {dictionary.detail.receiver}
-                      </Typography>
-                      <Typography className='truncate font-medium'>
-                        {income.received_by?.full_name || dictionary.common.unassigned}
-                      </Typography>
-                      <Typography variant='caption' color='text.secondary'>
-                        {income.received_by?.position}
-                      </Typography>
-                    </div>
-                  </div>
+                <div className='mt-3'>
                   <div className='rounded-lg border border-divider/70 bg-backgroundDefault/40 p-3'>
                     <Typography variant='caption' color='text.secondary'>
                       {dictionary.detail.paymentDetails}

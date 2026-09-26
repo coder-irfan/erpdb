@@ -4,14 +4,12 @@ import Chip from '@mui/material/Chip'
 import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 
-import UserAvatar from '@/components/common/UserAvatar'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import DashboardTablePagination from '@/components/table/DashboardTablePagination'
 import EntityActionsMenu from '@/components/table/EntityActionsMenu'
 import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 import TableSkeletonRows from '@/components/table/TableSkeletonRows'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
-import { toDateInputValue } from '@/utils/contractDuration'
 import { useCurrency } from '@/contexts/CurrencyContext'
 
 import tableStyles from '@core/styles/table.module.css'
@@ -56,10 +54,6 @@ const FinanceIncomeTable = ({
   onAdd
 }) => {
   const { formatCurrency } = useCurrency()
-
-  const today = new Date()
-
-  today.setHours(0, 0, 0, 0)
 
   const renderActions = income => (
     <EntityActionsMenu
@@ -123,22 +117,8 @@ const FinanceIncomeTable = ({
             label: dictionary.table.amounts,
             render: income => <DualCurrencyAmount amount={income.total_amount} amountBase={income.amount_base} currency={income.currency} exchangeRate={income.exchange_rate} locale={locale} />
           },
-          {
-            id: 'paid-due',
-            label: `${dictionary.table.paid} / ${dictionary.table.due}`,
-            render: income =>
-              `${formatCurrency(income.paid_amount, locale, income.currency)} / ${formatCurrency(income.remind_amount, locale, income.currency)}`
-          },
-          {
-            id: 'receiver',
-            label: dictionary.table.receiver,
-            render: income => income.received_by?.full_name || dictionary.common.unassigned
-          },
-          {
-            id: 'reminder',
-            label: dictionary.table.reminder,
-            render: income => toDateInputValue(income.remind_date) || dictionary.common.notAvailable
-          }
+          { id: 'paid', label: dictionary.table.paid, render: income => formatCurrency(income.paid_amount, locale, income.currency) },
+          { id: 'due', label: dictionary.table.due, render: income => formatCurrency(income.remind_amount, locale, income.currency) }
         ]}
         emptyState={{
           icon: 'tabler-cash-off',
@@ -155,8 +135,8 @@ const FinanceIncomeTable = ({
                 <th>{dictionary.table.income}</th>
                 <th>{dictionary.table.type}</th>
                 <th>{dictionary.table.amounts}</th>
-                <th>{dictionary.table.receiver}</th>
-                <th>{dictionary.table.reminder}</th>
+                <th className='text-end'>{dictionary.table.paid}</th>
+                <th className='text-end'>{dictionary.table.due}</th>
                 <th>{dictionary.table.status}</th>
                 <th className='text-end'>{dictionary.table.actions}</th>
               </tr>
@@ -178,9 +158,6 @@ const FinanceIncomeTable = ({
                   const source = income.project
                     ? `${income.project.project_code} · ${income.project.title}`
                     : income.client?.company_name || dictionary.common.notAvailable
-
-                  const reminder = income.remind_date ? new Date(income.remind_date) : null
-                  const overdue = income.status !== 'PAID' && reminder && reminder < today
 
                   return (
                     <tr key={income.id} onClick={() => onView(income)}>
@@ -216,36 +193,10 @@ const FinanceIncomeTable = ({
                       <td>
                         <div className='min-is-[225px]'>
                           <DualCurrencyAmount amount={income.total_amount} amountBase={income.amount_base} currency={income.currency} exchangeRate={income.exchange_rate} locale={locale} />
-                          <Typography variant='caption' color='text.secondary' className='block whitespace-nowrap'>
-                            {dictionary.table.paid}: {formatCurrency(income.paid_amount, locale, income.currency)} ·{' '}
-                            {dictionary.table.due}: {formatCurrency(income.remind_amount, locale, income.currency)}
-                          </Typography>
                         </div>
                       </td>
-                      <td>
-                        <div className='flex min-is-[165px] items-center gap-2'>
-                          <UserAvatar user={income.received_by || { name: dictionary.common.unassigned }} size={32} />
-                          <Typography variant='body2' className='max-is-[130px] truncate'>
-                            {income.received_by?.full_name || dictionary.common.unassigned}
-                          </Typography>
-                        </div>
-                      </td>
-                      <td>
-                        <div className='min-is-[125px]'>
-                          <Typography
-                            variant='body2'
-                            color={overdue ? 'error.main' : 'text.primary'}
-                            className='whitespace-nowrap'
-                          >
-                            {toDateInputValue(income.remind_date) || dictionary.common.notAvailable}
-                          </Typography>
-                          {overdue && (
-                            <Typography variant='caption' color='error'>
-                              {dictionary.common.overdue}
-                            </Typography>
-                          )}
-                        </div>
-                      </td>
+                      <td className='whitespace-nowrap text-end'>{formatCurrency(income.paid_amount, locale, income.currency)}</td>
+                      <td className='whitespace-nowrap text-end'>{formatCurrency(income.remind_amount, locale, income.currency)}</td>
                       <td>
                         <Chip
                           size='small'
