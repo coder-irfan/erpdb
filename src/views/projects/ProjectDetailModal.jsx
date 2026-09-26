@@ -379,7 +379,7 @@ const ProjectDetailModal = ({
             </Tabs>
             {tab === 'overview' && (
               <div className='grid grid-cols-1 gap-4 lg:grid-cols-2'>
-                <Card variant='outlined'>
+                <Card className='bg-actionHover shadow-none'>
                   <CardContent>
                     <Typography variant='h6' className='mb-4'>
                       {dictionary.detail.scope}
@@ -398,7 +398,7 @@ const ProjectDetailModal = ({
                     </div>
                   </CardContent>
                 </Card>
-                <Card variant='outlined'>
+                <Card className='bg-actionHover shadow-none'>
                   <CardContent>
                     <Typography variant='h6' className='mb-4'>
                       {dictionary.detail.timeline}
@@ -415,7 +415,7 @@ const ProjectDetailModal = ({
                     <LinearProgress variant='determinate' value={project.progress} className='mt-5 bs-2 rounded' />
                   </CardContent>
                 </Card>
-                <Card variant='outlined' className='lg:col-span-2'>
+                <Card className='bg-actionHover shadow-none lg:col-span-2'>
                   <CardContent>
                     <Typography variant='h6' className='mb-4'>
                       {dictionary.detail.financial}
@@ -441,7 +441,7 @@ const ProjectDetailModal = ({
             {tab === 'members' && detailPermissions.members && (
               <div className='flex flex-col gap-4'>
                 {canManageMembers && (
-                  <Card variant='outlined'>
+                  <Card className='bg-actionHover shadow-none'>
                     <CardContent className='grid grid-cols-1 items-end gap-3 md:grid-cols-[1fr_1fr_auto]'>
                       <CustomTextField
                         select
@@ -476,7 +476,7 @@ const ProjectDetailModal = ({
                 ) : (
                   <div className='grid grid-cols-1 gap-3 md:grid-cols-2'>
                     {project.members.map(member => (
-                      <Card key={member.id} variant='outlined'>
+                      <Card key={member.id} className='bg-actionHover shadow-none'>
                         <CardContent className='flex items-center gap-3'>
                           <UserAvatar user={member.staff} size={40} />
                           <div className='min-is-0 grow'>
@@ -506,12 +506,14 @@ const ProjectDetailModal = ({
               </div>
             )}
             {tab === 'tasks' && detailPermissions.tasks && (
-              <TasksView locale={locale} dictionary={taskDictionary} {...taskPermissions} fixedProjectId={project.id} embedded />
+              <div className='rounded-xl bg-actionHover p-4'>
+                <TasksView locale={locale} dictionary={taskDictionary} {...taskPermissions} fixedProjectId={project.id} embedded />
+              </div>
             )}
             {tab === 'contract' && detailPermissions.contract && (
               <div className='flex flex-col gap-4'>
                 {canManageContract && (
-                  <Card variant='outlined'>
+                  <Card className='bg-actionHover shadow-none'>
                     <CardContent className='flex flex-col items-end gap-3 sm:flex-row'>
                       <CustomTextField
                         select
@@ -540,7 +542,7 @@ const ProjectDetailModal = ({
                 {!project.contract ? (
                   <EmptyPanel icon='tabler-file-off' text={dictionary.detail.noContract} />
                 ) : (
-                  <Card variant='outlined'>
+                  <Card className='bg-actionHover shadow-none'>
                     <CardContent>
                       <div className='mb-4 flex items-center gap-3'>
                         <span className='flex size-10 items-center justify-center rounded bg-primaryLighter text-primary'>
@@ -570,7 +572,7 @@ const ProjectDetailModal = ({
             )}
             {tab === 'timesheets' && detailPermissions.timesheets && (
               <div className='flex flex-col gap-4'>
-                <Card variant='outlined'>
+                <Card className='bg-actionHover shadow-none'>
                   <CardContent>
                     <div className='flex flex-wrap items-center justify-between gap-3'>
                       <div>
@@ -606,7 +608,7 @@ const ProjectDetailModal = ({
               <div className='flex flex-col gap-4'>
                 <div className='grid grid-cols-1 gap-4 sm:grid-cols-3'>
                   {financeCards.map(([label, value, colorClass]) => (
-                    <Card key={label} variant='outlined'>
+                    <Card key={label} className='bg-actionHover shadow-none'>
                       <CardContent>
                         <Typography color='text.secondary'>{label}</Typography>
                         <Typography variant='h5' className={`mt-1 ${colorClass}`}>

@@ -107,7 +107,7 @@ const ProjectKanbanView = ({ data, locale, dictionary, canUpdate, canChangeStatu
                       <div className='flex items-center justify-between gap-2'>
                         <Chip size='small' variant='outlined' label={project.priority.label} {...optionChipProps(project.priority)} />
                         <Typography variant='caption' className={project.is_overdue ? 'font-semibold text-error' : 'text-textSecondary'}>
-                          <i className='tabler-calendar-event mie-1' />{toDateInputValue(project.end_date)}
+                          <i className='tabler-calendar-event mie-1 text-[11px]' />{toDateInputValue(project.end_date)}
                         </Typography>
                       </div>
                       <div>
@@ -122,7 +122,7 @@ const ProjectKanbanView = ({ data, locale, dictionary, canUpdate, canChangeStatu
                           <Tooltip title={project.project_manager?.full_name || dictionary.common.unassigned}>
                             <span><UserAvatar user={project.project_manager || { name: dictionary.common.unassigned }} size={30} /></span>
                           </Tooltip>
-                          {project.members.length > 0 && <AvatarGroup max={4} className='mt-1 justify-end'>{project.members.map(member => <Tooltip key={member.id} title={member.staff.full_name}><UserAvatar user={member.staff} size={24} /></Tooltip>)}</AvatarGroup>}
+                          {project.members.length > 0 && <AvatarGroup max={2} className='mt-1 justify-end'>{project.members.map(member => <Tooltip key={member.id} title={member.staff.full_name}><UserAvatar user={member.staff} size={24} /></Tooltip>)}</AvatarGroup>}
                         </div>
                         <DualCurrencyAmount amount={project.budget} amountBase={project.amount_base} currency={project.currency} exchangeRate={project.exchange_rate} locale={locale} className='items-end' />
                       </div>
