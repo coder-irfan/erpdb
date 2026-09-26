@@ -10,7 +10,6 @@ import EntityActionsMenu from '@/components/table/EntityActionsMenu'
 import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 import TableSkeletonRows from '@/components/table/TableSkeletonRows'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
-import { toDateInputValue } from '@/utils/contractDuration'
 import { formatCurrency, toFiniteNumber } from '@/utils/formatCurrency'
 
 import tableStyles from '@core/styles/table.module.css'
@@ -207,8 +206,7 @@ const FinanceLoanTable = ({
                 locale={locale}
               />
             )
-          },
-          { id: 'date', label: dictionary.table.date, render: loan => toDateInputValue(loan.issue_date) }
+          }
         ]}
         emptyState={{
           icon: 'tabler-building-bank',
@@ -227,16 +225,15 @@ const FinanceLoanTable = ({
                 <th className='text-end'>{dictionary.table.repaid}</th>
                 <th className='text-end'>{dictionary.table.remaining}</th>
                 <th>{dictionary.table.status}</th>
-                <th>{dictionary.table.date}</th>
                 <th className='text-end'>{dictionary.table.actions}</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                <TableSkeletonRows columns={9} />
+                <TableSkeletonRows columns={8} />
               ) : data.loans.length === 0 ? (
                 <TableEmptyStateRow
-                  colSpan={9}
+                  colSpan={8}
                   icon='tabler-building-bank'
                   title={dictionary.empty.title}
                   description={dictionary.empty.description}
@@ -316,11 +313,6 @@ const FinanceLoanTable = ({
                       </td>
                       <td>
                         <Chip size='small' variant='tonal' color={statusColor} label={loan.status.label} />
-                      </td>
-                      <td>
-                        <Typography variant='body2' className='min-is-[105px] whitespace-nowrap'>
-                          {toDateInputValue(loan.issue_date)}
-                        </Typography>
                       </td>
                       <td className='text-end' onClick={event => event.stopPropagation()}>
                         {renderActions(loan)}

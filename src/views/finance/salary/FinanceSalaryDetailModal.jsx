@@ -23,7 +23,7 @@ import { toDateInputValue } from '@/utils/contractDuration'
 import { formatCurrency } from '@/utils/formatCurrency'
 
 const InfoItem = ({ label, value }) => (
-  <div className='min-is-0'>
+  <div className='min-is-0 rounded-lg bg-backgroundPaper/70 p-3'>
     <Typography variant='caption' color='text.secondary'>
       {label}
     </Typography>
@@ -115,12 +115,6 @@ const FinanceSalaryDetailModal = ({ open, salaryId, locale, dictionary, refreshK
                 label={dictionary.detailTabs.employee}
               />
               <Tab
-                value='attendance'
-                icon={<i className='tabler-calendar-stats' />}
-                iconPosition='start'
-                label={dictionary.detailTabs.attendance}
-              />
-              <Tab
                 value='compensation'
                 icon={<i className='tabler-cash' />}
                 iconPosition='start'
@@ -135,50 +129,46 @@ const FinanceSalaryDetailModal = ({ open, salaryId, locale, dictionary, refreshK
             </Tabs>
 
             {activeTab === 'employee' && (
-              <Card
-                variant='outlined'
-                className='border border-primary/30 bg-primaryLighter/50 shadow-xs dark:bg-primaryLighter'
-              >
-                <CardContent>
-                  <Typography variant='h6' className='mb-4'>
-                    {print.employeeInformation}
-                  </Typography>
-                  <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3'>
-                    <InfoItem label={print.staffMember} value={salary.staff.full_name} />
-                    <InfoItem label={print.position} value={salary.staff.position} />
-                    <InfoItem label={print.employeeId} value={salary.staff.id} />
-                    <InfoItem label={dictionary.payslip.payrollMonth} value={salary.timesheet_month} />
-                    <InfoItem label={dictionary.fields.paymentDate} value={toDateInputValue(salary.payment_date)} />
-                    <InfoItem label={dictionary.fields.processor} value={processor?.full_name} />
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-
-            {activeTab === 'attendance' && (
-              <Card variant='outlined'>
-                <CardContent>
-                  <Typography variant='h6' className='mb-4'>
-                    {print.attendanceRate}
-                  </Typography>
-                  <div className='grid grid-cols-2 gap-4 sm:grid-cols-4'>
-                    <InfoItem label={print.totalDays} value={String(salary.total_month_days)} />
-                    <InfoItem label={print.daysWorked} value={String(salary.worked_days)} />
-                    <InfoItem label={print.offDays} value={String(salary.off_days)} />
-                    <InfoItem
-                      label={print.dailyRate}
-                      value={formatCurrency(salary.base_daily_rate, locale, salary.currency)}
-                    />
-                  </div>
-                </CardContent>
-              </Card>
+              <div className='flex flex-col gap-4'>
+                <Card className='bg-actionHover shadow-none'>
+                  <CardContent className='p-4'>
+                    <Typography variant='h6' className='mb-4'>
+                      {print.employeeInformation}
+                    </Typography>
+                    <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3'>
+                      <InfoItem label={print.staffMember} value={salary.staff.full_name} />
+                      <InfoItem label={print.position} value={salary.staff.position} />
+                      <InfoItem label={print.employeeId} value={salary.staff.id} />
+                      <InfoItem label={dictionary.payslip.payrollMonth} value={salary.timesheet_month} />
+                      <InfoItem label={dictionary.fields.paymentDate} value={toDateInputValue(salary.payment_date)} />
+                      <InfoItem label={dictionary.fields.processor} value={processor?.full_name} />
+                    </div>
+                  </CardContent>
+                </Card>
+                <Card className='bg-actionHover shadow-none'>
+                  <CardContent className='p-4'>
+                    <Typography variant='h6' className='mb-4'>
+                      {print.attendanceRate}
+                    </Typography>
+                    <div className='grid grid-cols-2 gap-4 sm:grid-cols-4'>
+                      <InfoItem label={print.totalDays} value={String(salary.total_month_days)} />
+                      <InfoItem label={print.daysWorked} value={String(salary.worked_days)} />
+                      <InfoItem label={print.offDays} value={String(salary.off_days)} />
+                      <InfoItem
+                        label={print.dailyRate}
+                        value={formatCurrency(salary.base_daily_rate, locale, salary.currency)}
+                      />
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
             )}
 
             {activeTab === 'compensation' && (
               <div className='flex flex-col gap-4'>
                 <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-                  <Card variant='outlined'>
-                    <CardContent>
+                  <Card className='bg-actionHover shadow-none'>
+                    <CardContent className='p-4'>
                       <Typography variant='h6'>{dictionary.payslip.earnings}</Typography>
                       <AmountRow
                         label={dictionary.payslip.baseSalary}
@@ -201,8 +191,8 @@ const FinanceSalaryDetailModal = ({ open, salaryId, locale, dictionary, refreshK
                       />
                     </CardContent>
                   </Card>
-                  <Card variant='outlined'>
-                    <CardContent>
+                  <Card className='bg-actionHover shadow-none'>
+                    <CardContent className='p-4'>
                       <Typography variant='h6'>{dictionary.payslip.deductions}</Typography>
                       <AmountRow
                         label={dictionary.payslip.loan}
@@ -222,8 +212,8 @@ const FinanceSalaryDetailModal = ({ open, salaryId, locale, dictionary, refreshK
                   </Card>
                 </div>
 
-                <Card className='border border-primary/30 bg-primaryLighter/50 shadow-xs dark:bg-primaryLighter'>
-                  <CardContent className='flex flex-wrap items-center justify-between gap-4'>
+                <Card className='bg-actionHover shadow-none'>
+                  <CardContent className='flex flex-wrap items-center justify-between gap-4 p-4'>
                     <div>
                       <Typography variant='caption' color='text.secondary'>
                         {dictionary.payslip.netPayable}{' '}
@@ -244,8 +234,8 @@ const FinanceSalaryDetailModal = ({ open, salaryId, locale, dictionary, refreshK
             )}
 
             {activeTab === 'timesheet' && (
-              <Card variant='outlined'>
-                <CardContent>
+              <Card className='bg-actionHover shadow-none'>
+                <CardContent className='p-4'>
                   <Typography variant='h6' className='mb-4'>
                     {dictionary.detailTabs.timesheet}
                   </Typography>

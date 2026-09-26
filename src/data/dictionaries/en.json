@@ -3524,7 +3524,7 @@
     },
     "table": {
       "staff": "Staff Member",
-      "monthDays": "Month & Days",
+      "monthDays": "Days",
       "baseSalary": "Base Salary",
       "earnedBonus": "Earned & Bonus",
       "loanDeduction": "Loan Deduction",

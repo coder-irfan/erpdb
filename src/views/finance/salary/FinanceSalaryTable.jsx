@@ -95,7 +95,7 @@ const FinanceSalaryTable = ({
                 <Typography className='truncate font-medium'>{salary.staff.full_name}</Typography>
                 {salary.status === 'FINALIZED' && !salary.contract_payable && (
                   <Tooltip title={dictionary.contract.missingTooltip}>
-                    <Chip size='small' variant='tonal' color='warning' label={dictionary.contract.missingBadge} />
+                    <i className='tabler-alert-triangle shrink-0 text-base text-warning' aria-label={dictionary.contract.missingBadge} />
                   </Tooltip>
                 )}
               </div>
@@ -116,10 +116,9 @@ const FinanceSalaryTable = ({
         renderMobileActions={renderActions}
         mobileMetadata={[
           {
-            id: 'month-days',
+            id: 'days',
             label: dictionary.table.monthDays,
-            render: salary =>
-              `${salary.timesheet_month} · ${dictionary.common.days.replace('{worked}', salary.worked_days).replace('{total}', salary.total_month_days)}`
+            render: salary => dictionary.common.days.replace('{worked}', salary.worked_days).replace('{total}', salary.total_month_days)
           },
           {
             id: 'base',
@@ -156,9 +155,7 @@ const FinanceSalaryTable = ({
                   exchangeRate={salary.exchange_rate}
                   locale={locale}
                 />
-              ) : (
-                dictionary.common.noLoan
-              )
+              ) : '--'
           },
           {
             id: 'payable',
@@ -211,20 +208,17 @@ const FinanceSalaryTable = ({
                       <div className='flex min-is-[210px] items-center gap-3'>
                         <UserAvatar user={salary.staff} size={40} />
                         <div className='min-is-0'>
-                          <Typography className='max-is-[190px] truncate font-medium'>
-                            {salary.staff.full_name}
-                          </Typography>
-                          {salary.status === 'FINALIZED' && !salary.contract_payable && (
-                            <Tooltip title={dictionary.contract.missingTooltip}>
-                              <Chip
-                                size='small'
-                                variant='tonal'
-                                color='warning'
-                                label={dictionary.contract.missingBadge}
-                                className='mt-1'
-                              />
-                            </Tooltip>
-                          )}
+                          <div className='flex items-center gap-1.5'>
+                            <Typography className='max-is-[170px] truncate font-medium'>{salary.staff.full_name}</Typography>
+                            {salary.status === 'FINALIZED' && !salary.contract_payable && (
+                              <Tooltip title={dictionary.contract.missingTooltip}>
+                                <i
+                                  className='tabler-alert-triangle shrink-0 text-base text-warning'
+                                  aria-label={dictionary.contract.missingBadge}
+                                />
+                              </Tooltip>
+                            )}
+                          </div>
                           <Typography
                             variant='caption'
                             color='text.secondary'
@@ -236,14 +230,11 @@ const FinanceSalaryTable = ({
                       </div>
                     </td>
                     <td>
-                      <div className='min-is-[135px]'>
-                        <Chip size='small' variant='outlined' label={salary.timesheet_month} />
-                        <Typography variant='caption' color='text.secondary' className='mt-1 block'>
-                          {dictionary.common.days
-                            .replace('{worked}', salary.worked_days)
-                            .replace('{total}', salary.total_month_days)}
-                        </Typography>
-                      </div>
+                      <Typography variant='body2' className='min-is-[105px] whitespace-nowrap'>
+                        {dictionary.common.days
+                          .replace('{worked}', salary.worked_days)
+                          .replace('{total}', salary.total_month_days)}
+                      </Typography>
                     </td>
                     <td>
                       <Tooltip
@@ -266,12 +257,11 @@ const FinanceSalaryTable = ({
                           exchangeRate={salary.exchange_rate}
                           locale={locale}
                         />{' '}
-                        <Typography variant='caption' color='text.secondary' className='whitespace-nowrap'>
-                          {dictionary.common.bonus.replace(
-                            '{amount}',
-                            formatCurrency(salary.bonus_amount, locale, salary.currency)
-                          )}
-                        </Typography>
+                        {toFiniteNumber(salary.bonus_amount) > 0 && (
+                          <Typography variant='caption' color='text.secondary' className='whitespace-nowrap'>
+                            +{formatCurrency(salary.bonus_amount, locale, salary.currency)}
+                          </Typography>
+                        )}
                       </div>
                     </td>
                     <td>
@@ -286,7 +276,7 @@ const FinanceSalaryTable = ({
                         />
                       ) : (
                         <Typography variant='body2' color='text.secondary'>
-                          {dictionary.common.noLoan}
+                          --
                         </Typography>
                       )}
                     </td>

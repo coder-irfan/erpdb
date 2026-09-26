@@ -16,7 +16,7 @@ import { formatCurrency } from '@/utils/formatCurrency'
 import { formatLedgerText, formatPaymentMethod } from '@/utils/ledgerDisplay'
 
 const Item = ({ label, value, className = '' }) => (
-  <div>
+  <div className='rounded-lg bg-backgroundPaper/70 p-3'>
     <Typography variant='caption' color='text.secondary'>
       {label}
     </Typography>
@@ -50,8 +50,8 @@ const FinanceLoanDetailModal = ({ open, loan, locale, dictionary, onClose }) => 
             </div>
             <Chip variant='tonal' color='primary' label={loan.status.label} />
           </div>
-          <Card variant='outlined'>
-            <CardContent>
+          <Card className='bg-actionHover shadow-none'>
+            <CardContent className='p-4'>
               <Typography variant='h6' className='mb-4'>
                 {dictionary.detail.financial}
               </Typography>
@@ -81,8 +81,8 @@ const FinanceLoanDetailModal = ({ open, loan, locale, dictionary, onClose }) => 
               </div>
             </CardContent>
           </Card>
-          <Card variant='outlined'>
-            <CardContent>
+          <Card className='bg-actionHover shadow-none'>
+            <CardContent className='p-4'>
               <Typography variant='h6' className='mb-4'>
                 {dictionary.detail.borrower}
               </Typography>
@@ -93,9 +93,6 @@ const FinanceLoanDetailModal = ({ open, loan, locale, dictionary, onClose }) => 
                     <Typography className='font-semibold'>{borrower}</Typography>
                     <Typography variant='body2' color='text.secondary'>
                       {loan.staff?.position || dictionary.types[loan.loan_type]}
-                    </Typography>
-                    <Typography variant='caption' color='text.secondary'>
-                      {loan.staff?.email}
                     </Typography>
                   </div>
                 </div>
@@ -110,8 +107,8 @@ const FinanceLoanDetailModal = ({ open, loan, locale, dictionary, onClose }) => 
             </CardContent>
           </Card>
           {loan.reason && (
-            <Card variant='outlined'>
-              <CardContent>
+            <Card className='bg-actionHover shadow-none'>
+              <CardContent className='p-4'>
                 <Typography variant='caption' color='text.secondary'>
                   {dictionary.fields.reason}
                 </Typography>
@@ -120,12 +117,12 @@ const FinanceLoanDetailModal = ({ open, loan, locale, dictionary, onClose }) => 
             </Card>
           )}
           {loan.repayments?.length > 0 && (
-            <Card variant='outlined'>
-              <CardContent>
+            <Card className='bg-actionHover shadow-none'>
+              <CardContent className='p-4'>
                 <Typography variant='h6' className='mb-4'>{dictionary.detail.repaymentLedger}</Typography>
                 <div className='flex flex-col gap-3'>
                   {loan.repayments.map(repayment => (
-                    <div key={repayment.id} className='grid grid-cols-1 gap-2 border-be border-divider pb-3 last:border-0 last:pb-0 sm:grid-cols-4'>
+                    <div key={repayment.id} className='grid grid-cols-1 gap-3 rounded-lg bg-backgroundPaper/70 p-3 sm:grid-cols-4'>
                       <Item label={dictionary.detail.date} value={toDateInputValue(repayment.repayment_date)} />
                       <Item label={dictionary.detail.amount} value={<DualCurrencyAmount amount={repayment.amount} amountBase={repayment.amount_base} currency={repayment.currency} exchangeRate={repayment.exchange_rate} locale={locale} />} />
                       <Item label={dictionary.detail.paymentMethod} value={formatPaymentMethod(repayment.payment_method || repayment.source) || formatLedgerText(repayment.source)} />
