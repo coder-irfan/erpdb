@@ -849,6 +849,10 @@
     }
   },
   "hrmContracts": {
+    "sections": {
+      "contractInformation": "اطلاعات قرارداد",
+      "probationAndTerms": "دوره آزمایشی و شرایط"
+    },
     "stats": {
       "active": "قراردادهای فعال",
       "expiringSoon": "نزدیک به انقضا",

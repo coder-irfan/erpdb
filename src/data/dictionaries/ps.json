@@ -849,6 +849,10 @@
     }
   },
   "hrmContracts": {
+    "sections": {
+      "contractInformation": "د قرارداد معلومات",
+      "probationAndTerms": "آزمایښتي موده او شرایط"
+    },
     "stats": {
       "active": "فعال قراردادونه",
       "expiringSoon": "ژر پای ته رسېږي",

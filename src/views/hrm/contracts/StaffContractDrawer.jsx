@@ -59,6 +59,8 @@ const TEMPLATE_FIELDS = [
   ['companyName', '{COMPANY_NAME}']
 ]
 
+const SectionTitle = ({ children }) => children
+
 const StaffContractDrawer = ({ open, contract, options, locale, dictionary, onClose, onSaved }) => {
   const staffOptions = useMemo(
     () => withCurrentOption(options.staff, contract?.staff),
@@ -146,10 +148,10 @@ const StaffContractDrawer = ({ open, contract, options, locale, dictionary, onCl
         <FormSectionCards
           labels={[
             dictionary.tabs?.general || 'Contract assignment',
-            dictionary.tabs?.terms || 'Employment terms',
-            dictionary.tabs?.compensation || 'Compensation'
+            dictionary.tabs?.terms || 'Employment terms'
           ]}
         >
+          <SectionTitle>{dictionary.sections?.contractInformation || dictionary.tabs?.general || 'Contract information'}</SectionTitle>
           {contract && (
             <CustomTextField
               fullWidth
@@ -158,7 +160,7 @@ const StaffContractDrawer = ({ open, contract, options, locale, dictionary, onCl
               value={contract.contract_number}
             />
           )}
-          <div className='grid grid-cols-12 gap-5 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+          <div className='form-field-full grid grid-cols-1 gap-5 md:!grid-cols-2 [&>*]:col-span-1 md:[&>*]:!col-span-1'>
             <Controller
               name='staff_id'
               control={control}
@@ -205,49 +207,6 @@ const StaffContractDrawer = ({ open, contract, options, locale, dictionary, onCl
               )}
             />
           </div>
-          <Controller
-            name='template_id'
-            control={control}
-            render={({ field }) => (
-              <CustomTextField
-                {...field}
-                select
-                fullWidth
-                required
-                label={dictionary.fields.template || dictionary.fields.contractType}
-                value={field.value || ''}
-                error={Boolean(errors.template_id)}
-                helperText={errors.template_id?.message}
-              >
-                {options.policies.map(policy => (
-                  <MenuItem key={policy.id} value={policy.id}>
-                    {policy.label}
-                  </MenuItem>
-                ))}
-              </CustomTextField>
-            )}
-          />
-          <Controller
-            name='legal_clause_ids'
-            control={control}
-            render={({ field }) => (
-              <Autocomplete
-                multiple
-                options={options.clauses || []}
-                value={(options.clauses || []).filter(clause => (field.value || []).includes(clause.id))}
-                onChange={(_, clauses) => field.onChange(clauses.map(clause => clause.id))}
-                getOptionLabel={clause => clause.label}
-                isOptionEqualToValue={(option, value) => option.id === value.id}
-                renderInput={params => (
-                  <CustomTextField
-                    {...params}
-                    label={dictionary.fields.legalClauses}
-                    helperText={dictionary.drawer.legalClausesHelp}
-                  />
-                )}
-              />
-            )}
-          />
           {selectedStaff && (
             <div className='rounded border border-primary/20 bg-primaryLighter p-4'>
               <Typography variant='caption' color='text.secondary'>
@@ -263,7 +222,7 @@ const StaffContractDrawer = ({ open, contract, options, locale, dictionary, onCl
               </Typography>
             </div>
           )}
-          <div className='grid grid-cols-1 gap-5 md:grid-cols-3'>
+          <div className='form-field-full grid grid-cols-1 gap-5 md:!grid-cols-3 [&>*]:col-span-1 md:[&>*]:!col-span-1'>
             <NativeDateTimeInput
               fullWidth
               required
@@ -294,28 +253,6 @@ const StaffContractDrawer = ({ open, contract, options, locale, dictionary, onCl
               {...register('end_date')}
             />
           </div>
-          <div className='grid grid-cols-12 gap-5 [&>*]:col-span-12 md:[&>*]:col-span-6'>
-            <CustomTextField
-              fullWidth
-              required
-              type='number'
-              slotProps={{ htmlInput: { min: 0, step: 1 } }}
-              label={dictionary.fields.probationDays}
-              error={Boolean(errors.probation_days)}
-              helperText={errors.probation_days?.message}
-              {...register('probation_days')}
-            />
-            <CustomTextField
-              fullWidth
-              required
-              type='number'
-              slotProps={{ htmlInput: { min: 0, step: 1 } }}
-              label={dictionary.fields.noticePeriodDays}
-              error={Boolean(errors.notice_period_days)}
-              helperText={errors.notice_period_days?.message}
-              {...register('notice_period_days')}
-            />
-          </div>
           <Controller
             name='status_id'
             control={control}
@@ -339,6 +276,75 @@ const StaffContractDrawer = ({ open, contract, options, locale, dictionary, onCl
               </CustomTextField>
             )}
           />
+
+          <SectionTitle>{dictionary.sections?.probationAndTerms || dictionary.tabs?.terms || 'Probation & terms'}</SectionTitle>
+          <div className='form-field-full grid grid-cols-1 gap-5 md:!grid-cols-2 [&>*]:col-span-1 md:[&>*]:!col-span-1'>
+            <Controller
+              name='template_id'
+              control={control}
+              render={({ field }) => (
+                <CustomTextField
+                  {...field}
+                  select
+                  fullWidth
+                  required
+                  label={dictionary.fields.template || dictionary.fields.contractType}
+                  value={field.value || ''}
+                  error={Boolean(errors.template_id)}
+                  helperText={errors.template_id?.message}
+                >
+                  {options.policies.map(policy => (
+                    <MenuItem key={policy.id} value={policy.id}>
+                      {policy.label}
+                    </MenuItem>
+                  ))}
+                </CustomTextField>
+              )}
+            />
+            <Controller
+              name='legal_clause_ids'
+              control={control}
+              render={({ field }) => (
+                <Autocomplete
+                  multiple
+                  options={options.clauses || []}
+                  value={(options.clauses || []).filter(clause => (field.value || []).includes(clause.id))}
+                  onChange={(_, clauses) => field.onChange(clauses.map(clause => clause.id))}
+                  getOptionLabel={clause => clause.label}
+                  isOptionEqualToValue={(option, value) => option.id === value.id}
+                  renderInput={params => (
+                    <CustomTextField
+                      {...params}
+                      label={dictionary.fields.legalClauses}
+                      helperText={dictionary.drawer.legalClausesHelp}
+                    />
+                  )}
+                />
+              )}
+            />
+          </div>
+          <div className='form-field-full grid grid-cols-1 gap-5 md:!grid-cols-2 [&>*]:col-span-1 md:[&>*]:!col-span-1'>
+            <CustomTextField
+              fullWidth
+              required
+              type='number'
+              slotProps={{ htmlInput: { min: 0, step: 1 } }}
+              label={dictionary.fields.probationDays}
+              error={Boolean(errors.probation_days)}
+              helperText={errors.probation_days?.message}
+              {...register('probation_days')}
+            />
+            <CustomTextField
+              fullWidth
+              required
+              type='number'
+              slotProps={{ htmlInput: { min: 0, step: 1 } }}
+              label={dictionary.fields.noticePeriodDays}
+              error={Boolean(errors.notice_period_days)}
+              helperText={errors.notice_period_days?.message}
+              {...register('notice_period_days')}
+            />
+          </div>
           <div className='rounded border border-primary/20 bg-primaryLighter p-4'>
             <div className='mb-3 flex items-start gap-3'>
               <i className='tabler-sparkles mt-0.5 text-primary' />
