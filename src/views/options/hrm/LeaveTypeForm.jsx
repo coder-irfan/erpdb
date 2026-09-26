@@ -69,7 +69,7 @@ const LeaveTypeForm = ({ open, option, locale, dictionary, onClose, onSaved }) =
   }
 
   return (
-    <Dialog open={open} onClose={closeForm} fullWidth maxWidth='sm'>
+    <Dialog open={open} onClose={closeForm} fullWidth maxWidth='sm' PaperProps={{ className: 'options-compact-form' }}>
       <form onSubmit={handleSubmit(submitForm)} noValidate>
         <input type='hidden' {...register('category')} />
         <DialogTitle>{option ? dictionary.leaveTypes.editTitle : dictionary.leaveTypes.addTitle}</DialogTitle>

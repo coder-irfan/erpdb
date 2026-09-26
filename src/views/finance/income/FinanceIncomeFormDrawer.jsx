@@ -193,9 +193,8 @@ const FinanceIncomeFormDrawer = ({ open, income, options, locale, dictionary, on
             dictionary.tabs?.financial || 'Financial details'
           ]}
         >
-          {field('name', dictionary.fields.name)}
-
-          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+          <div className='grid grid-cols-3 gap-4 [&>*]:col-span-12'>
+            {field('name', dictionary.fields.name)}
             {relationField(
               'invoice_id',
               dictionary.fields.invoice,
@@ -253,6 +252,8 @@ const FinanceIncomeFormDrawer = ({ open, income, options, locale, dictionary, on
                 undefined,
                 Boolean(invoiceId)
               )}
+          </div>
+          <div className='grid grid-cols-3 gap-4 [&>*]:col-span-12'>
             {isClientIncome &&
               relationField(
                 'contract_id',
@@ -325,6 +326,8 @@ const FinanceIncomeFormDrawer = ({ open, income, options, locale, dictionary, on
                 </CustomTextField>
               )}
             />
+          </div>
+          <div className='grid grid-cols-3 gap-4 [&>*]:col-span-12'>
             {relationField(
               'received_by_id',
               dictionary.fields.receivedBy,

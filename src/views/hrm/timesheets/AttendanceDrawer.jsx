@@ -223,7 +223,11 @@ const AttendanceDrawer = ({
               const showTimes = entry.status === 'PRESENT'
 
               return (
-                <div key={entry.staff_id} className='rounded-xl border border-divider bg-backgroundDefault p-4'>
+                <div
+                  key={entry.staff_id}
+                  className='rounded-xl border border-divider p-4'
+                  style={{ backgroundColor: 'var(--mui-palette-background-paper)' }}
+                >
                   <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
                     <div className='flex min-is-0 items-center gap-3'>
                       <Avatar

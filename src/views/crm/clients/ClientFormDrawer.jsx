@@ -126,9 +126,13 @@ const ClientFormDrawer = ({ open, client, staff, countries = [], locale, diction
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             {field('company_name', dictionary.fields.company)}
             {field('primary_contact_name', dictionary.fields.contact)}
+          </div>
+          <div className='grid grid-cols-3 gap-4 [&>*]:col-span-12'>
             {field('email', dictionary.fields.email, { type: 'email' })}
             {field('phone', dictionary.fields.phone)}
             {field('tax_number', dictionary.fields.tax)}
+          </div>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             <Controller
               name='account_manager_id'
               control={control}
@@ -181,6 +185,7 @@ const ClientFormDrawer = ({ open, client, staff, countries = [], locale, diction
               <CustomTextField
                 {...controllerField}
                 select
+                className='form-field-full'
                 value={controllerField.value || ''}
                 label={dictionary.fields.country || 'Billing Country'}
                 error={Boolean(errors.country_id)}

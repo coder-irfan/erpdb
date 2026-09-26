@@ -436,7 +436,7 @@ const SmtpSettingsTab = ({ dictionary, locale, canUpdate, canTest }) => {
             </div>
           </section>
 
-          <section className='rounded-lg border border-divider p-4 sm:p-5'>
+          <section className='rounded-lg border border-divider p-4 sm:p-5' style={{ backgroundColor: 'var(--color-actionHover)' }}>
             <Typography variant='subtitle1' className='mb-4 font-semibold'>
               {dictionary.sections.testing}
             </Typography>

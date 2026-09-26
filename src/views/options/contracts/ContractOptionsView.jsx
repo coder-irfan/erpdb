@@ -425,7 +425,7 @@ const ContractOptionsView = ({
         onClose={loading ? undefined : resetForm}
         fullWidth
         maxWidth='sm'
-        PaperProps={{ className: 'form-dialog-paper' }}
+        PaperProps={{ className: 'form-dialog-paper options-compact-form' }}
       >
         <DialogTitle className='flex items-center justify-between gap-4'>
           <span>{editingOption ? dictionary.common.edit : dictionary.common.add}</span>

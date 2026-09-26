@@ -361,8 +361,6 @@ const ContractFormDrawer = ({
         <FormSectionCards
           labels={[dictionary.form.generalSection, dictionary.form.termsSection, dictionary.form.financialSection]}
         >
-          {targetCategory === 'OTHERS' && <SectionTitle>{dictionary.form.thirdPartySection}</SectionTitle>}
-
           {targetCategory === 'HRM' && (
             <>
               {selectField(
@@ -428,66 +426,78 @@ const ContractFormDrawer = ({
 
           {targetCategory === 'CUSTOMER' && (
             <>
-              {clientField}
-              {selectField(
-                'lead_id',
-                dictionary.fields.linkedLead,
-                (formOptions.leads || []).map(lead => ({ ...lead, label: lead.title }))
-              )}
+              <div className='grid grid-cols-3 gap-4 [&>*]:col-span-12'>
+                {clientField}
+                {selectField(
+                  'lead_id',
+                  dictionary.fields.linkedLead,
+                  (formOptions.leads || []).map(lead => ({ ...lead, label: lead.title }))
+                )}
+                {field('title', dictionary.fields.title)}
+              </div>
               {selectField('template_id', dictionary.fields.agreementTemplate, formOptions.templates || [])}
               {legalClausesField}
-              {field('title', dictionary.fields.title)}
             </>
           )}
 
           {targetCategory === 'OTHERS' && (
             <>
-              <Controller
-                name='vendor_id'
-                control={control}
-                render={({ field }) => (
-                  <Autocomplete
-                    options={formOptions.vendors || []}
-                    value={(formOptions.vendors || []).find(vendor => vendor.id === field.value) || null}
-                    onChange={(_, vendor) => {
-                      field.onChange(vendor?.id || '')
+              <div className='grid grid-cols-3 gap-4 [&>*]:col-span-12'>
+                <Controller
+                  name='vendor_id'
+                  control={control}
+                  render={({ field }) => (
+                    <Autocomplete
+                      options={formOptions.vendors || []}
+                      value={(formOptions.vendors || []).find(vendor => vendor.id === field.value) || null}
+                      onChange={(_, vendor) => {
+                        field.onChange(vendor?.id || '')
 
-                      if (!vendor) {
-                        setValue('vendor_name', '', { shouldDirty: true, shouldValidate: true })
-                        setValue('vendor_contact_name', '', { shouldDirty: true, shouldValidate: true })
-                        setValue('vendor_contact_email', '', { shouldDirty: true, shouldValidate: true })
-                        setValue('vendor_phone', '', { shouldDirty: true })
-                        setValue('vendor_address', '', { shouldDirty: true })
+                        if (!vendor) {
+                          setValue('vendor_name', '', { shouldDirty: true, shouldValidate: true })
+                          setValue('vendor_contact_name', '', { shouldDirty: true, shouldValidate: true })
+                          setValue('vendor_contact_email', '', { shouldDirty: true, shouldValidate: true })
+                          setValue('vendor_phone', '', { shouldDirty: true })
+                          setValue('vendor_address', '', { shouldDirty: true })
 
-                        return
-                      }
+                          return
+                        }
 
-                      setValue('vendor_name', vendor.company_name, { shouldValidate: true })
-                      setValue('vendor_contact_name', vendor.contact_name, { shouldValidate: true })
-                      setValue('vendor_contact_email', vendor.email, { shouldValidate: true })
-                      setValue('vendor_phone', vendor.phone || '')
-                      setValue('vendor_address', vendor.address || '')
-                    }}
-                    getOptionLabel={vendor => vendor.company_name}
-                    isOptionEqualToValue={(option, value) => option.id === value.id}
-                    renderOption={(props, vendor) => (
-                      <li {...props} key={vendor.id}>
-                        <div>
-                          <Typography variant='body2'>{vendor.company_name}</Typography>
-                          <Typography variant='caption' color='text.secondary'>
-                            {vendor.contact_name} <>&middot;</> {vendor.email}
-                          </Typography>
-                        </div>
-                      </li>
-                    )}
-                    renderInput={params => <CustomTextField {...params} label={dictionary.fields.existingVendor} />}
-                  />
-                )}
-              />
-              <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+                        setValue('vendor_name', vendor.company_name, { shouldValidate: true })
+                        setValue('vendor_contact_name', vendor.contact_name, { shouldValidate: true })
+                        setValue('vendor_contact_email', vendor.email, { shouldValidate: true })
+                        setValue('vendor_phone', vendor.phone || '')
+                        setValue('vendor_address', vendor.address || '')
+                      }}
+                      getOptionLabel={vendor => vendor.company_name}
+                      isOptionEqualToValue={(option, value) => option.id === value.id}
+                      renderOption={(props, vendor) => (
+                        <li {...props} key={vendor.id}>
+                          <div>
+                            <Typography variant='body2'>{vendor.company_name}</Typography>
+                            <Typography variant='caption' color='text.secondary'>
+                              {vendor.contact_name} <>&middot;</> {vendor.email}
+                            </Typography>
+                          </div>
+                        </li>
+                      )}
+                      renderInput={params => <CustomTextField {...params} label={dictionary.fields.existingVendor} />}
+                    />
+                  )}
+                />
                 {field('vendor_name', dictionary.fields.vendorName, {
                   required: true
                 })}
+                {selectField(
+                  'account_manager_id',
+                  dictionary.fields.internalOwner,
+                  (formOptions.staff || []).map(person => ({
+                    ...person,
+                    label: `${person.full_name}${person.position ? ` - ${person.position}` : ''}`
+                  }))
+                )}
+              </div>
+              <div className='grid grid-cols-3 gap-4 [&>*]:col-span-12'>
                 {field('vendor_contact_name', dictionary.fields.vendorRepresentative, { required: true })}
                 {field('vendor_contact_email', dictionary.fields.vendorEmail, { required: true, type: 'email' })}
                 {field('vendor_phone', dictionary.fields.vendorPhone)}
@@ -496,16 +506,18 @@ const ContractFormDrawer = ({
             </>
           )}
 
-          {targetCategory === 'OTHERS' && <SectionTitle>{dictionary.form.contractDetailsSection}</SectionTitle>}
-
           {targetCategory === 'OTHERS' && (
             <>
-              {field('title', dictionary.fields.agreementTitle)}
-              {selectField('template_id', dictionary.fields.template, formOptions.templates || [])}
-              {legalClausesField}
-              <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+              <div className='grid grid-cols-3 gap-4 [&>*]:col-span-12'>
+                {field('title', dictionary.fields.agreementTitle)}
                 {selectField('contract_type_id', dictionary.fields.contractType, typeOptions)}
                 {selectField('country_id', dictionary.fields.countryJurisdiction, countryOptions)}
+              </div>
+              <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+                {selectField('template_id', dictionary.fields.template, formOptions.templates || [])}
+                {legalClausesField}
+              </div>
+              <div className='grid grid-cols-3 gap-4 [&>*]:col-span-12'>
                 {field('start_date', dictionary.fields.startDate, {
                   type: 'date',
                   slotProps: { inputLabel: { shrink: true } }
@@ -524,14 +536,6 @@ const ContractFormDrawer = ({
                   helperText: durationHelperText,
                   slotProps: { inputLabel: { shrink: true } }
                 })}
-                {selectField(
-                  'account_manager_id',
-                  dictionary.fields.internalOwner,
-                  (formOptions.staff || []).map(person => ({
-                    ...person,
-                    label: `${person.full_name}${person.position ? ` - ${person.position}` : ''}`
-                  }))
-                )}
               </div>
             </>
           )}
@@ -596,11 +600,10 @@ const ContractFormDrawer = ({
             </>
           )}
 
-          {targetCategory === 'OTHERS' && <SectionTitle>{dictionary.form.financialStatusSection}</SectionTitle>}
-
           {targetCategory === 'OTHERS' && (
             <>
-              <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+              <div className='form-field-full rounded border border-divider p-4'>
+                <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
                 {field('total_amount', dictionary.fields.contractAmount, {
                   type: 'number',
                   inputProps: { min: 0, step: '0.01' }
@@ -636,10 +639,11 @@ const ContractFormDrawer = ({
                   )}
                 />
               </div>
+              </div>
             </>
           )}
 
-          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+          <div className='form-field-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-12'>
             {selectField('status_id', dictionary.fields.status, statusOptions)}
           </div>
 

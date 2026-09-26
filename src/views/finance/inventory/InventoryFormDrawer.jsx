@@ -111,6 +111,8 @@ const InventoryFormDrawer = ({ open, item, options, locale, dictionary, onClose,
               disabled: true,
               placeholder: 'Auto-generated (for example ITM-010)'
             })}
+          </div>
+          <div className='grid grid-cols-3 gap-4 [&>*]:col-span-12'>
             <Controller
               name='category_id'
               control={control}
@@ -152,6 +154,8 @@ const InventoryFormDrawer = ({ open, item, options, locale, dictionary, onClose,
                 />
               )}
             />
+          </div>
+          <div className='grid grid-cols-3 gap-4 [&>*]:col-span-12'>
             {field('unit_price', 'Purchase Unit Cost', { type: 'number', inputProps: { min: 0.01, step: '0.01' } })}
             <Controller
               name='currency'

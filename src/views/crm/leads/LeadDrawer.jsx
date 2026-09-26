@@ -129,7 +129,7 @@ const LeadDrawer = ({ open, lead, options, baseCurrency, locale, dictionary, onC
             dictionary.tabs?.pipeline || 'Pipeline and ownership'
           ]}
         >
-          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+          <div className='grid grid-cols-3 gap-4 [&>*]:col-span-12'>
             {field('title', dictionary.fields.title)}
             {field('company_name', dictionary.fields.company)}
             {field('contact_name', dictionary.fields.contact)}
@@ -160,6 +160,9 @@ const LeadDrawer = ({ open, lead, options, baseCurrency, locale, dictionary, onC
                 </CustomTextField>
               )}
             />
+          </div>
+          <div className='form-field-full rounded border border-divider p-4'>
+            <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             <Controller
               name='estimated_value'
               control={control}
@@ -259,6 +262,7 @@ const LeadDrawer = ({ open, lead, options, baseCurrency, locale, dictionary, onC
               type: 'datetime-local',
               slotProps: { inputLabel: { shrink: true } }
             })}
+            </div>
           </div>
           {field('notes', dictionary.fields.notes, { multiline: true, minRows: 4 })}
         </FormSectionCards>

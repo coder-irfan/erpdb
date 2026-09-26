@@ -273,7 +273,7 @@ const VisitorFormDrawer = ({ open, visitor, staff, locale, dictionary, onClose, 
                     multiline
                     minRows={4}
                     label={dictionary.fields.notes}
-                    className='sm:col-span-2'
+                    className='form-field-full'
                     error={Boolean(errors.notes)}
                     helperText={errors.notes?.message}
                     disabled={isSubmitting}

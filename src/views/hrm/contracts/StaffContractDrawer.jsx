@@ -325,6 +325,7 @@ const StaffContractDrawer = ({ open, contract, options, locale, dictionary, onCl
                 select
                 fullWidth
                 required
+                className='form-field-full'
                 label={dictionary.fields.status}
                 value={field.value || ''}
                 error={Boolean(errors.status_id)}

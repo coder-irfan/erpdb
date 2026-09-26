@@ -264,7 +264,7 @@ const SingleCategoryOptionsView = ({
         </div>
       </ResponsiveDataTable>
 
-      <Dialog open={formOpen} onClose={closeForm} fullWidth maxWidth='sm' PaperProps={{ className: 'form-dialog-paper' }}>
+      <Dialog open={formOpen} onClose={closeForm} fullWidth maxWidth='sm' PaperProps={{ className: 'form-dialog-paper options-compact-form' }}>
         <DialogTitle>{editingOption ? dictionary.editTitle : dictionary.addTitle}</DialogTitle>
         <DialogContent dividers className='form-dialog-grid grid grid-cols-12 gap-4'>
           <CustomTextField

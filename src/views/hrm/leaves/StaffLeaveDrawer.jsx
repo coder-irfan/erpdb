@@ -263,28 +263,28 @@ const StaffLeaveDrawer = ({
               </CustomTextField>
             )}
           />
-          <Controller
-            name='duration_type'
-            control={control}
-            render={({ field }) => (
-              <CustomTextField
-                {...field}
-                select
-                fullWidth
-                label={dictionary.fields.durationType}
-                value={field.value || 'FULL_DAY'}
-                disabled={isSubmitting}
-                onChange={event => {
-                  field.onChange(event.target.value)
-                  if (event.target.value === 'FULL_DAY') setValue('half_day_shift', '')
-                }}
-              >
-                <MenuItem value='FULL_DAY'>{dictionary.duration.fullDay}</MenuItem>
-                <MenuItem value='HALF_DAY'>{dictionary.duration.halfDay}</MenuItem>
-              </CustomTextField>
-            )}
-          />
-          <div className='grid grid-cols-12 items-end gap-5 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+          <div className='grid grid-cols-3 items-end gap-5 [&>*]:col-span-12'>
+            <Controller
+              name='duration_type'
+              control={control}
+              render={({ field }) => (
+                <CustomTextField
+                  {...field}
+                  select
+                  fullWidth
+                  label={dictionary.fields.durationType}
+                  value={field.value || 'FULL_DAY'}
+                  disabled={isSubmitting}
+                  onChange={event => {
+                    field.onChange(event.target.value)
+                    if (event.target.value === 'FULL_DAY') setValue('half_day_shift', '')
+                  }}
+                >
+                  <MenuItem value='FULL_DAY'>{dictionary.duration.fullDay}</MenuItem>
+                  <MenuItem value='HALF_DAY'>{dictionary.duration.halfDay}</MenuItem>
+                </CustomTextField>
+              )}
+            />
             <div className='self-end'>
               <NativeDateTimeInput
                 fullWidth
@@ -408,6 +408,7 @@ const StaffLeaveDrawer = ({
                   {...field}
                   select
                   fullWidth
+                  className='form-field-full'
                   label={dictionary.fields.initialStatus}
                   value={field.value || ''}
                   disabled={isSubmitting}

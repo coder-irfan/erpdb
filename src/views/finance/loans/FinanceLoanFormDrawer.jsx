@@ -182,6 +182,7 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
               control={control}
               render={({ field }) => (
                 <Autocomplete
+                  className='form-field-full'
                   options={options.staff}
                   value={options.staff.find(item => item.id === field.value) || null}
                   onChange={(_, value) => field.onChange(value?.id || '')}
@@ -214,7 +215,7 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
               />
             </div>
           )}
-          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+          <div className='grid grid-cols-3 gap-4 [&>*]:col-span-12'>
             {field('total_amount', dictionary.fields.total, {
               type: 'number',
               inputProps: { min: 0.01, step: '0.01' }

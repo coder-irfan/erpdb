@@ -260,17 +260,17 @@ const InvoiceFormDrawer = ({ open, invoice, options, locale, dictionary, onClose
               inputProps: { min: 0, step: '0.0001' }
             })}
           </div>
-          <div className='rounded border border-divider bg-actionHover p-4'>
+          <div className='rounded border border-divider bg-secondaryLighter p-4'>
             <Typography variant='caption' color='text.secondary'>
               {dictionary.form.baseAmount.replace('{currency}', options.baseCurrency)}
             </Typography>
             <Typography variant='h6'>{formatCurrency(amountBase, locale, options.baseCurrency)}</Typography>
           </div>
-          {field('issued_date', dictionary.fields.issueDate, {
-            type: 'date',
-            slotProps: { inputLabel: { shrink: true } }
-          })}
-          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+          <div className='grid grid-cols-3 gap-4 [&>*]:col-span-12'>
+            {field('issued_date', dictionary.fields.issueDate, {
+              type: 'date',
+              slotProps: { inputLabel: { shrink: true } }
+            })}
             <DateDurationHelper
               labels={dictionary.durationHelper}
               startDate={issuedDate}
@@ -293,6 +293,7 @@ const InvoiceFormDrawer = ({ open, invoice, options, locale, dictionary, onClose
               <CustomTextField
                 {...field}
                 select
+                className='form-field-full'
                 disabled={hasPayments}
                 value={field.value || defaultStatus(options.statuses)}
                 label={dictionary.fields.status}

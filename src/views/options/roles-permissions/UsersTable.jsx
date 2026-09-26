@@ -348,7 +348,7 @@ const UsersTable = ({
         onClose={closeRoleDialog}
         fullWidth
         maxWidth='xs'
-        PaperProps={{ className: 'form-dialog-paper' }}
+        PaperProps={{ className: 'form-dialog-paper options-compact-form' }}
       >
         <DialogTitle>{translations.editUserRole}</DialogTitle>
         <DialogContent dividers className='form-dialog-grid grid grid-cols-12 gap-4'>

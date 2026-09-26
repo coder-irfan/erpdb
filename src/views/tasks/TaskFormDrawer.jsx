@@ -226,7 +226,7 @@ const TaskFormDrawer = ({
             control={control}
             render={({ field: input }) => (
               <RichTextEditor
-                className='sm:col-span-2'
+                className='form-field-full'
                 compact
                 {...input}
                 value={input.value || ''}
@@ -236,61 +236,66 @@ const TaskFormDrawer = ({
               />
             )}
           />
-          <Controller
-            name='assignee_ids'
-            control={control}
-            render={({ field: input }) => (
-              <Autocomplete
-                multiple
-                options={projectStaff}
-                value={projectStaff.filter(staff => input.value?.includes(staff.id))}
-                onChange={(_, values) => input.onChange(values.map(value => value.id))}
-                disabled={!projectId}
-                getOptionLabel={option => option.full_name}
-                isOptionEqualToValue={(option, value) => option.id === value.id}
-                renderTags={(values, getTagProps) =>
-                  values.map((value, index) => {
-                    const { key, ...tagProps } = getTagProps({ index })
-
-                    return <Chip key={key || value.id} size='small' label={value.full_name} {...tagProps} />
-                  })
-                }
-                renderInput={params => (
-                  <CustomTextField
-                    {...params}
-                    label={dictionary.fields.assignees}
-                    error={Boolean(errors.assignee_ids)}
-                    helperText={
-                      errors.assignee_ids?.message ||
-                      (projectId && projectStaff.length === 0
-                        ? 'No staff members are assigned to this project.'
-                        : undefined)
-                    }
-                  />
-                )}
-              />
-            )}
-          />
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+            <Controller
+              name='assignee_ids'
+              control={control}
+              render={({ field: input }) => (
+                <Autocomplete
+                  multiple
+                  options={projectStaff}
+                  value={projectStaff.filter(staff => input.value?.includes(staff.id))}
+                  onChange={(_, values) => input.onChange(values.map(value => value.id))}
+                  disabled={!projectId}
+                  getOptionLabel={option => option.full_name}
+                  isOptionEqualToValue={(option, value) => option.id === value.id}
+                  renderTags={(values, getTagProps) =>
+                    values.map((value, index) => {
+                      const { key, ...tagProps } = getTagProps({ index })
+
+                      return <Chip key={key || value.id} size='small' label={value.full_name} {...tagProps} />
+                    })
+                  }
+                  renderInput={params => (
+                    <CustomTextField
+                      {...params}
+                      label={dictionary.fields.assignees}
+                      error={Boolean(errors.assignee_ids)}
+                      helperText={
+                        errors.assignee_ids?.message ||
+                        (projectId && projectStaff.length === 0
+                          ? 'No staff members are assigned to this project.'
+                          : undefined)
+                      }
+                    />
+                  )}
+                />
+              )}
+            />
             {select('status_id', dictionary.fields.status, options.statuses)}
+          </div>
+          <div className='grid grid-cols-3 gap-4 [&>*]:col-span-12'>
             {select('priority_id', dictionary.fields.priority, options.priorities)}
             {field('estimated_hours', dictionary.fields.estimatedHours, {
               type: 'number',
               inputProps: { min: 0, step: '0.25' }
             })}
-            {task &&
-              field('actual_hours', dictionary.fields.actualHours, {
-                type: 'number',
-                disabled: true,
-                helperText: dictionary.form.actualHoursLocked,
-                inputProps: { min: 0, step: '0.25' }
-              })}
             {field('due_date', dictionary.fields.dueDate, {
               type: 'date',
               inputProps: { min: earliestDueDate },
               slotProps: { inputLabel: { shrink: true } }
             })}
           </div>
+          {task && (
+            <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+              {field('actual_hours', dictionary.fields.actualHours, {
+                type: 'number',
+                disabled: true,
+                helperText: dictionary.form.actualHoursLocked,
+                inputProps: { min: 0, step: '0.25' }
+              })}
+            </div>
+          )}
         </FormSectionCards>
         <div className='form-surface-actions -mx-5 -mb-5 mt-auto flex justify-end gap-3 px-5 pt-5'>
           <Button variant='tonal' color='secondary' onClick={onClose} disabled={isSubmitting}>

@@ -218,8 +218,8 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
             dictionary.tabs?.financial || 'Financial terms'
           ]}
         >
-          {field('title', dictionary.fields.title)}
-          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+          <div className='grid grid-cols-3 gap-4 [&>*]:col-span-12'>
+            {field('title', dictionary.fields.title)}
             <Controller
               name='contract_id'
               control={control}
@@ -269,7 +269,7 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
             control={control}
             render={({ field: input }) => (
               <RichTextEditor
-                className='sm:col-span-2'
+                className='form-field-full'
                 compact
                 {...input}
                 value={input.value || ''}
@@ -304,6 +304,8 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
             {select('status_id', dictionary.fields.status, options.statuses)}
             {select('priority_id', dictionary.fields.priority, options.priorities)}
             {select('country_id', dictionary.fields.country || 'Country / Jurisdiction', countryOptions)}
+          </div>
+          <div className='grid grid-cols-3 gap-4 [&>*]:col-span-12'>
             {field('estimated_hours', dictionary.fields.estimatedHours, {
               type: 'number',
               inputProps: { min: 0, step: '0.25' }
@@ -311,7 +313,7 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
             {field('project_area', dictionary.fields.area)}
             {field('project_sponsor', dictionary.fields.sponsor)}
           </div>
-          <div className='rounded border border-divider p-4'>
+          <div className='form-field-full rounded border border-divider p-4'>
             <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 sm:[&>*]:col-span-6 md:[&>*]:col-span-4'>
               {field('budget', dictionary.fields.budget, { type: 'number', inputProps: { min: 0, step: '0.01' } })}
               <Controller

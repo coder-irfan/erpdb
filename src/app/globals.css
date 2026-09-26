@@ -1159,6 +1159,23 @@ table td {
   }
 }
 
+/* Option-management forms are intentionally compact and single-column. */
+.MuiDialog-paper.options-compact-form {
+  inline-size: min(500px, calc(100% - 32px)) !important;
+  max-inline-size: 500px !important;
+}
+
+.MuiDialog-paper.options-compact-form > .MuiDialogContent-root > *,
+.MuiDialog-paper.options-compact-form > form > .MuiDialogContent-root > * {
+  grid-column: span 12 / span 12 !important;
+}
+
+/* Contract templates need a wider canvas for the rich-text editor. */
+.MuiDialog-paper.options-contract-template-form {
+  inline-size: min(1280px, calc(100% - 64px)) !important;
+  max-inline-size: 1280px !important;
+}
+
 @media (min-width: 640px) {
   .form-section-card {
     padding: 1.25rem;
