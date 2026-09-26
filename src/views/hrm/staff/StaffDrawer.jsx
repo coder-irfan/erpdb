@@ -209,7 +209,6 @@ const StaffDrawer = ({ open, staff, users, locale, dictionary, baseCurrency, onC
           <FormSectionCards
             labels={[dictionary.sections.personal, dictionary.sections.employment, dictionary.sections.guarantor]}
           >
-            {/* <SectionTitle>{dictionary.sections.personal}</SectionTitle> */}
             <Controller
               name='user_id'
               control={control}
@@ -284,7 +283,6 @@ const StaffDrawer = ({ open, staff, users, locale, dictionary, baseCurrency, onC
               />
             </div>
 
-            <SectionTitle>{dictionary.sections.employment}</SectionTitle>
             <div className='grid grid-cols-12 gap-5'>
               <div className='col-span-12 md:col-span-6'>
                 <Typography variant='body2' color='text.primary'>
@@ -394,7 +392,6 @@ const StaffDrawer = ({ open, staff, users, locale, dictionary, baseCurrency, onC
               {...fieldProps('educations')}
             />
 
-            <SectionTitle>{dictionary.sections.guarantor}</SectionTitle>
             <div className='grid grid-cols-12 gap-5 [&>*]:col-span-12 md:[&>*]:col-span-4'>
               <CustomTextField fullWidth label={dictionary.fields.guarantorName} {...fieldProps('guarantor_name')} />
               <CustomTextField fullWidth label={dictionary.fields.guarantorPhone} {...fieldProps('guarantor_phone')} />
