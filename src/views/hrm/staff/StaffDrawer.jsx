@@ -197,11 +197,7 @@ const StaffDrawer = ({ open, staff, users, locale, dictionary, baseCurrency, onC
   })
 
   return (
-    <FormModal
-      size='4xl'
-      open={open}
-      onClose={handleClose}
-    >
+    <FormModal size='4xl' open={open} onClose={handleClose}>
       <div className='form-surface-header flex items-start justify-between gap-4 border-be border-divider p-6'>
         <div>
           <Typography variant='h5'>{staff ? dictionary.drawer.editTitle : dictionary.drawer.addTitle}</Typography>
@@ -214,153 +210,173 @@ const StaffDrawer = ({ open, staff, users, locale, dictionary, baseCurrency, onC
 
       <form onSubmit={handleSubmit(submitForm)} noValidate className='flex min-bs-0 flex-1 flex-col'>
         <div className='form-surface-scroll flex flex-1 flex-col gap-6 p-6'>
-          <FormSectionCards labels={[dictionary.sections.personal, dictionary.sections.employment, dictionary.sections.guarantor]}>
-          <Controller
-            name='user_id'
-            control={control}
-            render={({ field }) => (
-              <CustomTextField
-                {...field}
-                fullWidth
-                select
-                label={dictionary.fields.systemUser}
-                value={field.value || ''}
-                onChange={event => handleSystemUserChange(event.target.value)}
-                disabled={isSubmitting}
-              >
-                <MenuItem value=''>{dictionary.fields.noSystemUser}</MenuItem>
-                {availableUsers.map(user => (
-                  <MenuItem key={user.id} value={user.id}>
-                    {user.name || user.email}
-                  </MenuItem>
-                ))}
-              </CustomTextField>
-            )}
-          />
-
-          <SectionTitle>{dictionary.sections.personal}</SectionTitle>
-          <div className='grid grid-cols-12 gap-5 [&>*]:col-span-12 md:[&>*]:col-span-6'>
-            <CustomTextField fullWidth label={dictionary.fields.firstName} {...fieldProps('first_name')} />
-            <CustomTextField fullWidth label={dictionary.fields.lastName} {...fieldProps('last_name')} />
-            <CustomTextField fullWidth label={dictionary.fields.fatherName} {...fieldProps('father_name')} />
-            <CustomTextField fullWidth type='email' label={dictionary.fields.email} {...fieldProps('email')} />
-            <CustomTextField fullWidth label={dictionary.fields.phone} {...fieldProps('phone')} />
-            <CustomTextField fullWidth label={dictionary.fields.tazkiraNo} {...fieldProps('tazkira_no')} />
-            <CustomTextField
-              fullWidth
-              multiline
-              minRows={2}
-              className='sm:col-span-2'
-              label={dictionary.fields.address}
-              {...fieldProps('address')}
-            />
-          </div>
-
-          <SectionTitle>{dictionary.sections.employment}</SectionTitle>
-          <div className='grid grid-cols-12 gap-5 [&>*]:col-span-12 md:[&>*]:col-span-6'>
-            <div>
-              <Typography variant='body2' color='text.primary'>
-                {dictionary.fields.position}
-              </Typography>
-              <Controller
-                name='position'
-                control={control}
-                render={({ field }) => (
-                  <CustomTextField
-                    {...field}
-                    fullWidth
-                    select
-                    value={field.value || ''}
-                    aria-label={dictionary.fields.position}
-                    error={Boolean(errors.position)}
-                    helperText={errors.position?.message}
-                    disabled={isSubmitting || positionsLoading}
-                  >
-                    <MenuItem value='' disabled>
-                      {positionsLoading
-                        ? dictionary.actions.loadingPositions
-                        : availablePositions.length === 0
-                          ? dictionary.actions.noPositions
-                          : ''}
-                    </MenuItem>
-                    {availablePositions.map(position => (
-                      <MenuItem key={position} value={position}>
-                        {position}
-                      </MenuItem>
-                    ))}
-                  </CustomTextField>
-                )}
-              />
-            </div>
-            <CustomTextField
-              fullWidth
-              type='number'
-              label={dictionary.fields.salary}
-              slotProps={{ htmlInput: { min: 0.01, step: 0.01 } }}
-              {...fieldProps('salary')}
-            />
+          <FormSectionCards
+            labels={[dictionary.sections.personal, dictionary.sections.employment, dictionary.sections.guarantor]}
+          >
             <Controller
-              name='salary_currency'
+              name='user_id'
               control={control}
               render={({ field }) => (
                 <CustomTextField
                   {...field}
                   fullWidth
                   select
-                  label={dictionary.fields.currency}
-                  value={field.value || baseCurrency}
-                  error={Boolean(errors.salary_currency)}
-                  helperText={errors.salary_currency?.message}
+                  label={dictionary.fields.systemUser}
+                  value={field.value || ''}
+                  onChange={event => handleSystemUserChange(event.target.value)}
                   disabled={isSubmitting}
                 >
-                  <MenuItem value='AFN'>AFN</MenuItem>
-                  <MenuItem value='USD'>USD</MenuItem>
-                </CustomTextField>
-              )}
-            />
-            <NativeDateTimeInput fullWidth locale={locale} label={dictionary.fields.joinDate} {...fieldProps('join_date')} />
-            <Controller
-              name='status'
-              control={control}
-              render={({ field }) => (
-                <CustomTextField
-                  {...field}
-                  fullWidth
-                  select
-                  label={dictionary.fields.status}
-                  value={field.value || 'ACTIVE'}
-                  disabled={isSubmitting}
-                >
-                  {STAFF_STATUSES.map(status => (
-                    <MenuItem key={status} value={status}>
-                      {dictionary.status[status]}
+                  <MenuItem value=''>{dictionary.fields.noSystemUser}</MenuItem>
+                  {availableUsers.map(user => (
+                    <MenuItem key={user.id} value={user.id}>
+                      {user.name || user.email}
                     </MenuItem>
                   ))}
                 </CustomTextField>
               )}
             />
-          </div>
 
-          <SectionTitle>{dictionary.sections.guarantor}</SectionTitle>
-          <div className='grid grid-cols-12 gap-5 [&>*]:col-span-12 md:[&>*]:col-span-6'>
-            <CustomTextField fullWidth label={dictionary.fields.guarantorName} {...fieldProps('guarantor_name')} />
-            <CustomTextField fullWidth label={dictionary.fields.guarantorPhone} {...fieldProps('guarantor_phone')} />
+            <SectionTitle>{dictionary.sections.personal}</SectionTitle>
+
+            <div className='grid grid-cols-12 gap-5 [&>*]:col-span-12 md:[&>*]:col-span-4'>
+              <CustomTextField fullWidth label={dictionary.fields.firstName} {...fieldProps('first_name')} />
+              <CustomTextField fullWidth label={dictionary.fields.lastName} {...fieldProps('last_name')} />
+              <CustomTextField fullWidth label={dictionary.fields.fatherName} {...fieldProps('father_name')} />
+
+              <CustomTextField fullWidth type='email' label={dictionary.fields.email} {...fieldProps('email')} />
+              <CustomTextField fullWidth label={dictionary.fields.phone} {...fieldProps('phone')} />
+              <CustomTextField fullWidth label={dictionary.fields.tazkiraNo} {...fieldProps('tazkira_no')} />
+
+              <CustomTextField
+                fullWidth
+                multiline
+                minRows={2}
+                label={dictionary.fields.address}
+                {...fieldProps('address')}
+              />
+            </div>
+
+            <SectionTitle>{dictionary.sections.employment}</SectionTitle>
+            <div className='grid grid-cols-12 gap-5'>
+              <div className='col-span-12 md:col-span-6'>
+                <Typography variant='body2' color='text.primary'>
+                  {dictionary.fields.position}
+                </Typography>
+                <Controller
+                  name='position'
+                  control={control}
+                  render={({ field }) => (
+                    <CustomTextField
+                      {...field}
+                      fullWidth
+                      select
+                      value={field.value || ''}
+                      aria-label={dictionary.fields.position}
+                      error={Boolean(errors.position)}
+                      helperText={errors.position?.message}
+                      disabled={isSubmitting || positionsLoading}
+                    >
+                      <MenuItem value='' disabled>
+                        {positionsLoading
+                          ? dictionary.actions.loadingPositions
+                          : availablePositions.length === 0
+                            ? dictionary.actions.noPositions
+                            : ''}
+                      </MenuItem>
+                      {availablePositions.map(position => (
+                        <MenuItem key={position} value={position}>
+                          {position}
+                        </MenuItem>
+                      ))}
+                    </CustomTextField>
+                  )}
+                />
+              </div>
+
+              <div className='col-span-12 md:col-span-6'>
+                <Controller
+                  name='status'
+                  control={control}
+                  render={({ field }) => (
+                    <CustomTextField
+                      {...field}
+                      fullWidth
+                      select
+                      label={dictionary.fields.status}
+                      value={field.value || 'ACTIVE'}
+                      disabled={isSubmitting}
+                    >
+                      {STAFF_STATUSES.map(status => (
+                        <MenuItem key={status} value={status}>
+                          {dictionary.status[status]}
+                        </MenuItem>
+                      ))}
+                    </CustomTextField>
+                  )}
+                />
+              </div>
+
+              <div className='col-span-12 md:col-span-4'>
+                <CustomTextField
+                  fullWidth
+                  type='number'
+                  label={dictionary.fields.salary}
+                  slotProps={{ htmlInput: { min: 0.01, step: 0.01 } }}
+                  {...fieldProps('salary')}
+                />
+              </div>
+
+              <div className='col-span-12 md:col-span-4'>
+                <Controller
+                  name='salary_currency'
+                  control={control}
+                  render={({ field }) => (
+                    <CustomTextField
+                      {...field}
+                      fullWidth
+                      select
+                      label={dictionary.fields.currency}
+                      value={field.value || baseCurrency}
+                      error={Boolean(errors.salary_currency)}
+                      helperText={errors.salary_currency?.message}
+                      disabled={isSubmitting}
+                    >
+                      <MenuItem value='AFN'>AFN</MenuItem>
+                      <MenuItem value='USD'>USD</MenuItem>
+                    </CustomTextField>
+                  )}
+                />
+              </div>
+
+              <div className='col-span-12 md:col-span-4'>
+                <NativeDateTimeInput
+                  fullWidth
+                  locale={locale}
+                  label={dictionary.fields.joinDate}
+                  {...fieldProps('join_date')}
+                />
+              </div>
+            </div>
+
+            <SectionTitle>{dictionary.sections.guarantor}</SectionTitle>
+            <div className='grid grid-cols-12 gap-5 [&>*]:col-span-12 md:[&>*]:col-span-4'>
+              <CustomTextField fullWidth label={dictionary.fields.guarantorName} {...fieldProps('guarantor_name')} />
+              <CustomTextField fullWidth label={dictionary.fields.guarantorPhone} {...fieldProps('guarantor_phone')} />
+              <CustomTextField
+                fullWidth
+                label={dictionary.fields.guarantorLicense}
+                {...fieldProps('guarantor_license')}
+              />
+            </div>
+
+            <SectionTitle>{dictionary.sections.education}</SectionTitle>
             <CustomTextField
               fullWidth
-              className='sm:col-span-2'
-              label={dictionary.fields.guarantorLicense}
-              {...fieldProps('guarantor_license')}
+              multiline
+              minRows={3}
+              label={dictionary.fields.educations}
+              {...fieldProps('educations')}
             />
-          </div>
-
-          <SectionTitle>{dictionary.sections.education}</SectionTitle>
-          <CustomTextField
-            fullWidth
-            multiline
-            minRows={3}
-            label={dictionary.fields.educations}
-            {...fieldProps('educations')}
-          />
           </FormSectionCards>
         </div>
 

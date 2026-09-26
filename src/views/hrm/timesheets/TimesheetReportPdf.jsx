@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
   cellText: { fontSize: 7.2 },
   totalText: { fontSize: 7.5, fontWeight: 700 },
   empty: { width: '100%', padding: 12, borderRightWidth: 0.7, borderBottomWidth: 0.7, borderColor: colors.border },
-  signatures: { marginTop: 12, paddingTop: 7, borderTopWidth: 0.5, borderTopColor: colors.muted },
+  signatures: { marginTop: 'auto', marginBottom: 16, paddingTop: 7, borderTopWidth: 0.5, borderTopColor: colors.muted },
   signatureHeading: { fontSize: 8.5, fontWeight: 700, marginBottom: 8 },
   signatureRow: { flexDirection: 'row', width: '100%' },
   signatureColumn: { width: '33.333%', minHeight: 50, paddingRight: 12, justifyContent: 'space-between' },
