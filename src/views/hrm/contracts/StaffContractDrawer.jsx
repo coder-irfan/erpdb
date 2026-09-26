@@ -158,29 +158,53 @@ const StaffContractDrawer = ({ open, contract, options, locale, dictionary, onCl
               value={contract.contract_number}
             />
           )}
-          <Controller
-            name='staff_id'
-            control={control}
-            render={({ field }) => (
-              <CustomTextField
-                {...field}
-                select
-                fullWidth
-                required
-                label={dictionary.fields.staffMember}
-                value={field.value || ''}
-                error={Boolean(errors.staff_id)}
-                helperText={errors.staff_id?.message}
-                onChange={handleStaffChange}
-              >
-                {staffOptions.map(staff => (
-                  <MenuItem key={staff.id} value={staff.id}>
-                    {staff.full_name}
-                  </MenuItem>
-                ))}
-              </CustomTextField>
-            )}
-          />
+          <div className='grid grid-cols-12 gap-5 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+            <Controller
+              name='staff_id'
+              control={control}
+              render={({ field }) => (
+                <CustomTextField
+                  {...field}
+                  select
+                  fullWidth
+                  required
+                  label={dictionary.fields.staffMember}
+                  value={field.value || ''}
+                  error={Boolean(errors.staff_id)}
+                  helperText={errors.staff_id?.message}
+                  onChange={handleStaffChange}
+                >
+                  {staffOptions.map(staff => (
+                    <MenuItem key={staff.id} value={staff.id}>
+                      {staff.full_name}
+                    </MenuItem>
+                  ))}
+                </CustomTextField>
+              )}
+            />
+            <Controller
+              name='contract_type_id'
+              control={control}
+              render={({ field }) => (
+                <CustomTextField
+                  {...field}
+                  select
+                  fullWidth
+                  required
+                  label={dictionary.fields.contractType}
+                  value={field.value || ''}
+                  error={Boolean(errors.contract_type_id)}
+                  helperText={errors.contract_type_id?.message}
+                >
+                  {contractTypeOptions.map(type => (
+                    <MenuItem key={type.id} value={type.id}>
+                      {type.label}
+                    </MenuItem>
+                  ))}
+                </CustomTextField>
+              )}
+            />
+          </div>
           <Controller
             name='template_id'
             control={control}
@@ -224,44 +248,22 @@ const StaffContractDrawer = ({ open, contract, options, locale, dictionary, onCl
               />
             )}
           />
-          <div className='grid grid-cols-12 gap-5 [&>*]:col-span-12 md:[&>*]:col-span-6'>
-            {selectedStaff && (
-              <div className='rounded border border-primary/20 bg-primaryLighter p-4 sm:col-span-2'>
-                <Typography variant='caption' color='text.secondary'>
-                  {dictionary.fields.position} · {dictionary.fields.baseSalary}
-                </Typography>
-                <Typography className='font-medium'>
-                  {selectedStaff.position || '—'} ·{' '}
-                  {formatCurrency(
-                    selectedStaff.salary,
-                    locale,
-                    selectedStaff.salary_currency || options.setup.currency_code || 'AFN'
-                  )}
-                </Typography>
-              </div>
-            )}
-            <Controller
-              name='contract_type_id'
-              control={control}
-              render={({ field }) => (
-                <CustomTextField
-                  {...field}
-                  select
-                  fullWidth
-                  required
-                  label={dictionary.fields.contractType}
-                  value={field.value || ''}
-                  error={Boolean(errors.contract_type_id)}
-                  helperText={errors.contract_type_id?.message}
-                >
-                  {contractTypeOptions.map(type => (
-                    <MenuItem key={type.id} value={type.id}>
-                      {type.label}
-                    </MenuItem>
-                  ))}
-                </CustomTextField>
-              )}
-            />
+          {selectedStaff && (
+            <div className='rounded border border-primary/20 bg-primaryLighter p-4'>
+              <Typography variant='caption' color='text.secondary'>
+                {dictionary.fields.position} · {dictionary.fields.baseSalary}
+              </Typography>
+              <Typography className='font-medium'>
+                {selectedStaff.position || '—'} ·{' '}
+                {formatCurrency(
+                  selectedStaff.salary,
+                  locale,
+                  selectedStaff.salary_currency || options.setup.currency_code || 'AFN'
+                )}
+              </Typography>
+            </div>
+          )}
+          <div className='grid grid-cols-3 gap-5 [&>*]:col-span-12'>
             <NativeDateTimeInput
               fullWidth
               required
@@ -291,6 +293,8 @@ const StaffContractDrawer = ({ open, contract, options, locale, dictionary, onCl
               helperText={errors.end_date?.message || durationHelperText}
               {...register('end_date')}
             />
+          </div>
+          <div className='grid grid-cols-12 gap-5 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             <CustomTextField
               fullWidth
               required
