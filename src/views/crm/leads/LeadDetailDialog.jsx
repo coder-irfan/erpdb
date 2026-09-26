@@ -69,6 +69,7 @@ const LeadDetailDialog = ({ lead, open, locale, currencyCode, dictionary, canRea
             label={dictionary.fields.value}
             value={
               <DualCurrencyAmount
+                showConversion
                 amount={lead.estimated_value}
                 amountBase={lead.amount_base}
                 currency={lead.currency || currencyCode}

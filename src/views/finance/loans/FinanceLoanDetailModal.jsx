@@ -58,20 +58,20 @@ const FinanceLoanDetailModal = ({ open, loan, locale, dictionary, onClose }) => 
               <div className='grid grid-cols-2 gap-4 md:grid-cols-4'>
                 <Item
                   label={dictionary.fields.total}
-                  value={<DualCurrencyAmount amount={loan.total_amount} amountBase={loan.amount_base} currency={loan.currency} exchangeRate={loan.exchange_rate} locale={locale} />}
+                  value={<DualCurrencyAmount showConversion amount={loan.total_amount} amountBase={loan.amount_base} currency={loan.currency} exchangeRate={loan.exchange_rate} locale={locale} />}
                 />
                 <Item
                   label={dictionary.fields.monthly}
-                  value={<DualCurrencyAmount amount={loan.monthly_deduction} currency={loan.currency} exchangeRate={loan.exchange_rate} locale={locale} />}
+                  value={<DualCurrencyAmount showConversion amount={loan.monthly_deduction} currency={loan.currency} exchangeRate={loan.exchange_rate} locale={locale} />}
                 />
                 <Item
                   label={dictionary.fields.repaid}
-                  value={<DualCurrencyAmount amount={loan.repaid_amount} currency={loan.currency} exchangeRate={loan.exchange_rate} locale={locale} primaryClassName='text-success' />}
+                  value={<DualCurrencyAmount showConversion amount={loan.repaid_amount} currency={loan.currency} exchangeRate={loan.exchange_rate} locale={locale} primaryClassName='text-success' />}
                   className='text-success'
                 />
                 <Item
                   label={dictionary.fields.remaining}
-                  value={<DualCurrencyAmount amount={loan.remaining_balance} currency={loan.currency} exchangeRate={loan.exchange_rate} locale={locale} primaryClassName='text-error' />}
+                  value={<DualCurrencyAmount showConversion amount={loan.remaining_balance} currency={loan.currency} exchangeRate={loan.exchange_rate} locale={locale} primaryClassName='text-error' />}
                   className='text-error'
                 />
                 <Item label={dictionary.fields.amountBase} value={formatCurrency(loan.amount_base, locale, 'AFN')} />
@@ -124,7 +124,7 @@ const FinanceLoanDetailModal = ({ open, loan, locale, dictionary, onClose }) => 
                   {loan.repayments.map(repayment => (
                     <div key={repayment.id} className='grid grid-cols-1 gap-3 rounded-lg bg-backgroundPaper/70 p-3 sm:grid-cols-4'>
                       <Item label={dictionary.detail.date} value={toDateInputValue(repayment.repayment_date)} />
-                      <Item label={dictionary.detail.amount} value={<DualCurrencyAmount amount={repayment.amount} amountBase={repayment.amount_base} currency={repayment.currency} exchangeRate={repayment.exchange_rate} locale={locale} />} />
+                      <Item label={dictionary.detail.amount} value={<DualCurrencyAmount showConversion amount={repayment.amount} amountBase={repayment.amount_base} currency={repayment.currency} exchangeRate={repayment.exchange_rate} locale={locale} />} />
                       <Item label={dictionary.detail.paymentMethod} value={formatPaymentMethod(repayment.payment_method || repayment.source) || formatLedgerText(repayment.source)} />
                       <Item label={dictionary.detail.notes} value={formatLedgerText(repayment.notes) || dictionary.common.notAvailable} />
                     </div>

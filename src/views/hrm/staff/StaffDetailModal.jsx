@@ -212,6 +212,7 @@ const StaffDetailModal = ({
                         label={dictionary.fields.salary}
                         value={
                           <DualCurrencyAmount
+                            showConversion
                             amount={staff.salary}
                             amountBase={staff.amount_base}
                             currency={staff.salary_currency}
@@ -289,8 +290,9 @@ const StaffDetailModal = ({
                         <DetailItem
                           label={contractDictionary.fields.baseSalary}
                           value={
-                            <DualCurrencyAmount
-                              amount={contract.salary}
+                          <DualCurrencyAmount
+                            showConversion
+                            amount={contract.salary}
                               amountBase={contract.amount_base}
                               currency={contract.salary_currency}
                               exchangeRate={contract.salary_exchange_rate}

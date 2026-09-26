@@ -183,7 +183,7 @@ const ProjectFinanceTable = ({ project, dictionary, locale }) => {
                 </td>
                 <td className='p-3'>{toDateInputValue(row.date)}</td>
                 <td className={`p-3 text-end ${row.rowType === 'income' ? 'text-success' : 'text-error'}`}>
-                  <DualCurrencyAmount amount={row.amount} amountBase={row.amount_base} currency={row.currency} locale={locale} className='items-end' />
+                  <DualCurrencyAmount showConversion amount={row.amount} amountBase={row.amount_base} currency={row.currency} locale={locale} className='items-end' />
                 </td>
               </tr>
             ))}
@@ -423,7 +423,7 @@ const ProjectDetailModal = ({
                     <div className='grid grid-cols-2 gap-4 md:grid-cols-4'>
                       <Item
                         label={dictionary.detail.transactionAmount}
-                        value={<DualCurrencyAmount amount={project.budget} amountBase={project.amount_base} currency={project.currency} locale={locale} />}
+                        value={<DualCurrencyAmount showConversion amount={project.budget} amountBase={project.amount_base} currency={project.currency} locale={locale} />}
                         accent='font-semibold text-primary'
                       />
                       <Item

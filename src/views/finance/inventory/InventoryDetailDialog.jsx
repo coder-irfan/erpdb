@@ -50,8 +50,8 @@ const InventoryDetailDialog = ({ item, open, locale, dictionary, canViewMovement
         <div className='grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3'>
           <Item label={dictionary.fields.quantity} value={item.quantity_in_stock} />
           <Item label={dictionary.fields.reorderLevel} value={item.reorder_level} />
-          <Item label={dictionary.fields.unitPrice} value={<DualCurrencyAmount amount={item.unit_price} amountBase={item.amount_base} currency={item.currency} exchangeRate={item.exchange_rate} locale={locale} />} />
-          <Item label={dictionary.table.totalValue} value={<DualCurrencyAmount amount={item.total_value} amountBase={item.total_value_base} currency={item.currency} exchangeRate={item.exchange_rate} locale={locale} />} />
+          <Item label={dictionary.fields.unitPrice} value={<DualCurrencyAmount showConversion amount={item.unit_price} amountBase={item.amount_base} currency={item.currency} exchangeRate={item.exchange_rate} locale={locale} />} />
+          <Item label={dictionary.table.totalValue} value={<DualCurrencyAmount showConversion amount={item.total_value} amountBase={item.total_value_base} currency={item.currency} exchangeRate={item.exchange_rate} locale={locale} />} />
           <Item label={dictionary.fields.baseAmount} value={formatCurrency(item.unit_value_usd, locale, 'USD')} />
           <Item label={dictionary.audit.currencyRate} value={`${item.currency} / ${item.exchange_rate}`} />
         </div>

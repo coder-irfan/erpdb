@@ -281,19 +281,15 @@ const FinanceSalaryTable = ({
                       )}
                     </td>
                     <td>
-                      <Tooltip
-                        title={`${dictionary.fields.baseAmount}: ${formatCurrency(salary.amount_base, locale, data.baseCurrency)}`}
-                      >
-                        <DualCurrencyAmount
-                          amount={salary.payable_amount}
-                          amountBase={salary.amount_base}
-                          currency={salary.currency}
-                          exchangeRate={salary.exchange_rate}
-                          locale={locale}
-                          className='min-is-[155px]'
-                          primaryClassName='text-primary'
-                        />
-                      </Tooltip>
+                      <DualCurrencyAmount
+                        amount={salary.payable_amount}
+                        amountBase={salary.amount_base}
+                        currency={salary.currency}
+                        exchangeRate={salary.exchange_rate}
+                        locale={locale}
+                        className='min-is-[155px]'
+                        primaryClassName='text-primary'
+                      />
                     </td>
                     <td>
                       <Chip

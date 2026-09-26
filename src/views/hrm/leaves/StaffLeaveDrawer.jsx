@@ -194,11 +194,7 @@ const StaffLeaveDrawer = ({
   }
 
   return (
-    <FormModal
-      size='4xl'
-      open={open}
-      onClose={closeDrawer}
-    >
+    <FormModal size='4xl' open={open} onClose={closeDrawer}>
       <div className='form-surface-header flex items-start justify-between gap-4 border-be border-divider p-6'>
         <div>
           <Typography variant='h5'>{leave ? dictionary.drawer.editTitle : dictionary.drawer.title}</Typography>
@@ -214,9 +210,7 @@ const StaffLeaveDrawer = ({
         onSubmit={handleSubmit(submit, submitInvalid)}
         noValidate
       >
-        <FormSectionCards
-          labels={[dictionary.tabs.general, dictionary.tabs.approval]}
-        >
+        <FormSectionCards labels={[dictionary.tabs.general, dictionary.tabs.approval]}>
           <Controller
             name='staff_id'
             control={control}
@@ -263,7 +257,7 @@ const StaffLeaveDrawer = ({
               </CustomTextField>
             )}
           />
-          <div className='grid grid-cols-1 items-end gap-5 md:grid-cols-3'>
+          <div className='grid grid-cols-1 md:!grid-cols-3 items-end gap-5 [&>*]:col-span-1 md:[&>*]:!col-span-1'>
             <Controller
               name='duration_type'
               control={control}
@@ -285,6 +279,7 @@ const StaffLeaveDrawer = ({
                 </CustomTextField>
               )}
             />
+
             <div className='self-end'>
               <NativeDateTimeInput
                 fullWidth
@@ -297,6 +292,7 @@ const StaffLeaveDrawer = ({
                 {...register('start_date')}
               />
             </div>
+
             {!isHalfDay && (
               <NativeDateTimeInput
                 fullWidth
@@ -311,6 +307,7 @@ const StaffLeaveDrawer = ({
                 {...register('end_date')}
               />
             )}
+
             {isHalfDay && (
               <Controller
                 name='half_day_shift'

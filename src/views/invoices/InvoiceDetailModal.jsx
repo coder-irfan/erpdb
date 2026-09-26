@@ -251,6 +251,7 @@ const InvoiceDetailModal = ({
                             <td className='p-2'>{toDateInputValue(invoice.due_date)}</td>
                             <td className='p-2 text-end'>
                               <DualCurrencyAmount
+                                showConversion
                                 amount={invoice.amount}
                                 currency={invoice.currency}
                                 exchangeRate={invoice.exchange_rate}
@@ -280,6 +281,7 @@ const InvoiceDetailModal = ({
                       label={dictionary.fields.totalInvoiceAmount || 'Total Amount'}
                       value={
                         <DualCurrencyAmount
+                          showConversion
                           amount={invoice.amount}
                           currency={invoice.currency}
                           exchangeRate={invoice.exchange_rate}
@@ -292,6 +294,7 @@ const InvoiceDetailModal = ({
                       label={dictionary.fields.totalAmountPaid || 'Paid'}
                       value={
                         <DualCurrencyAmount
+                          showConversion
                           amount={invoice.paid_amount}
                           currency={invoice.currency}
                           exchangeRate={invoice.exchange_rate}
@@ -304,6 +307,7 @@ const InvoiceDetailModal = ({
                       label={dictionary.fields.remainingBalance || 'Balance Due'}
                       value={
                         <DualCurrencyAmount
+                          showConversion
                           amount={remainingBalance}
                           currency={invoice.currency}
                           exchangeRate={invoice.exchange_rate}
@@ -342,6 +346,7 @@ const InvoiceDetailModal = ({
                                 <td className='p-2'>{formatPaymentMethod(payment)}</td>
                                 <td className='p-2 text-end'>
                                   <DualCurrencyAmount
+                                    showConversion
                                     amount={payment.paid_amount}
                                     amountBase={payment.amount_base}
                                     currency={payment.currency}

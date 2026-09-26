@@ -242,6 +242,7 @@ const FinanceExpenseDetailModal = ({
                           </Typography>
                           <Typography variant='h5' className='mt-1 font-semibold text-error'>
                             <DualCurrencyAmount
+                              showConversion
                               amount={expense.sub_total}
                               currency={expense.currency}
                               exchangeRate={expense.exchange_rate}
@@ -264,6 +265,7 @@ const FinanceExpenseDetailModal = ({
                           label={dictionary.fields.unitPrice}
                           value={
                             <DualCurrencyAmount
+                              showConversion
                               amount={expense.unit_price}
                               currency={expense.currency}
                               exchangeRate={expense.exchange_rate}

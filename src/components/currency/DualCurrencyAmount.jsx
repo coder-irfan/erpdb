@@ -14,6 +14,7 @@ const DualCurrencyAmount = ({
   exchangeRate = 1,
   amountBase,
   locale = 'en',
+  showConversion = false,
   className = '',
   primaryClassName = '',
   secondaryClassName = ''
@@ -32,9 +33,11 @@ const DualCurrencyAmount = ({
       <bdi dir='ltr' className={`bidi-ltr whitespace-nowrap font-semibold ${primaryClassName}`.trim()}>
         {formatCurrency(baseAmount, locale, SYSTEM_BASE_CURRENCY, displayCurrency)}
       </bdi>
-      <bdi dir='ltr' className={`bidi-ltr whitespace-nowrap text-xs font-normal text-textSecondary ${secondaryClassName}`.trim()}>
-        ({formatCurrency(baseAmount, locale, SYSTEM_BASE_CURRENCY, equivalentCurrency)})
-      </bdi>
+      {showConversion && (
+        <bdi dir='ltr' className={`bidi-ltr whitespace-nowrap text-xs font-normal text-textSecondary ${secondaryClassName}`.trim()}>
+          ({formatCurrency(baseAmount, locale, SYSTEM_BASE_CURRENCY, equivalentCurrency)})
+        </bdi>
+      )}
     </span>
   )
 }

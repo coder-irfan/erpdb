@@ -35,6 +35,7 @@ const AmountRow = ({ label, amount, salary, locale, tone = '' }) => (
   <div className='flex items-center justify-between gap-4 border-be border-divider py-3 last:border-0'>
     <Typography color='text.secondary'>{label}</Typography>
     <DualCurrencyAmount
+      showConversion
       amount={amount}
       currency={salary.currency}
       exchangeRate={salary.exchange_rate}
@@ -219,6 +220,7 @@ const FinanceSalaryDetailModal = ({ open, salaryId, locale, dictionary, refreshK
                         {dictionary.payslip.netPayable}{' '}
                       </Typography>
                       <DualCurrencyAmount
+                        showConversion
                         amount={salary.payable_amount}
                         amountBase={salary.amount_base}
                         currency={salary.currency}

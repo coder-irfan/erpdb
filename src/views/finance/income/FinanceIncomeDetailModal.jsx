@@ -152,6 +152,7 @@ const FinanceIncomeDetailModal = ({
                     label={dictionary.fields.totalAmount}
                     value={
                       <DualCurrencyAmount
+                        showConversion
                         amount={income.total_amount}
                         amountBase={income.amount_base}
                         currency={income.currency}
@@ -165,6 +166,7 @@ const FinanceIncomeDetailModal = ({
                     label={dictionary.fields.paidAmount}
                     value={
                       <DualCurrencyAmount
+                        showConversion
                         amount={income.paid_amount}
                         currency={income.currency}
                         exchangeRate={income.exchange_rate}
@@ -177,6 +179,7 @@ const FinanceIncomeDetailModal = ({
                     label={dictionary.fields.remainingAmount}
                     value={
                       <DualCurrencyAmount
+                        showConversion
                         amount={income.remind_amount}
                         currency={income.currency}
                         exchangeRate={income.exchange_rate}
