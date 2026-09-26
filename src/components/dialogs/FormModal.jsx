@@ -28,7 +28,7 @@ const FormModal = ({ children, size = '3xl', slotProps, transitionDuration = 300
           ...slotProps?.backdrop,
           sx: [
             {
-              backgroundColor: 'rgb(15 23 42 / 48%)',
+              backgroundColor: 'var(--backdrop-color)',
               backdropFilter: 'blur(4px)',
               WebkitBackdropFilter: 'blur(4px)'
             },

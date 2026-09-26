@@ -17,7 +17,6 @@ import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
 import { getStaffContracts, updateStaffContractStatus } from '@/actions/hrm/contracts'
-import QuickContact from '@/components/common/QuickContact'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import DashboardTablePagination from '@/components/table/DashboardTablePagination'
 import EntityActionsMenu from '@/components/table/EntityActionsMenu'
@@ -334,6 +333,9 @@ const StaffContractsView = ({
               <Typography variant='body2' color='text.secondary'>
                 {contract.staff.full_name}
               </Typography>
+              <Typography variant='caption' color='text.secondary'>
+                {formatTableCellValue(contract.staff?.position)}
+              </Typography>
             </div>
           )}
           renderMobileStatus={contract => (
@@ -349,11 +351,6 @@ const StaffContractsView = ({
           )}
           renderMobileActions={renderContractActions}
           mobileMetadata={[
-            {
-              id: 'position',
-              label: dictionary.table.position,
-              render: contract => formatTableCellValue(contract.staff?.position)
-            },
             { id: 'type', label: dictionary.table.contractType, render: contract => contract.contract_type.label },
             {
               id: 'salary',
@@ -394,7 +391,6 @@ const StaffContractsView = ({
                 <tr>
                   <th>{dictionary.table.contractNumber}</th>
                   <th>{dictionary.table.staff}</th>
-                  <th>{dictionary.table.position}</th>
                   <th>{dictionary.table.contractType}</th>
                   <th>{dictionary.table.salary}</th>
                   <th>{dictionary.table.period}</th>
@@ -404,10 +400,10 @@ const StaffContractsView = ({
               </thead>
               <tbody>
                 {loading ? (
-                  <TableSkeletonRows columns={8} />
+                  <TableSkeletonRows columns={7} />
                 ) : contracts.length === 0 ? (
                   <TableEmptyStateRow
-                    colSpan={8}
+                    colSpan={7}
                     icon='tabler-file-certificate'
                     title={dictionary.table.emptyTitle}
                     description={dictionary.table.emptyDescription}
@@ -430,12 +426,9 @@ const StaffContractsView = ({
                       <td>
                         <Typography color='text.primary'>{contract.staff.full_name}</Typography>
                         <Typography variant='body2' color='text.secondary'>
-                          <QuickContact table email={contract.staff.email}>
-                            {contract.staff.email}
-                          </QuickContact>
+                          {formatTableCellValue(contract.staff?.position)}
                         </Typography>
                       </td>
-                      <td>{formatTableCellValue(contract.staff?.position)}</td>
                       <td>{contract.contract_type.label}</td>
                       <td>
                         <DualCurrencyAmount

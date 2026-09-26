@@ -3,7 +3,7 @@ const backdrop = {
     styleOverrides: {
       root: {
         '&:not(.MuiBackdrop-invisible)': {
-          backgroundColor: 'rgb(15 23 42 / 40%)',
+          backgroundColor: 'var(--backdrop-color)',
           backdropFilter: 'blur(4px)',
           WebkitBackdropFilter: 'blur(4px)'
         }

@@ -428,7 +428,6 @@ const StaffLeavesView = ({ locale, dictionary }) => {
               label: dictionary.table.duration,
               render: leave => dictionary.table.days.replace('{count}', leave.total_days)
             },
-            { id: 'reason', label: dictionary.table.reason, render: leave => leave.reason || '-' },
             {
               id: 'approved-by',
               label: dictionary.table.approvedBy,
@@ -451,7 +450,6 @@ const StaffLeavesView = ({ locale, dictionary }) => {
                   <th>{dictionary.table.staff}</th>
                   <th>{dictionary.table.leaveType}</th>
                   <th>{dictionary.table.duration}</th>
-                  <th>{dictionary.table.reason}</th>
                   <th>{dictionary.table.status}</th>
                   <th>{dictionary.table.approvedBy}</th>
                   <th className='text-end'>{dictionary.table.actions}</th>
@@ -459,10 +457,10 @@ const StaffLeavesView = ({ locale, dictionary }) => {
               </thead>
               <tbody>
                 {loading ? (
-                  <TableSkeletonRows columns={7} rows={5} />
+                  <TableSkeletonRows columns={6} rows={5} />
                 ) : data.leaves.length === 0 ? (
                   <TableEmptyStateRow
-                    colSpan={7}
+                    colSpan={6}
                     icon='tabler-calendar-off'
                     title={dictionary.empty.title}
                     description={dictionary.empty.description}
@@ -511,17 +509,6 @@ const StaffLeavesView = ({ locale, dictionary }) => {
                             className='mt-1'
                           />
                         </div>
-                      </td>
-                      <td>
-                        {leave.reason ? (
-                          <Tooltip title={leave.reason} arrow>
-                            <Typography color='text.secondary' className='max-is-[220px] truncate'>
-                              {leave.reason}
-                            </Typography>
-                          </Tooltip>
-                        ) : (
-                          <Typography color='text.secondary'>-</Typography>
-                        )}
                       </td>
                       <td>
                         <Chip

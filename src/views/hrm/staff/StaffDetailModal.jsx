@@ -10,7 +10,6 @@ import Chip from '@mui/material/Chip'
 import Dialog from '@mui/material/Dialog'
 import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
-import Divider from '@mui/material/Divider'
 import IconButton from '@mui/material/IconButton'
 import Tab from '@mui/material/Tab'
 import Tabs from '@mui/material/Tabs'
@@ -182,9 +181,8 @@ const StaffDetailModal = ({
             </Tabs>
 
             {activeTab === 'profile' ? (
-              <div className='flex flex-col md:gap-4 gap-2'>
-                <Divider />
-                <div>
+              <div className='flex flex-col gap-4'>
+                <section className='rounded-lg bg-actionHover p-4 sm:p-5'>
                   <Typography variant='h6' className='mb-4'>
                     {dictionary.sections.personal}
                   </Typography>
@@ -202,9 +200,8 @@ const StaffDetailModal = ({
                     <DetailItem label={dictionary.fields.address} value={staff.address} />
                     <DetailItem label={dictionary.fields.educations} value={staff.educations} />
                   </div>
-                </div>
-                <Divider />
-                <div>
+                </section>
+                <section className='rounded-lg bg-actionHover p-4 sm:p-5'>
                   <Typography variant='h6' className='mb-4'>
                     {dictionary.sections.employment}
                   </Typography>
@@ -228,9 +225,8 @@ const StaffDetailModal = ({
                     <DetailItem label={dictionary.fields.systemUser} value={staff.user?.name || staff.user?.email} />
                     <DetailItem label={dictionary.details.createdAt} value={formatDate(staff.created_at, locale)} />
                   </div>
-                </div>
-                <Divider />
-                <div>
+                </section>
+                <section className='rounded-lg bg-actionHover p-4 sm:p-5'>
                   <Typography variant='h6' className='mb-4'>
                     {dictionary.sections.guarantor}
                   </Typography>
@@ -242,7 +238,7 @@ const StaffDetailModal = ({
                     />
                     <DetailItem label={dictionary.fields.guarantorLicense} value={staff.guarantor_license} />
                   </div>
-                </div>
+                </section>
               </div>
             ) : activeTab === 'contracts' && detailPermissions.contracts && staff.contracts.length === 0 ? (
               <div className='overflow-hidden rounded border border-divider'>

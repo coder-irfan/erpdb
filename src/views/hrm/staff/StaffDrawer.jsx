@@ -66,12 +66,8 @@ const getFormValues = (staff, baseCurrency) => {
   }
 }
 
-const SectionTitle = ({ children }) => (
-  <div className='flex flex-col gap-2'>
-    <Typography variant='h6'>{children}</Typography>
-    <Divider />
-  </div>
-)
+// FormSectionCards renders the heading; this component only marks section boundaries.
+const SectionTitle = ({ children }) => children
 
 const StaffDrawer = ({ open, staff, users, locale, dictionary, baseCurrency, onClose, onSaved }) => {
   const [positionOptions, setPositionOptions] = useState([])
@@ -359,6 +355,14 @@ const StaffDrawer = ({ open, staff, users, locale, dictionary, baseCurrency, onC
               </div>
             </div>
 
+            <CustomTextField
+              fullWidth
+              multiline
+              minRows={3}
+              label={dictionary.fields.educations}
+              {...fieldProps('educations')}
+            />
+
             <SectionTitle>{dictionary.sections.guarantor}</SectionTitle>
             <div className='grid grid-cols-12 gap-5 [&>*]:col-span-12 md:[&>*]:col-span-4'>
               <CustomTextField fullWidth label={dictionary.fields.guarantorName} {...fieldProps('guarantor_name')} />
@@ -370,14 +374,6 @@ const StaffDrawer = ({ open, staff, users, locale, dictionary, baseCurrency, onC
               />
             </div>
 
-            <SectionTitle>{dictionary.sections.education}</SectionTitle>
-            <CustomTextField
-              fullWidth
-              multiline
-              minRows={3}
-              label={dictionary.fields.educations}
-              {...fieldProps('educations')}
-            />
           </FormSectionCards>
         </div>
 

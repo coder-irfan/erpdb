@@ -4,6 +4,7 @@ import Chip from '@mui/material/Chip'
 import Typography from '@mui/material/Typography'
 
 import DetailDialog from '@/components/dialogs/DetailDialog'
+import UserAvatar from '@/components/common/UserAvatar'
 import { formatMetadata } from '@/utils/formatMetadata'
 import { formatStatusLabel } from '@/utils/formatStatusLabel'
 
@@ -14,7 +15,7 @@ const Item = ({ label, value }) => <div className='rounded-lg border border-divi
 const LeaveDetailDialog = ({ leave, open, locale, dictionary, onClose }) => {
   if (!leave) return null
 
-  return <DetailDialog open={open} onClose={onClose} title={leave.staff.full_name} subtitle={leave.leave_type.label}>
+  return <DetailDialog open={open} onClose={onClose} title={leave.staff.full_name} subtitle={leave.leave_type.label} headerAvatar={<UserAvatar user={leave.staff} size={48} />}>
     <div className='flex flex-col gap-5 sm:gap-6'>
       <Chip className='w-fit' size='small' variant='tonal' color={{ APPROVED: 'success', REJECTED: 'error', PENDING: 'warning' }[leave.status.value] || 'default'} label={formatStatusLabel(leave.status.value, dictionary.status[leave.status.value] || leave.status.label)} />
       <div className='grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3'>

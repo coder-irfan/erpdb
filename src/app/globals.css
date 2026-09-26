@@ -103,7 +103,7 @@
 }
 
 [data-dark] {
-  --backdrop-color: rgba(21, 21, 21, 0.8);
+  --backdrop-color: rgba(0, 0, 0, 0.55);
   --mui-mainColorChannels-shadow: var(--mui-mainColorChannels-darkShadow);
 }
 
