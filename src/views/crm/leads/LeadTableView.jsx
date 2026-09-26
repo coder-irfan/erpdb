@@ -124,16 +124,10 @@ const LeadTableView = ({
               </>
             )
           },
-          { id: 'source', label: dictionary.table.source, render: lead => lead.source.label },
           {
             id: 'value',
             label: dictionary.table.value,
             render: lead => <DualCurrencyAmount amount={lead.estimated_value} amountBase={lead.amount_base} currency={lead.currency || currencyCode} exchangeRate={lead.exchange_rate} locale={locale} />
-          },
-          {
-            id: 'assigned',
-            label: dictionary.table.assigned,
-            render: lead => lead.assigned_to?.full_name || '—'
           },
           {
             id: 'follow-up',
@@ -156,20 +150,18 @@ const LeadTableView = ({
               <tr>
                 <th>{dictionary.table.lead}</th>
                 <th>{dictionary.table.contact}</th>
-                <th>{dictionary.table.source}</th>
                 <th>{dictionary.table.status}</th>
                 <th className='text-end'>{dictionary.table.value}</th>
-                <th>{dictionary.table.assigned}</th>
                 <th>{dictionary.table.followUp}</th>
                 <th className='text-end'>{dictionary.table.actions}</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                <TableSkeletonRows columns={8} />
+                <TableSkeletonRows columns={6} />
               ) : data.leads.length === 0 ? (
                 <TableEmptyStateRow
-                  colSpan={8}
+                  colSpan={6}
                   icon='tabler-filter-off'
                   title={dictionary.empty.title}
                   description={dictionary.empty.description}
@@ -225,34 +217,12 @@ const LeadTableView = ({
                         <Chip
                           size='small'
                           variant='tonal'
-                          color={COLOR_MAP[lead.source.color_code] || 'primary'}
-                          label={lead.source.label}
-                        />
-                      </td>
-                      <td>
-                        <Chip
-                          size='small'
-                          variant='tonal'
                           color={COLOR_MAP[lead.status.color_code] || 'secondary'}
                           label={lead.status.label}
                         />
                       </td>
                       <td className='text-end'>
-                        <DualCurrencyAmount amount={lead.estimated_value} amountBase={lead.amount_base} currency={lead.currency || currencyCode} exchangeRate={lead.exchange_rate} locale={locale} className='items-end' primaryClassName='text-success' />
-                      </td>
-                      <td>
-                        {lead.assigned_to ? (
-                          <div>
-                            <Typography variant='body2' className='font-medium'>
-                              {lead.assigned_to.full_name}
-                            </Typography>
-                            <Typography variant='caption' color='text.secondary'>
-                              {lead.assigned_to.position}
-                            </Typography>
-                          </div>
-                        ) : (
-                          '—'
-                        )}
+                        <DualCurrencyAmount amount={lead.estimated_value} amountBase={lead.amount_base} currency={lead.currency || currencyCode} exchangeRate={lead.exchange_rate} locale={locale} className='items-end' primaryClassName='text-textSecondary' />
                       </td>
                       <td>
                         {lead.next_follow_up_date ? (

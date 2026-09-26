@@ -66,7 +66,7 @@ const VisitorDetailDialog = ({ visitor, open, locale, dictionary, purposeLabel, 
           <Item label={dictionary.fields.checkedIn} value={dateTime(visitor.visited_at, locale)} />
           <Item label={dictionary.fields.checkedOut} value={dateTime(visitor.check_out_time, locale)} />
         </div>
-        <section className='rounded-lg border border-divider/70 p-4'>
+        <section className='rounded-lg bg-actionHover p-4'>
           <Typography variant='subtitle2'>{dictionary.fields.notes}</Typography>
           <Typography color='text.secondary' className='mt-2 whitespace-pre-wrap text-sm'>
             {formatMetadata(visitor.notes) || '—'}

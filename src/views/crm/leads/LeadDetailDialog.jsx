@@ -7,7 +7,6 @@ import DetailDialog from '@/components/dialogs/DetailDialog'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import PhoneNumber from '@/components/common/PhoneNumber'
 import QuickContact from '@/components/common/QuickContact'
-import { formatCurrency } from '@/utils/formatCurrency'
 import { formatMetadata } from '@/utils/formatMetadata'
 
 const COLOR_MAP = {
@@ -81,13 +80,13 @@ const LeadDetailDialog = ({ lead, open, locale, currencyCode, dictionary, canRea
           <Item label={dictionary.fields.assigned} value={lead.assigned_to?.full_name} />
           <Item label={dictionary.fields.followUp} value={date(lead.next_follow_up_date, locale)} />
         </div>
-        <section className='rounded-lg border border-divider/70 p-4'>
+        <section className='rounded-lg bg-actionHover p-4'>
           <Typography variant='subtitle2'>{dictionary.fields.notes}</Typography>
           <Typography color='text.secondary' className='mt-2 whitespace-pre-wrap text-sm'>
             {formatMetadata(lead.notes) || '—'}
           </Typography>
         </section>
-        {canReadActivities && <section>
+        {canReadActivities && <section className='rounded-lg bg-actionHover p-4'>
           <Typography variant='subtitle2' className='mb-3'>
             {dictionary.activity.history}
           </Typography>

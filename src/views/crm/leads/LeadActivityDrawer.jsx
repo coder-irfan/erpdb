@@ -92,39 +92,56 @@ const LeadActivityDrawer = ({ open, lead, locale, dictionary, onClose, onSaved }
           <h4 className='form-section-heading'>
             {dictionary.activity.add}
           </h4>
-          <Controller
-            name='activity_type'
-            control={control}
-            render={({ field }) => (
-              <CustomTextField
-                {...field}
-                select
-                value={field.value || 'CALL'}
-                label={dictionary.activity.type}
-                error={Boolean(errors.activity_type)}
-                helperText={errors.activity_type?.message}
-              >
-                {TYPES.map(type => (
-                  <MenuItem key={type} value={type}>
-                    {dictionary.activity.types[type]}
-                  </MenuItem>
-                ))}
-              </CustomTextField>
-            )}
-          />
-          <Controller
-            name='title'
-            control={control}
-            render={({ field }) => (
-              <CustomTextField
-                {...field}
-                value={field.value || ''}
-                label={dictionary.activity.subject}
-                error={Boolean(errors.title)}
-                helperText={errors.title?.message}
-              />
-            )}
-          />
+          <div className='grid grid-cols-3 gap-4 [&>*]:col-span-12'>
+            <Controller
+              name='activity_type'
+              control={control}
+              render={({ field }) => (
+                <CustomTextField
+                  {...field}
+                  select
+                  value={field.value || 'CALL'}
+                  label={dictionary.activity.type}
+                  error={Boolean(errors.activity_type)}
+                  helperText={errors.activity_type?.message}
+                >
+                  {TYPES.map(type => (
+                    <MenuItem key={type} value={type}>
+                      {dictionary.activity.types[type]}
+                    </MenuItem>
+                  ))}
+                </CustomTextField>
+              )}
+            />
+            <Controller
+              name='title'
+              control={control}
+              render={({ field }) => (
+                <CustomTextField
+                  {...field}
+                  value={field.value || ''}
+                  label={dictionary.activity.subject}
+                  error={Boolean(errors.title)}
+                  helperText={errors.title?.message}
+                />
+              )}
+            />
+            <Controller
+              name='due_date'
+              control={control}
+              render={({ field }) => (
+                <NativeDateTimeInput
+                  {...field}
+                  value={field.value || ''}
+                  mode='datetime'
+                  locale={locale}
+                  label={dictionary.activity.dueDate}
+                  error={Boolean(errors.due_date)}
+                  helperText={errors.due_date?.message}
+                />
+              )}
+            />
+          </div>
           <Controller
             name='description'
             control={control}
@@ -137,21 +154,6 @@ const LeadActivityDrawer = ({ open, lead, locale, dictionary, onClose, onSaved }
                 label={dictionary.activity.description}
                 error={Boolean(errors.description)}
                 helperText={errors.description?.message}
-              />
-            )}
-          />
-          <Controller
-            name='due_date'
-            control={control}
-            render={({ field }) => (
-              <NativeDateTimeInput
-                {...field}
-                value={field.value || ''}
-                mode='datetime'
-                locale={locale}
-                label={dictionary.activity.dueDate}
-                error={Boolean(errors.due_date)}
-                helperText={errors.due_date?.message}
               />
             )}
           />
