@@ -209,7 +209,7 @@ const StaffDrawer = ({ open, staff, users, locale, dictionary, baseCurrency, onC
           <FormSectionCards
             labels={[dictionary.sections.personal, dictionary.sections.employment, dictionary.sections.guarantor]}
           >
-            <SectionTitle>{dictionary.sections.personal}</SectionTitle>
+            {/* <SectionTitle>{dictionary.sections.personal}</SectionTitle> */}
             <Controller
               name='user_id'
               control={control}
@@ -234,20 +234,51 @@ const StaffDrawer = ({ open, staff, users, locale, dictionary, baseCurrency, onC
               )}
             />
 
-            <div className='grid grid-cols-12 gap-5 [&>*]:col-span-12 md:[&>*]:col-span-4'>
-              <CustomTextField fullWidth label={dictionary.fields.firstName} {...fieldProps('first_name')} />
-              <CustomTextField fullWidth label={dictionary.fields.lastName} {...fieldProps('last_name')} />
-              <CustomTextField fullWidth label={dictionary.fields.fatherName} {...fieldProps('father_name')} />
+            <div className='grid grid-cols-12 gap-5'>
+              <CustomTextField
+                className='col-span-12 md:col-span-4'
+                fullWidth
+                label={dictionary.fields.firstName}
+                {...fieldProps('first_name')}
+              />
+              <CustomTextField
+                className='col-span-12 md:col-span-4'
+                fullWidth
+                label={dictionary.fields.lastName}
+                {...fieldProps('last_name')}
+              />
+              <CustomTextField
+                className='col-span-12 md:col-span-4'
+                fullWidth
+                label={dictionary.fields.fatherName}
+                {...fieldProps('father_name')}
+              />
 
-              <CustomTextField fullWidth type='email' label={dictionary.fields.email} {...fieldProps('email')} />
-              <CustomTextField fullWidth label={dictionary.fields.phone} {...fieldProps('phone')} />
-              <CustomTextField fullWidth label={dictionary.fields.tazkiraNo} {...fieldProps('tazkira_no')} />
+              <CustomTextField
+                className='col-span-12 md:col-span-4'
+                fullWidth
+                type='email'
+                label={dictionary.fields.email}
+                {...fieldProps('email')}
+              />
+              <CustomTextField
+                className='col-span-12 md:col-span-4'
+                fullWidth
+                label={dictionary.fields.phone}
+                {...fieldProps('phone')}
+              />
+              <CustomTextField
+                className='col-span-12 md:col-span-4'
+                fullWidth
+                label={dictionary.fields.tazkiraNo}
+                {...fieldProps('tazkira_no')}
+              />
 
               <CustomTextField
                 fullWidth
                 multiline
                 minRows={2}
-                className='form-field-full'
+                className='col-span-12'
                 label={dictionary.fields.address}
                 {...fieldProps('address')}
               />
@@ -373,7 +404,6 @@ const StaffDrawer = ({ open, staff, users, locale, dictionary, baseCurrency, onC
                 {...fieldProps('guarantor_license')}
               />
             </div>
-
           </FormSectionCards>
         </div>
 
