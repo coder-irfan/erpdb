@@ -571,32 +571,6 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
             />
           ))}
         </Tabs>
-        {reportType === 'loans' && (
-          <Tabs
-            value={loanPortfolio}
-            variant='scrollable'
-            scrollButtons='auto'
-            className='border-bs border-divider px-3'
-            onChange={(_, value) => {
-              setLoanPortfolio(value)
-              setCategory('')
-              setPage(0)
-            }}
-          >
-            <Tab
-              value='internal'
-              icon={<i className='tabler-user-dollar' />}
-              iconPosition='start'
-              label={dictionary.loanPortfolios.internal}
-            />
-            <Tab
-              value='external'
-              icon={<i className='tabler-building-bank' />}
-              iconPosition='start'
-              label={dictionary.loanPortfolios.external}
-            />
-          </Tabs>
-        )}
       </Card>
 
       <div className='report-print-header hidden border-b-2 border-black pb-5 text-black'>
@@ -637,6 +611,32 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
 
       <Card className='report-table-card border border-divider/70 shadow-sm'>
         <CardContent className='flex flex-wrap items-center justify-between gap-2'>
+          {reportType === 'loans' && (
+            <Tabs
+              value={loanPortfolio}
+              variant='scrollable'
+              scrollButtons='auto'
+              className='-mx-5 -mt-5 mb-3 w-[calc(100%+40px)] border-be border-divider px-3'
+              onChange={(_, value) => {
+                setLoanPortfolio(value)
+                setCategory('')
+                setPage(0)
+              }}
+            >
+              <Tab
+                value='internal'
+                icon={<i className='tabler-user-dollar' />}
+                iconPosition='start'
+                label={dictionary.loanPortfolios.internal}
+              />
+              <Tab
+                value='external'
+                icon={<i className='tabler-building-bank' />}
+                iconPosition='start'
+                label={dictionary.loanPortfolios.external}
+              />
+            </Tabs>
+          )}
           <div>
             <Typography variant='h5'>
               {reportType === 'loans' ? dictionary.loanPortfolios[`${loanPortfolio}Table`] : activeReport.tableTitle}

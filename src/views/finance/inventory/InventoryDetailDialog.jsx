@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from 'react'
 
+import Button from '@mui/material/Button'
 import Chip from '@mui/material/Chip'
+import DialogActions from '@mui/material/DialogActions'
 import Typography from '@mui/material/Typography'
 
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
@@ -17,7 +19,7 @@ const Item = ({ label, value }) => (
   </div>
 )
 
-const InventoryDetailDialog = ({ item, open, locale, dictionary, canViewMovements, onClose }) => {
+const InventoryDetailDialog = ({ item, open, locale, dictionary, canViewMovements, canUpdate, onClose, onEdit }) => {
   const [movements, setMovements] = useState([])
 
   useEffect(() => {
@@ -63,6 +65,13 @@ const InventoryDetailDialog = ({ item, open, locale, dictionary, canViewMovement
           </div>
         </section>}
       </div>
+      {canUpdate && (
+        <DialogActions className='mt-2 p-4'>
+          <Button variant='contained' startIcon={<i className='tabler-edit' />} onClick={() => onEdit(item)}>
+            {dictionary.actions.edit}
+          </Button>
+        </DialogActions>
+      )}
     </DetailDialog>
   )
 }

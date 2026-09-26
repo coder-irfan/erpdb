@@ -10,7 +10,6 @@ import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
 import UserAvatar from '@/components/common/UserAvatar'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import { formatCurrency } from '@/utils/formatCurrency'
-import { formatPaymentMethod } from '@/utils/ledgerDisplay'
 
 import tableStyles from '@core/styles/table.module.css'
 
@@ -61,7 +60,6 @@ const PrimarySecondary = ({ primary, secondary, fallback = '-' }) => (
 )
 
 const currencyCell = (amount, currency, locale) => formatCurrency(amount, locale, currency)
-const paymentMethodCell = (value, fallback) => formatPaymentMethod(value) || fallback
 const textCell = value => value == null || value === '' ? '-' : value
 
 const StaffCell = ({ staff, primary, secondary, fallback }) => (
@@ -73,10 +71,9 @@ const StaffCell = ({ staff, primary, secondary, fallback }) => (
 
 const TABLES = {
   income: {
-    headers: ['date', 'reference', 'sourceCategory', 'amountLocal', 'paymentMethod', 'status'],
+    headers: ['reference', 'date', 'sourceCategory', 'amountLocal', 'status'],
     render: (row, { dictionary, locale }) => (
       <>
-        <td className='whitespace-nowrap'>{textCell(row.date)}</td>
         <td>
           <div className='flex min-is-[180px] items-center gap-3'>
             <span className='flex size-9 shrink-0 items-center justify-center rounded bg-primaryLighter text-primary'>
@@ -85,17 +82,11 @@ const TABLES = {
             <PrimarySecondary primary={row.reference} secondary={row.name} />
           </div>
         </td>
+        <td className='whitespace-nowrap'>{textCell(row.date)}</td>
         <td>
           <PrimarySecondary primary={row.source} secondary={row.source_detail} />
         </td>
         <td><DualCurrencyAmount amount={row.amount_local} amountBase={row.amount_base ?? row.amount_display} currency={row.currency} exchangeRate={row.exchange_rate} locale={locale} /></td>
-        <td>
-          <Tooltip title={paymentMethodCell(row.payment_method, dictionary.common.notAvailable)}>
-            <Typography className='max-is-[180px] truncate' variant='body2'>
-              {paymentMethodCell(row.payment_method, dictionary.common.notAvailable)}
-            </Typography>
-          </Tooltip>
-        </td>
         <td>
           <StatusBadge value={row.status} dictionary={dictionary} />
         </td>
@@ -103,10 +94,9 @@ const TABLES = {
     )
   },
   expenses: {
-    headers: ['date', 'expenseTitle', 'category', 'vendorPayee', 'amount', 'paymentMethod', 'status'],
+    headers: ['expenseTitle', 'date', 'category', 'vendorPayee', 'amount', 'status'],
     render: (row, { dictionary, displayCurrency, locale }) => (
       <>
-        <td className='whitespace-nowrap'>{textCell(row.date)}</td>
         <td>
           <div className='flex min-is-[150px] items-center gap-3'>
             <span className='flex size-9 shrink-0 items-center justify-center rounded bg-errorLighter text-error'>
@@ -119,10 +109,10 @@ const TABLES = {
             </Tooltip>
           </div>
         </td>
+        <td className='whitespace-nowrap'>{textCell(row.date)}</td>
         <td>{row.category || dictionary.common.notAvailable}</td>
         <td><StaffCell staff={row.staff} primary={row.payee} fallback={dictionary.common.notAvailable} /></td>
         <td><DualCurrencyAmount amount={row.amount_local} amountBase={row.amount_display} currency={row.currency} exchangeRate={row.exchange_rate} locale={locale} /></td>
-        <td>{paymentMethodCell(row.payment_method, dictionary.common.notAvailable)}</td>
         <td>
           <StatusBadge value={row.status} dictionary={dictionary} />
         </td>
@@ -130,11 +120,10 @@ const TABLES = {
     )
   },
   salary: {
-    headers: ['staffName', 'designation', 'month', 'baseSalary', 'bonuses', 'deductions', 'netPaid', 'paymentStatus'],
+    headers: ['staffName', 'month', 'baseSalary', 'bonuses', 'deductions', 'netPaid', 'paymentStatus'],
     render: (row, { dictionary, displayCurrency, locale }) => (
       <>
-        <td><StaffCell staff={row.staff} primary={row.staff_name} secondary={row.staff?.email} fallback={dictionary.common.notAvailable} /></td>
-        <td>{row.designation || dictionary.common.notAvailable}</td>
+        <td><StaffCell staff={row.staff} primary={row.staff_name} secondary={row.designation} fallback={dictionary.common.notAvailable} /></td>
         <td className='whitespace-nowrap'>{textCell(row.month)}</td>
         <td><DualCurrencyAmount amount={row.original_base_salary} amountBase={row.base_salary} currency={row.currency} exchangeRate={row.exchange_rate} locale={locale} /></td>
         <td><DualCurrencyAmount amount={row.original_bonus} amountBase={row.bonus} currency={row.currency} exchangeRate={row.exchange_rate} locale={locale} primaryClassName='text-success' /></td>
@@ -150,7 +139,14 @@ const TABLES = {
     headers: ['sku', 'itemName', 'category', 'inStockQty', 'unitCost', 'totalAssetValue', 'reorderStatus'],
     render: (row, { dictionary, displayCurrency, locale }) => (
       <>
-        <td className='whitespace-nowrap font-medium'>{textCell(row.sku)}</td>
+        <td>
+          <div className='flex min-is-[145px] items-center gap-3'>
+            <span className='flex size-9 shrink-0 items-center justify-center rounded bg-primaryLighter text-primary'>
+              <i className='tabler-barcode' />
+            </span>
+            <Typography className='whitespace-nowrap font-medium'>{textCell(row.sku)}</Typography>
+          </div>
+        </td>
         <td>{textCell(row.name)}</td>
         <td>{textCell(row.category)}</td>
         <td className='text-center'>{textCell(row.quantity)}</td>
@@ -163,18 +159,22 @@ const TABLES = {
     )
   },
   loans: {
-    headers: ['loanNumber', 'borrower', 'loanType', 'totalLoan', 'repaid', 'remainingBalance', 'issueDate'],
+    headers: ['loanNumber', 'borrower', 'totalLoan', 'repaid', 'remainingBalance', 'issueDate'],
     render: (row, { dictionary, displayCurrency, locale }) => {
       const localizedStatus = dictionary.status?.[normalizeStatus(row.status)] || textCell(row.status)
 
       return (
         <>
-          <td className='whitespace-nowrap font-medium'>{textCell(row.loan_number)}</td>
           <td>
-            <StaffCell staff={row.staff} primary={row.borrower} secondary={localizedStatus} fallback={dictionary.common.notAvailable} />
+            <div className='flex min-is-[150px] items-center gap-3'>
+              <span className='flex size-9 shrink-0 items-center justify-center rounded bg-secondaryLighter text-secondary'>
+                <i className='tabler-building-bank' />
+              </span>
+              <Typography className='whitespace-nowrap font-medium'>{textCell(row.loan_number)}</Typography>
+            </div>
           </td>
           <td>
-            <Chip size='small' variant='outlined' label={dictionary.loanTypes?.[row.type] || textCell(row.type)} />
+            <StaffCell staff={row.staff} primary={row.borrower} secondary={localizedStatus} fallback={dictionary.common.notAvailable} />
           </td>
           <td><DualCurrencyAmount amount={row.original_total} amountBase={row.total} currency={row.currency} exchangeRate={row.exchange_rate} locale={locale} /></td>
           <td><DualCurrencyAmount amount={row.original_repaid} amountBase={row.repaid} currency={row.currency} exchangeRate={row.exchange_rate} locale={locale} primaryClassName='text-success' /></td>
@@ -197,7 +197,14 @@ const FinanceReportTable = ({ tab, rows, loading, dictionary, locale, displayCur
     if (tab === 'salary') return <PrimarySecondary primary={row.staff_name} secondary={row.designation} />
     if (tab === 'inventory') return <PrimarySecondary primary={row.sku} secondary={row.name} />
 
-    return <PrimarySecondary primary={row.loan_number} secondary={row.borrower} />
+    return (
+      <div className='flex items-center gap-3'>
+        <span className='flex size-9 shrink-0 items-center justify-center rounded bg-secondaryLighter text-secondary'>
+          <i className='tabler-building-bank' />
+        </span>
+        <PrimarySecondary primary={row.loan_number} secondary={row.borrower} />
+      </div>
+    )
   }
 
   const renderMobileStatus = row => (
@@ -214,11 +221,6 @@ const FinanceReportTable = ({ tab, rows, loading, dictionary, locale, displayCur
           label: dictionary.table.amountLocal,
           render: row => <DualCurrencyAmount amount={row.amount_local} amountBase={row.amount_base ?? row.amount_display} currency={row.currency} exchangeRate={row.exchange_rate} locale={locale} />
         },
-        {
-          id: 'payment',
-          label: dictionary.table.paymentMethod,
-          render: row => paymentMethodCell(row.payment_method, dictionary.common.notAvailable)
-        }
       ]
     }
 
@@ -240,11 +242,6 @@ const FinanceReportTable = ({ tab, rows, loading, dictionary, locale, displayCur
           label: dictionary.table.amount,
           render: row => <DualCurrencyAmount amount={row.amount_local} amountBase={row.amount_display} currency={row.currency} exchangeRate={row.exchange_rate} locale={locale} />
         },
-        {
-          id: 'payment',
-          label: dictionary.table.paymentMethod,
-          render: row => paymentMethodCell(row.payment_method, dictionary.common.notAvailable)
-        }
       ]
     }
 
@@ -292,7 +289,6 @@ const FinanceReportTable = ({ tab, rows, loading, dictionary, locale, displayCur
     }
 
     return [
-      { id: 'type', label: dictionary.table.loanType, render: row => dictionary.loanTypes?.[row.type] || textCell(row.type) },
       {
         id: 'total',
         label: dictionary.table.totalLoan,

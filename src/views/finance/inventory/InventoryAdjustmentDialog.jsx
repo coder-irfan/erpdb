@@ -149,10 +149,10 @@ const InventoryAdjustmentDialog = ({ open, item, options, locale, dictionary, on
       onClose={saving ? undefined : onClose}
       fullWidth
       maxWidth='sm'
-      PaperProps={{ className: 'form-dialog-paper' }}
+      PaperProps={{ className: 'form-dialog-paper w-[calc(100%-32px)] max-w-[500px]' }}
     >
       <DialogTitle>{dictionary.adjust.title}</DialogTitle>
-      <DialogContent dividers className='form-dialog-grid grid grid-cols-12 gap-4'>
+      <DialogContent dividers className='form-dialog-grid grid grid-cols-12 gap-4 [&>*]:col-span-12'>
         <Typography color='text.secondary'>
           {interpolate(dictionary.adjust.description, { item: item?.name || '' })}
         </Typography>

@@ -112,7 +112,7 @@ const InventoryFormDrawer = ({ open, item, options, locale, dictionary, onClose,
               placeholder: 'Auto-generated (for example ITM-010)'
             })}
           </div>
-          <div className='grid grid-cols-3 gap-4 [&>*]:col-span-12'>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             <Controller
               name='category_id'
               control={control}
@@ -155,7 +155,7 @@ const InventoryFormDrawer = ({ open, item, options, locale, dictionary, onClose,
               )}
             />
           </div>
-          <div className='grid grid-cols-3 gap-4 [&>*]:col-span-12'>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             {field('unit_price', 'Purchase Unit Cost', { type: 'number', inputProps: { min: 0.01, step: '0.01' } })}
             <Controller
               name='currency'
@@ -172,8 +172,8 @@ const InventoryFormDrawer = ({ open, item, options, locale, dictionary, onClose,
               inputProps: { min: 0.0001, step: '0.0001' }
             })}
           </div>
-          <div className='grid grid-cols-12 gap-4 rounded border border-divider p-4 [&>*]:col-span-12 sm:[&>*]:col-span-6'>
-            <div>
+          <div className='grid grid-cols-12 gap-4 rounded-xl bg-actionHover p-4 [&>*]:col-span-12 sm:[&>*]:col-span-6'>
+            <div className='rounded-lg bg-backgroundPaper/70 p-3'>
               <Typography variant='caption' color='text.secondary'>
                 Calculated USD Unit Value
               </Typography>
@@ -181,7 +181,7 @@ const InventoryFormDrawer = ({ open, item, options, locale, dictionary, onClose,
                 {formatCurrency(usdUnitValue, locale, 'USD')}
               </Typography>
             </div>
-            <div>
+            <div className='rounded-lg bg-backgroundPaper/70 p-3'>
               <Typography variant='caption' color='text.secondary'>
                 Calculated USD Total Value
               </Typography>

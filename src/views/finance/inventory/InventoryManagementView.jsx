@@ -247,7 +247,13 @@ const InventoryManagementView = ({
         item={viewingItem}
         locale={locale}
         dictionary={dictionary}
+        canUpdate={canUpdate}
         onClose={() => setViewingItem(null)}
+        onEdit={item => {
+          setViewingItem(null)
+          setEditingItem(item)
+          setFormOpen(true)
+        }}
       />
       <InventoryAdjustmentDialog
         open={Boolean(adjustTarget)}
