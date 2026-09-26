@@ -237,12 +237,14 @@ const StaffDrawer = ({ open, staff, users, locale, dictionary, baseCurrency, onC
               <CustomTextField
                 className='col-span-12 md:col-span-4'
                 fullWidth
+                required
                 label={dictionary.fields.firstName}
                 {...fieldProps('first_name')}
               />
               <CustomTextField
                 className='col-span-12 md:col-span-4'
                 fullWidth
+                required
                 label={dictionary.fields.lastName}
                 {...fieldProps('last_name')}
               />
@@ -257,12 +259,14 @@ const StaffDrawer = ({ open, staff, users, locale, dictionary, baseCurrency, onC
                 className='col-span-12 md:col-span-4'
                 fullWidth
                 type='email'
+                required
                 label={dictionary.fields.email}
                 {...fieldProps('email')}
               />
               <CustomTextField
                 className='col-span-12 md:col-span-4'
                 fullWidth
+                required
                 label={dictionary.fields.phone}
                 {...fieldProps('phone')}
               />
@@ -285,9 +289,6 @@ const StaffDrawer = ({ open, staff, users, locale, dictionary, baseCurrency, onC
 
             <div className='grid grid-cols-12 gap-5'>
               <div className='col-span-12 md:col-span-6'>
-                <Typography variant='body2' color='text.primary'>
-                  {dictionary.fields.position}
-                </Typography>
                 <Controller
                   name='position'
                   control={control}
@@ -296,8 +297,9 @@ const StaffDrawer = ({ open, staff, users, locale, dictionary, baseCurrency, onC
                       {...field}
                       fullWidth
                       select
+                      required
+                      label={dictionary.fields.position}
                       value={field.value || ''}
-                      aria-label={dictionary.fields.position}
                       error={Boolean(errors.position)}
                       helperText={errors.position?.message}
                       disabled={isSubmitting || positionsLoading}
@@ -346,6 +348,7 @@ const StaffDrawer = ({ open, staff, users, locale, dictionary, baseCurrency, onC
                 <CustomTextField
                   fullWidth
                   type='number'
+                  required
                   label={dictionary.fields.salary}
                   slotProps={{ htmlInput: { min: 0.01, step: 0.01 } }}
                   {...fieldProps('salary')}
@@ -361,6 +364,7 @@ const StaffDrawer = ({ open, staff, users, locale, dictionary, baseCurrency, onC
                       {...field}
                       fullWidth
                       select
+                      required
                       label={dictionary.fields.currency}
                       value={field.value || baseCurrency}
                       error={Boolean(errors.salary_currency)}
@@ -378,6 +382,7 @@ const StaffDrawer = ({ open, staff, users, locale, dictionary, baseCurrency, onC
                 <NativeDateTimeInput
                   fullWidth
                   locale={locale}
+                  required
                   label={dictionary.fields.joinDate}
                   {...fieldProps('join_date')}
                 />

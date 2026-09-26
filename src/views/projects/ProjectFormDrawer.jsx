@@ -165,7 +165,7 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
     />
   )
 
-  const select = (name, label, items) => (
+  const select = (name, label, items, required = false) => (
     <Controller
       name={name}
       control={control}
@@ -173,6 +173,7 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
         <CustomTextField
           {...input}
           select
+          required={required}
           value={input.value || ''}
           label={label}
           error={Boolean(errors[name])}
@@ -219,7 +220,7 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
           ]}
         >
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
-            {field('title', dictionary.fields.title)}
+            {field('title', dictionary.fields.title, { required: true })}
             <Controller
               name='contract_id'
               control={control}
@@ -255,6 +256,7 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
                   renderInput={params => (
                     <CustomTextField
                       {...params}
+                      required
                       label={dictionary.fields.client}
                       error={Boolean(errors.client_id)}
                       helperText={errors.client_id?.message}
@@ -301,8 +303,8 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
                 />
               )}
             />
-            {select('status_id', dictionary.fields.status, options.statuses)}
-            {select('priority_id', dictionary.fields.priority, options.priorities)}
+            {select('status_id', dictionary.fields.status, options.statuses, true)}
+            {select('priority_id', dictionary.fields.priority, options.priorities, true)}
             {select('country_id', dictionary.fields.country || 'Country / Jurisdiction', countryOptions)}
           </div>
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
@@ -315,19 +317,20 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
           </div>
           <div className='form-field-full rounded border border-divider p-4'>
             <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 sm:[&>*]:col-span-6 md:[&>*]:col-span-4'>
-              {field('budget', dictionary.fields.budget, { type: 'number', inputProps: { min: 0, step: '0.01' } })}
+              {field('budget', dictionary.fields.budget, { required: true, type: 'number', inputProps: { min: 0, step: '0.01' } })}
               <Controller
                 name='currency'
                 control={control}
                 render={({ field: input }) => (
-                  <CustomTextField {...input} select label={dictionary.fields.currency}>
+                  <CustomTextField {...input} select required label={dictionary.fields.currency}>
                     <MenuItem value='AFN'>AFN</MenuItem>
                     <MenuItem value='USD'>USD</MenuItem>
                   </CustomTextField>
                 )}
               />
               {field('exchange_rate', dictionary.fields.exchangeRate, {
-                type: 'number',
+              type: 'number',
+              required: true,
                 inputProps: { min: 0.0001, step: '0.0001' }
               })}
             </div>
@@ -349,10 +352,12 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
           >
             {field('start_date', dictionary.fields.startDate, {
               type: 'date',
+              required: true,
               slotProps: { inputLabel: { shrink: true } }
             })}
             {field('end_date', dictionary.fields.endDate, {
               type: 'date',
+              required: true,
               slotProps: { inputLabel: { shrink: true } }
             })}
             {project &&

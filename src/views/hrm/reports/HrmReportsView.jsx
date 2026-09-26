@@ -910,7 +910,12 @@ const HrmReportsView = ({
             paginatedRows.map(row => (
               <tr key={row.id}>
                 <td>
-                  <span className='font-mono font-semibold text-primary'>{row.contract_number}</span>
+                  <div className='flex min-is-[150px] items-center gap-3'>
+                    <span className='flex size-9 shrink-0 items-center justify-center rounded bg-primaryLighter text-primary'>
+                      <i className='tabler-file-description' />
+                    </span>
+                    <span className='font-mono font-semibold text-primary'>{row.contract_number}</span>
+                  </div>
                 </td>
                 <td>{staffCell(row)}</td>
                 <td>{row.contract_type}</td>
