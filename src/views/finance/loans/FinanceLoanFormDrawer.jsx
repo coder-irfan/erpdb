@@ -128,6 +128,8 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
     toast.error(firstError?.message || dictionary.messages.operationFailed)
   }
 
+  const requiredFields = new Set(['total_amount', 'currency', 'exchange_rate', 'issue_date'])
+
   const field = (name, label, props = {}) => (
     <Controller
       name={name}
@@ -136,6 +138,7 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
         <CustomTextField
           {...controllerField}
           {...props}
+          required={requiredFields.has(name) || (loanType === 'CORPORATE' && name === 'entity_name')}
           value={controllerField.value ?? ''}
           label={label}
           error={Boolean(errors[name])}
@@ -192,6 +195,7 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
                     <CustomTextField
                       {...params}
                       label={dictionary.fields.staff}
+                      required
                       error={Boolean(errors.staff_id)}
                       helperText={errors.staff_id?.message}
                     />
@@ -230,7 +234,7 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
                   name='currency'
                   control={control}
                   render={({ field }) => (
-                    <CustomTextField {...field} select label={dictionary.fields.currency}>
+                    <CustomTextField {...field} select required label={dictionary.fields.currency}>
                       <MenuItem value='AFN'>AFN</MenuItem>
                       <MenuItem value='USD'>USD</MenuItem>
                     </CustomTextField>
@@ -263,7 +267,7 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
                   name='currency'
                   control={control}
                   render={({ field }) => (
-                    <CustomTextField {...field} select label={dictionary.fields.currency}>
+                    <CustomTextField {...field} select required label={dictionary.fields.currency}>
                       <MenuItem value='AFN'>AFN</MenuItem>
                       <MenuItem value='USD'>USD</MenuItem>
                     </CustomTextField>

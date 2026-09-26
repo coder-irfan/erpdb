@@ -28,6 +28,8 @@ import { createStaffContractSchema } from '@/schemas/hrm/contracts'
 import { getContractDurationHelperText, toDateInputValue } from '@/utils/contractDuration'
 import { formatCurrency } from '@/utils/formatCurrency'
 
+const REQUIRED_FIELDS = new Set(['title', 'total_amount', 'currency', 'exchange_rate', 'start_date', 'end_date'])
+
 const getDefaultStatus = statuses =>
   statuses.find(option => option.is_default)?.id ||
   statuses.find(option => option.value === 'DRAFT')?.id ||
@@ -248,6 +250,7 @@ const ContractFormDrawer = ({
           <FieldComponent
             {...controllerField}
             {...resolvedProps}
+            required={REQUIRED_FIELDS.has(name)}
             value={controllerField.value ?? ''}
             label={label}
             error={Boolean(errors[name])}
@@ -359,7 +362,16 @@ const ContractFormDrawer = ({
       </div>
       <form onSubmit={handleSubmit(submit)} className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' noValidate>
         <FormSectionCards
-          labels={[dictionary.form.generalSection, dictionary.form.termsSection, dictionary.form.financialSection]}
+          labels={
+            targetCategory === 'OTHERS'
+              ? [
+                  dictionary.form.generalSection,
+                  dictionary.form.agreementSection,
+                  dictionary.form.termsSection,
+                  dictionary.form.financialSection
+                ]
+              : [dictionary.form.generalSection, dictionary.form.termsSection, dictionary.form.financialSection]
+          }
         >
           {targetCategory === 'HRM' && (
             <>
@@ -442,6 +454,7 @@ const ContractFormDrawer = ({
 
           {targetCategory === 'OTHERS' && (
             <>
+              <SectionTitle>{dictionary.form.generalSection}</SectionTitle>
               <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
                 <Controller
                   name='vendor_id'
@@ -485,9 +498,7 @@ const ContractFormDrawer = ({
                     />
                   )}
                 />
-                {field('vendor_name', dictionary.fields.vendorName, {
-                  required: true
-                })}
+                {field('vendor_name', dictionary.fields.vendorName)}
                 {selectField(
                   'account_manager_id',
                   dictionary.fields.internalOwner,
@@ -498,8 +509,8 @@ const ContractFormDrawer = ({
                 )}
               </div>
               <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
-                {field('vendor_contact_name', dictionary.fields.vendorRepresentative, { required: true })}
-                {field('vendor_contact_email', dictionary.fields.vendorEmail, { required: true, type: 'email' })}
+                {field('vendor_contact_name', dictionary.fields.vendorRepresentative)}
+                {field('vendor_contact_email', dictionary.fields.vendorEmail, { type: 'email' })}
                 {field('vendor_phone', dictionary.fields.vendorPhone)}
               </div>
               {field('vendor_address', dictionary.fields.vendorAddress, { multiline: true, minRows: 2 })}
@@ -508,14 +519,11 @@ const ContractFormDrawer = ({
 
           {targetCategory === 'OTHERS' && (
             <>
+              <SectionTitle>{dictionary.form.agreementSection}</SectionTitle>
               <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
                 {field('title', dictionary.fields.agreementTitle)}
                 {selectField('contract_type_id', dictionary.fields.contractType, typeOptions)}
                 {selectField('country_id', dictionary.fields.countryJurisdiction, countryOptions)}
-              </div>
-              <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
-                {selectField('template_id', dictionary.fields.template, formOptions.templates || [])}
-                {legalClausesField}
               </div>
               <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
                 {field('start_date', dictionary.fields.startDate, {
@@ -536,6 +544,11 @@ const ContractFormDrawer = ({
                   helperText: durationHelperText,
                   slotProps: { inputLabel: { shrink: true } }
                 })}
+              </div>
+              <SectionTitle>{dictionary.form.termsSection}</SectionTitle>
+              <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+                {selectField('template_id', dictionary.fields.template, formOptions.templates || [])}
+                {legalClausesField}
               </div>
             </>
           )}
@@ -570,7 +583,7 @@ const ContractFormDrawer = ({
                   name='currency'
                   control={control}
                   render={({ field }) => (
-                    <CustomTextField {...field} select label={dictionary.fields.currency}>
+                    <CustomTextField {...field} select required label={dictionary.fields.currency}>
                       <MenuItem value='AFN'>AFN</MenuItem>
                       <MenuItem value='USD'>USD</MenuItem>
                     </CustomTextField>
@@ -602,6 +615,7 @@ const ContractFormDrawer = ({
 
           {targetCategory === 'OTHERS' && (
             <>
+              <SectionTitle>{dictionary.form.financialSection}</SectionTitle>
               <div className='form-field-full rounded border border-divider p-4'>
                 <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
                   {field('total_amount', dictionary.fields.contractAmount, {
@@ -612,7 +626,7 @@ const ContractFormDrawer = ({
                     name='currency'
                     control={control}
                     render={({ field }) => (
-                      <CustomTextField {...field} select label={dictionary.fields.currency}>
+                      <CustomTextField {...field} select required label={dictionary.fields.currency}>
                         <MenuItem value='AFN'>AFN</MenuItem>
                         <MenuItem value='USD'>USD</MenuItem>
                       </CustomTextField>

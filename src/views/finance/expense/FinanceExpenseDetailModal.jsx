@@ -64,6 +64,7 @@ const FinanceExpenseDetailModal = ({
   const [receiptPreviewOpen, setReceiptPreviewOpen] = useState(false)
   const [activeTab, setActiveTab] = useState('overview')
   const receiptUrl = resolveUploadUrl(expense?.receipt_url)
+  const voucherNumber = expense?.voucher_number || (expense?.id ? `EXP-${expense.id.replaceAll('-', '').slice(-8).toUpperCase()}` : '')
 
   useEffect(() => {
     if (!open || !expenseId) return
@@ -166,7 +167,7 @@ const FinanceExpenseDetailModal = ({
                           {dictionary.fields.voucherNumber}
                         </Typography>
                         <div className='mt-1 inline-flex rounded-full bg-primary/15 px-3 py-1 text-sm font-semibold text-primary'>
-                          {expense.voucher_number}
+                          {voucherNumber || '—'}
                         </div>
                       </div>
                       <Chip

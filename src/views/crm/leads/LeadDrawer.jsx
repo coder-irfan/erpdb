@@ -17,6 +17,8 @@ import FormSectionCards from '@/components/forms/FormSectionCards'
 import useActiveCountries from '@/hooks/useActiveCountries'
 import { createLeadSchema } from '@/schemas/crm/leads'
 
+const REQUIRED_FIELDS = new Set(['title', 'contact_name', 'email', 'currency', 'source_id', 'status_id'])
+
 const EMPTY_FORM = {
   title: '',
   company_name: '',
@@ -102,6 +104,7 @@ const LeadDrawer = ({ open, lead, options, baseCurrency, locale, dictionary, onC
         <CustomTextField
           {...controllerField}
           {...props}
+          required={REQUIRED_FIELDS.has(name)}
           value={controllerField.value ?? ''}
           label={label}
           error={Boolean(errors[name])}
@@ -188,6 +191,7 @@ const LeadDrawer = ({ open, lead, options, baseCurrency, locale, dictionary, onC
                 <CustomTextField
                   {...controllerField}
                   select
+                  required
                   value={controllerField.value || baseCurrency}
                   label={dictionary.fields.currency}
                   error={Boolean(errors.currency)}
@@ -205,6 +209,7 @@ const LeadDrawer = ({ open, lead, options, baseCurrency, locale, dictionary, onC
                 <CustomTextField
                   {...controllerField}
                   select
+                  required
                   value={controllerField.value || ''}
                   label={dictionary.fields.source}
                   error={Boolean(errors.source_id)}
@@ -225,6 +230,7 @@ const LeadDrawer = ({ open, lead, options, baseCurrency, locale, dictionary, onC
                 <CustomTextField
                   {...controllerField}
                   select
+                  required
                   value={controllerField.value || ''}
                   label={dictionary.fields.status}
                   error={Boolean(errors.status_id)}

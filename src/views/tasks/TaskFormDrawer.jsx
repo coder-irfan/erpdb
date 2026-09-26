@@ -130,6 +130,8 @@ const TaskFormDrawer = ({
     await onSaved(result.data?.id)
   }
 
+  const requiredFields = new Set(['title', 'project_id', 'status_id', 'priority_id'])
+
   const field = (name, label, props = {}) => (
     <Controller
       name={name}
@@ -138,6 +140,7 @@ const TaskFormDrawer = ({
         <CustomTextField
           {...input}
           {...props}
+          required={requiredFields.has(name)}
           value={input.value ?? ''}
           label={label}
           error={Boolean(errors[name])}
@@ -155,6 +158,7 @@ const TaskFormDrawer = ({
         <CustomTextField
           {...input}
           select
+          required={requiredFields.has(name)}
           value={input.value || ''}
           label={label}
           error={Boolean(errors[name])}
@@ -214,6 +218,7 @@ const TaskFormDrawer = ({
                   <CustomTextField
                     {...params}
                     label={dictionary.fields.project}
+                    required
                     error={Boolean(errors.project_id)}
                     helperText={errors.project_id?.message}
                   />

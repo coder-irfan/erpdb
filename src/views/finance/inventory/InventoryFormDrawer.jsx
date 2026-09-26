@@ -72,6 +72,16 @@ const InventoryFormDrawer = ({ open, item, options, locale, dictionary, onClose,
     await onSaved()
   }
 
+  const requiredFields = new Set([
+    'name',
+    'category_id',
+    'quantity_in_stock',
+    'reorder_level',
+    'unit_price',
+    'currency',
+    'exchange_rate'
+  ])
+
   const field = (name, label, props = {}) => (
     <Controller
       name={name}
@@ -80,6 +90,7 @@ const InventoryFormDrawer = ({ open, item, options, locale, dictionary, onClose,
         <CustomTextField
           {...controllerField}
           {...props}
+          required={requiredFields.has(name)}
           fullWidth
           value={controllerField.value ?? ''}
           label={label}
@@ -122,6 +133,7 @@ const InventoryFormDrawer = ({ open, item, options, locale, dictionary, onClose,
                   select
                   fullWidth
                   label={dictionary.fields.category}
+                  required
                   error={Boolean(errors.category_id)}
                   helperText={errors.category_id?.message}
                 >
@@ -148,6 +160,7 @@ const InventoryFormDrawer = ({ open, item, options, locale, dictionary, onClose,
                   type='number'
                   value={controllerField.value ?? ''}
                   label={dictionary.fields.reorderLevel}
+                  required
                   inputProps={{ min: 0, step: 1 }}
                   error={Boolean(errors.reorder_level)}
                   helperText={errors.reorder_level?.message}
@@ -161,7 +174,7 @@ const InventoryFormDrawer = ({ open, item, options, locale, dictionary, onClose,
               name='currency'
               control={control}
               render={({ field }) => (
-                <CustomTextField {...field} select fullWidth label={dictionary.fields.currency}>
+                <CustomTextField {...field} select fullWidth required label={dictionary.fields.currency}>
                   <MenuItem value='AFN'>AFN</MenuItem>
                   <MenuItem value='USD'>USD</MenuItem>
                 </CustomTextField>

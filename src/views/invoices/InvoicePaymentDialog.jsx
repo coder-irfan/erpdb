@@ -40,7 +40,13 @@ const InvoicePaymentDialog = ({ open, invoice, paymentMethods, locale, dictionar
   const field = (name, label, props = {}) => <Controller name={name} control={control} render={({ field: controllerField }) => <CustomTextField {...controllerField} {...props} value={controllerField.value ?? ''} label={label} error={Boolean(errors[name])} helperText={errors[name]?.message} />} />
 
   return (
-    <Dialog open={open} onClose={isSubmitting ? undefined : onClose} fullWidth maxWidth='sm'>
+    <Dialog
+      open={open}
+      onClose={isSubmitting ? undefined : onClose}
+      fullWidth
+      maxWidth='sm'
+      PaperProps={{ className: 'form-dialog-paper w-[calc(100%-32px)] max-w-[500px]' }}
+    >
       <DialogTitle>{dictionary.payment.title}</DialogTitle>
       <form onSubmit={handleSubmit(submit)} noValidate>
         <DialogContent dividers className='form-dialog-grid grid grid-cols-12 gap-4'>
@@ -54,11 +60,11 @@ const InvoicePaymentDialog = ({ open, invoice, paymentMethods, locale, dictionar
             {field('amount', dictionary.payment.amount, { type: 'number', inputProps: { min: 0.01, max: Number(invoice?.remaining_balance || 0), step: '0.01' } })}
           </div>
           <Controller name='payment_method_id' control={control} render={({ field }) => (
-            <CustomTextField {...field} select value={field.value || ''} label={dictionary.payment.method} error={Boolean(errors.payment_method_id)} helperText={errors.payment_method_id?.message}>
+            <CustomTextField className='col-span-12' {...field} select value={field.value || ''} label={dictionary.payment.method} error={Boolean(errors.payment_method_id)} helperText={errors.payment_method_id?.message}>
               {paymentMethods.map(method => <MenuItem key={method.id} value={method.id}>{method.label}</MenuItem>)}
             </CustomTextField>
           )} />
-          {field('notes', dictionary.payment.notes, { multiline: true, minRows: 2 })}
+          {field('notes', dictionary.payment.notes, { className: 'col-span-12', multiline: true, minRows: 2 })}
           <Typography variant='body2' color='text.secondary'>{dictionary.payment.ledgerNotice}</Typography>
         </DialogContent>
         <DialogActions className='p-5'>

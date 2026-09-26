@@ -17,6 +17,8 @@ import FormSectionCards from '@/components/forms/FormSectionCards'
 import useActiveCountries from '@/hooks/useActiveCountries'
 import { createClientSchema } from '@/schemas/crm/clients'
 
+const REQUIRED_FIELDS = new Set(['company_name', 'primary_contact_name', 'email', 'phone'])
+
 const EMPTY = {
   company_name: '',
   primary_contact_name: '',
@@ -98,6 +100,7 @@ const ClientFormDrawer = ({ open, client, staff, countries = [], locale, diction
         <CustomTextField
           {...controllerField}
           {...props}
+          required={REQUIRED_FIELDS.has(name)}
           value={controllerField.value ?? ''}
           label={label}
           error={Boolean(errors[name])}
@@ -171,6 +174,7 @@ const ClientFormDrawer = ({ open, client, staff, countries = [], locale, diction
                 <CustomTextField
                   {...controllerField}
                   select
+                  required
                   value={controllerField.value || 'ACTIVE'}
                   label={dictionary.fields.status}
                   error={Boolean(errors.status)}

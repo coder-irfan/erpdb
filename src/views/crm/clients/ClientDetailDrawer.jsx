@@ -193,7 +193,7 @@ const ClientProfileModal = ({
             <div className='flex-1 overflow-y-auto p-5'>
               {tab === 'overview' && (
                 <div className='flex flex-col md:gap-4 gap-2'>
-                  <div className='grid grid-cols-1 gap-5 rounded border border-divider p-5 sm:grid-cols-2'>
+                  <div className='grid grid-cols-1 gap-5 rounded-lg bg-actionHover p-5 sm:grid-cols-2'>
                     <Info label={dictionary.fields.contact}>{client.primary_contact_name}</Info>
                     <Info label={dictionary.fields.email}>
                       <QuickContact email={client.email}>{client.email}</QuickContact>
@@ -205,7 +205,7 @@ const ClientProfileModal = ({
                     <Info label={dictionary.fields.address}>{client.address}</Info>
                     <Info label={dictionary.fields.created}>{formatDate(client.created_at, locale)}</Info>
                   </div>
-                  <div className='rounded border border-divider p-5'>
+                  <div className='rounded-lg bg-actionHover p-5'>
                     <Typography variant='h6' className='mb-4'>
                       {dictionary.detail.manager}
                     </Typography>
@@ -224,7 +224,7 @@ const ClientProfileModal = ({
                     )}
                   </div>
                   {client.lead && (
-                    <div className='rounded border border-primary/20 bg-primaryLighter p-5'>
+                    <div className='rounded-lg bg-actionHover p-5'>
                       <Typography variant='h6'>{dictionary.detail.leadOrigin}</Typography>
                       <Typography className='mt-2'>{client.lead.title}</Typography>
                       <Chip
@@ -237,7 +237,7 @@ const ClientProfileModal = ({
                     </div>
                   )}
                   {client.notes && (
-                    <div className='rounded border border-divider p-5'>
+                    <div className='rounded-lg bg-actionHover p-5'>
                       <Typography variant='h6'>{dictionary.fields.notes}</Typography>
                       <Typography className='mt-2 whitespace-pre-line' color='text.secondary'>
                         {client.notes}
@@ -248,7 +248,7 @@ const ClientProfileModal = ({
               )}
               {tab === 'relationships' && (
                 <div className='flex flex-col md:gap-4 gap-2'>
-                  {detailPermissions?.projects && <section>
+                  {detailPermissions?.projects && <section className='rounded-lg bg-actionHover p-4'>
                     <Typography variant='h6' className='mb-3'>
                       {dictionary.detail.projects}
                     </Typography>
@@ -257,7 +257,7 @@ const ClientProfileModal = ({
                         {client.projects.map(project => (
                           <div
                             key={project.id}
-                            className='flex flex-wrap items-center justify-between gap-3 rounded border border-divider p-4'
+                            className='flex flex-wrap items-center justify-between gap-3 rounded-lg bg-backgroundPaper/70 p-4'
                           >
                             <div>
                               <Typography className='font-semibold'>{project.title}</Typography>
@@ -279,7 +279,7 @@ const ClientProfileModal = ({
                       <EmptyPanel icon='tabler-briefcase-off' title={dictionary.empty.projects} />
                     )}
                   </section>}
-                  {detailPermissions?.contracts && <section>
+                  {detailPermissions?.contracts && <section className='rounded-lg bg-actionHover p-4'>
                     <Typography variant='h6' className='mb-3'>
                       {dictionary.detail.contracts}
                     </Typography>
@@ -288,7 +288,7 @@ const ClientProfileModal = ({
                         {client.contracts.map(contract => (
                           <div
                             key={contract.id}
-                            className='flex flex-wrap items-center justify-between gap-3 rounded border border-divider p-4'
+                            className='flex flex-wrap items-center justify-between gap-3 rounded-lg bg-backgroundPaper/70 p-4'
                           >
                             <div>
                               <Typography className='font-semibold'>{contract.title}</Typography>
@@ -313,7 +313,7 @@ const ClientProfileModal = ({
                 </div>
               )}
               {tab === 'finance' && (
-                <div className='flex flex-col gap-5'>
+                <div className='flex flex-col gap-5 rounded-lg bg-actionHover p-4'>
                   <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
                     <div className='rounded bg-successLighter p-4'>
                       <Typography color='success.main'>{dictionary.detail.paidRevenue}</Typography>
@@ -394,7 +394,7 @@ const ClientProfileModal = ({
                 </div>
               )}
               {tab === 'activity' && (
-                <div>
+                <div className='rounded-lg bg-actionHover p-4'>
                   {client.activities.length ? (
                     <div className='flex flex-col md:gap-4 gap-2'>
                       {client.activities.map(activity => (

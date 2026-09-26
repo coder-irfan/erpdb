@@ -22,6 +22,8 @@ import { createInvoiceSchema } from '@/schemas/invoices'
 import { getContractDurationHelperText, toDateInputValue } from '@/utils/contractDuration'
 import { convertToBaseCurrency, formatCurrency, toFiniteNumber } from '@/utils/formatCurrency'
 
+const REQUIRED_FIELDS = new Set(['amount', 'exchange_rate', 'issued_date', 'due_date'])
+
 const addDays = (value, days) => {
   const date = new Date(`${value}T00:00:00.000Z`)
 
@@ -164,6 +166,7 @@ const InvoiceFormDrawer = ({ open, invoice, options, locale, dictionary, onClose
           <FieldComponent
             {...controllerField}
             {...resolvedProps}
+            required={REQUIRED_FIELDS.has(name)}
             value={controllerField.value ?? ''}
             label={label}
             error={Boolean(errors[name])}
@@ -218,6 +221,7 @@ const InvoiceFormDrawer = ({ open, invoice, options, locale, dictionary, onClose
                 renderInput={params => (
                   <CustomTextField
                     {...params}
+                    required
                     label={dictionary.fields.contract}
                     error={Boolean(errors.contract_id)}
                     helperText={errors.contract_id?.message}
@@ -245,6 +249,7 @@ const InvoiceFormDrawer = ({ open, invoice, options, locale, dictionary, onClose
                 <CustomTextField
                   {...field}
                   select
+                  required
                   disabled={hasPayments}
                   value={field.value || options.baseCurrency || 'AFN'}
                   label={dictionary.fields.currency}
@@ -293,9 +298,10 @@ const InvoiceFormDrawer = ({ open, invoice, options, locale, dictionary, onClose
             control={control}
             render={({ field }) => (
               <CustomTextField
-                {...field}
-                select
-                className='form-field-full'
+                  {...field}
+                  select
+                  required
+                  className='form-field-full'
                 disabled={hasPayments}
                 value={field.value || defaultStatus(options.statuses)}
                 label={dictionary.fields.status}

@@ -2882,6 +2882,7 @@
       "description": "Maintain the client agreement, term, value, and owner.",
       "moduleDescription": "Contract details and employment terms are tailored to the selected module.",
       "generalSection": "Contract information",
+      "agreementSection": "Agreement details",
       "termsSection": "Terms and parties",
       "financialSection": "Financial terms",
       "endDateHelp": "Calculated automatically from the selected duration.",

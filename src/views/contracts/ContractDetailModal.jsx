@@ -158,8 +158,8 @@ const ContractDetailModal = ({
             </Tabs>
             {activeTab === 0 ? (
               <div className='flex flex-col gap-5'>
-                <Card variant='outlined'>
-                  <CardContent>
+                <Card className='bg-actionHover shadow-none'>
+                  <CardContent className='p-4'>
                     <div className='mb-4 flex items-center gap-3'>
                       <span className='flex size-10 items-center justify-center rounded bg-primaryLighter text-primary'>
                         <i className='tabler-cash text-xl' />
@@ -188,8 +188,8 @@ const ContractDetailModal = ({
                     </div>
                   </CardContent>
                 </Card>
-                <Card variant='outlined'>
-                  <CardContent>
+                <Card className='bg-actionHover shadow-none'>
+                  <CardContent className='p-4'>
                     <div className='mb-4 flex items-center gap-3'>
                       <span className='flex size-10 items-center justify-center rounded bg-infoLighter text-info'>
                         <i className='tabler-users text-xl' />
@@ -236,8 +236,8 @@ const ContractDetailModal = ({
                 </Card>
               </div>
             ) : activeTab === 1 ? (
-              <Card variant='outlined'>
-                <CardContent>
+              <Card className='bg-actionHover shadow-none'>
+                <CardContent className='p-4'>
                   <div className='mb-4 flex flex-wrap items-center justify-between gap-3'>
                     <div className='flex items-center gap-3'>
                       <span className='flex size-10 items-center justify-center rounded bg-primaryLighter text-primary'>
@@ -271,7 +271,7 @@ const ContractDetailModal = ({
                 {contract.notifications.map(notification => (
                   <div
                     key={notification.id}
-                    className='flex min-w-0 flex-col gap-3 rounded-xl border border-divider/80 bg-backgroundPaper/60 p-4 transition-colors hover:border-primary/50'
+                    className='flex min-w-0 flex-col gap-3 rounded-xl bg-actionHover p-4 transition-colors hover:bg-backgroundPaper/70'
                   >
                     <div className='flex items-start justify-between gap-3'>
                       <span className='flex size-10 shrink-0 items-center justify-center rounded-full bg-successLighter text-success'>

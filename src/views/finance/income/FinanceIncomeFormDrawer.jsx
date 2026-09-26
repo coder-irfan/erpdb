@@ -130,6 +130,17 @@ const FinanceIncomeFormDrawer = ({ open, income, options, locale, dictionary, on
     await onSaved()
   }
 
+  const requiredFields = new Set([
+    'name',
+    'income_type_id',
+    'total_amount',
+    'paid_amount',
+    'currency',
+    'exchange_rate',
+    'payment_method_id',
+    'payment_date'
+  ])
+
   const field = (name, label, props = {}) => (
     <Controller
       name={name}
@@ -138,6 +149,7 @@ const FinanceIncomeFormDrawer = ({ open, income, options, locale, dictionary, on
         <CustomTextField
           {...controllerField}
           {...props}
+          required={requiredFields.has(name)}
           value={controllerField.value ?? ''}
           label={label}
           error={Boolean(errors[name])}
@@ -167,6 +179,7 @@ const FinanceIncomeFormDrawer = ({ open, income, options, locale, dictionary, on
             <CustomTextField
               {...params}
               label={label}
+              required={requiredFields.has(name)}
               error={Boolean(errors[name])}
               helperText={errors[name]?.message}
             />
@@ -308,6 +321,7 @@ const FinanceIncomeFormDrawer = ({ open, income, options, locale, dictionary, on
                   }}
                   value={controllerField.value || ''}
                   label={dictionary.fields.incomeType}
+                  required
                   error={Boolean(errors.income_type_id)}
                   helperText={errors.income_type_id?.message}
                   slotProps={{
@@ -369,6 +383,7 @@ const FinanceIncomeFormDrawer = ({ open, income, options, locale, dictionary, on
                   disabled={Boolean(invoiceId)}
                   value={controllerField.value || options.baseCurrency || 'AFN'}
                   label={dictionary.fields.currency}
+                  required
                   error={Boolean(errors.currency)}
                   helperText={errors.currency?.message}
                 >

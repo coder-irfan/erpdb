@@ -157,6 +157,7 @@ const VisitorFormDrawer = ({ open, visitor, staff, locale, dictionary, onClose, 
                 render={({ field }) => (
                   <CustomTextField
                     {...field}
+                    required
                     value={field.value || ''}
                     label={dictionary.fields.name}
                     error={Boolean(errors.full_name)}
@@ -171,6 +172,7 @@ const VisitorFormDrawer = ({ open, visitor, staff, locale, dictionary, onClose, 
                 render={({ field }) => (
                   <CustomTextField
                     {...field}
+                    required
                     value={field.value || ''}
                     label={dictionary.fields.phone}
                     error={Boolean(errors.phone)}
@@ -215,6 +217,7 @@ const VisitorFormDrawer = ({ open, visitor, staff, locale, dictionary, onClose, 
                   <CustomTextField
                     {...field}
                     select
+                    required
                     value={field.value || ''}
                     label={dictionary.fields.purpose}
                     error={Boolean(errors.purpose)}
@@ -243,6 +246,7 @@ const VisitorFormDrawer = ({ open, visitor, staff, locale, dictionary, onClose, 
                   <CustomTextField
                     {...field}
                     select
+                    required
                     value={field.value || ''}
                     label={dictionary.fields.host}
                     error={Boolean(errors.host_staff_id)}

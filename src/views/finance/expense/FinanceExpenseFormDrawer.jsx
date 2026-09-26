@@ -125,6 +125,17 @@ const FinanceExpenseFormDrawer = ({ open, expense, options, locale, dictionary, 
     await onSaved()
   }
 
+  const requiredFields = new Set([
+    'vendor_payee',
+    'details',
+    'expense_type_id',
+    'expense_date',
+    'quantity',
+    'unit_price',
+    'currency',
+    'exchange_rate'
+  ])
+
   const field = (name, label, props = {}) => (
     <Controller
       name={name}
@@ -133,6 +144,7 @@ const FinanceExpenseFormDrawer = ({ open, expense, options, locale, dictionary, 
         <CustomTextField
           {...controllerField}
           {...props}
+          required={requiredFields.has(name)}
           value={controllerField.value ?? ''}
           label={label}
           error={Boolean(errors[name])}
@@ -211,6 +223,7 @@ const FinanceExpenseFormDrawer = ({ open, expense, options, locale, dictionary, 
                   select
                   value={controllerField.value || ''}
                   label={dictionary.fields.expenseType}
+                  required
                   error={Boolean(errors.expense_type_id)}
                   helperText={errors.expense_type_id?.message}
                   slotProps={{
@@ -267,6 +280,7 @@ const FinanceExpenseFormDrawer = ({ open, expense, options, locale, dictionary, 
                   disabled={Boolean(selectedProject)}
                   value={controllerField.value || options.baseCurrency || 'AFN'}
                   label={dictionary.fields.currency}
+                  required
                   error={Boolean(errors.currency)}
                   helperText={errors.currency?.message}
                 >

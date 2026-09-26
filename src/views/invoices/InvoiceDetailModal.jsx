@@ -189,7 +189,7 @@ const InvoiceDetailModal = ({
 
             {activeTab === 'overview' ? (
               <>
-                <Card variant='outlined'>
+                <Card className='bg-actionHover shadow-none'>
                   <CardContent className='p-3 sm:p-4'>
                     <div className='mb-3 flex items-center gap-2'>
                       <i className='tabler-calendar-stats text-lg text-primary' />
@@ -226,7 +226,7 @@ const InvoiceDetailModal = ({
                   </CardContent>
                 </Card>
 
-                <Card variant='outlined'>
+                <Card className='bg-actionHover shadow-none'>
                   <CardContent className='p-0'>
                     <div className='flex items-center gap-2 p-3 sm:p-4'>
                       <i className='tabler-list-details text-lg text-primary' />
@@ -267,7 +267,7 @@ const InvoiceDetailModal = ({
                 </Card>
               </>
             ) : (
-              <Card variant='outlined'>
+              <Card className='bg-actionHover shadow-none'>
                 <CardContent className='p-0'>
                   <div className='flex items-center gap-2 p-3 sm:p-4'>
                     <i className='tabler-calculator text-lg text-primary' />
