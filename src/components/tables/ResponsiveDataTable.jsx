@@ -67,6 +67,7 @@ const ResponsiveDataTable = ({
   renderMobilePrimary,
   renderMobileStatus,
   renderMobileActions,
+  mobileActionsPlacement = 'header',
   mobileMetadata = [],
   loading = false,
   primaryColumnId,
@@ -191,7 +192,9 @@ const ResponsiveDataTable = ({
                       <div className='min-is-0 flex-1'>{primaryContent}</div>
                       <div className='flex shrink-0 items-center gap-2'>
                         {statusContent}
-                        {actionsContent && <div onClick={event => event.stopPropagation()}>{actionsContent}</div>}
+                        {actionsContent && mobileActionsPlacement !== 'bottom' && (
+                          <div onClick={event => event.stopPropagation()}>{actionsContent}</div>
+                        )}
                       </div>
                     </div>
                     {metadataCells.length > 0 && (
@@ -234,6 +237,11 @@ const ResponsiveDataTable = ({
                             </div>
                           )
                         })}
+                      </div>
+                    )}
+                    {actionsContent && mobileActionsPlacement === 'bottom' && (
+                      <div className='mt-2 flex justify-end border-t border-divider/40 pt-3' onClick={event => event.stopPropagation()}>
+                        {actionsContent}
                       </div>
                     )}
                   </CardContent>

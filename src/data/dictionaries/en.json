@@ -1910,7 +1910,7 @@
     },
     "kpis": {
       "baseSalary": "Total Base Salary",
-      "allowances": "Total Allowances",
+      "allowances": "Total Bonuses",
       "deductions": "Total Deductions",
       "netPayout": "Total Net Payout",
       "workingDays": "Working Days",
@@ -1938,7 +1938,7 @@
       "staff": "Staff Member",
       "position": "Position",
       "baseSalary": "Base Salary",
-      "allowances": "Allowances",
+      "allowances": "Bonuses",
       "deductions": "Deductions",
       "netPayout": "Net Payout",
       "status": "Status",

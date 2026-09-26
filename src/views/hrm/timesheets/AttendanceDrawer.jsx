@@ -225,8 +225,7 @@ const AttendanceDrawer = ({
               return (
                 <div
                   key={entry.staff_id}
-                  className='rounded-xl border border-divider p-4'
-                  style={{ backgroundColor: 'var(--mui-palette-background-paper)' }}
+                  className='attendance-staff-entry rounded-xl border border-divider p-4'
                 >
                   <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
                     <div className='flex min-is-0 items-center gap-3'>

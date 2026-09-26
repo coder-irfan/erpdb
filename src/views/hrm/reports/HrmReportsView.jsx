@@ -39,7 +39,7 @@ import ActiveHrmReportPrint from './HrmReportPrintDocuments'
 import tableStyles from '@core/styles/table.module.css'
 
 const REPORT_TYPES = ['payroll', 'attendance', 'leaves', 'contracts']
-const PAYROLL_STATUS_COLORS = { PAID: 'success', PENDING: 'warning', DRAFT: 'secondary' }
+const PAYROLL_STATUS_COLORS = { PAID: 'success', FINALIZED: 'info', PENDING: 'warning', DRAFT: 'secondary' }
 const localeMap = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
 const EMPTY_REPORT = { summary: {}, trend: [], rows: [], staff: [] }
 const REPORT_BASE_CURRENCY = 'AFN'
@@ -711,7 +711,7 @@ const HrmReportsView = ({
           id: 'policy',
           label: dictionary.table.policy,
           render: row => (
-            <Button size='small' href={`/${locale}${row.policy_assignment_url}`}>
+            <Button size='small' variant='tonal' color='secondary' href={`/${locale}${row.policy_assignment_url}`}>
               {dictionary.actions.assignCustomPolicy}
             </Button>
           )
@@ -870,7 +870,7 @@ const HrmReportsView = ({
                   <td className='text-end'>
                     <Typography className='font-medium'>{row.remaining_days}</Typography>
                     {!row.has_custom_policy && (
-                      <Button size='small' href={`/${locale}${row.policy_assignment_url}`}>
+                      <Button size='small' variant='tonal' color='secondary' href={`/${locale}${row.policy_assignment_url}`}>
                         {dictionary.actions.assignCustomPolicy}
                       </Button>
                     )}
@@ -1139,6 +1139,7 @@ const HrmReportsView = ({
           renderMobilePrimary={renderMobilePrimary}
           renderMobileStatus={renderMobileStatus}
           renderMobileActions={reportType === 'contracts' ? contractActions : undefined}
+          mobileActionsPlacement={reportType === 'contracts' ? 'bottom' : 'header'}
           mobileMetadata={getMobileMetadata()}
           emptyState={{
             icon: dictionary.tabs[reportType].icon,

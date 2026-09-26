@@ -14,7 +14,6 @@ import Typography from '@mui/material/Typography'
 import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
-import QuickContact from '@/components/common/QuickContact'
 import UserAvatar from '@/components/common/UserAvatar'
 import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
 import DashboardTablePagination from '@/components/table/DashboardTablePagination'
@@ -494,9 +493,7 @@ const TimesheetsView = ({
                   {record.staff.full_name}
                 </Typography>
                 <Typography variant='body2' color='text.secondary' className='truncate'>
-                  <QuickContact table email={record.staff.email}>
-                    {record.staff.email}
-                  </QuickContact>
+                  {record.staff.position || EMPTY_TABLE_CELL}
                 </Typography>
               </div>
             </div>
@@ -511,7 +508,6 @@ const TimesheetsView = ({
           )}
           renderMobileActions={renderRecordActions}
           mobileMetadata={[
-            { id: 'position', label: dictionary.fields.position, render: record => record.staff.position },
             {
               id: 'check-in',
               label: dictionary.fields.checkIn,
@@ -530,7 +526,6 @@ const TimesheetsView = ({
                   ? `${Number(record.hours_worked).toFixed(2)} ${dictionary.hoursShort}`
                   : EMPTY_TABLE_CELL
             },
-            { id: 'notes', label: dictionary.fields.notes, render: record => formatTableCellValue(record.notes) }
           ]}
           emptyState={{
             icon: 'tabler-calendar-time',
@@ -549,21 +544,19 @@ const TimesheetsView = ({
               <thead>
                 <tr>
                   <th>{dictionary.fields.staff}</th>
-                  <th>{dictionary.fields.position}</th>
                   <th>{dictionary.fields.status}</th>
                   <th>{dictionary.fields.checkIn}</th>
                   <th>{dictionary.fields.checkOut}</th>
                   <th>{dictionary.fields.hours}</th>
-                  <th>{dictionary.fields.notes}</th>
                   <th className='no-print text-end'>{dictionary.table.actions}</th>
                 </tr>
               </thead>
               <tbody>
                 {loading ? (
-                  <TableSkeletonRows columns={8} />
+                  <TableSkeletonRows columns={6} />
                 ) : data.records.length === 0 ? (
                   <TableEmptyStateRow
-                    colSpan={8}
+                    colSpan={6}
                     icon='tabler-calendar-time'
                     title={dictionary.table.emptyTitle}
                     description={dictionary.table.emptyDescription}
@@ -598,14 +591,11 @@ const TimesheetsView = ({
                               {record.staff.full_name}
                             </Typography>
                             <Typography variant='body2' color='text.secondary'>
-                              <QuickContact table email={record.staff.email}>
-                                {record.staff.email}
-                              </QuickContact>
+                              {record.staff.position || EMPTY_TABLE_CELL}
                             </Typography>
                           </div>
                         </div>
                       </td>
-                      <td>{record.staff.position}</td>
                       <td>
                         <Chip
                           size='small'
@@ -620,17 +610,6 @@ const TimesheetsView = ({
                         {record.hours_worked
                           ? `${Number(record.hours_worked).toFixed(2)} ${dictionary.hoursShort}`
                           : EMPTY_TABLE_CELL}
-                      </td>
-                      <td>
-                        {record.notes ? (
-                          <Tooltip title={record.notes} arrow>
-                            <Typography variant='body2' className='max-is-[180px] truncate'>
-                              {record.notes}
-                            </Typography>
-                          </Tooltip>
-                        ) : (
-                          EMPTY_TABLE_CELL
-                        )}
                       </td>
                       <td className='no-print text-end'>{renderRecordActions(record)}</td>
                     </tr>

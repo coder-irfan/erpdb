@@ -107,6 +107,14 @@
   --mui-mainColorChannels-shadow: var(--mui-mainColorChannels-darkShadow);
 }
 
+.attendance-staff-entry {
+  background-color: color-mix(in srgb, var(--mui-palette-background-paper) 92%, white);
+}
+
+[data-dark] .attendance-staff-entry {
+  background-color: color-mix(in srgb, var(--mui-palette-background-paper) 88%, black);
+}
+
 @layer base {
   *,
   ::before,

@@ -5,6 +5,7 @@ import Typography from '@mui/material/Typography'
 
 import DetailDialog from '@/components/dialogs/DetailDialog'
 import QuickContact from '@/components/common/QuickContact'
+import UserAvatar from '@/components/common/UserAvatar'
 import { formatMetadata } from '@/utils/formatMetadata'
 import { formatStatusLabel } from '@/utils/formatStatusLabel'
 
@@ -26,6 +27,7 @@ const TimesheetDetailDialog = ({ record, open, dictionary, onClose }) => {
       onClose={onClose}
       title={record.staff.full_name}
       subtitle={record.staff.position || record.staff.email}
+      headerAvatar={<UserAvatar user={record.staff} size={48} />}
     >
       <div className='flex flex-col gap-5 sm:gap-6'>
         <Chip
