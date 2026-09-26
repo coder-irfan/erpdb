@@ -298,12 +298,12 @@ const SmtpSettingsTab = ({ dictionary, locale, canUpdate, canTest }) => {
                 <Typography variant='h6'>{dictionary.title}</Typography>
                 <span
                   className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
-                    isDatabaseSmtpActive ? 'bg-successLighter text-success' : 'bg-actionHover text-textSecondary'
+                    isDatabaseSmtpActive ? 'bg-successLighter text-success' : 'bg-warningLighter text-warning'
                   }`}
                 >
                   <span
                     aria-hidden='true'
-                    className={`size-1.5 rounded-full ${isDatabaseSmtpActive ? 'bg-success' : 'bg-textDisabled'}`}
+                    className={`size-1.5 rounded-full ${isDatabaseSmtpActive ? 'bg-success' : 'bg-warning'}`}
                   />
                   {isDatabaseSmtpActive ? dictionary.status.activeLabel : dictionary.status.inactiveLabel}
                 </span>
