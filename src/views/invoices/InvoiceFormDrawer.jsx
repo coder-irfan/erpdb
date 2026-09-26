@@ -192,7 +192,6 @@ const InvoiceFormDrawer = ({ open, invoice, options, locale, dictionary, onClose
             dictionary.tabs?.financial || 'Amounts and status'
           ]}
         >
-          <SectionTitle>{dictionary.tabs?.general || 'Invoice information'}</SectionTitle>
           <Controller
             name='contract_id'
             control={control}
@@ -269,7 +268,6 @@ const InvoiceFormDrawer = ({ open, invoice, options, locale, dictionary, onClose
             </Typography>
             <Typography variant='h6'>{formatCurrency(amountBase, locale, options.baseCurrency)}</Typography>
           </div>
-          <SectionTitle>{dictionary.tabs?.financial || 'Amounts and status'}</SectionTitle>
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             {field('issued_date', dictionary.fields.issueDate, {
               type: 'date',

@@ -3196,7 +3196,7 @@
       "invoiceNumber": "شماره صورتحساب",
       "totalInvoiceAmount": "مبلغ کل صورتحساب",
       "totalAmountPaid": "مبلغ کل پرداخت‌شده",
-      "remainingBalance": "مبلغ باقی‌مانده"
+      "remainingBalance": "باقی‌مانده"
     },
     "placeholders": {
       "contract": "قرارداد را جستجو و انتخاب کنید"

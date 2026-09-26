@@ -3196,7 +3196,7 @@
       "invoiceNumber": "Invoice Number",
       "totalInvoiceAmount": "Total Invoice Amount",
       "totalAmountPaid": "Total Amount Paid",
-      "remainingBalance": "Remaining Amount Due"
+      "remainingBalance": "Remaining"
     },
     "placeholders": {
       "contract": "Search and select a contract"
