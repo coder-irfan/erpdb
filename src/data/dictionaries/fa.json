@@ -3157,8 +3157,7 @@
       "invoiceContract": "صورتحساب و قرارداد",
       "client": "مشتری",
       "issueDue": "تاریخ صدور و سررسید",
-      "amountCurrency": "مبلغ و ارز",
-      "baseAmount": "مبلغ پایه",
+      "amountCurrency": "مبلغ",
       "status": "وضعیت",
       "actions": "عملیات"
     },

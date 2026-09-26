@@ -36,6 +36,8 @@ const defaultStatus = statuses =>
   statuses.find(status => status.value !== 'PAID')?.id ||
   ''
 
+const SectionTitle = ({ children }) => children
+
 const emptyValues = options => {
   const issuedDate = toDateInputValue(new Date())
 
@@ -190,6 +192,7 @@ const InvoiceFormDrawer = ({ open, invoice, options, locale, dictionary, onClose
             dictionary.tabs?.financial || 'Amounts and status'
           ]}
         >
+          <SectionTitle>{dictionary.tabs?.general || 'Invoice information'}</SectionTitle>
           <Controller
             name='contract_id'
             control={control}
@@ -260,13 +263,14 @@ const InvoiceFormDrawer = ({ open, invoice, options, locale, dictionary, onClose
               inputProps: { min: 0, step: '0.0001' }
             })}
           </div>
-          <div className='rounded border border-divider bg-secondaryLighter p-4'>
+          <div className='rounded border border-primary/20 bg-primaryLighter p-4'>
             <Typography variant='caption' color='text.secondary'>
               {dictionary.form.baseAmount.replace('{currency}', options.baseCurrency)}
             </Typography>
             <Typography variant='h6'>{formatCurrency(amountBase, locale, options.baseCurrency)}</Typography>
           </div>
-          <div className='grid grid-cols-3 gap-4 [&>*]:col-span-12'>
+          <SectionTitle>{dictionary.tabs?.financial || 'Amounts and status'}</SectionTitle>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             {field('issued_date', dictionary.fields.issueDate, {
               type: 'date',
               slotProps: { inputLabel: { shrink: true } }

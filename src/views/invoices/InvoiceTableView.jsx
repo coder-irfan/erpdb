@@ -107,11 +107,6 @@ const InvoiceTableView = ({ data, loading, statusUpdating, page, rowsPerPage, lo
             id: 'amount',
             label: dictionary.table.amountCurrency,
             render: invoice => <DualCurrencyAmount amount={invoice.amount} amountBase={invoice.amount_base} currency={invoice.currency} exchangeRate={invoice.exchange_rate} locale={locale} />
-          },
-          {
-            id: 'base-amount',
-            label: dictionary.table.baseAmount,
-            render: invoice => formatCurrency(invoice.amount_base, locale, data.baseCurrency)
           }
         ]}
         emptyState={{
@@ -130,13 +125,12 @@ const InvoiceTableView = ({ data, loading, statusUpdating, page, rowsPerPage, lo
           <th>{dictionary.table.client}</th>
           <th>{dictionary.table.issueDue}</th>
           <th className='text-end'>{dictionary.table.amountCurrency}</th>
-          <th className='text-end'>{dictionary.table.baseAmount}</th>
           <th>{dictionary.table.status}</th>
           <th className='text-end'>{dictionary.table.actions}</th>
         </tr></thead>
         <tbody>
-          {loading ? <TableSkeletonRows columns={7} /> : data.invoices.length === 0 ? (
-            <TableEmptyStateRow colSpan={7} icon='tabler-receipt-off' title={dictionary.empty.title} description={dictionary.empty.description} actionLabel={canCreate ? dictionary.actions.create : null} onAction={canCreate ? onAdd : null} />
+          {loading ? <TableSkeletonRows columns={6} /> : data.invoices.length === 0 ? (
+            <TableEmptyStateRow colSpan={6} icon='tabler-receipt-off' title={dictionary.empty.title} description={dictionary.empty.description} actionLabel={canCreate ? dictionary.actions.create : null} onAction={canCreate ? onAdd : null} />
           ) : data.invoices.map(invoice => {
             const displayStatus = invoice.is_overdue ? 'OVERDUE' : invoice.status.value
 
@@ -161,7 +155,6 @@ const InvoiceTableView = ({ data, loading, statusUpdating, page, rowsPerPage, lo
                 <td className='text-end'>
                   <DualCurrencyAmount amount={invoice.amount} amountBase={invoice.amount_base} currency={invoice.currency} exchangeRate={invoice.exchange_rate} locale={locale} className='items-end' />
                 </td>
-                <td className='whitespace-nowrap text-end font-semibold'>{formatCurrency(invoice.amount_base, locale, data.baseCurrency)}</td>
                 <td><div className='flex min-is-[150px] flex-col items-start gap-1'><Chip size='small' variant='tonal' color={STATUS_COLORS[displayStatus] || 'default'} label={invoice.is_overdue ? dictionary.status.OVERDUE : invoice.status.label} />{invoice.status.value === 'PARTIALLY_PAID' && <Typography variant='caption' color='text.secondary'>{dictionary.fields.remainingBalance || 'Remaining'}: {formatCurrency(invoice.remaining_balance, locale, invoice.currency)}</Typography>}</div></td>
                 <td className='text-end' onClick={event => event.stopPropagation()}>
                   {renderActions(invoice)}

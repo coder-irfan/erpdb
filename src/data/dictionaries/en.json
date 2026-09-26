@@ -3149,8 +3149,7 @@
       "invoiceContract": "Invoice & Contract",
       "client": "Client",
       "issueDue": "Issue & Due Date",
-      "amountCurrency": "Amount & Currency",
-      "baseAmount": "Base Amount",
+      "amountCurrency": "Amount",
       "status": "Status",
       "actions": "Actions"
     },

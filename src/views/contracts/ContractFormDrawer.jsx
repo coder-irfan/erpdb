@@ -442,7 +442,8 @@ const ContractFormDrawer = ({
 
           {targetCategory === 'OTHERS' && (
             <>
-              <div className='grid grid-cols-3 gap-4 [&>*]:col-span-12'>
+              <SectionTitle>{dictionary.form.generalSection}</SectionTitle>
+              <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
                 <Controller
                   name='vendor_id'
                   control={control}
@@ -497,7 +498,7 @@ const ContractFormDrawer = ({
                   }))
                 )}
               </div>
-              <div className='grid grid-cols-3 gap-4 [&>*]:col-span-12'>
+              <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
                 {field('vendor_contact_name', dictionary.fields.vendorRepresentative, { required: true })}
                 {field('vendor_contact_email', dictionary.fields.vendorEmail, { required: true, type: 'email' })}
                 {field('vendor_phone', dictionary.fields.vendorPhone)}
@@ -508,7 +509,8 @@ const ContractFormDrawer = ({
 
           {targetCategory === 'OTHERS' && (
             <>
-              <div className='grid grid-cols-3 gap-4 [&>*]:col-span-12'>
+              <SectionTitle>{dictionary.form.termsSection}</SectionTitle>
+              <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
                 {field('title', dictionary.fields.agreementTitle)}
                 {selectField('contract_type_id', dictionary.fields.contractType, typeOptions)}
                 {selectField('country_id', dictionary.fields.countryJurisdiction, countryOptions)}
@@ -517,7 +519,7 @@ const ContractFormDrawer = ({
                 {selectField('template_id', dictionary.fields.template, formOptions.templates || [])}
                 {legalClausesField}
               </div>
-              <div className='grid grid-cols-3 gap-4 [&>*]:col-span-12'>
+              <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
                 {field('start_date', dictionary.fields.startDate, {
                   type: 'date',
                   slotProps: { inputLabel: { shrink: true } }
@@ -602,6 +604,7 @@ const ContractFormDrawer = ({
 
           {targetCategory === 'OTHERS' && (
             <>
+              <SectionTitle>{dictionary.form.financialSection}</SectionTitle>
               <div className='form-field-full rounded border border-divider p-4'>
                 <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
                 {field('total_amount', dictionary.fields.contractAmount, {

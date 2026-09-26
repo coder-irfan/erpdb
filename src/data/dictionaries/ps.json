@@ -3157,8 +3157,7 @@
       "invoiceContract": "بل او قرارداد",
       "client": "پېرودونکی",
       "issueDue": "د جوړېدو او ورکړې نېټه",
-      "amountCurrency": "اندازه او اسعار",
-      "baseAmount": "بنسټیزه اندازه",
+      "amountCurrency": "اندازه",
       "status": "حالت",
       "actions": "کړنې"
     },
