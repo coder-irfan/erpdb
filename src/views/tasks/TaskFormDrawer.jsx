@@ -274,7 +274,7 @@ const TaskFormDrawer = ({
             />
             {select('status_id', dictionary.fields.status, options.statuses)}
           </div>
-          <div className='grid grid-cols-3 gap-4 [&>*]:col-span-12'>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             {select('priority_id', dictionary.fields.priority, options.priorities)}
             {field('estimated_hours', dictionary.fields.estimatedHours, {
               type: 'number',

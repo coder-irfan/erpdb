@@ -1,6 +1,5 @@
 'use client'
 
-import AvatarGroup from '@mui/material/AvatarGroup'
 import Chip from '@mui/material/Chip'
 import LinearProgress from '@mui/material/LinearProgress'
 import Tooltip from '@mui/material/Tooltip'
@@ -164,16 +163,14 @@ const TaskTableView = ({
                 <td>
                   <div className='min-is-[130px]'>
                     {task.assignees.length ? (
-                      <AvatarGroup
-                        max={5}
-                        className='justify-end [&_.MuiAvatar-root]:size-8 [&_.MuiAvatar-root]:text-xs'
-                      >
-                        {task.assignees.map(assignee => (
+                      <div className='flex items-center gap-1'>
+                        {task.assignees.slice(0, 2).map(assignee => (
                           <Tooltip key={assignee.id} title={`${assignee.staff.full_name} · ${assignee.staff.position}`}>
-                            <UserAvatar user={assignee.staff} size={32} />
+                            <span><UserAvatar user={assignee.staff} size={32} /></span>
                           </Tooltip>
                         ))}
-                      </AvatarGroup>
+                        {task.assignees.length > 2 && <Typography variant='caption' color='text.secondary'>+{task.assignees.length - 2}</Typography>}
+                      </div>
                     ) : (
                       <Typography variant='body2' color='text.secondary'>
                         {dictionary.common.unassigned}

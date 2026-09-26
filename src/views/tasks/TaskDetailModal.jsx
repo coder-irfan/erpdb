@@ -107,7 +107,7 @@ const TaskDetailModal = ({ open, taskId, locale, dictionary, canUpdate, canLogHo
 
             <TabPanel value='overview' className='grow overflow-y-auto !p-4'>
               <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-                <Card variant='outlined' className='md:col-span-2'>
+                <Card className='bg-actionHover shadow-none md:col-span-2'>
                   <CardContent>
                     <div className='mb-4 flex items-center justify-between gap-3'>
                       <Typography variant='h6'>{dictionary.fields.description}</Typography>
@@ -117,7 +117,7 @@ const TaskDetailModal = ({ open, taskId, locale, dictionary, canUpdate, canLogHo
                   </CardContent>
                 </Card>
 
-                <Card variant='outlined'>
+                <Card className='bg-actionHover shadow-none'>
                   <CardContent>
                     <div className='mb-4 flex flex-wrap items-center justify-between gap-2'>
                       <Typography variant='h6'>{dictionary.detail.schedule}</Typography>
@@ -140,7 +140,7 @@ const TaskDetailModal = ({ open, taskId, locale, dictionary, canUpdate, canLogHo
                   </CardContent>
                 </Card>
 
-                <Card variant='outlined'>
+                <Card className='bg-actionHover shadow-none'>
                   <CardContent>
                     <Typography variant='h6' className='mb-4'>{dictionary.detail.people}</Typography>
                     {task.assignees.length ? (

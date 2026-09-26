@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 
-import AvatarGroup from '@mui/material/AvatarGroup'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Chip from '@mui/material/Chip'
@@ -166,7 +165,7 @@ const TaskKanbanView = ({
                             variant='caption'
                             className={task.is_overdue ? 'font-semibold text-error' : 'text-textSecondary'}
                           >
-                            <i className='tabler-calendar-event mie-1' />
+                            <i className='tabler-calendar-event mie-1 text-[11px]' />
                             {task.due_date ? toDateInputValue(task.due_date) : dictionary.common.noDueDate}
                           </Typography>
                         </div>
@@ -208,13 +207,14 @@ const TaskKanbanView = ({
                         )}
                         <div className='flex items-center justify-between'>
                           {task.assignees.length ? (
-                            <AvatarGroup max={5} className='[&_.MuiAvatar-root]:size-7 [&_.MuiAvatar-root]:text-[10px]'>
-                              {task.assignees.map(assignee => (
+                            <div className='flex items-center gap-1'>
+                              {task.assignees.slice(0, 2).map(assignee => (
                                 <Tooltip key={assignee.id} title={assignee.staff.full_name}>
-                                  <UserAvatar user={assignee.staff} size={28} />
+                                  <span><UserAvatar user={assignee.staff} size={28} /></span>
                                 </Tooltip>
                               ))}
-                            </AvatarGroup>
+                              {task.assignees.length > 2 && <Typography variant='caption' color='text.secondary'>+{task.assignees.length - 2}</Typography>}
+                            </div>
                           ) : (
                             <Typography variant='caption' color='text.secondary'>
                               {dictionary.common.unassigned}

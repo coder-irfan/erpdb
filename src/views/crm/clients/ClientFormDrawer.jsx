@@ -30,6 +30,8 @@ const EMPTY = {
   notes: ''
 }
 
+const SectionTitle = ({ children }) => children
+
 const ClientFormDrawer = ({ open, client, staff, countries = [], locale, dictionary, onClose, onSaved }) => {
   const activeCountries = useActiveCountries(open, countries)
 
@@ -123,15 +125,18 @@ const ClientFormDrawer = ({ open, client, staff, countries = [], locale, diction
             dictionary.tabs?.relationship || 'Relationship management'
           ]}
         >
+          <SectionTitle>{dictionary.tabs?.general || 'Client information'}</SectionTitle>
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             {field('company_name', dictionary.fields.company)}
             {field('primary_contact_name', dictionary.fields.contact)}
           </div>
-          <div className='grid grid-cols-3 gap-4 [&>*]:col-span-12'>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             {field('email', dictionary.fields.email, { type: 'email' })}
             {field('phone', dictionary.fields.phone)}
             {field('tax_number', dictionary.fields.tax)}
           </div>
+          {field('address', dictionary.fields.address, { multiline: true, minRows: 3 })}
+          <SectionTitle>{dictionary.tabs?.relationship || 'Relationship management'}</SectionTitle>
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             <Controller
               name='account_manager_id'
@@ -177,7 +182,6 @@ const ClientFormDrawer = ({ open, client, staff, countries = [], locale, diction
               )}
             />
           </div>
-          {field('address', dictionary.fields.address, { multiline: true, minRows: 3 })}
           <Controller
             name='country_id'
             control={control}

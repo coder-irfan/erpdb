@@ -231,7 +231,7 @@ const ClientTableView = ({
                         label={formatStatusLabel(client.status, dictionary.status[client.status])}
                       />
                     </td>
-                    <td className='text-end font-semibold text-success'>
+                    <td className='text-end font-semibold' style={{ color: 'var(--mui-palette-text-primary)' }}>
                       {formatCurrency(client.total_revenue, locale, currencyCode)}
                     </td>
                     <td className='text-end' onClick={event => event.stopPropagation()}>

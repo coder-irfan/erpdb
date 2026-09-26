@@ -430,7 +430,7 @@ const TaskCollaborationPanels = ({ task, locale, dictionary, detailPermissions, 
     <>
       <div className='grid grid-cols-1 gap-4 lg:grid-cols-2'>
         {showSubtasks && (
-          <Card variant='outlined'>
+          <Card className='bg-actionHover shadow-none'>
             <CardContent>
               <div className='mb-3 flex items-center justify-between gap-3'>
                 <Typography variant='h6'>{dictionary.collaboration.subtasks}</Typography>
@@ -490,7 +490,7 @@ const TaskCollaborationPanels = ({ task, locale, dictionary, detailPermissions, 
         )}
 
         {showAttachments && (
-          <Card variant='outlined'>
+          <Card className='bg-actionHover shadow-none'>
             <CardContent>
               <Typography variant='h6' className='mb-3'>
                 {dictionary.collaboration.attachments}
@@ -623,7 +623,7 @@ const TaskCollaborationPanels = ({ task, locale, dictionary, detailPermissions, 
         )}
 
         {showComments && (
-          <Card variant='outlined'>
+          <Card className='bg-actionHover shadow-none'>
             <CardContent>
               <Typography variant='h6' className='mb-3'>
                 {dictionary.collaboration.comments}
@@ -686,7 +686,7 @@ const TaskCollaborationPanels = ({ task, locale, dictionary, detailPermissions, 
         )}
 
         {showComments && (
-          <Card variant='outlined'>
+          <Card className='bg-actionHover shadow-none'>
             <CardContent>
               <Typography variant='h6' className='mb-3'>
                 {dictionary.collaboration.activity}
