@@ -27,7 +27,7 @@ import NativeDateTimeInput from '@/components/inputs/NativeDateTimeInput'
 import PhoneNumber from '@/components/common/PhoneNumber'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
 import { useCurrency } from '@/contexts/CurrencyContext'
-import { formatCurrency as formatNativeCurrency, toFiniteNumber } from '@/utils/formatCurrency'
+import { toFiniteNumber } from '@/utils/formatCurrency'
 import { formatStatusLabel } from '@/utils/formatStatusLabel'
 import { EMPTY_TABLE_CELL } from '@/libs/tableCell'
 import ContractFormDrawer from '@/views/contracts/ContractFormDrawer'
@@ -538,17 +538,10 @@ const HrmReportsView = ({
     </div>
   )
 
-  const payrollAmount = (row, amountKey, originalKey, className = '') => (
-    <div className={className}>
-      <Typography className='whitespace-nowrap font-medium'>
-        {formatCurrency(row[amountKey], locale, REPORT_BASE_CURRENCY)}
-      </Typography>
-      {row.original_currency !== REPORT_BASE_CURRENCY && (
-        <Typography variant='caption' color='text.secondary' className='whitespace-nowrap'>
-          {formatNativeCurrency(row[originalKey], locale, row.original_currency)}
-        </Typography>
-      )}
-    </div>
+  const payrollAmount = (row, amountKey) => (
+    <Typography className='whitespace-nowrap font-medium'>
+      {formatCurrency(row[amountKey], locale, REPORT_BASE_CURRENCY)}
+    </Typography>
   )
 
   const contractActions = row => {
@@ -665,22 +658,22 @@ const HrmReportsView = ({
         {
           id: 'base',
           label: dictionary.table.baseSalary,
-          render: row => payrollAmount(row, 'base_salary', 'original_base_salary')
+          render: row => payrollAmount(row, 'base_salary')
         },
         {
           id: 'allowances',
           label: dictionary.table.allowances,
-          render: row => payrollAmount(row, 'allowances', 'original_allowances')
+          render: row => payrollAmount(row, 'allowances')
         },
         {
           id: 'deductions',
           label: dictionary.table.deductions,
-          render: row => payrollAmount(row, 'deductions', 'original_deductions')
+          render: row => payrollAmount(row, 'deductions')
         },
         {
           id: 'net',
           label: dictionary.table.netPayout,
-          render: row => payrollAmount(row, 'net_payout', 'original_net_payout')
+          render: row => payrollAmount(row, 'net_payout')
         }
       ]
     }
@@ -756,10 +749,10 @@ const HrmReportsView = ({
                 <tr key={row.id}>
                   <td>{staffCell(row)}</td>
                   <td>{formatMonth(row.period)}</td>
-                  <td className='text-end'>{payrollAmount(row, 'base_salary', 'original_base_salary')}</td>
-                  <td className='text-end'>{payrollAmount(row, 'allowances', 'original_allowances')}</td>
-                  <td className='text-end text-warning'>{payrollAmount(row, 'deductions', 'original_deductions')}</td>
-                  <td className='text-end text-success'>{payrollAmount(row, 'net_payout', 'original_net_payout')}</td>
+                  <td className='text-end'>{payrollAmount(row, 'base_salary')}</td>
+                  <td className='text-end'>{payrollAmount(row, 'allowances')}</td>
+                  <td className='text-end text-warning'>{payrollAmount(row, 'deductions')}</td>
+                  <td className='text-end text-success'>{payrollAmount(row, 'net_payout')}</td>
                   <td>
                     <Chip
                       size='small'
