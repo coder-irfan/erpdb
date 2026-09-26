@@ -442,7 +442,6 @@ const ContractFormDrawer = ({
 
           {targetCategory === 'OTHERS' && (
             <>
-              <SectionTitle>{dictionary.form.generalSection}</SectionTitle>
               <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
                 <Controller
                   name='vendor_id'
@@ -509,7 +508,6 @@ const ContractFormDrawer = ({
 
           {targetCategory === 'OTHERS' && (
             <>
-              <SectionTitle>{dictionary.form.termsSection}</SectionTitle>
               <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
                 {field('title', dictionary.fields.agreementTitle)}
                 {selectField('contract_type_id', dictionary.fields.contractType, typeOptions)}
@@ -604,44 +602,43 @@ const ContractFormDrawer = ({
 
           {targetCategory === 'OTHERS' && (
             <>
-              <SectionTitle>{dictionary.form.financialSection}</SectionTitle>
               <div className='form-field-full rounded border border-divider p-4'>
                 <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
-                {field('total_amount', dictionary.fields.contractAmount, {
-                  type: 'number',
-                  inputProps: { min: 0, step: '0.01' }
-                })}
-                <Controller
-                  name='currency'
-                  control={control}
-                  render={({ field }) => (
-                    <CustomTextField {...field} select label={dictionary.fields.currency}>
-                      <MenuItem value='AFN'>AFN</MenuItem>
-                      <MenuItem value='USD'>USD</MenuItem>
-                    </CustomTextField>
-                  )}
-                />
-                {field('exchange_rate', dictionary.fields.exchangeRate, {
-                  type: 'number',
-                  inputProps: { min: 0, step: '0.0001' }
-                })}
-                <Controller
-                  name='auto_renew'
-                  control={control}
-                  render={({ field }) => (
-                    <FormControlLabel
-                      className='m-0 min-bs-10 self-center'
-                      control={
-                        <Switch
-                          checked={Boolean(field.value)}
-                          onChange={event => field.onChange(event.target.checked)}
-                        />
-                      }
-                      label={dictionary.fields.autoRenew}
-                    />
-                  )}
-                />
-              </div>
+                  {field('total_amount', dictionary.fields.contractAmount, {
+                    type: 'number',
+                    inputProps: { min: 0, step: '0.01' }
+                  })}
+                  <Controller
+                    name='currency'
+                    control={control}
+                    render={({ field }) => (
+                      <CustomTextField {...field} select label={dictionary.fields.currency}>
+                        <MenuItem value='AFN'>AFN</MenuItem>
+                        <MenuItem value='USD'>USD</MenuItem>
+                      </CustomTextField>
+                    )}
+                  />
+                  {field('exchange_rate', dictionary.fields.exchangeRate, {
+                    type: 'number',
+                    inputProps: { min: 0, step: '0.0001' }
+                  })}
+                  <Controller
+                    name='auto_renew'
+                    control={control}
+                    render={({ field }) => (
+                      <FormControlLabel
+                        className='m-0 min-bs-10 self-center'
+                        control={
+                          <Switch
+                            checked={Boolean(field.value)}
+                            onChange={event => field.onChange(event.target.checked)}
+                          />
+                        }
+                        label={dictionary.fields.autoRenew}
+                      />
+                    )}
+                  />
+                </div>
               </div>
             </>
           )}
