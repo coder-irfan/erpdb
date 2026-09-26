@@ -213,6 +213,7 @@ const StaffDrawer = ({ open, staff, users, locale, dictionary, baseCurrency, onC
           <FormSectionCards
             labels={[dictionary.sections.personal, dictionary.sections.employment, dictionary.sections.guarantor]}
           >
+            <SectionTitle>{dictionary.sections.personal}</SectionTitle>
             <Controller
               name='user_id'
               control={control}
@@ -221,6 +222,7 @@ const StaffDrawer = ({ open, staff, users, locale, dictionary, baseCurrency, onC
                   {...field}
                   fullWidth
                   select
+                  className='form-field-full'
                   label={dictionary.fields.systemUser}
                   value={field.value || ''}
                   onChange={event => handleSystemUserChange(event.target.value)}
@@ -236,8 +238,6 @@ const StaffDrawer = ({ open, staff, users, locale, dictionary, baseCurrency, onC
               )}
             />
 
-            <SectionTitle>{dictionary.sections.personal}</SectionTitle>
-
             <div className='grid grid-cols-12 gap-5 [&>*]:col-span-12 md:[&>*]:col-span-4'>
               <CustomTextField fullWidth label={dictionary.fields.firstName} {...fieldProps('first_name')} />
               <CustomTextField fullWidth label={dictionary.fields.lastName} {...fieldProps('last_name')} />
@@ -251,6 +251,7 @@ const StaffDrawer = ({ open, staff, users, locale, dictionary, baseCurrency, onC
                 fullWidth
                 multiline
                 minRows={2}
+                className='form-field-full'
                 label={dictionary.fields.address}
                 {...fieldProps('address')}
               />
