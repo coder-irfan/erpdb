@@ -189,15 +189,6 @@ const SupportFeedbackView = ({ dictionary, locale, direction, canCreate }) => {
 
         <form className='flex flex-col gap-5' onSubmit={handleSubmit} noValidate>
           <section data-tour='support-request' className='rounded-lg bg-actionHover p-4 sm:p-5'>
-            <div className='mb-4'>
-              <Typography variant='subtitle1' className='font-semibold'>
-                {dictionary.sections.request}
-              </Typography>
-              <Typography variant='body2' color='text.secondary'>
-                {dictionary.sections.requestDescription}
-              </Typography>
-            </div>
-
             <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
               <CustomTextField
                 select
@@ -307,14 +298,6 @@ const SupportFeedbackView = ({ dictionary, locale, direction, canCreate }) => {
           </section>
 
           <section data-tour='support-description' className='rounded-lg bg-actionHover p-4 sm:p-5'>
-            <div className='mb-4'>
-              <Typography variant='subtitle1' className='font-semibold'>
-                {dictionary.sections.details}
-              </Typography>
-              <Typography variant='body2' color='text.secondary'>
-                {dictionary.sections.detailsDescription}
-              </Typography>
-            </div>
             <RichTextEditor
               value={form.description}
               onChange={value => {
@@ -333,14 +316,6 @@ const SupportFeedbackView = ({ dictionary, locale, direction, canCreate }) => {
             data-tour='support-attachment'
             className='rounded-lg border border-divider bg-actionHover p-4 sm:p-5'
           >
-            <div className='mb-4'>
-              <Typography variant='subtitle1' className='font-semibold'>
-                {dictionary.sections.attachment}
-              </Typography>
-              <Typography variant='body2' color='text.secondary'>
-                {dictionary.sections.attachmentDescription}
-              </Typography>
-            </div>
             <FileUpload
               compact
               value={attachment?.url || null}
