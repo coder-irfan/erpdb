@@ -76,21 +76,21 @@ const FinanceLoanStatsCards = ({ summary, loanType, locale, loading }) => {
         <Card key={card.label} className='min-w-[265px] snap-start xl:min-w-0 border border-divider/70 shadow-sm'>
           <CardContent className='flex items-center justify-between gap-4'>
             <div className='min-is-0'>
-              <Typography variant='body2' color='text.secondary' className='truncate'>
+              <Typography color='text.secondary' className='text-sm md:text-base font-semibold truncate'>
                 {card.label}
               </Typography>
               {loading ? (
                 <Skeleton variant='rounded' width={120} height={29} className='mt-1' />
               ) : (
-                <Typography variant='h5' className='mt-1 truncate'>
+                <Typography variant='h4' className='mt-1 truncate'>
                   {card.count
                     ? Number(summary[card.key] || 0).toLocaleString(locale)
                     : formatCurrency(summary[card.key], locale, 'AFN')}
                 </Typography>
               )}
             </div>
-            <span className={`flex size-11 shrink-0 items-center justify-center rounded ${card.tone}`}>
-              <i className={`${card.icon} text-2xl`} />
+            <span className={`flex size-12 shrink-0 items-center justify-center rounded ${card.tone}`}>
+              <i className={`${card.icon} text-xl lg:text-2xl`} />
             </span>
           </CardContent>
         </Card>

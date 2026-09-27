@@ -11,7 +11,6 @@ import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 import TableSkeletonRows from '@/components/table/TableSkeletonRows'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
 import { useCurrency } from '@/contexts/CurrencyContext'
-import { toDateInputValue } from '@/utils/contractDuration'
 
 import tableStyles from '@core/styles/table.module.css'
 
@@ -138,7 +137,6 @@ const FinanceExpenseTable = ({
         )}
         renderMobileActions={renderActions}
         mobileMetadata={[
-          { id: 'date', label: dictionary.table.date, render: expense => toDateInputValue(expense.expense_date) },
           {
             id: 'quantity',
             label: dictionary.table.quantity,
@@ -172,7 +170,6 @@ const FinanceExpenseTable = ({
               <tr>
                 <th>{dictionary.table.details}</th>
                 <th>{dictionary.table.type}</th>
-                <th>{dictionary.table.date}</th>
                 <th>{dictionary.table.quantity}</th>
                 <th className='text-end'>{dictionary.table.subtotal}</th>
                 <th>{dictionary.table.status}</th>
@@ -181,10 +178,10 @@ const FinanceExpenseTable = ({
             </thead>
             <tbody>
               {loading ? (
-                <TableSkeletonRows columns={7} />
+                <TableSkeletonRows columns={6} />
               ) : data.expenses.length === 0 ? (
                 <TableEmptyStateRow
-                  colSpan={7}
+                  colSpan={6}
                   icon='tabler-receipt-off'
                   title={dictionary.empty.title}
                   description={dictionary.empty.description}
@@ -227,11 +224,6 @@ const FinanceExpenseTable = ({
                         label={expense.expense_type.label}
                         {...typeChipProps(expense.expense_type)}
                       />
-                    </td>
-                    <td>
-                      <Typography variant='body2' className='min-is-[105px] whitespace-nowrap'>
-                        {toDateInputValue(expense.expense_date)}
-                      </Typography>
                     </td>
                     <td>
                       <Typography variant='body2' className='min-is-[170px] whitespace-nowrap'>

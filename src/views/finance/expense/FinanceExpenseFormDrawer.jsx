@@ -196,7 +196,6 @@ const FinanceExpenseFormDrawer = ({ open, expense, options, locale, dictionary, 
             dictionary.tabs?.payment || 'Payment and evidence'
           ]}
         >
-          <SectionTitle>{dictionary.tabs?.general || 'Expense information'}</SectionTitle>
           <div className='flex items-center justify-between gap-3 rounded border border-divider p-3'>
             <div>
               <Typography variant='caption' color='text.secondary'>
@@ -258,7 +257,6 @@ const FinanceExpenseFormDrawer = ({ open, expense, options, locale, dictionary, 
             minRows: 3
           })}
 
-          <SectionTitle>{dictionary.tabs?.payment || 'Payment and evidence'}</SectionTitle>
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             {relationField(
               'spent_by_id',
