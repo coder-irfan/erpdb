@@ -47,7 +47,7 @@ const TaskHoursDialog = ({ open, task, locale, dictionary, onClose, onSaved }) =
       onClose={isSubmitting ? undefined : onClose}
       fullWidth
       maxWidth='sm'
-      PaperProps={{ className: 'form-dialog-paper' }}
+      PaperProps={{ className: 'form-dialog-paper w-[calc(100%-32px)] max-w-[500px]' }}
     >
       <DialogTitle className='flex items-start justify-between gap-3'>
         <div>

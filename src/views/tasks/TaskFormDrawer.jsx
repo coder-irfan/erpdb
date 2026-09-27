@@ -292,7 +292,7 @@ const TaskFormDrawer = ({
             })}
           </div>
           {task && (
-            <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+            <div className='col-span-12 grid grid-cols-12 gap-4 [&>*]:col-span-12'>
               {field('actual_hours', dictionary.fields.actualHours, {
                 type: 'number',
                 disabled: true,

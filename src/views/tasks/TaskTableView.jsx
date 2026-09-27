@@ -122,9 +122,9 @@ const TaskTableView = ({
             <th>{dictionary.table.task}</th>
             <th>{dictionary.table.assignees}</th>
             <th>{dictionary.table.priority}</th>
-            <th>{dictionary.table.status}</th>
             <th>{dictionary.table.dueDate}</th>
             <th>{dictionary.table.hours}</th>
+            <th>{dictionary.table.status}</th>
             <th className='text-end'>{dictionary.table.actions}</th>
           </tr>
         </thead>
@@ -182,9 +182,6 @@ const TaskTableView = ({
                   <Chip size='small' variant='tonal' label={task.priority.label} {...optionChipProps(task.priority)} />
                 </td>
                 <td>
-                  <Chip size='small' variant='tonal' label={task.status.label} {...optionChipProps(task.status)} />
-                </td>
-                <td>
                   <div className='min-is-[120px]'>
                     <Typography variant='body2' className={task.is_overdue ? 'font-medium text-error' : ''}>
                       {task.due_date ? toDateInputValue(task.due_date) : dictionary.common.noDueDate}
@@ -208,6 +205,9 @@ const TaskTableView = ({
                     </div>
                     <LinearProgress variant='determinate' value={Math.min(100, task.progress)} color={task.progress > 100 ? 'error' : 'primary'} className='bs-1.5 rounded' />
                   </div>
+                </td>
+                <td>
+                  <Chip size='small' variant='tonal' label={task.status.label} {...optionChipProps(task.status)} />
                 </td>
                 <td className='text-end' onClick={event => event.stopPropagation()}>
                   {renderActions(task)}

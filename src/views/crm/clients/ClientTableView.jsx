@@ -110,11 +110,6 @@ const ClientTableView = ({
         renderMobileActions={renderActions}
         mobileMetadata={[
           {
-            id: 'manager',
-            label: dictionary.table.manager,
-            render: client => client.account_manager?.full_name || '—'
-          },
-          {
             id: 'metrics',
             label: dictionary.table.metrics,
             render: client =>
@@ -139,19 +134,18 @@ const ClientTableView = ({
             <thead>
               <tr>
                 <th>{dictionary.table.company}</th>
-                <th>{dictionary.table.manager}</th>
                 <th>{dictionary.table.metrics}</th>
-                <th>{dictionary.table.status}</th>
                 <th className='text-end'>{dictionary.table.revenue}</th>
+                <th>{dictionary.table.status}</th>
                 <th className='text-end'>{dictionary.table.actions}</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                <TableSkeletonRows columns={6} />
+                <TableSkeletonRows columns={5} />
               ) : data.clients.length === 0 ? (
                 <TableEmptyStateRow
-                  colSpan={6}
+                  colSpan={5}
                   icon='tabler-building-off'
                   title={dictionary.empty.title}
                   description={dictionary.empty.description}
@@ -188,20 +182,6 @@ const ClientTableView = ({
                       </div>
                     </td>
                     <td>
-                      {client.account_manager ? (
-                        <div>
-                          <Typography variant='body2' className='font-medium'>
-                            {client.account_manager.full_name}
-                          </Typography>
-                          <Typography variant='caption' color='text.secondary'>
-                            {client.account_manager.position}
-                          </Typography>
-                        </div>
-                      ) : (
-                        '—'
-                      )}
-                    </td>
-                    <td>
                       <div className='flex flex-wrap gap-2'>
                         <MetricChip
                           icon='tabler-briefcase'
@@ -223,6 +203,9 @@ const ClientTableView = ({
                         />
                       </div>
                     </td>
+                    <td className='text-end font-semibold' style={{ color: 'var(--mui-palette-text-primary)' }}>
+                      {formatCurrency(client.total_revenue, locale, currencyCode)}
+                    </td>
                     <td>
                       <Chip
                         size='small'
@@ -230,9 +213,6 @@ const ClientTableView = ({
                         color={client.status === 'ACTIVE' ? 'success' : 'secondary'}
                         label={formatStatusLabel(client.status, dictionary.status[client.status])}
                       />
-                    </td>
-                    <td className='text-end font-semibold' style={{ color: 'var(--mui-palette-text-primary)' }}>
-                      {formatCurrency(client.total_revenue, locale, currencyCode)}
                     </td>
                     <td className='text-end' onClick={event => event.stopPropagation()}>
                       {renderActions(client)}
