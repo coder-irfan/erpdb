@@ -45,10 +45,10 @@ const ProjectStatsCards = ({ summary, locale, currency, dictionary }) => {
         <Card key={card.title} className='min-w-[265px] snap-start xl:min-w-0 border border-divider/70 shadow-sm'>
           <CardContent className='flex items-start justify-between gap-4'>
             <div className='min-is-0'>
-              <Typography color='text.secondary' className='text-sm md:text-base font-semibold truncate'>
+              <Typography color='text.secondary' className='text-sm font-semibold truncate'>
                 {card.title}
               </Typography>
-              <Typography variant='h4' className='mt-1 truncate'>
+              <Typography variant='h5' className='mt-1 truncate'>
                 {card.value}
               </Typography>
             </div>

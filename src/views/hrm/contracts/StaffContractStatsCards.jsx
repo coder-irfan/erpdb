@@ -40,7 +40,7 @@ const StaffContractStatsCards = ({ summary, locale, currency, dictionary }) => {
               <Typography className='text-sm font-semibold md:text-base' color='text.secondary'>
                 {card.label}
               </Typography>
-              <Typography variant='h4' className='mt-1 truncate'>
+              <Typography variant='h5' className='mt-1 truncate'>
                 {card.money
                   ? formatCurrency(summary?.[card.key], locale, currency)
                   : toFiniteNumber(summary?.[card.key])}

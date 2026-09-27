@@ -50,7 +50,7 @@ const translations = {
       addTitle: 'Create Project',
       editTitle: 'Edit Project',
       description: 'Set the project scope, ownership, timeline, and locked financial values.',
-      basePreview: 'Base amount ({currency})',
+      basePreview: 'Base amount — {currency}',
       optional: 'Optional'
     },
     fields: {
@@ -209,7 +209,7 @@ const fa = {
     addTitle: 'ایجاد پروژه',
     editTitle: 'ویرایش پروژه',
     description: 'محدوده، مسئولیت، زمان‌بندی و ارزش‌های مالی تثبیت‌شده پروژه را تعیین کنید.',
-    basePreview: 'مبلغ پایه ({currency})',
+      basePreview: 'مبلغ پایه — {currency}',
     optional: 'اختیاری'
   },
   fields: {
@@ -367,7 +367,7 @@ const ps = {
     addTitle: 'پروژه جوړول',
     editTitle: 'پروژه سمول',
     description: 'د پروژې حدود، مسئولیت، مهالوېش او تثبیت شوي مالي ارزښتونه وټاکئ.',
-    basePreview: 'بنسټیزه اندازه ({currency})',
+      basePreview: 'بنسټیزه اندازه — {currency}',
     optional: 'اختیاري'
   },
   fields: {

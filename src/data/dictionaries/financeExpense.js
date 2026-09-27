@@ -49,7 +49,7 @@ const translations = {
       description: 'Record the expense scope, receipt, and locked transaction values.',
       calculation: 'Live Calculation',
       subtotalPreview: 'Transaction subtotal',
-      basePreview: 'Base amount ({currency})',
+      basePreview: 'Base amount — {currency}',
       usdPreview: 'USD equivalent',
       statusManagedHint: 'New and revised expenses enter Pending Approval.'
     },

@@ -48,7 +48,7 @@ const translations = {
       editTitle: 'Edit Income',
       description: 'Record the source, linked records, and locked transaction values.',
       paymentPreview: 'Payment Summary',
-      basePreview: 'Base amount ({currency})',
+      basePreview: 'Base amount — {currency}',
       usdPreview: 'USD equivalent',
       derivedStatus: 'Calculated status'
     },

@@ -357,7 +357,7 @@
     },
     "acceptInvite": {
       "metadataTitle": "Accept Invitation",
-      "metadataDescription": "Activate your ERP account",
+      "metadataDescription": "Activate your account",
       "title": "Activate Your Account",
       "description": "Review your details and create a secure password to complete your invitation.",
       "invalidTitle": "Invitation Link Unavailable",
@@ -407,57 +407,57 @@
   },
   "setupBranding": {
     "tabs": {
-      "theme": "Theme & Appearance",
+      "theme": "Colors",
       "general": "General Info",
-      "localization": "Localization & Policy",
-      "branding": "Branding & Assets",
-      "signatories": "Legal Signatories"
+      "localization": "Currency & Work Hours",
+      "branding": "Logo & Images",
+      "signatories": "Authorized Signers"
     },
     "sections": {
       "themeTitle": "Theme and appearance",
-      "themeDescription": "Customize the primary and secondary colors used throughout the application.",
+      "themeDescription": "Set the main colors for the system.",
       "generalTitle": "Company information",
-      "generalDescription": "Maintain the legal identity and primary contact details used throughout the system.",
+      "generalDescription": "Enter your company name and main contact details.",
       "localizationTitle": "Localization and operating policy",
-      "localizationDescription": "Configure reporting currency, exchange rate, and the default work schedule.",
+      "localizationDescription": "Set the main currency, exchange rate, and work hours.",
       "brandingTitle": "Branding and media assets",
-      "brandingDescription": "Manage the images used on letterheads, navigation, browser tabs, and official documents.",
+      "brandingDescription": "Set the logo and images used in the system and documents.",
       "signatoriesTitle": "Authorized signatory",
-      "signatoriesDescription": "Identify the person authorized to sign company documents."
+      "signatoriesDescription": "Choose who can sign company documents."
     },
     "workHoursTitle": "Default Work Hours",
-    "workHoursDescription": "These times automatically pre-fill attendance check-in and check-out fields.",
+    "workHoursDescription": "These times fill attendance check-in and check-out automatically.",
     "currencyTitle": "Currency & Exchange Rate",
-    "currencyDescription": "Choose the reporting currency and the number of AFN equal to one USD.",
+    "currencyDescription": "Choose the main currency and AFN value of one USD.",
     "companyLogo": "Company Letterhead Logo",
     "signatoryStamp": "Authorized Signature / Stamp",
     "saveAll": "Save Company Settings",
     "cancel": "Cancel",
     "discard": "Discard",
     "keepEditing": "Keep Editing",
-    "discardChangesTitle": "Discard Unsaved Settings",
-    "discardChangesMessage": "You have unsaved configuration changes. Are you sure you want to discard them and revert to saved settings?",
+    "discardChangesTitle": "Discard Changes",
+    "discardChangesMessage": "You have unsaved changes. Discard them?",
     "lightLogo": "Light Mode Logo",
     "lightLogoDescription": "Displayed on light backgrounds and in light mode.",
     "darkLogo": "Dark Mode Logo",
     "darkLogoDescription": "Displayed on dark backgrounds and in dark mode.",
     "favicon": "Favicon",
-    "faviconDescription": "Displayed in browser tabs and saved bookmarks.",
+    "faviconDescription": "Shown in browser tabs and saved links.",
     "faviconFileHint": "ICO, PNG, or SVG up to {maxSizeMB} MB",
     "faviconUnsupportedType": "Only ICO, PNG, and SVG favicon files are supported.",
     "faviconPreviewAlt": "Favicon preview",
     "save": "Save Branding",
     "saving": "Saving...",
-    "saved": "Branding settings saved successfully.",
-    "saveFailed": "Branding settings could not be saved. Please try again.",
+    "saved": "Logo settings saved.",
+    "saveFailed": "Could not save logo settings. Try again.",
     "invalidLogoPath": "Select valid uploaded logo and favicon files.",
     "fields": {
       "primaryColor": "Primary Color",
       "secondaryColor": "Secondary Color",
-      "primaryColorLight": "Primary Color (Light Mode)",
-      "secondaryColorLight": "Secondary Color (Light Mode)",
-      "primaryColorDark": "Primary Color (Dark Mode)",
-      "secondaryColorDark": "Secondary Color (Dark Mode)",
+      "primaryColorLight": "Primary Color — Light",
+      "secondaryColorLight": "Secondary Color — Light",
+      "primaryColorDark": "Primary Color — Dark",
+      "secondaryColorDark": "Secondary Color — Dark",
       "appName": "Application Name",
       "companyName": "Company Legal Name",
       "companyEmail": "Company Email",
@@ -467,15 +467,15 @@
       "signatoryName": "Authorized Signatory Name",
       "signatoryTitle": "Authorized Signatory Title",
       "baseCurrency": "Base Currency",
-      "exchangeRate": "USD/AFN Exchange Rate (1 USD = AFN)",
+      "exchangeRate": "USD/AFN Exchange Rate",
       "workStart": "Work Start Time",
       "workEnd": "Work End Time"
     },
     "validation": {
       "themeColorInvalid": "Enter valid primary and secondary theme colors.",
-      "companyNameRequired": "Company legal name is required.",
-      "workEndAfterStart": "Work end time must be later than work start time.",
-      "exchangeRatePositive": "The USD/AFN exchange rate must be greater than zero."
+      "companyNameRequired": "Enter the company name.",
+      "workEndAfterStart": "End time must be after start time.",
+      "exchangeRatePositive": "Exchange rate must be greater than zero."
     },
     "theme": {
       "lightThemeTitle": "Light Theme Colors",
@@ -514,14 +514,14 @@
   },
   "emailSettings": {
     "menuTitle": "Email Settings",
-    "title": "Email & SMTP Settings",
-    "description": "Configure the SMTP account used for password resets, invitations, and system notifications.",
+    "title": "Email Settings",
+    "description": "Set the email account for password resets, invitations, and alerts.",
     "loading": "Loading SMTP settings...",
     "sections": {
       "connection": "Server connection",
-      "connectionDescription": "Enter the credentials provided by your email service.",
+      "connectionDescription": "Enter the details from your email provider.",
       "sender": "Sender identity",
-      "senderDescription": "Choose the name and address recipients will see.",
+      "senderDescription": "Choose the name and email people will see.",
       "delivery": "Security and delivery",
       "testing": "Test and apply"
     },
@@ -538,27 +538,27 @@
     },
     "hints": {
       "secure": "Usually enabled for port 465 and disabled for STARTTLS on port 587.",
-      "password": "Leave the masked value unchanged to keep the saved password.",
-      "active": "When disabled, notification delivery falls back to the server environment settings.",
-      "recipient": "The test uses your current entries without saving them."
+      "password": "Leave this as it is to keep the saved password.",
+      "active": "If off, system email uses the server email settings.",
+      "recipient": "The test uses these details without saving them."
     },
     "safety": {
-      "criticalWarning": "Warning: SMTP settings control system-wide email delivery (password resets, invoices, notifications). Test connections before saving.",
-      "compactNotice": "These settings affect all system emails. Test credential changes before saving.",
+      "criticalWarning": "Warning: These settings control all system emails. Test before saving.",
+      "compactNotice": "These settings affect all system emails. Test changes before saving.",
       "credentialsModified": "Credentials modified. Please run ‘Send Test Email’ to verify the connection before saving.",
       "credentialsValidated": "Connection verified for the updated credentials. You can now save your changes."
     },
     "confirmation": {
-      "title": "Confirm SMTP Settings Update",
-      "message": "Updating these settings will immediately change how system emails (invoices, alerts, password resets) are dispatched. Are you sure you want to proceed?",
+      "title": "Confirm Email Settings",
+      "message": "This changes how system emails are sent. Continue?",
       "confirm": "Confirm & Apply",
       "cancel": "Cancel"
     },
     "status": {
       "activeLabel": "Active",
-      "inactiveLabel": "Inactive / ENV Fallback",
-      "active": "Dynamic SMTP is active. System email will use this database configuration.",
-      "inactive": "Dynamic SMTP is inactive. System email will use the server environment fallback."
+      "inactiveLabel": "Off — Server Email",
+      "active": "Email settings are on. System email uses these details.",
+      "inactive": "Email settings are off. System email uses server settings."
     },
     "actions": {
       "save": "Save Changes",
@@ -573,15 +573,15 @@
       "saveFailed": "SMTP settings could not be saved. Please try again.",
       "loadFailed": "SMTP settings could not be loaded.",
       "networkError": "The request could not reach the server. Check your connection and try again.",
-      "invalidForm": "Complete all SMTP fields and enter a valid From email address.",
+      "invalidForm": "Complete all email fields and enter a valid sender email.",
       "invalidRecipient": "Enter a valid test recipient email address.",
-      "testRequired": "Test the updated credentials successfully before saving.",
+      "testRequired": "Test the new details before saving.",
       "testSuccess": "Test email sent successfully to {email}.",
-      "testFailed": "The SMTP connection test failed. Review the saved settings and try again.",
-      "authenticationFailed": "SMTP authentication failed. Check the username, app password, and provider access settings.",
-      "connectionFailed": "The SMTP server could not be reached or timed out. Check the host, port, TLS setting, firewall, and DNS.",
+      "testFailed": "Email test failed. Check the saved settings and try again.",
+      "authenticationFailed": "Email sign-in failed. Check the username, app password, and access settings.",
+      "connectionFailed": "Could not reach the email server. Check the host, port, security setting, firewall, and DNS.",
       "addressRejected": "The SMTP server rejected the sender or recipient email address.",
-      "decryptionError": "The saved SMTP password could not be decrypted. Restore the encryption key or enter and save the password again.",
+      "decryptionError": "Could not read the saved email password. Restore the encryption key or save the password again.",
       "inactive": "SMTP settings are inactive. Enable them before sending a test email.",
       "notConfigured": "Save a complete SMTP configuration before sending a test email.",
       "encryptionNotConfigured": "SMTP encryption is not configured on the server. Set a stable SMTP_ENCRYPTION_KEY.",
@@ -589,7 +589,7 @@
     },
     "drawer": {
       "title": "SMTP Connection Failed",
-      "description": "Use these diagnostic details to review the connection configuration.",
+      "description": "Use these details to check the connection.",
       "diagnosticCode": "Diagnostic code",
       "unknownCode": "SMTP_TEST_FAILED"
     },
@@ -1043,8 +1043,8 @@
       "joinDate": "Joining Date",
       "contractPeriod": "Contract Period",
       "status": "Staff Status",
-      "systemUser": "Linked System User",
-      "noSystemUser": "No system user",
+      "systemUser": "Login Account",
+      "noSystemUser": "No login account",
       "guarantorName": "Guarantor Name",
       "guarantorPhone": "Guarantor Phone",
       "guarantorLicense": "Guarantor License / ID",
@@ -1096,12 +1096,12 @@
     "drawer": {
       "addTitle": "Add New Staff",
       "editTitle": "Edit Staff",
-      "description": "Complete the employee record using English data entries."
+      "description": "Enter the staff details in English."
     },
     "details": {
       "title": "Staff Profile",
-      "description": "Complete employee and employment overview.",
-      "linkedUser": "System account linked",
+      "description": "Staff and job details.",
+      "linkedUser": "Login account connected",
       "createdAt": "Record Created",
       "profileTab": "Profile",
       "contracts": "Contracts",
@@ -1132,18 +1132,18 @@
       "updated": "Staff member updated successfully.",
       "statusUpdated": "Staff status updated successfully.",
       "emailExists": "A staff member with this email already exists.",
-      "userUnavailable": "The selected system user is already linked or unavailable.",
+      "userUnavailable": "This login account is already connected or unavailable.",
       "notFound": "The selected staff record could not be found.",
       "loadFailed": "Staff records could not be loaded.",
       "statsFailed": "Staff statistics could not be loaded.",
       "usersLoadFailed": "Available system users could not be loaded.",
       "positionsLoadFailed": "Staff positions could not be loaded.",
-      "operationFailed": "The operation could not be completed. Please try again.",
-      "unauthenticated": "Sign in to access staff management.",
-      "forbidden": "You do not have permission to access staff management."
+      "operationFailed": "Could not finish. Try again.",
+      "unauthenticated": "Sign in to manage staff.",
+      "forbidden": "You do not have access to manage staff."
     },
     "validation": {
-      "invalidSubmission": "Review the highlighted fields and try again.",
+      "invalidSubmission": "Check the highlighted fields and try again.",
       "required": "This field is required.",
       "emailInvalid": "Enter a valid email address.",
       "emailTooLong": "Email must not exceed 191 characters.",
@@ -1319,7 +1319,7 @@
       "status": "Status",
       "approvedBy": "Approved By",
       "actions": "Actions",
-      "days": "{count} day(s)"
+      "days": "{count} days"
     },
     "drawer": {
       "title": "Request Leave",
@@ -1332,19 +1332,19 @@
       "approval": "Balance and approval"
     },
     "duration": {
-      "fullDay": "Full Day(s)",
+      "fullDay": "Full Days",
       "halfDay": "Half Day",
       "morning": "Morning",
       "afternoon": "Afternoon"
     },
     "balance": {
       "title": "Leave balance",
-      "netWorkingDays": "Net Working Days (Fridays and public holidays excluded)",
+      "netWorkingDays": "Working Days — Fridays and public holidays excluded",
       "notConfigured": "Yearly allowance is not configured for this leave type.",
       "projected": "Allowed: {allowed} / Taken: {taken} / Pending: {pending} → {projectedPending} / Remaining: {remaining} → {projectedRemaining} days",
       "current": "Allowed: {allowed} / Taken: {taken} / Pending: {pending} / Remaining: {remaining}",
-      "unpaid": "Unpaid Leave (Does not deduct from {allowed} annual days)",
-      "insufficient": "Requested days ({requested}) exceed available balance ({remaining})."
+      "unpaid": "Unpaid Leave — does not reduce {allowed} yearly days",
+      "insufficient": "Requested {requested} days exceed the available {remaining} days."
     },
     "common": {
       "yes": "Yes",
@@ -3193,7 +3193,7 @@
       "editTitle": "Edit Invoice",
       "description": "Generate and maintain an invoice against a client contract.",
       "selectContractHelp": "Select a contract to populate the client.",
-      "baseAmount": "Calculated base amount ({currency})"
+      "baseAmount": "Calculated base amount — {currency}"
     },
     "fields": {
       "contract": "Contract",
@@ -3375,7 +3375,7 @@
       "currentStock": "Current Stock"
     },
     "placeholders": {
-      "autoSku": "Auto-generated (for example ITM-010)"
+      "autoSku": "Leave empty to create automatically"
     },
     "form": {
       "addTitle": "Add Inventory Item",
@@ -3806,8 +3806,8 @@
       "lenderName": "Lender Name / Entity",
       "lenderType": "Lender Type",
       "repaymentStartDate": "Repayment Start Date",
-      "interestRate": "Annual Interest Rate (%)",
-      "tenureMonths": "Tenure (Months)",
+      "interestRate": "Annual Interest Rate %",
+      "tenureMonths": "Loan Months",
       "disbursementAccount": "Disbursement Bank Account",
       "autoDeduct": "Auto-Deduct from Payslip"
     },

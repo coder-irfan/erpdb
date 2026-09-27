@@ -32,10 +32,10 @@ const StaffStatsCards = ({ stats, dictionary }) => {
         <Card key={card.key} className='min-w-[265px] snap-start xl:min-w-0 border border-divider/70 shadow-sm'>
           <CardContent className='flex items-center justify-between gap-4'>
             <div>
-              <Typography className='text-sm md:text-base font-semibold' color='text.secondary'>
+              <Typography className='text-sm font-semibold truncate' color='text.secondary'>
                 {card.label}
               </Typography>
-              <Typography variant='h4' className='mt-1'>
+              <Typography variant='h5' className='mt-1'>
                 {toFiniteNumber(stats?.[card.key])}
               </Typography>
             </div>

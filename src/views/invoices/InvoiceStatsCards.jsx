@@ -50,10 +50,10 @@ const InvoiceStatsCards = ({ summary, locale, currency, dictionary }) => {
         <Card key={card.label} className='min-is-[220px] flex-1 snap-start sm:min-is-[250px]'>
           <CardContent className='flex items-center justify-between gap-4'>
             <div className='min-is-0'>
-              <Typography color='text.secondary' className='text-sm md:text-base font-semibold truncate'>
+              <Typography color='text.secondary' className='text-sm font-semibold truncate'>
                 {card.label}
               </Typography>
-              <Typography variant='h4' className='mt-1 truncate'>
+              <Typography variant='h5' className='mt-1 truncate'>
                 {formatCurrency(toFiniteNumber(card.value), locale, currency)}
               </Typography>
             </div>
