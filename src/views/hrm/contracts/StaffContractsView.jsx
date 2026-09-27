@@ -18,6 +18,7 @@ import { toast } from 'sonner'
 import CustomTextField from '@core/components/mui/TextField'
 import { getStaffContracts, updateStaffContractStatus } from '@/actions/hrm/contracts'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
+import LoadingButtonContent from '@/components/LoadingButtonContent'
 import DashboardTablePagination from '@/components/table/DashboardTablePagination'
 import EntityActionsMenu from '@/components/table/EntityActionsMenu'
 import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
@@ -110,7 +111,7 @@ const StaffContractsView = ({
       if (!result.success) {
         toast.error(result.error)
 
-        return
+        return result
       }
 
       setContracts(result.data.contracts)
@@ -169,8 +170,12 @@ const StaffContractsView = ({
       setTerminationReason('')
       await refreshData()
       toast.success(result.message)
+
+      return result
     } catch {
       toast.error(dictionary.messages.operationFailed)
+
+      return { success: false, error: dictionary.messages.operationFailed }
     } finally {
       setBusyId(null)
     }
@@ -189,7 +194,7 @@ const StaffContractsView = ({
       return
     }
 
-    void executeStatusChange(contract, nextStatusId)
+    return executeStatusChange(contract, nextStatusId)
   }
 
   const renderContractActions = contract => (
@@ -553,7 +558,9 @@ const StaffContractsView = ({
               })
             }
           >
-            {dictionary.termination.confirm}
+            <LoadingButtonContent loading={busyId === terminationTarget?.contract.id} loadingLabel={dictionary.actions.saving}>
+              {dictionary.termination.confirm}
+            </LoadingButtonContent>
           </Button>
         </DialogActions>
       </Dialog>

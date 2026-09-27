@@ -181,10 +181,9 @@ const syncRolePermissions = async (transaction, roleId, permissionIds) => {
 
 const contractStatuses = [
   { label: 'Draft', value: 'DRAFT', color_code: 'secondary', sort_order: 1 },
-  { label: 'Pending', value: 'PENDING', color_code: 'info', sort_order: 2 },
-  { label: 'Active', value: 'ACTIVE', color_code: 'success', sort_order: 3 },
-  { label: 'Expired', value: 'EXPIRED', color_code: 'warning', sort_order: 4 },
-  { label: 'Terminated', value: 'TERMINATED', color_code: 'error', sort_order: 5 }
+  { label: 'Active', value: 'ACTIVE', color_code: 'success', sort_order: 2 },
+  { label: 'Expired', value: 'EXPIRED', color_code: 'warning', sort_order: 3 },
+  { label: 'Terminated', value: 'TERMINATED', color_code: 'error', sort_order: 4 }
 ]
 
 const contractTypes = [
@@ -366,6 +365,11 @@ const main = async () => {
           create: { category: 'CONTRACT_STATUS', ...status, is_active: true }
         })
       }
+
+      await transaction.option.updateMany({
+        where: { category: 'CONTRACT_STATUS', value: 'PENDING' },
+        data: { is_active: false, is_default: false }
+      })
 
       for (const contractType of contractTypes) {
         await transaction.option.upsert({

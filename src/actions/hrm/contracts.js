@@ -219,7 +219,7 @@ const contractSelect = {
 const normalizeContract = contract => ({
   ...contract,
   lifecycle_classification:
-    contract.status.value === 'DRAFT'
+    ['DRAFT', 'PENDING'].includes(contract.status.value)
       ? 'PENDING_ONBOARDING'
       : contract.status.value === 'TERMINATED'
         ? 'FINAL_SETTLEMENT'
@@ -1065,6 +1065,7 @@ export const updateStaffContractStatus = async (id, statusId, payload = {}) => {
 
     const transitions = {
       DRAFT: ['ACTIVE', 'TERMINATED'],
+      PENDING: ['DRAFT', 'ACTIVE', 'TERMINATED'],
       ACTIVE: ['DRAFT', 'EXPIRED', 'TERMINATED'],
       EXPIRED: ['ACTIVE', 'TERMINATED'],
       TERMINATED: []
