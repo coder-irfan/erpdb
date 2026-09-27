@@ -202,10 +202,12 @@ const FinanceIncomeFormDrawer = ({ open, income, options, locale, dictionary, on
       </div>
       <form className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' onSubmit={handleSubmit(submit)} noValidate>
         <FormSectionCards
-          labels={[dictionary.tabs?.general || 'Income information', dictionary.tabs?.source || 'Source and allocation']}
+          labels={[
+            dictionary.tabs?.general || 'Income information',
+            dictionary.tabs?.source || 'Source and allocation'
+          ]}
         >
-          <SectionTitle>{dictionary.tabs?.general || 'Income information'}</SectionTitle>
-          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+          <div className='col-span-12 grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             {field('name', dictionary.fields.name)}
             {relationField(
               'invoice_id',
@@ -363,7 +365,6 @@ const FinanceIncomeFormDrawer = ({ open, income, options, locale, dictionary, on
             minRows: 3
           })}
 
-          <SectionTitle>{dictionary.tabs?.source || 'Source and allocation'}</SectionTitle>
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             {field('total_amount', dictionary.fields.totalAmount, {
               type: 'number',
