@@ -22,25 +22,25 @@ const InvoiceStatsCards = ({ summary, locale, currency, dictionary }) => {
       label: dictionary.kpis.totalInvoiced,
       value: summary.totalInvoiced,
       icon: 'tabler-receipt-2',
-      tone: 'primary',
+      tone: 'primary'
     },
     {
       label: dictionary.kpis.paidRevenue,
       value: summary.paidRevenue,
       icon: 'tabler-cash-banknote',
-      tone: 'success',
+      tone: 'success'
     },
     {
       label: dictionary.kpis.overdueInvoices,
       value: summary.overdueAmount,
       icon: 'tabler-alert-circle',
-      tone: 'error',
+      tone: 'error'
     },
     {
       label: dictionary.kpis.outstanding,
       value: summary.outstandingBalance,
       icon: 'tabler-hourglass',
-      tone: 'warning',
+      tone: 'warning'
     }
   ]
 
@@ -50,15 +50,15 @@ const InvoiceStatsCards = ({ summary, locale, currency, dictionary }) => {
         <Card key={card.label} className='min-is-[220px] flex-1 snap-start sm:min-is-[250px]'>
           <CardContent className='flex items-center justify-between gap-4'>
             <div className='min-is-0'>
-              <Typography variant='body2' color='text.secondary' className='truncate'>
+              <Typography color='text.secondary' className='text-sm md:text-base font-semibold truncate'>
                 {card.label}
               </Typography>
-              <Typography variant='h5' className='mt-1 truncate'>
+              <Typography variant='h4' className='mt-1 truncate'>
                 {formatCurrency(toFiniteNumber(card.value), locale, currency)}
               </Typography>
             </div>
-            <span className={`flex size-11 shrink-0 items-center justify-center rounded ${STYLES[card.tone]}`}>
-              <i className={`${card.icon} text-2xl`} />
+            <span className={`flex size-12 shrink-0 items-center justify-center rounded ${STYLES[card.tone]}`}>
+              <i className={`${card.icon} text-xl lg:text-2xl`} />
             </span>
           </CardContent>
         </Card>

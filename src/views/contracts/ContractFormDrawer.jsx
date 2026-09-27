@@ -463,7 +463,6 @@ const ContractFormDrawer = ({
 
           {targetCategory === 'OTHERS' && (
             <>
-              <SectionTitle>{dictionary.form.generalSection}</SectionTitle>
               <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
                 <Controller
                   name='vendor_id'
@@ -528,7 +527,6 @@ const ContractFormDrawer = ({
 
           {targetCategory === 'OTHERS' && (
             <>
-              <SectionTitle>{dictionary.form.agreementSection}</SectionTitle>
               <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
                 {field('title', dictionary.fields.agreementTitle)}
                 {selectField('contract_type_id', dictionary.fields.contractType, typeOptions)}
@@ -554,7 +552,6 @@ const ContractFormDrawer = ({
                   slotProps: { inputLabel: { shrink: true } }
                 })}
               </div>
-              <SectionTitle>{dictionary.form.termsSection}</SectionTitle>
               <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
                 {selectField('template_id', dictionary.fields.template, formOptions.templates || [])}
                 {legalClausesField}
@@ -624,7 +621,6 @@ const ContractFormDrawer = ({
 
           {targetCategory === 'OTHERS' && (
             <>
-              <SectionTitle>{dictionary.form.financialSection}</SectionTitle>
               <div className='form-field-full rounded border border-divider p-4'>
                 <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
                   {field('total_amount', dictionary.fields.contractAmount, {
@@ -672,7 +668,7 @@ const ContractFormDrawer = ({
           </div>
 
           {selectedStatus?.value === 'TERMINATED' && (
-            <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+            <div className='grid grid-cols-12 gap-4 [&>*]s:col-span-12 md:[&>*]:col-span-6'>
               {field('termination_date', dictionary.fields.terminationDate, {
                 type: 'date',
                 slotProps: { inputLabel: { shrink: true } }
