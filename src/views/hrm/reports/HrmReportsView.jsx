@@ -35,6 +35,8 @@ import ContractFormDrawer from '@/views/contracts/ContractFormDrawer'
 
 import ReportStatsCards from '@/components/reports/ReportStatsCards'
 import ReportTrendChart from './ReportTrendChart'
+import AttendanceReportPdfModal from './AttendanceReportPdfModal'
+import LeaveBalanceReportPdfModal from './LeaveBalanceReportPdfModal'
 import ActiveHrmReportPrint from './HrmReportPrintDocuments'
 
 import tableStyles from '@core/styles/table.module.css'
@@ -102,6 +104,10 @@ const HrmReportsView = ({
   const [renewalLoading, setRenewalLoading] = useState(false)
   const [archiveTarget, setArchiveTarget] = useState(null)
   const [actionBusy, setActionBusy] = useState(false)
+  const [attendancePdfOpen, setAttendancePdfOpen] = useState(false)
+  const [attendancePdfGeneratedAt, setAttendancePdfGeneratedAt] = useState(null)
+  const [leaveBalancePdfOpen, setLeaveBalancePdfOpen] = useState(false)
+  const [leaveBalancePdfGeneratedAt, setLeaveBalancePdfGeneratedAt] = useState(null)
   const requestIdRef = useRef(0)
   const { formatCurrency } = useCurrency()
 
@@ -232,8 +238,22 @@ const HrmReportsView = ({
   const selectedStaff = staffOptions.find(staff => staff.id === staffId)
   const activeReport = dictionary.tabs[reportType]
 
-  const handlePrint = event => {
-    if (!event || typeof window === 'undefined' || typeof window.print !== 'function') return
+  const handlePrint = () => {
+    if (reportType === 'attendance') {
+      setAttendancePdfGeneratedAt(new Date().toISOString())
+      setAttendancePdfOpen(true)
+
+      return
+    }
+
+    if (reportType === 'leaves') {
+      setLeaveBalancePdfGeneratedAt(new Date().toISOString())
+      setLeaveBalancePdfOpen(true)
+
+      return
+    }
+
+    if (typeof window === 'undefined' || typeof window.print !== 'function') return
 
     window.print()
   }
@@ -1179,6 +1199,32 @@ const HrmReportsView = ({
           await loadReport()
         }}
       />
+      <AttendanceReportPdfModal
+        open={attendancePdfOpen}
+        rows={rows}
+        summary={data.summary}
+        setup={setup}
+        locale={locale}
+        dictionary={dictionary}
+        startDate={startDate}
+        endDate={endDate}
+        selectedStaff={selectedStaff}
+        generatedAt={attendancePdfGeneratedAt || generatedAt}
+        onClose={() => setAttendancePdfOpen(false)}
+      />
+      <LeaveBalanceReportPdfModal
+        open={leaveBalancePdfOpen}
+        rows={rows}
+        summary={data.summary}
+        setup={setup}
+        locale={locale}
+        dictionary={dictionary}
+        startDate={startDate}
+        endDate={endDate}
+        selectedStaff={selectedStaff}
+        generatedAt={leaveBalancePdfGeneratedAt || generatedAt}
+        onClose={() => setLeaveBalancePdfOpen(false)}
+      />
       <Dialog
         open={Boolean(archiveTarget)}
         onClose={actionBusy ? undefined : () => setArchiveTarget(null)}
@@ -1200,7 +1246,7 @@ const HrmReportsView = ({
           </Button>
         </DialogActions>
       </Dialog>
-      {!loading && (
+      {!loading && !['attendance', 'leaves'].includes(reportType) && (
         <ActiveHrmReportPrint
           reportType={reportType}
           rows={rows}

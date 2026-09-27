@@ -934,6 +934,26 @@ table td {
   min-inline-size: 0;
 }
 
+/* Contract template and clause controls must remain an even pair rather than
+ * inheriting the section grid's twelve-column utility layout. */
+.contract-form-field-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem 1rem;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.contract-form-field-pair > * {
+  min-inline-size: 0;
+}
+
+@media (min-width: 768px) {
+  .contract-form-field-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
 .form-section-grid > .grid {
   display: grid;
   grid-column: span 12 / span 12;
