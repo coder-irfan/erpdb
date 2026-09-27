@@ -146,12 +146,8 @@ const StaffContractDrawer = ({ open, contract, options, locale, dictionary, onCl
       <Divider />
       <form className='form-surface-scroll flex flex-1 flex-col gap-5 p-5 ' onSubmit={handleSubmit(submitForm)}>
         <FormSectionCards
-          labels={[
-            dictionary.tabs?.general || 'Contract assignment',
-            dictionary.tabs?.terms || 'Employment terms'
-          ]}
+          labels={[dictionary.tabs?.general || 'Contract assignment', dictionary.tabs?.terms || 'Employment terms']}
         >
-          <SectionTitle>{dictionary.sections?.contractInformation || dictionary.tabs?.general || 'Contract information'}</SectionTitle>
           {contract && (
             <CustomTextField
               fullWidth
@@ -277,8 +273,7 @@ const StaffContractDrawer = ({ open, contract, options, locale, dictionary, onCl
             )}
           />
 
-          <SectionTitle>{dictionary.sections?.probationAndTerms || dictionary.tabs?.terms || 'Probation & terms'}</SectionTitle>
-          <div className='form-field-full grid grid-cols-1 gap-5 md:!grid-cols-2 [&>*]:col-span-1 md:[&>*]:!col-span-1'>
+          <div className='grid grid-cols-1 md:grid-cols-2 gap-5 items-start'>
             <Controller
               name='template_id'
               control={control}

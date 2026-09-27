@@ -26,7 +26,7 @@ import ExpenseReportPrintDocument from './ExpenseReportPrintDocument'
 import IncomeReportPrintDocument from './IncomeReportPrintDocument'
 import InventoryReportPrintDocument from './InventoryReportPrintDocument'
 import LoanReportPrintDocument from './LoanReportPrintDocument'
-import PayrollMasterReportPrintDocument from './PayrollMasterReportPrintDocument'
+import PayrollReportPdfModal from './PayrollReportPdfModal'
 
 const REPORT_TYPES = ['income', 'expenses', 'salary', 'inventory', 'loans']
 const EMPTY_REPORT = { summary: {}, rows: [], charts: {}, display_currency: 'AFN', report_exchange_rate: 65 }
@@ -91,6 +91,8 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
   const [loading, setLoading] = useState(true)
   const [page, setPage] = useState(0)
   const [rowsPerPage, setRowsPerPage] = useState(10)
+  const [payrollPdfOpen, setPayrollPdfOpen] = useState(false)
+  const [payrollPdfGeneratedAt, setPayrollPdfGeneratedAt] = useState(null)
   const requestIdRef = useRef(0)
 
   useEffect(() => {
@@ -401,6 +403,13 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
   }
 
   const printReport = mode => {
+    if (reportType === 'salary') {
+      setPayrollPdfGeneratedAt(new Date().toISOString())
+      setPayrollPdfOpen(true)
+
+      return
+    }
+
     const originalTitle = document.title
 
     document.title = `${activeReport.label}-${startDate}-${endDate}${mode === 'pdf' ? '-PDF' : ''}`
@@ -692,12 +701,24 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
         currency={displayCurrency}
       />
 
+      <PayrollReportPdfModal
+        open={payrollPdfOpen}
+        rows={rows}
+        setup={setup}
+        locale={locale}
+        dictionary={dictionary}
+        startDate={startDate}
+        endDate={endDate}
+        generatedAt={payrollPdfGeneratedAt || generatedAt}
+        displayCurrency={displayCurrency}
+        onClose={() => setPayrollPdfOpen(false)}
+      />
+
       <div className='hidden print:block'>
         {reportType === 'income' && <IncomeReportPrintDocument {...printDocumentProps} />}
         {reportType === 'expenses' && <ExpenseReportPrintDocument {...printDocumentProps} />}
         {reportType === 'loans' && <LoanReportPrintDocument {...printDocumentProps} />}
         {reportType === 'inventory' && <InventoryReportPrintDocument {...printDocumentProps} />}
-        {reportType === 'salary' && <PayrollMasterReportPrintDocument {...printDocumentProps} />}
       </div>
 
       <style jsx global>{`

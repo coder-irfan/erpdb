@@ -38,8 +38,6 @@ const getDefaultStatus = statuses =>
 
 const getDefaultOption = options => options.find(option => option.is_default)?.id || options[0]?.id || ''
 
-const SectionTitle = ({ children }) => children
-
 const getEmptyValues = formOptions => ({
   client_id: '',
   vendor_id: '',
@@ -375,7 +373,6 @@ const ContractFormDrawer = ({
           }
         >
           {targetCategory === 'HRM' && [
-            <SectionTitle key='hrm-contract-information'>{dictionary.form.generalSection}</SectionTitle>,
             <div key='hrm-contract-information-fields' className='contents'>
               <div className='col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
                 {selectField(
@@ -428,7 +425,6 @@ const ContractFormDrawer = ({
                 })}
               </div>
             </div>,
-            <SectionTitle key='hrm-probation-terms'>{dictionary.form.probationTermsSection}</SectionTitle>,
             <div key='hrm-probation-terms-fields' className='contents'>
               <div className='col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
                 {field('probation_days', dictionary.fields.probationDays, {
@@ -662,10 +658,11 @@ const ContractFormDrawer = ({
             </>
           )}
 
-          {targetCategory === 'HRM' && <SectionTitle>{dictionary.form.termsSection}</SectionTitle>}
-          <div className='form-field-full col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12'>
-            {selectField('status_id', dictionary.fields.status, statusOptions)}
-          </div>
+          {targetCategory === 'HRM' && (
+            <div className='form-field-full col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12'>
+              {selectField('status_id', dictionary.fields.status, statusOptions)}
+            </div>
+          )}
 
           {selectedStatus?.value === 'TERMINATED' && (
             <div className='col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>

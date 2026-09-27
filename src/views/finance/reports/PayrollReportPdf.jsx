@@ -1,0 +1,311 @@
+'use client'
+
+import { Document, Font, Image, Page, PDFDownloadLink, PDFViewer, StyleSheet, Text, View } from '@react-pdf/renderer'
+
+import { formatCurrency, toFiniteNumber } from '@/utils/formatCurrency'
+
+const RTL_LOCALES = new Set(['fa', 'ps'])
+const DATE_LOCALES = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
+const EMPTY_VALUE = '—'
+
+Font.register({
+  family: 'Vazirmatn',
+  fonts: [
+    { src: 'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Regular.ttf' },
+    {
+      src: 'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Bold.ttf',
+      fontWeight: 700
+    }
+  ]
+})
+
+const colors = { ink: '#0f172a', muted: '#475569', border: '#334155', soft: '#f8fafc', accent: '#e2e8f0' }
+
+const styles = StyleSheet.create({
+  page: { position: 'relative', color: colors.ink, fontFamily: 'Helvetica', fontSize: 8, lineHeight: 1.3 },
+  body: { flex: 1, padding: 28, paddingBottom: 48 },
+  brandHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
+  brandBlock: { width: '35%' },
+  companyLogo: { width: 58, height: 28, objectFit: 'contain', marginBottom: 3 },
+  companyName: { fontSize: 10, fontWeight: 700, letterSpacing: 0.3 },
+  documentTitle: { width: '60%', fontSize: 13, fontWeight: 700, letterSpacing: 0.4, textAlign: 'right' },
+  separator: { borderBottomWidth: 0.5, borderColor: colors.border, marginBottom: 10 },
+  metadata: { flexDirection: 'row', borderWidth: 0.5, borderColor: colors.border, marginBottom: 8 },
+  metadataCell: { width: '33.333%', minHeight: 31, padding: 4, borderRightWidth: 0.5, borderRightColor: colors.border },
+  metadataCellLast: { width: '33.333%', minHeight: 31, padding: 4 },
+  label: { color: colors.muted, fontSize: 6.3, fontWeight: 700, marginBottom: 1.5, textTransform: 'uppercase' },
+  value: { fontSize: 7.5, fontWeight: 700 },
+  metrics: { flexDirection: 'row', marginBottom: 10 },
+  metric: { width: '25%', padding: 5, backgroundColor: colors.soft, borderWidth: 0.5, borderColor: colors.border },
+  metricLabel: { color: colors.muted, fontSize: 6.2, fontWeight: 700, textAlign: 'center', textTransform: 'uppercase' },
+  metricValue: { fontSize: 9.5, fontWeight: 700, textAlign: 'center', marginTop: 2 },
+  metricNote: { color: colors.muted, fontSize: 6.2, textAlign: 'center', marginTop: 1 },
+  sectionTitle: { fontSize: 8.5, fontWeight: 700, marginBottom: 4 },
+  table: { borderTopWidth: 0.5, borderLeftWidth: 0.5, borderColor: colors.border },
+  row: { flexDirection: 'row', minHeight: 19 },
+  headerRow: { flexDirection: 'row', minHeight: 22, backgroundColor: colors.accent },
+  alternateRow: { backgroundColor: colors.soft },
+  cell: {
+    padding: 3,
+    borderRightWidth: 0.5,
+    borderBottomWidth: 0.5,
+    borderColor: colors.border,
+    justifyContent: 'center'
+  },
+  headerText: { fontSize: 6.2, fontWeight: 700 },
+  cellText: { fontSize: 6.8 },
+  netPayout: { fontSize: 6.8, fontWeight: 700 },
+  totalText: { fontSize: 7, fontWeight: 700 },
+  empty: { width: '100%', padding: 10, borderRightWidth: 0.5, borderBottomWidth: 0.5, borderColor: colors.border },
+  signatures: { marginTop: 'auto', paddingTop: 7, borderTopWidth: 0.5, borderTopColor: colors.muted },
+  signatureRow: { flexDirection: 'row', width: '100%' },
+  signatureColumn: { width: '33.333%', minHeight: 46, paddingRight: 10, justifyContent: 'space-between' },
+  signatureColumnMiddle: { width: '33.333%', minHeight: 46, paddingHorizontal: 10, justifyContent: 'space-between' },
+  signatureColumnLast: { width: '33.333%', minHeight: 46, paddingLeft: 10, justifyContent: 'space-between' },
+  signatureLabel: { fontSize: 7.5, fontWeight: 700 },
+  signatureLine: {
+    borderTopWidth: 0.5,
+    borderTopColor: colors.muted,
+    paddingTop: 3,
+    fontSize: 6.5,
+    color: colors.muted
+  },
+  footer: { position: 'absolute', bottom: 18, right: 28, flexDirection: 'row', justifyContent: 'flex-end' },
+  pageNumber: { fontSize: 6.5, color: colors.muted, textAlign: 'right' }
+})
+
+const resolveAssetUrl = value => {
+  if (!value || typeof value !== 'string') return null
+  if (/^(?:https?:|data:|blob:)/i.test(value)) return value
+  if (!value.startsWith('/')) return value
+
+  const baseUrl = (typeof window !== 'undefined' ? window.location.origin : '') || process.env.NEXT_PUBLIC_APP_URL || ''
+
+  return baseUrl ? `${baseUrl.replace(/\/$/, '')}${value}` : value
+}
+
+const formatDate = (value, locale, options = { dateStyle: 'medium' }) => {
+  if (!value) return EMPTY_VALUE
+
+  const normalized = /^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00:00.000Z` : value
+  const date = new Date(normalized)
+
+  return Number.isNaN(date.getTime())
+    ? EMPTY_VALUE
+    : new Intl.DateTimeFormat(DATE_LOCALES[locale] || DATE_LOCALES.en, { ...options, timeZone: 'UTC' }).format(date)
+}
+
+const formatDateTime = (value, locale) => {
+  if (!value) return EMPTY_VALUE
+
+  const date = new Date(value)
+
+  return Number.isNaN(date.getTime())
+    ? EMPTY_VALUE
+    : new Intl.DateTimeFormat(DATE_LOCALES[locale] || DATE_LOCALES.en, {
+        dateStyle: 'medium',
+        timeStyle: 'short'
+      }).format(date)
+}
+
+const textStyle = (isRtl, extra) => [
+  {
+    direction: isRtl ? 'rtl' : 'ltr',
+    fontFamily: isRtl ? 'Vazirmatn' : 'Helvetica',
+    textAlign: isRtl ? 'right' : 'left'
+  },
+  extra
+]
+
+const totalFor = (rows, key) => rows.reduce((total, row) => total + toFiniteNumber(row?.[key]), 0)
+
+export default function PayrollReportPdf({
+  rows = [],
+  setup = {},
+  locale = 'en',
+  dictionary,
+  startDate,
+  endDate,
+  generatedAt,
+  displayCurrency
+}) {
+  const isRtl = RTL_LOCALES.has(locale)
+  const direction = isRtl ? 'row-reverse' : 'row'
+  const currency = displayCurrency || setup.currency_code || 'AFN'
+  const safeRows = Array.isArray(rows) ? rows.filter(Boolean) : []
+  const companyLogo = resolveAssetUrl(setup.company_logo || setup.lightLogoUrl || setup.logoUrl)
+  const companyName = setup.company_name || 'Company'
+  const report = dictionary || {}
+  const table = report.table || {}
+  const print = report.print || {}
+  const totalBaseSalary = totalFor(safeRows, 'base_salary')
+  const totalBonuses = totalFor(safeRows, 'bonus')
+  const totalDeductions = totalFor(safeRows, 'deductions')
+  const totalNetPayout = totalFor(safeRows, 'net_paid')
+  const money = amount => formatCurrency(amount, locale, currency)
+
+  const columns = [
+    {
+      width: '25%',
+      label: `${table.staffName || 'Staff Member'} & ${table.designation || 'Designation'}`,
+      value: row => `${row.staff_name || EMPTY_VALUE}${row.designation ? `\n${row.designation}` : ''}`
+    },
+    { width: '10%', label: table.month || 'Period', value: row => row.month || EMPTY_VALUE },
+    { width: '13%', label: table.baseSalary || 'Base Salary', value: row => money(row.base_salary) },
+    { width: '11%', label: table.bonuses || 'Bonuses', value: row => money(row.bonus) },
+    { width: '11%', label: table.deductions || 'Deductions', value: row => money(row.deductions) },
+    { width: '15%', label: table.netPaid || 'Net Payout', value: row => money(row.net_paid), net: true },
+    {
+      width: '15%',
+      label: table.paymentStatus || 'Status',
+      value: row => report.status?.[row.status] || row.status || EMPTY_VALUE
+    }
+  ]
+
+  const metadata = [
+    [print.reportPeriod || 'Filter Date Range', `${formatDate(startDate, locale)} - ${formatDate(endDate, locale)}`],
+    [print.generated || 'Generated Date & Time', formatDateTime(generatedAt, locale)],
+    ['Total Records', safeRows.length]
+  ]
+
+  const metrics = [
+    ['Total Base Salary', money(totalBaseSalary), `${safeRows.length} record${safeRows.length === 1 ? '' : 's'}`],
+    [table.bonuses || 'Total Bonuses', money(totalBonuses)],
+    [table.deductions || 'Total Deductions', money(totalDeductions)],
+    ['Total Net Payout', money(totalNetPayout)]
+  ]
+
+  return (
+    <Document title='Payroll & Financials Report' author={companyName} language={locale}>
+      <Page size='A4' orientation='landscape' style={styles.page}>
+        <View style={styles.body}>
+          <View style={[styles.brandHeader, { flexDirection: direction }]} wrap={false}>
+            <View style={styles.brandBlock}>
+              {companyLogo ? <Image src={companyLogo} style={styles.companyLogo} /> : null}
+              <Text style={textStyle(isRtl, styles.companyName)}>{companyName}</Text>
+            </View>
+            <Text style={textStyle(isRtl, styles.documentTitle)}>PAYROLL &amp; FINANCIALS REPORT</Text>
+          </View>
+          <View style={styles.separator} />
+
+          <View style={[styles.metadata, { flexDirection: direction }]} wrap={false}>
+            {metadata.map(([label, value], index) => (
+              <View key={label} style={index === metadata.length - 1 ? styles.metadataCellLast : styles.metadataCell}>
+                <Text style={textStyle(isRtl, styles.label)}>{label}</Text>
+                <Text style={textStyle(isRtl, styles.value)}>{String(value)}</Text>
+              </View>
+            ))}
+          </View>
+
+          <View style={[styles.metrics, { flexDirection: direction }]} wrap={false}>
+            {metrics.map(([label, value, note]) => (
+              <View key={label} style={styles.metric}>
+                <Text style={textStyle(isRtl, styles.metricLabel)}>{label}</Text>
+                <Text style={textStyle(isRtl, styles.metricValue)}>{value}</Text>
+                {note ? <Text style={textStyle(isRtl, styles.metricNote)}>{note}</Text> : null}
+              </View>
+            ))}
+          </View>
+
+          <Text style={textStyle(isRtl, styles.sectionTitle)}>
+            {report.tabs?.salary?.tableTitle || 'Payroll Financial Register'}
+          </Text>
+          <View style={styles.table}>
+            <View style={[styles.headerRow, { flexDirection: direction }]} fixed>
+              {columns.map(column => (
+                <View key={column.label} style={[styles.cell, { width: column.width }]}>
+                  <Text style={textStyle(isRtl, styles.headerText)}>{column.label}</Text>
+                </View>
+              ))}
+            </View>
+            {safeRows.length ? (
+              safeRows.map((row, index) => (
+                <View
+                  key={row.id || `${row.staff_name}-${row.month}-${index}`}
+                  style={[styles.row, { flexDirection: direction }, index % 2 ? styles.alternateRow : null]}
+                  wrap={false}
+                >
+                  {columns.map(column => (
+                    <View key={column.label} style={[styles.cell, { width: column.width }]}>
+                      <Text style={textStyle(isRtl, column.net ? styles.netPayout : styles.cellText)}>
+                        {column.value(row)}
+                      </Text>
+                    </View>
+                  ))}
+                </View>
+              ))
+            ) : (
+              <View style={styles.row}>
+                <Text style={textStyle(isRtl, styles.empty)}>
+                  {print.noRecords || 'No payroll records for the selected report period.'}
+                </Text>
+              </View>
+            )}
+            <View style={[styles.row, styles.alternateRow, { flexDirection: direction }]} wrap={false}>
+              <View style={[styles.cell, { width: '35%' }]}>
+                <Text style={textStyle(isRtl, styles.totalText)}>TOTAL</Text>
+              </View>
+              <View style={[styles.cell, { width: '13%' }]}>
+                <Text style={textStyle(isRtl, styles.totalText)}>{money(totalBaseSalary)}</Text>
+              </View>
+              <View style={[styles.cell, { width: '11%' }]}>
+                <Text style={textStyle(isRtl, styles.totalText)}>{money(totalBonuses)}</Text>
+              </View>
+              <View style={[styles.cell, { width: '11%' }]}>
+                <Text style={textStyle(isRtl, styles.totalText)}>{money(totalDeductions)}</Text>
+              </View>
+              <View style={[styles.cell, { width: '15%' }]}>
+                <Text style={textStyle(isRtl, styles.totalText)}>{money(totalNetPayout)}</Text>
+              </View>
+              <View style={[styles.cell, { width: '15%' }]}>
+                <Text style={textStyle(isRtl, styles.totalText)} />
+              </View>
+            </View>
+          </View>
+
+          <View style={styles.signatures} wrap={false}>
+            <View style={[styles.signatureRow, { flexDirection: direction }]}>
+              <View style={styles.signatureColumn}>
+                <Text style={textStyle(isRtl, styles.signatureLabel)}>Prepared By (HR/Payroll Admin)</Text>
+                <Text style={textStyle(isRtl, styles.signatureLine)}>Signature / Date</Text>
+              </View>
+              <View style={styles.signatureColumnMiddle}>
+                <Text style={textStyle(isRtl, styles.signatureLabel)}>Reviewed By (Finance Manager)</Text>
+                <Text style={textStyle(isRtl, styles.signatureLine)}>Signature / Date</Text>
+              </View>
+              <View style={styles.signatureColumnLast}>
+                <Text style={textStyle(isRtl, styles.signatureLabel)}>
+                  Approved By (Management / Authorized Signatory)
+                </Text>
+                <Text style={textStyle(isRtl, styles.signatureLine)}>Signature / Date</Text>
+              </View>
+            </View>
+          </View>
+        </View>
+
+        <View style={styles.footer} fixed>
+          <Text
+            style={textStyle(isRtl, styles.pageNumber)}
+            render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`}
+          />
+        </View>
+      </Page>
+    </Document>
+  )
+}
+
+export const PayrollReportPdfPreview = ({ viewerStyle, ...props }) => (
+  <PDFViewer
+    title='Payroll & Financials Report'
+    showToolbar
+    style={{ width: '100%', height: '100%', border: 0, ...viewerStyle }}
+  >
+    <PayrollReportPdf {...props} />
+  </PDFViewer>
+)
+
+export const PayrollReportPdfDownloadLink = ({ children, fileName = 'payroll-financials-report.pdf', ...props }) => (
+  <PDFDownloadLink document={<PayrollReportPdf {...props} />} fileName={fileName}>
+    {children}
+  </PDFDownloadLink>
+)
