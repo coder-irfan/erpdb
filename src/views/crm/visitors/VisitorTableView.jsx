@@ -131,11 +131,6 @@ const VisitorTableView = ({
         mobileMetadata={[
           { id: 'purpose', label: dictionary.table.purpose, render: getPurposeLabel },
           {
-            id: 'host',
-            label: dictionary.table.host,
-            render: visitor => visitor.host_staff?.full_name || '—'
-          },
-          {
             id: 'check-in',
             label: dictionary.table.times,
             render: visitor => formatTime(visitor.visited_at, locale)
@@ -169,7 +164,6 @@ const VisitorTableView = ({
               <tr>
                 <th>{dictionary.table.visitor}</th>
                 <th>{dictionary.table.purpose}</th>
-                <th>{dictionary.table.host}</th>
                 <th>{dictionary.table.times}</th>
                 <th>{dictionary.table.status}</th>
                 <th className='text-end'>{dictionary.table.actions}</th>
@@ -177,10 +171,10 @@ const VisitorTableView = ({
             </thead>
             <tbody>
               {loading ? (
-                <TableSkeletonRows columns={6} />
+                <TableSkeletonRows columns={5} />
               ) : data.visitors.length === 0 ? (
                 <TableEmptyStateRow
-                  colSpan={6}
+                  colSpan={5}
                   icon='tabler-users-minus'
                   title={dictionary.empty.title}
                   description={dictionary.empty.description}
@@ -220,26 +214,14 @@ const VisitorTableView = ({
                       </div>
                     </td>
                     <td>
-                      <Chip size='small' variant='tonal' color='info' label={getPurposeLabel(visitor)} />
-                      {visitor.notes && (
-                        <Tooltip title={visitor.notes}>
-                          <i className='tabler-notes ms-2 text-textSecondary' />
-                        </Tooltip>
-                      )}
-                    </td>
-                    <td>
-                      {visitor.host_staff ? (
-                        <div>
-                          <Typography variant='body2' className='font-medium'>
-                            {visitor.host_staff.full_name}
-                          </Typography>
-                          <Typography variant='caption' color='text.secondary'>
-                            {visitor.host_staff.position}
-                          </Typography>
-                        </div>
-                      ) : (
-                        '—'
-                      )}
+                      <div className='flex items-center gap-1.5'>
+                        <Chip size='small' variant='tonal' color='info' label={getPurposeLabel(visitor)} />
+                        {visitor.notes && (
+                          <Tooltip title={visitor.notes}>
+                            <i className='tabler-notes text-sm lg:text-base text-textSecondary' />
+                          </Tooltip>
+                        )}
+                      </div>
                     </td>
                     <td>
                       <Tooltip title={`${dictionary.table.duration}: ${getDuration(visitor)}`} arrow>

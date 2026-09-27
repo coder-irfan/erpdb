@@ -4,7 +4,6 @@ import Chip from '@mui/material/Chip'
 import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 
-import UserAvatar from '@/components/common/UserAvatar'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import DashboardTablePagination from '@/components/table/DashboardTablePagination'
 import EntityActionsMenu from '@/components/table/EntityActionsMenu'
@@ -118,20 +117,10 @@ const OthersContractTableView = ({
           {
             id: 'vendor',
             label: dictionary.table.vendor,
-            render: contract => (
-              <div className='flex items-center gap-2'>
-                <UserAvatar user={{ name: contract.vendor?.company_name || contract.title }} size={32} />
-                <span className='truncate'>{contract.vendor?.company_name || contract.title}</span>
-              </div>
-            )
+            render: contract => contract.vendor?.company_name || contract.title
           },
           { id: 'type', label: dictionary.table.contractPurpose, render: contract => contract.contract_type.label },
           { id: 'template', label: dictionary.table.template, render: contract => contract.template?.label || '—' },
-          {
-            id: 'owner',
-            label: dictionary.table.internalOwner,
-            render: contract => contract.account_manager?.full_name || '—'
-          },
           {
             id: 'duration',
             label: dictionary.table.duration,
@@ -168,7 +157,6 @@ const OthersContractTableView = ({
                 <th>{dictionary.table.contractPurpose}</th>
                 <th>{dictionary.table.template}</th>
                 <th>{dictionary.table.duration}</th>
-                <th>{dictionary.table.internalOwner}</th>
                 <th className='text-end'>{dictionary.table.amount}</th>
                 <th>{dictionary.table.status}</th>
                 <th className='text-end'>{dictionary.table.actions}</th>
@@ -176,10 +164,10 @@ const OthersContractTableView = ({
             </thead>
             <tbody>
               {loading ? (
-                <TableSkeletonRows columns={9} />
+                <TableSkeletonRows columns={8} />
               ) : data.contracts.length === 0 ? (
                 <TableEmptyStateRow
-                  colSpan={9}
+                  colSpan={8}
                   icon='tabler-building-store'
                   title={dictionary.empty.othersTitle}
                   description={dictionary.empty.othersDescription}
@@ -215,17 +203,9 @@ const OthersContractTableView = ({
                         </div>
                       </td>
                       <td>
-                        <div className='flex min-is-[190px] items-center gap-2'>
-                          <UserAvatar user={{ name: vendorName }} size={32} />
-                          <div className='min-is-0'>
-                            <Typography variant='body2' className='truncate font-medium'>
-                              {vendorName}
-                            </Typography>
-                            <Typography variant='caption' color='text.secondary' className='block truncate'>
-                              {contract.vendor?.contact_name || '—'}
-                            </Typography>
-                          </div>
-                        </div>
+                        <Typography variant='body2' className='min-is-[190px] font-medium'>
+                          {vendorName}
+                        </Typography>
                       </td>
                       <td>
                         <Typography variant='body2' className='min-is-[150px] font-medium'>
@@ -254,18 +234,6 @@ const OthersContractTableView = ({
                             }
                             className='mt-1'
                           />
-                        </div>
-                      </td>
-                      <td>
-                        <div className='min-is-[160px]'>
-                          <Typography variant='body2' className='whitespace-nowrap font-medium'>
-                            {contract.account_manager?.full_name || '—'}
-                          </Typography>
-                          {contract.account_manager?.position && (
-                            <Typography variant='caption' color='text.secondary' className='block truncate'>
-                              {contract.account_manager.position}
-                            </Typography>
-                          )}
                         </div>
                       </td>
                       <td className='whitespace-nowrap text-end'>
