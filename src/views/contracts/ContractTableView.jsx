@@ -59,11 +59,24 @@ const ContractTableView = ({
       locale={locale}
       actions={[
         { label: dictionary.actions.view, icon: 'tabler-eye', onClick: () => onView(contract) },
-        canPrint && { label: dictionary.actions.printDocument || 'Print Document', icon: 'tabler-printer', onClick: () => onPrint(contract) },
+        canPrint && {
+          label: dictionary.actions.printDocument || 'Print Document',
+          icon: 'tabler-printer',
+          onClick: () => onPrint(contract)
+        },
         canUpdate && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => onEdit(contract) },
-        canDelete && { label: dictionary.actions.delete, icon: 'tabler-trash', color: 'error', onClick: () => onDelete(contract) }
+        canDelete && {
+          label: dictionary.actions.delete,
+          icon: 'tabler-trash',
+          color: 'error',
+          onClick: () => onDelete(contract)
+        }
       ]}
-      statusOptions={canChangeStatus ? data.statuses.map(status => ({ ...status, skipConfirmation: status.value === 'TERMINATED' })) : []}
+      statusOptions={
+        canChangeStatus
+          ? data.statuses.map(status => ({ ...status, skipConfirmation: status.value === 'TERMINATED' }))
+          : []
+      }
       currentStatus={contract.status_id}
       statusDisabled={statusUpdating === contract.id}
       changeStatusLabel={dictionary.actions.changeStatus}
@@ -85,8 +98,12 @@ const ContractTableView = ({
               <i className='tabler-file-certificate' />
             </span>
             <div className='min-is-0'>
-              <Typography variant='body2' className='truncate font-semibold text-primary'>{contract.contract_number}</Typography>
-              <Typography variant='caption' color='text.secondary' className='block truncate'>{contract.title}</Typography>
+              <Typography variant='body2' className='truncate font-semibold text-primary'>
+                {contract.contract_number}
+              </Typography>
+              <Typography variant='caption' color='text.secondary' className='block truncate'>
+                {contract.title}
+              </Typography>
             </div>
           </div>
         )}
@@ -103,12 +120,7 @@ const ContractTableView = ({
           {
             id: 'client',
             label: dictionary.table.client,
-            render: contract => (
-              <div className='flex items-center gap-2'>
-                <UserAvatar user={{ name: contract.client.company_name }} size={32} />
-                <span className='truncate'>{contract.client.company_name}</span>
-              </div>
-            )
+            render: contract => <span className='truncate'>{contract.client.company_name}</span>
           },
           { id: 'type', label: dictionary.filters.serviceType, render: contract => contract.contract_type.label },
           {
@@ -119,14 +131,23 @@ const ContractTableView = ({
           {
             id: 'remaining',
             label: dictionary.table.endRemaining,
-            render: contract => contract.remaining_days < 0
-              ? dictionary.remaining.expired.replace('{days}', Math.abs(contract.remaining_days))
-              : dictionary.remaining.days.replace('{days}', contract.remaining_days)
+            render: contract =>
+              contract.remaining_days < 0
+                ? dictionary.remaining.expired.replace('{days}', Math.abs(contract.remaining_days))
+                : dictionary.remaining.days.replace('{days}', contract.remaining_days)
           },
           {
             id: 'amount',
             label: dictionary.table.amount,
-            render: contract => <DualCurrencyAmount amount={contract.total_amount} amountBase={contract.amount_base} currency={contract.currency} exchangeRate={contract.exchange_rate} locale={locale} />
+            render: contract => (
+              <DualCurrencyAmount
+                amount={contract.total_amount}
+                amountBase={contract.amount_base}
+                currency={contract.currency}
+                exchangeRate={contract.exchange_rate}
+                locale={locale}
+              />
+            )
           }
         ]}
         emptyState={{
@@ -138,114 +159,121 @@ const ContractTableView = ({
         }}
       >
         <div className='no-scrollbar overflow-x-auto scroll-smooth'>
-      <table className={tableStyles.table}>
-        <thead>
-          <tr>
-            <th>{dictionary.table.contract}</th>
-            <th>{dictionary.table.client}</th>
-            <th>{dictionary.table.serviceDuration}</th>
-            <th>{dictionary.table.endRemaining}</th>
-            <th className='text-end'>{dictionary.table.amount}</th>
-            <th>{dictionary.table.status}</th>
-            <th className='text-end'>{dictionary.table.actions}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {loading ? (
-            <TableSkeletonRows columns={7} />
-          ) : data.contracts.length === 0 ? (
-            <TableEmptyStateRow
-              colSpan={7}
-              icon='tabler-file-off'
-              title={dictionary.empty.title}
-              description={dictionary.empty.description}
-              actionLabel={canCreate ? dictionary.actions.add : null}
-              onAction={canCreate ? onAdd : null}
-            />
-          ) : (
-            data.contracts.map(contract => {
-              const remaining = remainingProps(contract.remaining_days)
+          <table className={tableStyles.table}>
+            <thead>
+              <tr>
+                <th>{dictionary.table.contract}</th>
+                <th>{dictionary.table.client}</th>
+                <th>{dictionary.table.serviceDuration}</th>
+                <th>{dictionary.table.endRemaining}</th>
+                <th className='text-end'>{dictionary.table.amount}</th>
+                <th>{dictionary.table.status}</th>
+                <th className='text-end'>{dictionary.table.actions}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {loading ? (
+                <TableSkeletonRows columns={7} />
+              ) : data.contracts.length === 0 ? (
+                <TableEmptyStateRow
+                  colSpan={7}
+                  icon='tabler-file-off'
+                  title={dictionary.empty.title}
+                  description={dictionary.empty.description}
+                  actionLabel={canCreate ? dictionary.actions.add : null}
+                  onAction={canCreate ? onAdd : null}
+                />
+              ) : (
+                data.contracts.map(contract => {
+                  const remaining = remainingProps(contract.remaining_days)
 
-              return (
-                <tr key={contract.id} onClick={() => onView(contract)}>
-                  <td>
-                    <div className='flex min-is-[210px] items-center gap-3'>
-                      <span className='flex size-9 shrink-0 items-center justify-center rounded bg-primaryLighter text-primary'>
-                        <i className='tabler-file-certificate' />
-                      </span>
-                      <div className='min-is-0'>
-                        <Typography variant='body2' className='whitespace-nowrap font-semibold text-primary'>
-                          {contract.contract_number}
-                        </Typography>
-                        <Tooltip title={contract.title}>
-                          <Typography
-                            variant='caption'
-                            color='text.secondary'
-                            className='block max-is-[220px] truncate'
-                          >
-                            {contract.title}
+                  return (
+                    <tr key={contract.id} onClick={() => onView(contract)}>
+                      <td>
+                        <div className='flex min-is-[210px] items-center gap-3'>
+                          <span className='flex size-9 shrink-0 items-center justify-center rounded bg-primaryLighter text-primary'>
+                            <i className='tabler-file-certificate' />
+                          </span>
+                          <div className='min-is-0'>
+                            <Typography variant='body2' className='whitespace-nowrap font-semibold text-primary'>
+                              {contract.contract_number}
+                            </Typography>
+                            <Tooltip title={contract.title}>
+                              <Typography
+                                variant='caption'
+                                color='text.secondary'
+                                className='block max-is-[220px] truncate'
+                              >
+                                {contract.title}
+                              </Typography>
+                            </Tooltip>
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <div className='flex min-is-[170px] items-center gap-2'>
+                          <UserAvatar user={{ name: contract.client.company_name }} size={32} />
+                          <Typography variant='body2' className='whitespace-nowrap font-medium'>
+                            {contract.client.company_name}
                           </Typography>
-                        </Tooltip>
-                      </div>
-                    </div>
-                  </td>
-                  <td>
-                    <div className='flex min-is-[170px] items-center gap-2'>
-                      <UserAvatar user={{ name: contract.client.company_name }} size={32} />
-                      <Typography variant='body2' className='whitespace-nowrap font-medium'>
-                        {contract.client.company_name}
-                      </Typography>
-                    </div>
-                  </td>
-                  <td>
-                    <div className='min-is-[170px]'>
-                      <Typography variant='body2' className='whitespace-nowrap font-medium'>
-                        {contract.contract_type.label}
-                      </Typography>
-                      <Typography variant='caption' color='text.secondary'>
-                        {contract.duration_option?.label || dictionary.common.notAvailable}
-                      </Typography>
-                    </div>
-                  </td>
-                  <td>
-                    <div className='min-is-[170px]'>
-                      <Typography variant='body2' className='whitespace-nowrap'>
-                        {toDateInputValue(contract.start_date)} {' -> '} {toDateInputValue(contract.end_date)}
-                      </Typography>
-                      <Chip
-                        size='small'
-                        variant='tonal'
-                        color={remaining.color}
-                        icon={<i className={remaining.icon} />}
-                        label={
-                          contract.remaining_days < 0
-                            ? dictionary.remaining.expired.replace('{days}', Math.abs(contract.remaining_days))
-                            : dictionary.remaining.days.replace('{days}', contract.remaining_days)
-                        }
-                        className='mt-1'
-                      />
-                    </div>
-                  </td>
-                  <td className='whitespace-nowrap text-end'>
-                    <DualCurrencyAmount amount={contract.total_amount} amountBase={contract.amount_base} currency={contract.currency} exchangeRate={contract.exchange_rate} locale={locale} className='items-end' />
-                  </td>
-                  <td>
-                    <Chip
-                      size='small'
-                      variant='tonal'
-                      color={STATUS_COLORS[contract.status.value] || 'default'}
-                      label={contract.status.label}
-                    />
-                  </td>
-                  <td className='text-end' onClick={event => event.stopPropagation()}>
-                    {renderActions(contract)}
-                  </td>
-                </tr>
-              )
-            })
-          )}
-        </tbody>
-      </table>
+                        </div>
+                      </td>
+                      <td>
+                        <div className='min-is-[170px]'>
+                          <Typography variant='body2' className='whitespace-nowrap font-medium'>
+                            {contract.contract_type.label}
+                          </Typography>
+                          <Typography variant='caption' color='text.secondary'>
+                            {contract.duration_option?.label || dictionary.common.notAvailable}
+                          </Typography>
+                        </div>
+                      </td>
+                      <td>
+                        <div className='min-is-[170px]'>
+                          <Typography variant='body2' className='whitespace-nowrap'>
+                            {toDateInputValue(contract.start_date)} {' -> '} {toDateInputValue(contract.end_date)}
+                          </Typography>
+                          <Chip
+                            size='small'
+                            variant='tonal'
+                            color={remaining.color}
+                            icon={<i className={remaining.icon} />}
+                            label={
+                              contract.remaining_days < 0
+                                ? dictionary.remaining.expired.replace('{days}', Math.abs(contract.remaining_days))
+                                : dictionary.remaining.days.replace('{days}', contract.remaining_days)
+                            }
+                            className='mt-1'
+                          />
+                        </div>
+                      </td>
+                      <td className='whitespace-nowrap text-end'>
+                        <DualCurrencyAmount
+                          amount={contract.total_amount}
+                          amountBase={contract.amount_base}
+                          currency={contract.currency}
+                          exchangeRate={contract.exchange_rate}
+                          locale={locale}
+                          className='items-end'
+                        />
+                      </td>
+                      <td>
+                        <Chip
+                          size='small'
+                          variant='tonal'
+                          color={STATUS_COLORS[contract.status.value] || 'default'}
+                          label={contract.status.label}
+                        />
+                      </td>
+                      <td className='text-end' onClick={event => event.stopPropagation()}>
+                        {renderActions(contract)}
+                      </td>
+                    </tr>
+                  )
+                })
+              )}
+            </tbody>
+          </table>
         </div>
       </ResponsiveDataTable>
       <DashboardTablePagination

@@ -82,15 +82,15 @@ const ContractStatsCards = ({ summary, locale, currency, dictionary, variant = '
         <Card key={card.label} className='min-w-[265px] snap-start xl:min-w-0 border border-divider/70 shadow-sm'>
           <CardContent className='flex items-center justify-between gap-4'>
             <div className='min-is-0'>
-              <Typography variant='body2' color='text.secondary' className='truncate'>
+              <Typography color='text.secondary' className='text-sm md:text-base font-semibold truncate'>
                 {card.label}
               </Typography>
-              <Typography variant='h5' className='mt-1 truncate'>
+              <Typography variant='h4' className='mt-1 truncate'>
                 {card.value}
               </Typography>
             </div>
-            <div className={`flex size-11 shrink-0 items-center justify-center rounded ${toneClasses[card.tone]}`}>
-              <i className={`${card.icon} text-2xl`} />
+            <div className={`flex size-12 shrink-0 items-center justify-center rounded ${toneClasses[card.tone]}`}>
+              <i className={`${card.icon} text-xl lg:text-2xl`} />
             </div>
           </CardContent>
         </Card>
