@@ -377,7 +377,7 @@ const ContractFormDrawer = ({
           {targetCategory === 'HRM' && [
             <SectionTitle key='hrm-contract-information'>{dictionary.form.generalSection}</SectionTitle>,
             <div key='hrm-contract-information-fields' className='contents'>
-              <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+              <div className='col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
                 {selectField(
                   'staff_id',
                   dictionary.fields.staffMember,
@@ -386,7 +386,7 @@ const ContractFormDrawer = ({
                 {selectField('contract_type_id', dictionary.fields.contractType, typeOptions)}
               </div>
               {selectedStaff && (
-                <div className='grid grid-cols-12 gap-3 rounded border border-primary/20 bg-primaryLighter p-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+                <div className='col-span-12 w-full grid grid-cols-12 gap-3 rounded border border-primary/20 bg-primaryLighter p-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
                   <div>
                     <Typography variant='caption' color='text.secondary'>
                       {dictionary.fields.position || dictionary.fields.positionTitle}
@@ -407,7 +407,7 @@ const ContractFormDrawer = ({
                   </div>
                 </div>
               )}
-              <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
+              <div className='col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
                 {field('start_date', dictionary.fields.startDate, {
                   type: 'date',
                   slotProps: { inputLabel: { shrink: true } }
@@ -430,7 +430,7 @@ const ContractFormDrawer = ({
             </div>,
             <SectionTitle key='hrm-probation-terms'>{dictionary.form.probationTermsSection}</SectionTitle>,
             <div key='hrm-probation-terms-fields' className='contents'>
-              <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+              <div className='col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
                 {field('probation_days', dictionary.fields.probationDays, {
                   type: 'number',
                   inputProps: { min: 1, step: '1' }
@@ -447,7 +447,7 @@ const ContractFormDrawer = ({
 
           {targetCategory === 'CUSTOMER' && (
             <>
-              <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
+              <div className='col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
                 {clientField}
                 {selectField(
                   'lead_id',
@@ -463,7 +463,7 @@ const ContractFormDrawer = ({
 
           {targetCategory === 'OTHERS' && (
             <>
-              <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
+              <div className='col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
                 <Controller
                   name='vendor_id'
                   control={control}
@@ -516,7 +516,7 @@ const ContractFormDrawer = ({
                   }))
                 )}
               </div>
-              <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
+              <div className='col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
                 {field('vendor_contact_name', dictionary.fields.vendorRepresentative)}
                 {field('vendor_contact_email', dictionary.fields.vendorEmail, { type: 'email' })}
                 {field('vendor_phone', dictionary.fields.vendorPhone)}
@@ -527,12 +527,12 @@ const ContractFormDrawer = ({
 
           {targetCategory === 'OTHERS' && (
             <>
-              <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
+              <div className='col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
                 {field('title', dictionary.fields.agreementTitle)}
                 {selectField('contract_type_id', dictionary.fields.contractType, typeOptions)}
                 {selectField('country_id', dictionary.fields.countryJurisdiction, countryOptions)}
               </div>
-              <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
+              <div className='col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
                 {field('start_date', dictionary.fields.startDate, {
                   type: 'date',
                   slotProps: { inputLabel: { shrink: true } }
@@ -552,7 +552,7 @@ const ContractFormDrawer = ({
                   slotProps: { inputLabel: { shrink: true } }
                 })}
               </div>
-              <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+              <div className='col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
                 {selectField('template_id', dictionary.fields.template, formOptions.templates || [])}
                 {legalClausesField}
               </div>
@@ -561,7 +561,7 @@ const ContractFormDrawer = ({
 
           {targetCategory === 'CUSTOMER' && (
             <>
-              <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+              <div className='col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
                 {selectField('contract_type_id', dictionary.fields.contractType, typeOptions)}
                 {field('start_date', dictionary.fields.startDate, {
                   type: 'date',
@@ -621,8 +621,8 @@ const ContractFormDrawer = ({
 
           {targetCategory === 'OTHERS' && (
             <>
-              <div className='form-field-full rounded border border-divider p-4'>
-                <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+              <div className='form-field-full col-span-12 w-full rounded border border-divider p-4'>
+                <div className='col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
                   {field('total_amount', dictionary.fields.contractAmount, {
                     type: 'number',
                     inputProps: { min: 0, step: '0.01' }
@@ -663,12 +663,12 @@ const ContractFormDrawer = ({
           )}
 
           {targetCategory === 'HRM' && <SectionTitle>{dictionary.form.termsSection}</SectionTitle>}
-          <div className='form-field-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-12'>
+          <div className='form-field-full col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12'>
             {selectField('status_id', dictionary.fields.status, statusOptions)}
           </div>
 
           {selectedStatus?.value === 'TERMINATED' && (
-            <div className='grid grid-cols-12 gap-4 [&>*]s:col-span-12 md:[&>*]:col-span-6'>
+            <div className='col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
               {field('termination_date', dictionary.fields.terminationDate, {
                 type: 'date',
                 slotProps: { inputLabel: { shrink: true } }

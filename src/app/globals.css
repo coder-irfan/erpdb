@@ -872,6 +872,8 @@ table td {
 }
 
 .form-section-card {
+  display: flex;
+  flex-direction: column;
   box-sizing: border-box;
   inline-size: 100%;
   max-inline-size: none;
@@ -890,6 +892,7 @@ table td {
 }
 
 .form-section-heading {
+  inline-size: 100%;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -914,11 +917,13 @@ table td {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 1.25rem 1rem;
+  inline-size: 100%;
   min-inline-size: 0;
 }
 
 .form-section-grid > * {
   grid-column: span 12 / span 12;
+  inline-size: 100%;
   min-inline-size: 0;
 }
 
@@ -932,66 +937,13 @@ table td {
 .form-section-grid > .grid {
   display: grid;
   grid-column: span 12 / span 12;
+  inline-size: 100%;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 1.25rem 1rem;
 }
 
 .form-section-grid > .grid > * {
-  grid-column: span 12 / span 12;
   min-inline-size: 0;
-}
-
-@media (min-width: 640px) {
-  .form-field-compact {
-    grid-column: span 6 / span 6 !important;
-  }
-
-  .form-section-grid > .grid[class*='grid-cols-3'] > *,
-  .form-section-grid > .grid[class*='grid-cols-4'] > *,
-  .form-section-grid > .grid[class*='col-span-4'] > *,
-  .form-section-grid > .grid[class*='col-span-3'] > *,
-  .form-section-grid > :not(.grid):has(input[type='number']) {
-    grid-column: span 6 / span 6;
-  }
-}
-
-@media (min-width: 768px) {
-  .form-field-pair {
-    grid-column: span 6 / span 6 !important;
-  }
-
-  .form-field-compact {
-    grid-column: span 4 / span 4 !important;
-  }
-
-  .form-section-grid > :is(.MuiFormControl-root, .MuiAutocomplete-root),
-  .form-section-grid > div:has(> input) {
-    grid-column: span 6 / span 6;
-  }
-
-  .form-section-grid > :not(.grid):has(input[type='number']) {
-    grid-column: span 4 / span 4;
-  }
-
-  .form-section-grid > .grid > * {
-    grid-column: span 6 / span 6;
-  }
-
-  .form-section-grid > .grid[class*='grid-cols-3'] > *,
-  .form-section-grid > .grid[class*='col-span-4'] > * {
-    grid-column: span 4 / span 4;
-  }
-
-  .form-section-grid > .grid[class*='grid-cols-4'] > *,
-  .form-section-grid > .grid[class*='col-span-3'] > * {
-    grid-column: span 3 / span 3;
-  }
-
-  .form-section-grid > .grid > :is(.col-span-full, .col-span-12),
-  .form-section-grid > .grid > :has(textarea),
-  .form-section-grid > .grid > :has([contenteditable='true']) {
-    grid-column: span 12 / span 12;
-  }
 }
 
 .form-section-card > .grid > :is(div, section):has(> .grid) {

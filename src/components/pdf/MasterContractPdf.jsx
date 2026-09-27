@@ -75,12 +75,10 @@ const styles = StyleSheet.create({
   },
   letterheadBackground: {
     position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    width: '100%',
-    height: '100%',
+    // Page padding insets absolute children, so the dynamic offsets applied
+    // below extend the letterhead back to the physical page edges.
+    width: '100vw',
+    height: '100vh',
     objectFit: 'fill'
   },
   body: {
@@ -372,20 +370,36 @@ export default function MasterContractPdf({
 
   return (
     <Document title={documentTitle} author={companyInfo.name} language={locale}>
-      <Page size={resolvedPageSize} style={[styles.page, directionStyle]}>
-        {resolvedLetterheadUrl ? <Image fixed src={resolvedLetterheadUrl} style={styles.letterheadBackground} /> : null}
+      <Page
+        size={resolvedPageSize}
+        style={[
+          styles.page,
+          directionStyle,
+          {
+            paddingTop: density.paddingTop,
+            paddingRight: density.paddingHorizontal,
+            paddingBottom: density.paddingBottom,
+            paddingLeft: density.paddingHorizontal
+          }
+        ]}
+      >
+        {resolvedLetterheadUrl ? (
+          <Image
+            fixed
+            src={resolvedLetterheadUrl}
+            style={[
+              styles.letterheadBackground,
+              {
+                top: -density.paddingTop,
+                right: -density.paddingHorizontal,
+                bottom: -density.paddingBottom,
+                left: -density.paddingHorizontal
+              }
+            ]}
+          />
+        ) : null}
 
-        <View
-          style={[
-            styles.body,
-            {
-              paddingTop: density.paddingTop,
-              paddingRight: density.paddingHorizontal,
-              paddingBottom: density.paddingBottom,
-              paddingLeft: density.paddingHorizontal
-            }
-          ]}
-        >
+        <View style={styles.body}>
           <View style={[styles.titleBand, directionStyle, { marginBottom: density.sectionMargin }]} wrap={false}>
             <Text style={[styles.documentTitle, { fontSize: 11 * density.fontScale }]}>{documentTitle}</Text>
             {(contractCode || issueDate) && (

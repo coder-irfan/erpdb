@@ -38,13 +38,13 @@ const FormSectionCards = ({ children, labels = ['General information'] }) => {
   const sections = splitIntoSections(children, labels)
 
   return (
-    <div className='col-span-full flex w-full min-w-0 self-stretch flex-col gap-5 sm:col-span-2'>
+    <div className='col-span-12 w-full min-w-0 self-stretch'>
       {sections.map((section, index) => (
-        <section key={`${section.label}-${index}`} className='form-section-card col-span-full w-full min-w-0 self-stretch'>
+        <section key={`${section.label}-${index}`} className='form-section-card col-span-12 mb-5 flex w-full min-w-0 flex-col self-stretch last:mb-0'>
           <h4 className='form-section-heading'>
             {section.label}
           </h4>
-          <div className='form-section-grid'>
+          <div className='form-section-grid col-span-12 w-full'>
             {section.items}
           </div>
         </section>
