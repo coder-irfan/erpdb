@@ -18,13 +18,27 @@ const colors = { ink: '#0f172a', muted: '#475569', border: '#334155', soft: '#f8
 
 const styles = StyleSheet.create({
   page: { position: 'relative', color: colors.ink, fontFamily: 'Helvetica', fontSize: 8, lineHeight: 1.3 },
-  body: { flex: 1, padding: 28, paddingBottom: 48 },
+  layoutRoot: { flex: 1 },
+  firstPageContent: { flex: 1, paddingTop: 70 },
+  continuationPageContent: { flex: 1, paddingTop: 100 },
+  body: { flex: 1, paddingHorizontal: 28, paddingBottom: 48 },
+  repeatingHeader: {
+    position: 'absolute',
+    top: 28,
+    left: 28,
+    right: 28,
+    minHeight: 28,
+    borderBottomWidth: 0.5,
+    borderBottomColor: colors.border,
+    paddingBottom: 5
+  },
   brandHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
   brandBlock: { width: '35%' },
-  companyLogo: { width: 58, height: 28, objectFit: 'contain', marginBottom: 3 },
-  companyName: { fontSize: 10, fontWeight: 700, letterSpacing: 0.3 },
-  documentTitle: { width: '60%', fontSize: 13, fontWeight: 700, letterSpacing: 0.4, textAlign: 'right' },
-  separator: { borderBottomWidth: 0.5, borderColor: colors.border, marginBottom: 10 },
+  headerTitleBlock: { width: '60%' },
+  companyLogo: { width: 42, height: 20, objectFit: 'contain', marginBottom: 1 },
+  companyName: { fontSize: 8.5, fontWeight: 700, letterSpacing: 0.3 },
+  documentTitle: { fontSize: 11, fontWeight: 700, letterSpacing: 0.4 },
+  headerPage: { color: colors.muted, fontSize: 6.5, marginTop: 1 },
   metadata: { flexDirection: 'row', borderWidth: 0.5, borderColor: colors.border, marginBottom: 8 },
   metadataCell: { width: '25%', minHeight: 31, padding: 4, borderRightWidth: 0.5, borderRightColor: colors.border },
   metadataCellLast: { width: '25%', minHeight: 31, padding: 4 },
@@ -63,8 +77,18 @@ const styles = StyleSheet.create({
     fontSize: 6.5,
     color: colors.muted
   },
-  footer: { position: 'absolute', bottom: 18, right: 28, flexDirection: 'row', justifyContent: 'flex-end' },
-  pageNumber: { fontSize: 6.5, color: colors.muted, textAlign: 'right' }
+  continuationTableHeader: {
+    position: 'absolute',
+    top: 70,
+    left: 28,
+    right: 28,
+    flexDirection: 'row',
+    minHeight: 22,
+    backgroundColor: colors.accent,
+    borderTopWidth: 0.5,
+    borderLeftWidth: 0.5,
+    borderColor: colors.border
+  }
 })
 
 const resolveAssetUrl = value => {
@@ -146,6 +170,43 @@ export default function LeaveBalanceReportPdf({
     { width: '10%', label: table.remaining || 'Remaining', value: row => row.remaining_days || 0 }
   ]
 
+  const headerTitle = report.tabs?.leaves?.label || 'LEAVE BALANCES REPORT'
+
+  const Header = ({ pageNumber, totalPages }) => (
+    <View style={[styles.repeatingHeader, { flexDirection: direction }]}>
+      <View style={styles.brandBlock}>
+        {companyLogo ? <Image src={companyLogo} style={styles.companyLogo} /> : null}
+        <Text style={textStyle(isRtl, styles.companyName)}>{companyName}</Text>
+      </View>
+      <View style={styles.headerTitleBlock}>
+        <Text style={textStyle(isRtl, [styles.documentTitle, { textAlign: isRtl ? 'left' : 'right' }])}>
+          {headerTitle}
+        </Text>
+        <Text style={textStyle(isRtl, [styles.headerPage, { textAlign: isRtl ? 'left' : 'right' }])}>
+          {`${print.page || 'Page'} ${pageNumber} ${print.of || 'of'} ${totalPages}`}
+        </Text>
+      </View>
+    </View>
+  )
+
+  const TableHeader = ({ style }) => (
+    <View style={[style, { flexDirection: direction }]}>
+      {columns.map(column => (
+        <View key={column.label} style={[styles.cell, { width: column.width }]}>
+          <Text style={textStyle(isRtl, styles.headerText)}>{column.label}</Text>
+        </View>
+      ))}
+    </View>
+  )
+
+  const reportLayout = ({ children, pageNumber, totalPages }) => (
+    <View style={styles.layoutRoot}>
+      <Header pageNumber={pageNumber} totalPages={totalPages} />
+      {pageNumber > 1 ? <TableHeader style={styles.continuationTableHeader} /> : null}
+      <View style={pageNumber > 1 ? styles.continuationPageContent : styles.firstPageContent}>{children}</View>
+    </View>
+  )
+
   const metadata = [
     [
       report.filters?.dateRange || 'Filter Date Range',
@@ -165,19 +226,8 @@ export default function LeaveBalanceReportPdf({
 
   return (
     <Document title={report.tabs?.leaves?.label || 'Leave Balances Report'} author={companyName} language={locale}>
-      <Page size='A4' orientation='landscape' style={styles.page}>
+      <Page size='A4' orientation='landscape' style={styles.page} layout={reportLayout}>
         <View style={styles.body}>
-          <View style={[styles.brandHeader, { flexDirection: direction }]} wrap={false}>
-            <View style={styles.brandBlock}>
-              {companyLogo ? <Image src={companyLogo} style={styles.companyLogo} /> : null}
-              <Text style={textStyle(isRtl, styles.companyName)}>{companyName}</Text>
-            </View>
-            <Text style={textStyle(isRtl, styles.documentTitle)}>
-              {report.tabs?.leaves?.label || 'LEAVE BALANCES REPORT'}
-            </Text>
-          </View>
-          <View style={styles.separator} />
-
           <View style={[styles.metadata, { flexDirection: direction }]} wrap={false}>
             {metadata.map(([label, value], index) => (
               <View key={label} style={index === metadata.length - 1 ? styles.metadataCellLast : styles.metadataCell}>
@@ -200,13 +250,7 @@ export default function LeaveBalanceReportPdf({
             {report.tabs?.leaves?.tableTitle || 'Leave Balance Register'}
           </Text>
           <View style={styles.table}>
-            <View style={[styles.headerRow, { flexDirection: direction }]} fixed>
-              {columns.map(column => (
-                <View key={column.label} style={[styles.cell, { width: column.width }]}>
-                  <Text style={textStyle(isRtl, styles.headerText)}>{column.label}</Text>
-                </View>
-              ))}
-            </View>
+            <TableHeader style={styles.headerRow} />
             {safeRows.length ? (
               safeRows.map((row, index) => (
                 <View
@@ -272,15 +316,6 @@ export default function LeaveBalanceReportPdf({
               </View>
             </View>
           </View>
-        </View>
-
-        <View style={styles.footer} fixed>
-          <Text
-            style={textStyle(isRtl, styles.pageNumber)}
-            render={({ pageNumber, totalPages }) =>
-              `${print.page || 'Page'} ${pageNumber} ${print.of || 'of'} ${totalPages}`
-            }
-          />
         </View>
       </Page>
     </Document>
