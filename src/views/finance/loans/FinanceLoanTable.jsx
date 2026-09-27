@@ -262,8 +262,7 @@ const FinanceLoanTable = ({
                       </td>
 
                       <td>
-                        <div className='flex min-is-[190px] items-center gap-2'>
-                          <UserAvatar user={loan.staff || { name: borrower }} size={32} />
+                        <div className='min-is-[190px]'>
                           <div className='min-is-0'>
                             <Typography className='max-is-[190px] truncate font-medium'>{borrower}</Typography>
                             <Typography variant='caption' color='text.secondary' className='block truncate'>

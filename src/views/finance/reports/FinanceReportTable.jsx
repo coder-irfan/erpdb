@@ -60,7 +60,7 @@ const PrimarySecondary = ({ primary, secondary, fallback = '-' }) => (
 )
 
 const currencyCell = (amount, currency, locale) => formatCurrency(amount, locale, currency)
-const textCell = value => value == null || value === '' ? '-' : value
+const textCell = value => (value == null || value === '' ? '-' : value)
 
 const StaffCell = ({ staff, primary, secondary, fallback }) => (
   <div className='flex min-is-[160px] items-center gap-3'>
@@ -86,7 +86,15 @@ const TABLES = {
         <td>
           <PrimarySecondary primary={row.source} secondary={row.source_detail} />
         </td>
-        <td><DualCurrencyAmount amount={row.amount_local} amountBase={row.amount_base ?? row.amount_display} currency={row.currency} exchangeRate={row.exchange_rate} locale={locale} /></td>
+        <td>
+          <DualCurrencyAmount
+            amount={row.amount_local}
+            amountBase={row.amount_base ?? row.amount_display}
+            currency={row.currency}
+            exchangeRate={row.exchange_rate}
+            locale={locale}
+          />
+        </td>
         <td>
           <StatusBadge value={row.status} dictionary={dictionary} />
         </td>
@@ -104,15 +112,25 @@ const TABLES = {
             </span>
             <Tooltip title={row.title}>
               <Typography className='max-is-[260px] truncate font-medium' color='text.primary'>
-              {textCell(row.title)}
+                {textCell(row.title)}
               </Typography>
             </Tooltip>
           </div>
         </td>
         <td className='whitespace-nowrap'>{textCell(row.date)}</td>
         <td>{row.category || dictionary.common.notAvailable}</td>
-        <td><StaffCell staff={row.staff} primary={row.payee} fallback={dictionary.common.notAvailable} /></td>
-        <td><DualCurrencyAmount amount={row.amount_local} amountBase={row.amount_display} currency={row.currency} exchangeRate={row.exchange_rate} locale={locale} /></td>
+        <td>
+          <PrimarySecondary primary={row.payee} fallback={dictionary.common.notAvailable} />
+        </td>
+        <td>
+          <DualCurrencyAmount
+            amount={row.amount_local}
+            amountBase={row.amount_display}
+            currency={row.currency}
+            exchangeRate={row.exchange_rate}
+            locale={locale}
+          />
+        </td>
         <td>
           <StatusBadge value={row.status} dictionary={dictionary} />
         </td>
@@ -123,12 +141,53 @@ const TABLES = {
     headers: ['staffName', 'month', 'baseSalary', 'bonuses', 'deductions', 'netPaid', 'paymentStatus'],
     render: (row, { dictionary, displayCurrency, locale }) => (
       <>
-        <td><StaffCell staff={row.staff} primary={row.staff_name} secondary={row.designation} fallback={dictionary.common.notAvailable} /></td>
+        <td>
+          <StaffCell
+            staff={row.staff}
+            primary={row.staff_name}
+            secondary={row.designation}
+            fallback={dictionary.common.notAvailable}
+          />
+        </td>
         <td className='whitespace-nowrap'>{textCell(row.month)}</td>
-        <td><DualCurrencyAmount amount={row.original_base_salary} amountBase={row.base_salary} currency={row.currency} exchangeRate={row.exchange_rate} locale={locale} /></td>
-        <td><DualCurrencyAmount amount={row.original_bonus} amountBase={row.bonus} currency={row.currency} exchangeRate={row.exchange_rate} locale={locale} primaryClassName='text-success' /></td>
-        <td><DualCurrencyAmount amount={row.original_deductions} amountBase={row.deductions} currency={row.currency} exchangeRate={row.exchange_rate} locale={locale} primaryClassName='text-error' /></td>
-        <td><DualCurrencyAmount amount={row.original_net_paid} amountBase={row.net_paid} currency={row.currency} exchangeRate={row.exchange_rate} locale={locale} /></td>
+        <td>
+          <DualCurrencyAmount
+            amount={row.original_base_salary}
+            amountBase={row.base_salary}
+            currency={row.currency}
+            exchangeRate={row.exchange_rate}
+            locale={locale}
+          />
+        </td>
+        <td>
+          <DualCurrencyAmount
+            amount={row.original_bonus}
+            amountBase={row.bonus}
+            currency={row.currency}
+            exchangeRate={row.exchange_rate}
+            locale={locale}
+            primaryClassName='text-success'
+          />
+        </td>
+        <td>
+          <DualCurrencyAmount
+            amount={row.original_deductions}
+            amountBase={row.deductions}
+            currency={row.currency}
+            exchangeRate={row.exchange_rate}
+            locale={locale}
+            primaryClassName='text-error'
+          />
+        </td>
+        <td>
+          <DualCurrencyAmount
+            amount={row.original_net_paid}
+            amountBase={row.net_paid}
+            currency={row.currency}
+            exchangeRate={row.exchange_rate}
+            locale={locale}
+          />
+        </td>
         <td>
           <StatusBadge value={row.status} dictionary={dictionary} />
         </td>
@@ -150,8 +209,24 @@ const TABLES = {
         <td>{textCell(row.name)}</td>
         <td>{textCell(row.category)}</td>
         <td className='text-center'>{textCell(row.quantity)}</td>
-        <td><DualCurrencyAmount amount={row.original_unit_cost} amountBase={row.unit_cost} currency={row.currency} exchangeRate={row.exchange_rate} locale={locale} /></td>
-        <td><DualCurrencyAmount amount={row.original_total_value} amountBase={row.total_value} currency={row.currency} exchangeRate={row.exchange_rate} locale={locale} /></td>
+        <td>
+          <DualCurrencyAmount
+            amount={row.original_unit_cost}
+            amountBase={row.unit_cost}
+            currency={row.currency}
+            exchangeRate={row.exchange_rate}
+            locale={locale}
+          />
+        </td>
+        <td>
+          <DualCurrencyAmount
+            amount={row.original_total_value}
+            amountBase={row.total_value}
+            currency={row.currency}
+            exchangeRate={row.exchange_rate}
+            locale={locale}
+          />
+        </td>
         <td>
           <StatusBadge value={row.reorder_status} dictionary={dictionary} />
         </td>
@@ -174,11 +249,40 @@ const TABLES = {
             </div>
           </td>
           <td>
-            <StaffCell staff={row.staff} primary={row.borrower} secondary={localizedStatus} fallback={dictionary.common.notAvailable} />
+            <PrimarySecondary
+              primary={row.borrower}
+              secondary={localizedStatus}
+              fallback={dictionary.common.notAvailable}
+            />
           </td>
-          <td><DualCurrencyAmount amount={row.original_total} amountBase={row.total} currency={row.currency} exchangeRate={row.exchange_rate} locale={locale} /></td>
-          <td><DualCurrencyAmount amount={row.original_repaid} amountBase={row.repaid} currency={row.currency} exchangeRate={row.exchange_rate} locale={locale} primaryClassName='text-success' /></td>
-          <td><DualCurrencyAmount amount={row.original_remaining} amountBase={row.remaining} currency={row.currency} exchangeRate={row.exchange_rate} locale={locale} /></td>
+          <td>
+            <DualCurrencyAmount
+              amount={row.original_total}
+              amountBase={row.total}
+              currency={row.currency}
+              exchangeRate={row.exchange_rate}
+              locale={locale}
+            />
+          </td>
+          <td>
+            <DualCurrencyAmount
+              amount={row.original_repaid}
+              amountBase={row.repaid}
+              currency={row.currency}
+              exchangeRate={row.exchange_rate}
+              locale={locale}
+              primaryClassName='text-success'
+            />
+          </td>
+          <td>
+            <DualCurrencyAmount
+              amount={row.original_remaining}
+              amountBase={row.remaining}
+              currency={row.currency}
+              exchangeRate={row.exchange_rate}
+              locale={locale}
+            />
+          </td>
           <td className='whitespace-nowrap'>{textCell(row.issue_date)}</td>
         </>
       )
@@ -219,8 +323,16 @@ const FinanceReportTable = ({ tab, rows, loading, dictionary, locale, displayCur
         {
           id: 'local-amount',
           label: dictionary.table.amountLocal,
-          render: row => <DualCurrencyAmount amount={row.amount_local} amountBase={row.amount_base ?? row.amount_display} currency={row.currency} exchangeRate={row.exchange_rate} locale={locale} />
-        },
+          render: row => (
+            <DualCurrencyAmount
+              amount={row.amount_local}
+              amountBase={row.amount_base ?? row.amount_display}
+              currency={row.currency}
+              exchangeRate={row.exchange_rate}
+              locale={locale}
+            />
+          )
+        }
       ]
     }
 
@@ -240,8 +352,16 @@ const FinanceReportTable = ({ tab, rows, loading, dictionary, locale, displayCur
         {
           id: 'amount',
           label: dictionary.table.amount,
-          render: row => <DualCurrencyAmount amount={row.amount_local} amountBase={row.amount_display} currency={row.currency} exchangeRate={row.exchange_rate} locale={locale} />
-        },
+          render: row => (
+            <DualCurrencyAmount
+              amount={row.amount_local}
+              amountBase={row.amount_display}
+              currency={row.currency}
+              exchangeRate={row.exchange_rate}
+              locale={locale}
+            />
+          )
+        }
       ]
     }
 
@@ -343,7 +463,9 @@ const FinanceReportTable = ({ tab, rows, loading, dictionary, locale, displayCur
               description={dictionary.empty.description}
             />
           ) : (
-            safeRows.map((row, index) => <tr key={row.id || `${tab}-${index}`}>{config.render(row, { dictionary, locale, displayCurrency })}</tr>)
+            safeRows.map((row, index) => (
+              <tr key={row.id || `${tab}-${index}`}>{config.render(row, { dictionary, locale, displayCurrency })}</tr>
+            ))
           )}
         </tbody>
       </table>
