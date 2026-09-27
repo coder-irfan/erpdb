@@ -70,7 +70,7 @@ const LeadActivityDrawer = ({ open, lead, locale, dictionary, onClose, onSaved }
 
   return (
     <FormModal
-      size='4xl'
+      size='2xl'
       open={open}
       onClose={isSubmitting ? undefined : onClose}
     >
@@ -163,8 +163,8 @@ const LeadActivityDrawer = ({ open, lead, locale, dictionary, onClose, onSaved }
             </LoadingButtonContent>
           </Button>
         </form>
-        <div className='py-4'>
-          <Typography variant='h6' className='mb-5'>
+        <section className='rounded-lg bg-actionHover p-4'>
+          <Typography variant='h6' className='mb-4'>
             {dictionary.activity.history}
           </Typography>
           <div className='flex flex-col md:gap-4 gap-2'>
@@ -207,7 +207,7 @@ const LeadActivityDrawer = ({ open, lead, locale, dictionary, onClose, onSaved }
               ))
             )}
           </div>
-        </div>
+        </section>
       </div>
     </FormModal>
   )

@@ -1487,6 +1487,8 @@
       "addTitle": "Create New Lead",
       "editTitle": "Edit Lead",
       "description": "Enter the opportunity, contact, ownership, and follow-up details.",
+      "leadContactSection": "Lead & Contact Info",
+      "metricsScheduleSection": "Lead Metrics & Schedule",
       "noActiveCountries": "No active countries available"
     },
     "actions": {
@@ -1778,6 +1780,7 @@
       "description": "Description / Notes",
       "dueDate": "Follow-up Due Date",
       "add": "Add Activity",
+      "timeline": "Activity Timeline",
       "types": {
         "CALL": "Call",
         "MEETING": "Meeting",

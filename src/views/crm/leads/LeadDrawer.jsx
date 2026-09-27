@@ -19,6 +19,8 @@ import { createLeadSchema } from '@/schemas/crm/leads'
 
 const REQUIRED_FIELDS = new Set(['title', 'contact_name', 'email', 'currency', 'source_id', 'status_id'])
 
+const SectionTitle = ({ children }) => children
+
 const EMPTY_FORM = {
   title: '',
   company_name: '',
@@ -128,14 +130,17 @@ const LeadDrawer = ({ open, lead, options, baseCurrency, locale, dictionary, onC
       <form onSubmit={handleSubmit(submit)} className='form-surface-scroll flex flex-1 flex-col gap-5 py-5' noValidate>
         <FormSectionCards
           labels={[
-            dictionary.tabs?.general || 'Lead information',
-            dictionary.tabs?.pipeline || 'Pipeline and ownership'
+            dictionary.drawer.leadContactSection,
+            dictionary.drawer.metricsScheduleSection
           ]}
         >
-          <div className='grid grid-cols-3 gap-4 [&>*]:col-span-12'>
+          <SectionTitle>{dictionary.drawer.leadContactSection}</SectionTitle>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             {field('title', dictionary.fields.title)}
             {field('company_name', dictionary.fields.company)}
             {field('contact_name', dictionary.fields.contact)}
+          </div>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             {field('email', dictionary.fields.email, { type: 'email' })}
             {field('phone', dictionary.fields.phone)}
             <Controller
@@ -164,8 +169,8 @@ const LeadDrawer = ({ open, lead, options, baseCurrency, locale, dictionary, onC
               )}
             />
           </div>
-          <div className='form-field-full rounded border border-divider p-4'>
-            <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+          <SectionTitle>{dictionary.drawer.metricsScheduleSection}</SectionTitle>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             <Controller
               name='estimated_value'
               control={control}
@@ -268,7 +273,6 @@ const LeadDrawer = ({ open, lead, options, baseCurrency, locale, dictionary, onC
               type: 'datetime-local',
               slotProps: { inputLabel: { shrink: true } }
             })}
-            </div>
           </div>
           {field('notes', dictionary.fields.notes, { multiline: true, minRows: 4 })}
         </FormSectionCards>

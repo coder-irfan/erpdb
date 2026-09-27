@@ -97,7 +97,7 @@ const ClientActivityDialog = ({ open, client, locale, dictionary, onClose, onSav
 
   return (
     <FormModal
-      size='4xl'
+      size='2xl'
       open={open}
       onClose={isSubmitting ? undefined : onClose}
     >
@@ -184,9 +184,9 @@ const ClientActivityDialog = ({ open, client, locale, dictionary, onClose, onSav
             </LoadingButtonContent>
           </Button>
         </form>
-        <div className='py-4'>
-          <Typography variant='h6' className='mb-5'>
-            Activity Timeline
+        <section className='rounded-lg bg-actionHover p-4'>
+          <Typography variant='h6' className='mb-4'>
+            {dictionary.activity.timeline}
           </Typography>
           {loadingTimeline ? (
             <div className='flex justify-center p-8'>
@@ -235,7 +235,7 @@ const ClientActivityDialog = ({ open, client, locale, dictionary, onClose, onSav
               )}
             </div>
           )}
-        </div>
+        </section>
       </div>
     </FormModal>
   )

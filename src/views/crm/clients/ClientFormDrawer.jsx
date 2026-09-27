@@ -128,7 +128,6 @@ const ClientFormDrawer = ({ open, client, staff, countries = [], locale, diction
             dictionary.tabs?.relationship || 'Relationship management'
           ]}
         >
-          <SectionTitle>{dictionary.tabs?.general || 'Client information'}</SectionTitle>
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             {field('company_name', dictionary.fields.company)}
             {field('primary_contact_name', dictionary.fields.contact)}
@@ -139,7 +138,6 @@ const ClientFormDrawer = ({ open, client, staff, countries = [], locale, diction
             {field('tax_number', dictionary.fields.tax)}
           </div>
           {field('address', dictionary.fields.address, { multiline: true, minRows: 3 })}
-          <SectionTitle>{dictionary.tabs?.relationship || 'Relationship management'}</SectionTitle>
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             <Controller
               name='account_manager_id'

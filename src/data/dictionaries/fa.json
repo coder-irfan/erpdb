@@ -1487,6 +1487,8 @@
       "addTitle": "ایجاد سرنخ جدید",
       "editTitle": "ویرایش سرنخ",
       "description": "جزئیات فرصت، تماس، مسئول و پیگیری را وارد کنید.",
+      "leadContactSection": "اطلاعات سرنخ و تماس",
+      "metricsScheduleSection": "شاخص‌ها و زمان‌بندی سرنخ",
       "noActiveCountries": "کشور فعالی موجود نیست"
     },
     "actions": {
@@ -1778,6 +1780,7 @@
       "description": "توضیحات / یادداشت",
       "dueDate": "تاریخ پیگیری",
       "add": "افزودن فعالیت",
+      "timeline": "خط زمانی فعالیت‌ها",
       "types": {
         "CALL": "تماس",
         "MEETING": "جلسه",

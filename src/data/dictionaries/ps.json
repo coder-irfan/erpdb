@@ -1487,6 +1487,8 @@
       "addTitle": "نوی فرصت جوړول",
       "editTitle": "فرصت سمول",
       "description": "د فرصت، اړیکې، مالکیت او تعقیب معلومات ولیکئ.",
+      "leadContactSection": "د سرنخ او اړیکې معلومات",
+      "metricsScheduleSection": "د سرنخ کچې او مهالویش",
       "noActiveCountries": "فعال هېوادونه نشته"
     },
     "actions": {
@@ -1778,6 +1780,7 @@
       "description": "تشریح / یادښت",
       "dueDate": "د تعقیب نېټه",
       "add": "فعالیت زیات کړئ",
+      "timeline": "د فعالیتونو مهالویش",
       "types": {
         "CALL": "اړیکه",
         "MEETING": "غونډه",
