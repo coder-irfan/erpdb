@@ -373,8 +373,9 @@ const ContractFormDrawer = ({
               : [dictionary.form.generalSection, dictionary.form.termsSection, dictionary.form.financialSection]
           }
         >
-          {targetCategory === 'HRM' && (
-            <>
+          {targetCategory === 'HRM' && [
+            <SectionTitle key='hrm-contract-information'>{dictionary.form.generalSection}</SectionTitle>,
+            <div key='hrm-contract-information-fields' className='contents'>
               <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
                 {selectField(
                   'staff_id',
@@ -425,6 +426,9 @@ const ContractFormDrawer = ({
                   slotProps: { inputLabel: { shrink: true } }
                 })}
               </div>
+            </div>,
+            <SectionTitle key='hrm-probation-terms'>{dictionary.form.probationTermsSection}</SectionTitle>,
+            <div key='hrm-probation-terms-fields' className='contents'>
               <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
                 {field('probation_days', dictionary.fields.probationDays, {
                   type: 'number',
@@ -437,8 +441,8 @@ const ContractFormDrawer = ({
               </div>
               {selectField('template_id', dictionary.fields.template, formOptions.templates || [])}
               {legalClausesField}
-            </>
-          )}
+            </div>
+          ]}
 
           {targetCategory === 'CUSTOMER' && (
             <>
@@ -661,6 +665,7 @@ const ContractFormDrawer = ({
             </>
           )}
 
+          {targetCategory === 'HRM' && <SectionTitle>{dictionary.form.termsSection}</SectionTitle>}
           <div className='form-field-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-12'>
             {selectField('status_id', dictionary.fields.status, statusOptions)}
           </div>

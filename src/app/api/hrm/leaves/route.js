@@ -2,7 +2,6 @@ import { Prisma } from '@prisma/client'
 import { safeParse } from 'valibot'
 
 import { authorizeAction } from '@/libs/actionAuthorization'
-import { activeStaffContractRelation } from '@/libs/hrmContractAccess'
 import {
   LEAVE_APPROVE_PERMISSIONS,
   LEAVE_CREATE_PERMISSIONS,
@@ -108,9 +107,7 @@ export async function GET(request) {
         prisma.option.findMany({ where: { category: 'LEAVE_STATUS', is_active: true }, select: { id: true, label: true, value: true }, orderBy: { sort_order: 'asc' } }),
         prisma.option.findMany({ where: { category: 'LEAVE_TYPE', is_active: true }, select: { id: true, label: true, value: true, allowed_days_per_year: true }, orderBy: { sort_order: 'asc' } }),
         prisma.hrmstaff.findMany({
-          where: context.canManage
-            ? { status: 'ACTIVE', contracts: activeStaffContractRelation({ startDate: todayDate }) }
-            : { id: context.staff.id },
+          where: context.canManage ? { status: 'ACTIVE' } : { id: context.staff.id },
           select: { id: true, first_name: true, last_name: true, position: true },
           orderBy: [{ first_name: 'asc' }, { last_name: 'asc' }]
         }),
@@ -197,11 +194,7 @@ export async function POST(request) {
       prisma.hrmstaff.findFirst({
         where: {
           id: validation.output.staff_id,
-          status: 'ACTIVE',
-          contracts: activeStaffContractRelation({
-            startDate,
-            endDate
-          })
+          status: 'ACTIVE'
         },
         select: { id: true }
       }),
@@ -299,6 +292,8 @@ export async function POST(request) {
 
     return Response.json({ success: true, data: normalizeLeave(created), message: context.dictionary.messages.created }, { status: 201 })
   } catch (error) {
+    console.error('Leave Creation Error:', error)
+
     if (error?.code === 'OVERLAPPING_LEAVE') {
       return responseError(context.dictionary.messages.overlappingLeave, 400, 'OVERLAPPING_LEAVE')
     }

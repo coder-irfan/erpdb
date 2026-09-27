@@ -424,11 +424,6 @@ const StaffLeavesView = ({ locale, dictionary }) => {
               render: leave => `${formatDate(leave.start_date, locale)} - ${formatDate(leave.end_date, locale)}`
             },
             {
-              id: 'days',
-              label: dictionary.table.duration,
-              render: leave => dictionary.table.days.replace('{count}', leave.total_days)
-            },
-            {
               id: 'approved-by',
               label: dictionary.table.approvedBy,
               render: leave => leave.approved_by?.full_name || '-'
@@ -499,15 +494,11 @@ const StaffLeavesView = ({ locale, dictionary }) => {
                       </td>
                       <td>
                         <div className='min-is-[190px]'>
-                          <Typography color='text.primary'>
+                          <Tooltip title={dictionary.table.days.replace('{count}', leave.total_days)}>
+                          <Typography color='text.primary' className='w-fit cursor-default'>
                             {formatDate(leave.start_date, locale)} {' \u2192 '} {formatDate(leave.end_date, locale)}
                           </Typography>
-                          <Chip
-                            size='small'
-                            variant='tonal'
-                            label={dictionary.table.days.replace('{count}', leave.total_days)}
-                            className='mt-1'
-                          />
+                          </Tooltip>
                         </div>
                       </td>
                       <td>

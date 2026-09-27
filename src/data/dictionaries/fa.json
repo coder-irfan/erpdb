@@ -2886,6 +2886,7 @@
       "description": "توافق مشتری، مدت، ارزش و مسئول قرارداد را مدیریت کنید.",
       "moduleDescription": "جزئیات قرارداد و شرایط استخدام مطابق بخش انتخاب‌شده تنظیم می‌شود.",
       "generalSection": "اطلاعات قرارداد",
+      "probationTermsSection": "دوره آزمایشی و شرایط",
       "agreementSection": "جزئیات توافق‌نامه",
       "termsSection": "شرایط و طرف‌ها",
       "financialSection": "شرایط مالی",
