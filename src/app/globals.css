@@ -1179,7 +1179,7 @@ table td {
 }
 
 /* Contract templates need a wider canvas for the rich-text editor. */
-.MuiDialog-paper.options-contract-template-form {
+.MuiDialog-paper.options-contract-template-form:is(.form-dialog-paper, :has(form)):not(.confirmation-dialog):not(.form-modal-paper) {
   inline-size: min(1280px, calc(100% - 64px)) !important;
   max-inline-size: 1280px !important;
 }
