@@ -22,6 +22,7 @@ const LeaveBalanceReportPdfModal = ({
   onClose
 }) => {
   const pdfProps = { rows, summary, setup, locale, dictionary, startDate, endDate, selectedStaff, generatedAt }
+  const labels = dictionary.print?.pdf || dictionary.pdf || {}
 
   const fileName = `leave-balances-${startDate || 'report'}-${endDate || 'report'}.pdf`.replace(/[<>:"/\\|?*]+/g, '-')
 
@@ -35,7 +36,7 @@ const LeaveBalanceReportPdfModal = ({
       </DialogContent>
       <DialogActions className='px-4 py-4'>
         <Button color='secondary' variant='tonal' onClick={onClose}>
-          Close
+          {labels.close || 'Close'}
         </Button>
         <LeaveBalanceReportPdfDownloadLink {...pdfProps} fileName={fileName}>
           {({ loading }) => (
@@ -45,7 +46,7 @@ const LeaveBalanceReportPdfModal = ({
               disabled={loading}
               startIcon={<i className='tabler-download' />}
             >
-              {loading ? 'Preparing PDF…' : 'Download PDF'}
+              {loading ? labels.preparingPdf || 'Preparing PDF...' : labels.downloadPdf || 'Download PDF'}
             </Button>
           )}
         </LeaveBalanceReportPdfDownloadLink>

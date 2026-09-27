@@ -2007,6 +2007,18 @@
       "of": "له",
       "taxId": "جواز / مالیاتي شمېره"
     },
+    "pdf": {
+      "totalRecords": "ټول ریکارډونه",
+      "totalStaff": "ټول کارکوونکي",
+      "total": "ټول",
+      "close": "بندول",
+      "downloadPdf": "PDF ډاونلوډ",
+      "preparingPdf": "PDF چمتو کېږي…",
+      "signatureDate": "لاسلیک / نېټه",
+      "preparedByHrAdmin": "چمتو کوونکی (د بشري سرچینو اډمن)",
+      "reviewedByHrManager": "بیاکتل شوی (د بشري سرچینو مدیر)",
+      "approvedByManagement": "تایید شوی (مدیریت / مجاز لاسلیکوونکی)"
+    },
     "messages": {
       "csvReady": "د CSV راپور په بریالیتوب ډاونلوډ شو.",
       "loadFailed": "د بشري سرچینو راپور پورته نه شو.",

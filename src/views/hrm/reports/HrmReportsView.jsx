@@ -36,6 +36,7 @@ import ContractFormDrawer from '@/views/contracts/ContractFormDrawer'
 import ReportStatsCards from '@/components/reports/ReportStatsCards'
 import ReportTrendChart from './ReportTrendChart'
 import AttendanceReportPdfModal from './AttendanceReportPdfModal'
+import ContractExpirationReportPdfModal from './ContractExpirationReportPdfModal'
 import LeaveBalanceReportPdfModal from './LeaveBalanceReportPdfModal'
 import ActiveHrmReportPrint from './HrmReportPrintDocuments'
 
@@ -108,6 +109,8 @@ const HrmReportsView = ({
   const [attendancePdfGeneratedAt, setAttendancePdfGeneratedAt] = useState(null)
   const [leaveBalancePdfOpen, setLeaveBalancePdfOpen] = useState(false)
   const [leaveBalancePdfGeneratedAt, setLeaveBalancePdfGeneratedAt] = useState(null)
+  const [contractExpirationPdfOpen, setContractExpirationPdfOpen] = useState(false)
+  const [contractExpirationPdfGeneratedAt, setContractExpirationPdfGeneratedAt] = useState(null)
   const requestIdRef = useRef(0)
   const { formatCurrency } = useCurrency()
 
@@ -249,6 +252,13 @@ const HrmReportsView = ({
     if (reportType === 'leaves') {
       setLeaveBalancePdfGeneratedAt(new Date().toISOString())
       setLeaveBalancePdfOpen(true)
+
+      return
+    }
+
+    if (reportType === 'contracts') {
+      setContractExpirationPdfGeneratedAt(new Date().toISOString())
+      setContractExpirationPdfOpen(true)
 
       return
     }
@@ -1048,23 +1058,27 @@ const HrmReportsView = ({
                 ))}
               </CustomTextField>
             </TableFiltersPopover>
-            {canExportCsv && <Button
-              variant='tonal'
-              color='secondary'
-              startIcon={<i className='tabler-file-spreadsheet' />}
-              disabled={loading || rows.length === 0}
-              onClick={exportCsv}
-            >
-              {dictionary.actions.exportCsv}
-            </Button>}
-            {canPrint && <Button
-              variant='contained'
-              startIcon={<i className='tabler-printer' />}
-              disabled={loading}
-              onClick={handlePrint}
-            >
-              {dictionary.actions.print}
-            </Button>}
+            {canExportCsv && (
+              <Button
+                variant='tonal'
+                color='secondary'
+                startIcon={<i className='tabler-file-spreadsheet' />}
+                disabled={loading || rows.length === 0}
+                onClick={exportCsv}
+              >
+                {dictionary.actions.exportCsv}
+              </Button>
+            )}
+            {canPrint && (
+              <Button
+                variant='contained'
+                startIcon={<i className='tabler-printer' />}
+                disabled={loading}
+                onClick={handlePrint}
+              >
+                {dictionary.actions.print}
+              </Button>
+            )}
           </div>
         </CardContent>
       </Card>
@@ -1225,6 +1239,19 @@ const HrmReportsView = ({
         generatedAt={leaveBalancePdfGeneratedAt || generatedAt}
         onClose={() => setLeaveBalancePdfOpen(false)}
       />
+      <ContractExpirationReportPdfModal
+        open={contractExpirationPdfOpen}
+        rows={rows}
+        summary={data.summary}
+        setup={setup}
+        locale={locale}
+        dictionary={dictionary}
+        startDate={startDate}
+        endDate={endDate}
+        selectedStaff={selectedStaff}
+        generatedAt={contractExpirationPdfGeneratedAt || generatedAt}
+        onClose={() => setContractExpirationPdfOpen(false)}
+      />
       <Dialog
         open={Boolean(archiveTarget)}
         onClose={actionBusy ? undefined : () => setArchiveTarget(null)}
@@ -1246,7 +1273,7 @@ const HrmReportsView = ({
           </Button>
         </DialogActions>
       </Dialog>
-      {!loading && !['attendance', 'leaves'].includes(reportType) && (
+      {!loading && !['attendance', 'leaves', 'contracts'].includes(reportType) && (
         <ActiveHrmReportPrint
           reportType={reportType}
           rows={rows}

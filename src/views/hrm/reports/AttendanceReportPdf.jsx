@@ -112,7 +112,7 @@ const textStyle = (isRtl, extra) => [
 
 const totalFor = (rows, key) => rows.reduce((total, row) => total + Number(row?.[key] || 0), 0)
 
-export default function AttendanceReportPdf({
+export function AttendanceReportPdf({
   rows = [],
   summary = {},
   setup = {},
@@ -121,18 +121,26 @@ export default function AttendanceReportPdf({
   startDate,
   endDate,
   selectedStaff,
-  generatedAt
+  generatedAt,
+  reportType = 'attendance'
 }) {
   const isRtl = RTL_LOCALES.has(locale)
   const direction = isRtl ? 'row-reverse' : 'row'
+  const isContractReport = reportType === 'contracts'
   const safeRows = Array.isArray(rows) ? rows.filter(Boolean) : []
   const report = dictionary || {}
   const table = report.table || {}
   const print = report.print || {}
+  const pdf = print.pdf || report.pdf || {}
   const companyLogo = resolveAssetUrl(setup.company_logo || setup.lightLogoUrl || setup.logoUrl)
   const companyName = setup.company_name || 'Company'
 
-  const columns = [
+  const expirationLabel = row =>
+    row.days_remaining < 0
+      ? report.common?.daysOverdue?.replace('{count}', String(row.expiration_days)) || EMPTY_VALUE
+      : report.common?.daysRemaining?.replace('{count}', String(row.expiration_days)) || EMPTY_VALUE
+
+  const attendanceColumns = [
     { width: '25%', label: table.staff || 'Staff Member', value: row => row.staff_name || EMPTY_VALUE },
     { width: '15%', label: table.position || 'Designation', value: row => row.position || EMPTY_VALUE },
     { width: '10%', label: table.present || 'Present', value: row => row.present || 0 },
@@ -142,6 +150,26 @@ export default function AttendanceReportPdf({
     { width: '15%', label: table.presenceRate || 'Presence Rate', value: row => `${row.presence_rate || 0}%` }
   ]
 
+  const contractColumns = [
+    {
+      width: '16%',
+      label: table.contractNumber || 'Contract Number',
+      value: row => row.contract_number || EMPTY_VALUE
+    },
+    { width: '19%', label: table.staff || 'Staff Member', value: row => row.staff_name || EMPTY_VALUE },
+    { width: '14%', label: table.position || 'Designation', value: row => row.position || EMPTY_VALUE },
+    { width: '15%', label: table.contractType || 'Contract Type', value: row => row.contract_type || EMPTY_VALUE },
+    { width: '13%', label: table.endDate || 'End Date', value: row => formatDate(row.end_date, locale) },
+    { width: '13%', label: table.daysRemaining || 'Days Remaining', value: expirationLabel },
+    {
+      width: '10%',
+      label: table.renewalStatus || 'Renewal Status',
+      value: row => report.status?.[row.renewal_status] || row.renewal_status || EMPTY_VALUE
+    }
+  ]
+
+  const columns = isContractReport ? contractColumns : attendanceColumns
+
   const metadata = [
     [
       report.filters?.dateRange || 'Filter Date Range',
@@ -149,22 +177,25 @@ export default function AttendanceReportPdf({
     ],
     [report.filters?.staff || 'Staff', selectedStaff?.full_name || report.filters?.allStaff || 'All Staff'],
     [print.generated || 'Generated Date & Time', formatDateTime(generatedAt, locale)],
-    ['Total Records', safeRows.length]
+    [pdf.totalRecords || 'Total Records', safeRows.length]
   ]
 
-  const metrics = [
-    [report.kpis?.workingDays || 'Working Days', summary.total_working_days || 0],
-    [report.kpis?.presenceRate || 'Presence Rate', `${summary.presence_rate || 0}%`],
-    [report.kpis?.hoursLogged || 'Hours Logged', Number(summary.total_hours_logged || 0).toLocaleString()],
-    [report.kpis?.absences || 'Absences', summary.total_absences || 0]
-  ]
+  const metrics = isContractReport
+    ? [
+        [report.kpis?.activeContracts || 'Active Contracts', summary.active_contracts_count || 0],
+        [report.kpis?.expiring30 || 'Expiring in 30 Days', summary.expiring_30_days || 0],
+        [report.kpis?.expiring90 || 'Expiring in 31–90 Days', summary.expiring_60_90_days || 0],
+        [report.kpis?.expiredInRange || 'Expired in Range', summary.expired_in_range || 0]
+      ]
+    : [
+        [report.kpis?.workingDays || 'Working Days', summary.total_working_days || 0],
+        [report.kpis?.presenceRate || 'Presence Rate', `${summary.presence_rate || 0}%`],
+        [report.kpis?.hoursLogged || 'Hours Logged', Number(summary.total_hours_logged || 0).toLocaleString()],
+        [report.kpis?.absences || 'Absences', summary.total_absences || 0]
+      ]
 
   return (
-    <Document
-      title={report.tabs?.attendance?.label || 'Attendance & Absenteeism Report'}
-      author={companyName}
-      language={locale}
-    >
+    <Document title={report.tabs?.[reportType]?.label || 'HRM Report'} author={companyName} language={locale}>
       <Page size='A4' orientation='landscape' style={styles.page}>
         <View style={styles.body}>
           <View style={[styles.brandHeader, { flexDirection: direction }]} wrap={false}>
@@ -173,7 +204,7 @@ export default function AttendanceReportPdf({
               <Text style={textStyle(isRtl, styles.companyName)}>{companyName}</Text>
             </View>
             <Text style={textStyle(isRtl, styles.documentTitle)}>
-              {report.tabs?.attendance?.label || 'ATTENDANCE & ABSENTEEISM REPORT'}
+              {report.tabs?.[reportType]?.label || 'HRM REPORT'}
             </Text>
           </View>
           <View style={styles.separator} />
@@ -197,7 +228,7 @@ export default function AttendanceReportPdf({
           </View>
 
           <Text style={textStyle(isRtl, styles.sectionTitle)}>
-            {report.tabs?.attendance?.tableTitle || 'Attendance Register'}
+            {report.tabs?.[reportType]?.tableTitle || 'Report Register'}
           </Text>
           <View style={styles.table}>
             <View style={[styles.headerRow, { flexDirection: direction }]} fixed>
@@ -228,43 +259,58 @@ export default function AttendanceReportPdf({
                 </Text>
               </View>
             )}
-            <View style={[styles.row, styles.alternateRow, { flexDirection: direction }]} wrap={false}>
-              <View style={[styles.cell, { width: '40%' }]}>
-                <Text style={textStyle(isRtl, styles.totalText)}>TOTAL</Text>
+            {isContractReport ? (
+              <View style={[styles.row, styles.alternateRow, { flexDirection: direction }]} wrap={false}>
+                <View style={[styles.cell, { width: '85%' }]}>
+                  <Text style={textStyle(isRtl, styles.totalText)}>{pdf.total || 'Total'}</Text>
+                </View>
+                <View style={[styles.cell, { width: '15%' }]}>
+                  <Text style={textStyle(isRtl, styles.totalText)}>{safeRows.length}</Text>
+                </View>
               </View>
-              <View style={[styles.cell, { width: '10%' }]}>
-                <Text style={textStyle(isRtl, styles.totalText)}>{totalFor(safeRows, 'present')}</Text>
+            ) : (
+              <View style={[styles.row, styles.alternateRow, { flexDirection: direction }]} wrap={false}>
+                <View style={[styles.cell, { width: '40%' }]}>
+                  <Text style={textStyle(isRtl, styles.totalText)}>{pdf.total || 'Total'}</Text>
+                </View>
+                <View style={[styles.cell, { width: '10%' }]}>
+                  <Text style={textStyle(isRtl, styles.totalText)}>{totalFor(safeRows, 'present')}</Text>
+                </View>
+                <View style={[styles.cell, { width: '10%' }]}>
+                  <Text style={textStyle(isRtl, styles.totalText)}>{totalFor(safeRows, 'absent')}</Text>
+                </View>
+                <View style={[styles.cell, { width: '10%' }]}>
+                  <Text style={textStyle(isRtl, styles.totalText)}>{totalFor(safeRows, 'leave')}</Text>
+                </View>
+                <View style={[styles.cell, { width: '15%' }]}>
+                  <Text style={textStyle(isRtl, styles.totalText)}>{totalFor(safeRows, 'total_hours').toFixed(2)}</Text>
+                </View>
+                <View style={[styles.cell, { width: '15%' }]}>
+                  <Text style={textStyle(isRtl, styles.totalText)}>{`${summary.presence_rate || 0}%`}</Text>
+                </View>
               </View>
-              <View style={[styles.cell, { width: '10%' }]}>
-                <Text style={textStyle(isRtl, styles.totalText)}>{totalFor(safeRows, 'absent')}</Text>
-              </View>
-              <View style={[styles.cell, { width: '10%' }]}>
-                <Text style={textStyle(isRtl, styles.totalText)}>{totalFor(safeRows, 'leave')}</Text>
-              </View>
-              <View style={[styles.cell, { width: '15%' }]}>
-                <Text style={textStyle(isRtl, styles.totalText)}>{totalFor(safeRows, 'total_hours').toFixed(2)}</Text>
-              </View>
-              <View style={[styles.cell, { width: '15%' }]}>
-                <Text style={textStyle(isRtl, styles.totalText)}>{`${summary.presence_rate || 0}%`}</Text>
-              </View>
-            </View>
+            )}
           </View>
 
           <View style={styles.signatures} wrap={false}>
             <View style={[styles.signatureRow, { flexDirection: direction }]}>
               <View style={styles.signatureColumn}>
-                <Text style={textStyle(isRtl, styles.signatureLabel)}>Prepared By (HR Admin)</Text>
-                <Text style={textStyle(isRtl, styles.signatureLine)}>Signature / Date</Text>
+                <Text style={textStyle(isRtl, styles.signatureLabel)}>
+                  {pdf.preparedByHrAdmin || 'Prepared By (HR Admin)'}
+                </Text>
+                <Text style={textStyle(isRtl, styles.signatureLine)}>{pdf.signatureDate || 'Signature / Date'}</Text>
               </View>
               <View style={styles.signatureColumnMiddle}>
-                <Text style={textStyle(isRtl, styles.signatureLabel)}>Reviewed By (HR Manager)</Text>
-                <Text style={textStyle(isRtl, styles.signatureLine)}>Signature / Date</Text>
+                <Text style={textStyle(isRtl, styles.signatureLabel)}>
+                  {pdf.reviewedByHrManager || 'Reviewed By (HR Manager)'}
+                </Text>
+                <Text style={textStyle(isRtl, styles.signatureLine)}>{pdf.signatureDate || 'Signature / Date'}</Text>
               </View>
               <View style={styles.signatureColumnLast}>
                 <Text style={textStyle(isRtl, styles.signatureLabel)}>
-                  Approved By (Management / Authorized Signatory)
+                  {pdf.approvedByManagement || 'Approved By (Management / Authorized Signatory)'}
                 </Text>
-                <Text style={textStyle(isRtl, styles.signatureLine)}>Signature / Date</Text>
+                <Text style={textStyle(isRtl, styles.signatureLine)}>{pdf.signatureDate || 'Signature / Date'}</Text>
               </View>
             </View>
           </View>
@@ -273,7 +319,9 @@ export default function AttendanceReportPdf({
         <View style={styles.footer} fixed>
           <Text
             style={textStyle(isRtl, styles.pageNumber)}
-            render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`}
+            render={({ pageNumber, totalPages }) =>
+              `${print.page || 'Page'} ${pageNumber} ${print.of || 'of'} ${totalPages}`
+            }
           />
         </View>
       </Page>
@@ -283,7 +331,7 @@ export default function AttendanceReportPdf({
 
 export const AttendanceReportPdfPreview = ({ viewerStyle, ...props }) => (
   <PDFViewer
-    title={props.dictionary?.tabs?.attendance?.label || 'Attendance & Absenteeism Report'}
+    title={props.dictionary?.tabs?.[props.reportType || 'attendance']?.label || 'HRM Report'}
     showToolbar
     style={{ width: '100%', height: '100%', border: 0, ...viewerStyle }}
   >
@@ -300,3 +348,5 @@ export const AttendanceReportPdfDownloadLink = ({
     {children}
   </PDFDownloadLink>
 )
+
+export default AttendanceReportPdf

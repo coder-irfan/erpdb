@@ -2005,7 +2005,19 @@
       "confidentiality": "Confidential & Proprietary",
       "page": "Page",
       "of": "of",
-      "taxId": "License / TIN"
+      "taxId": "License / TIN",
+      "pdf": {
+        "totalRecords": "Total Records",
+        "totalStaff": "Total Staff",
+        "total": "Total",
+        "close": "Close",
+        "downloadPdf": "Download PDF",
+        "preparingPdf": "Preparing PDF…",
+        "signatureDate": "Signature / Date",
+        "preparedByHrAdmin": "Prepared By (HR Admin)",
+        "reviewedByHrManager": "Reviewed By (HR Manager)",
+        "approvedByManagement": "Approved By (Management / Authorized Signatory)"
+      }
     },
     "messages": {
       "csvReady": "CSV report downloaded successfully.",

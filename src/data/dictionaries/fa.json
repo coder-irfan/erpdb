@@ -2005,7 +2005,19 @@
       "confidentiality": "محرمانه و اختصاصی",
       "page": "صفحه",
       "of": "از",
-      "taxId": "جواز / شماره مالیاتی"
+      "taxId": "جواز / شماره مالیاتی",
+      "pdf": {
+        "totalRecords": "مجموع سوابق",
+        "totalStaff": "مجموع کارمندان",
+        "total": "مجموع",
+        "close": "بستن",
+        "downloadPdf": "دانلود PDF",
+        "preparingPdf": "آماده‌سازی PDF…",
+        "signatureDate": "امضا / تاریخ",
+        "preparedByHrAdmin": "تهیه‌شده توسط (مدیر منابع بشری)",
+        "reviewedByHrManager": "بررسی‌شده توسط (مدیر منابع بشری)",
+        "approvedByManagement": "تأییدشده توسط (مدیریت / امضاکننده مجاز)"
+      }
     },
     "messages": {
       "csvReady": "گزارش CSV با موفقیت دانلود شد.",

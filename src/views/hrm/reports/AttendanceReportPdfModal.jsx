@@ -22,6 +22,7 @@ const AttendanceReportPdfModal = ({
   onClose
 }) => {
   const pdfProps = { rows, summary, setup, locale, dictionary, startDate, endDate, selectedStaff, generatedAt }
+  const labels = dictionary.print?.pdf || dictionary.pdf || {}
 
   const fileName = `attendance-absenteeism-${startDate || 'report'}-${endDate || 'report'}.pdf`.replace(
     /[<>:"/\\|?*]+/g,
@@ -38,7 +39,7 @@ const AttendanceReportPdfModal = ({
       </DialogContent>
       <DialogActions className='px-4 py-4'>
         <Button color='secondary' variant='tonal' onClick={onClose}>
-          Close
+          {labels.close || 'Close'}
         </Button>
         <AttendanceReportPdfDownloadLink {...pdfProps} fileName={fileName}>
           {({ loading }) => (
@@ -48,7 +49,7 @@ const AttendanceReportPdfModal = ({
               disabled={loading}
               startIcon={<i className='tabler-download' />}
             >
-              {loading ? 'Preparing PDF…' : 'Download PDF'}
+              {loading ? labels.preparingPdf || 'Preparing PDF...' : labels.downloadPdf || 'Download PDF'}
             </Button>
           )}
         </AttendanceReportPdfDownloadLink>

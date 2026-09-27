@@ -132,6 +132,7 @@ export default function LeaveBalanceReportPdf({
   const report = dictionary || {}
   const table = report.table || {}
   const print = report.print || {}
+  const pdf = print.pdf || report.pdf || {}
   const companyLogo = resolveAssetUrl(setup.company_logo || setup.lightLogoUrl || setup.logoUrl)
   const companyName = setup.company_name || 'Company'
 
@@ -152,14 +153,14 @@ export default function LeaveBalanceReportPdf({
     ],
     [report.filters?.staff || 'Staff', selectedStaff?.full_name || report.filters?.allStaff || 'All Staff'],
     [print.generated || 'Generated Date & Time', formatDateTime(generatedAt, locale)],
-    ['Total Records', safeRows.length]
+    [pdf.totalRecords || 'Total Records', safeRows.length]
   ]
 
   const metrics = [
     [report.kpis?.approvedLeaveDays || 'Approved Leave Days', summary.total_leaves_taken || 0],
     [report.kpis?.pendingRequests || 'Pending Requests', summary.pending_requests_count || 0],
     [report.kpis?.leaveTypesUsed || 'Leave Types Used', summary.leave_types_used || 0],
-    ['Total Staff', safeRows.length]
+    [pdf.totalStaff || 'Total Staff', safeRows.length]
   ]
 
   return (
@@ -229,7 +230,7 @@ export default function LeaveBalanceReportPdf({
             )}
             <View style={[styles.row, styles.alternateRow, { flexDirection: direction }]} wrap={false}>
               <View style={[styles.cell, { width: '37%' }]}>
-                <Text style={textStyle(isRtl, styles.totalText)}>TOTAL</Text>
+                <Text style={textStyle(isRtl, styles.totalText)}>{pdf.total || 'Total'}</Text>
               </View>
               <View style={[styles.cell, { width: '11%' }]}>
                 <Text style={textStyle(isRtl, styles.totalText)}>{totalFor(safeRows, 'approved_days')}</Text>
@@ -252,18 +253,22 @@ export default function LeaveBalanceReportPdf({
           <View style={styles.signatures} wrap={false}>
             <View style={[styles.signatureRow, { flexDirection: direction }]}>
               <View style={styles.signatureColumn}>
-                <Text style={textStyle(isRtl, styles.signatureLabel)}>Prepared By (HR Admin)</Text>
-                <Text style={textStyle(isRtl, styles.signatureLine)}>Signature / Date</Text>
+                <Text style={textStyle(isRtl, styles.signatureLabel)}>
+                  {pdf.preparedByHrAdmin || 'Prepared By (HR Admin)'}
+                </Text>
+                <Text style={textStyle(isRtl, styles.signatureLine)}>{pdf.signatureDate || 'Signature / Date'}</Text>
               </View>
               <View style={styles.signatureColumnMiddle}>
-                <Text style={textStyle(isRtl, styles.signatureLabel)}>Reviewed By (HR Manager)</Text>
-                <Text style={textStyle(isRtl, styles.signatureLine)}>Signature / Date</Text>
+                <Text style={textStyle(isRtl, styles.signatureLabel)}>
+                  {pdf.reviewedByHrManager || 'Reviewed By (HR Manager)'}
+                </Text>
+                <Text style={textStyle(isRtl, styles.signatureLine)}>{pdf.signatureDate || 'Signature / Date'}</Text>
               </View>
               <View style={styles.signatureColumnLast}>
                 <Text style={textStyle(isRtl, styles.signatureLabel)}>
-                  Approved By (Management / Authorized Signatory)
+                  {pdf.approvedByManagement || 'Approved By (Management / Authorized Signatory)'}
                 </Text>
-                <Text style={textStyle(isRtl, styles.signatureLine)}>Signature / Date</Text>
+                <Text style={textStyle(isRtl, styles.signatureLine)}>{pdf.signatureDate || 'Signature / Date'}</Text>
               </View>
             </View>
           </View>
@@ -272,7 +277,9 @@ export default function LeaveBalanceReportPdf({
         <View style={styles.footer} fixed>
           <Text
             style={textStyle(isRtl, styles.pageNumber)}
-            render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`}
+            render={({ pageNumber, totalPages }) =>
+              `${print.page || 'Page'} ${pageNumber} ${print.of || 'of'} ${totalPages}`
+            }
           />
         </View>
       </Page>
