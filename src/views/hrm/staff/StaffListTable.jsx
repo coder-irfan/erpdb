@@ -31,10 +31,6 @@ import StaffStatsCards from './StaffStatsCards'
 
 const columnHelper = createColumnHelper()
 const STATUS_COLORS = { ACTIVE: 'success', INACTIVE: 'secondary', TERMINATED: 'error' }
-const localeMap = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
-
-const formatDate = (value, locale) =>
-  new Intl.DateTimeFormat(localeMap[locale] || 'en-US', { dateStyle: 'medium' }).format(new Date(value))
 
 const StaffListTable = ({
   initialResult,
@@ -232,10 +228,6 @@ const StaffListTable = ({
             {info.getValue()}
           </QuickContact>
         )
-      }),
-      columnHelper.accessor('join_date', {
-        header: dictionary.table.joinDate,
-        cell: info => formatDate(info.getValue(), locale)
       }),
       columnHelper.accessor('salary', {
         header: dictionary.table.salary,

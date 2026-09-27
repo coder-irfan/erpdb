@@ -11,11 +11,25 @@ const OVERLAY_SELECTOR = '.MuiDialog-root, .MuiDrawer-root'
 
 const getOverlay = target => (target instanceof Element ? target.closest(OVERLAY_SELECTOR) : null)
 
-const isFormFieldEvent = target => {
+const isEditableField = target => {
   if (!(target instanceof Element)) return false
 
-  return Boolean(target.closest('form') && target.matches('input, textarea, select, [contenteditable="true"]'))
+  return target.matches('input, textarea, select, [contenteditable="true"]')
 }
+
+const serializeOverlayFields = overlay =>
+  JSON.stringify(
+    [...overlay.querySelectorAll('input, textarea, select, [contenteditable="true"]')].map((field, index) => {
+      const key = field.getAttribute('name') || field.id || `${field.tagName}-${index}`
+      const type = field.getAttribute('type') || field.tagName
+
+      if (type === 'checkbox' || type === 'radio') return [key, type, field.checked]
+      if (type === 'file') return [key, type, [...(field.files || [])].map(file => `${file.name}:${file.size}`)]
+      if (field.matches('[contenteditable="true"]')) return [key, 'contenteditable', field.innerHTML]
+
+      return [key, type, field.value]
+    })
+  )
 
 const isCloseButton = (target, closeLabels) => {
   if (!(target instanceof Element)) return false
@@ -55,6 +69,7 @@ const UnsavedChangesGuard = ({ children }) => {
 
   const [pendingClose, setPendingClose] = useState(null)
   const dirtyOverlaysRef = useRef(new Set())
+  const overlayBaselinesRef = useRef(new WeakMap())
   const bypassOverlayRef = useRef(null)
   const confirmationOpenRef = useRef(false)
   const pendingOverlayRef = useRef(null)
@@ -62,18 +77,39 @@ const UnsavedChangesGuard = ({ children }) => {
   useEffect(() => {
     const dirtyOverlays = dirtyOverlaysRef.current
 
+    const rememberBaseline = event => {
+      const overlay = getOverlay(event.target)
+
+      if (!overlay || overlay.hasAttribute('data-unsaved-confirmation')) return
+
+      if (!overlayBaselinesRef.current.has(overlay)) {
+        overlayBaselinesRef.current.set(overlay, serializeOverlayFields(overlay))
+      }
+    }
+
     const markDirty = event => {
-      if (!isFormFieldEvent(event.target)) return
+      if (!isEditableField(event.target)) return
 
       const overlay = getOverlay(event.target)
 
-      if (overlay && !overlay.hasAttribute('data-unsaved-confirmation')) dirtyOverlays.add(overlay)
+      if (!overlay || overlay.hasAttribute('data-unsaved-confirmation')) return
+
+      const baseline = overlayBaselinesRef.current.get(overlay)
+
+      if (baseline == null || baseline !== serializeOverlayFields(overlay)) dirtyOverlays.add(overlay)
+      else dirtyOverlays.delete(overlay)
     }
 
     const clearResetForm = event => {
       const overlay = getOverlay(event.target)
 
-      if (overlay) dirtyOverlays.delete(overlay)
+      if (!overlay) return
+      if (bypassOverlayRef.current === overlay) return
+
+      dirtyOverlays.delete(overlay)
+      window.setTimeout(() => {
+        if (overlay.isConnected) overlayBaselinesRef.current.set(overlay, serializeOverlayFields(overlay))
+      }, 0)
     }
 
     const blockEvent = event => {
@@ -90,7 +126,10 @@ const UnsavedChangesGuard = ({ children }) => {
         return false
       }
 
-      if (!overlay || !dirtyOverlays.has(overlay)) return false
+      const baseline = overlay ? overlayBaselinesRef.current.get(overlay) : null
+      const valuesChanged = baseline != null && baseline !== serializeOverlayFields(overlay)
+
+      if (!overlay || (!dirtyOverlays.has(overlay) && !valuesChanged)) return false
 
       blockEvent(event)
       confirmationOpenRef.current = true
@@ -157,6 +196,9 @@ const UnsavedChangesGuard = ({ children }) => {
     })
     document.addEventListener('input', markDirty, true)
     document.addEventListener('change', markDirty, true)
+    document.addEventListener('beforeinput', rememberBaseline, true)
+    document.addEventListener('focusin', rememberBaseline, true)
+    document.addEventListener('pointerdown', rememberBaseline, true)
     document.addEventListener('reset', clearResetForm, true)
     document.addEventListener('click', interceptClick, true)
     document.addEventListener('keydown', interceptEscape, true)
@@ -166,6 +208,9 @@ const UnsavedChangesGuard = ({ children }) => {
       observer.disconnect()
       document.removeEventListener('input', markDirty, true)
       document.removeEventListener('change', markDirty, true)
+      document.removeEventListener('beforeinput', rememberBaseline, true)
+      document.removeEventListener('focusin', rememberBaseline, true)
+      document.removeEventListener('pointerdown', rememberBaseline, true)
       document.removeEventListener('reset', clearResetForm, true)
       document.removeEventListener('click', interceptClick, true)
       document.removeEventListener('keydown', interceptEscape, true)
@@ -179,6 +224,9 @@ const UnsavedChangesGuard = ({ children }) => {
     if (!request) return
 
     bypassOverlayRef.current = request.overlay
+    request.overlay.querySelectorAll('form').forEach(form => form.reset())
+    dirtyOverlaysRef.current.delete(request.overlay)
+    overlayBaselinesRef.current.delete(request.overlay)
     confirmationOpenRef.current = false
     pendingOverlayRef.current = null
     setPendingClose(null)

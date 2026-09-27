@@ -375,11 +375,14 @@ const ContractFormDrawer = ({
         >
           {targetCategory === 'HRM' && (
             <>
-              {selectField(
-                'staff_id',
-                dictionary.fields.staffMember,
-                (formOptions.staff || []).map(person => ({ ...person, label: person.full_name }))
-              )}
+              <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+                {selectField(
+                  'staff_id',
+                  dictionary.fields.staffMember,
+                  (formOptions.staff || []).map(person => ({ ...person, label: person.full_name }))
+                )}
+                {selectField('contract_type_id', dictionary.fields.contractType, typeOptions)}
+              </div>
               {selectedStaff && (
                 <div className='grid grid-cols-12 gap-3 rounded border border-primary/20 bg-primaryLighter p-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
                   <div>
@@ -402,8 +405,7 @@ const ContractFormDrawer = ({
                   </div>
                 </div>
               )}
-              <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
-                {selectField('contract_type_id', dictionary.fields.contractType, typeOptions)}
+              <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
                 {field('start_date', dictionary.fields.startDate, {
                   type: 'date',
                   slotProps: { inputLabel: { shrink: true } }
@@ -422,6 +424,8 @@ const ContractFormDrawer = ({
                   helperText: durationHelperText,
                   slotProps: { inputLabel: { shrink: true } }
                 })}
+              </div>
+              <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
                 {field('probation_days', dictionary.fields.probationDays, {
                   type: 'number',
                   inputProps: { min: 1, step: '1' }
