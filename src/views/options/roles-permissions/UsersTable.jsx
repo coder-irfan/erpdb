@@ -91,7 +91,7 @@ const UsersTable = ({
     setBusyUserId(userId)
 
     try {
-      await onStatusChange(userId, status)
+      return await onStatusChange(userId, status)
     } finally {
       setBusyUserId(null)
     }

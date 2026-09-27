@@ -248,8 +248,13 @@ const TaskKanbanView = ({
           setPendingMove(null)
         }}
         onConfirm={async () => {
-          await onStatusChange(pendingMove.task, pendingMove.destination.id)
+          const result = await onStatusChange(pendingMove.task, pendingMove.destination.id)
+
+          if (result === false || result?.success === false) return result
+
           setPendingMove(null)
+
+          return result
         }}
       />
     </div>

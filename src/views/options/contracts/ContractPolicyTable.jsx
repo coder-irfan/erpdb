@@ -81,7 +81,7 @@ const ContractPolicyTable = ({ initialResult, initialError, canCreate, canUpdate
       if (!result.success) {
         toast.error(result.error)
 
-        return
+        return result
       }
 
       setOptions(result.data.options)
@@ -121,8 +121,12 @@ const ContractPolicyTable = ({ initialResult, initialError, canCreate, canUpdate
 
       toast.success(result.message)
       await refreshData()
+
+      return result
     } catch {
       toast.error(dictionary.messages.operationFailed)
+
+      return { success: false, error: dictionary.messages.operationFailed }
     } finally {
       setBusyId(null)
     }

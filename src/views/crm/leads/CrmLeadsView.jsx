@@ -96,17 +96,30 @@ const CrmLeadsView = ({
   const activityLead = data.leads.find(lead => lead.id === activityLeadId) || null
 
   const statusChange = async (lead, nextStatusId) => {
-    const response = await fetch(`/api/crm/leads/${lead.id}/status`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status_id: nextStatusId, locale })
-    })
+    try {
+      const response = await fetch(`/api/crm/leads/${lead.id}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status_id: nextStatusId, locale })
+      })
 
-    const result = await response.json()
+      const result = await response.json()
 
-    if (!response.ok || !result.success) return toast.error(result.error || dictionary.messages.operationFailed)
-    toast.success(result.message)
-    await loadData()
+      if (!response.ok || !result.success) {
+        toast.error(result.error || dictionary.messages.operationFailed)
+
+        return { success: false, error: result.error || dictionary.messages.operationFailed }
+      }
+
+      toast.success(result.message)
+      await loadData()
+
+      return result
+    } catch {
+      toast.error(dictionary.messages.operationFailed)
+
+      return { success: false, error: dictionary.messages.operationFailed }
+    }
   }
 
   const convert = async lead => {

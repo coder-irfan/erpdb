@@ -88,12 +88,20 @@ const LeaveTypeTable = ({ initialResult, initialError, canCreate, canUpdate, can
     try {
       const result = await toggleOptionStatus(option.id, !option.is_active, { locale })
 
-      if (!result.success) return toast.error(result.error)
+      if (!result.success) {
+        toast.error(result.error)
+
+        return result
+      }
 
       toast.success(result.message)
       await refreshData()
+
+      return result
     } catch {
       toast.error(dictionary.messages.operationFailed)
+
+      return { success: false, error: dictionary.messages.operationFailed }
     } finally {
       setBusyId(null)
     }

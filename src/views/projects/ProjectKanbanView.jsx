@@ -142,8 +142,13 @@ const ProjectKanbanView = ({ data, locale, dictionary, canUpdate, canChangeStatu
         cancelText={dictionary.actions.cancel}
         onClose={() => setPendingMove(null)}
         onConfirm={async () => {
-          await onStatusChange(pendingMove.project, pendingMove.destination.id)
+          const result = await onStatusChange(pendingMove.project, pendingMove.destination.id)
+
+          if (result === false || result?.success === false) return result
+
           setPendingMove(null)
+
+          return result
         }}
       />
     </>

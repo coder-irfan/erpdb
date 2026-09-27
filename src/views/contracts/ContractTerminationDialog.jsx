@@ -23,12 +23,12 @@ const ContractTerminationDialog = ({ open, contract, dictionary, loading, onClos
     setAttempted(false)
   }, [open])
 
-  const submit = event => {
+  const submit = async event => {
     event.preventDefault()
     setAttempted(true)
 
     if (!reason.trim()) return
-    onConfirm(reason.trim())
+    await onConfirm(reason.trim())
   }
 
   return (

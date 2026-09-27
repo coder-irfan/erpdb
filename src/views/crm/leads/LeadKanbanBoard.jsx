@@ -205,8 +205,13 @@ const LeadKanbanBoard = ({
         cancelText={dictionary.confirmStatusChange.cancel}
         onClose={() => setPendingChange(null)}
         onConfirm={async () => {
-          await onStatusChange(pendingChange.lead, pendingChange.status.id)
+          const result = await onStatusChange(pendingChange.lead, pendingChange.status.id)
+
+          if (result === false || result?.success === false) return result
+
           setPendingChange(null)
+
+          return result
         }}
       />
     </div>

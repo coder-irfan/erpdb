@@ -177,16 +177,28 @@ const ContractsView = ({
   const performStatusChange = async (contract, statusId, reason = '') => {
     if (statusId === contract.status_id) return
     setStatusUpdating(contract.id)
-    const result = await updateContractStatus(contract.id, statusId, { locale, reason, scope })
 
-    if (!result.success) toast.error(result.error || dictionary.messages.operationFailed)
-    else {
+    try {
+      const result = await updateContractStatus(contract.id, statusId, { locale, reason, scope })
+
+      if (!result.success) {
+        toast.error(result.error || dictionary.messages.operationFailed)
+
+        return result
+      }
+
       toast.success(result.message)
       setTerminationTarget(null)
       await refresh()
-    }
 
-    setStatusUpdating(null)
+      return result
+    } catch {
+      toast.error(dictionary.messages.operationFailed)
+
+      return { success: false, error: dictionary.messages.operationFailed }
+    } finally {
+      setStatusUpdating(null)
+    }
   }
 
   const changeStatus = async (contract, statusId) => {
@@ -198,7 +210,7 @@ const ContractsView = ({
       return
     }
 
-    await performStatusChange(contract, statusId)
+    return performStatusChange(contract, statusId)
   }
 
   const remove = async () => {

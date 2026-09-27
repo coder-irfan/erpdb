@@ -116,7 +116,7 @@ const CrmLeadOptionsView = ({ initialData, canWrite, canDelete, locale, dictiona
       if (!result.success) {
         toast.error(result.error)
 
-        return
+        return result
       }
 
       toast.success(result.message)
@@ -148,8 +148,12 @@ const CrmLeadOptionsView = ({ initialData, canWrite, canDelete, locale, dictiona
 
       toast.success(result.message)
       await refresh(option.category)
+
+      return result
     } catch {
       toast.error(managementDictionary.messages.operationFailed)
+
+      return { success: false, error: managementDictionary.messages.operationFailed }
     } finally {
       setBusyId(null)
     }

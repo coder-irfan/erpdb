@@ -152,15 +152,26 @@ const InvoicesView = ({ locale, dictionary, setup, canCreate, canUpdate, canChan
     if (!nextStatusId || nextStatusId === invoice.status_id) return
     setStatusUpdating(invoice.id)
 
-    const result = await updateInvoiceStatus(invoice.id, nextStatusId, { locale })
+    try {
+      const result = await updateInvoiceStatus(invoice.id, nextStatusId, { locale })
 
-    if (!result.success) toast.error(result.error || dictionary.messages.operationFailed)
-    else {
+      if (!result.success) {
+        toast.error(result.error || dictionary.messages.operationFailed)
+
+        return result
+      }
+
       toast.success(result.message)
       await loadData()
-    }
 
-    setStatusUpdating(null)
+      return result
+    } catch {
+      toast.error(dictionary.messages.operationFailed)
+
+      return { success: false, error: dictionary.messages.operationFailed }
+    } finally {
+      setStatusUpdating(null)
+    }
   }
 
   const activeFilterCount =

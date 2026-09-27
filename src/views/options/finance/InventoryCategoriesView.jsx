@@ -135,10 +135,20 @@ const InventoryCategoriesView = ({ locale, dictionary, canWrite, canDelete }) =>
 
       const result = await response.json()
 
-      if (!response.ok || !result.success) return toast.error(result.error || dictionary.messages.operationFailed)
+      if (!response.ok || !result.success) {
+        toast.error(result.error || dictionary.messages.operationFailed)
+
+        return { success: false, error: result.error || dictionary.messages.operationFailed }
+      }
 
       toast.success(result.message)
       await loadOptions()
+
+      return result
+    } catch {
+      toast.error(dictionary.messages.operationFailed)
+
+      return { success: false, error: dictionary.messages.operationFailed }
     } finally {
       setBusyId(null)
     }

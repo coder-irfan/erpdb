@@ -68,7 +68,7 @@ const PositionTable = ({ initialResult, initialError, canCreate, canUpdate, canD
       if (!result.success) {
         toast.error(result.error)
 
-        return
+        return result
       }
 
       setOptions(result.data.options)
@@ -108,8 +108,12 @@ const PositionTable = ({ initialResult, initialError, canCreate, canUpdate, canD
 
       toast.success(result.message)
       await refreshData()
+
+      return result
     } catch {
       toast.error(dictionary.messages.operationFailed)
+
+      return { success: false, error: dictionary.messages.operationFailed }
     } finally {
       setBusyId(null)
     }

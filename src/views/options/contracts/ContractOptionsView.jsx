@@ -252,9 +252,20 @@ const ContractOptionsView = ({
     try {
       const result = await toggleOptionStatus(option.id, !option.is_active, { locale })
 
-      if (!result.success) return toast.error(result.error)
+      if (!result.success) {
+        toast.error(result.error)
+
+        return result
+      }
+
       toast.success(result.message)
       await refreshCategory(option.category)
+
+      return result
+    } catch {
+      toast.error(managementDictionary.messages.operationFailed)
+
+      return { success: false, error: managementDictionary.messages.operationFailed }
     } finally {
       setBusyId(null)
     }

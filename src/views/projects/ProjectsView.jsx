@@ -182,7 +182,7 @@ const ProjectsView = ({
         }))
         toast.error(result.error || dictionary.messages.operationFailed)
 
-        return
+        return result
       }
 
       setData(current => ({
@@ -191,12 +191,16 @@ const ProjectsView = ({
       }))
       toast.success(result.message)
       await loadData(false)
+
+      return result
     } catch {
       setData(current => ({
         ...current,
         projects: current.projects.map(item => (item.id === project.id ? project : item))
       }))
       toast.error(dictionary.messages.operationFailed)
+
+      return { success: false, error: dictionary.messages.operationFailed }
     } finally {
       setStatusUpdating(null)
     }
