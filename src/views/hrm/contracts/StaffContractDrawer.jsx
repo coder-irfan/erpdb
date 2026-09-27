@@ -160,7 +160,7 @@ const StaffContractDrawer = ({ open, contract, options, locale, dictionary, onCl
               value={contract.contract_number}
             />
           )}
-          <div className='form-field-full grid grid-cols-1 gap-5 md:!grid-cols-2 [&>*]:col-span-1 md:[&>*]:!col-span-1'>
+          <div className='grid grid-cols-1 md:grid-cols-2 gap-5'>
             <Controller
               name='staff_id'
               control={control}
@@ -222,7 +222,7 @@ const StaffContractDrawer = ({ open, contract, options, locale, dictionary, onCl
               </Typography>
             </div>
           )}
-          <div className='form-field-full grid grid-cols-1 gap-5 md:!grid-cols-3 [&>*]:col-span-1 md:[&>*]:!col-span-1'>
+          <div className='grid grid-cols-1 md:grid-cols-3 gap-5'>
             <NativeDateTimeInput
               fullWidth
               required
