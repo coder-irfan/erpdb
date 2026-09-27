@@ -59,8 +59,6 @@ const TEMPLATE_FIELDS = [
   ['companyName', '{COMPANY_NAME}']
 ]
 
-const SectionTitle = ({ children }) => children
-
 const StaffContractDrawer = ({ open, contract, options, locale, dictionary, onClose, onSaved }) => {
   const staffOptions = useMemo(
     () => withCurrentOption(options.staff, contract?.staff),
@@ -273,7 +271,7 @@ const StaffContractDrawer = ({ open, contract, options, locale, dictionary, onCl
             )}
           />
 
-          <div className='grid grid-cols-1 md:grid-cols-2 gap-5 items-start'>
+          <div className='form-field-full grid grid-cols-1 gap-5 md:!grid-cols-2 [&>*]:col-span-1 md:[&>*]:!col-span-1'>
             <Controller
               name='template_id'
               control={control}

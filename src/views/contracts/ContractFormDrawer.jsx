@@ -436,8 +436,10 @@ const ContractFormDrawer = ({
                   inputProps: { min: 1, step: '1' }
                 })}
               </div>
-              {selectField('template_id', dictionary.fields.template, formOptions.templates || [])}
-              {legalClausesField}
+              <div className='form-field-full grid grid-cols-1 gap-5 md:!grid-cols-2 [&>*]:col-span-1 md:[&>*]:!col-span-1'>
+                {selectField('template_id', dictionary.fields.template, formOptions.templates || [])}
+                {legalClausesField}
+              </div>
             </div>
           ]}
 
@@ -452,8 +454,10 @@ const ContractFormDrawer = ({
                 )}
                 {field('title', dictionary.fields.title)}
               </div>
-              {selectField('template_id', dictionary.fields.agreementTemplate, formOptions.templates || [])}
-              {legalClausesField}
+              <div className='form-field-full grid grid-cols-1 gap-5 md:!grid-cols-2 [&>*]:col-span-1 md:[&>*]:!col-span-1'>
+                {selectField('template_id', dictionary.fields.agreementTemplate, formOptions.templates || [])}
+                {legalClausesField}
+              </div>
             </>
           )}
 
@@ -548,7 +552,7 @@ const ContractFormDrawer = ({
                   slotProps: { inputLabel: { shrink: true } }
                 })}
               </div>
-              <div className='col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+              <div className='form-field-full grid grid-cols-1 gap-5 md:!grid-cols-2 [&>*]:col-span-1 md:[&>*]:!col-span-1'>
                 {selectField('template_id', dictionary.fields.template, formOptions.templates || [])}
                 {legalClausesField}
               </div>
