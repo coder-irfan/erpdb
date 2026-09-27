@@ -55,6 +55,7 @@ const getEmptyValues = formOptions => ({
   template_id: getDefaultOption(formOptions.templates || []),
   contract_duration: '',
   legal_clause_ids: (formOptions.clauses || []).filter(clause => clause.is_default).map(clause => clause.id),
+  previous_contract_id: '',
   termination_reason: '',
   probation_days: 90,
   notice_period_days: 30,

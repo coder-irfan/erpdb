@@ -13,6 +13,7 @@ import DialogTitle from '@mui/material/DialogTitle'
 import MenuItem from '@mui/material/MenuItem'
 import Tab from '@mui/material/Tab'
 import Tabs from '@mui/material/Tabs'
+import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 import { toast } from 'sonner'
 
@@ -281,6 +282,7 @@ const HrmReportsView = ({
     nextStart.setUTCDate(nextStart.getUTCDate() + 1)
 
     setRenewalValues({
+      previous_contract_id: row.id,
       staff_id: row.staff_id,
       contract_type_id: row.contract_type_id,
       template_id: row.template_id,
@@ -563,16 +565,20 @@ const HrmReportsView = ({
           </Button>
         )}
         {canArchiveStaff && (
-          <Button
-            size='small'
-            variant='text'
-            color='error'
-            disabled={alreadyArchived || actionBusy}
-            startIcon={<i className='tabler-user-off' />}
-            onClick={() => setArchiveTarget(row)}
-          >
-            {dictionary.actions.archiveStaff}
-          </Button>
+          <Tooltip title={alreadyArchived ? dictionary.common.archiveDisabledReason : ''}>
+            <span>
+              <Button
+                size='small'
+                variant='text'
+                color='error'
+                disabled={alreadyArchived || actionBusy}
+                startIcon={<i className='tabler-user-off' />}
+                onClick={() => setArchiveTarget(row)}
+              >
+                {dictionary.actions.archiveStaff}
+              </Button>
+            </span>
+          </Tooltip>
         )}
       </div>
     )
@@ -699,16 +705,7 @@ const HrmReportsView = ({
               : EMPTY_TABLE_CELL
         },
         { id: 'allowance', label: dictionary.table.allowance, render: row => row.allowance_days },
-        { id: 'remaining', label: dictionary.table.remaining, render: row => row.remaining_days },
-        {
-          id: 'policy',
-          label: dictionary.table.policy,
-          render: row => (
-            <Button size='small' variant='tonal' color='secondary' href={`/${locale}${row.policy_assignment_url}`}>
-              {dictionary.actions.assignCustomPolicy}
-            </Button>
-          )
-        }
+        { id: 'remaining', label: dictionary.table.remaining, render: row => row.remaining_days }
       ]
     }
 
@@ -856,17 +853,9 @@ const HrmReportsView = ({
                   </td>
                   <td className='text-end'>
                     <Typography className='font-medium'>{row.allowance_days}</Typography>
-                    <Typography variant='caption' color='text.secondary'>
-                      {dictionary.common.systemDefault}
-                    </Typography>
                   </td>
                   <td className='text-end'>
                     <Typography className='font-medium'>{row.remaining_days}</Typography>
-                    {!row.has_custom_policy && (
-                      <Button size='small' variant='tonal' color='secondary' href={`/${locale}${row.policy_assignment_url}`}>
-                        {dictionary.actions.assignCustomPolicy}
-                      </Button>
-                    )}
                   </td>
                 </tr>
               ))

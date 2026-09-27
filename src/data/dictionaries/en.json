@@ -1906,7 +1906,6 @@
     "actions": {
       "exportCsv": "Export CSV",
       "print": "Print Report",
-      "assignCustomPolicy": "Assign Custom Policy",
       "renewContract": "Renew Contract",
       "archiveStaff": "Archive Staff",
       "cancel": "Cancel",
@@ -1962,7 +1961,6 @@
       "endDate": "End Date",
       "daysRemaining": "Days Remaining",
       "renewalStatus": "Renewal Status",
-      "policy": "Policy",
       "actions": "Actions"
     },
     "status": {
@@ -1981,10 +1979,10 @@
     "common": {
       "records": "{count} report record(s)",
       "notConfigured": "Not configured",
-      "systemDefault": "System default policy",
       "daysOverdue": "{count} Days Overdue",
       "daysRemaining": "{count} Days Remaining",
-      "archiveConfirmation": "Archive {name}? This will mark the staff member inactive, freeze payroll access, and revoke linked user sessions."
+      "archiveConfirmation": "Archive {name}? This will deactivate the linked user account and delete active sessions, terminate active contracts, and reject pending leave requests.",
+      "archiveDisabledReason": "Staff is already inactive or terminated."
     },
     "pagination": {
       "rowsPerPage": "Rows per page:",
@@ -3054,6 +3052,10 @@
       "invalidManager": "Select a valid account manager.",
       "durationInvalid": "The selected duration must include a number and a day, week, month, or year unit.",
       "activeEndDateRequired": "Extend the contract end date into the future before activating it.",
+      "renewalSourceInvalid": "Select a valid active or expired contract to renew.",
+      "renewalStartInvalid": "The renewed contract must start after the previous contract ends.",
+      "contractOverlap": "This staff member already has an active contract covering these dates.",
+      "contractAlreadyRenewed": "This contract has already been renewed.",
       "terminationReasonRequired": "Enter a termination reason before terminating this contract."
     }
   },

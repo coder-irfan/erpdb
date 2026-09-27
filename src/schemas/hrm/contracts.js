@@ -69,6 +69,7 @@ export const createStaffContractSchema = customMessages => {
 
   return object({
     target_category: optional(literal('HRM'), 'HRM'),
+    previous_contract_id: optional(pipe(string(), trim()), ''),
     staff_id: requiredText(messages),
     contract_type_id: requiredText(messages),
     template_id: requiredText(messages),

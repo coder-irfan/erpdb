@@ -344,14 +344,6 @@ const getLeaveReport = async ({ start, end, staffId }) => {
       leave_types: [...item.leave_types.entries()].map(([name, days]) => ({ name, days })),
       allowance_days: Number(defaultAllowance.toFixed(1)),
       remaining_days: Number(Math.max(0, defaultAllowance - item.approved_days - item.pending_days).toFixed(1)),
-      policy_source: 'SYSTEM_DEFAULT',
-      has_custom_policy: false,
-      policy_assignment_url: `/options/hrm/leave-types?staff_id=${encodeURIComponent(item.id)}`,
-      default_leave_types: leaveTypes.map(type => ({
-        id: type.id,
-        name: type.label,
-        allowance_days: toFiniteNumber(type.allowed_days_per_year)
-      }))
     }))
   }
 }

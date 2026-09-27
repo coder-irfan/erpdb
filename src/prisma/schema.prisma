@@ -596,32 +596,35 @@ model hrmstaff {
 }
 
 model hrmstaffcontract {
-  id                        String    @id @default(cuid())
+  id                        String            @id @default(cuid())
+  previous_contract_id      String?           @unique(map: "HrmStaffContract_previous_contract_id_key")
   staff_id                  String
-  contract_number           String    @unique(map: "HrmStaffContract_contract_number_key")
+  contract_number           String            @unique(map: "HrmStaffContract_contract_number_key")
   contract_type_id          String
   template_id               String?
   duration_id               String?
   start_date                DateTime
   end_date                  DateTime?
-  document_url              String?   @db.Text
+  document_url              String?           @db.Text
   status_id                 String
-  created_at                DateTime  @default(now())
-  updated_at                DateTime  @updatedAt
-  content_html              String?   @db.Text
+  created_at                DateTime          @default(now())
+  updated_at                DateTime          @updatedAt
+  content_html              String?           @db.Text
   legal_clause_ids          Json?
-  probation_days            Int       @default(90)
-  notice_period_days        Int       @default(30)
-  termination_date          DateTime? @db.Date
-  termination_reason        String?   @db.Text
-  payroll_frozen            Boolean   @default(true)
-  renewal_review_required   Boolean   @default(false)
-  final_settlement_required Boolean   @default(false)
-  contract_type             option    @relation("hrmstaffcontract_contract_type_idTooption", fields: [contract_type_id], references: [id], map: "HrmStaffContract_contract_type_id_fkey")
-  template                  option?   @relation("hrmstaffcontract_template_idTooption", fields: [template_id], references: [id], onDelete: SetNull, map: "HrmStaffContract_template_id_fkey")
-  duration                  option?   @relation("hrmstaffcontract_duration_idTooption", fields: [duration_id], references: [id], onDelete: SetNull, map: "HrmStaffContract_duration_id_fkey")
-  staff                     hrmstaff  @relation(fields: [staff_id], references: [id], map: "HrmStaffContract_staff_id_fkey")
-  status                    option    @relation("hrmstaffcontract_status_idTooption", fields: [status_id], references: [id], map: "HrmStaffContract_status_id_fkey")
+  probation_days            Int               @default(90)
+  notice_period_days        Int               @default(30)
+  termination_date          DateTime?         @db.Date
+  termination_reason        String?           @db.Text
+  payroll_frozen            Boolean           @default(true)
+  renewal_review_required   Boolean           @default(false)
+  final_settlement_required Boolean           @default(false)
+  previous_contract         hrmstaffcontract? @relation("HrmStaffContractRenewal", fields: [previous_contract_id], references: [id], onDelete: SetNull, map: "HrmStaffContract_previous_contract_id_fkey")
+  renewed_contract          hrmstaffcontract? @relation("HrmStaffContractRenewal")
+  contract_type             option            @relation("hrmstaffcontract_contract_type_idTooption", fields: [contract_type_id], references: [id], map: "HrmStaffContract_contract_type_id_fkey")
+  template                  option?           @relation("hrmstaffcontract_template_idTooption", fields: [template_id], references: [id], onDelete: SetNull, map: "HrmStaffContract_template_id_fkey")
+  duration                  option?           @relation("hrmstaffcontract_duration_idTooption", fields: [duration_id], references: [id], onDelete: SetNull, map: "HrmStaffContract_duration_id_fkey")
+  staff                     hrmstaff          @relation(fields: [staff_id], references: [id], map: "HrmStaffContract_staff_id_fkey")
+  status                    option            @relation("hrmstaffcontract_status_idTooption", fields: [status_id], references: [id], map: "HrmStaffContract_status_id_fkey")
 
   @@index([contract_type_id, status_id], map: "HrmStaffContract_contract_type_id_status_id_idx")
   @@index([template_id], map: "HrmStaffContract_template_id_fkey")

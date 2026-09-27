@@ -1906,7 +1906,6 @@
     "actions": {
       "exportCsv": "CSV صادرول",
       "print": "راپور چاپول",
-      "assignCustomPolicy": "ځانګړې تګلاره وټاکئ",
       "renewContract": "قرارداد نوي کړئ",
       "archiveStaff": "کارکوونکی آرشیف کړئ",
       "cancel": "لغوه",
@@ -1962,7 +1961,6 @@
       "endDate": "د پای نېټه",
       "daysRemaining": "پاتې ورځې",
       "renewalStatus": "د نوي کولو حالت",
-      "policy": "تګلاره",
       "actions": "کړنې"
     },
     "status": {
@@ -1981,10 +1979,10 @@
     "common": {
       "records": "{count} راپور ریکارډونه",
       "notConfigured": "نه دی تنظیم شوی",
-      "systemDefault": "د سیسټم اصلي تګلاره",
       "daysOverdue": "{count} ورځې له مودې تېرې",
       "daysRemaining": "{count} ورځې پاتې",
-      "archiveConfirmation": "ایا {name} آرشیف شي؟ دا به کارکوونکی غیرفعال، د معاش لاسرسی قلف او تړلې کارن ناستې لغوه کړي."
+      "archiveConfirmation": "ایا {name} آرشیف شي؟ دا به تړلی کارن حساب غیرفعال او فعالې ناستې حذف کړي، فعال قراردادونه پای ته ورسوي او پاتې رخصتۍ غوښتنې رد کړي.",
+      "archiveDisabledReason": "کارکوونکی لا دمخه غیرفعال یا دنده یې پای ته رسېدلې ده."
     },
     "pagination": {
       "rowsPerPage": "په هر مخ کې کتارونه:",
@@ -3054,6 +3052,10 @@
       "invalidManager": "سم د حساب مدیر وټاکئ.",
       "durationInvalid": "ټاکل شوې موده باید شمېره او د ورځې، اونۍ، میاشتې یا کال واحد ولري.",
       "activeEndDateRequired": "له فعالولو مخکې د قرارداد د پای نېټه راتلونکي ته وغځوئ.",
+      "renewalSourceInvalid": "د نوي کولو لپاره یو معتبر فعال یا پای ته رسېدلی قرارداد وټاکئ.",
+      "renewalStartInvalid": "نوی شوی قرارداد باید د پخواني قرارداد له پای وروسته پیل شي.",
+      "contractOverlap": "دا کارکوونکی په دې نېټو کې بل فعال قرارداد لري.",
+      "contractAlreadyRenewed": "دا قرارداد لا دمخه نوی شوی دی.",
       "terminationReasonRequired": "د قرارداد له ختمولو مخکې دلیل ولیکئ."
     }
   },

@@ -169,6 +169,7 @@ const compileTemplate = ({ template, clauses, staff, values, setup, contractNumb
 
 const contractSelect = {
   id: true,
+  previous_contract_id: true,
   staff_id: true,
   contract_number: true,
   contract_type_id: true,
@@ -265,6 +266,7 @@ const getActionContext = async (payload, permissions) => {
 
 const validateContract = (payload, translations) =>
   safeParse(createStaffContractSchema(translations.validation), {
+    previous_contract_id: payload?.previous_contract_id || '',
     staff_id: payload?.staff_id,
     contract_type_id: payload?.contract_type_id,
     template_id: payload?.template_id,
@@ -420,6 +422,69 @@ const lifecycleData = ({ status, values, previousStatus = null }) => {
     termination_date: null,
     termination_reason: null
   }
+}
+
+const activateRenewalPredecessor = async (
+  transaction,
+  { contractId, previousContractId, staffId, startDate, endDate, translations }
+) => {
+  if (!previousContractId) return null
+
+  const previousContract = await transaction.hrmstaffcontract.findUnique({
+    where: { id: previousContractId },
+    select: { id: true, staff_id: true, end_date: true }
+  })
+
+  if (!previousContract || previousContract.staff_id !== staffId || !previousContract.end_date) {
+    const error = new Error(translations.validation.renewalSourceInvalid)
+
+    error.code = 'INVALID_RENEWAL_SOURCE'
+    throw error
+  }
+
+  if (startDate <= previousContract.end_date) {
+    const error = new Error(translations.validation.renewalStartInvalid)
+
+    error.code = 'INVALID_RENEWAL_START_DATE'
+    throw error
+  }
+
+  const overlappingContract = await transaction.hrmstaffcontract.findFirst({
+    where: {
+      staff_id: staffId,
+      id: { notIn: [contractId, previousContract.id].filter(Boolean) },
+      status: { is: { category: 'CONTRACT_STATUS', value: 'ACTIVE' } },
+      start_date: { lte: endDate },
+      OR: [{ end_date: null }, { end_date: { gte: startDate } }]
+    },
+    select: { id: true }
+  })
+
+  if (overlappingContract) {
+    const error = new Error(translations.validation.contractOverlap)
+
+    error.code = 'ACTIVE_CONTRACT_OVERLAP'
+    throw error
+  }
+
+  const expiredStatus = await transaction.option.findUnique({
+    where: { category_value: { category: 'CONTRACT_STATUS', value: 'EXPIRED' } },
+    select: { id: true }
+  })
+
+  if (!expiredStatus) {
+    const error = new Error(translations.messages.statusNotFound)
+
+    error.code = 'STATUS_NOT_FOUND'
+    throw error
+  }
+
+  await transaction.hrmstaffcontract.update({
+    where: { id: previousContract.id },
+    data: { status_id: expiredStatus.id, payroll_frozen: true, renewal_review_required: false }
+  })
+
+  return previousContract
 }
 
 const syncStaffAccess = async (transaction, { staffId, status, terminationDate = null }) => {
@@ -779,6 +844,40 @@ export const createStaffContract = async (payload = {}) => {
     if (!relations.status)
       return { success: false, code: 'STATUS_NOT_FOUND', error: context.translations.messages.statusNotFound }
 
+    const previousContract = validation.output.previous_contract_id
+      ? await prisma.hrmstaffcontract.findUnique({
+          where: { id: validation.output.previous_contract_id },
+          select: {
+            id: true,
+            staff_id: true,
+            end_date: true,
+            status: { select: { value: true } }
+          }
+        })
+      : null
+
+    if (
+      validation.output.previous_contract_id &&
+      (!previousContract ||
+        previousContract.staff_id !== validation.output.staff_id ||
+        !previousContract.end_date ||
+        !['ACTIVE', 'EXPIRED'].includes(previousContract.status.value))
+    ) {
+      return {
+        success: false,
+        code: 'INVALID_RENEWAL_SOURCE',
+        error: context.translations.validation.renewalSourceInvalid
+      }
+    }
+
+    if (previousContract && toDate(validation.output.start_date) <= previousContract.end_date) {
+      return {
+        success: false,
+        code: 'INVALID_RENEWAL_START_DATE',
+        error: context.translations.validation.renewalStartInvalid
+      }
+    }
+
     const values = {
       ...validation.output,
       end_date:
@@ -794,6 +893,52 @@ export const createStaffContract = async (payload = {}) => {
     const contract = await withSequentialNumberRetry(() =>
       prisma.$transaction(
         async transaction => {
+          const startDate = toDate(validation.output.start_date)
+          const endDate = toDate(values.end_date)
+
+          if (relations.status.value === 'ACTIVE' && !previousContract) {
+            const overlappingContract = await transaction.hrmstaffcontract.findFirst({
+              where: {
+                staff_id: values.staff_id,
+                status: { is: { category: 'CONTRACT_STATUS', value: 'ACTIVE' } },
+                start_date: { lte: endDate },
+                OR: [{ end_date: null }, { end_date: { gte: startDate } }]
+              },
+              select: { id: true }
+            })
+
+            if (overlappingContract) {
+              const error = new Error(context.translations.validation.contractOverlap)
+
+              error.code = 'ACTIVE_CONTRACT_OVERLAP'
+              throw error
+            }
+          }
+
+          if (previousContract) {
+            const existingRenewal = await transaction.hrmstaffcontract.findFirst({
+              where: { previous_contract_id: previousContract.id },
+              select: { id: true }
+            })
+
+            if (existingRenewal) {
+              const error = new Error(context.translations.validation.contractAlreadyRenewed)
+
+              error.code = 'CONTRACT_ALREADY_RENEWED'
+              throw error
+            }
+
+            if (relations.status.value === 'ACTIVE')
+              await activateRenewalPredecessor(transaction, {
+                contractId: null,
+                previousContractId: previousContract.id,
+                staffId: values.staff_id,
+                startDate,
+                endDate,
+                translations: context.translations
+              })
+          }
+
           const contractNumber = await nextSequentialNumber(transaction, 'staffContract', {
             prefix: `CTR-${new Date().getUTCFullYear()}-`,
             digits: 4
@@ -812,6 +957,7 @@ export const createStaffContract = async (payload = {}) => {
 
           const created = await transaction.hrmstaffcontract.create({
             data: {
+              previous_contract_id: previousContract?.id || null,
               staff_id: values.staff_id,
               contract_number: contractNumber,
               contract_type_id: values.contract_type_id,
@@ -839,9 +985,17 @@ export const createStaffContract = async (payload = {}) => {
           await transaction.auditlog.create({
             data: {
               user_id: context.session.user.id,
-              action: 'HRM_CONTRACT_CREATED',
+              action:
+                previousContract && relations.status.value === 'ACTIVE'
+                  ? 'CONTRACT_RENEWED'
+                  : 'HRM_CONTRACT_CREATED',
               module: 'HRM',
-              details: { contractId: created.id, contractNumber, staffId: created.staff_id }
+              details: {
+                contractId: created.id,
+                contractNumber,
+                staffId: created.staff_id,
+                ...(previousContract && { previousContractId: previousContract.id })
+              }
             }
           })
 
@@ -856,7 +1010,14 @@ export const createStaffContract = async (payload = {}) => {
     return { success: true, data: normalizeContract(contract), message: context.translations.messages.created }
   } catch (error) {
     if (
-      ['TERMINATION_DETAILS_REQUIRED', 'INVALID_TERMINATION_DATE', 'ACTIVE_END_DATE_REQUIRED'].includes(error?.code)
+      [
+        'TERMINATION_DETAILS_REQUIRED',
+        'INVALID_TERMINATION_DATE',
+        'ACTIVE_END_DATE_REQUIRED',
+        'ACTIVE_CONTRACT_OVERLAP',
+        'CONTRACT_ALREADY_RENEWED',
+        'STATUS_NOT_FOUND'
+      ].includes(error?.code)
     ) {
       return { success: false, code: error.code, error: error.message }
     }
@@ -894,7 +1055,10 @@ export const updateStaffContract = async (id, payload = {}) => {
       where: { id: contractId },
       select: {
         id: true,
+        previous_contract_id: true,
         staff_id: true,
+        start_date: true,
+        end_date: true,
         contract_number: true,
         contract_type_id: true,
         template_id: true,
@@ -959,6 +1123,21 @@ export const updateStaffContract = async (id, payload = {}) => {
     })
 
     const contract = await prisma.$transaction(async transaction => {
+      const renewalActivated =
+        relations.status.value === 'ACTIVE' &&
+        existing.status.value !== 'ACTIVE' &&
+        Boolean(existing.previous_contract_id)
+
+      if (renewalActivated)
+        await activateRenewalPredecessor(transaction, {
+          contractId,
+          previousContractId: existing.previous_contract_id,
+          staffId: values.staff_id,
+          startDate: toDate(validation.output.start_date),
+          endDate: toDate(values.end_date),
+          translations: context.translations
+        })
+
       const updated = await transaction.hrmstaffcontract.update({
         where: { id: contractId },
         data: {
@@ -996,7 +1175,7 @@ export const updateStaffContract = async (id, payload = {}) => {
       await transaction.auditlog.create({
         data: {
           user_id: context.session.user.id,
-          action: 'HRM_CONTRACT_UPDATED',
+          action: renewalActivated ? 'CONTRACT_RENEWED' : 'HRM_CONTRACT_UPDATED',
           module: 'HRM',
           details: { contractId, contractNumber: updated.contract_number, staffId: updated.staff_id, accessSync }
         }
@@ -1014,7 +1193,11 @@ export const updateStaffContract = async (id, payload = {}) => {
         'TERMINATION_DETAILS_REQUIRED',
         'INVALID_TERMINATION_DATE',
         'ACTIVE_END_DATE_REQUIRED',
-        'EXTENSION_REQUIRED'
+        'EXTENSION_REQUIRED',
+        'INVALID_RENEWAL_SOURCE',
+        'INVALID_RENEWAL_START_DATE',
+        'ACTIVE_CONTRACT_OVERLAP',
+        'STATUS_NOT_FOUND'
       ].includes(error?.code)
     ) {
       return { success: false, code: error.code, error: error.message }
@@ -1051,6 +1234,7 @@ export const updateStaffContractStatus = async (id, statusId, payload = {}) => {
         where: { id: contractId },
         select: {
           id: true,
+          previous_contract_id: true,
           staff_id: true,
           start_date: true,
           end_date: true,
@@ -1091,6 +1275,21 @@ export const updateStaffContractStatus = async (id, statusId, payload = {}) => {
     })
 
     const contract = await prisma.$transaction(async transaction => {
+      const renewalActivated =
+        status.value === 'ACTIVE' &&
+        existing.status.value !== 'ACTIVE' &&
+        Boolean(existing.previous_contract_id)
+
+      if (renewalActivated)
+        await activateRenewalPredecessor(transaction, {
+          contractId,
+          previousContractId: existing.previous_contract_id,
+          staffId: existing.staff_id,
+          startDate: existing.start_date,
+          endDate: existing.end_date,
+          translations: context.translations
+        })
+
       const updated = await transaction.hrmstaffcontract.update({
         where: { id: contractId },
         data: { status_id: status.id, ...effects },
@@ -1106,7 +1305,7 @@ export const updateStaffContractStatus = async (id, statusId, payload = {}) => {
       await transaction.auditlog.create({
         data: {
           user_id: context.session.user.id,
-          action: 'HRM_CONTRACT_STATUS_UPDATED',
+          action: renewalActivated ? 'CONTRACT_RENEWED' : 'HRM_CONTRACT_STATUS_UPDATED',
           module: 'HRM',
           details: {
             contractId,
@@ -1134,7 +1333,11 @@ export const updateStaffContractStatus = async (id, statusId, payload = {}) => {
         'TERMINATION_DETAILS_REQUIRED',
         'INVALID_TERMINATION_DATE',
         'ACTIVE_END_DATE_REQUIRED',
-        'EXTENSION_REQUIRED'
+        'EXTENSION_REQUIRED',
+        'INVALID_RENEWAL_SOURCE',
+        'INVALID_RENEWAL_START_DATE',
+        'ACTIVE_CONTRACT_OVERLAP',
+        'STATUS_NOT_FOUND'
       ].includes(error?.code)
     ) {
       return { success: false, code: error.code, error: error.message }
