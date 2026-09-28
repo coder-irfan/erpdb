@@ -39,8 +39,6 @@ const EMPTY_CLIENT = {
   notes: ''
 }
 
-const SectionTitle = ({ children }) => children
-
 const addDays = (value, days) => {
   const date = new Date(`${value}T00:00:00.000Z`)
 
@@ -73,7 +71,17 @@ const emptyValues = (options, invoiceType = 'CONTRACT') => {
   }
 }
 
-const InvoiceFormDrawer = ({ open, invoice, invoiceType = 'CONTRACT', options, locale, dictionary, canQuickAddClient, onClose, onSaved }) => {
+const InvoiceFormDrawer = ({
+  open,
+  invoice,
+  invoiceType = 'CONTRACT',
+  options,
+  locale,
+  dictionary,
+  canQuickAddClient,
+  onClose,
+  onSaved
+}) => {
   const resolvedInvoiceType = invoice?.invoice_type || invoiceType
   const isDirect = resolvedInvoiceType === 'DIRECT'
   const [durationId, setDurationId] = useState('')
@@ -313,7 +321,6 @@ const InvoiceFormDrawer = ({ open, invoice, invoiceType = 'CONTRACT', options, l
             dictionary.tabs?.financial || 'Amounts and status'
           ]}
         >
-          <SectionTitle>{dictionary.tabs.general}</SectionTitle>
           {isDirect ? (
             <div className='col-span-12 flex flex-col gap-3'>
               <Controller
@@ -407,7 +414,10 @@ const InvoiceFormDrawer = ({ open, invoice, invoiceType = 'CONTRACT', options, l
                   <div className='grid grid-cols-1 gap-x-5 gap-y-3 sm:grid-cols-2'>
                     {[
                       [dictionary.direct.companyName, displayedClient.company_name],
-                      [dictionary.direct.contactName, displayedClient.contact_person || displayedClient.primary_contact_name],
+                      [
+                        dictionary.direct.contactName,
+                        displayedClient.contact_person || displayedClient.primary_contact_name
+                      ],
                       [dictionary.direct.email, displayedClient.email],
                       [dictionary.direct.phone, displayedClient.phone]
                     ].map(([label, value]) => (
@@ -470,7 +480,6 @@ const InvoiceFormDrawer = ({ open, invoice, invoiceType = 'CONTRACT', options, l
             </div>
           )}
 
-          {isDirect && <SectionTitle>{dictionary.tabs.services}</SectionTitle>}
           {isDirect && (
             <div className='col-span-12 flex flex-col gap-3'>
               <div className='flex flex-wrap items-center justify-between gap-2'>
@@ -499,7 +508,7 @@ const InvoiceFormDrawer = ({ open, invoice, invoiceType = 'CONTRACT', options, l
                   return (
                     <div
                       key={item.id}
-                      className='grid grid-cols-12 items-start gap-3 rounded-lg border border-divider bg-paper p-4 shadow-sm transition-[border-color,box-shadow] hover:border-primary/30 hover:shadow-md'
+                      className='grid grid-cols-12 items-start gap-3 rounded-lg border border-divider bg-actionSelected p-4 shadow-sm transition-[border-color,box-shadow,background-color] hover:border-textSecondary/30 hover:bg-backgroundPaper/70 hover:shadow-md'
                     >
                       <Controller
                         name={`items.${index}.description`}
@@ -583,8 +592,7 @@ const InvoiceFormDrawer = ({ open, invoice, invoiceType = 'CONTRACT', options, l
             </div>
           )}
 
-          {!isDirect && <SectionTitle>{dictionary.tabs.financial}</SectionTitle>}
-          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 sm:[&>*]:col-span-6 md:[&>*]:col-span-4'>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 sm:[&>*]:col-span-6'>
             {!isDirect &&
               field('amount', dictionary.fields.amount, {
                 type: 'number',
@@ -617,16 +625,17 @@ const InvoiceFormDrawer = ({ open, invoice, invoiceType = 'CONTRACT', options, l
             })}
           </div>
 
-          {isDirect && <SectionTitle>{dictionary.tabs.financial}</SectionTitle>}
           {isDirect ? (
-            <div className='col-span-12 ms-auto w-full max-w-md rounded border border-primary/20 bg-primaryLighter p-4'>
+            <div className='col-span-12 w-full rounded border border-primary/20 bg-primaryLighter p-4'>
               <div className='flex justify-between gap-4 py-1'>
                 <Typography color='text.secondary'>{dictionary.direct.subtotal}</Typography>
                 <Typography className='font-medium'>{formatCurrency(subtotal, locale, currency)}</Typography>
               </div>
               <div className='mt-2 flex justify-between gap-4 border-bs border-primary/20 pt-3'>
                 <Typography variant='subtitle1'>{dictionary.direct.grandTotal}</Typography>
-                <Typography variant='h6' color='primary'>{formatCurrency(grandTotal, locale, currency)}</Typography>
+                <Typography variant='h6' color='primary'>
+                  {formatCurrency(grandTotal, locale, currency)}
+                </Typography>
               </div>
               <div className='mt-2 flex justify-between gap-4'>
                 <Typography variant='caption' color='text.secondary'>
