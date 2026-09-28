@@ -81,7 +81,8 @@ const styles = StyleSheet.create({
     flex: 1
   },
   titleBand: {
-    marginBottom: 10,
+    marginBottom: 12,
+    paddingBottom: 4,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-end'
@@ -107,8 +108,8 @@ const styles = StyleSheet.create({
     fontWeight: 700,
     textTransform: 'uppercase',
     letterSpacing: 0.3,
-    marginBottom: 2,
-    marginTop: 4
+    marginBottom: 4,
+    marginTop: 8
   },
 
   // Multi-column Details Grid (Seamless Table Borders)
@@ -127,6 +128,7 @@ const styles = StyleSheet.create({
     borderRightWidth: 0.5,
     borderBottomWidth: 0.5,
     borderColor: COLOR_BORDER,
+    backgroundColor: COLOR_BG,
     justifyContent: 'center'
   },
   detailCellLabel: {
@@ -404,7 +406,7 @@ export default function MasterContractPdf({
         ) : null}
 
         <View style={styles.body}>
-          <View style={[styles.titleBand, directionStyle, { marginBottom: density.sectionMargin }]} wrap={false}>
+          <View style={[styles.titleBand, directionStyle, { marginBottom: density.sectionMargin + 4 }]} wrap={false}>
             <Text style={[styles.documentTitle, { fontSize: 11 * density.fontScale }]}>{documentTitle}</Text>
             {(contractCode || issueDate) && (
               <Text style={styles.documentMeta}>
