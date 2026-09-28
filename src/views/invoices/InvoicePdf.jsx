@@ -393,10 +393,11 @@ export const InvoicePdfDownloadLink = ({ children, fileName = 'invoice.pdf', ...
   </PDFDownloadLink>
 )
 
-export const InvoicePdfPreview = ({ viewerStyle, ...props }) => (
+export const InvoicePdfPreview = ({ viewerStyle, onLoad, ...props }) => (
   <PDFViewer
     title={props.dictionary?.print?.invoice || 'Invoice'}
     showToolbar
+    onLoad={onLoad}
     style={{ width: '100%', height: '100%', border: 0, ...viewerStyle }}
   >
     <InvoicePdf {...props} />

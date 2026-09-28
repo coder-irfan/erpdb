@@ -284,10 +284,11 @@ const PaymentReceiptPdf = ({ receipt, locale = 'en', dictionary = {} }) => {
   )
 }
 
-export const PaymentReceiptPdfPreview = ({ viewerStyle, ...props }) => (
+export const PaymentReceiptPdfPreview = ({ viewerStyle, onLoad, ...props }) => (
   <PDFViewer
     title={props.dictionary?.receipt?.title || 'Payment Receipt'}
     showToolbar
+    onLoad={onLoad}
     style={{ width: '100%', height: '100%', border: 0, ...viewerStyle }}
   >
     <PaymentReceiptPdf {...props} />

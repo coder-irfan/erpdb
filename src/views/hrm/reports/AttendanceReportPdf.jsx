@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
   metricLabel: { color: colors.muted, fontSize: 6.2, fontWeight: 700, textAlign: 'center', textTransform: 'uppercase' },
   metricValue: { fontSize: 9.5, fontWeight: 700, textAlign: 'center', marginTop: 2 },
   sectionTitle: { fontSize: 8.5, fontWeight: 700, marginBottom: 4 },
-  table: { borderTopWidth: 0.5, borderLeftWidth: 0.5, borderColor: colors.border },
+  table: { borderTopWidth: 0.5, borderColor: colors.border },
   row: { flexDirection: 'row', minHeight: 19 },
   headerRow: { flexDirection: 'row', minHeight: 22, backgroundColor: colors.accent },
   alternateRow: { backgroundColor: colors.soft },
@@ -88,7 +88,6 @@ const styles = StyleSheet.create({
     minHeight: 22,
     backgroundColor: colors.accent,
     borderTopWidth: 0.5,
-    borderLeftWidth: 0.5,
     borderColor: colors.border
   }
 })
@@ -386,10 +385,11 @@ export function AttendanceReportPdf({
   )
 }
 
-export const AttendanceReportPdfPreview = ({ viewerStyle, ...props }) => (
+export const AttendanceReportPdfPreview = ({ viewerStyle, onLoad, ...props }) => (
   <PDFViewer
     title={props.dictionary?.tabs?.[props.reportType || 'attendance']?.label || 'HRM Report'}
     showToolbar
+    onLoad={onLoad}
     style={{ width: '100%', height: '100%', border: 0, ...viewerStyle }}
   >
     <AttendanceReportPdf {...props} />

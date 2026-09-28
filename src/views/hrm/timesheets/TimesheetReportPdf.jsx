@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
   metricLabel: { color: colors.muted, fontSize: 6.5, fontWeight: 700, textAlign: 'center' },
   metricValue: { fontSize: 11, fontWeight: 700, textAlign: 'center', marginTop: 2 },
   sectionTitle: { fontSize: 8.5, fontWeight: 700, marginBottom: 4 },
-  table: { borderTopWidth: 0.7, borderLeftWidth: 0.7, borderColor: colors.border },
+  table: { borderTopWidth: 0.7, borderColor: colors.border },
   row: { flexDirection: 'row', minHeight: 21 },
   headerRow: { flexDirection: 'row', minHeight: 24, backgroundColor: colors.accent },
   alternateRow: { backgroundColor: colors.soft },
@@ -310,10 +310,11 @@ export default function TimesheetReportPdf({
   )
 }
 
-export const TimesheetReportPdfPreview = ({ viewerStyle, ...props }) => (
+export const TimesheetReportPdfPreview = ({ viewerStyle, onLoad, ...props }) => (
   <PDFViewer
     title={props.dictionary.print.title}
     showToolbar
+    onLoad={onLoad}
     style={{ width: '100%', height: '100%', border: 0, ...viewerStyle }}
   >
     <TimesheetReportPdf {...props} />

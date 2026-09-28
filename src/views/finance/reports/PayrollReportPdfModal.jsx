@@ -1,10 +1,8 @@
 'use client'
 
 import Button from '@mui/material/Button'
-import Dialog from '@mui/material/Dialog'
-import DialogActions from '@mui/material/DialogActions'
-import DialogContent from '@mui/material/DialogContent'
-import DialogTitle from '@mui/material/DialogTitle'
+
+import PdfPreviewModal from '@/components/pdf/PdfPreviewModal'
 
 import { PayrollReportPdfDownloadLink, PayrollReportPdfPreview } from './PayrollReportPdf'
 
@@ -28,17 +26,17 @@ const PayrollReportPdfModal = ({
   )
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth='xl'>
-      <DialogTitle>Payroll &amp; Financials Report</DialogTitle>
-      <DialogContent dividers sx={{ height: '76vh', padding: 2, backgroundColor: '#fff' }}>
-        <div className='size-full overflow-hidden rounded border border-divider bg-white'>
-          <PayrollReportPdfPreview {...pdfProps} />
-        </div>
-      </DialogContent>
-      <DialogActions className='px-4 py-4'>
-        <Button color='secondary' variant='tonal' onClick={onClose}>
-          Close
-        </Button>
+    <PdfPreviewModal
+      open={open}
+      onClose={onClose}
+      title={dictionary.tabs?.salary?.label || 'Payroll & Financials Report'}
+      icon='tabler-report-money'
+      pageSize='A4'
+      orientation='landscape'
+      previewKey={`${startDate}-${endDate}-${generatedAt}`}
+      closeLabel={dictionary.actions.close || 'Close'}
+      renderPreview={({ onLoad }) => <PayrollReportPdfPreview {...pdfProps} onLoad={onLoad} />}
+      actions={
         <PayrollReportPdfDownloadLink {...pdfProps} fileName={fileName}>
           {({ loading }) => (
             <Button
@@ -51,8 +49,8 @@ const PayrollReportPdfModal = ({
             </Button>
           )}
         </PayrollReportPdfDownloadLink>
-      </DialogActions>
-    </Dialog>
+      }
+    />
   )
 }
 

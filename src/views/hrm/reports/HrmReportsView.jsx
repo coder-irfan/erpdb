@@ -32,13 +32,13 @@ import { toFiniteNumber } from '@/utils/formatCurrency'
 import { formatStatusLabel } from '@/utils/formatStatusLabel'
 import { EMPTY_TABLE_CELL } from '@/libs/tableCell'
 import ContractFormDrawer from '@/views/contracts/ContractFormDrawer'
+import PayrollReportPdfModal from '@/views/finance/reports/PayrollReportPdfModal'
 
 import ReportStatsCards from '@/components/reports/ReportStatsCards'
 import ReportTrendChart from './ReportTrendChart'
 import AttendanceReportPdfModal from './AttendanceReportPdfModal'
 import ContractExpirationReportPdfModal from './ContractExpirationReportPdfModal'
 import LeaveBalanceReportPdfModal from './LeaveBalanceReportPdfModal'
-import ActiveHrmReportPrint from './HrmReportPrintDocuments'
 
 import tableStyles from '@core/styles/table.module.css'
 
@@ -111,6 +111,8 @@ const HrmReportsView = ({
   const [leaveBalancePdfGeneratedAt, setLeaveBalancePdfGeneratedAt] = useState(null)
   const [contractExpirationPdfOpen, setContractExpirationPdfOpen] = useState(false)
   const [contractExpirationPdfGeneratedAt, setContractExpirationPdfGeneratedAt] = useState(null)
+  const [payrollPdfOpen, setPayrollPdfOpen] = useState(false)
+  const [payrollPdfGeneratedAt, setPayrollPdfGeneratedAt] = useState(null)
   const requestIdRef = useRef(0)
   const { formatCurrency } = useCurrency()
 
@@ -242,6 +244,13 @@ const HrmReportsView = ({
   const activeReport = dictionary.tabs[reportType]
 
   const handlePrint = () => {
+    if (reportType === 'payroll') {
+      setPayrollPdfGeneratedAt(new Date().toISOString())
+      setPayrollPdfOpen(true)
+
+      return
+    }
+
     if (reportType === 'attendance') {
       setAttendancePdfGeneratedAt(new Date().toISOString())
       setAttendancePdfOpen(true)
@@ -262,10 +271,6 @@ const HrmReportsView = ({
 
       return
     }
-
-    if (typeof window === 'undefined' || typeof window.print !== 'function') return
-
-    window.print()
   }
 
   useEffect(() => {
@@ -1252,6 +1257,18 @@ const HrmReportsView = ({
         generatedAt={contractExpirationPdfGeneratedAt || generatedAt}
         onClose={() => setContractExpirationPdfOpen(false)}
       />
+      <PayrollReportPdfModal
+        open={payrollPdfOpen}
+        rows={rows}
+        setup={setup}
+        locale={locale}
+        dictionary={dictionary}
+        startDate={startDate}
+        endDate={endDate}
+        generatedAt={payrollPdfGeneratedAt || generatedAt}
+        displayCurrency={setup.currency_code}
+        onClose={() => setPayrollPdfOpen(false)}
+      />
       <Dialog
         open={Boolean(archiveTarget)}
         onClose={actionBusy ? undefined : () => setArchiveTarget(null)}
@@ -1273,20 +1290,6 @@ const HrmReportsView = ({
           </Button>
         </DialogActions>
       </Dialog>
-      {!loading && !['attendance', 'leaves', 'contracts'].includes(reportType) && (
-        <ActiveHrmReportPrint
-          reportType={reportType}
-          rows={rows}
-          stats={stats}
-          startDate={startDate}
-          endDate={endDate}
-          selectedStaff={selectedStaff}
-          setup={setup}
-          locale={locale}
-          dictionary={dictionary}
-          generatedAt={generatedAt}
-        />
-      )}
     </div>
   )
 }

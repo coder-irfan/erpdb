@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
   metricValue: { fontSize: 9.5, fontWeight: 700, textAlign: 'center', marginTop: 2 },
   metricNote: { color: colors.muted, fontSize: 6.2, textAlign: 'center', marginTop: 1 },
   sectionTitle: { fontSize: 8.5, fontWeight: 700, marginBottom: 4 },
-  table: { borderTopWidth: 0.5, borderLeftWidth: 0.5, borderColor: colors.border },
+  table: { borderTopWidth: 0.5, borderColor: colors.border },
   row: { flexDirection: 'row', minHeight: 19 },
   headerRow: { flexDirection: 'row', minHeight: 22, backgroundColor: colors.accent },
   alternateRow: { backgroundColor: colors.soft },
@@ -94,7 +94,6 @@ const styles = StyleSheet.create({
     minHeight: 22,
     backgroundColor: colors.accent,
     borderTopWidth: 0.5,
-    borderLeftWidth: 0.5,
     borderColor: colors.border
   }
 })
@@ -142,7 +141,8 @@ const textStyle = (isRtl, extra) => [
   extra
 ]
 
-const totalFor = (rows, key) => rows.reduce((total, row) => total + toFiniteNumber(row?.[key]), 0)
+const totalFor = (rows, ...keys) =>
+  rows.reduce((total, row) => total + toFiniteNumber(keys.map(key => row?.[key]).find(value => value !== undefined)), 0)
 
 export default function PayrollReportPdf({
   rows = [],
@@ -165,22 +165,36 @@ export default function PayrollReportPdf({
   const table = report.table || {}
   const print = report.print || {}
   const totalBaseSalary = totalFor(safeRows, 'base_salary')
-  const totalBonuses = totalFor(safeRows, 'bonus')
+  const totalBonuses = totalFor(safeRows, 'bonus', 'allowances')
   const totalDeductions = totalFor(safeRows, 'deductions')
-  const totalNetPayout = totalFor(safeRows, 'net_paid')
+  const totalNetPayout = totalFor(safeRows, 'net_paid', 'net_payout')
   const money = amount => formatCurrency(amount, locale, currency)
 
   const columns = [
     {
       width: '25%',
       label: `${table.staffName || 'Staff Member'} & ${table.designation || 'Designation'}`,
-      value: row => `${row.staff_name || EMPTY_VALUE}${row.designation ? `\n${row.designation}` : ''}`
+      value: row =>
+        `${row.staff_name || EMPTY_VALUE}${row.designation || row.position ? `\n${row.designation || row.position}` : ''}`
     },
-    { width: '10%', label: table.month || 'Period', value: row => row.month || EMPTY_VALUE },
+    {
+      width: '10%',
+      label: table.month || table.period || 'Period',
+      value: row => row.month || row.period || EMPTY_VALUE
+    },
     { width: '13%', label: table.baseSalary || 'Base Salary', value: row => money(row.base_salary) },
-    { width: '11%', label: table.bonuses || 'Bonuses', value: row => money(row.bonus) },
+    {
+      width: '11%',
+      label: table.bonuses || table.allowances || 'Bonuses',
+      value: row => money(row.bonus ?? row.allowances)
+    },
     { width: '11%', label: table.deductions || 'Deductions', value: row => money(row.deductions) },
-    { width: '15%', label: table.netPaid || 'Net Payout', value: row => money(row.net_paid), net: true },
+    {
+      width: '15%',
+      label: table.netPaid || table.netPayout || 'Net Payout',
+      value: row => money(row.net_paid ?? row.net_payout),
+      net: true
+    },
     {
       width: '15%',
       label: table.paymentStatus || 'Status',
@@ -243,7 +257,7 @@ export default function PayrollReportPdf({
 
   const metrics = [
     ['Total Base Salary', money(totalBaseSalary), `${safeRows.length} record${safeRows.length === 1 ? '' : 's'}`],
-    [table.bonuses || 'Total Bonuses', money(totalBonuses)],
+    [table.bonuses || table.allowances || 'Total Bonuses', money(totalBonuses)],
     [table.deductions || 'Total Deductions', money(totalDeductions)],
     ['Total Net Payout', money(totalNetPayout)]
   ]
@@ -288,7 +302,7 @@ export default function PayrollReportPdf({
             {safeRows.length ? (
               safeRows.map((row, index) => (
                 <View
-                  key={row.id || `${row.staff_name}-${row.month}-${index}`}
+                  key={row.id || `${row.staff_name}-${row.month || row.period}-${index}`}
                   style={[styles.row, { flexDirection: direction }, index % 2 ? styles.alternateRow : null]}
                   wrap={false}
                 >
@@ -354,10 +368,11 @@ export default function PayrollReportPdf({
   )
 }
 
-export const PayrollReportPdfPreview = ({ viewerStyle, ...props }) => (
+export const PayrollReportPdfPreview = ({ viewerStyle, onLoad, ...props }) => (
   <PDFViewer
     title='Payroll & Financials Report'
     showToolbar
+    onLoad={onLoad}
     style={{ width: '100%', height: '100%', border: 0, ...viewerStyle }}
   >
     <PayrollReportPdf {...props} />

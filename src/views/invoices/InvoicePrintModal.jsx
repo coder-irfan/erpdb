@@ -1,11 +1,8 @@
 'use client'
 
 import Button from '@mui/material/Button'
-import Dialog from '@mui/material/Dialog'
-import DialogActions from '@mui/material/DialogActions'
-import DialogContent from '@mui/material/DialogContent'
-import DialogTitle from '@mui/material/DialogTitle'
-import Typography from '@mui/material/Typography'
+
+import PdfPreviewModal from '@/components/pdf/PdfPreviewModal'
 
 import { InvoicePdfDownloadLink, InvoicePdfPreview } from './InvoicePdf'
 
@@ -16,17 +13,19 @@ const InvoicePrintModal = ({ open, invoice, setup, locale, dictionary, onClose }
   const title = dictionary.print.invoice || dictionary.print.commercialInvoice
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth='xl'>
-      <DialogTitle>{title}</DialogTitle>
-      <DialogContent dividers className='p-2 sm:p-4' sx={{ height: '76vh', backgroundColor: '#fff' }}>
-        <div className='size-full overflow-hidden rounded border border-divider bg-white'>
-          <InvoicePdfPreview invoice={invoice} setup={setup} locale={locale} dictionary={dictionary} />
-        </div>
-      </DialogContent>
-      <DialogActions className='px-4 py-4 sm:px-6'>
-        <Button variant='tonal' color='secondary' onClick={onClose}>
-          {dictionary.actions.close}
-        </Button>
+    <PdfPreviewModal
+      open={open}
+      onClose={onClose}
+      title={title}
+      icon='tabler-file-invoice'
+      pageSize='A4'
+      orientation='portrait'
+      previewKey={invoice.id}
+      closeLabel={dictionary.actions.close}
+      renderPreview={({ onLoad }) => (
+        <InvoicePdfPreview invoice={invoice} setup={setup} locale={locale} dictionary={dictionary} onLoad={onLoad} />
+      )}
+      actions={
         <InvoicePdfDownloadLink
           invoice={invoice}
           setup={setup}
@@ -47,8 +46,8 @@ const InvoicePrintModal = ({ open, invoice, setup, locale, dictionary, onClose }
             </Button>
           )}
         </InvoicePdfDownloadLink>
-      </DialogActions>
-    </Dialog>
+      }
+    />
   )
 }
 

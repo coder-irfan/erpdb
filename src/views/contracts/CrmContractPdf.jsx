@@ -224,7 +224,7 @@ export default function CrmContractPdf({ contract, setup = {}, locale = 'en', di
         <Image
           fixed
           src={letterheadUrl}
-          style={[styles.letterheadBackground, { top: 0, left: 0, width: 595.28, height: 841.89 }]}
+          style={[styles.letterheadBackground, { top: -88, left: -38, width: 595.28, height: 841.89 }]}
         />
         <View style={styles.body}>
           <View style={[styles.titleIdentity, { flexDirection: direction }]}>
@@ -348,10 +348,11 @@ export default function CrmContractPdf({ contract, setup = {}, locale = 'en', di
   )
 }
 
-export const CrmContractPdfPreview = ({ viewerStyle, ...props }) => (
+export const CrmContractPdfPreview = ({ viewerStyle, onLoad, ...props }) => (
   <PDFViewer
     title={props.dictionary?.print?.customerAgreement || 'Contract'}
     showToolbar
+    onLoad={onLoad}
     style={{ width: '100%', height: '100%', border: 0, ...viewerStyle }}
   >
     <CrmContractPdf {...props} />
