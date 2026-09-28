@@ -195,47 +195,49 @@ const InvoiceFormDrawer = ({ open, invoice, options, locale, dictionary, onClose
             dictionary.tabs?.financial || 'Amounts and status'
           ]}
         >
-          <Controller
-            name='contract_id'
-            control={control}
-            render={({ field }) => (
-              <Autocomplete
-                options={contractOptions}
-                value={contractOptions.find(contract => contract.id === field.value) || null}
-                disabled={hasPayments}
-                onChange={(_, value) => selectContract(value)}
-                getOptionLabel={option => `${option.contract_number} — ${option.title}`}
-                isOptionEqualToValue={(option, value) => option.id === value.id}
-                renderOption={(props, option) => (
-                  <li {...props} key={option.id}>
-                    <div>
-                      <Typography variant='body2'>
-                        {option.contract_number} — {option.title}
-                      </Typography>
-                      <Typography variant='caption' color='text.secondary'>
-                        {option.client.company_name}
-                      </Typography>
-                    </div>
-                  </li>
-                )}
-                renderInput={params => (
-                  <CustomTextField
-                    {...params}
-                    required
-                    label={dictionary.fields.contract}
-                    error={Boolean(errors.contract_id)}
-                    helperText={errors.contract_id?.message}
-                  />
-                )}
-              />
-            )}
-          />
-          <CustomTextField
-            label={dictionary.fields.client}
-            value={client?.company_name || ''}
-            disabled
-            helperText={client ? client.email : dictionary.form.selectContractHelp}
-          />
+          <div className='col-span-12 grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+            <Controller
+              name='contract_id'
+              control={control}
+              render={({ field }) => (
+                <Autocomplete
+                  options={contractOptions}
+                  value={contractOptions.find(contract => contract.id === field.value) || null}
+                  disabled={hasPayments}
+                  onChange={(_, value) => selectContract(value)}
+                  getOptionLabel={option => `${option.contract_number} — ${option.title}`}
+                  isOptionEqualToValue={(option, value) => option.id === value.id}
+                  renderOption={(props, option) => (
+                    <li {...props} key={option.id}>
+                      <div>
+                        <Typography variant='body2'>
+                          {option.contract_number} — {option.title}
+                        </Typography>
+                        <Typography variant='caption' color='text.secondary'>
+                          {option.client.company_name}
+                        </Typography>
+                      </div>
+                    </li>
+                  )}
+                  renderInput={params => (
+                    <CustomTextField
+                      {...params}
+                      required
+                      label={dictionary.fields.contract}
+                      error={Boolean(errors.contract_id)}
+                      helperText={errors.contract_id?.message}
+                    />
+                  )}
+                />
+              )}
+            />
+            <CustomTextField
+              label={dictionary.fields.client}
+              value={client?.company_name || ''}
+              disabled
+              helperText={client ? client.email : dictionary.form.selectContractHelp}
+            />
+          </div>
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 sm:[&>*]:col-span-6 md:[&>*]:col-span-4'>
             {field('amount', dictionary.fields.amount, {
               type: 'number',
