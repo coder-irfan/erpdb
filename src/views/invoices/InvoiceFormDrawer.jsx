@@ -5,24 +5,39 @@ import { useEffect, useMemo, useState } from 'react'
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import Autocomplete from '@mui/material/Autocomplete'
 import Button from '@mui/material/Button'
+import Chip from '@mui/material/Chip'
 import IconButton from '@mui/material/IconButton'
 import MenuItem from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
-import { Controller, useForm, useWatch } from 'react-hook-form'
+import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
 import { createInvoice, updateInvoice } from '@/actions/invoices'
 import DateDurationHelper from '@/components/contracts/DateDurationHelper'
-import LoadingButtonContent from '@/components/LoadingButtonContent'
 import FormModal from '@/components/dialogs/FormModal'
 import FormSectionCards from '@/components/forms/FormSectionCards'
 import NativeDateTimeInput from '@/components/inputs/NativeDateTimeInput'
+import LoadingButtonContent from '@/components/LoadingButtonContent'
 import { createInvoiceSchema } from '@/schemas/invoices'
 import { getContractDurationHelperText, toDateInputValue } from '@/utils/contractDuration'
 import { convertToBaseCurrency, formatCurrency, toFiniteNumber } from '@/utils/formatCurrency'
 
 const REQUIRED_FIELDS = new Set(['amount', 'exchange_rate', 'issued_date', 'due_date'])
+const EMPTY_ITEM = { description: '', quantity: '1', unit_price: '' }
+
+const EMPTY_CLIENT = {
+  company_name: '',
+  primary_contact_name: '',
+  email: '',
+  phone: '',
+  address: '',
+  country_id: '',
+  tax_number: '',
+  account_manager_id: '',
+  status: 'ACTIVE',
+  notes: ''
+}
 
 const addDays = (value, days) => {
   const date = new Date(`${value}T00:00:00.000Z`)
@@ -38,15 +53,16 @@ const defaultStatus = statuses =>
   statuses.find(status => status.value !== 'PAID')?.id ||
   ''
 
-const SectionTitle = ({ children }) => children
-
-const emptyValues = options => {
+const emptyValues = (options, invoiceType = 'CONTRACT') => {
   const issuedDate = toDateInputValue(new Date())
 
   return {
+    invoice_type: invoiceType,
     contract_id: '',
     client_id: '',
     amount: '',
+    items: invoiceType === 'DIRECT' ? [{ ...EMPTY_ITEM }] : [],
+    new_client: undefined,
     currency: options.baseCurrency || 'AFN',
     exchange_rate: String(options.exchangeRate || '65'),
     issued_date: issuedDate,
@@ -55,8 +71,11 @@ const emptyValues = options => {
   }
 }
 
-const InvoiceFormDrawer = ({ open, invoice, options, locale, dictionary, onClose, onSaved }) => {
+const InvoiceFormDrawer = ({ open, invoice, invoiceType = 'CONTRACT', options, locale, dictionary, canQuickAddClient, onClose, onSaved }) => {
+  const resolvedInvoiceType = invoice?.invoice_type || invoiceType
+  const isDirect = resolvedInvoiceType === 'DIRECT'
   const [durationId, setDurationId] = useState('')
+  const [quickAddClient, setQuickAddClient] = useState(false)
 
   const hasPayments = Boolean(
     invoice?.payment_incomes?.length ||
@@ -65,7 +84,9 @@ const InvoiceFormDrawer = ({ open, invoice, options, locale, dictionary, onClose
   )
 
   const contractOptions = useMemo(() => {
-    if (!invoice || options.contracts.some(contract => contract.id === invoice.contract_id)) return options.contracts
+    if (!invoice?.contract_id || options.contracts.some(contract => contract.id === invoice.contract_id)) {
+      return options.contracts
+    }
 
     return [
       ...options.contracts,
@@ -77,6 +98,18 @@ const InvoiceFormDrawer = ({ open, invoice, options, locale, dictionary, onClose
     ]
   }, [invoice, options.contracts])
 
+  const clientOptions = useMemo(() => {
+    if (!invoice?.client_id || options.clients.some(client => client.id === invoice.client_id)) return options.clients
+
+    return [
+      ...options.clients,
+      {
+        ...invoice.client,
+        contact_person: invoice.client.primary_contact_name
+      }
+    ]
+  }, [invoice, options.clients])
+
   const {
     control,
     handleSubmit,
@@ -85,46 +118,74 @@ const InvoiceFormDrawer = ({ open, invoice, options, locale, dictionary, onClose
     formState: { errors, isSubmitting }
   } = useForm({
     resolver: valibotResolver(createInvoiceSchema(dictionary.validation)),
-    defaultValues: emptyValues(options)
+    defaultValues: emptyValues(options, resolvedInvoiceType)
   })
 
-  const amount = useWatch({ control, name: 'amount' })
+  const { fields: itemFields, append, remove } = useFieldArray({ control, name: 'items' })
+  const contractAmount = useWatch({ control, name: 'amount' })
   const currency = useWatch({ control, name: 'currency' })
   const exchangeRate = useWatch({ control, name: 'exchange_rate' })
   const issuedDate = useWatch({ control, name: 'issued_date' })
   const dueDate = useWatch({ control, name: 'due_date' })
   const selectedClientId = useWatch({ control, name: 'client_id' })
+  const watchedItemsValue = useWatch({ control, name: 'items' })
+  const watchedItems = useMemo(() => watchedItemsValue || [], [watchedItemsValue])
   const durationHelperText = getContractDurationHelperText(issuedDate, dueDate)
 
   const client =
-    options.clients.find(item => item.id === selectedClientId) ||
+    clientOptions.find(item => item.id === selectedClientId) ||
     (invoice?.client_id === selectedClientId ? invoice.client : null)
 
+  const subtotal = useMemo(
+    () =>
+      isDirect
+        ? watchedItems.reduce(
+            (total, item) => total + toFiniteNumber(item?.quantity) * toFiniteNumber(item?.unit_price),
+            0
+          )
+        : toFiniteNumber(contractAmount),
+    [contractAmount, isDirect, watchedItems]
+  )
+
+  const taxAmount = 0
+  const grandTotal = subtotal + taxAmount
+
   const amountBase = useMemo(
-    () => convertToBaseCurrency(toFiniteNumber(amount), currency, toFiniteNumber(exchangeRate), options.baseCurrency),
-    [amount, currency, exchangeRate, options.baseCurrency]
+    () => convertToBaseCurrency(grandTotal, currency, toFiniteNumber(exchangeRate), options.baseCurrency),
+    [currency, exchangeRate, grandTotal, options.baseCurrency]
   )
 
   useEffect(() => {
     if (!open) return
 
     setDurationId('')
+    setQuickAddClient(false)
 
     const resetValues = invoice
       ? {
+          invoice_type: invoice.invoice_type || 'CONTRACT',
           contract_id: invoice.contract_id || '',
           client_id: invoice.client_id || '',
           amount: String(invoice.amount || ''),
+          items:
+            invoice.invoice_type === 'DIRECT'
+              ? invoice.items.map(item => ({
+                  description: item.description,
+                  quantity: String(item.quantity),
+                  unit_price: String(item.unit_price)
+                }))
+              : [],
+          new_client: undefined,
           currency: invoice.currency || options.baseCurrency || 'AFN',
           exchange_rate: String(invoice.exchange_rate || options.exchangeRate || '65'),
           issued_date: toDateInputValue(invoice.issued_date),
           due_date: toDateInputValue(invoice.due_date),
           status_id: invoice.status_id || defaultStatus(options.statuses)
         }
-      : emptyValues(options)
+      : emptyValues(options, resolvedInvoiceType)
 
     reset(resetValues)
-  }, [invoice, open, options, reset])
+  }, [invoice, open, options, reset, resolvedInvoiceType])
 
   const selectContract = contract => {
     setValue('contract_id', contract?.id || '', { shouldValidate: true })
@@ -143,10 +204,20 @@ const InvoiceFormDrawer = ({ open, invoice, options, locale, dictionary, onClose
     setValue('exchange_rate', String(contract.exchange_rate || options.exchangeRate), { shouldValidate: true })
   }
 
+  const toggleQuickAdd = () => {
+    const nextValue = !quickAddClient
+
+    setQuickAddClient(nextValue)
+    setValue('client_id', '', { shouldDirty: true, shouldValidate: true })
+    setValue('new_client', nextValue ? { ...EMPTY_CLIENT } : undefined, {
+      shouldDirty: true,
+      shouldValidate: true
+    })
+  }
+
   const submit = async values => {
-    const result = invoice
-      ? await updateInvoice(invoice.id, { ...values, locale })
-      : await createInvoice({ ...values, locale })
+    const payload = { ...values, invoice_type: resolvedInvoiceType, locale }
+    const result = invoice ? await updateInvoice(invoice.id, payload) : await createInvoice(payload)
 
     if (!result.success) return toast.error(result.error || dictionary.messages.operationFailed)
     toast.success(result.message)
@@ -177,12 +248,31 @@ const InvoiceFormDrawer = ({ open, invoice, options, locale, dictionary, onClose
     )
   }
 
+  const directClientFields = [
+    ['company_name', dictionary.direct.companyName, 'text'],
+    ['primary_contact_name', dictionary.direct.contactName, 'text'],
+    ['email', dictionary.direct.email, 'email'],
+    ['phone', dictionary.direct.phone, 'tel']
+  ]
+
+  const submitDisabled = isSubmitting || (isDirect ? !selectedClientId && !quickAddClient : !selectedClientId)
+
   return (
     <FormModal size='4xl' open={open} onClose={isSubmitting ? undefined : onClose}>
       <div className='form-surface-header flex items-start justify-between gap-4 border-be border-divider p-5'>
         <div>
-          <Typography variant='h5'>{invoice ? dictionary.form.editTitle : dictionary.form.createTitle}</Typography>
-          <Typography color='text.secondary'>{dictionary.form.description}</Typography>
+          <div className='mb-1 flex flex-wrap items-center gap-2'>
+            <Typography variant='h5'>{invoice ? dictionary.form.editTitle : dictionary.form.createTitle}</Typography>
+            <Chip
+              size='small'
+              variant='tonal'
+              color={isDirect ? 'info' : 'primary'}
+              label={isDirect ? dictionary.types.directBadge : dictionary.types.contractBadge}
+            />
+          </div>
+          <Typography color='text.secondary'>
+            {isDirect ? dictionary.direct.invoiceDescription : dictionary.form.description}
+          </Typography>
         </div>
         <IconButton onClick={onClose} disabled={isSubmitting}>
           <i className='tabler-x' />
@@ -195,65 +285,266 @@ const InvoiceFormDrawer = ({ open, invoice, options, locale, dictionary, onClose
             dictionary.tabs?.financial || 'Amounts and status'
           ]}
         >
-          <div className='col-span-12 grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
-            <Controller
-              name='contract_id'
-              control={control}
-              render={({ field }) => (
-                <Autocomplete
-                  options={contractOptions}
-                  value={contractOptions.find(contract => contract.id === field.value) || null}
-                  disabled={hasPayments}
-                  onChange={(_, value) => selectContract(value)}
-                  getOptionLabel={option => `${option.contract_number} — ${option.title}`}
-                  isOptionEqualToValue={(option, value) => option.id === value.id}
-                  renderOption={(props, option) => (
-                    <li {...props} key={option.id}>
-                      <div>
-                        <Typography variant='body2'>
-                          {option.contract_number} — {option.title}
-                        </Typography>
+          {isDirect ? (
+            <div className='col-span-12 flex flex-col gap-3'>
+              <Controller
+                name='client_id'
+                control={control}
+                render={({ field: clientField }) => (
+                  <Autocomplete
+                    options={clientOptions}
+                    value={clientOptions.find(option => option.id === clientField.value) || null}
+                    disabled={hasPayments || quickAddClient}
+                    onChange={(_, value) => clientField.onChange(value?.id || '')}
+                    getOptionLabel={option => option.company_name}
+                    isOptionEqualToValue={(option, value) => option.id === value.id}
+                    filterOptions={(clientOptions, state) => {
+                      const query = state.inputValue.toLowerCase().trim()
+
+                      if (!query) return clientOptions
+
+                      return clientOptions.filter(option =>
+                        [option.company_name, option.contact_person, option.email, option.phone]
+                          .filter(Boolean)
+                          .some(value => value.toLowerCase().includes(query))
+                      )
+                    }}
+                    renderOption={(props, option) => (
+                      <li {...props} key={option.id}>
+                        <div className='min-is-0'>
+                          <Typography variant='body2' className='truncate font-medium'>
+                            {option.company_name}
+                          </Typography>
+                          <Typography variant='caption' color='text.secondary' className='block truncate'>
+                            {[option.contact_person, option.email, option.phone].filter(Boolean).join(' · ')}
+                          </Typography>
+                        </div>
+                      </li>
+                    )}
+                    renderInput={params => (
+                      <CustomTextField
+                        {...params}
+                        required={!quickAddClient}
+                        label={dictionary.direct.selectClient}
+                        placeholder={dictionary.direct.searchClient}
+                        error={Boolean(errors.client_id)}
+                        helperText={errors.client_id?.message}
+                      />
+                    )}
+                  />
+                )}
+              />
+              {!hasPayments && canQuickAddClient && (
+                <div>
+                  <Button
+                    size='small'
+                    variant={quickAddClient ? 'contained' : 'tonal'}
+                    color={quickAddClient ? 'primary' : 'secondary'}
+                    startIcon={<i className={quickAddClient ? 'tabler-user-check' : 'tabler-user-plus'} />}
+                    onClick={toggleQuickAdd}
+                  >
+                    {quickAddClient ? dictionary.direct.useExistingClient : dictionary.direct.quickAddClient}
+                  </Button>
+                </div>
+              )}
+              {quickAddClient && (
+                <div className='grid grid-cols-12 gap-3 rounded border border-divider bg-actionHover p-4 [&>*]:col-span-12 sm:[&>*]:col-span-6'>
+                  {directClientFields.map(([name, label, type]) => (
+                    <Controller
+                      key={name}
+                      name={`new_client.${name}`}
+                      control={control}
+                      render={({ field: clientField }) => (
+                        <CustomTextField
+                          {...clientField}
+                          required
+                          type={type}
+                          value={clientField.value || ''}
+                          label={label}
+                          error={Boolean(errors.new_client?.[name])}
+                          helperText={errors.new_client?.[name]?.message}
+                        />
+                      )}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className='col-span-12 grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+              <Controller
+                name='contract_id'
+                control={control}
+                render={({ field: contractField }) => (
+                  <Autocomplete
+                    options={contractOptions}
+                    value={contractOptions.find(contract => contract.id === contractField.value) || null}
+                    disabled={hasPayments}
+                    onChange={(_, value) => selectContract(value)}
+                    getOptionLabel={option => `${option.contract_number} — ${option.title}`}
+                    isOptionEqualToValue={(option, value) => option.id === value.id}
+                    renderOption={(props, option) => (
+                      <li {...props} key={option.id}>
+                        <div>
+                          <Typography variant='body2'>
+                            {option.contract_number} — {option.title}
+                          </Typography>
+                          <Typography variant='caption' color='text.secondary'>
+                            {option.client.company_name}
+                          </Typography>
+                        </div>
+                      </li>
+                    )}
+                    renderInput={params => (
+                      <CustomTextField
+                        {...params}
+                        required
+                        label={dictionary.fields.contract}
+                        error={Boolean(errors.contract_id)}
+                        helperText={errors.contract_id?.message}
+                      />
+                    )}
+                  />
+                )}
+              />
+              <CustomTextField
+                label={dictionary.fields.client}
+                value={client?.company_name || ''}
+                disabled
+                helperText={client ? client.email : dictionary.form.selectContractHelp}
+              />
+            </div>
+          )}
+
+          {isDirect && (
+            <div className='col-span-12 flex flex-col gap-3'>
+              <div className='flex flex-wrap items-center justify-between gap-2'>
+                <div>
+                  <Typography variant='subtitle1'>{dictionary.direct.services}</Typography>
+                  <Typography variant='caption' color='text.secondary'>
+                    {dictionary.direct.servicesHelp}
+                  </Typography>
+                </div>
+                {!hasPayments && (
+                  <Button
+                    size='small'
+                    variant='tonal'
+                    startIcon={<i className='tabler-plus' />}
+                    onClick={() => append({ ...EMPTY_ITEM })}
+                  >
+                    {dictionary.direct.addService}
+                  </Button>
+                )}
+              </div>
+              <div className='flex flex-col gap-3'>
+                {itemFields.map((item, index) => {
+                  const row = watchedItems[index] || EMPTY_ITEM
+                  const rowTotal = toFiniteNumber(row.quantity) * toFiniteNumber(row.unit_price)
+
+                  return (
+                    <div
+                      key={item.id}
+                      className='grid grid-cols-12 items-start gap-3 rounded border border-divider p-3'
+                    >
+                      <Controller
+                        name={`items.${index}.description`}
+                        control={control}
+                        render={({ field: itemField }) => (
+                          <CustomTextField
+                            {...itemField}
+                            required
+                            disabled={hasPayments}
+                            value={itemField.value || ''}
+                            label={dictionary.direct.serviceName}
+                            className='col-span-12 md:col-span-5'
+                            error={Boolean(errors.items?.[index]?.description)}
+                            helperText={errors.items?.[index]?.description?.message}
+                          />
+                        )}
+                      />
+                      <Controller
+                        name={`items.${index}.quantity`}
+                        control={control}
+                        render={({ field: itemField }) => (
+                          <CustomTextField
+                            {...itemField}
+                            required
+                            disabled={hasPayments}
+                            type='number'
+                            value={itemField.value || ''}
+                            label={dictionary.direct.quantity}
+                            className='col-span-6 md:col-span-2'
+                            inputProps={{ min: 0.01, step: '0.01' }}
+                            error={Boolean(errors.items?.[index]?.quantity)}
+                            helperText={errors.items?.[index]?.quantity?.message}
+                          />
+                        )}
+                      />
+                      <Controller
+                        name={`items.${index}.unit_price`}
+                        control={control}
+                        render={({ field: itemField }) => (
+                          <CustomTextField
+                            {...itemField}
+                            required
+                            disabled={hasPayments}
+                            type='number'
+                            value={itemField.value || ''}
+                            label={dictionary.direct.unitPrice}
+                            className='col-span-6 md:col-span-2'
+                            inputProps={{ min: 0.01, step: '0.01' }}
+                            error={Boolean(errors.items?.[index]?.unit_price)}
+                            helperText={errors.items?.[index]?.unit_price?.message}
+                          />
+                        )}
+                      />
+                      <div className='col-span-10 flex min-h-10 flex-col justify-center md:col-span-2'>
                         <Typography variant='caption' color='text.secondary'>
-                          {option.client.company_name}
+                          {dictionary.direct.rowTotal}
+                        </Typography>
+                        <Typography variant='body2' className='font-semibold'>
+                          {formatCurrency(rowTotal, locale, currency)}
                         </Typography>
                       </div>
-                    </li>
-                  )}
-                  renderInput={params => (
-                    <CustomTextField
-                      {...params}
-                      required
-                      label={dictionary.fields.contract}
-                      error={Boolean(errors.contract_id)}
-                      helperText={errors.contract_id?.message}
-                    />
-                  )}
-                />
+                      <div className='col-span-2 flex justify-end md:col-span-1'>
+                        <IconButton
+                          color='error'
+                          disabled={hasPayments || itemFields.length === 1}
+                          aria-label={dictionary.direct.removeService}
+                          onClick={() => remove(index)}
+                        >
+                          <i className='tabler-trash' />
+                        </IconButton>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+              {errors.items?.message && (
+                <Typography variant='caption' color='error'>
+                  {errors.items.message}
+                </Typography>
               )}
-            />
-            <CustomTextField
-              label={dictionary.fields.client}
-              value={client?.company_name || ''}
-              disabled
-              helperText={client ? client.email : dictionary.form.selectContractHelp}
-            />
-          </div>
+            </div>
+          )}
+
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 sm:[&>*]:col-span-6 md:[&>*]:col-span-4'>
-            {field('amount', dictionary.fields.amount, {
-              type: 'number',
-              disabled: hasPayments,
-              inputProps: { min: 0, step: '0.01' }
-            })}
+            {!isDirect &&
+              field('amount', dictionary.fields.amount, {
+                type: 'number',
+                disabled: hasPayments,
+                inputProps: { min: 0, step: '0.01' }
+              })}
             <Controller
               name='currency'
               control={control}
-              render={({ field }) => (
+              render={({ field: currencyField }) => (
                 <CustomTextField
-                  {...field}
+                  {...currencyField}
                   select
                   required
                   disabled={hasPayments}
-                  value={field.value || options.baseCurrency || 'AFN'}
+                  value={currencyField.value || options.baseCurrency || 'AFN'}
                   label={dictionary.fields.currency}
                   error={Boolean(errors.currency)}
                   helperText={errors.currency?.message}
@@ -269,12 +560,39 @@ const InvoiceFormDrawer = ({ open, invoice, options, locale, dictionary, onClose
               inputProps: { min: 0, step: '0.0001' }
             })}
           </div>
-          <div className='rounded border border-primary/20 bg-primaryLighter p-4'>
-            <Typography variant='caption' color='text.secondary'>
-              {dictionary.form.baseAmount.replace('{currency}', options.baseCurrency)}
-            </Typography>
-            <Typography variant='h6'>{formatCurrency(amountBase, locale, options.baseCurrency)}</Typography>
-          </div>
+
+          {isDirect ? (
+            <div className='col-span-12 ms-auto w-full max-w-md rounded border border-primary/20 bg-primaryLighter p-4'>
+              <div className='flex justify-between gap-4 py-1'>
+                <Typography color='text.secondary'>{dictionary.direct.subtotal}</Typography>
+                <Typography className='font-medium'>{formatCurrency(subtotal, locale, currency)}</Typography>
+              </div>
+              <div className='flex justify-between gap-4 py-1'>
+                <Typography color='text.secondary'>{dictionary.direct.taxZero}</Typography>
+                <Typography className='font-medium'>{formatCurrency(taxAmount, locale, currency)}</Typography>
+              </div>
+              <div className='mt-2 flex justify-between gap-4 border-bs border-primary/20 pt-3'>
+                <Typography variant='subtitle1'>{dictionary.direct.grandTotal}</Typography>
+                <Typography variant='h6' color='primary'>{formatCurrency(grandTotal, locale, currency)}</Typography>
+              </div>
+              <div className='mt-2 flex justify-between gap-4'>
+                <Typography variant='caption' color='text.secondary'>
+                  {dictionary.form.baseAmount.replace('{currency}', options.baseCurrency)}
+                </Typography>
+                <Typography variant='caption' className='font-semibold'>
+                  {formatCurrency(amountBase, locale, options.baseCurrency)}
+                </Typography>
+              </div>
+            </div>
+          ) : (
+            <div className='rounded border border-primary/20 bg-primaryLighter p-4'>
+              <Typography variant='caption' color='text.secondary'>
+                {dictionary.form.baseAmount.replace('{currency}', options.baseCurrency)}
+              </Typography>
+              <Typography variant='h6'>{formatCurrency(amountBase, locale, options.baseCurrency)}</Typography>
+            </div>
+          )}
+
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             {field('issued_date', dictionary.fields.issueDate, {
               type: 'date',
@@ -298,14 +616,14 @@ const InvoiceFormDrawer = ({ open, invoice, options, locale, dictionary, onClose
           <Controller
             name='status_id'
             control={control}
-            render={({ field }) => (
+            render={({ field: statusField }) => (
               <CustomTextField
-                  {...field}
-                  select
-                  required
-                  className='form-field-full'
+                {...statusField}
+                select
+                required
+                className='form-field-full'
                 disabled={hasPayments}
-                value={field.value || defaultStatus(options.statuses)}
+                value={statusField.value || defaultStatus(options.statuses)}
                 label={dictionary.fields.status}
                 error={Boolean(errors.status_id)}
                 helperText={errors.status_id?.message}
@@ -327,7 +645,7 @@ const InvoiceFormDrawer = ({ open, invoice, options, locale, dictionary, onClose
           <Button variant='tonal' color='secondary' onClick={onClose} disabled={isSubmitting}>
             {dictionary.actions.cancel}
           </Button>
-          <Button type='submit' variant='contained' disabled={isSubmitting || !selectedClientId}>
+          <Button type='submit' variant='contained' disabled={submitDisabled}>
             <LoadingButtonContent loading={isSubmitting} loadingLabel={dictionary.actions.saving}>
               {invoice ? dictionary.actions.save : dictionary.actions.create}
             </LoadingButtonContent>

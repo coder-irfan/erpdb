@@ -22,6 +22,12 @@ const STATUS_COLORS = {
   OVERDUE: 'error'
 }
 
+const invoiceReference = (invoice, dictionary) =>
+  invoice.contract?.contract_number ? `#${invoice.contract.contract_number}` : dictionary.types.directSales
+
+const typeLabel = (invoice, dictionary) =>
+  invoice.invoice_type === 'DIRECT' ? dictionary.types.directBadge : dictionary.types.contractBadge
+
 const InvoiceTableView = ({
   data,
   loading,
@@ -115,9 +121,18 @@ const InvoiceTableView = ({
               <Typography variant='body2' className='truncate font-semibold text-primary'>
                 #{invoice.invoice_number}
               </Typography>
-              <Typography variant='caption' color='text.secondary' className='block truncate'>
-                #{invoice.contract.contract_number}
-              </Typography>
+              <div className='flex min-is-0 items-center gap-1.5'>
+                <Chip
+                  size='small'
+                  variant='tonal'
+                  color={invoice.invoice_type === 'DIRECT' ? 'info' : 'primary'}
+                  label={typeLabel(invoice, dictionary)}
+                  className='h-5'
+                />
+                <Typography variant='caption' color='text.secondary' className='truncate'>
+                  {invoiceReference(invoice, dictionary)}
+                </Typography>
+              </div>
             </div>
           </div>
         )}
@@ -217,11 +232,20 @@ const InvoiceTableView = ({
                             <i className='tabler-receipt' />
                           </span>
                           <div className='min-is-0'>
-                            <Typography variant='body2' className='whitespace-nowrap font-semibold text-primary'>
-                              #{invoice.invoice_number}
-                            </Typography>
+                            <div className='flex items-center gap-2'>
+                              <Typography variant='body2' className='whitespace-nowrap font-semibold text-primary'>
+                                #{invoice.invoice_number}
+                              </Typography>
+                              <Chip
+                                size='small'
+                                variant='tonal'
+                                color={invoice.invoice_type === 'DIRECT' ? 'info' : 'primary'}
+                                label={typeLabel(invoice, dictionary)}
+                                className='h-5'
+                              />
+                            </div>
                             <Typography variant='caption' color='text.secondary' className='block truncate'>
-                              #{invoice.contract.contract_number}
+                              {invoiceReference(invoice, dictionary)}
                             </Typography>
                           </div>
                         </div>

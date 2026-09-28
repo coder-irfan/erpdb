@@ -6,12 +6,17 @@ import Autocomplete from '@mui/material/Autocomplete'
 import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
+import IconButton from '@mui/material/IconButton'
 import MenuItem from '@mui/material/MenuItem'
+import Tab from '@mui/material/Tab'
+import Tabs from '@mui/material/Tabs'
+import Typography from '@mui/material/Typography'
 import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
 import { deleteInvoice, getInvoiceFormOptions, getInvoices, updateInvoiceStatus } from '@/actions/invoices'
 import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
+import FormModal from '@/components/dialogs/FormModal'
 import TableFiltersPopover from '@/components/table/TableFiltersPopover'
 import NativeDateTimeInput from '@/components/inputs/NativeDateTimeInput'
 
@@ -40,12 +45,13 @@ const EMPTY_OPTIONS = {
   exchangeRate: '65.0000'
 }
 
-const InvoicesView = ({ locale, dictionary, setup, canCreate, canUpdate, canChangeStatus, canRecordPayment, canDelete, canPrint }) => {
+const InvoicesView = ({ locale, dictionary, setup, canCreate, canUpdate, canChangeStatus, canRecordPayment, canDelete, canPrint, canQuickAddClient }) => {
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const [statusId, setStatusId] = useState('')
   const [clientId, setClientId] = useState('')
   const [contractId, setContractId] = useState('')
+  const [invoiceType, setInvoiceType] = useState('')
   const [fromDate, setFromDate] = useState('')
   const [toDate, setToDate] = useState('')
   const [page, setPage] = useState(0)
@@ -54,6 +60,8 @@ const InvoicesView = ({ locale, dictionary, setup, canCreate, canUpdate, canChan
   const [options, setOptions] = useState(EMPTY_OPTIONS)
   const [loading, setLoading] = useState(true)
   const [formOpen, setFormOpen] = useState(false)
+  const [typeSelectionOpen, setTypeSelectionOpen] = useState(false)
+  const [selectedInvoiceType, setSelectedInvoiceType] = useState('CONTRACT')
   const [editingInvoice, setEditingInvoice] = useState(null)
   const [detailInvoiceId, setDetailInvoiceId] = useState(null)
   const [detailRefreshKey, setDetailRefreshKey] = useState(0)
@@ -82,6 +90,7 @@ const InvoicesView = ({ locale, dictionary, setup, canCreate, canUpdate, canChan
       statusId,
       clientId,
       contractId,
+      invoiceType,
       fromDate,
       toDate,
       locale
@@ -95,6 +104,7 @@ const InvoicesView = ({ locale, dictionary, setup, canCreate, canUpdate, canChan
     contractId,
     dictionary.messages.loadFailed,
     fromDate,
+    invoiceType,
     locale,
     page,
     rowsPerPage,
@@ -125,10 +135,17 @@ const InvoicesView = ({ locale, dictionary, setup, canCreate, canUpdate, canChan
   const openCreate = () => {
     setPage(0)
     setEditingInvoice(null)
+    setTypeSelectionOpen(true)
+  }
+
+  const selectCreateType = type => {
+    setSelectedInvoiceType(type)
+    setTypeSelectionOpen(false)
     setFormOpen(true)
   }
 
   const edit = invoice => {
+    setSelectedInvoiceType(invoice.invoice_type || 'CONTRACT')
     setEditingInvoice(invoice)
     setFormOpen(true)
   }
@@ -185,6 +202,20 @@ const InvoicesView = ({ locale, dictionary, setup, canCreate, canUpdate, canChan
     <div className='flex flex-col gap-4'>
       <InvoiceStatsCards summary={data.summary} locale={locale} currency={data.baseCurrency} dictionary={dictionary} />
       <Card className='border border-divider/70 shadow-sm'>
+        <Tabs
+          value={invoiceType}
+          onChange={(_, value) => {
+            setInvoiceType(value)
+            if (value === 'DIRECT') setContractId('')
+            setPage(0)
+          }}
+          variant='scrollable'
+          className='border-be border-divider px-2 sm:px-4'
+        >
+          <Tab value='' label={dictionary.types.allInvoices} />
+          <Tab value='CONTRACT' label={dictionary.types.contractInvoices} />
+          <Tab value='DIRECT' label={dictionary.types.directInvoices} />
+        </Tabs>
         <CardContent className='flex flex-wrap items-center justify-between gap-4'>
           <CustomTextField
             label={dictionary.filters.search}
@@ -236,22 +267,19 @@ const InvoicesView = ({ locale, dictionary, setup, canCreate, canUpdate, canChan
                   />
                 )}
               />
-              <Autocomplete
-                options={options.contracts}
-                value={options.contracts.find(contract => contract.id === contractId) || null}
-                onChange={(_, value) => {
-                  setContractId(value?.id || '')
-                  setPage(0)
-                }}
-                getOptionLabel={option => `${option.contract_number} - ${option.title}`}
-                isOptionEqualToValue={(option, value) => option.id === value.id}
-                renderInput={params => (
-                  <CustomTextField
-                    {...params}
-                    label={dictionary.filters.contract}
-                  />
-                )}
-              />
+              {invoiceType !== 'DIRECT' && (
+                <Autocomplete
+                  options={options.contracts}
+                  value={options.contracts.find(contract => contract.id === contractId) || null}
+                  onChange={(_, value) => {
+                    setContractId(value?.id || '')
+                    setPage(0)
+                  }}
+                  getOptionLabel={option => `${option.contract_number} - ${option.title}`}
+                  isOptionEqualToValue={(option, value) => option.id === value.id}
+                  renderInput={params => <CustomTextField {...params} label={dictionary.filters.contract} />}
+                />
+              )}
               <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
                 <NativeDateTimeInput
                   locale={locale}
@@ -326,12 +354,76 @@ const InvoicesView = ({ locale, dictionary, setup, canCreate, canUpdate, canChan
           onAdd={openCreate}
         />
       </Card>
+      <FormModal
+        size='2xl'
+        open={typeSelectionOpen}
+        onClose={() => setTypeSelectionOpen(false)}
+        slotProps={{
+          paper: {
+            sx: {
+              width: 'min(500px, calc(100% - 32px)) !important',
+              maxWidth: '500px !important',
+              height: 'auto !important'
+            }
+          }
+        }}
+      >
+        <div className='flex items-start justify-between gap-4 border-be border-divider p-5'>
+          <div>
+            <Typography variant='h5'>{dictionary.types.selectionTitle}</Typography>
+            <Typography color='text.secondary'>{dictionary.types.selectionDescription}</Typography>
+          </div>
+          <IconButton onClick={() => setTypeSelectionOpen(false)} aria-label={dictionary.actions.close}>
+            <i className='tabler-x' />
+          </IconButton>
+        </div>
+        <div className='grid gap-3 p-5'>
+          <Button
+            variant='outlined'
+            color='primary'
+            className='justify-start p-4 text-start'
+            onClick={() => selectCreateType('CONTRACT')}
+          >
+            <span className='flex items-start gap-3 normal-case'>
+              <span className='flex size-10 shrink-0 items-center justify-center rounded bg-primaryLighter text-primary'>
+                <i className='tabler-file-description text-xl' />
+              </span>
+              <span>
+                <Typography variant='subtitle1'>{dictionary.types.contractTitle}</Typography>
+                <Typography variant='body2' color='text.secondary'>
+                  {dictionary.types.contractDescription}
+                </Typography>
+              </span>
+            </span>
+          </Button>
+          <Button
+            variant='outlined'
+            color='info'
+            className='justify-start p-4 text-start'
+            onClick={() => selectCreateType('DIRECT')}
+          >
+            <span className='flex items-start gap-3 normal-case'>
+              <span className='flex size-10 shrink-0 items-center justify-center rounded bg-infoLighter text-info'>
+                <i className='tabler-bolt text-xl' />
+              </span>
+              <span>
+                <Typography variant='subtitle1'>{dictionary.types.directTitle}</Typography>
+                <Typography variant='body2' color='text.secondary'>
+                  {dictionary.types.directDescription}
+                </Typography>
+              </span>
+            </span>
+          </Button>
+        </div>
+      </FormModal>
       <InvoiceFormDrawer
         open={formOpen}
         invoice={editingInvoice}
+        invoiceType={selectedInvoiceType}
         options={options}
         locale={locale}
         dictionary={dictionary}
+        canQuickAddClient={canQuickAddClient}
         onClose={() => setFormOpen(false)}
         onSaved={refresh}
       />

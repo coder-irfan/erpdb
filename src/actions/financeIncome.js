@@ -90,6 +90,7 @@ const contractSelect = {
 const invoiceSelect = {
   id: true,
   invoice_number: true,
+  invoice_type: true,
   contract_id: true,
   client_id: true,
   amount: true,
@@ -268,6 +269,7 @@ const prepareIncomeData = async (values, translations, actorUserId, currentIncom
           where: { id: ids.invoice },
           select: {
             id: true,
+            invoice_type: true,
             client_id: true,
             contract_id: true,
             amount: true,
@@ -314,7 +316,7 @@ const prepareIncomeData = async (values, translations, actorUserId, currentIncom
     return { success: false, error: translations.validation.invalidRelation }
   }
 
-  const project = invoice
+  const project = invoice?.invoice_type === 'CONTRACT'
     ? selectedProject ||
       (await prisma.project.findFirst({
         where: { contract_id: invoice.contract_id, client_id: invoice.client_id },
@@ -323,9 +325,9 @@ const prepareIncomeData = async (values, translations, actorUserId, currentIncom
       }))
     : selectedProject
 
-  // Incomes may be recorded directly without an invoice.  When an invoice is
-  // selected, keep its project relationship intact so settlement remains safe.
-  if (invoice && !project) {
+  // Contract invoices retain their project relationship. Direct invoices may
+  // settle without either a contract or a project.
+  if (invoice?.invoice_type === 'CONTRACT' && !project) {
     return { success: false, error: translations.validation.invoiceRelationsRequired }
   }
 
@@ -575,7 +577,10 @@ export const getFinanceIncomeFormOptions = async (payload = {}) => {
         })),
         invoices: invoices.map(invoice => ({
           ...invoice,
-          project_id: projects.find(project => project.contract_id === invoice.contract_id)?.id || null,
+          project_id:
+            invoice.invoice_type === 'CONTRACT'
+              ? projects.find(project => project.contract_id === invoice.contract_id)?.id || null
+              : null,
           amount: numberString(invoice.amount),
           paid_amount: numberString(invoice.paid_amount),
           remaining_balance: numberString(invoice.remaining_balance),
@@ -783,6 +788,7 @@ export const markFinanceIncomePaid = async (id, payload = {}) => {
           invoice: {
             select: {
               id: true,
+              invoice_type: true,
               client_id: true,
               contract_id: true,
               issued_date: true,
@@ -810,7 +816,9 @@ export const markFinanceIncomePaid = async (id, payload = {}) => {
         (income.invoice.status.value === 'CANCELLED' ||
           paymentDate < income.invoice.issued_date ||
           income.client_id !== income.invoice.client_id ||
-          income.contract_id !== income.invoice.contract_id))
+          (income.invoice.invoice_type === 'DIRECT'
+            ? income.contract_id !== null
+            : income.contract_id !== income.invoice.contract_id)))
     ) {
       return { success: false, code: 'INVALID_PAYMENT_RELATION', error: context.translations.validation.invalidRelation }
     }

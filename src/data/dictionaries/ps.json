@@ -3145,6 +3145,42 @@
     }
   },
   "contractInvoices": {
+    "types": {
+      "selectionTitle": "د صورتحساب ډول وټاکئ",
+      "selectionDescription": "وټاکئ چې دا صورتحساب څنګه جوړ شي.",
+      "contractTitle": "د قرارداد پر بنسټ صورتحساب",
+      "contractDescription": "د پېرودونکي له فعال قرارداد څخه صورتحساب جوړ کړئ.",
+      "directTitle": "مستقیم / چټک صورتحساب",
+      "directDescription": "د حضوري یا یو ځل خدمت لپاره د توکو صورتحساب جوړ کړئ.",
+      "contractBadge": "قراردادي",
+      "directBadge": "مستقیم",
+      "allInvoices": "ټول صورتحسابونه",
+      "contractInvoices": "قراردادي صورتحسابونه",
+      "directInvoices": "مستقیم صورتحسابونه",
+      "directSales": "مستقیم پلور"
+    },
+    "direct": {
+      "invoiceDescription": "له قرارداد پرته د توکو صورتحساب جوړ کړئ.",
+      "selectClient": "پېرودونکی وټاکئ",
+      "searchClient": "د شرکت، اړیکې، برېښنالیک یا تلیفون له مخې لټون",
+      "quickAddClient": "پېرودونکی ژر ورزیات کړئ",
+      "useExistingClient": "شته پېرودونکی وکاروئ",
+      "companyName": "د شرکت نوم",
+      "contactName": "د اړیکې نوم",
+      "email": "برېښنالیک",
+      "phone": "تلیفون",
+      "services": "خدمتونه / توکي",
+      "servicesHelp": "هر خدمت یا سپارنه په جلا کرښه کې ورزیاته کړئ.",
+      "addService": "خدمت ورزیات کړئ",
+      "removeService": "خدمت لرې کړئ",
+      "serviceName": "د خدمت نوم",
+      "quantity": "شمېر",
+      "unitPrice": "د واحد بیه",
+      "rowTotal": "د کرښې ټول",
+      "subtotal": "فرعي ټول",
+      "taxZero": "مالیه (۰٪)",
+      "grandTotal": "ټولیزه اندازه"
+    },
     "kpis": {
       "totalInvoiced": "ټول بلونه",
       "allInvoices": "ټول جوړ شوي بلونه",
@@ -3306,7 +3342,8 @@
       "alreadyPaid": "دا بل مخکې ورکړل شوی.",
       "paymentOptionsMissing": "ورکړل شوی حالت، د ورکړې لارې او د قرارداد د ورکړې عاید ډول تنظیم کړئ.",
       "unauthenticated": "د بلونو د ادارې لپاره ننوځئ.",
-      "forbidden": "د بلونو د ادارې اجازه نه لرئ."
+      "forbidden": "د بلونو د ادارې اجازه نه لرئ.",
+      "quickClientForbidden": "د پېرودونکي د چټک زیاتولو لپاره د CRM پېرودونکي جوړولو اجازې ته اړتیا لرئ."
     },
     "validation": {
       "required": "دا برخه اړینه ده.",
@@ -3314,11 +3351,14 @@
       "dateInvalid": "سمه نېټه ولیکئ.",
       "notesTooLong": "یادښت باید تر ۱۰۰۰ تورو زیات نه وي.",
       "invalidContract": "سم قرارداد او تړلی پېرودونکی وټاکئ.",
+      "invalidClient": "یو فعال پېرودونکی وټاکئ یا د نوي پېرودونکي سم معلومات ورکړئ.",
       "contractInactive": "نوی صورتحساب یوازې د فعال او نه ختم شوي قرارداد لپاره جوړېدای شي.",
       "invalidStatus": "سم حالت وټاکئ.",
       "paidViaPaymentOnly": "د ورکړل شوي حالت لپاره ورکړه ثبت کړئ.",
       "dateRangeInvalid": "د ورکړې نېټه باید د جوړېدو له نېټې سره برابره یا وروسته وي.",
-      "fullPaymentRequired": "د ورکړې اندازه د بل له پاتې اندازې زیاته نه شي کېدای."
+      "fullPaymentRequired": "د ورکړې اندازه د بل له پاتې اندازې زیاته نه شي کېدای.",
+      "itemsRequired": "لږ تر لږه یو د صورتحساب توکی ورزیات کړئ.",
+      "descriptionTooLong": "د توکي تشریح باید له ۱۹۱ تورو زیاته نه وي."
     }
   },
   "inventoryManagement": {

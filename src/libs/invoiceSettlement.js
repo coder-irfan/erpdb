@@ -26,6 +26,7 @@ export const syncInvoiceSettlement = async (transaction, invoiceId) => {
       id: true,
       client_id: true,
       contract_id: true,
+      invoice_type: true,
       amount: true,
       currency: true,
       issued_date: true,
@@ -40,7 +41,11 @@ export const syncInvoiceSettlement = async (transaction, invoiceId) => {
   const legacyPayments = await transaction.financeincome.findMany({
     where: {
       invoice_id: invoiceId,
-      OR: [{ client_id: null }, { contract_id: null }, { payment_date: null }]
+      OR: [
+        { client_id: null },
+        ...(invoice.invoice_type === 'CONTRACT' ? [{ contract_id: null }] : []),
+        { payment_date: null }
+      ]
     },
     select: {
       id: true,
@@ -61,7 +66,7 @@ export const syncInvoiceSettlement = async (transaction, invoiceId) => {
       where: { id: payment.id },
       data: {
         client_id: payment.client_id || invoice.client_id,
-        contract_id: payment.contract_id || invoice.contract_id,
+        contract_id: invoice.invoice_type === 'DIRECT' ? null : payment.contract_id || invoice.contract_id,
         payment_date: payment.payment_date || fallbackPaymentDate
       }
     })
@@ -78,8 +83,9 @@ export const syncInvoiceSettlement = async (transaction, invoiceId) => {
         OR: [
           { client_id: null },
           { client_id: { not: invoice.client_id } },
-          { contract_id: null },
-          { contract_id: { not: invoice.contract_id } },
+          ...(invoice.invoice_type === 'DIRECT'
+            ? [{ contract_id: { not: null } }]
+            : [{ contract_id: null }, { contract_id: { not: invoice.contract_id } }]),
           { currency: { not: invoice.currency } },
           { payment_date: null },
           { payment_date: { lt: invoice.issued_date } },

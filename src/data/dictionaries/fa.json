@@ -3145,6 +3145,42 @@
     }
   },
   "contractInvoices": {
+    "types": {
+      "selectionTitle": "انتخاب نوع فاکتور",
+      "selectionDescription": "روش ایجاد این فاکتور را انتخاب کنید.",
+      "contractTitle": "فاکتور مبتنی بر قرارداد",
+      "contractDescription": "فاکتور را از یک قرارداد فعال مشتری ایجاد کنید.",
+      "directTitle": "فاکتور مستقیم / سریع",
+      "directDescription": "برای خدمات حضوری یا یک‌باره فاکتور اقلام ایجاد کنید.",
+      "contractBadge": "قراردادی",
+      "directBadge": "مستقیم",
+      "allInvoices": "همه فاکتورها",
+      "contractInvoices": "فاکتورهای قراردادی",
+      "directInvoices": "فاکتورهای مستقیم",
+      "directSales": "فروش مستقیم"
+    },
+    "direct": {
+      "invoiceDescription": "فاکتور اقلام را بدون قرارداد ایجاد کنید.",
+      "selectClient": "انتخاب مشتری",
+      "searchClient": "جستجو با نام شرکت، تماس، ایمیل یا تلفن",
+      "quickAddClient": "افزودن سریع مشتری",
+      "useExistingClient": "استفاده از مشتری موجود",
+      "companyName": "نام شرکت",
+      "contactName": "نام شخص تماس",
+      "email": "ایمیل",
+      "phone": "تلفن",
+      "services": "خدمات / اقلام",
+      "servicesHelp": "هر خدمت یا محصول را در یک ردیف جداگانه اضافه کنید.",
+      "addService": "افزودن خدمت",
+      "removeService": "حذف خدمت",
+      "serviceName": "نام خدمت",
+      "quantity": "تعداد",
+      "unitPrice": "قیمت واحد",
+      "rowTotal": "مجموع ردیف",
+      "subtotal": "جمع جزء",
+      "taxZero": "مالیات (۰٪)",
+      "grandTotal": "مجموع کل"
+    },
     "kpis": {
       "totalInvoiced": "مجموع صورتحساب‌ها",
       "allInvoices": "همه صورتحساب‌های ایجادشده",
@@ -3306,7 +3342,8 @@
       "alreadyPaid": "این صورتحساب قبلاً پرداخت شده است.",
       "paymentOptionsMissing": "وضعیت پرداخت‌شده، روش پرداخت و نوع درآمد پرداخت قرارداد را تنظیم کنید.",
       "unauthenticated": "برای مدیریت صورتحساب وارد شوید.",
-      "forbidden": "اجازه مدیریت صورتحساب را ندارید."
+      "forbidden": "اجازه مدیریت صورتحساب را ندارید.",
+      "quickClientForbidden": "برای افزودن سریع مشتری به اجازه ایجاد مشتری CRM نیاز دارید."
     },
     "validation": {
       "required": "این فیلد الزامی است.",
@@ -3314,11 +3351,14 @@
       "dateInvalid": "تاریخ معتبر وارد کنید.",
       "notesTooLong": "یادداشت نباید بیشتر از ۱۰۰۰ نویسه باشد.",
       "invalidContract": "قرارداد و مشتری مرتبط معتبر انتخاب کنید.",
+      "invalidClient": "یک مشتری فعال انتخاب کنید یا اطلاعات معتبر مشتری جدید را وارد کنید.",
       "contractInactive": "فاکتور جدید فقط برای قرارداد فعال و منقضی‌نشده ساخته می‌شود.",
       "invalidStatus": "وضعیت معتبر انتخاب کنید.",
       "paidViaPaymentOnly": "برای پرداخت‌شده‌کردن از ثبت پرداخت استفاده کنید.",
       "dateRangeInvalid": "سررسید باید بعد یا برابر تاریخ صدور باشد.",
-      "fullPaymentRequired": "مبلغ پرداخت نمی‌تواند بیشتر از مانده صورتحساب باشد."
+      "fullPaymentRequired": "مبلغ پرداخت نمی‌تواند بیشتر از مانده صورتحساب باشد.",
+      "itemsRequired": "حداقل یک قلم صورتحساب اضافه کنید.",
+      "descriptionTooLong": "شرح قلم نباید بیشتر از ۱۹۱ نویسه باشد."
     }
   },
   "inventoryManagement": {

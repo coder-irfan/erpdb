@@ -117,17 +117,29 @@ const InvoiceDetailModal = ({
                 {invoice ? `#${invoice.invoice_number}` : dictionary.details?.title || 'Invoice Details'}
               </Typography>
               {invoice && (
-                <Chip
-                  size='small'
-                  variant='tonal'
-                  color={STATUS_COLORS[displayStatus] || 'default'}
-                  label={invoice.is_overdue ? dictionary.status.OVERDUE : invoice.status.label}
-                />
+                <>
+                  <Chip
+                    size='small'
+                    variant='tonal'
+                    color={invoice.invoice_type === 'DIRECT' ? 'info' : 'primary'}
+                    label={
+                      invoice.invoice_type === 'DIRECT'
+                        ? dictionary.types.directBadge
+                        : dictionary.types.contractBadge
+                    }
+                  />
+                  <Chip
+                    size='small'
+                    variant='tonal'
+                    color={STATUS_COLORS[displayStatus] || 'default'}
+                    label={invoice.is_overdue ? dictionary.status.OVERDUE : invoice.status.label}
+                  />
+                </>
               )}
             </div>
             <Typography variant='body2' color='text.secondary' className='break-words'>
               {invoice
-                ? `${invoice.contract.contract_number} · ${invoice.client.company_name}`
+                ? `${invoice.contract?.contract_number || dictionary.types.directSales} · ${invoice.client.company_name}`
                 : dictionary.common?.loading || 'Loading...'}
             </Typography>
           </div>
@@ -233,34 +245,70 @@ const InvoiceDetailModal = ({
                       <Typography variant='subtitle1'>{dictionary.details?.lineItems || 'Line Items'}</Typography>
                     </div>
                     <div className='overflow-x-auto border-bs border-divider'>
-                      <table className='w-full min-w-[500px] text-sm'>
+                      <table className='w-full min-w-[560px] text-sm'>
                         <thead className='bg-actionHover'>
                           <tr>
                             <th className='p-2 text-start'>#</th>
                             <th className='p-2 text-start'>{dictionary.details?.description || 'Description'}</th>
-                            <th className='p-2 text-start'>{dictionary.fields.dueDate}</th>
+                            {invoice.invoice_type === 'DIRECT' ? (
+                              <>
+                                <th className='p-2 text-end'>{dictionary.direct.quantity}</th>
+                                <th className='p-2 text-end'>{dictionary.direct.unitPrice}</th>
+                              </>
+                            ) : (
+                              <th className='p-2 text-start'>{dictionary.fields.dueDate}</th>
+                            )}
                             <th className='p-2 text-end'>{dictionary.fields.amount || 'Amount'}</th>
                           </tr>
                         </thead>
                         <tbody>
-                          <tr>
-                            <td className='p-2'>1</td>
-                            <td className='p-2 font-medium'>
-                              {invoice.contract.title} ({dictionary.details?.installment || 'Invoice Installment'})
-                            </td>
-                            <td className='p-2'>{toDateInputValue(invoice.due_date)}</td>
-                            <td className='p-2 text-end'>
-                              <DualCurrencyAmount
-                                showConversion
-                                amount={invoice.amount}
-                                currency={invoice.currency}
-                                exchangeRate={invoice.exchange_rate}
-                                locale={locale}
-                                className='items-end'
-                                primaryClassName='text-primary'
-                              />
-                            </td>
-                          </tr>
+                          {invoice.invoice_type === 'DIRECT' ? (
+                            invoice.items.map((item, index) => (
+                              <tr key={item.id} className='border-bs border-divider'>
+                                <td className='p-2'>{index + 1}</td>
+                                <td className='p-2 font-medium'>{item.description}</td>
+                                <td className='p-2 text-end'>{item.quantity}</td>
+                                <td className='p-2 text-end'>
+                                  <DualCurrencyAmount
+                                    amount={item.unit_price}
+                                    currency={invoice.currency}
+                                    exchangeRate={invoice.exchange_rate}
+                                    locale={locale}
+                                    className='items-end'
+                                  />
+                                </td>
+                                <td className='p-2 text-end'>
+                                  <DualCurrencyAmount
+                                    amount={item.total_amount}
+                                    currency={invoice.currency}
+                                    exchangeRate={invoice.exchange_rate}
+                                    locale={locale}
+                                    className='items-end'
+                                    primaryClassName='text-primary'
+                                  />
+                                </td>
+                              </tr>
+                            ))
+                          ) : (
+                            <tr>
+                              <td className='p-2'>1</td>
+                              <td className='p-2 font-medium'>
+                                {invoice.contract?.title} ({dictionary.details?.installment || 'Invoice Installment'})
+                              </td>
+                              <td className='p-2'>{toDateInputValue(invoice.due_date)}</td>
+                              <td className='p-2 text-end'>
+                                <DualCurrencyAmount
+                                  showConversion
+                                  amount={invoice.amount}
+                                  currency={invoice.currency}
+                                  exchangeRate={invoice.exchange_rate}
+                                  locale={locale}
+                                  className='items-end'
+                                  primaryClassName='text-primary'
+                                />
+                              </td>
+                            </tr>
+                          )}
                         </tbody>
                       </table>
                     </div>

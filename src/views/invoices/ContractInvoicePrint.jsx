@@ -69,13 +69,22 @@ const ContractInvoicePrint = ({ invoice, setup, locale, dictionary }) => {
             </dl>
           </section>
           <section className='rounded border border-gray-200 bg-gray-50/50 p-3'>
-            <h2 className='enterprise-section-title'>{dictionary.fields.contract}</h2>
+            <h2 className='enterprise-section-title'>
+              {invoice.invoice_type === 'DIRECT' ? dictionary.types.directBadge : dictionary.fields.contract}
+            </h2>
             <dl className='grid gap-3'>
               <Detail
                 label={print.associatedContract}
-                value={`${invoice.contract.contract_number} — ${invoice.contract.title}`}
+                value={
+                  invoice.contract
+                    ? `${invoice.contract.contract_number} — ${invoice.contract.title}`
+                    : dictionary.types.directSales
+                }
               />
-              <Detail label={print.service} value={invoice.contract.contract_type?.label} />
+              <Detail
+                label={print.service}
+                value={invoice.contract?.contract_type?.label || invoice.items[0]?.description}
+              />
               <Detail label={dictionary.fields.status} value={statusLabel} />
             </dl>
           </section>
@@ -87,21 +96,44 @@ const ContractInvoicePrint = ({ invoice, setup, locale, dictionary }) => {
               <tr>
                 <th className='w-12 border border-gray-200 px-3 py-2'>#</th>
                 <th className='border border-gray-200 px-3 py-2 text-start'>{print.description}</th>
-                <th className='border border-gray-200 px-3 py-2 text-start'>{dictionary.fields.dueDate}</th>
+                {invoice.invoice_type === 'DIRECT' ? (
+                  <>
+                    <th className='border border-gray-200 px-3 py-2 text-end'>{dictionary.direct.quantity}</th>
+                    <th className='border border-gray-200 px-3 py-2 text-end'>{dictionary.direct.unitPrice}</th>
+                  </>
+                ) : (
+                  <th className='border border-gray-200 px-3 py-2 text-start'>{dictionary.fields.dueDate}</th>
+                )}
                 <th className='border border-gray-200 px-3 py-2 text-end'>{dictionary.fields.amount}</th>
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td className='border border-gray-200 px-3 py-2 text-center'>1</td>
-                <td className='border border-gray-200 px-3 py-2 font-semibold'>
-                  {invoice.contract.title} ({print.invoiceInstallment})
-                </td>
-                <td className='border border-gray-200 px-3 py-2'>{toDateInputValue(invoice.due_date)}</td>
-                <td className='border border-gray-200 px-3 py-2 text-end font-semibold'>
-                  {formatCurrency(invoice.amount, locale, invoice.currency)}
-                </td>
-              </tr>
+              {invoice.invoice_type === 'DIRECT' ? (
+                invoice.items.map((item, index) => (
+                  <tr key={item.id}>
+                    <td className='border border-gray-200 px-3 py-2 text-center'>{index + 1}</td>
+                    <td className='border border-gray-200 px-3 py-2 font-semibold'>{item.description}</td>
+                    <td className='border border-gray-200 px-3 py-2 text-end'>{item.quantity}</td>
+                    <td className='border border-gray-200 px-3 py-2 text-end'>
+                      {formatCurrency(item.unit_price, locale, invoice.currency)}
+                    </td>
+                    <td className='border border-gray-200 px-3 py-2 text-end font-semibold'>
+                      {formatCurrency(item.total_amount, locale, invoice.currency)}
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td className='border border-gray-200 px-3 py-2 text-center'>1</td>
+                  <td className='border border-gray-200 px-3 py-2 font-semibold'>
+                    {invoice.contract?.title} ({print.invoiceInstallment})
+                  </td>
+                  <td className='border border-gray-200 px-3 py-2'>{toDateInputValue(invoice.due_date)}</td>
+                  <td className='border border-gray-200 px-3 py-2 text-end font-semibold'>
+                    {formatCurrency(invoice.amount, locale, invoice.currency)}
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
           <div className='ms-auto mt-4 max-w-[340px] text-xs'>

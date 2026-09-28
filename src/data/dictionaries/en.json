@@ -3145,6 +3145,42 @@
     }
   },
   "contractInvoices": {
+    "types": {
+      "selectionTitle": "Select Invoice Type",
+      "selectionDescription": "Choose how this invoice should be created.",
+      "contractTitle": "Contract-Based Invoice",
+      "contractDescription": "Create an invoice from an active client contract.",
+      "directTitle": "Direct / Quick Invoice",
+      "directDescription": "Create an itemized invoice for a walk-in or one-time service.",
+      "contractBadge": "Contract",
+      "directBadge": "Direct",
+      "allInvoices": "All Invoices",
+      "contractInvoices": "Contract Invoices",
+      "directInvoices": "Direct Invoices",
+      "directSales": "Direct Sales"
+    },
+    "direct": {
+      "invoiceDescription": "Create an itemized invoice without a contract.",
+      "selectClient": "Select Client",
+      "searchClient": "Search by company, contact, email, or phone",
+      "quickAddClient": "Quick Add Client",
+      "useExistingClient": "Use Existing Client",
+      "companyName": "Company Name",
+      "contactName": "Contact Name",
+      "email": "Email",
+      "phone": "Phone",
+      "services": "Services / Items",
+      "servicesHelp": "Add each service or deliverable as a separate line.",
+      "addService": "Add Service",
+      "removeService": "Remove Service",
+      "serviceName": "Service Name",
+      "quantity": "Quantity",
+      "unitPrice": "Unit Price",
+      "rowTotal": "Row Total",
+      "subtotal": "Subtotal",
+      "taxZero": "Tax (0%)",
+      "grandTotal": "Grand Total"
+    },
     "kpis": {
       "totalInvoiced": "Total Invoiced",
       "allInvoices": "All generated invoices",
@@ -3306,7 +3342,8 @@
       "alreadyPaid": "This invoice has already been paid.",
       "paymentOptionsMissing": "Configure Paid status, payment methods, and Contract Payment income type first.",
       "unauthenticated": "Sign in to manage invoices.",
-      "forbidden": "You do not have permission to manage invoices."
+      "forbidden": "You do not have permission to manage invoices.",
+      "quickClientForbidden": "You need permission to create CRM clients before using Quick Add Client."
     },
     "validation": {
       "required": "This field is required.",
@@ -3314,11 +3351,14 @@
       "dateInvalid": "Enter a valid date.",
       "notesTooLong": "Payment notes must not exceed 1,000 characters.",
       "invalidContract": "Select a valid contract and linked client.",
+      "invalidClient": "Select one active client or provide valid new client details.",
       "contractInactive": "New invoices can only be created for an active, unexpired contract.",
       "invalidStatus": "Select a valid invoice status.",
       "paidViaPaymentOnly": "Use Record Payment to mark an invoice as paid.",
       "dateRangeInvalid": "Due date must be on or after the issue date.",
-      "fullPaymentRequired": "Payment amount cannot exceed the remaining invoice balance."
+      "fullPaymentRequired": "Payment amount cannot exceed the remaining invoice balance.",
+      "itemsRequired": "Add at least one invoice item.",
+      "descriptionTooLong": "Item descriptions must not exceed 191 characters."
     }
   },
   "inventoryManagement": {

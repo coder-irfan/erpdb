@@ -21,6 +21,7 @@ const ContractInvoicesPage = async props => {
       canRecordPayment={hasAnyPermission(session, ['contracts_invoice:record_payment'])}
       canDelete={hasAnyPermission(session, ['contracts_invoice:delete'])}
       canPrint={hasAnyPermission(session, ['contracts_invoice:print'])}
+      canQuickAddClient={hasAnyPermission(session, ['crm_client:create'])}
     />
   )
 }
