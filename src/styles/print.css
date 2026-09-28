@@ -97,7 +97,7 @@
 @media print {
   @page {
     size: A4 portrait;
-    margin: 12mm;
+    margin: 26mm 12mm 18mm;
   }
 
   html,
@@ -196,6 +196,23 @@
     padding-inline: 0 !important;
   }
 
+  .print-letterhead-background {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 0 !important;
+    display: block !important;
+    inline-size: 100% !important;
+    block-size: 100% !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat !important;
+  }
+
+  .enterprise-print-inner,
+  .enterprise-print-root > .h-1 {
+    position: relative !important;
+    z-index: 1 !important;
+  }
+
   .no-print,
   [data-no-print],
   nav,
@@ -252,6 +269,21 @@
     inline-size: 100% !important;
     table-layout: fixed;
     border-collapse: collapse !important;
+  }
+
+  .invoice-print-table thead {
+    display: table-header-group;
+  }
+
+  .invoice-print-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .invoice-print-summary,
+  .invoice-print-terms {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 
   .enterprise-print-content th,

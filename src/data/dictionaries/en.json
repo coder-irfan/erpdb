@@ -806,15 +806,7 @@
       "taxId": "License / TIN"
     },
     "export": {
-      "columns": [
-        "Staff Name",
-        "Position",
-        "Status",
-        "Check-In",
-        "Check-Out",
-        "Hours",
-        "Notes"
-      ]
+      "columns": ["Staff Name", "Position", "Status", "Check-In", "Check-Out", "Hours", "Notes"]
     },
     "messages": {
       "created": "Attendance saved successfully.",
@@ -3318,7 +3310,21 @@
       "paymentBreakdown": "Payment Breakdown",
       "description": "Description",
       "invoiceInstallment": "Invoice Installment",
-      "baseEquivalent": "Base Equivalent"
+      "baseEquivalent": "Base Equivalent",
+      "billedFrom": "Billed From",
+      "billingInformation": "Billing Information",
+      "lineItems": "Line Items",
+      "paymentInstructions": "Payment Instructions / Bank Details",
+      "paymentReference": "Please use this invoice number as your payment reference:",
+      "authorizedSignature": "Authorized Signature",
+      "clientAcceptance": "Client Acceptance",
+      "address": "Address",
+      "companyName": "Company Name",
+      "bankName": "Bank Name",
+      "accountName": "Account Name",
+      "ibanAccountNumber": "IBAN / Account Number",
+      "preparingPdf": "Preparing PDF…",
+      "downloadPdf": "Download PDF"
     },
     "empty": {
       "title": "No invoices found",
@@ -4015,12 +4021,7 @@
       "description": "You have unsaved changes. Are you sure you want to discard them?",
       "discard": "Discard",
       "keepEditing": "Keep Editing",
-      "closeLabels": [
-        "Cancel",
-        "Close",
-        "Dismiss",
-        "Back"
-      ]
+      "closeLabels": ["Cancel", "Close", "Dismiss", "Back"]
     },
     "tableFilters": {
       "filters": "Filters",
@@ -4053,15 +4054,7 @@
         "Dalw",
         "Hoot"
       ],
-      "weekdays": [
-        "Sunday",
-        "Monday",
-        "Tuesday",
-        "Wednesday",
-        "Thursday",
-        "Friday",
-        "Saturday"
-      ]
+      "weekdays": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
     }
   },
   "systemPages": {

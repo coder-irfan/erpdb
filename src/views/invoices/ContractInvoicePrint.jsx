@@ -3,28 +3,48 @@ import PhoneNumber from '@/components/common/PhoneNumber'
 import { toDateInputValue } from '@/utils/contractDuration'
 import { formatCurrency } from '@/utils/formatCurrency'
 
-const Detail = ({ label, value }) => (
+const EMPTY_VALUE = '—'
+
+const Detail = ({ label, children }) => (
   <div>
-    <dt className='text-[10px] font-semibold uppercase tracking-wide text-gray-500'>{label}</dt>
-    <dd className='mt-1 text-xs font-bold text-gray-800'>{value || 'N/A'}</dd>
+    <dt className='text-[9px] font-semibold uppercase tracking-wide text-slate-500'>{label}</dt>
+    <dd className='mt-1 text-xs font-semibold text-slate-800'>{children || EMPTY_VALUE}</dd>
   </div>
 )
 
-const ContractInvoicePrint = ({ invoice, setup, locale, dictionary }) => {
-  const print = dictionary.print
-  const statusLabel = invoice.is_overdue ? dictionary.status.OVERDUE : invoice.status.label
+const InvoiceParty = ({ title, children }) => (
+  <section className='invoice-print-party border border-slate-200 bg-slate-50/50 p-4'>
+    <h2 className='enterprise-section-title'>{title}</h2>
+    <dl className='grid gap-3'>{children}</dl>
+  </section>
+)
+
+const ContractInvoicePrint = ({ invoice, setup = {}, locale, dictionary }) => {
+  const print = dictionary.print || {}
+  const fields = dictionary.fields || {}
+  const direct = dictionary.direct || {}
+  const isDirect = invoice.invoice_type === 'DIRECT'
+  const client = invoice.client || {}
+  const statusLabel = invoice.is_overdue ? dictionary.status?.OVERDUE : invoice.status?.label
   const baseCurrency = setup.currency_code || 'AFN'
-  const remainingBalance = invoice.status.value === 'PAID' ? 0 : invoice.remaining_balance
-  const payments = invoice.payment_incomes || []
+  const remainingBalance = invoice.status?.value === 'PAID' ? 0 : invoice.remaining_balance
+  const items = isDirect ? invoice.items || [] : [invoice]
+
+  const bankDetails = [
+    setup.bank_name && `${print.bankName}: ${setup.bank_name}`,
+    setup.bank_account_name && `${print.accountName}: ${setup.bank_account_name}`,
+    (setup.bank_iban || setup.bank_account_number) &&
+      `${print.ibanAccountNumber}: ${setup.bank_iban || setup.bank_account_number}`
+  ].filter(Boolean)
 
   const labels = {
-    reference: dictionary.fields.invoiceNumber,
-    issuedDate: dictionary.fields.issueDate,
+    reference: fields.invoiceNumber,
+    issuedDate: fields.issueDate,
     signatures: print.signatures,
-    recipientSignature: print.clientAcknowledgment,
-    authorizedRepresentative: print.financeApproval,
-    employeeSignatureLine: print.clientAcknowledgment,
-    employerSignatureLine: print.financeApproval,
+    recipientSignature: print.clientAcceptance || print.clientAcknowledgment,
+    authorizedRepresentative: print.authorizedSignature || print.financeApproval,
+    employeeSignatureLine: print.clientAcceptance || print.clientAcknowledgment,
+    employerSignatureLine: print.authorizedSignature || print.financeApproval,
     date: print.date,
     officialSeal: print.officialSeal,
     confidentiality: print.confidentiality,
@@ -33,159 +53,136 @@ const ContractInvoicePrint = ({ invoice, setup, locale, dictionary }) => {
     taxId: print.taxId
   }
 
+  const metadata = [
+    { label: fields.dueDate, value: toDateInputValue(invoice.due_date) },
+    { label: fields.status, value: statusLabel },
+    ...(isDirect ? [] : [{ label: print.associatedContract, value: invoice.contract?.contract_number }])
+  ]
+
   return (
     <PrintLayout
-      title={print.commercialInvoice}
+      title={print.invoice || print.commercialInvoice || 'INVOICE'}
       documentNumber={invoice.invoice_number}
       date={toDateInputValue(invoice.issued_date)}
       setup={setup}
       labels={labels}
-      metadata={[
-        { label: dictionary.fields.dueDate, value: toDateInputValue(invoice.due_date) },
-        { label: dictionary.fields.status, value: statusLabel }
-      ]}
-      recipientLabel={print.clientAcknowledgment}
-      recipientName={invoice.client.primary_contact_name}
-      authorizedTitle={print.financeApproval}
+      metadata={metadata}
+      recipientLabel={print.clientAcceptance || print.clientAcknowledgment}
+      recipientName={client.primary_contact_name || client.company_name}
+      authorizedTitle={print.authorizedSignature || print.financeApproval}
     >
-      <div className='flex flex-col gap-6 pb-2'>
-        <section className='grid grid-cols-2 gap-4'>
-          <section className='rounded border border-gray-200 bg-gray-50/50 p-3'>
-            <h2 className='enterprise-section-title'>{print.billTo}</h2>
-            <dl className='grid gap-3'>
-              <Detail label={dictionary.filters.client} value={invoice.client.company_name} />
-              <Detail label={print.contactPerson} value={invoice.client.primary_contact_name} />
-              <Detail
-                label={print.emailPhone}
-                value={
-                  <>
-                    {invoice.client.email}
-                    {invoice.client.email && invoice.client.phone ? ' · ' : null}
-                    <PhoneNumber value={invoice.client.phone} withActions={false} />
-                  </>
-                }
-              />
-              <Detail label={print.taxId} value={invoice.client.tax_id} />
-            </dl>
-          </section>
-          <section className='rounded border border-gray-200 bg-gray-50/50 p-3'>
-            <h2 className='enterprise-section-title'>
-              {invoice.invoice_type === 'DIRECT' ? dictionary.types.directBadge : dictionary.fields.contract}
-            </h2>
-            <dl className='grid gap-3'>
-              <Detail
-                label={print.associatedContract}
-                value={
-                  invoice.contract
-                    ? `${invoice.contract.contract_number} — ${invoice.contract.title}`
-                    : dictionary.types.directSales
-                }
-              />
-              <Detail
-                label={print.service}
-                value={invoice.contract?.contract_type?.label || invoice.items[0]?.description}
-              />
-              <Detail label={dictionary.fields.status} value={statusLabel} />
-            </dl>
-          </section>
+      <div className='invoice-print-content flex flex-col gap-6 pb-2'>
+        <section className='grid grid-cols-2 gap-4' dir={locale === 'fa' || locale === 'ps' ? 'rtl' : 'ltr'}>
+          <InvoiceParty title={print.billedFrom || print.from}>
+            <Detail label={print.companyName || print.from}>{setup.company_name || setup.app_name}</Detail>
+            <Detail label={print.address || 'Address'}>{setup.company_address}</Detail>
+            <Detail label={print.emailPhone}>
+              {setup.company_email}
+              {setup.company_email && setup.company_phone ? ' · ' : null}
+              <PhoneNumber value={setup.company_phone} withActions={false} />
+            </Detail>
+            <Detail label={print.taxId}>{setup.company_tax_id}</Detail>
+          </InvoiceParty>
+          <InvoiceParty title={print.billTo}>
+            <Detail label={dictionary.filters?.client || fields.client}>{client.company_name}</Detail>
+            <Detail label={print.contactPerson}>{client.primary_contact_name}</Detail>
+            <Detail label={print.emailPhone}>
+              {client.email}
+              {client.email && client.phone ? ' · ' : null}
+              <PhoneNumber value={client.phone} withActions={false} />
+            </Detail>
+            <Detail label={print.address || 'Address'}>{client.address}</Detail>
+            <Detail label={print.taxId}>{client.tax_id}</Detail>
+          </InvoiceParty>
         </section>
+
         <section>
-          <h2 className='enterprise-section-title'>{print.paymentBreakdown}</h2>
-          <table className='w-full border-collapse text-xs'>
-            <thead className='bg-gray-100 text-[10px] uppercase tracking-wide text-gray-600'>
+          <h2 className='enterprise-section-title'>{print.lineItems || print.paymentBreakdown}</h2>
+          <table className='invoice-print-table w-full border-collapse text-xs'>
+            <thead className='bg-slate-100 text-[10px] uppercase tracking-wide text-slate-600'>
               <tr>
-                <th className='w-12 border border-gray-200 px-3 py-2'>#</th>
-                <th className='border border-gray-200 px-3 py-2 text-start'>{print.description}</th>
-                {invoice.invoice_type === 'DIRECT' ? (
+                <th className='w-10 border border-slate-200 px-3 py-2'>#</th>
+                <th className='border border-slate-200 px-3 py-2 text-start'>{print.description}</th>
+                {isDirect ? (
                   <>
-                    <th className='border border-gray-200 px-3 py-2 text-end'>{dictionary.direct.quantity}</th>
-                    <th className='border border-gray-200 px-3 py-2 text-end'>{dictionary.direct.unitPrice}</th>
+                    <th className='w-20 border border-slate-200 px-3 py-2 text-end'>{direct.quantity}</th>
+                    <th className='w-28 border border-slate-200 px-3 py-2 text-end'>{direct.unitPrice}</th>
+                    <th className='w-32 border border-slate-200 px-3 py-2 text-end'>{direct.rowTotal}</th>
                   </>
                 ) : (
-                  <th className='border border-gray-200 px-3 py-2 text-start'>{dictionary.fields.dueDate}</th>
+                  <>
+                    <th className='w-28 border border-slate-200 px-3 py-2 text-start'>{fields.dueDate}</th>
+                    <th className='w-20 border border-slate-200 px-3 py-2 text-end'>{fields.currency}</th>
+                    <th className='w-32 border border-slate-200 px-3 py-2 text-end'>{fields.amount}</th>
+                  </>
                 )}
-                <th className='border border-gray-200 px-3 py-2 text-end'>{dictionary.fields.amount}</th>
               </tr>
             </thead>
             <tbody>
-              {invoice.invoice_type === 'DIRECT' ? (
-                invoice.items.map((item, index) => (
-                  <tr key={item.id}>
-                    <td className='border border-gray-200 px-3 py-2 text-center'>{index + 1}</td>
-                    <td className='border border-gray-200 px-3 py-2 font-semibold'>{item.description}</td>
-                    <td className='border border-gray-200 px-3 py-2 text-end'>{item.quantity}</td>
-                    <td className='border border-gray-200 px-3 py-2 text-end'>
-                      {formatCurrency(item.unit_price, locale, invoice.currency)}
-                    </td>
-                    <td className='border border-gray-200 px-3 py-2 text-end font-semibold'>
-                      {formatCurrency(item.total_amount, locale, invoice.currency)}
-                    </td>
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td className='border border-gray-200 px-3 py-2 text-center'>1</td>
-                  <td className='border border-gray-200 px-3 py-2 font-semibold'>
-                    {invoice.contract?.title} ({print.invoiceInstallment})
+              {items.map((item, index) => (
+                <tr key={item.id || index} className={index % 2 ? 'bg-slate-50' : 'bg-white'}>
+                  <td className='border border-slate-200 px-3 py-2 text-center'>{index + 1}</td>
+                  <td className='border border-slate-200 px-3 py-2 font-semibold'>
+                    {isDirect
+                      ? item.description
+                      : `${invoice.contract?.title || EMPTY_VALUE} (${print.invoiceInstallment})`}
                   </td>
-                  <td className='border border-gray-200 px-3 py-2'>{toDateInputValue(invoice.due_date)}</td>
-                  <td className='border border-gray-200 px-3 py-2 text-end font-semibold'>
-                    {formatCurrency(invoice.amount, locale, invoice.currency)}
-                  </td>
+                  {isDirect ? (
+                    <>
+                      <td className='border border-slate-200 px-3 py-2 text-end'>{item.quantity}</td>
+                      <td className='border border-slate-200 px-3 py-2 text-end'>
+                        {formatCurrency(item.unit_price, locale, invoice.currency)}
+                      </td>
+                      <td className='border border-slate-200 px-3 py-2 text-end font-semibold'>
+                        {formatCurrency(item.total_amount, locale, invoice.currency)}
+                      </td>
+                    </>
+                  ) : (
+                    <>
+                      <td className='border border-slate-200 px-3 py-2'>{toDateInputValue(invoice.due_date)}</td>
+                      <td className='border border-slate-200 px-3 py-2 text-end'>{invoice.currency}</td>
+                      <td className='border border-slate-200 px-3 py-2 text-end font-semibold'>
+                        {formatCurrency(invoice.amount, locale, invoice.currency)}
+                      </td>
+                    </>
+                  )}
                 </tr>
-              )}
+              ))}
             </tbody>
           </table>
-          <div className='ms-auto mt-4 max-w-[340px] text-xs'>
-            <div className='flex justify-between border-b border-gray-200 py-2'>
-              <span>{dictionary.fields.totalInvoiceAmount}</span>
+        </section>
+
+        <section className='flex justify-end'>
+          <div className='invoice-print-summary w-full max-w-[350px] overflow-hidden rounded border border-slate-200 text-xs'>
+            <div className='flex justify-between border-b border-slate-200 px-3 py-2'>
+              <span>{direct.subtotal || fields.totalInvoiceAmount}</span>
               <strong>{formatCurrency(invoice.amount, locale, invoice.currency)}</strong>
             </div>
-            <div className='flex justify-between border-b border-gray-200 py-2'>
-              <span>{dictionary.fields.totalAmountPaid}</span>
-              <strong className='text-green-700'>
-                {formatCurrency(invoice.paid_amount, locale, invoice.currency)}
-              </strong>
-            </div>
-            <div className='flex justify-between border-b-2 border-gray-700 py-2.5 text-sm'>
-              <strong>{dictionary.fields.remainingBalance}</strong>
-              <strong>{formatCurrency(remainingBalance, locale, invoice.currency)}</strong>
-            </div>
             {invoice.currency !== baseCurrency && (
-              <div className='flex justify-between py-2 text-gray-500'>
+              <div className='flex justify-between border-b border-slate-200 px-3 py-2 text-slate-600'>
                 <span>{print.baseEquivalent}</span>
                 <strong>{formatCurrency(invoice.amount_base, locale, baseCurrency)}</strong>
               </div>
             )}
+            <div className='flex justify-between border-b border-slate-200 px-3 py-2'>
+              <span>{direct.grandTotal || print.total}</span>
+              <strong>{formatCurrency(invoice.amount, locale, invoice.currency)}</strong>
+            </div>
+            <div className='flex justify-between bg-slate-900 px-3 py-2.5 text-sm text-white'>
+              <strong>{print.amountDue || fields.remainingBalance}</strong>
+              <strong>{formatCurrency(remainingBalance, locale, invoice.currency)}</strong>
+            </div>
           </div>
         </section>
-        {payments.length > 0 && (
-          <section>
-            <h2 className='enterprise-section-title'>{dictionary.payment.history}</h2>
-            <table className='w-full border-collapse text-xs'>
-              <thead className='bg-gray-100 text-[10px] uppercase tracking-wide text-gray-600'>
-                <tr>
-                  <th className='border border-gray-200 px-3 py-2 text-start'>{dictionary.payment.date}</th>
-                  <th className='border border-gray-200 px-3 py-2 text-start'>{dictionary.payment.method}</th>
-                  <th className='border border-gray-200 px-3 py-2 text-end'>{dictionary.payment.amount}</th>
-                  <th className='border border-gray-200 px-3 py-2 text-start'>{dictionary.payment.notes}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {payments.map(payment => (
-                  <tr key={payment.id}>
-                    <td className='border border-gray-200 px-3 py-2'>{toDateInputValue(payment.payment_date)}</td>
-                    <td className='border border-gray-200 px-3 py-2'>{payment.payment_method?.label || '—'}</td>
-                    <td className='border border-gray-200 px-3 py-2 text-end font-semibold'>
-                      {formatCurrency(payment.paid_amount, locale, payment.currency)}
-                    </td>
-                    <td className='border border-gray-200 px-3 py-2'>{payment.notes || '—'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </section>
-        )}
+
+        <section className='invoice-print-terms rounded border border-slate-200 bg-slate-50/50 p-4'>
+          <h2 className='enterprise-section-title'>{print.paymentInstructions || print.paymentTerms}</h2>
+          <p className='m-0 text-xs leading-5 text-slate-600'>
+            {bankDetails.length
+              ? bankDetails.join(' · ')
+              : `${print.paymentReference || print.footer} ${invoice.invoice_number}`}
+          </p>
+        </section>
       </div>
     </PrintLayout>
   )
