@@ -3239,7 +3239,11 @@
       "title": "د بل جزیات",
       "overview": "د بل لنډیز",
       "overviewTab": "بل او توکي",
-      "paymentsTab": "ورکړې او پاتې اندازه"
+      "paymentsTab": "ورکړې او پاتې اندازه",
+      "lineItems": "د بل توکي",
+      "description": "تشریح",
+      "installment": "د بل قسط",
+      "paymentBreakdown": "د ورکړې او پاتې اندازې لنډیز"
     },
     "form": {
       "createTitle": "بل جوړ کړئ",

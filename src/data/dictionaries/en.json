@@ -3239,7 +3239,11 @@
       "title": "Invoice Details",
       "overview": "Invoice Overview",
       "overviewTab": "Invoice & Line Items",
-      "paymentsTab": "Payments & Balance"
+      "paymentsTab": "Payments & Balance",
+      "lineItems": "Line Items",
+      "description": "Description",
+      "installment": "Invoice Installment",
+      "paymentBreakdown": "Payment & Balance Summary"
     },
     "form": {
       "createTitle": "Create Invoice",

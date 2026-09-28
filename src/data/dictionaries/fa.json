@@ -3239,7 +3239,11 @@
       "title": "جزئیات صورتحساب",
       "overview": "مرور صورتحساب",
       "overviewTab": "صورتحساب و اقلام",
-      "paymentsTab": "پرداخت‌ها و مانده"
+      "paymentsTab": "پرداخت‌ها و مانده",
+      "lineItems": "اقلام صورتحساب",
+      "description": "شرح",
+      "installment": "قسط صورتحساب",
+      "paymentBreakdown": "خلاصه پرداخت و مانده"
     },
     "form": {
       "createTitle": "ایجاد صورتحساب",
