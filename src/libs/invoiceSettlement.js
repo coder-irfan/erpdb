@@ -163,5 +163,7 @@ export const syncInvoiceSettlement = async (transaction, invoiceId) => {
 }
 
 export const settlementTransactionOptions = {
-  isolationLevel: Prisma.TransactionIsolationLevel.Serializable
+  isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+  maxWait: 10_000,
+  timeout: 15_000
 }

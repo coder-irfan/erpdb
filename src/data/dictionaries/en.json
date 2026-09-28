@@ -3338,6 +3338,7 @@
       "optionsLoadFailed": "Invoice form options could not be loaded.",
       "operationFailed": "The invoice operation could not be completed.",
       "paymentFailed": "The payment could not be recorded.",
+      "paymentTimedOut": "The payment request timed out. Please try again.",
       "paymentRequired": "Use Record Payment to mark an invoice as paid and create its FinanceIncome entry.",
       "notFound": "Invoice not found.",
       "duplicate": "An invoice with this number already exists.",

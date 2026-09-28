@@ -1307,6 +1307,10 @@ export const recordInvoicePayment = async (id, payload = {}) => {
       }
     }
 
+    if (error?.code === 'P2028') {
+      return { success: false, code: error.code, error: context.translations.messages.paymentTimedOut }
+    }
+
     return { success: false, code: 'PAYMENT_FAILED', error: context.translations.messages.paymentFailed }
   }
 }

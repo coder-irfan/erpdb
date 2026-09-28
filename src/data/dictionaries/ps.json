@@ -3338,6 +3338,7 @@
       "optionsLoadFailed": "د فورم انتخابونه بار نه شول.",
       "operationFailed": "د بل کړنه بشپړه نه شوه.",
       "paymentFailed": "ورکړه ثبت نه شوه.",
+      "paymentTimedOut": "د ورکړې غوښتنه وخت پای ته ورسېد. مهرباني وکړئ بیا هڅه وکړئ.",
       "paymentRequired": "د بل د ورکړل شوي کولو او FinanceIncome سند جوړولو لپاره ورکړه ثبت کړئ.",
       "notFound": "بل ونه موندل شو.",
       "duplicate": "په دې شمېره بل شته.",
