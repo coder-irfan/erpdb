@@ -3,7 +3,6 @@
 import Chip from '@mui/material/Chip'
 import Typography from '@mui/material/Typography'
 
-import UserAvatar from '@/components/common/UserAvatar'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import DashboardTablePagination from '@/components/table/DashboardTablePagination'
 import EntityActionsMenu from '@/components/table/EntityActionsMenu'
@@ -148,7 +147,7 @@ const InvoiceTableView = ({
             id: 'client',
             label: dictionary.table.client,
             render: invoice => {
-              const clientName = invoice.client.company_name || invoice.client.primary_contact_name
+              const clientName = invoice.client.company_name
 
               return <span className='truncate'>{clientName}</span>
             }
@@ -228,13 +227,9 @@ const InvoiceTableView = ({
                         </div>
                       </td>
                       <td>
-                        <div className='flex min-is-[170px] items-center gap-2'>
-                          <UserAvatar
-                            user={{ name: invoice.client.company_name || invoice.client.primary_contact_name }}
-                            size={32}
-                          />
+                        <div className='min-is-[170px]'>
                           <Typography variant='body2' className='whitespace-nowrap font-medium'>
-                            {invoice.client.company_name || invoice.client.primary_contact_name}
+                            {invoice.client.company_name}
                           </Typography>
                         </div>
                       </td>
