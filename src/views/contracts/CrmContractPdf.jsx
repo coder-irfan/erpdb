@@ -47,7 +47,7 @@ const styles = StyleSheet.create({
     paddingBottom: 86,
     paddingLeft: 38
   },
-  letterheadBackground: { position: 'absolute', width: '100vw', height: '100vh', objectFit: 'fill' },
+  letterheadBackground: { position: 'absolute', objectFit: 'fill' },
   body: { flex: 1 },
   titleIdentity: { flexDirection: 'row', alignItems: 'center' },
   titleLogo: { width: 30, height: 22, objectFit: 'contain', marginRight: 6 },
@@ -201,7 +201,7 @@ export default function CrmContractPdf({ contract, setup = {}, locale = 'en', di
   const duration = formatContractDuration(contract.duration_option, contract.contract_duration) || EMPTY_VALUE
   const content = splitContractContent(contract.content_html)
   const contentLabels = CONTENT_LABELS[locale] || CONTENT_LABELS.en
-  const letterheadUrl = resolveAssetUrl(DEFAULT_LETTERHEAD_PATH)
+  const letterheadUrl = resolveAssetUrl(setup.letterhead_url || setup.company_letterhead_url || DEFAULT_LETTERHEAD_PATH)
   const totalAmount = formatCurrency(contract.total_amount, locale, contract.currency)
   const branding = getPdfBranding(setup)
 
@@ -224,7 +224,7 @@ export default function CrmContractPdf({ contract, setup = {}, locale = 'en', di
         <Image
           fixed
           src={letterheadUrl}
-          style={[styles.letterheadBackground, { top: -88, right: -38, bottom: -86, left: -38 }]}
+          style={[styles.letterheadBackground, { top: 0, left: 0, width: 595.28, height: 841.89 }]}
         />
         <View style={styles.body}>
           <View style={[styles.titleIdentity, { flexDirection: direction }]}>

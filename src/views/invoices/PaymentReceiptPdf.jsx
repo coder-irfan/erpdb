@@ -122,8 +122,18 @@ const formatDate = (value, locale) => {
     : new Intl.DateTimeFormat(DATE_LOCALES[locale] || DATE_LOCALES.en, { dateStyle: 'medium' }).format(date)
 }
 
-const KeyValue = ({ label, value, isRtl }) => (
-  <View style={[styles.keyValue, { flexDirection: isRtl ? 'row-reverse' : 'row' }]}>
+const KeyValue = ({ label, value, isRtl, borderColor }) => (
+  <View
+    style={[
+      styles.keyValue,
+      {
+        flexDirection: isRtl ? 'row-reverse' : 'row',
+        borderBottomWidth: 0.35,
+        borderBottomColor: borderColor,
+        paddingBottom: 2
+      }
+    ]}
+  >
     <Text style={[styles.key, { textAlign: isRtl ? 'right' : 'left' }]}>{label}</Text>
     <Text style={[styles.value, { textAlign: isRtl ? 'right' : 'left' }]}>{display(value)}</Text>
   </View>
@@ -199,26 +209,39 @@ const ReceiptCopy = ({ receipt, locale, dictionary }) => {
       <View style={[styles.informationRow, rowStyle]}>
         <View style={[styles.informationColumn, styles.informationFirst]}>
           <Text style={[styles.sectionTitle, { textAlign, color: branding.primary }]}>{labels.clientProfile}</Text>
-          <KeyValue isRtl={isRtl} label={labels.clientCompany} value={invoice.client?.company_name} />
-          <KeyValue isRtl={isRtl} label={labels.contactPerson} value={invoice.client?.primary_contact_name} />
-          <KeyValue isRtl={isRtl} label={labels.phone} value={invoice.client?.phone} />
-          <KeyValue isRtl={isRtl} label={labels.email} value={invoice.client?.email} />
+          <KeyValue
+            isRtl={isRtl}
+            borderColor={branding.primary}
+            label={labels.clientCompany}
+            value={invoice.client?.company_name}
+          />
+          <KeyValue
+            isRtl={isRtl}
+            borderColor={branding.primary}
+            label={labels.contactPerson}
+            value={invoice.client?.primary_contact_name}
+          />
+          <KeyValue isRtl={isRtl} borderColor={branding.primary} label={labels.phone} value={invoice.client?.phone} />
+          <KeyValue isRtl={isRtl} borderColor={branding.primary} label={labels.email} value={invoice.client?.email} />
         </View>
         <View style={styles.informationColumn}>
           <Text style={[styles.sectionTitle, { textAlign, color: branding.primary }]}>{labels.programService}</Text>
-          <KeyValue isRtl={isRtl} label={labels.serviceProgram} value={service} />
+          <KeyValue isRtl={isRtl} borderColor={branding.primary} label={labels.serviceProgram} value={service} />
           <KeyValue
             isRtl={isRtl}
+            borderColor={branding.primary}
             label={labels.invoiceFee}
             value={formatCurrency(invoice.amount, locale, invoice.currency)}
           />
           <KeyValue
             isRtl={isRtl}
+            borderColor={branding.primary}
             label={labels.amountPaid}
             value={formatCurrency(payment.paid_amount, locale, payment.currency)}
           />
           <KeyValue
             isRtl={isRtl}
+            borderColor={branding.primary}
             label={labels.remainingBalance}
             value={formatCurrency(invoice.remaining_balance, locale, invoice.currency)}
           />
