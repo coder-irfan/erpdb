@@ -34,26 +34,13 @@ const PrintLayout = ({
   const text = { ...DEFAULT_LABELS, ...labels }
   const companyName = setup?.company_name || setup?.app_name || 'Company'
 
-  const letterheadUrl = [
-    setup?.letterhead_url,
-    setup?.company_letterhead_url,
-    setup?.document_letterhead_url,
-    setup?.letterheadUrl,
-    '/images/letterhead.png'
-  ].find(value => typeof value === 'string' && value.trim())
-
   return (
     <article
-      className='enterprise-print-root enterprise-print-document relative w-full overflow-hidden bg-white text-black'
+      className='enterprise-print-root enterprise-print-document w-full bg-white text-black'
       data-print-orientation={landscape ? 'landscape' : 'portrait'}
     >
-      <div
-        aria-hidden='true'
-        className='print-letterhead-background pointer-events-none absolute inset-0 z-0 bg-cover bg-top bg-no-repeat opacity-100'
-        style={{ backgroundImage: `url(${letterheadUrl})` }}
-      />
       <div className='h-1 w-full bg-primary mb-4' aria-hidden='true' />
-      <div className='enterprise-print-inner relative z-10 flex flex-col'>
+      <div className='enterprise-print-inner flex flex-col'>
         <header className='print-letterhead flex items-start justify-between gap-6 border-b border-gray-200 pb-4'>
           <div className='flex min-h-10 min-w-28 items-center'>
             <PrintLogo setup={setup} companyName={companyName} />

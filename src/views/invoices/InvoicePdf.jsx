@@ -1,6 +1,6 @@
 'use client'
 
-import { Document, Font, Image, Page, PDFDownloadLink, StyleSheet, Text, View } from '@react-pdf/renderer'
+import { Document, Font, Image, Page, PDFDownloadLink, PDFViewer, StyleSheet, Text, View } from '@react-pdf/renderer'
 
 import { formatCurrency } from '@/utils/formatCurrency'
 
@@ -34,7 +34,6 @@ const styles = StyleSheet.create({
   letterhead: { position: 'absolute', top: 0, left: 0, width: 595.28, height: 841.89, objectFit: 'fill' },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 },
   title: { color: '#0f172a', fontSize: 20, fontWeight: 700, letterSpacing: 1.2 },
-  subtitle: { color: '#64748b', fontSize: 7.5, marginTop: 3 },
   status: {
     borderRadius: 3,
     paddingHorizontal: 6,
@@ -152,6 +151,13 @@ const resolveAssetUrl = value => {
   return base ? `${base.replace(/\/$/, '')}${url}` : url
 }
 
+export const InvoicePdfHeader = ({ title, status, rowStyle }) => (
+  <View style={[styles.header, rowStyle]} wrap={false}>
+    <Text style={styles.title}>{title}</Text>
+    <Text style={styles.status}>{display(status)}</Text>
+  </View>
+)
+
 const InvoicePdf = ({ invoice, setup = {}, locale = 'en', dictionary = {} }) => {
   const labels = dictionary.print || {}
   const fields = dictionary.fields || {}
@@ -193,13 +199,7 @@ const InvoicePdf = ({ invoice, setup = {}, locale = 'en', dictionary = {} }) => 
           src={resolveAssetUrl(setup.letterhead_url || setup.company_letterhead_url)}
           style={styles.letterhead}
         />
-        <View style={[styles.header, rowStyle]} wrap={false}>
-          <View>
-            <Text style={styles.title}>{labels.invoice || 'INVOICE'}</Text>
-            <Text style={styles.subtitle}>{setup.company_name || setup.app_name || 'Company'}</Text>
-          </View>
-          <Text style={styles.status}>{display(status)}</Text>
-        </View>
+        <InvoicePdfHeader title={labels.invoice || 'INVOICE'} status={status} rowStyle={rowStyle} />
         <View style={[styles.metaGrid, rowStyle]} wrap={false}>
           {[
             [fields.invoiceNumber, invoice.invoice_number],
@@ -344,6 +344,16 @@ export const InvoicePdfDownloadLink = ({ children, fileName = 'invoice.pdf', ...
   <PDFDownloadLink document={<InvoicePdf {...props} />} fileName={fileName}>
     {children}
   </PDFDownloadLink>
+)
+
+export const InvoicePdfPreview = ({ viewerStyle, ...props }) => (
+  <PDFViewer
+    title={props.dictionary?.print?.invoice || 'Invoice'}
+    showToolbar
+    style={{ width: '100%', height: '100%', border: 0, ...viewerStyle }}
+  >
+    <InvoicePdf {...props} />
+  </PDFViewer>
 )
 
 export default InvoicePdf
