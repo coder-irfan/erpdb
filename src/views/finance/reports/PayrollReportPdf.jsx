@@ -2,7 +2,7 @@
 
 import { Document, Font, Image, Page, PDFDownloadLink, PDFViewer, StyleSheet, Text, View } from '@react-pdf/renderer'
 
-import { formatCurrency, toFiniteNumber } from '@/utils/formatCurrency'
+import { formatCurrency, normalizeCurrency, toFiniteNumber } from '@/utils/formatCurrency'
 import { getPdfBranding } from '@/utils/pdfBranding'
 
 const RTL_LOCALES = new Set(['fa', 'ps'])
@@ -156,7 +156,7 @@ export default function PayrollReportPdf({
 }) {
   const isRtl = RTL_LOCALES.has(locale)
   const direction = isRtl ? 'row-reverse' : 'row'
-  const currency = displayCurrency || setup.currency_code || 'AFN'
+  const currency = normalizeCurrency(displayCurrency || setup.currency_code)
   const safeRows = Array.isArray(rows) ? rows.filter(Boolean) : []
   const branding = getPdfBranding(setup)
   const companyLogo = branding.logoUrl

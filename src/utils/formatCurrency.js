@@ -41,23 +41,18 @@ export const formatCurrency = (value, locale = 'en', currency = 'AFN') => {
   const resolvedLocale = SUPPORTED_CURRENCIES.has(locale) ? 'en' : locale
   const resolvedCurrency = normalizeCurrency(SUPPORTED_CURRENCIES.has(locale) ? locale : currency)
   const amount = toFiniteNumber(value)
+  const isRtl = resolvedLocale === 'fa' || resolvedLocale === 'ps'
 
-  if (resolvedCurrency === 'AFN') {
-    const formatted = new Intl.NumberFormat(localeMap[resolvedLocale] || localeMap.en, {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0
-    }).format(roundAfn(amount))
+  const formatted = new Intl.NumberFormat(localeMap[resolvedLocale] || localeMap.en, {
+    minimumFractionDigits: resolvedCurrency === 'USD' ? 2 : 0,
+    maximumFractionDigits: resolvedCurrency === 'USD' ? 2 : 0
+  }).format(resolvedCurrency === 'AFN' ? roundAfn(amount) : amount)
 
-    return `${formatted}AFN`
-  }
+  // Keep the monetary token in an LTR isolate inside RTL PDFs. This prevents
+  // the symbol/code from separating from, or visually reversing around, digits.
+  const valueWithCurrency = resolvedCurrency === 'USD' ? `$${formatted}` : `${formatted} AFN`
 
-  return new Intl.NumberFormat(localeMap[resolvedLocale] || localeMap.en, {
-    style: 'currency',
-    currency: 'USD',
-    currencyDisplay: 'narrowSymbol',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  }).format(amount)
+  return isRtl ? `\u200E${valueWithCurrency}\u200E` : valueWithCurrency
 }
 
 /**

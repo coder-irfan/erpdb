@@ -3,7 +3,7 @@
 import { Document, Font, Image, Page, PDFDownloadLink, PDFViewer, StyleSheet, Text, View } from '@react-pdf/renderer'
 
 import { formatContractDuration } from '@/utils/contractDuration'
-import { formatCurrency } from '@/utils/formatCurrency'
+import { formatCurrency, normalizeCurrency } from '@/utils/formatCurrency'
 import { getPdfBranding } from '@/utils/pdfBranding'
 
 const RTL_LOCALES = new Set(['fa', 'ps'])
@@ -202,7 +202,7 @@ export default function CrmContractPdf({ contract, setup = {}, locale = 'en', di
   const content = splitContractContent(contract.content_html)
   const contentLabels = CONTENT_LABELS[locale] || CONTENT_LABELS.en
   const letterheadUrl = resolveAssetUrl(setup.letterhead_url || setup.company_letterhead_url || DEFAULT_LETTERHEAD_PATH)
-  const totalAmount = formatCurrency(contract.total_amount, locale, contract.currency)
+  const totalAmount = formatCurrency(contract.total_amount, locale, normalizeCurrency(contract.currency))
   const branding = getPdfBranding(setup)
 
   const headerItems = [

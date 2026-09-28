@@ -2,7 +2,7 @@
 
 import { Document, Font, Image, Page, PDFDownloadLink, PDFViewer, StyleSheet, Text, View } from '@react-pdf/renderer'
 
-import { formatCurrency } from '@/utils/formatCurrency'
+import { formatCurrency, normalizeCurrency } from '@/utils/formatCurrency'
 import { getPdfBranding } from '@/utils/pdfBranding'
 
 const VAZIRMATN_REGULAR_URL =
@@ -146,6 +146,8 @@ const ReceiptCopy = ({ receipt, locale, dictionary }) => {
   const rowStyle = { flexDirection: isRtl ? 'row-reverse' : 'row' }
   const textAlign = isRtl ? 'right' : 'left'
   const branding = getPdfBranding(setup)
+  const invoiceCurrency = normalizeCurrency(invoice.currency)
+  const paymentCurrency = normalizeCurrency(payment.currency || invoiceCurrency)
 
   const service =
     invoice.invoice_type === 'DIRECT'
@@ -231,19 +233,19 @@ const ReceiptCopy = ({ receipt, locale, dictionary }) => {
             isRtl={isRtl}
             borderColor={branding.primary}
             label={labels.invoiceFee}
-            value={formatCurrency(invoice.amount, locale, invoice.currency)}
+            value={formatCurrency(invoice.amount, locale, invoiceCurrency)}
           />
           <KeyValue
             isRtl={isRtl}
             borderColor={branding.primary}
             label={labels.amountPaid}
-            value={formatCurrency(payment.paid_amount, locale, payment.currency)}
+            value={formatCurrency(payment.paid_amount, locale, paymentCurrency)}
           />
           <KeyValue
             isRtl={isRtl}
             borderColor={branding.primary}
             label={labels.remainingBalance}
-            value={formatCurrency(invoice.remaining_balance, locale, invoice.currency)}
+            value={formatCurrency(invoice.remaining_balance, locale, invoiceCurrency)}
           />
         </View>
       </View>

@@ -2,7 +2,7 @@
 
 import { Document, Font, Image, Page, PDFDownloadLink, PDFViewer, StyleSheet, Text, View } from '@react-pdf/renderer'
 
-import { formatCurrency } from '@/utils/formatCurrency'
+import { formatCurrency, normalizeCurrency } from '@/utils/formatCurrency'
 import { getPdfBranding } from '@/utils/pdfBranding'
 
 const VAZIRMATN_REGULAR_URL =
@@ -174,7 +174,8 @@ const InvoicePdf = ({ invoice, setup = {}, locale = 'en', dictionary = {} }) => 
   const textAlign = isRtl ? 'right' : 'left'
   const invoiceType = invoice.invoice_type === 'DIRECT' ? 'DIRECT' : 'CONTRACT'
   const status = invoice.is_overdue ? dictionary.status?.OVERDUE : invoice.status?.label
-  const baseCurrency = setup.currency_code || 'AFN'
+  const documentCurrency = normalizeCurrency(invoice.currency)
+  const baseCurrency = normalizeCurrency(setup.currency_code)
   const remaining = invoice.status?.value === 'PAID' ? 0 : invoice.remaining_balance
   const items = invoiceType === 'DIRECT' ? invoice.items || [] : [invoice]
   const branding = getPdfBranding(setup)
@@ -287,15 +288,15 @@ const InvoicePdf = ({ invoice, setup = {}, locale = 'en', dictionary = {} }) => 
                       index + 1,
                       item.description,
                       item.quantity,
-                      formatCurrency(item.unit_price, locale, invoice.currency),
-                      formatCurrency(item.total_amount, locale, invoice.currency)
+                      formatCurrency(item.unit_price, locale, documentCurrency),
+                      formatCurrency(item.total_amount, locale, documentCurrency)
                     ]
                   : [
                       1,
                       `${invoice.contract?.title || EMPTY_VALUE} (${labels.invoiceInstallment || 'Installment'})`,
                       date(invoice.due_date, locale),
-                      invoice.currency,
-                      formatCurrency(invoice.amount, locale, invoice.currency)
+                      documentCurrency,
+                      formatCurrency(invoice.amount, locale, documentCurrency)
                     ]
 
               return (
@@ -322,16 +323,16 @@ const InvoicePdf = ({ invoice, setup = {}, locale = 'en', dictionary = {} }) => 
               {[
                 [
                   direct.subtotal || fields.totalInvoiceAmount,
-                  formatCurrency(invoice.amount, locale, invoice.currency)
+                  formatCurrency(invoice.amount, locale, documentCurrency)
                 ],
-                ...(invoice.currency !== baseCurrency
+                ...(documentCurrency !== baseCurrency
                   ? [[labels.baseEquivalent, formatCurrency(invoice.amount_base, locale, baseCurrency)]]
                   : []),
                 [
                   direct.grandTotal || labels.total || 'Grand Total',
-                  formatCurrency(invoice.amount, locale, invoice.currency)
+                  formatCurrency(invoice.amount, locale, documentCurrency)
                 ],
-                [labels.amountDue || fields.remainingBalance, formatCurrency(remaining, locale, invoice.currency)]
+                [labels.amountDue || fields.remainingBalance, formatCurrency(remaining, locale, documentCurrency)]
               ].map(([label, value], index, summary) => (
                 <View
                   key={label}
