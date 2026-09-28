@@ -269,8 +269,7 @@ const validationPayload = payload => ({
   new_client: payload?.new_client
     ? {
         company_name: payload.new_client.company_name ?? '',
-        primary_contact_name:
-          payload.new_client.primary_contact_name ?? payload.new_client.contact_person ?? '',
+        primary_contact_name: payload.new_client.primary_contact_name ?? payload.new_client.contact_person ?? '',
         email: payload.new_client.email ?? '',
         phone: payload.new_client.phone ?? '',
         address: payload.new_client.address ?? '',
@@ -357,11 +356,7 @@ const prepareInvoiceData = async (values, translations, currentInvoice = null) =
 
   const preserveCurrentFinancials = !isDirect && currentInvoice && hasPostedSettlement(currentInvoice)
 
-  const currency = isDirect
-    ? values.currency
-    : preserveCurrentFinancials
-      ? currentInvoice.currency
-      : contract.currency
+  const currency = isDirect ? values.currency : preserveCurrentFinancials ? currentInvoice.currency : contract.currency
 
   const exchangeRate = isDirect
     ? toFiniteNumber(values.exchange_rate)
@@ -396,10 +391,7 @@ const prepareInvoiceData = async (values, translations, currentInvoice = null) =
   if (
     amount.lte(0) ||
     exchangeRate <= 0 ||
-    items.some(
-      item =>
-        !item.description || item.quantity.lte(0) || item.unit_price.lte(0) || item.total_amount.lte(0)
-    )
+    items.some(item => !item.description || item.quantity.lte(0) || item.unit_price.lte(0) || item.total_amount.lte(0))
   ) {
     return { success: false, error: translations.validation.amountInvalid }
   }
@@ -714,6 +706,86 @@ export const getInvoiceDetail = async (id, payload = {}) => {
   }
 }
 
+export const getPaymentReceiptData = async (id, payload = {}) => {
+  const context = await getContext(payload, READ_PERMISSIONS)
+
+  if (!context.authorized) return { success: false, code: context.code, error: context.error }
+  const paymentId = normalizeId(id)
+
+  if (!paymentId) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
+
+  try {
+    const payment = await prisma.financeincome.findFirst({
+      where: { id: paymentId, invoice_id: { not: null } },
+      select: {
+        id: true,
+        receipt_voucher_number: true,
+        payment_date: true,
+        created_at: true,
+        paid_amount: true,
+        total_amount: true,
+        currency: true,
+        exchange_rate: true,
+        amount_base: true,
+        notes: true,
+        pay_details: true,
+        payment_method: { select: { id: true, label: true, value: true } },
+        invoice: { select: invoiceSelect }
+      }
+    })
+
+    if (!payment?.invoice) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
+
+    const [setup, legalClauses] = await Promise.all([
+      getCompanySetupRecord(),
+      prisma.option.findMany({
+        where: { category: 'CONTRACT_CLAUSE', is_active: true },
+        select: { id: true, label: true, description: true, sort_order: true },
+        orderBy: [{ sort_order: 'asc' }, { label: 'asc' }]
+      })
+    ])
+
+    const paymentDetails = parsePaymentDetails(payment.pay_details)
+    const normalizedInvoice = normalizeInvoice(payment.invoice)
+
+    return {
+      success: true,
+      data: {
+        invoice: normalizedInvoice,
+        payment: {
+          id: payment.id,
+          receipt_number: payment.receipt_voucher_number || paymentDetails.transaction_reference || payment.id,
+          transaction_reference:
+            paymentDetails.transaction_reference ||
+            paymentDetails.reference ||
+            payment.receipt_voucher_number ||
+            payment.id,
+          payment_date: normalizePaymentDate(payment.payment_date, paymentDetails.payment_date, payment.created_at),
+          paid_amount: payment.paid_amount.toFixed(2),
+          total_amount: payment.total_amount.toFixed(2),
+          currency: payment.currency,
+          exchange_rate: payment.exchange_rate.toFixed(4),
+          amount_base: payment.amount_base.toFixed(2),
+          notes: payment.notes || paymentDetails.notes || null,
+          payment_method:
+            payment.payment_method ||
+            (paymentDetails.payment_method
+              ? { id: paymentDetails.payment_method_id || '', label: paymentDetails.payment_method, value: '' }
+              : null)
+        },
+        setup,
+        legalClauses: legalClauses.map(clause => ({
+          id: clause.id,
+          label: clause.label,
+          description: cleanText(clause.description)
+        }))
+      }
+    }
+  } catch {
+    return { success: false, code: 'RECEIPT_LOAD_FAILED', error: context.translations.messages.loadFailed }
+  }
+}
+
 export const createInvoice = async (payload = {}) => {
   const context = await getContext(payload, CREATE_PERMISSIONS)
 
@@ -905,9 +977,10 @@ export const updateInvoice = async (id, payload = {}) => {
 
       await assertNoMonthlyContractInvoice(transaction, prepared.data, invoiceId)
 
-      const quickClient = !accountingLocked && prepared.newClient
-        ? await createQuickClient(transaction, prepared.newClient, context.session.user.id)
-        : null
+      const quickClient =
+        !accountingLocked && prepared.newClient
+          ? await createQuickClient(transaction, prepared.newClient, context.session.user.id)
+          : null
 
       await transaction.contractinvoice.update({
         where: { id: invoiceId },
@@ -1196,13 +1269,14 @@ export const recordInvoicePayment = async (id, payload = {}) => {
     const snapshotRate = toFiniteNumber(invoice.exchange_rate)
     const paymentBaseAfn = normalizeToAfn(paymentAmount, invoice.currency, snapshotRate)
 
-    const project = invoice.invoice_type === 'CONTRACT'
-      ? await prisma.project.findFirst({
-          where: { contract_id: invoice.contract_id, client_id: invoice.client_id },
-          select: { id: true },
-          orderBy: { created_at: 'desc' }
-        })
-      : null
+    const project =
+      invoice.invoice_type === 'CONTRACT'
+        ? await prisma.project.findFirst({
+            where: { contract_id: invoice.contract_id, client_id: invoice.client_id },
+            select: { id: true },
+            orderBy: { created_at: 'desc' }
+          })
+        : null
 
     const income = await prisma.$transaction(async transaction => {
       const currentInvoice = await transaction.contractinvoice.findUnique({
