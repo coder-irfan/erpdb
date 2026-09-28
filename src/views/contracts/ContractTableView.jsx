@@ -211,8 +211,7 @@ const ContractTableView = ({
                         </div>
                       </td>
                       <td>
-                        <div className='flex min-is-[170px] items-center gap-2'>
-                          <UserAvatar user={{ name: contract.client.company_name }} size={32} />
+                        <div className='min-is-[170px]'>
                           <Typography variant='body2' className='whitespace-nowrap font-medium'>
                             {contract.client.company_name}
                           </Typography>

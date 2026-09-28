@@ -9,7 +9,20 @@ const RTL_LOCALES = new Set(['fa', 'ps'])
 const DATE_LOCALES = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
 const EMPTY_VALUE = '—'
 const DEFAULT_LETTERHEAD_PATH = '/images/letterhead.png'
+
 const PAGE_LABELS = { en: 'Page', fa: '\u0635\u0641\u062d\u0647', ps: '\u067e\u0627\u06bc\u0647' }
+
+const CONTENT_LABELS = {
+  en: { description: 'Contract Description', clauses: 'Legal Clauses' },
+  fa: {
+    description: '\u0634\u0631\u062d \u0642\u0631\u0627\u0631\u062f\u0627\u062f',
+    clauses: '\u0628\u0646\u062f\u0647\u0627\u06cc \u062d\u0642\u0648\u0642\u06cc'
+  },
+  ps: {
+    description: '\u062f \u062a\u06d3\u0693\u0648\u0646 \u062a\u0634\u0631\u06cc\u062d',
+    clauses: '\u062d\u0642\u0648\u0642\u064a \u0645\u0627\u062f\u06d0'
+  }
+}
 
 Font.register({
   family: 'Vazirmatn',
@@ -81,8 +94,9 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     minHeight: 31
   },
-  termsBox: { padding: 7, borderWidth: 0.5, borderColor: colors.border, backgroundColor: colors.soft },
-  termsText: { fontSize: 7.5, lineHeight: 1.45, marginBottom: 4 },
+  contractDescription: { fontSize: 8.5, lineHeight: 1.55, marginBottom: 9 },
+  legalClause: { fontSize: 7.5, lineHeight: 1.45, marginBottom: 6 },
+  legalClauseHeading: { fontWeight: 700 },
   emptyTerms: { fontSize: 7.5, color: colors.muted },
   signatures: { marginTop: 'auto', paddingTop: 8, borderTopWidth: 0.5, borderTopColor: colors.border },
   signatureRow: { flexDirection: 'row' },
@@ -147,6 +161,21 @@ const stripHtml = value =>
     .map(line => line.replace(/\s+/g, ' ').trim())
     .filter(Boolean)
 
+const splitContractContent = value => {
+  const [descriptionHtml, legalClausesHtml = ''] = String(value || '').split(
+    /<hr\s*\/?>(?:\s*)<h2[^>]*>\s*Selected\s+Legal\s+Clauses\s*<\/h2>/i
+  )
+
+  const clauses = [...legalClausesHtml.matchAll(/<h3[^>]*>([\s\S]*?)<\/h3>([\s\S]*?)(?=<h3[^>]*>|$)/gi)].map(
+    ([, title, body]) => ({ title: stripHtml(title).join(' '), body: stripHtml(body).join(' ') })
+  )
+
+  return {
+    description: stripHtml(descriptionHtml),
+    clauses: clauses.length ? clauses : stripHtml(legalClausesHtml).map(clause => ({ title: '', body: clause }))
+  }
+}
+
 const display = value => (value === null || value === undefined || value === '' ? EMPTY_VALUE : String(value))
 
 export default function CrmContractPdf({ contract, setup = {}, locale = 'en', dictionary, other = false }) {
@@ -167,7 +196,8 @@ export default function CrmContractPdf({ contract, setup = {}, locale = 'en', di
     : print.customerAgreement || 'CUSTOMER SERVICE AGREEMENT'
 
   const duration = formatContractDuration(contract.duration_option, contract.contract_duration) || EMPTY_VALUE
-  const terms = stripHtml(contract.content_html)
+  const content = splitContractContent(contract.content_html)
+  const contentLabels = CONTENT_LABELS[locale] || CONTENT_LABELS.en
   const letterheadUrl = resolveAssetUrl(DEFAULT_LETTERHEAD_PATH)
   const totalAmount = formatCurrency(contract.total_amount, locale, contract.currency)
 
@@ -241,22 +271,34 @@ export default function CrmContractPdf({ contract, setup = {}, locale = 'en', di
           </View>
 
           <View style={styles.section}>
-            <Text style={textStyle(isRtl, styles.sectionTitle)}>
-              {report.detail?.agreementTerms || 'Agreement Terms & Clauses'}
-            </Text>
-            <View style={styles.termsBox}>
-              {terms.length ? (
-                terms.map((term, index) => (
-                  <Text key={`${term}-${index}`} style={textStyle(isRtl, styles.termsText)}>
-                    {term}
-                  </Text>
-                ))
-              ) : (
-                <Text style={textStyle(isRtl, styles.emptyTerms)}>
-                  {report.detail?.noAgreementTemplate || 'No agreement template was saved with this contract.'}
+            <Text style={textStyle(isRtl, styles.sectionTitle)}>{contentLabels.description}</Text>
+            {content.description.length ? (
+              content.description.map((paragraph, index) => (
+                <Text key={`${paragraph}-${index}`} style={textStyle(isRtl, styles.contractDescription)}>
+                  {paragraph}
                 </Text>
-              )}
-            </View>
+              ))
+            ) : (
+              <Text style={textStyle(isRtl, styles.emptyTerms)}>
+                {report.detail?.noAgreementTemplate || 'No agreement template was saved with this contract.'}
+              </Text>
+            )}
+          </View>
+
+          <View style={styles.section}>
+            <Text style={textStyle(isRtl, styles.sectionTitle)}>{contentLabels.clauses}</Text>
+            {content.clauses.length ? (
+              content.clauses.map((clause, index) => (
+                <Text key={`${clause.title}-${index}`} style={textStyle(isRtl, styles.legalClause)}>
+                  <Text style={textStyle(isRtl, styles.legalClauseHeading)}>
+                    {`${index + 1}. ${clause.title || contentLabels.clauses}`}
+                  </Text>
+                  {clause.body ? `\n${clause.body}` : ''}
+                </Text>
+              ))
+            ) : (
+              <Text style={textStyle(isRtl, styles.emptyTerms)}>{EMPTY_VALUE}</Text>
+            )}
           </View>
 
           <View style={styles.signatures} wrap={false}>

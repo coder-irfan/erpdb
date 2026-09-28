@@ -75,10 +75,6 @@ const styles = StyleSheet.create({
   },
   letterheadBackground: {
     position: 'absolute',
-    // Page padding insets absolute children, so the dynamic offsets applied
-    // below extend the letterhead back to the physical page edges.
-    width: '100vw',
-    height: '100vh',
     objectFit: 'fill'
   },
   body: {
@@ -279,6 +275,14 @@ const resolveAssetUrl = assetUrl => {
 const normalizePageSize = pageSize =>
   ['A4', 'A5', 'LETTER'].includes(String(pageSize).toUpperCase()) ? String(pageSize).toUpperCase() : 'A4'
 
+// React-PDF resolves viewport units from the padded content box. The letterhead
+// must instead use the physical dimensions of the selected PDF page.
+const PAGE_DIMENSIONS = {
+  A4: { width: 595.28, height: 841.89 },
+  A5: { width: 419.53, height: 595.28 },
+  LETTER: { width: 612, height: 792 }
+}
+
 const pageDensity = pageSize => {
   if (pageSize === 'A5') {
     return {
@@ -349,6 +353,7 @@ export default function MasterContractPdf({
   const copy = COPY[locale] || COPY.en
   const resolvedPageSize = normalizePageSize(pageSize)
   const density = pageDensity(resolvedPageSize)
+  const pageDimensions = PAGE_DIMENSIONS[resolvedPageSize]
 
   const directionStyle = {
     direction: isRtl ? 'rtl' : 'ltr',
@@ -391,9 +396,9 @@ export default function MasterContractPdf({
               styles.letterheadBackground,
               {
                 top: -density.paddingTop,
-                right: -density.paddingHorizontal,
-                bottom: -density.paddingBottom,
-                left: -density.paddingHorizontal
+                left: -density.paddingHorizontal,
+                width: pageDimensions.width,
+                height: pageDimensions.height
               }
             ]}
           />
