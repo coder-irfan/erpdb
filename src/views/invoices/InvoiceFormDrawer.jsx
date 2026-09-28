@@ -508,7 +508,7 @@ const InvoiceFormDrawer = ({
                   return (
                     <div
                       key={item.id}
-                      className='grid grid-cols-12 items-start gap-3 rounded-lg border border-divider bg-actionSelected p-4 shadow-sm transition-[border-color,box-shadow,background-color] hover:border-textSecondary/30 hover:bg-backgroundPaper/70 hover:shadow-md'
+                      className='grid grid-cols-12 items-start gap-3 rounded-lg border border-divider bg-actionSelected p-4 shadow-sm transition-[border-color,box-shadow,background-color] hover:border-textSecondary/30 hover:shadow-md'
                     >
                       <Controller
                         name={`items.${index}.description`}
