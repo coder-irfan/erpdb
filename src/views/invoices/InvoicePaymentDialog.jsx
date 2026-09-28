@@ -79,13 +79,13 @@ const InvoicePaymentDialog = ({ open, invoice, paymentMethods, locale, dictionar
       <form onSubmit={handleSubmit(submit)} noValidate>
         <DialogContent dividers className='form-dialog-grid grid grid-cols-12 gap-4'>
           <div className='col-span-12 rounded border border-divider bg-actionHover p-4 flex gap-2 justify-between items-start'>
-            <Typography className='font-semibold'>{invoice?.invoice_number}</Typography>
-            <Typography color='text.secondary'>{invoice?.client.company_name}</Typography>
-            <div>
-              <Typography variant='h6' className='mt-2 text-success'>
-                {invoice ? formatCurrency(invoice.remaining_balance || invoice.amount, locale, invoice.currency) : '—'}
-              </Typography>
+            <div className='flex flex-col gap-2'>
+              <Typography className='font-semibold'>{invoice?.invoice_number}</Typography>
+              <Typography color='text.secondary'>{invoice?.client.company_name}</Typography>
             </div>
+            <Typography variant='h6' className='mt-2 text-success'>
+              {invoice ? formatCurrency(invoice.remaining_balance || invoice.amount, locale, invoice.currency) : '—'}
+            </Typography>
           </div>
 
           <div className='col-span-12 grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
