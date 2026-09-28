@@ -2,6 +2,8 @@
 
 import { Document, Font, Image, Page, PDFDownloadLink, PDFViewer, StyleSheet, Text, View } from '@react-pdf/renderer'
 
+import { getPdfBranding } from '@/utils/pdfBranding'
+
 const RTL_LOCALES = new Set(['fa', 'ps'])
 const DATE_LOCALES = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
 const EMPTY_VALUE = '—'
@@ -20,7 +22,14 @@ Font.register({
 const colors = { ink: '#0f172a', muted: '#475569', border: '#cbd5e1', soft: '#f8fafc', accent: '#e2e8f0' }
 
 const styles = StyleSheet.create({
-  page: { position: 'relative', padding: 28, color: colors.ink, fontFamily: 'Helvetica', fontSize: 8, lineHeight: 1.35 },
+  page: {
+    position: 'relative',
+    padding: 28,
+    color: colors.ink,
+    fontFamily: 'Helvetica',
+    fontSize: 8,
+    lineHeight: 1.35
+  },
   body: { flex: 1 },
   brandHeader: {
     flexDirection: 'row',
@@ -48,7 +57,13 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', minHeight: 21 },
   headerRow: { flexDirection: 'row', minHeight: 24, backgroundColor: colors.accent },
   alternateRow: { backgroundColor: colors.soft },
-  cell: { padding: 4, borderRightWidth: 0.7, borderBottomWidth: 0.7, borderColor: colors.border, justifyContent: 'center' },
+  cell: {
+    padding: 4,
+    borderRightWidth: 0.7,
+    borderBottomWidth: 0.7,
+    borderColor: colors.border,
+    justifyContent: 'center'
+  },
   headerText: { fontSize: 6.7, fontWeight: 700 },
   cellText: { fontSize: 7.2 },
   totalText: { fontSize: 7.5, fontWeight: 700 },
@@ -65,16 +80,6 @@ const styles = StyleSheet.create({
   footer: { position: 'absolute', bottom: 20, left: 28, right: 28, flexDirection: 'row', justifyContent: 'flex-end' },
   pageNumber: { width: '100%', fontSize: 7, color: colors.muted, textAlign: 'right' }
 })
-
-const resolveAssetUrl = value => {
-  if (!value || typeof value !== 'string') return null
-  if (/^(?:https?:|data:|blob:)/i.test(value)) return value
-  if (!value.startsWith('/')) return value
-
-  const baseUrl = (typeof window !== 'undefined' ? window.location.origin : '') || process.env.NEXT_PUBLIC_APP_URL || ''
-
-  return baseUrl ? `${baseUrl.replace(/\/$/, '')}${value}` : value
-}
 
 const formatDate = (value, locale, options = { dateStyle: 'long' }) => {
   if (!value) return EMPTY_VALUE
@@ -96,11 +101,23 @@ const formatTimeRange = record =>
     : EMPTY_VALUE
 
 const textStyle = (isRtl, extra) => [
-  { direction: isRtl ? 'rtl' : 'ltr', fontFamily: isRtl ? 'Vazirmatn' : 'Helvetica', textAlign: isRtl ? 'right' : 'left' },
+  {
+    direction: isRtl ? 'rtl' : 'ltr',
+    fontFamily: isRtl ? 'Vazirmatn' : 'Helvetica',
+    textAlign: isRtl ? 'right' : 'left'
+  },
   extra
 ]
 
-export default function TimesheetReportPdf({ staff, records = [], period, reportDate, setup = {}, locale = 'en', dictionary }) {
+export default function TimesheetReportPdf({
+  staff,
+  records = [],
+  period,
+  reportDate,
+  setup = {},
+  locale = 'en',
+  dictionary
+}) {
   const print = dictionary.print
   const isRtl = RTL_LOCALES.has(locale)
   const isIndividual = Boolean(staff)
@@ -111,10 +128,20 @@ export default function TimesheetReportPdf({ staff, records = [], period, report
   const leaveDays = records.filter(record => record.status === 'ABSENT' || record.status?.startsWith('LEAVE')).length
   const totalStaff = new Set(records.map(record => record.staff_id || record.staff?.id).filter(Boolean)).size
   const issueDate = formatDate(new Date().toISOString(), locale)
-  const reportDateLabel = reportDate ? formatDate(reportDate, locale) : period ? formatPeriod(period, locale) : EMPTY_VALUE
+
+  const reportDateLabel = reportDate
+    ? formatDate(reportDate, locale)
+    : period
+      ? formatPeriod(period, locale)
+      : EMPTY_VALUE
+
+  const branding = getPdfBranding(setup)
 
   const metadata = [
-    [print.month, period ? formatPeriod(period, locale) : formatDate(reportDate, locale, { month: 'long', year: 'numeric' })],
+    [
+      print.month,
+      period ? formatPeriod(period, locale) : formatDate(reportDate, locale, { month: 'long', year: 'numeric' })
+    ],
     [print.generatedOn, issueDate],
     [print.reportReference, reportDateLabel],
     [print.totalStaffCount, isIndividual ? 1 : totalStaff]
@@ -128,20 +155,33 @@ export default function TimesheetReportPdf({ staff, records = [], period, report
   ]
 
   const columns = [
-    { width: '25%', label: dictionary.fields.staff, value: record => record.staff?.full_name || staff?.full_name || EMPTY_VALUE },
-    { width: '15%', label: dictionary.fields.date, value: record => formatDate(record.date, locale, { year: 'numeric', month: '2-digit', day: '2-digit' }) },
+    {
+      width: '25%',
+      label: dictionary.fields.staff,
+      value: record => record.staff?.full_name || staff?.full_name || EMPTY_VALUE
+    },
+    {
+      width: '15%',
+      label: dictionary.fields.date,
+      value: record => formatDate(record.date, locale, { year: 'numeric', month: '2-digit', day: '2-digit' })
+    },
     { width: '10%', label: print.day, value: record => formatDate(record.date, locale, { weekday: 'short' }) },
     { width: '20%', label: print.timeInOut, value: formatTimeRange },
-    { width: '15%', label: dictionary.fields.status, value: record => dictionary.status[record.status] || record.status },
-    { width: '15%', label: dictionary.fields.hours, value: record => record.hours_worked ? `${Number(record.hours_worked).toFixed(2)} ${dictionary.hoursShort}` : EMPTY_VALUE }
+    {
+      width: '15%',
+      label: dictionary.fields.status,
+      value: record => dictionary.status[record.status] || record.status
+    },
+    {
+      width: '15%',
+      label: dictionary.fields.hours,
+      value: record =>
+        record.hours_worked ? `${Number(record.hours_worked).toFixed(2)} ${dictionary.hoursShort}` : EMPTY_VALUE
+    }
   ]
 
   const managementName = setup.signatory_name || ''
-  const logoUrl = resolveAssetUrl(setup.company_logo || setup.lightLogoUrl || setup.logoUrl)
-
-  const primaryColor = /^#[0-9a-f]{6}$/i.test(setup.primaryColorLight || setup.primary_color_light || '')
-    ? setup.primaryColorLight || setup.primary_color_light
-    : colors.ink
+  const { logoUrl, primary: primaryColor, primaryTint, secondaryTint } = branding
 
   const documentTitle = isIndividual ? print.individualTitle : print.title
 
@@ -152,14 +192,22 @@ export default function TimesheetReportPdf({ staff, records = [], period, report
           <View style={[styles.brandHeader, { borderBottomColor: primaryColor }]} wrap={false}>
             <View style={styles.brandBlock}>
               {logoUrl ? <Image src={logoUrl} style={styles.companyLogo} /> : null}
-              <Text style={textStyle(isRtl, [styles.companyName, { color: primaryColor }])}>{setup.company_name || 'Company'}</Text>
+              <Text style={textStyle(isRtl, [styles.companyName, { color: primaryColor }])}>
+                {setup.company_name || 'Company'}
+              </Text>
             </View>
             <Text style={textStyle(isRtl, [styles.documentTitle, { color: primaryColor }])}>{documentTitle}</Text>
           </View>
 
-          <View style={[styles.metadata, { flexDirection: direction }]} wrap={false}>
+          <View style={[styles.metadata, { flexDirection: direction, borderColor: primaryColor }]} wrap={false}>
             {metadata.map(([label, value], index) => (
-              <View key={label} style={index === metadata.length - 1 ? styles.metadataCellLast : styles.metadataCell}>
+              <View
+                key={label}
+                style={[
+                  index === metadata.length - 1 ? styles.metadataCellLast : styles.metadataCell,
+                  { backgroundColor: primaryTint, borderColor: primaryColor }
+                ]}
+              >
                 <Text style={textStyle(isRtl, styles.label)}>{label}</Text>
                 <Text style={textStyle(isRtl, styles.value)}>{String(value)}</Text>
               </View>
@@ -168,44 +216,65 @@ export default function TimesheetReportPdf({ staff, records = [], period, report
 
           <View style={[styles.metrics, { flexDirection: direction }]} wrap={false}>
             {metrics.map(([label, value]) => (
-              <View key={label} style={styles.metric}>
+              <View key={label} style={[styles.metric, { backgroundColor: secondaryTint, borderColor: primaryColor }]}>
                 <Text style={textStyle(isRtl, styles.metricLabel)}>{label}</Text>
                 <Text style={textStyle(isRtl, styles.metricValue)}>{String(value)}</Text>
               </View>
             ))}
           </View>
 
-          <Text style={textStyle(isRtl, styles.sectionTitle)}>{print.dailyLog}</Text>
-          <View style={styles.table}>
-            <View style={[styles.headerRow, { flexDirection: direction }]} fixed>
+          <Text style={textStyle(isRtl, [styles.sectionTitle, { color: primaryColor }])}>{print.dailyLog}</Text>
+          <View style={[styles.table, { borderColor: primaryColor }]}>
+            <View
+              style={[
+                styles.headerRow,
+                {
+                  flexDirection: direction,
+                  backgroundColor: primaryTint,
+                  borderTopColor: primaryColor,
+                  borderTopWidth: 0.8
+                }
+              ]}
+              fixed
+            >
               {columns.map(column => (
                 <View key={column.label} style={[styles.cell, { width: column.width }]}>
                   <Text style={textStyle(isRtl, styles.headerText)}>{column.label}</Text>
                 </View>
               ))}
             </View>
-            {orderedRecords.length ? orderedRecords.map((record, index) => (
-              <View key={record.id || `${record.date}-${index}`} style={[styles.row, { flexDirection: direction }, index % 2 ? styles.alternateRow : null]} wrap={false}>
-                {columns.map(column => (
-                  <View key={column.label} style={[styles.cell, { width: column.width }]}>
-                    <Text style={textStyle(isRtl, styles.cellText)}>{column.value(record)}</Text>
-                  </View>
-                ))}
+            {orderedRecords.length ? (
+              orderedRecords.map((record, index) => (
+                <View
+                  key={record.id || `${record.date}-${index}`}
+                  style={[styles.row, { flexDirection: direction }, index % 2 ? styles.alternateRow : null]}
+                  wrap={false}
+                >
+                  {columns.map(column => (
+                    <View key={column.label} style={[styles.cell, { width: column.width }]}>
+                      <Text style={textStyle(isRtl, styles.cellText)}>{column.value(record)}</Text>
+                    </View>
+                  ))}
+                </View>
+              ))
+            ) : (
+              <View style={styles.row}>
+                <Text style={textStyle(isRtl, styles.empty)}>{print.noRecords}</Text>
               </View>
-            )) : (
-              <View style={styles.row}><Text style={textStyle(isRtl, styles.empty)}>{print.noRecords}</Text></View>
             )}
             <View style={[styles.row, styles.alternateRow, { flexDirection: direction }]} wrap={false}>
               <View style={[styles.cell, { width: '85%' }]}>
                 <Text style={textStyle(isRtl, styles.totalText)}>{print.totalLoggedHours}</Text>
               </View>
               <View style={[styles.cell, { width: '15%' }]}>
-                <Text style={textStyle(isRtl, styles.totalText)}>{`${totalHours.toFixed(2)} ${dictionary.hoursShort}`}</Text>
+                <Text
+                  style={textStyle(isRtl, styles.totalText)}
+                >{`${totalHours.toFixed(2)} ${dictionary.hoursShort}`}</Text>
               </View>
             </View>
           </View>
 
-          <View style={styles.signatures} wrap={false}>
+          <View style={[styles.signatures, { borderTopColor: primaryColor }]} wrap={false}>
             <Text style={textStyle(isRtl, styles.signatureHeading)}>{print.approvals}</Text>
             <View style={[styles.signatureRow, { flexDirection: direction }]}>
               <View style={styles.signatureColumn}>
@@ -231,7 +300,10 @@ export default function TimesheetReportPdf({ staff, records = [], period, report
         </View>
 
         <View style={[styles.footer, { flexDirection: direction }]} fixed>
-          <Text style={textStyle(isRtl, styles.pageNumber)} render={({ pageNumber, totalPages }) => `${print.page} ${pageNumber} ${print.of} ${totalPages}`} />
+          <Text
+            style={textStyle(isRtl, styles.pageNumber)}
+            render={({ pageNumber, totalPages }) => `${print.page} ${pageNumber} ${print.of} ${totalPages}`}
+          />
         </View>
       </Page>
     </Document>
@@ -239,7 +311,11 @@ export default function TimesheetReportPdf({ staff, records = [], period, report
 }
 
 export const TimesheetReportPdfPreview = ({ viewerStyle, ...props }) => (
-  <PDFViewer title={props.dictionary.print.title} showToolbar style={{ width: '100%', height: '100%', border: 0, ...viewerStyle }}>
+  <PDFViewer
+    title={props.dictionary.print.title}
+    showToolbar
+    style={{ width: '100%', height: '100%', border: 0, ...viewerStyle }}
+  >
     <TimesheetReportPdf {...props} />
   </PDFViewer>
 )

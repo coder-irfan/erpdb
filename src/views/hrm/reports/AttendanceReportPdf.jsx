@@ -2,6 +2,8 @@
 
 import { Document, Font, Image, Page, PDFDownloadLink, PDFViewer, StyleSheet, Text, View } from '@react-pdf/renderer'
 
+import { getPdfBranding } from '@/utils/pdfBranding'
+
 const RTL_LOCALES = new Set(['fa', 'ps'])
 const DATE_LOCALES = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
 const EMPTY_VALUE = '—'
@@ -156,7 +158,8 @@ export function AttendanceReportPdf({
   const table = report.table || {}
   const print = report.print || {}
   const pdf = print.pdf || report.pdf || {}
-  const companyLogo = resolveAssetUrl(setup.company_logo || setup.lightLogoUrl || setup.logoUrl)
+  const branding = getPdfBranding(setup)
+  const companyLogo = branding.logoUrl
   const companyName = setup.company_name || 'Company'
 
   const expirationLabel = row =>
@@ -197,13 +200,18 @@ export function AttendanceReportPdf({
   const headerTitle = report.tabs?.[reportType]?.label || 'HRM REPORT'
 
   const Header = ({ pageNumber, totalPages }) => (
-    <View style={[styles.repeatingHeader, { flexDirection: direction }]}>
+    <View style={[styles.repeatingHeader, { flexDirection: direction, borderBottomColor: branding.primary }]}>
       <View style={styles.brandBlock}>
         {companyLogo ? <Image src={companyLogo} style={styles.companyLogo} /> : null}
-        <Text style={textStyle(isRtl, styles.companyName)}>{companyName}</Text>
+        <Text style={textStyle(isRtl, [styles.companyName, { color: branding.primary }])}>{companyName}</Text>
       </View>
       <View style={styles.headerTitleBlock}>
-        <Text style={textStyle(isRtl, [styles.documentTitle, { textAlign: isRtl ? 'left' : 'right' }])}>
+        <Text
+          style={textStyle(isRtl, [
+            styles.documentTitle,
+            { textAlign: isRtl ? 'left' : 'right', color: branding.primary }
+          ])}
+        >
           {headerTitle}
         </Text>
         <Text style={textStyle(isRtl, [styles.headerPage, { textAlign: isRtl ? 'left' : 'right' }])}>
@@ -214,7 +222,12 @@ export function AttendanceReportPdf({
   )
 
   const TableHeader = ({ style }) => (
-    <View style={[style, { flexDirection: direction }]}>
+    <View
+      style={[
+        style,
+        { flexDirection: direction, backgroundColor: branding.primaryTint, borderColor: branding.primary }
+      ]}
+    >
       {columns.map(column => (
         <View key={column.label} style={[styles.cell, { width: column.width }]}>
           <Text style={textStyle(isRtl, styles.headerText)}>{column.label}</Text>
@@ -259,9 +272,15 @@ export function AttendanceReportPdf({
     <Document title={report.tabs?.[reportType]?.label || 'HRM Report'} author={companyName} language={locale}>
       <Page size='A4' orientation='landscape' style={styles.page} layout={reportLayout}>
         <View style={styles.body}>
-          <View style={[styles.metadata, { flexDirection: direction }]} wrap={false}>
+          <View style={[styles.metadata, { flexDirection: direction, borderColor: branding.primary }]} wrap={false}>
             {metadata.map(([label, value], index) => (
-              <View key={label} style={index === metadata.length - 1 ? styles.metadataCellLast : styles.metadataCell}>
+              <View
+                key={label}
+                style={[
+                  index === metadata.length - 1 ? styles.metadataCellLast : styles.metadataCell,
+                  { backgroundColor: branding.primaryTint, borderColor: branding.primary }
+                ]}
+              >
                 <Text style={textStyle(isRtl, styles.label)}>{label}</Text>
                 <Text style={textStyle(isRtl, styles.value)}>{String(value)}</Text>
               </View>
@@ -270,17 +289,20 @@ export function AttendanceReportPdf({
 
           <View style={[styles.metrics, { flexDirection: direction }]} wrap={false}>
             {metrics.map(([label, value]) => (
-              <View key={label} style={styles.metric}>
+              <View
+                key={label}
+                style={[styles.metric, { backgroundColor: branding.secondaryTint, borderColor: branding.primary }]}
+              >
                 <Text style={textStyle(isRtl, styles.metricLabel)}>{label}</Text>
                 <Text style={textStyle(isRtl, styles.metricValue)}>{String(value)}</Text>
               </View>
             ))}
           </View>
 
-          <Text style={textStyle(isRtl, styles.sectionTitle)}>
+          <Text style={textStyle(isRtl, [styles.sectionTitle, { color: branding.primary }])}>
             {report.tabs?.[reportType]?.tableTitle || 'Report Register'}
           </Text>
-          <View style={styles.table}>
+          <View style={[styles.table, { borderColor: branding.primary }]}>
             <TableHeader style={styles.headerRow} />
             {safeRows.length ? (
               safeRows.map((row, index) => (

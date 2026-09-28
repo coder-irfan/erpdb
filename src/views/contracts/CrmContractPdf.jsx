@@ -4,6 +4,7 @@ import { Document, Font, Image, Page, PDFDownloadLink, PDFViewer, StyleSheet, Te
 
 import { formatContractDuration } from '@/utils/contractDuration'
 import { formatCurrency } from '@/utils/formatCurrency'
+import { getPdfBranding } from '@/utils/pdfBranding'
 
 const RTL_LOCALES = new Set(['fa', 'ps'])
 const DATE_LOCALES = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
@@ -48,6 +49,8 @@ const styles = StyleSheet.create({
   },
   letterheadBackground: { position: 'absolute', width: '100vw', height: '100vh', objectFit: 'fill' },
   body: { flex: 1 },
+  titleIdentity: { flexDirection: 'row', alignItems: 'center' },
+  titleLogo: { width: 30, height: 22, objectFit: 'contain', marginRight: 6 },
   title: { fontSize: 13, fontWeight: 700, letterSpacing: 0.4, marginBottom: 4 },
   headerMeta: {
     flexDirection: 'row',
@@ -200,6 +203,7 @@ export default function CrmContractPdf({ contract, setup = {}, locale = 'en', di
   const contentLabels = CONTENT_LABELS[locale] || CONTENT_LABELS.en
   const letterheadUrl = resolveAssetUrl(DEFAULT_LETTERHEAD_PATH)
   const totalAmount = formatCurrency(contract.total_amount, locale, contract.currency)
+  const branding = getPdfBranding(setup)
 
   const headerItems = [
     [report.table?.number || 'Contract Number', contract.contract_number],
@@ -223,12 +227,18 @@ export default function CrmContractPdf({ contract, setup = {}, locale = 'en', di
           style={[styles.letterheadBackground, { top: -88, right: -38, bottom: -86, left: -38 }]}
         />
         <View style={styles.body}>
-          <Text style={textStyle(isRtl, styles.title)}>{title}</Text>
-          <View style={[styles.headerMeta, { flexDirection: direction }]} wrap={false}>
+          <View style={[styles.titleIdentity, { flexDirection: direction }]}>
+            <Image src={branding.logoUrl} style={styles.titleLogo} />
+            <Text style={textStyle(isRtl, [styles.title, { color: branding.primary }])}>{title}</Text>
+          </View>
+          <View style={[styles.headerMeta, { flexDirection: direction, borderColor: branding.primary }]} wrap={false}>
             {headerItems.map(([label, value], index) => (
               <View
                 key={label}
-                style={index === headerItems.length - 1 ? styles.headerMetaCellLast : styles.headerMetaCell}
+                style={[
+                  index === headerItems.length - 1 ? styles.headerMetaCellLast : styles.headerMetaCell,
+                  { backgroundColor: branding.primaryTint, borderColor: branding.primary }
+                ]}
               >
                 <Text style={textStyle(isRtl, styles.label)}>{label}</Text>
                 <Text style={textStyle(isRtl, styles.value)}>{display(value)}</Text>
@@ -237,8 +247,10 @@ export default function CrmContractPdf({ contract, setup = {}, locale = 'en', di
           </View>
 
           <View style={styles.section} wrap={false}>
-            <Text style={textStyle(isRtl, styles.sectionTitle)}>{print.parties || 'Parties to the Agreement'}</Text>
-            <View style={[styles.partyGrid, { flexDirection: direction }]}>
+            <Text style={textStyle(isRtl, [styles.sectionTitle, { color: branding.primary }])}>
+              {print.parties || 'Parties to the Agreement'}
+            </Text>
+            <View style={[styles.partyGrid, { flexDirection: direction, borderColor: branding.primary }]}>
               <View style={styles.party}>
                 <Text style={textStyle(isRtl, styles.partyTitle)}>
                   {print.partyAProvider || 'Party A — Service Provider'}
@@ -257,12 +269,15 @@ export default function CrmContractPdf({ contract, setup = {}, locale = 'en', di
           </View>
 
           <View style={styles.section} wrap={false}>
-            <Text style={textStyle(isRtl, styles.sectionTitle)}>
+            <Text style={textStyle(isRtl, [styles.sectionTitle, { color: branding.primary }])}>
               {print.contractSummary || 'Terms & Contract Summary'}
             </Text>
-            <View style={[styles.summaryGrid, { flexDirection: direction }]}>
+            <View style={[styles.summaryGrid, { flexDirection: direction, borderColor: branding.primary }]}>
               {summaryItems.map(([label, value]) => (
-                <View key={label} style={styles.summaryCell}>
+                <View
+                  key={label}
+                  style={[styles.summaryCell, { borderColor: branding.primary, backgroundColor: branding.primaryTint }]}
+                >
                   <Text style={textStyle(isRtl, styles.label)}>{label}</Text>
                   <Text style={textStyle(isRtl, styles.value)}>{display(value)}</Text>
                 </View>
@@ -271,7 +286,9 @@ export default function CrmContractPdf({ contract, setup = {}, locale = 'en', di
           </View>
 
           <View style={styles.section}>
-            <Text style={textStyle(isRtl, styles.sectionTitle)}>{contentLabels.description}</Text>
+            <Text style={textStyle(isRtl, [styles.sectionTitle, { color: branding.primary }])}>
+              {contentLabels.description}
+            </Text>
             {content.description.length ? (
               content.description.map((paragraph, index) => (
                 <Text key={`${paragraph}-${index}`} style={textStyle(isRtl, styles.contractDescription)}>

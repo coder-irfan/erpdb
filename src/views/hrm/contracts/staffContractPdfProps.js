@@ -138,7 +138,8 @@ export const buildStaffContractPdfProps = ({ contract, setup = {}, locale = 'en'
       phone: setup.company_phone,
       email: setup.company_email,
       website: setup.company_website,
-      primaryColor: setup.primaryColorLight
+      primaryColor: setup.primaryColorLight,
+      secondaryColor: setup.secondaryColorLight
     },
     partyA: {
       title: 'Employer',

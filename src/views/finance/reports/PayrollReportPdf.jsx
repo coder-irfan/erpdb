@@ -3,6 +3,7 @@
 import { Document, Font, Image, Page, PDFDownloadLink, PDFViewer, StyleSheet, Text, View } from '@react-pdf/renderer'
 
 import { formatCurrency, toFiniteNumber } from '@/utils/formatCurrency'
+import { getPdfBranding } from '@/utils/pdfBranding'
 
 const RTL_LOCALES = new Set(['fa', 'ps'])
 const DATE_LOCALES = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
@@ -157,7 +158,8 @@ export default function PayrollReportPdf({
   const direction = isRtl ? 'row-reverse' : 'row'
   const currency = displayCurrency || setup.currency_code || 'AFN'
   const safeRows = Array.isArray(rows) ? rows.filter(Boolean) : []
-  const companyLogo = resolveAssetUrl(setup.company_logo || setup.lightLogoUrl || setup.logoUrl)
+  const branding = getPdfBranding(setup)
+  const companyLogo = branding.logoUrl
   const companyName = setup.company_name || 'Company'
   const report = dictionary || {}
   const table = report.table || {}
@@ -189,13 +191,18 @@ export default function PayrollReportPdf({
   const headerTitle = 'PAYROLL & FINANCIALS REPORT'
 
   const Header = ({ pageNumber, totalPages }) => (
-    <View style={[styles.repeatingHeader, { flexDirection: direction }]}>
+    <View style={[styles.repeatingHeader, { flexDirection: direction, borderBottomColor: branding.primary }]}>
       <View style={styles.brandBlock}>
         {companyLogo ? <Image src={companyLogo} style={styles.companyLogo} /> : null}
-        <Text style={textStyle(isRtl, styles.companyName)}>{companyName}</Text>
+        <Text style={textStyle(isRtl, [styles.companyName, { color: branding.primary }])}>{companyName}</Text>
       </View>
       <View style={styles.headerTitleBlock}>
-        <Text style={textStyle(isRtl, [styles.documentTitle, { textAlign: isRtl ? 'left' : 'right' }])}>
+        <Text
+          style={textStyle(isRtl, [
+            styles.documentTitle,
+            { textAlign: isRtl ? 'left' : 'right', color: branding.primary }
+          ])}
+        >
           {headerTitle}
         </Text>
         <Text style={textStyle(isRtl, [styles.headerPage, { textAlign: isRtl ? 'left' : 'right' }])}>
@@ -206,7 +213,12 @@ export default function PayrollReportPdf({
   )
 
   const TableHeader = ({ style }) => (
-    <View style={[style, { flexDirection: direction }]}>
+    <View
+      style={[
+        style,
+        { flexDirection: direction, backgroundColor: branding.primaryTint, borderColor: branding.primary }
+      ]}
+    >
       {columns.map(column => (
         <View key={column.label} style={[styles.cell, { width: column.width }]}>
           <Text style={textStyle(isRtl, styles.headerText)}>{column.label}</Text>
@@ -240,9 +252,15 @@ export default function PayrollReportPdf({
     <Document title='Payroll & Financials Report' author={companyName} language={locale}>
       <Page size='A4' orientation='landscape' style={styles.page} layout={reportLayout}>
         <View style={styles.body}>
-          <View style={[styles.metadata, { flexDirection: direction }]} wrap={false}>
+          <View style={[styles.metadata, { flexDirection: direction, borderColor: branding.primary }]} wrap={false}>
             {metadata.map(([label, value], index) => (
-              <View key={label} style={index === metadata.length - 1 ? styles.metadataCellLast : styles.metadataCell}>
+              <View
+                key={label}
+                style={[
+                  index === metadata.length - 1 ? styles.metadataCellLast : styles.metadataCell,
+                  { backgroundColor: branding.primaryTint, borderColor: branding.primary }
+                ]}
+              >
                 <Text style={textStyle(isRtl, styles.label)}>{label}</Text>
                 <Text style={textStyle(isRtl, styles.value)}>{String(value)}</Text>
               </View>
@@ -251,7 +269,10 @@ export default function PayrollReportPdf({
 
           <View style={[styles.metrics, { flexDirection: direction }]} wrap={false}>
             {metrics.map(([label, value, note]) => (
-              <View key={label} style={styles.metric}>
+              <View
+                key={label}
+                style={[styles.metric, { backgroundColor: branding.secondaryTint, borderColor: branding.primary }]}
+              >
                 <Text style={textStyle(isRtl, styles.metricLabel)}>{label}</Text>
                 <Text style={textStyle(isRtl, styles.metricValue)}>{value}</Text>
                 {note ? <Text style={textStyle(isRtl, styles.metricNote)}>{note}</Text> : null}
@@ -259,10 +280,10 @@ export default function PayrollReportPdf({
             ))}
           </View>
 
-          <Text style={textStyle(isRtl, styles.sectionTitle)}>
+          <Text style={textStyle(isRtl, [styles.sectionTitle, { color: branding.primary }])}>
             {report.tabs?.salary?.tableTitle || 'Payroll Financial Register'}
           </Text>
-          <View style={styles.table}>
+          <View style={[styles.table, { borderColor: branding.primary }]}>
             <TableHeader style={styles.headerRow} />
             {safeRows.length ? (
               safeRows.map((row, index) => (

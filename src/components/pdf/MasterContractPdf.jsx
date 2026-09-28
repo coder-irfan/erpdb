@@ -2,6 +2,8 @@
 
 import { Document, Font, Image, Page, PDFDownloadLink, PDFViewer, StyleSheet, Text, View } from '@react-pdf/renderer'
 
+import { getPdfBranding } from '@/utils/pdfBranding'
+
 const VAZIRMATN_REGULAR_URL =
   'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Regular.ttf'
 
@@ -87,6 +89,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'flex-end'
   },
+  titleIdentity: { flexDirection: 'row', alignItems: 'center' },
+  titleLogo: { width: 34, height: 24, objectFit: 'contain', marginRight: 7 },
   documentTitle: {
     color: COLOR_PRIMARY,
     fontSize: 11,
@@ -355,6 +359,7 @@ export default function MasterContractPdf({
   const resolvedPageSize = normalizePageSize(pageSize)
   const density = pageDensity(resolvedPageSize)
   const pageDimensions = PAGE_DIMENSIONS[resolvedPageSize]
+  const branding = getPdfBranding(companyInfo)
 
   const directionStyle = {
     direction: isRtl ? 'rtl' : 'ltr',
@@ -407,7 +412,12 @@ export default function MasterContractPdf({
 
         <View style={styles.body}>
           <View style={[styles.titleBand, directionStyle, { marginBottom: density.sectionMargin + 4 }]} wrap={false}>
-            <Text style={[styles.documentTitle, { fontSize: 11 * density.fontScale }]}>{documentTitle}</Text>
+            <View style={[styles.titleIdentity, rowDirectionStyle]}>
+              <Image src={branding.logoUrl} style={styles.titleLogo} />
+              <Text style={[styles.documentTitle, { fontSize: 11 * density.fontScale, color: branding.primary }]}>
+                {documentTitle}
+              </Text>
+            </View>
             {(contractCode || issueDate) && (
               <Text style={styles.documentMeta}>
                 {[contractCode && `${copy.code}: ${contractCode}`, issueDate && `${copy.issued}: ${issueDate}`]
@@ -419,14 +429,35 @@ export default function MasterContractPdf({
 
           {detailFields.length > 0 && (
             <View style={[styles.section, { marginBottom: density.sectionMargin }]} wrap={false}>
-              <Text style={[styles.sectionTitle, directionStyle, { fontSize: 9 * density.fontScale }]}>
+              <Text
+                style={[
+                  styles.sectionTitle,
+                  directionStyle,
+                  { fontSize: 9 * density.fontScale, color: branding.primary }
+                ]}
+              >
                 {copy.details}
               </Text>
-              <View style={[styles.detailsGrid, rowDirectionStyle]}>
+              <View
+                style={[
+                  styles.detailsGrid,
+                  rowDirectionStyle,
+                  { borderColor: branding.primary, backgroundColor: branding.primaryTint }
+                ]}
+              >
                 {detailFields.map((field, index) => (
                   <View
                     key={`${field.label}-${index}`}
-                    style={[styles.detailCell, { width: cellWidth, padding: density.cellPadding }, directionStyle]}
+                    style={[
+                      styles.detailCell,
+                      {
+                        width: cellWidth,
+                        padding: density.cellPadding,
+                        borderColor: branding.primary,
+                        backgroundColor: branding.primaryTint
+                      },
+                      directionStyle
+                    ]}
                   >
                     <Text style={[styles.detailCellLabel, { fontSize: 6.5 * density.fontScale }]}>
                       {asText(field.label).toUpperCase()}
@@ -442,7 +473,13 @@ export default function MasterContractPdf({
 
           {(description || contractTerms.length > 0) && (
             <View style={[styles.section, { marginBottom: density.sectionMargin }]}>
-              <Text style={[styles.sectionTitle, directionStyle, { fontSize: 9 * density.fontScale }]}>
+              <Text
+                style={[
+                  styles.sectionTitle,
+                  directionStyle,
+                  { fontSize: 9 * density.fontScale, color: branding.primary }
+                ]}
+              >
                 {copy.terms}
               </Text>
               <View style={styles.termsBox}>
@@ -465,7 +502,13 @@ export default function MasterContractPdf({
 
           {legalClauses.length > 0 && (
             <View style={[styles.section, { marginBottom: density.sectionMargin }]}>
-              <Text style={[styles.sectionTitle, directionStyle, { fontSize: 9 * density.fontScale }]}>
+              <Text
+                style={[
+                  styles.sectionTitle,
+                  directionStyle,
+                  { fontSize: 9 * density.fontScale, color: branding.primary }
+                ]}
+              >
                 {copy.clauses}
               </Text>
               {legalClauses.map((clause, index) => (
@@ -493,8 +536,10 @@ export default function MasterContractPdf({
           )}
 
           {(signatures.partyALabel || signatures.partyBLabel || signatures.showSealBox) && (
-            <View style={styles.signatureSection} wrap={false}>
-              <Text style={[styles.signatureHeading, directionStyle]}>{copy.signatures}</Text>
+            <View style={[styles.signatureSection, { borderTopColor: branding.primary }]} wrap={false}>
+              <Text style={[styles.signatureHeading, directionStyle, { color: branding.primary }]}>
+                {copy.signatures}
+              </Text>
               <View style={[styles.signatureRow, rowDirectionStyle]}>
                 <View style={styles.signatureColumn}>
                   <Text style={[styles.signatureLabel, directionStyle]}>

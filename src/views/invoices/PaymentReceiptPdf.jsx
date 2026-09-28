@@ -3,6 +3,7 @@
 import { Document, Font, Image, Page, PDFDownloadLink, PDFViewer, StyleSheet, Text, View } from '@react-pdf/renderer'
 
 import { formatCurrency } from '@/utils/formatCurrency'
+import { getPdfBranding } from '@/utils/pdfBranding'
 
 const VAZIRMATN_REGULAR_URL =
   'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Regular.ttf'
@@ -23,18 +24,7 @@ const EMPTY_VALUE = '—'
 
 const styles = StyleSheet.create({
   page: { padding: 28, color: '#172033', fontSize: 7.2, lineHeight: 1.3 },
-  receipt: { minHeight: 347, borderWidth: 0.7, borderColor: '#94a3b8', borderRadius: 3, padding: 12 },
-  copyTag: {
-    alignSelf: 'flex-start',
-    borderRadius: 2,
-    backgroundColor: '#e2e8f0',
-    color: '#334155',
-    paddingHorizontal: 5,
-    paddingVertical: 2,
-    fontSize: 6.5,
-    fontWeight: 700,
-    letterSpacing: 0.45
-  },
+  receipt: { minHeight: 355, borderWidth: 0.7, borderColor: '#94a3b8', borderRadius: 3, padding: 14 },
   header: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -79,7 +69,7 @@ const styles = StyleSheet.create({
   keyValue: { flexDirection: 'row', marginBottom: 2 },
   key: { color: '#64748b', width: '42%', fontSize: 6 },
   value: { color: '#1e293b', width: '58%', fontSize: 6.4, fontWeight: 700 },
-  bottom: { flexDirection: 'row', marginTop: 8, alignItems: 'stretch' },
+  bottom: { flexDirection: 'row', marginTop: 'auto', paddingTop: 12, alignItems: 'stretch' },
   terms: {
     flex: 1,
     minHeight: 54,
@@ -132,15 +122,6 @@ const formatDate = (value, locale) => {
     : new Intl.DateTimeFormat(DATE_LOCALES[locale] || DATE_LOCALES.en, { dateStyle: 'medium' }).format(date)
 }
 
-const resolveAssetUrl = value => {
-  if (!value || typeof value !== 'string') return null
-  if (!value.startsWith('/')) return value
-
-  const base = typeof window !== 'undefined' ? window.location.origin : process.env.NEXT_PUBLIC_APP_URL || ''
-
-  return base ? `${base.replace(/\/$/, '')}${value}` : value
-}
-
 const KeyValue = ({ label, value, isRtl }) => (
   <View style={[styles.keyValue, { flexDirection: isRtl ? 'row-reverse' : 'row' }]}>
     <Text style={[styles.key, { textAlign: isRtl ? 'right' : 'left' }]}>{label}</Text>
@@ -148,12 +129,13 @@ const KeyValue = ({ label, value, isRtl }) => (
   </View>
 )
 
-const ReceiptCopy = ({ copyLabel, receipt, locale, dictionary }) => {
+const ReceiptCopy = ({ receipt, locale, dictionary }) => {
   const { invoice, payment, setup, legalClauses = [] } = receipt
   const labels = dictionary.receipt || {}
   const isRtl = RTL_LOCALES.has(locale)
   const rowStyle = { flexDirection: isRtl ? 'row-reverse' : 'row' }
   const textAlign = isRtl ? 'right' : 'left'
+  const branding = getPdfBranding(setup)
 
   const service =
     invoice.invoice_type === 'DIRECT'
@@ -169,15 +151,20 @@ const ReceiptCopy = ({ copyLabel, receipt, locale, dictionary }) => {
     ? legalClauses.map(clause => [clause.label, clause.description].filter(Boolean).join(': ')).join('\n')
     : labels.noTerms
 
-  const logoUrl = resolveAssetUrl(setup.company_logo || setup.lightLogoUrl)
+  const logoUrl = branding.logoUrl
 
   return (
     <View
       style={[styles.receipt, { direction: isRtl ? 'rtl' : 'ltr', fontFamily: isRtl ? 'Vazirmatn' : 'Helvetica' }]}
       wrap={false}
     >
-      <Text style={[styles.copyTag, { alignSelf: isRtl ? 'flex-end' : 'flex-start' }]}>{copyLabel}</Text>
-      <View style={[styles.header, rowStyle]}>
+      <View
+        style={[
+          styles.header,
+          rowStyle,
+          { borderBottomWidth: 0.8, borderBottomColor: branding.primary, paddingBottom: 5 }
+        ]}
+      >
         <View style={[styles.company, rowStyle]}>
           {logoUrl && <Image src={logoUrl} style={styles.logo} />}
           <View>
@@ -188,9 +175,11 @@ const ReceiptCopy = ({ copyLabel, receipt, locale, dictionary }) => {
             </Text>
           </View>
         </View>
-        <Text style={[styles.documentTitle, { textAlign }]}>{labels.title || 'PAYMENT RECEIPT'}</Text>
+        <Text style={[styles.documentTitle, { textAlign, color: branding.primary }]}>
+          {labels.title || 'PAYMENT RECEIPT'}
+        </Text>
       </View>
-      <View style={[styles.metadata, rowStyle]}>
+      <View style={[styles.metadata, rowStyle, { borderColor: branding.primary }]}>
         {[
           [labels.receiptNumber, payment.receipt_number],
           [labels.paymentDate, formatDate(payment.payment_date, locale)],
@@ -198,7 +187,10 @@ const ReceiptCopy = ({ copyLabel, receipt, locale, dictionary }) => {
           [labels.invoiceCode, invoice.invoice_number],
           [labels.transactionReference, payment.transaction_reference]
         ].map(([label, value]) => (
-          <View key={label} style={styles.metaCell}>
+          <View
+            key={label}
+            style={[styles.metaCell, { borderColor: branding.primary, backgroundColor: branding.primaryTint }]}
+          >
             <Text style={[styles.metaLabel, { textAlign }]}>{display(label)}</Text>
             <Text style={[styles.metaValue, { textAlign }]}>{display(value)}</Text>
           </View>
@@ -206,14 +198,14 @@ const ReceiptCopy = ({ copyLabel, receipt, locale, dictionary }) => {
       </View>
       <View style={[styles.informationRow, rowStyle]}>
         <View style={[styles.informationColumn, styles.informationFirst]}>
-          <Text style={[styles.sectionTitle, { textAlign }]}>{labels.clientProfile}</Text>
+          <Text style={[styles.sectionTitle, { textAlign, color: branding.primary }]}>{labels.clientProfile}</Text>
           <KeyValue isRtl={isRtl} label={labels.clientCompany} value={invoice.client?.company_name} />
           <KeyValue isRtl={isRtl} label={labels.contactPerson} value={invoice.client?.primary_contact_name} />
           <KeyValue isRtl={isRtl} label={labels.phone} value={invoice.client?.phone} />
           <KeyValue isRtl={isRtl} label={labels.email} value={invoice.client?.email} />
         </View>
         <View style={styles.informationColumn}>
-          <Text style={[styles.sectionTitle, { textAlign }]}>{labels.programService}</Text>
+          <Text style={[styles.sectionTitle, { textAlign, color: branding.primary }]}>{labels.programService}</Text>
           <KeyValue isRtl={isRtl} label={labels.serviceProgram} value={service} />
           <KeyValue
             isRtl={isRtl}
@@ -233,11 +225,11 @@ const ReceiptCopy = ({ copyLabel, receipt, locale, dictionary }) => {
         </View>
       </View>
       <View style={[styles.bottom, rowStyle]}>
-        <View style={styles.terms}>
-          <Text style={[styles.sectionTitle, { textAlign }]}>{labels.termsConditions}</Text>
+        <View style={[styles.terms, { borderColor: branding.primary, backgroundColor: branding.primaryTint }]}>
+          <Text style={[styles.sectionTitle, { textAlign, color: branding.primary }]}>{labels.termsConditions}</Text>
           <Text style={[styles.termsText, { textAlign }]}>{display(legalTerms)}</Text>
         </View>
-        <View style={styles.signature}>
+        <View style={[styles.signature, { borderColor: branding.primary, backgroundColor: branding.secondaryTint }]}>
           <Text style={[styles.signatureLine, { textAlign }]}>{labels.financeOfficerStamp}</Text>
         </View>
       </View>
@@ -256,12 +248,12 @@ const PaymentReceiptPdf = ({ receipt, locale = 'en', dictionary = {} }) => {
       language={locale}
     >
       <Page size='A4' orientation='portrait' style={[styles.page, { direction: isRtl ? 'rtl' : 'ltr' }]}>
-        <ReceiptCopy copyLabel={labels.clientCopy} receipt={receipt} locale={locale} dictionary={dictionary} />
+        <ReceiptCopy receipt={receipt} locale={locale} dictionary={dictionary} />
         <View style={styles.divider}>
           <View style={styles.dividerLine} />
           <Text style={styles.cutLabel}>{labels.cutHere}</Text>
         </View>
-        <ReceiptCopy copyLabel={labels.companyCopy} receipt={receipt} locale={locale} dictionary={dictionary} />
+        <ReceiptCopy receipt={receipt} locale={locale} dictionary={dictionary} />
       </Page>
     </Document>
   )

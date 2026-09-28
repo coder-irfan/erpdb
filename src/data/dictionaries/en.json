@@ -3283,8 +3283,6 @@
       "title": "PAYMENT RECEIPT",
       "printAction": "Receipt",
       "downloadPdf": "Download Receipt PDF",
-      "clientCopy": "CLIENT COPY",
-      "companyCopy": "COMPANY COPY",
       "cutHere": "✂ Cut Here / محل برش",
       "receiptNumber": "Receipt No.",
       "paymentDate": "Payment Date",

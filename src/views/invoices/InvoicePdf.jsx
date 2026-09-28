@@ -3,6 +3,7 @@
 import { Document, Font, Image, Page, PDFDownloadLink, PDFViewer, StyleSheet, Text, View } from '@react-pdf/renderer'
 
 import { formatCurrency } from '@/utils/formatCurrency'
+import { getPdfBranding } from '@/utils/pdfBranding'
 
 const VAZIRMATN_REGULAR_URL =
   'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Regular.ttf'
@@ -34,6 +35,8 @@ const styles = StyleSheet.create({
   letterhead: { position: 'absolute', top: 0, left: 0, width: 595.28, height: 841.89, objectFit: 'fill' },
   body: { flex: 1 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 },
+  headerTitle: { flexDirection: 'row', alignItems: 'center' },
+  headerLogo: { width: 30, height: 25, objectFit: 'contain', marginRight: 7 },
   title: { color: '#0f172a', fontSize: 20, fontWeight: 700, letterSpacing: 1.2 },
   status: {
     borderRadius: 3,
@@ -152,10 +155,13 @@ const resolveAssetUrl = value => {
   return base ? `${base.replace(/\/$/, '')}${url}` : url
 }
 
-export const InvoicePdfHeader = ({ title, status, rowStyle }) => (
+export const InvoicePdfHeader = ({ title, status, rowStyle, branding }) => (
   <View style={[styles.header, rowStyle]} wrap={false}>
-    <Text style={styles.title}>{title}</Text>
-    <Text style={styles.status}>{display(status)}</Text>
+    <View style={[styles.headerTitle, rowStyle]}>
+      <Image src={branding.logoUrl} style={styles.headerLogo} />
+      <Text style={[styles.title, { color: branding.primary }]}>{title}</Text>
+    </View>
+    <Text style={[styles.status, { backgroundColor: branding.secondary, color: '#ffffff' }]}>{display(status)}</Text>
   </View>
 )
 
@@ -171,6 +177,7 @@ const InvoicePdf = ({ invoice, setup = {}, locale = 'en', dictionary = {} }) => 
   const baseCurrency = setup.currency_code || 'AFN'
   const remaining = invoice.status?.value === 'PAID' ? 0 : invoice.remaining_balance
   const items = invoiceType === 'DIRECT' ? invoice.items || [] : [invoice]
+  const branding = getPdfBranding(setup)
 
   const bankDetails = [
     setup.bank_name && `${labels.bankName}: ${setup.bank_name}`,
@@ -201,8 +208,13 @@ const InvoicePdf = ({ invoice, setup = {}, locale = 'en', dictionary = {} }) => 
           style={styles.letterhead}
         />
         <View style={styles.body}>
-          <InvoicePdfHeader title={labels.invoice || 'INVOICE'} status={status} rowStyle={rowStyle} />
-          <View style={[styles.metaGrid, rowStyle]} wrap={false}>
+          <InvoicePdfHeader
+            title={labels.invoice || 'INVOICE'}
+            status={status}
+            rowStyle={rowStyle}
+            branding={branding}
+          />
+          <View style={[styles.metaGrid, rowStyle, { borderColor: branding.primary }]} wrap={false}>
             {[
               [fields.invoiceNumber, invoice.invoice_number],
               [fields.issueDate, date(invoice.issued_date, locale)],
@@ -210,16 +222,23 @@ const InvoicePdf = ({ invoice, setup = {}, locale = 'en', dictionary = {} }) => 
               [fields.status, status],
               ...(invoiceType === 'CONTRACT' ? [[labels.associatedContract, invoice.contract?.contract_number]] : [])
             ].map(([label, value]) => (
-              <View key={label} style={styles.meta}>
+              <View
+                key={label}
+                style={[styles.meta, { borderColor: branding.primary, backgroundColor: branding.primaryTint }]}
+              >
                 <Text style={styles.metaLabel}>{display(label)}</Text>
                 <Text style={styles.metaValue}>{display(value)}</Text>
               </View>
             ))}
           </View>
-          <Text style={styles.sectionTitle}>{labels.billingInformation || labels.billTo || 'Billing Information'}</Text>
+          <Text style={[styles.sectionTitle, { color: branding.primary }]}>
+            {labels.billingInformation || labels.billTo || 'Billing Information'}
+          </Text>
           <View style={[styles.partyRow, rowStyle]} wrap={false}>
             <View style={[styles.party, styles.partyFirst]}>
-              <Text style={styles.sectionTitle}>{labels.billedFrom || labels.from || 'Billed From'}</Text>
+              <Text style={[styles.sectionTitle, { color: branding.primary }]}>
+                {labels.billedFrom || labels.from || 'Billed From'}
+              </Text>
               <Text style={styles.partyName}>{display(setup.company_name || setup.app_name)}</Text>
               <Text style={styles.partyText}>{display(setup.company_address)}</Text>
               <Text style={styles.partyText}>
@@ -228,7 +247,7 @@ const InvoicePdf = ({ invoice, setup = {}, locale = 'en', dictionary = {} }) => 
               <Text style={styles.partyText}>{`${labels.taxId || 'Tax ID'}: ${display(setup.company_tax_id)}`}</Text>
             </View>
             <View style={styles.party}>
-              <Text style={styles.sectionTitle}>{labels.billTo || 'Billed To'}</Text>
+              <Text style={[styles.sectionTitle, { color: branding.primary }]}>{labels.billTo || 'Billed To'}</Text>
               <Text style={styles.partyName}>{display(invoice.client?.company_name)}</Text>
               <Text style={styles.partyText}>{display(invoice.client?.primary_contact_name)}</Text>
               <Text style={styles.partyText}>
@@ -238,13 +257,24 @@ const InvoicePdf = ({ invoice, setup = {}, locale = 'en', dictionary = {} }) => 
               <Text style={styles.partyText}>{`${labels.taxId || 'Tax ID'}: ${display(invoice.client?.tax_id)}`}</Text>
             </View>
           </View>
-          <Text style={styles.sectionTitle}>{labels.lineItems || labels.paymentBreakdown || 'Line Items'}</Text>
-          <View style={styles.table}>
+          <Text style={[styles.sectionTitle, { color: branding.primary }]}>
+            {labels.lineItems || labels.paymentBreakdown || 'Line Items'}
+          </Text>
+          <View style={[styles.table, { borderColor: branding.primary }]}>
             <View style={[styles.tableRow, rowStyle]}>
               {headers.map((header, index) => (
                 <Text
                   key={index}
-                  style={[styles.headerCell, { width: widths[index] }, index > 1 ? styles.amount : null]}
+                  style={[
+                    styles.headerCell,
+                    {
+                      width: widths[index],
+                      backgroundColor: branding.primaryTint,
+                      borderColor: branding.primary,
+                      color: branding.primary
+                    },
+                    index > 1 ? styles.amount : null
+                  ]}
                 >
                   {display(header)}
                 </Text>
@@ -288,7 +318,7 @@ const InvoicePdf = ({ invoice, setup = {}, locale = 'en', dictionary = {} }) => 
             })}
           </View>
           <View style={[styles.summaryArea, rowStyle]} wrap={false}>
-            <View style={styles.summary}>
+            <View style={[styles.summary, { borderColor: branding.primary }]}>
               {[
                 [
                   direct.subtotal || fields.totalInvoiceAmount,
@@ -305,7 +335,11 @@ const InvoicePdf = ({ invoice, setup = {}, locale = 'en', dictionary = {} }) => 
               ].map(([label, value], index, summary) => (
                 <View
                   key={label}
-                  style={[styles.summaryRow, rowStyle, index === summary.length - 1 ? styles.totalRow : null]}
+                  style={[
+                    styles.summaryRow,
+                    rowStyle,
+                    index === summary.length - 1 ? [styles.totalRow, { backgroundColor: branding.primary }] : null
+                  ]}
                 >
                   <Text>{display(label)}</Text>
                   <Text style={styles.amount}>{value}</Text>
@@ -313,8 +347,11 @@ const InvoicePdf = ({ invoice, setup = {}, locale = 'en', dictionary = {} }) => 
               ))}
             </View>
           </View>
-          <View style={styles.terms} wrap={false}>
-            <Text style={styles.sectionTitle}>
+          <View
+            style={[styles.terms, { borderColor: branding.primary, backgroundColor: branding.primaryTint }]}
+            wrap={false}
+          >
+            <Text style={[styles.sectionTitle, { color: branding.primary }]}>
               {labels.paymentInstructions || labels.paymentTerms || 'Payment Instructions'}
             </Text>
             <Text style={styles.termsText}>
@@ -323,7 +360,7 @@ const InvoicePdf = ({ invoice, setup = {}, locale = 'en', dictionary = {} }) => 
                 : `${labels.paymentReference || 'Please use the invoice number as your payment reference.'} ${display(invoice.invoice_number)}`}
             </Text>
           </View>
-          <View style={[styles.signatures, rowStyle]} wrap={false}>
+          <View style={[styles.signatures, rowStyle, { borderColor: branding.primary }]} wrap={false}>
             <View style={[styles.signature, styles.signatureFirst]}>
               <Text style={styles.signatureLine}>
                 {labels.authorizedSignature || labels.financeApproval || 'Authorized Signature'}
@@ -336,7 +373,7 @@ const InvoicePdf = ({ invoice, setup = {}, locale = 'en', dictionary = {} }) => 
             </View>
           </View>
         </View>
-        <View style={[styles.footer, rowStyle]} fixed>
+        <View style={[styles.footer, rowStyle, { borderColor: branding.primary }]} fixed>
           <Text>{labels.footer || 'Please reference the invoice number when making payment.'}</Text>
           <Text
             render={({ pageNumber, totalPages }) =>
