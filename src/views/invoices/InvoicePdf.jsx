@@ -24,14 +24,15 @@ const EMPTY_VALUE = '—'
 
 const styles = StyleSheet.create({
   page: {
-    paddingTop: 106,
-    paddingBottom: 70,
+    paddingTop: 112,
+    paddingBottom: 100,
     paddingHorizontal: 36,
     color: '#172033',
     fontSize: 8.5,
     lineHeight: 1.35
   },
   letterhead: { position: 'absolute', top: 0, left: 0, width: 595.28, height: 841.89, objectFit: 'fill' },
+  body: { flex: 1 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 },
   title: { color: '#0f172a', fontSize: 20, fontWeight: 700, letterSpacing: 1.2 },
   status: {
@@ -111,14 +112,14 @@ const styles = StyleSheet.create({
   totalRow: { backgroundColor: '#0f172a', color: '#ffffff', borderBottomWidth: 0 },
   terms: { borderWidth: 0.5, borderColor: '#cbd5e1', padding: 7, marginBottom: 12 },
   termsText: { color: '#475569', fontSize: 7.4, lineHeight: 1.5 },
-  signatures: { flexDirection: 'row', borderTopWidth: 0.5, borderColor: '#cbd5e1', paddingTop: 10, marginTop: 8 },
+  signatures: { flexDirection: 'row', borderTopWidth: 0.5, borderColor: '#cbd5e1', paddingTop: 10, marginTop: 'auto' },
   signature: { width: '50%', minHeight: 45 },
   signatureFirst: { paddingRight: 18 },
   signatureSecond: { paddingLeft: 18 },
   signatureLine: { borderTopWidth: 0.5, borderColor: '#64748b', paddingTop: 4, color: '#475569', fontSize: 7.2 },
   footer: {
     position: 'absolute',
-    bottom: 27,
+    bottom: 31,
     left: 36,
     right: 36,
     borderTopWidth: 0.5,
@@ -199,132 +200,140 @@ const InvoicePdf = ({ invoice, setup = {}, locale = 'en', dictionary = {} }) => 
           src={resolveAssetUrl(setup.letterhead_url || setup.company_letterhead_url)}
           style={styles.letterhead}
         />
-        <InvoicePdfHeader title={labels.invoice || 'INVOICE'} status={status} rowStyle={rowStyle} />
-        <View style={[styles.metaGrid, rowStyle]} wrap={false}>
-          {[
-            [fields.invoiceNumber, invoice.invoice_number],
-            [fields.issueDate, date(invoice.issued_date, locale)],
-            [fields.dueDate, date(invoice.due_date, locale)],
-            [fields.status, status],
-            ...(invoiceType === 'CONTRACT' ? [[labels.associatedContract, invoice.contract?.contract_number]] : [])
-          ].map(([label, value]) => (
-            <View key={label} style={styles.meta}>
-              <Text style={styles.metaLabel}>{display(label)}</Text>
-              <Text style={styles.metaValue}>{display(value)}</Text>
-            </View>
-          ))}
-        </View>
-        <Text style={styles.sectionTitle}>{labels.billingInformation || labels.billTo || 'Billing Information'}</Text>
-        <View style={[styles.partyRow, rowStyle]} wrap={false}>
-          <View style={[styles.party, styles.partyFirst]}>
-            <Text style={styles.sectionTitle}>{labels.billedFrom || labels.from || 'Billed From'}</Text>
-            <Text style={styles.partyName}>{display(setup.company_name || setup.app_name)}</Text>
-            <Text style={styles.partyText}>{display(setup.company_address)}</Text>
-            <Text style={styles.partyText}>
-              {[setup.company_email, setup.company_phone].filter(Boolean).join(' · ') || EMPTY_VALUE}
-            </Text>
-            <Text style={styles.partyText}>{`${labels.taxId || 'Tax ID'}: ${display(setup.company_tax_id)}`}</Text>
-          </View>
-          <View style={styles.party}>
-            <Text style={styles.sectionTitle}>{labels.billTo || 'Billed To'}</Text>
-            <Text style={styles.partyName}>{display(invoice.client?.company_name)}</Text>
-            <Text style={styles.partyText}>{display(invoice.client?.primary_contact_name)}</Text>
-            <Text style={styles.partyText}>
-              {[invoice.client?.email, invoice.client?.phone].filter(Boolean).join(' · ') || EMPTY_VALUE}
-            </Text>
-            <Text style={styles.partyText}>{display(invoice.client?.address)}</Text>
-            <Text style={styles.partyText}>{`${labels.taxId || 'Tax ID'}: ${display(invoice.client?.tax_id)}`}</Text>
-          </View>
-        </View>
-        <Text style={styles.sectionTitle}>{labels.lineItems || labels.paymentBreakdown || 'Line Items'}</Text>
-        <View style={styles.table}>
-          <View style={[styles.tableRow, rowStyle]}>
-            {headers.map((header, index) => (
-              <Text key={index} style={[styles.headerCell, { width: widths[index] }, index > 1 ? styles.amount : null]}>
-                {display(header)}
-              </Text>
-            ))}
-          </View>
-          {items.map((item, index) => {
-            const values =
-              invoiceType === 'DIRECT'
-                ? [
-                    index + 1,
-                    item.description,
-                    item.quantity,
-                    formatCurrency(item.unit_price, locale, invoice.currency),
-                    formatCurrency(item.total_amount, locale, invoice.currency)
-                  ]
-                : [
-                    1,
-                    `${invoice.contract?.title || EMPTY_VALUE} (${labels.invoiceInstallment || 'Installment'})`,
-                    date(invoice.due_date, locale),
-                    invoice.currency,
-                    formatCurrency(invoice.amount, locale, invoice.currency)
-                  ]
-
-            return (
-              <View key={item.id || index} style={[styles.tableRow, rowStyle]} wrap={false}>
-                {values.map((value, cellIndex) => (
-                  <Text
-                    key={cellIndex}
-                    style={[
-                      styles.cell,
-                      index % 2 ? styles.evenCell : null,
-                      { width: widths[cellIndex] },
-                      cellIndex === 0 ? { textAlign: 'center' } : cellIndex > 1 ? styles.amount : null
-                    ]}
-                  >
-                    {display(value)}
-                  </Text>
-                ))}
-              </View>
-            )
-          })}
-        </View>
-        <View style={[styles.summaryArea, rowStyle]} wrap={false}>
-          <View style={styles.summary}>
+        <View style={styles.body}>
+          <InvoicePdfHeader title={labels.invoice || 'INVOICE'} status={status} rowStyle={rowStyle} />
+          <View style={[styles.metaGrid, rowStyle]} wrap={false}>
             {[
-              [direct.subtotal || fields.totalInvoiceAmount, formatCurrency(invoice.amount, locale, invoice.currency)],
-              ...(invoice.currency !== baseCurrency
-                ? [[labels.baseEquivalent, formatCurrency(invoice.amount_base, locale, baseCurrency)]]
-                : []),
-              [
-                direct.grandTotal || labels.total || 'Grand Total',
-                formatCurrency(invoice.amount, locale, invoice.currency)
-              ],
-              [labels.amountDue || fields.remainingBalance, formatCurrency(remaining, locale, invoice.currency)]
-            ].map(([label, value], index, summary) => (
-              <View
-                key={label}
-                style={[styles.summaryRow, rowStyle, index === summary.length - 1 ? styles.totalRow : null]}
-              >
-                <Text>{display(label)}</Text>
-                <Text style={styles.amount}>{value}</Text>
+              [fields.invoiceNumber, invoice.invoice_number],
+              [fields.issueDate, date(invoice.issued_date, locale)],
+              [fields.dueDate, date(invoice.due_date, locale)],
+              [fields.status, status],
+              ...(invoiceType === 'CONTRACT' ? [[labels.associatedContract, invoice.contract?.contract_number]] : [])
+            ].map(([label, value]) => (
+              <View key={label} style={styles.meta}>
+                <Text style={styles.metaLabel}>{display(label)}</Text>
+                <Text style={styles.metaValue}>{display(value)}</Text>
               </View>
             ))}
           </View>
-        </View>
-        <View style={styles.terms} wrap={false}>
-          <Text style={styles.sectionTitle}>
-            {labels.paymentInstructions || labels.paymentTerms || 'Payment Instructions'}
-          </Text>
-          <Text style={styles.termsText}>
-            {bankDetails.length
-              ? bankDetails.join(' · ')
-              : `${labels.paymentReference || 'Please use the invoice number as your payment reference.'} ${display(invoice.invoice_number)}`}
-          </Text>
-        </View>
-        <View style={[styles.signatures, rowStyle]} wrap={false}>
-          <View style={[styles.signature, styles.signatureFirst]}>
-            <Text style={styles.signatureLine}>
-              {labels.authorizedSignature || labels.financeApproval || 'Authorized Signature'}
+          <Text style={styles.sectionTitle}>{labels.billingInformation || labels.billTo || 'Billing Information'}</Text>
+          <View style={[styles.partyRow, rowStyle]} wrap={false}>
+            <View style={[styles.party, styles.partyFirst]}>
+              <Text style={styles.sectionTitle}>{labels.billedFrom || labels.from || 'Billed From'}</Text>
+              <Text style={styles.partyName}>{display(setup.company_name || setup.app_name)}</Text>
+              <Text style={styles.partyText}>{display(setup.company_address)}</Text>
+              <Text style={styles.partyText}>
+                {[setup.company_email, setup.company_phone].filter(Boolean).join(' · ') || EMPTY_VALUE}
+              </Text>
+              <Text style={styles.partyText}>{`${labels.taxId || 'Tax ID'}: ${display(setup.company_tax_id)}`}</Text>
+            </View>
+            <View style={styles.party}>
+              <Text style={styles.sectionTitle}>{labels.billTo || 'Billed To'}</Text>
+              <Text style={styles.partyName}>{display(invoice.client?.company_name)}</Text>
+              <Text style={styles.partyText}>{display(invoice.client?.primary_contact_name)}</Text>
+              <Text style={styles.partyText}>
+                {[invoice.client?.email, invoice.client?.phone].filter(Boolean).join(' · ') || EMPTY_VALUE}
+              </Text>
+              <Text style={styles.partyText}>{display(invoice.client?.address)}</Text>
+              <Text style={styles.partyText}>{`${labels.taxId || 'Tax ID'}: ${display(invoice.client?.tax_id)}`}</Text>
+            </View>
+          </View>
+          <Text style={styles.sectionTitle}>{labels.lineItems || labels.paymentBreakdown || 'Line Items'}</Text>
+          <View style={styles.table}>
+            <View style={[styles.tableRow, rowStyle]}>
+              {headers.map((header, index) => (
+                <Text
+                  key={index}
+                  style={[styles.headerCell, { width: widths[index] }, index > 1 ? styles.amount : null]}
+                >
+                  {display(header)}
+                </Text>
+              ))}
+            </View>
+            {items.map((item, index) => {
+              const values =
+                invoiceType === 'DIRECT'
+                  ? [
+                      index + 1,
+                      item.description,
+                      item.quantity,
+                      formatCurrency(item.unit_price, locale, invoice.currency),
+                      formatCurrency(item.total_amount, locale, invoice.currency)
+                    ]
+                  : [
+                      1,
+                      `${invoice.contract?.title || EMPTY_VALUE} (${labels.invoiceInstallment || 'Installment'})`,
+                      date(invoice.due_date, locale),
+                      invoice.currency,
+                      formatCurrency(invoice.amount, locale, invoice.currency)
+                    ]
+
+              return (
+                <View key={item.id || index} style={[styles.tableRow, rowStyle]} wrap={false}>
+                  {values.map((value, cellIndex) => (
+                    <Text
+                      key={cellIndex}
+                      style={[
+                        styles.cell,
+                        index % 2 ? styles.evenCell : null,
+                        { width: widths[cellIndex] },
+                        cellIndex === 0 ? { textAlign: 'center' } : cellIndex > 1 ? styles.amount : null
+                      ]}
+                    >
+                      {display(value)}
+                    </Text>
+                  ))}
+                </View>
+              )
+            })}
+          </View>
+          <View style={[styles.summaryArea, rowStyle]} wrap={false}>
+            <View style={styles.summary}>
+              {[
+                [
+                  direct.subtotal || fields.totalInvoiceAmount,
+                  formatCurrency(invoice.amount, locale, invoice.currency)
+                ],
+                ...(invoice.currency !== baseCurrency
+                  ? [[labels.baseEquivalent, formatCurrency(invoice.amount_base, locale, baseCurrency)]]
+                  : []),
+                [
+                  direct.grandTotal || labels.total || 'Grand Total',
+                  formatCurrency(invoice.amount, locale, invoice.currency)
+                ],
+                [labels.amountDue || fields.remainingBalance, formatCurrency(remaining, locale, invoice.currency)]
+              ].map(([label, value], index, summary) => (
+                <View
+                  key={label}
+                  style={[styles.summaryRow, rowStyle, index === summary.length - 1 ? styles.totalRow : null]}
+                >
+                  <Text>{display(label)}</Text>
+                  <Text style={styles.amount}>{value}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+          <View style={styles.terms} wrap={false}>
+            <Text style={styles.sectionTitle}>
+              {labels.paymentInstructions || labels.paymentTerms || 'Payment Instructions'}
+            </Text>
+            <Text style={styles.termsText}>
+              {bankDetails.length
+                ? bankDetails.join(' · ')
+                : `${labels.paymentReference || 'Please use the invoice number as your payment reference.'} ${display(invoice.invoice_number)}`}
             </Text>
           </View>
-          <View style={[styles.signature, styles.signatureSecond]}>
-            <Text style={styles.signatureLine}>
-              {labels.clientAcceptance || labels.clientAcknowledgment || 'Client Acceptance'}
-            </Text>
+          <View style={[styles.signatures, rowStyle]} wrap={false}>
+            <View style={[styles.signature, styles.signatureFirst]}>
+              <Text style={styles.signatureLine}>
+                {labels.authorizedSignature || labels.financeApproval || 'Authorized Signature'}
+              </Text>
+            </View>
+            <View style={[styles.signature, styles.signatureSecond]}>
+              <Text style={styles.signatureLine}>
+                {labels.clientAcceptance || labels.clientAcknowledgment || 'Client Acceptance'}
+              </Text>
+            </View>
           </View>
         </View>
         <View style={[styles.footer, rowStyle]} fixed>
