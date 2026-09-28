@@ -3159,6 +3159,11 @@
       "directInvoices": "مستقیم صورتحسابونه",
       "directSales": "مستقیم پلور"
     },
+    "tabs": {
+      "general": "صورتحساب او پېرودونکی",
+      "services": "خدمتونه او توکي",
+      "financial": "مبلغونه او حالت"
+    },
     "direct": {
       "invoiceDescription": "له قرارداد پرته د توکو صورتحساب جوړ کړئ.",
       "selectClient": "پېرودونکی وټاکئ",
@@ -3169,6 +3174,7 @@
       "contactName": "د اړیکې نوم",
       "email": "برېښنالیک",
       "phone": "تلیفون",
+      "clientDetails": "د ټاکل شوي پېرودونکي معلومات",
       "services": "خدمتونه / توکي",
       "servicesHelp": "هر خدمت یا سپارنه په جلا کرښه کې ورزیاته کړئ.",
       "addService": "خدمت ورزیات کړئ",
@@ -3178,7 +3184,6 @@
       "unitPrice": "د واحد بیه",
       "rowTotal": "د کرښې ټول",
       "subtotal": "فرعي ټول",
-      "taxZero": "مالیه (۰٪)",
       "grandTotal": "ټولیزه اندازه"
     },
     "kpis": {

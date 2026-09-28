@@ -39,6 +39,8 @@ const EMPTY_CLIENT = {
   notes: ''
 }
 
+const SectionTitle = ({ children }) => children
+
 const addDays = (value, days) => {
   const date = new Date(`${value}T00:00:00.000Z`)
 
@@ -112,6 +114,7 @@ const InvoiceFormDrawer = ({ open, invoice, invoiceType = 'CONTRACT', options, l
 
   const {
     control,
+    clearErrors,
     handleSubmit,
     reset,
     setError,
@@ -119,7 +122,9 @@ const InvoiceFormDrawer = ({ open, invoice, invoiceType = 'CONTRACT', options, l
     formState: { errors, isSubmitting }
   } = useForm({
     resolver: valibotResolver(createInvoiceSchema(dictionary.validation)),
-    defaultValues: emptyValues(options, resolvedInvoiceType)
+    defaultValues: emptyValues(options, resolvedInvoiceType),
+    mode: 'onBlur',
+    reValidateMode: 'onChange'
   })
 
   const { fields: itemFields, append, remove } = useFieldArray({ control, name: 'items' })
@@ -129,6 +134,7 @@ const InvoiceFormDrawer = ({ open, invoice, invoiceType = 'CONTRACT', options, l
   const issuedDate = useWatch({ control, name: 'issued_date' })
   const dueDate = useWatch({ control, name: 'due_date' })
   const selectedClientId = useWatch({ control, name: 'client_id' })
+  const quickClientValues = useWatch({ control, name: 'new_client' })
   const watchedItemsValue = useWatch({ control, name: 'items' })
   const watchedItems = useMemo(() => watchedItemsValue || [], [watchedItemsValue])
   const durationHelperText = getContractDurationHelperText(issuedDate, dueDate)
@@ -148,8 +154,7 @@ const InvoiceFormDrawer = ({ open, invoice, invoiceType = 'CONTRACT', options, l
     [contractAmount, isDirect, watchedItems]
   )
 
-  const taxAmount = 0
-  const grandTotal = subtotal + taxAmount
+  const grandTotal = subtotal
 
   const amountBase = useMemo(
     () => convertToBaseCurrency(grandTotal, currency, toFiniteNumber(exchangeRate), options.baseCurrency),
@@ -209,10 +214,11 @@ const InvoiceFormDrawer = ({ open, invoice, invoiceType = 'CONTRACT', options, l
     const nextValue = !quickAddClient
 
     setQuickAddClient(nextValue)
-    setValue('client_id', '', { shouldDirty: true, shouldValidate: true })
+    clearErrors(['client_id', 'new_client'])
+    setValue('client_id', '', { shouldDirty: true, shouldValidate: false })
     setValue('new_client', nextValue ? { ...EMPTY_CLIENT } : undefined, {
       shouldDirty: true,
-      shouldValidate: true
+      shouldValidate: false
     })
   }
 
@@ -257,11 +263,25 @@ const InvoiceFormDrawer = ({ open, invoice, invoiceType = 'CONTRACT', options, l
   }
 
   const directClientFields = [
-    ['company_name', dictionary.direct.companyName, 'text'],
     ['primary_contact_name', dictionary.direct.contactName, 'text'],
+    ['company_name', dictionary.direct.companyName, 'text'],
     ['email', dictionary.direct.email, 'email'],
     ['phone', dictionary.direct.phone, 'tel']
   ]
+
+  const displayedClient = quickAddClient
+    ? {
+        company_name: quickClientValues?.company_name,
+        contact_person: quickClientValues?.primary_contact_name,
+        email: quickClientValues?.email,
+        phone: quickClientValues?.phone
+      }
+    : client
+
+  const showClientDetails = Boolean(
+    selectedClientId ||
+      (quickAddClient && Object.values(displayedClient).some(value => typeof value === 'string' && value.trim()))
+  )
 
   const submitDisabled = isSubmitting || (isDirect ? !selectedClientId && !quickAddClient : !selectedClientId)
 
@@ -293,6 +313,7 @@ const InvoiceFormDrawer = ({ open, invoice, invoiceType = 'CONTRACT', options, l
             dictionary.tabs?.financial || 'Amounts and status'
           ]}
         >
+          <SectionTitle>{dictionary.tabs.general}</SectionTitle>
           {isDirect ? (
             <div className='col-span-12 flex flex-col gap-3'>
               <Controller
@@ -304,7 +325,11 @@ const InvoiceFormDrawer = ({ open, invoice, invoiceType = 'CONTRACT', options, l
                     value={clientOptions.find(option => option.id === clientField.value) || null}
                     disabled={hasPayments || quickAddClient}
                     onChange={(_, value) => clientField.onChange(value?.id || '')}
-                    getOptionLabel={option => option.company_name}
+                    getOptionLabel={option =>
+                      [option.company_name, option.contact_person || option.primary_contact_name]
+                        .filter(Boolean)
+                        .join(' • ')
+                    }
                     isOptionEqualToValue={(option, value) => option.id === value.id}
                     filterOptions={(clientOptions, state) => {
                       const query = state.inputValue.toLowerCase().trim()
@@ -319,14 +344,11 @@ const InvoiceFormDrawer = ({ open, invoice, invoiceType = 'CONTRACT', options, l
                     }}
                     renderOption={(props, option) => (
                       <li {...props} key={option.id}>
-                        <div className='min-is-0'>
-                          <Typography variant='body2' className='truncate font-medium'>
-                            {option.company_name}
-                          </Typography>
-                          <Typography variant='caption' color='text.secondary' className='block truncate'>
-                            {[option.contact_person, option.email, option.phone].filter(Boolean).join(' · ')}
-                          </Typography>
-                        </div>
+                        <Typography variant='body2' className='truncate font-medium'>
+                          {[option.company_name, option.contact_person || option.primary_contact_name]
+                            .filter(Boolean)
+                            .join(' • ')}
+                        </Typography>
                       </li>
                     )}
                     renderInput={params => (
@@ -356,7 +378,7 @@ const InvoiceFormDrawer = ({ open, invoice, invoiceType = 'CONTRACT', options, l
                 </div>
               )}
               {quickAddClient && (
-                <div className='grid grid-cols-12 gap-3 rounded border border-divider bg-actionHover p-4 [&>*]:col-span-12 sm:[&>*]:col-span-6'>
+                <div className='grid grid-cols-12 gap-3 rounded-lg border border-divider bg-actionHover p-4 [&>*]:col-span-12 sm:[&>*]:col-span-6'>
                   {directClientFields.map(([name, label, type]) => (
                     <Controller
                       key={name}
@@ -375,6 +397,30 @@ const InvoiceFormDrawer = ({ open, invoice, invoiceType = 'CONTRACT', options, l
                       )}
                     />
                   ))}
+                </div>
+              )}
+              {showClientDetails && (
+                <div className='rounded-lg border border-divider bg-paper p-4 shadow-sm'>
+                  <Typography variant='subtitle2' className='mb-3'>
+                    {dictionary.direct.clientDetails}
+                  </Typography>
+                  <div className='grid grid-cols-1 gap-x-5 gap-y-3 sm:grid-cols-2'>
+                    {[
+                      [dictionary.direct.companyName, displayedClient.company_name],
+                      [dictionary.direct.contactName, displayedClient.contact_person || displayedClient.primary_contact_name],
+                      [dictionary.direct.email, displayedClient.email],
+                      [dictionary.direct.phone, displayedClient.phone]
+                    ].map(([label, value]) => (
+                      <div key={label} className='min-is-0'>
+                        <Typography variant='caption' color='text.secondary' className='block'>
+                          {label}
+                        </Typography>
+                        <Typography variant='body2' className='truncate font-medium' dir='auto'>
+                          {value || '—'}
+                        </Typography>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
@@ -424,6 +470,7 @@ const InvoiceFormDrawer = ({ open, invoice, invoiceType = 'CONTRACT', options, l
             </div>
           )}
 
+          {isDirect && <SectionTitle>{dictionary.tabs.services}</SectionTitle>}
           {isDirect && (
             <div className='col-span-12 flex flex-col gap-3'>
               <div className='flex flex-wrap items-center justify-between gap-2'>
@@ -452,7 +499,7 @@ const InvoiceFormDrawer = ({ open, invoice, invoiceType = 'CONTRACT', options, l
                   return (
                     <div
                       key={item.id}
-                      className='grid grid-cols-12 items-start gap-3 rounded border border-divider p-3'
+                      className='grid grid-cols-12 items-start gap-3 rounded-lg border border-divider bg-paper p-4 shadow-sm transition-[border-color,box-shadow] hover:border-primary/30 hover:shadow-md'
                     >
                       <Controller
                         name={`items.${index}.description`}
@@ -464,7 +511,7 @@ const InvoiceFormDrawer = ({ open, invoice, invoiceType = 'CONTRACT', options, l
                             disabled={hasPayments}
                             value={itemField.value || ''}
                             label={dictionary.direct.serviceName}
-                            className='col-span-12 md:col-span-5'
+                            className='col-span-12'
                             error={Boolean(errors.items?.[index]?.description)}
                             helperText={errors.items?.[index]?.description?.message}
                           />
@@ -481,7 +528,7 @@ const InvoiceFormDrawer = ({ open, invoice, invoiceType = 'CONTRACT', options, l
                             type='number'
                             value={itemField.value || ''}
                             label={dictionary.direct.quantity}
-                            className='col-span-6 md:col-span-2'
+                            className='col-span-6'
                             inputProps={{ min: 0.01, step: '0.01' }}
                             error={Boolean(errors.items?.[index]?.quantity)}
                             helperText={errors.items?.[index]?.quantity?.message}
@@ -499,14 +546,14 @@ const InvoiceFormDrawer = ({ open, invoice, invoiceType = 'CONTRACT', options, l
                             type='number'
                             value={itemField.value || ''}
                             label={dictionary.direct.unitPrice}
-                            className='col-span-6 md:col-span-2'
+                            className='col-span-6'
                             inputProps={{ min: 0.01, step: '0.01' }}
                             error={Boolean(errors.items?.[index]?.unit_price)}
                             helperText={errors.items?.[index]?.unit_price?.message}
                           />
                         )}
                       />
-                      <div className='col-span-10 flex min-h-10 flex-col justify-center md:col-span-2'>
+                      <div className='col-span-6 flex min-h-10 flex-col justify-center'>
                         <Typography variant='caption' color='text.secondary'>
                           {dictionary.direct.rowTotal}
                         </Typography>
@@ -514,7 +561,7 @@ const InvoiceFormDrawer = ({ open, invoice, invoiceType = 'CONTRACT', options, l
                           {formatCurrency(rowTotal, locale, currency)}
                         </Typography>
                       </div>
-                      <div className='col-span-2 flex justify-end md:col-span-1'>
+                      <div className='col-span-6 flex min-h-10 items-end justify-end'>
                         <IconButton
                           color='error'
                           disabled={hasPayments || itemFields.length === 1}
@@ -536,11 +583,12 @@ const InvoiceFormDrawer = ({ open, invoice, invoiceType = 'CONTRACT', options, l
             </div>
           )}
 
+          {!isDirect && <SectionTitle>{dictionary.tabs.financial}</SectionTitle>}
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 sm:[&>*]:col-span-6 md:[&>*]:col-span-4'>
             {!isDirect &&
               field('amount', dictionary.fields.amount, {
                 type: 'number',
-                disabled: hasPayments,
+                disabled: true,
                 inputProps: { min: 0, step: '0.01' }
               })}
             <Controller
@@ -551,7 +599,7 @@ const InvoiceFormDrawer = ({ open, invoice, invoiceType = 'CONTRACT', options, l
                   {...currencyField}
                   select
                   required
-                  disabled={hasPayments}
+                  disabled={hasPayments || !isDirect}
                   value={currencyField.value || options.baseCurrency || 'AFN'}
                   label={dictionary.fields.currency}
                   error={Boolean(errors.currency)}
@@ -564,20 +612,17 @@ const InvoiceFormDrawer = ({ open, invoice, invoiceType = 'CONTRACT', options, l
             />
             {field('exchange_rate', dictionary.fields.exchangeRate, {
               type: 'number',
-              disabled: hasPayments,
+              disabled: hasPayments || !isDirect,
               inputProps: { min: 0, step: '0.0001' }
             })}
           </div>
 
+          {isDirect && <SectionTitle>{dictionary.tabs.financial}</SectionTitle>}
           {isDirect ? (
             <div className='col-span-12 ms-auto w-full max-w-md rounded border border-primary/20 bg-primaryLighter p-4'>
               <div className='flex justify-between gap-4 py-1'>
                 <Typography color='text.secondary'>{dictionary.direct.subtotal}</Typography>
                 <Typography className='font-medium'>{formatCurrency(subtotal, locale, currency)}</Typography>
-              </div>
-              <div className='flex justify-between gap-4 py-1'>
-                <Typography color='text.secondary'>{dictionary.direct.taxZero}</Typography>
-                <Typography className='font-medium'>{formatCurrency(taxAmount, locale, currency)}</Typography>
               </div>
               <div className='mt-2 flex justify-between gap-4 border-bs border-primary/20 pt-3'>
                 <Typography variant='subtitle1'>{dictionary.direct.grandTotal}</Typography>

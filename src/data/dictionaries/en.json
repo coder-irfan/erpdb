@@ -3159,6 +3159,11 @@
       "directInvoices": "Direct Invoices",
       "directSales": "Direct Sales"
     },
+    "tabs": {
+      "general": "Invoice & Client",
+      "services": "Services & Items",
+      "financial": "Amounts & Status"
+    },
     "direct": {
       "invoiceDescription": "Create an itemized invoice without a contract.",
       "selectClient": "Select Client",
@@ -3169,6 +3174,7 @@
       "contactName": "Contact Name",
       "email": "Email",
       "phone": "Phone",
+      "clientDetails": "Selected Client Details",
       "services": "Services / Items",
       "servicesHelp": "Add each service or deliverable as a separate line.",
       "addService": "Add Service",
@@ -3178,7 +3184,6 @@
       "unitPrice": "Unit Price",
       "rowTotal": "Row Total",
       "subtotal": "Subtotal",
-      "taxZero": "Tax (0%)",
       "grandTotal": "Grand Total"
     },
     "kpis": {

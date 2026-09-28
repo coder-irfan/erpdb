@@ -3159,6 +3159,11 @@
       "directInvoices": "فاکتورهای مستقیم",
       "directSales": "فروش مستقیم"
     },
+    "tabs": {
+      "general": "فاکتور و مشتری",
+      "services": "خدمات و اقلام",
+      "financial": "مبالغ و وضعیت"
+    },
     "direct": {
       "invoiceDescription": "فاکتور اقلام را بدون قرارداد ایجاد کنید.",
       "selectClient": "انتخاب مشتری",
@@ -3169,6 +3174,7 @@
       "contactName": "نام شخص تماس",
       "email": "ایمیل",
       "phone": "تلفن",
+      "clientDetails": "جزئیات مشتری انتخاب‌شده",
       "services": "خدمات / اقلام",
       "servicesHelp": "هر خدمت یا محصول را در یک ردیف جداگانه اضافه کنید.",
       "addService": "افزودن خدمت",
@@ -3178,7 +3184,6 @@
       "unitPrice": "قیمت واحد",
       "rowTotal": "مجموع ردیف",
       "subtotal": "جمع جزء",
-      "taxZero": "مالیات (۰٪)",
       "grandTotal": "مجموع کل"
     },
     "kpis": {

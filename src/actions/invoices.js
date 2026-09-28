@@ -292,7 +292,14 @@ const prepareInvoiceData = async (values, translations, currentInvoice = null) =
     !isDirect
       ? prisma.contract.findUnique({
           where: { id: values.contract_id },
-          select: { id: true, client_id: true, status: { select: { value: true } } }
+          select: {
+            id: true,
+            client_id: true,
+            total_amount: true,
+            currency: true,
+            exchange_rate: true,
+            status: { select: { value: true } }
+          }
         })
       : null,
     isDirect && existingClientId
@@ -348,7 +355,20 @@ const prepareInvoiceData = async (values, translations, currentInvoice = null) =
     return { success: false, error: translations.validation.paidViaPaymentOnly }
   }
 
-  const exchangeRate = toFiniteNumber(values.exchange_rate)
+  const preserveCurrentFinancials = !isDirect && currentInvoice && hasPostedSettlement(currentInvoice)
+
+  const currency = isDirect
+    ? values.currency
+    : preserveCurrentFinancials
+      ? currentInvoice.currency
+      : contract.currency
+
+  const exchangeRate = isDirect
+    ? toFiniteNumber(values.exchange_rate)
+    : preserveCurrentFinancials
+      ? toFiniteNumber(currentInvoice.exchange_rate)
+      : toFiniteNumber(contract.exchange_rate)
+
   const issuedDate = toUtcDateOnly(values.issued_date)
   const dueDate = toUtcDateOnly(values.due_date)
 
@@ -369,7 +389,9 @@ const prepareInvoiceData = async (values, translations, currentInvoice = null) =
 
   const amount = isDirect
     ? items.reduce((total, item) => total.add(item.total_amount), new Prisma.Decimal(0))
-    : new Prisma.Decimal(values.amount)
+    : preserveCurrentFinancials
+      ? currentInvoice.amount
+      : contract.total_amount
 
   if (
     amount.lte(0) ||
@@ -385,7 +407,7 @@ const prepareInvoiceData = async (values, translations, currentInvoice = null) =
   if (!issuedDate || !dueDate || dueDate < issuedDate)
     return { success: false, error: translations.validation.dateRangeInvalid }
 
-  const amountBase = convertToBaseCurrency(amount.toNumber(), values.currency, exchangeRate, SYSTEM_BASE_CURRENCY)
+  const amountBase = convertToBaseCurrency(amount.toNumber(), currency, exchangeRate, SYSTEM_BASE_CURRENCY)
 
   return {
     success: true,
@@ -397,7 +419,7 @@ const prepareInvoiceData = async (values, translations, currentInvoice = null) =
       contract_id: contract?.id || null,
       client_id: contract?.client_id || client?.id || null,
       amount,
-      currency: values.currency,
+      currency,
       exchange_rate: new Prisma.Decimal(exchangeRate),
       amount_base: new Prisma.Decimal(amountBase),
       issued_date: issuedDate,
@@ -518,8 +540,18 @@ export const getInvoices = async (payload = {}) => {
     ]
   }
 
-  const overdueWhere = { due_date: { lt: today }, status: { is: { value: { notIn: ['PAID', 'CANCELLED'] } } } }
-  const outstandingWhere = { status: { is: { value: { in: OUTSTANDING_STATUSES } } } }
+  const summaryTypeWhere = invoiceType ? { invoice_type: invoiceType } : {}
+
+  const overdueWhere = {
+    ...summaryTypeWhere,
+    due_date: { lt: today },
+    status: { is: { value: { notIn: ['PAID', 'CANCELLED'] } } }
+  }
+
+  const outstandingWhere = {
+    ...summaryTypeWhere,
+    status: { is: { value: { in: OUTSTANDING_STATUSES } } }
+  }
 
   try {
     const [totalCount, invoices, totalInvoiced, paid, overdue, outstanding, setup, statuses] =
@@ -533,14 +565,19 @@ export const getInvoices = async (payload = {}) => {
           take: limit
         }),
         prisma.contractinvoice.aggregate({
-          where: { status: { is: { value: { not: 'CANCELLED' } } } },
+          where: { ...summaryTypeWhere, status: { is: { value: { not: 'CANCELLED' } } } },
           _sum: { amount_base: true }
         }),
         prisma.financeincome.aggregate({
           where: {
             invoice_id: { not: null },
             status: 'PAID',
-            invoice: { is: { status: { is: { value: { not: 'CANCELLED' } } } } }
+            invoice: {
+              is: {
+                ...summaryTypeWhere,
+                status: { is: { value: { not: 'CANCELLED' } } }
+              }
+            }
           },
           _sum: { amount_base: true }
         }),

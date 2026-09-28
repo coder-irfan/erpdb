@@ -381,7 +381,7 @@ const InvoicesView = ({ locale, dictionary, setup, canCreate, canUpdate, canChan
           <Button
             variant='outlined'
             color='primary'
-            className='justify-start p-4 text-start'
+            className='justify-start rounded-lg border-primary/30 bg-primaryLighter/20 p-5 text-start shadow-sm transition-[border-color,box-shadow,background-color] hover:border-primary hover:bg-primaryLighter/50 hover:shadow-md'
             onClick={() => selectCreateType('CONTRACT')}
           >
             <span className='flex items-start gap-3 normal-case'>
@@ -399,7 +399,7 @@ const InvoicesView = ({ locale, dictionary, setup, canCreate, canUpdate, canChan
           <Button
             variant='outlined'
             color='info'
-            className='justify-start p-4 text-start'
+            className='justify-start rounded-lg border-info/30 bg-infoLighter/20 p-5 text-start shadow-sm transition-[border-color,box-shadow,background-color] hover:border-info hover:bg-infoLighter/50 hover:shadow-md'
             onClick={() => selectCreateType('DIRECT')}
           >
             <span className='flex items-start gap-3 normal-case'>
