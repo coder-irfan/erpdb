@@ -592,7 +592,7 @@ const InvoiceFormDrawer = ({
             </div>
           )}
 
-          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 sm:[&>*]:col-span-6'>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 sm:[&>*]:col-span-6 md:[&>*]:col-span-4'>
             {!isDirect &&
               field('amount', dictionary.fields.amount, {
                 type: 'number',
