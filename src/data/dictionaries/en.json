@@ -3358,7 +3358,8 @@
       "dateRangeInvalid": "Due date must be on or after the issue date.",
       "fullPaymentRequired": "Payment amount cannot exceed the remaining invoice balance.",
       "itemsRequired": "Add at least one invoice item.",
-      "descriptionTooLong": "Item descriptions must not exceed 191 characters."
+      "descriptionTooLong": "Item descriptions must not exceed 191 characters.",
+      "quickClientEmailExists": "A CRM client with this email address already exists."
     }
   },
   "inventoryManagement": {

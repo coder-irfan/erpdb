@@ -408,21 +408,34 @@ const prepareInvoiceData = async (values, translations, currentInvoice = null) =
 }
 
 const createQuickClient = async (transaction, values, actorUserId) => {
-  const client = await transaction.crmclient.create({
-    data: {
-      company_name: cleanText(values.company_name),
-      primary_contact_name: cleanText(values.primary_contact_name),
-      email: values.email.toLowerCase(),
-      phone: cleanText(values.phone),
-      address: cleanText(values.address) || null,
-      country_id: values.country_id || null,
-      tax_id: cleanText(values.tax_number) || null,
-      account_manager_id: values.account_manager_id || null,
-      status: values.status,
-      notes: cleanText(values.notes) || null
-    },
-    select: { id: true }
-  })
+  let client
+
+  try {
+    client = await transaction.crmclient.create({
+      data: {
+        company_name: cleanText(values.company_name),
+        primary_contact_name: cleanText(values.primary_contact_name),
+        email: values.email.toLowerCase(),
+        phone: cleanText(values.phone),
+        address: cleanText(values.address) || null,
+        country_id: values.country_id || null,
+        tax_id: cleanText(values.tax_number) || null,
+        account_manager_id: values.account_manager_id || null,
+        status: values.status,
+        notes: cleanText(values.notes) || null
+      },
+      select: { id: true }
+    })
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+      const duplicateError = new Error('QUICK_CLIENT_EMAIL_EXISTS')
+
+      duplicateError.code = 'QUICK_CLIENT_EMAIL_EXISTS'
+      throw duplicateError
+    }
+
+    throw error
+  }
 
   await transaction.auditlog.create({
     data: {
@@ -739,6 +752,15 @@ export const createInvoice = async (payload = {}) => {
       }
     }
 
+    if (error?.code === 'QUICK_CLIENT_EMAIL_EXISTS') {
+      return {
+        success: false,
+        code: error.code,
+        error: context.translations.validation.quickClientEmailExists,
+        fieldErrors: { 'new_client.email': context.translations.validation.quickClientEmailExists }
+      }
+    }
+
     if (error?.code === 'P2002')
       return { success: false, code: 'DUPLICATE', error: context.translations.messages.duplicate }
 
@@ -892,6 +914,15 @@ export const updateInvoice = async (id, payload = {}) => {
 
     if (error?.code === 'ACCOUNTING_LOCK_CHANGED') {
       return { success: false, code: 'PAYMENT_FIELDS_LOCKED', error: context.translations.messages.paidLocked }
+    }
+
+    if (error?.code === 'QUICK_CLIENT_EMAIL_EXISTS') {
+      return {
+        success: false,
+        code: error.code,
+        error: context.translations.validation.quickClientEmailExists,
+        fieldErrors: { 'new_client.email': context.translations.validation.quickClientEmailExists }
+      }
     }
 
     if (error?.code === 'P2002') {

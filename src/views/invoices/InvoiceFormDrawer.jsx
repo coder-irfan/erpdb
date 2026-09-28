@@ -114,6 +114,7 @@ const InvoiceFormDrawer = ({ open, invoice, invoiceType = 'CONTRACT', options, l
     control,
     handleSubmit,
     reset,
+    setError,
     setValue,
     formState: { errors, isSubmitting }
   } = useForm({
@@ -219,7 +220,14 @@ const InvoiceFormDrawer = ({ open, invoice, invoiceType = 'CONTRACT', options, l
     const payload = { ...values, invoice_type: resolvedInvoiceType, locale }
     const result = invoice ? await updateInvoice(invoice.id, payload) : await createInvoice(payload)
 
-    if (!result.success) return toast.error(result.error || dictionary.messages.operationFailed)
+    if (!result.success) {
+      Object.entries(result.fieldErrors || {}).forEach(([field, message]) => {
+        setError(field, { type: 'server', message })
+      })
+
+      return toast.error(result.error || dictionary.messages.operationFailed)
+    }
+
     toast.success(result.message)
     onClose()
     await onSaved()

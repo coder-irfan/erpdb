@@ -3358,7 +3358,8 @@
       "dateRangeInvalid": "د ورکړې نېټه باید د جوړېدو له نېټې سره برابره یا وروسته وي.",
       "fullPaymentRequired": "د ورکړې اندازه د بل له پاتې اندازې زیاته نه شي کېدای.",
       "itemsRequired": "لږ تر لږه یو د صورتحساب توکی ورزیات کړئ.",
-      "descriptionTooLong": "د توکي تشریح باید له ۱۹۱ تورو زیاته نه وي."
+      "descriptionTooLong": "د توکي تشریح باید له ۱۹۱ تورو زیاته نه وي.",
+      "quickClientEmailExists": "د دې برېښنالیک پتې CRM پېرودونکی مخکې شتون لري."
     }
   },
   "inventoryManagement": {

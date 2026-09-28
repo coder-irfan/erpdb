@@ -24,7 +24,7 @@ model account {
   user              user    @relation(fields: [userId], references: [id], onDelete: Cascade, map: "Account_userId_fkey")
 
   @@unique([provider, providerAccountId], map: "Account_provider_providerAccountId_key")
-  @@index([userId], map: "Account_userId_fkey")
+  @@index([userId])
 }
 
 model auditlog {
@@ -140,15 +140,15 @@ model contract {
   incomes            financeincome[]
   projects           project[]
 
-  @@index([account_manager_id], map: "Contract_account_manager_id_fkey")
+  @@index([account_manager_id])
   @@index([client_id, status_id], map: "Contract_client_id_status_id_idx")
-  @@index([contract_type_id], map: "Contract_contract_type_id_fkey")
-  @@index([country_id], map: "Contract_country_id_fkey")
-  @@index([lead_id], map: "Contract_lead_id_fkey")
-  @@index([level_id], map: "Contract_level_id_fkey")
-  @@index([status_id], map: "Contract_status_id_fkey")
-  @@index([template_id], map: "Contract_template_id_fkey")
-  @@index([vendor_id], map: "Contract_vendor_id_fkey")
+  @@index([contract_type_id])
+  @@index([country_id])
+  @@index([lead_id])
+  @@index([level_id])
+  @@index([status_id])
+  @@index([template_id])
+  @@index([vendor_id])
 }
 
 model contractvendor {
@@ -189,10 +189,10 @@ model contractinvoice {
   payment_incomes   financeincome[]
   items             invoiceitem[]
 
-  @@index([client_id], map: "ContractInvoice_client_id_fkey")
+  @@index([client_id])
   @@index([invoice_type, status_id], map: "ContractInvoice_invoice_type_status_id_idx")
   @@index([contract_id], map: "ContractInvoice_contract_id_idx")
-  @@index([status_id], map: "ContractInvoice_status_id_fkey")
+  @@index([status_id])
 }
 
 model invoiceitem {
@@ -207,7 +207,7 @@ model invoiceitem {
   updated_at   DateTime        @updatedAt
   invoice      contractinvoice @relation(fields: [invoice_id], references: [id], onDelete: Cascade)
 
-  @@index([invoice_id], map: "InvoiceItem_invoice_id_fkey")
+  @@index([invoice_id])
 }
 
 model contractnotification {
@@ -268,8 +268,8 @@ model crmclient {
   incomes              financeincome[]
   projects             project[]
 
-  @@index([account_manager_id], map: "CrmClient_account_manager_id_fkey")
-  @@index([country_id], map: "CrmClient_country_id_fkey")
+  @@index([account_manager_id])
+  @@index([country_id])
 }
 
 model crmlead {
@@ -300,9 +300,9 @@ model crmlead {
   status              option        @relation("crmlead_status_idTooption", fields: [status_id], references: [id], map: "CrmLead_status_id_fkey")
   origin_visitor      crmvisitor?
 
-  @@index([assigned_to_id], map: "CrmLead_assigned_to_id_fkey")
-  @@index([country_id], map: "CrmLead_country_id_fkey")
-  @@index([source_id], map: "CrmLead_source_id_fkey")
+  @@index([assigned_to_id])
+  @@index([country_id])
+  @@index([source_id])
   @@index([status_id, created_at], map: "CrmLead_status_id_created_at_idx")
 }
 
@@ -366,12 +366,12 @@ model financeexpense {
   ledger_entry      generalledgerentry?
 
   @@index([created_at], map: "FinanceExpense_created_at_idx")
-  @@index([expense_type_id], map: "FinanceExpense_expense_type_id_fkey")
-  @@index([payment_method_id], map: "FinanceExpense_payment_method_id_fkey")
-  @@index([project_id], map: "FinanceExpense_project_id_fkey")
-  @@index([spent_by_id], map: "FinanceExpense_spent_by_id_fkey")
-  @@index([approved_by_id], map: "FinanceExpense_approved_by_id_fkey")
-  @@index([processed_by_id], map: "FinanceExpense_processed_by_id_fkey")
+  @@index([expense_type_id])
+  @@index([payment_method_id])
+  @@index([project_id])
+  @@index([spent_by_id])
+  @@index([approved_by_id])
+  @@index([processed_by_id])
   @@index([approval_status], map: "FinanceExpense_approval_status_idx")
 }
 
@@ -393,7 +393,7 @@ model generalledgerentry {
   posted_by_user       user?          @relation(fields: [posted_by_user_id], references: [id], onDelete: SetNull, map: "GeneralLedgerEntry_posted_by_user_id_fkey")
 
   @@index([account_code, entry_date], map: "GeneralLedgerEntry_account_code_entry_date_idx")
-  @@index([posted_by_user_id], map: "GeneralLedgerEntry_posted_by_user_id_fkey")
+  @@index([posted_by_user_id])
 }
 
 model financeincome {
@@ -429,14 +429,14 @@ model financeincome {
   invoice                contractinvoice? @relation(fields: [invoice_id], references: [id], onDelete: SetNull, map: "FinanceIncome_invoice_id_fkey")
   payment_method         option?          @relation("financeincome_payment_method_idTooption", fields: [payment_method_id], references: [id], onDelete: SetNull, map: "FinanceIncome_payment_method_id_fkey")
 
-  @@index([client_id], map: "FinanceIncome_client_id_fkey")
-  @@index([contract_id], map: "FinanceIncome_contract_id_fkey")
+  @@index([client_id])
+  @@index([contract_id])
   @@index([created_at], map: "FinanceIncome_created_at_idx")
-  @@index([income_type_id], map: "FinanceIncome_income_type_id_fkey")
-  @@index([invoice_id], map: "FinanceIncome_invoice_id_fkey")
-  @@index([payment_method_id], map: "FinanceIncome_payment_method_id_fkey")
-  @@index([project_id], map: "FinanceIncome_project_id_fkey")
-  @@index([received_by_id], map: "FinanceIncome_received_by_id_fkey")
+  @@index([income_type_id])
+  @@index([invoice_id])
+  @@index([payment_method_id])
+  @@index([project_id])
+  @@index([received_by_id])
 }
 
 model financeloan {
@@ -471,9 +471,9 @@ model financeloan {
   repayments                loanrepayment[]
   repayment_schedule        loanrepaymentschedule[]
 
-  @@index([approved_by_id], map: "FinanceLoan_approved_by_id_fkey")
-  @@index([staff_id], map: "FinanceLoan_staff_id_fkey")
-  @@index([status_id], map: "FinanceLoan_status_id_fkey")
+  @@index([approved_by_id])
+  @@index([staff_id])
+  @@index([status_id])
 }
 
 model loanrepaymentschedule {
@@ -516,8 +516,8 @@ model loanrepayment {
 
   @@unique([loan_id, source, reference_id], map: "LoanRepayment_loan_id_source_reference_id_key")
   @@index([loan_id, repayment_date], map: "LoanRepayment_loan_id_repayment_date_idx")
-  @@index([payment_method_id], map: "LoanRepayment_payment_method_id_fkey")
-  @@index([created_by_user_id], map: "LoanRepayment_created_by_user_id_fkey")
+  @@index([payment_method_id])
+  @@index([created_by_user_id])
 }
 
 model financesalary {
@@ -550,7 +550,7 @@ model financesalary {
   expense                financeexpense?
 
   @@unique([staff_id, timesheet_month], map: "FinanceSalary_staff_id_timesheet_month_key")
-  @@index([processed_by_id], map: "FinanceSalary_processed_by_id_fkey")
+  @@index([processed_by_id])
 }
 
 enum finance_salary_status {
@@ -645,10 +645,10 @@ model hrmstaffcontract {
   status                    option            @relation("hrmstaffcontract_status_idTooption", fields: [status_id], references: [id], map: "HrmStaffContract_status_id_fkey")
 
   @@index([contract_type_id, status_id], map: "HrmStaffContract_contract_type_id_status_id_idx")
-  @@index([template_id], map: "HrmStaffContract_template_id_fkey")
-  @@index([duration_id], map: "HrmStaffContract_duration_id_fkey")
+  @@index([template_id])
+  @@index([duration_id])
   @@index([staff_id, status_id], map: "HrmStaffContract_staff_id_status_id_idx")
-  @@index([status_id], map: "HrmStaffContract_status_id_fkey")
+  @@index([status_id])
 }
 
 model hrmstaffleave {
@@ -675,7 +675,7 @@ model hrmstaffleave {
   attendance_records  hrmstafftimesheet[]
   attendance_backups  hrmleaveattendancebackup[]
 
-  @@index([approved_by_id], map: "HrmStaffLeave_approved_by_id_fkey")
+  @@index([approved_by_id])
   @@index([approved_by_user_id], map: "HrmStaffLeave_approved_by_user_id_idx")
   @@index([leave_type_id, start_date], map: "HrmStaffLeave_leave_type_id_start_date_idx")
   @@index([staff_id, start_date], map: "HrmStaffLeave_staff_id_start_date_idx")
@@ -703,9 +703,9 @@ model hrmstafftimesheet {
 
   @@unique([staff_id, date], map: "HrmStaffTimesheet_staff_id_date_key")
   @@index([date, status], map: "HrmStaffTimesheet_date_status_idx")
-  @@index([project_id], map: "HrmStaffTimesheet_project_id_fkey")
-  @@index([task_id], map: "HrmStaffTimesheet_task_id_fkey")
-  @@index([leave_id], map: "HrmStaffTimesheet_leave_id_fkey")
+  @@index([project_id])
+  @@index([task_id])
+  @@index([leave_id])
   @@index([staff_id, date], map: "HrmStaffTimesheet_staff_id_date_idx")
 }
 
@@ -757,7 +757,7 @@ model inventory {
   movements         inventorymovement[]
 
   @@index([category_id, status_id], map: "Inventory_category_id_status_id_idx")
-  @@index([status_id], map: "Inventory_status_id_fkey")
+  @@index([status_id])
 }
 
 model inventorymovement {
@@ -786,9 +786,9 @@ model inventorymovement {
   @@index([inventory_id, occurred_at], map: "InventoryMovement_inventory_id_occurred_at_idx")
   @@index([reference_id], map: "InventoryMovement_reference_id_idx")
   @@index([related_inventory_id], map: "InventoryMovement_related_inventory_id_idx")
-  @@index([created_by_user_id], map: "InventoryMovement_created_by_user_id_fkey")
-  @@index([assigned_staff_id], map: "InventoryMovement_assigned_staff_id_fkey")
-  @@index([project_id], map: "InventoryMovement_project_id_fkey")
+  @@index([created_by_user_id])
+  @@index([assigned_staff_id])
+  @@index([project_id])
 }
 
 model option {
@@ -887,11 +887,11 @@ model project {
   inventory_movements inventorymovement[]
 
   @@index([client_id, status_id], map: "Project_client_id_status_id_idx")
-  @@index([contract_id], map: "Project_contract_id_fkey")
-  @@index([country_id], map: "Project_country_id_fkey")
-  @@index([priority_id], map: "Project_priority_id_fkey")
-  @@index([project_manager_id], map: "Project_project_manager_id_fkey")
-  @@index([status_id], map: "Project_status_id_fkey")
+  @@index([contract_id])
+  @@index([country_id])
+  @@index([priority_id])
+  @@index([project_manager_id])
+  @@index([status_id])
 }
 
 model projectmember {
@@ -904,7 +904,7 @@ model projectmember {
   staff       hrmstaff @relation(fields: [staff_id], references: [id], onDelete: Cascade, map: "ProjectMember_staff_id_fkey")
 
   @@unique([project_id, staff_id], map: "ProjectMember_project_id_staff_id_key")
-  @@index([staff_id], map: "ProjectMember_staff_id_fkey")
+  @@index([staff_id])
 }
 
 model role {
@@ -930,7 +930,7 @@ model rolepermission {
   role          role       @relation(fields: [role_id], references: [id], onDelete: Cascade, map: "RolePermission_role_id_fkey")
 
   @@unique([role_id, permission_id], map: "RolePermission_role_id_permission_id_key")
-  @@index([permission_id], map: "RolePermission_permission_id_fkey")
+  @@index([permission_id])
 }
 
 model session {
@@ -940,7 +940,7 @@ model session {
   expires      DateTime
   user         user     @relation(fields: [userId], references: [id], onDelete: Cascade, map: "Session_userId_fkey")
 
-  @@index([userId], map: "Session_userId_fkey")
+  @@index([userId])
 }
 
 model setup {
@@ -1019,10 +1019,10 @@ model task {
   attachments     taskattachment[]
   comments        taskcomment[]
 
-  @@index([created_by_id], map: "Task_created_by_id_fkey")
-  @@index([priority_id], map: "Task_priority_id_fkey")
+  @@index([created_by_id])
+  @@index([priority_id])
   @@index([project_id, status_id], map: "Task_project_id_status_id_idx")
-  @@index([status_id], map: "Task_status_id_fkey")
+  @@index([status_id])
 }
 
 model tasktimesheet {
@@ -1043,7 +1043,7 @@ model tasktimesheet {
   @@index([task_id, work_date], map: "TaskTimesheet_task_id_work_date_idx")
   @@index([project_id, work_date], map: "TaskTimesheet_project_id_work_date_idx")
   @@index([staff_id, work_date], map: "TaskTimesheet_staff_id_work_date_idx")
-  @@index([created_by_user_id], map: "TaskTimesheet_created_by_user_id_fkey")
+  @@index([created_by_user_id])
 }
 
 model tasksubtask {
@@ -1062,8 +1062,8 @@ model tasksubtask {
   created_by    hrmstaff?     @relation(fields: [created_by_id], references: [id], onDelete: SetNull, map: "TaskSubtask_created_by_id_fkey")
 
   @@index([task_id, sort_order], map: "TaskSubtask_task_id_sort_order_idx")
-  @@index([parent_id], map: "TaskSubtask_parent_id_fkey")
-  @@index([created_by_id], map: "TaskSubtask_created_by_id_fkey")
+  @@index([parent_id])
+  @@index([created_by_id])
 }
 
 model taskattachment {
@@ -1080,7 +1080,7 @@ model taskattachment {
   created_by_user    user?    @relation(fields: [created_by_user_id], references: [id], onDelete: SetNull, map: "TaskAttachment_created_by_user_id_fkey")
 
   @@index([task_id, created_at], map: "TaskAttachment_task_id_created_at_idx")
-  @@index([created_by_user_id], map: "TaskAttachment_created_by_user_id_fkey")
+  @@index([created_by_user_id])
 }
 
 model taskcomment {
@@ -1093,7 +1093,7 @@ model taskcomment {
   author     hrmstaff @relation(fields: [author_id], references: [id], onDelete: Restrict, map: "TaskComment_author_id_fkey")
 
   @@index([task_id, created_at], map: "TaskComment_task_id_created_at_idx")
-  @@index([author_id], map: "TaskComment_author_id_fkey")
+  @@index([author_id])
 }
 
 model taskassignee {

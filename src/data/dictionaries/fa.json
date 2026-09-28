@@ -3358,7 +3358,8 @@
       "dateRangeInvalid": "سررسید باید بعد یا برابر تاریخ صدور باشد.",
       "fullPaymentRequired": "مبلغ پرداخت نمی‌تواند بیشتر از مانده صورتحساب باشد.",
       "itemsRequired": "حداقل یک قلم صورتحساب اضافه کنید.",
-      "descriptionTooLong": "شرح قلم نباید بیشتر از ۱۹۱ نویسه باشد."
+      "descriptionTooLong": "شرح قلم نباید بیشتر از ۱۹۱ نویسه باشد.",
+      "quickClientEmailExists": "مشتری CRM با این آدرس ایمیل از قبل وجود دارد."
     }
   },
   "inventoryManagement": {
