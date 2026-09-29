@@ -26,8 +26,6 @@ const EMPTY_VALUES = {
   notes: ''
 }
 
-const SectionTitle = ({ children }) => children
-
 const VisitorFormDrawer = ({ open, visitor, staff, locale, dictionary, onClose, onSaved }) => {
   const [purposes, setPurposes] = useState([])
   const [purposesLoading, setPurposesLoading] = useState(false)
@@ -147,9 +145,8 @@ const VisitorFormDrawer = ({ open, visitor, staff, locale, dictionary, onClose, 
       <form onSubmit={handleSubmit(submit)} className='flex min-bs-0 flex-1 flex-col' noValidate>
         <div className='form-surface-scroll p-5'>
           <FormSectionCards labels={[dictionary.tabs.general, dictionary.tabs.visit]}>
-            <SectionTitle>{dictionary.tabs.general}</SectionTitle>
             <div className='grid grid-cols-12 gap-5'>
-              <div className='col-span-12 md:col-span-4'>
+              <div className='col-span-12 md:col-span-6'>
                 <Controller
                   name='full_name'
                   control={control}
@@ -166,7 +163,7 @@ const VisitorFormDrawer = ({ open, visitor, staff, locale, dictionary, onClose, 
                   )}
                 />
               </div>
-              <div className='col-span-12 md:col-span-4'>
+              <div className='col-span-12 md:col-span-6'>
                 <Controller
                   name='phone'
                   control={control}
@@ -183,7 +180,7 @@ const VisitorFormDrawer = ({ open, visitor, staff, locale, dictionary, onClose, 
                   )}
                 />
               </div>
-              <div className='col-span-12 md:col-span-4'>
+              <div className='col-span-12 md:col-span-6'>
                 <Controller
                   name='email'
                   control={control}
@@ -217,7 +214,6 @@ const VisitorFormDrawer = ({ open, visitor, staff, locale, dictionary, onClose, 
                 />
               </div>
             </div>
-            <SectionTitle>{dictionary.tabs.visit}</SectionTitle>
             <div className='grid grid-cols-12 gap-5'>
               <div className='col-span-12 md:col-span-6'>
                 <Controller
