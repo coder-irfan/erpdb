@@ -19,8 +19,6 @@ import { createLeadSchema } from '@/schemas/crm/leads'
 
 const REQUIRED_FIELDS = new Set(['title', 'contact_name', 'email', 'currency', 'source_id', 'status_id'])
 
-const SectionTitle = ({ children }) => children
-
 const EMPTY_FORM = {
   title: '',
   company_name: '',
@@ -128,13 +126,7 @@ const LeadDrawer = ({ open, lead, options, baseCurrency, locale, dictionary, onC
         </IconButton>
       </div>
       <form onSubmit={handleSubmit(submit)} className='form-surface-scroll flex flex-1 flex-col gap-5 py-5' noValidate>
-        <FormSectionCards
-          labels={[
-            dictionary.drawer.leadContactSection,
-            dictionary.drawer.metricsScheduleSection
-          ]}
-        >
-          <SectionTitle>{dictionary.drawer.leadContactSection}</SectionTitle>
+        <FormSectionCards labels={[dictionary.drawer.leadContactSection, dictionary.drawer.metricsScheduleSection]}>
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             {field('title', dictionary.fields.title)}
             {field('company_name', dictionary.fields.company)}
@@ -169,7 +161,6 @@ const LeadDrawer = ({ open, lead, options, baseCurrency, locale, dictionary, onC
               )}
             />
           </div>
-          <SectionTitle>{dictionary.drawer.metricsScheduleSection}</SectionTitle>
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             <Controller
               name='estimated_value'
