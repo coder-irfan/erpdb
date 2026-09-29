@@ -211,52 +211,54 @@ const StaffLeaveDrawer = ({
         noValidate
       >
         <FormSectionCards labels={[dictionary.tabs.general, dictionary.tabs.approval]}>
-          <Controller
-            name='staff_id'
-            control={control}
-            render={({ field }) => (
-              <CustomTextField
-                {...field}
-                select
-                fullWidth
-                required
-                label={dictionary.fields.staff}
-                value={field.value || ''}
-                disabled={isSubmitting || !canManage}
-                error={Boolean(errors.staff_id)}
-                helperText={errors.staff_id?.message}
-              >
-                {staffOptions.map(staff => (
-                  <MenuItem key={staff.id} value={staff.id}>
-                    {staff.full_name} <>&mdash;</> {staff.position}
-                  </MenuItem>
-                ))}
-              </CustomTextField>
-            )}
-          />
-          <Controller
-            name='leave_type_id'
-            control={control}
-            render={({ field }) => (
-              <CustomTextField
-                {...field}
-                select
-                fullWidth
-                required
-                label={dictionary.fields.leaveType}
-                value={field.value || ''}
-                disabled={isSubmitting}
-                error={Boolean(errors.leave_type_id)}
-                helperText={errors.leave_type_id?.message}
-              >
-                {leaveTypes.map(type => (
-                  <MenuItem key={type.id} value={type.id}>
-                    {type.label}
-                  </MenuItem>
-                ))}
-              </CustomTextField>
-            )}
-          />
+          <div className='form-field-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+            <Controller
+              name='staff_id'
+              control={control}
+              render={({ field }) => (
+                <CustomTextField
+                  {...field}
+                  select
+                  fullWidth
+                  required
+                  label={dictionary.fields.staff}
+                  value={field.value || ''}
+                  disabled={isSubmitting || !canManage}
+                  error={Boolean(errors.staff_id)}
+                  helperText={errors.staff_id?.message}
+                >
+                  {staffOptions.map(staff => (
+                    <MenuItem key={staff.id} value={staff.id}>
+                      {staff.full_name} <>&mdash;</> {staff.position}
+                    </MenuItem>
+                  ))}
+                </CustomTextField>
+              )}
+            />
+            <Controller
+              name='leave_type_id'
+              control={control}
+              render={({ field }) => (
+                <CustomTextField
+                  {...field}
+                  select
+                  fullWidth
+                  required
+                  label={dictionary.fields.leaveType}
+                  value={field.value || ''}
+                  disabled={isSubmitting}
+                  error={Boolean(errors.leave_type_id)}
+                  helperText={errors.leave_type_id?.message}
+                >
+                  {leaveTypes.map(type => (
+                    <MenuItem key={type.id} value={type.id}>
+                      {type.label}
+                    </MenuItem>
+                  ))}
+                </CustomTextField>
+              )}
+            />
+          </div>
           <div className='grid grid-cols-1 md:!grid-cols-3 items-end gap-5 [&>*]:col-span-1 md:[&>*]:!col-span-1'>
             <Controller
               name='duration_type'
