@@ -68,7 +68,6 @@ const COPY = {
 
 const styles = StyleSheet.create({
   page: {
-    position: 'relative',
     overflow: 'visible',
     padding: 0,
     color: COLOR_TEXT,
@@ -389,7 +388,7 @@ export default function MasterContractPdf({
           styles.page,
           directionStyle,
           {
-            paddingTop: 0,
+            paddingTop: density.paddingTop,
             paddingRight: density.paddingHorizontal,
             paddingBottom: density.paddingBottom,
             paddingLeft: density.paddingHorizontal
@@ -411,8 +410,6 @@ export default function MasterContractPdf({
             ]}
           />
         ) : null}
-
-        <View fixed style={{ height: density.paddingTop }} />
 
         <View style={styles.body}>
           <View style={[styles.titleBand, directionStyle, { marginBottom: density.sectionMargin + 4 }]} wrap={false}>
