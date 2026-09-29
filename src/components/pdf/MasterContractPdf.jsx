@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
     padding: 0,
     color: COLOR_TEXT,
     fontFamily: 'Helvetica',
-    fontSize: 9,
+    fontSize: 10,
     lineHeight: 1.4
   },
   letterheadBackground: {
@@ -81,11 +81,12 @@ const styles = StyleSheet.create({
   },
   body: {
     position: 'relative',
-    width: '100%'
+    width: '100%',
+    flex: 1
   },
   titleBand: {
-    marginBottom: 12,
-    paddingBottom: 4,
+    marginBottom: 10,
+    paddingBottom: 2,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-end'
@@ -94,14 +95,14 @@ const styles = StyleSheet.create({
   titleLogo: { width: 34, height: 24, objectFit: 'contain', marginRight: 7 },
   documentTitle: {
     color: COLOR_PRIMARY,
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: 700,
     textTransform: 'uppercase',
     letterSpacing: 0.4
   },
   documentMeta: {
     color: COLOR_MUTED,
-    fontSize: 8,
+    fontSize: 9,
     textAlign: 'right'
   },
   section: {
@@ -109,7 +110,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     color: COLOR_PRIMARY,
-    fontSize: 9,
+    fontSize: 10,
     fontWeight: 700,
     textTransform: 'uppercase',
     letterSpacing: 0.3,
@@ -124,7 +125,8 @@ const styles = StyleSheet.create({
     borderTopWidth: 0.5,
     borderLeftWidth: 0.5,
     borderColor: COLOR_BORDER,
-    backgroundColor: COLOR_BG
+    backgroundColor: COLOR_BG,
+    marginBottom: 8
   },
   detailCell: {
     minHeight: 36,
@@ -138,7 +140,7 @@ const styles = StyleSheet.create({
   },
   detailCellLabel: {
     color: COLOR_MUTED,
-    fontSize: 6.5,
+    fontSize: 7.5,
     fontWeight: 700,
     textTransform: 'uppercase',
     letterSpacing: 0.3,
@@ -146,25 +148,24 @@ const styles = StyleSheet.create({
   },
   detailCellValue: {
     color: COLOR_TEXT,
-    fontSize: 7.5,
+    fontSize: 8.5,
     fontWeight: 700,
     lineHeight: 1.2
   },
 
-  // Terms Box (Clean Text, No Border/BG, Added Margin Top)
   termsBox: {
-    marginTop: 10,
+    marginTop: 6,
     paddingHorizontal: 0,
     paddingVertical: 2
   },
   termsText: {
     color: COLOR_TEXT,
-    fontSize: 8.5,
+    fontSize: 9.5,
     lineHeight: 1.5
   },
   termBullet: {
     color: COLOR_TEXT,
-    fontSize: 8.5,
+    fontSize: 9.5,
     lineHeight: 1.4
   },
   clause: {
@@ -174,25 +175,25 @@ const styles = StyleSheet.create({
   clauseNumber: {
     width: 18,
     color: COLOR_MUTED,
-    fontSize: 8,
+    fontSize: 9,
     fontWeight: 700
   },
   clauseText: {
     flex: 1,
     color: COLOR_TEXT,
-    fontSize: 8,
+    fontSize: 9,
     lineHeight: 1.45
   },
 
   signatureSection: {
     borderTopWidth: 0.5,
-    borderTopColor: 'COLOR_MUTED',
+    borderTopColor: COLOR_MUTED,
     paddingTop: 10,
     marginTop: 'auto'
   },
   signatureHeading: {
     color: COLOR_PRIMARY,
-    fontSize: 8.5,
+    fontSize: 9.5,
     fontWeight: 700,
     textTransform: 'uppercase',
     letterSpacing: 0.3
@@ -216,7 +217,7 @@ const styles = StyleSheet.create({
   },
   signatureLabel: {
     color: COLOR_PRIMARY,
-    fontSize: 8.5,
+    fontSize: 9.5,
     fontWeight: 700
   },
   signatureLine: {
@@ -224,11 +225,11 @@ const styles = StyleSheet.create({
     borderTopColor: COLOR_MUTED,
     paddingTop: 4,
     color: COLOR_MUTED,
-    fontSize: 7.5
+    fontSize: 8.5
   },
   sealText: {
     color: COLOR_MUTED,
-    fontSize: 6.5,
+    fontSize: 7.5,
     textAlign: 'center',
     textTransform: 'uppercase'
   },
@@ -242,7 +243,7 @@ const styles = StyleSheet.create({
   },
   pageNumber: {
     color: COLOR_MUTED,
-    fontSize: 7,
+    fontSize: 8,
     textAlign: 'right',
     width: '100%'
   }
@@ -415,7 +416,7 @@ export default function MasterContractPdf({
           <View style={[styles.titleBand, directionStyle, { marginBottom: density.sectionMargin + 4 }]} wrap={false}>
             <View style={[styles.titleIdentity, rowDirectionStyle]}>
               <Image src={branding.logoUrl} style={styles.titleLogo} />
-              <Text style={[styles.documentTitle, { fontSize: 11 * density.fontScale, color: branding.primary }]}>
+              <Text style={[styles.documentTitle, { fontSize: 12 * density.fontScale, color: branding.primary }]}>
                 {documentTitle}
               </Text>
             </View>
@@ -434,7 +435,7 @@ export default function MasterContractPdf({
                 style={[
                   styles.sectionTitle,
                   directionStyle,
-                  { fontSize: 9 * density.fontScale, color: branding.primary }
+                  { fontSize: 10 * density.fontScale, color: branding.primary }
                 ]}
               >
                 {copy.details}
@@ -460,10 +461,10 @@ export default function MasterContractPdf({
                       directionStyle
                     ]}
                   >
-                    <Text style={[styles.detailCellLabel, { fontSize: 6.5 * density.fontScale }]}>
+                    <Text style={[styles.detailCellLabel, { fontSize: 7.5 * density.fontScale }]}>
                       {asText(field.label).toUpperCase()}
                     </Text>
-                    <Text style={[styles.detailCellValue, { fontSize: 7.5 * density.fontScale }]}>
+                    <Text style={[styles.detailCellValue, { fontSize: 8.5 * density.fontScale }]}>
                       {asText(field.value)}
                     </Text>
                   </View>
@@ -478,21 +479,21 @@ export default function MasterContractPdf({
                 style={[
                   styles.sectionTitle,
                   directionStyle,
-                  { fontSize: 9 * density.fontScale, color: branding.primary }
+                  { fontSize: 10 * density.fontScale, color: branding.primary }
                 ]}
               >
                 {copy.terms}
               </Text>
               <View style={styles.termsBox}>
                 {description ? (
-                  <Text style={[styles.termsText, directionStyle, { fontSize: 8.5 * density.fontScale }]}>
+                  <Text style={[styles.termsText, directionStyle, { fontSize: 10.5 * density.fontScale }]}>
                     {asText(description)}
                   </Text>
                 ) : null}
                 {contractTerms.map((term, index) => (
                   <Text
                     key={typeof term === 'object' && term?.id ? term.id : index}
-                    style={[styles.termBullet, directionStyle, { fontSize: 8.5 * density.fontScale }]}
+                    style={[styles.termBullet, directionStyle, { fontSize: 9.5 * density.fontScale }]}
                   >
                     {termText(term)}
                   </Text>
@@ -507,7 +508,7 @@ export default function MasterContractPdf({
                 style={[
                   styles.sectionTitle,
                   directionStyle,
-                  { fontSize: 9 * density.fontScale, color: branding.primary }
+                  { fontSize: 10 * density.fontScale, color: branding.primary }
                 ]}
               >
                 {copy.clauses}
@@ -522,13 +523,13 @@ export default function MasterContractPdf({
                     style={[
                       styles.clauseNumber,
                       directionStyle,
-                      { fontSize: 8 * density.fontScale },
+                      { fontSize: 9 * density.fontScale },
                       isRtl ? { marginLeft: 4 } : null
                     ]}
                   >
                     {index + 1}.
                   </Text>
-                  <Text style={[styles.clauseText, directionStyle, { fontSize: 8 * density.fontScale }]}>
+                  <Text style={[styles.clauseText, directionStyle, { fontSize: 9 * density.fontScale }]}>
                     {termText(clause)}
                   </Text>
                 </View>
