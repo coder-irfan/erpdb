@@ -268,7 +268,7 @@ const ContractPolicyForm = ({ open, option, locale, dictionary, onClose, onSaved
       open={open}
       onClose={closeForm}
       fullWidth
-      maxWidth='2xl'
+      maxWidth='3xl'
       PaperProps={{ className: 'form-dialog-paper options-contract-template-form' }}
     >
       <form onSubmit={handleSubmit(submitForm)} noValidate>

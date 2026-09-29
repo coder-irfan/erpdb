@@ -19,8 +19,8 @@ Font.register({
 const styles = StyleSheet.create({
   page: { paddingTop: 32, paddingHorizontal: 28, paddingBottom: 42, color: '#0f172a', fontSize: 8, lineHeight: 1.3 },
   header: { borderBottomWidth: 0.5, borderBottomColor: '#334155', paddingBottom: 7, marginBottom: 11 },
-  title: { fontSize: 13, fontWeight: 700, letterSpacing: 0.4 },
-  subtitle: { color: '#475569', fontSize: 7, marginTop: 2 },
+  title: { fontSize: 13, fontWeight: 700, letterSpacing: 0.4, marginBottom: 4 },
+  subtitle: { color: '#475569', fontSize: 7 },
   metadata: { flexDirection: 'row', borderWidth: 0.5, borderColor: '#334155', marginBottom: 10 },
   meta: { width: '33.333%', minHeight: 31, padding: 4, borderRightWidth: 0.5, borderRightColor: '#334155' },
   metaLast: { width: '33.333%', minHeight: 31, padding: 4 },

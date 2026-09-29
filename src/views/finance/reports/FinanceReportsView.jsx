@@ -25,7 +25,7 @@ import FinanceReportTable from './FinanceReportTable'
 import ExpenseReportPdfModal from './ExpenseReportPdfModal'
 import IncomeReportPdfModal from './IncomeReportPdfModal'
 import InventoryReportPdfModal from './InventoryReportPdfModal'
-import LoanReportPrintDocument from './LoanReportPrintDocument'
+import LoanReportPdfModal from './LoanReportPdfModal'
 import SalaryReportPdfModal from './SalaryReportPdfModal'
 
 const REPORT_TYPES = ['income', 'expenses', 'salary', 'inventory', 'loans']
@@ -99,6 +99,8 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
   const [expensePdfGeneratedAt, setExpensePdfGeneratedAt] = useState(null)
   const [inventoryPdfOpen, setInventoryPdfOpen] = useState(false)
   const [inventoryPdfGeneratedAt, setInventoryPdfGeneratedAt] = useState(null)
+  const [loanPdfOpen, setLoanPdfOpen] = useState(false)
+  const [loanPdfGeneratedAt, setLoanPdfGeneratedAt] = useState(null)
   const requestIdRef = useRef(0)
 
   useEffect(() => {
@@ -186,16 +188,6 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
 
   const pageRows = rows.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
   const activeReport = dictionary.tabs[reportType]
-
-  const printDocumentProps = {
-    data: { ...activeData, rows },
-    setup,
-    locale,
-    startDate,
-    endDate,
-    dictionary,
-    reportTitle: reportType === 'loans' ? dictionary.loanPortfolios[loanPortfolio] : undefined
-  }
 
   const stats = useMemo(() => {
     const summary = activeData.summary || {}
@@ -410,7 +402,7 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
     URL.revokeObjectURL(url)
   }
 
-  const printReport = mode => {
+  const printReport = () => {
     if (reportType === 'income') {
       setIncomePdfGeneratedAt(new Date().toISOString())
       setIncomePdfOpen(true)
@@ -439,13 +431,12 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
       return
     }
 
-    const originalTitle = document.title
+    if (reportType === 'loans') {
+      setLoanPdfGeneratedAt(new Date().toISOString())
+      setLoanPdfOpen(true)
 
-    document.title = `${activeReport.label}-${startDate}-${endDate}${mode === 'pdf' ? '-PDF' : ''}`
-    window.print()
-    window.setTimeout(() => {
-      document.title = originalTitle
-    }, 250)
+      return
+    }
   }
 
   return (
@@ -782,20 +773,20 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
         onClose={() => setInventoryPdfOpen(false)}
       />
 
-      <div className='hidden print:block'>
-        {reportType === 'loans' && <LoanReportPrintDocument {...printDocumentProps} />}
-      </div>
-
-      <style jsx global>{`
-        @media print {
-          .finance-report-print .screen-report-table {
-            display: none !important;
-          }
-          .finance-report-print .print-report-table {
-            display: block !important;
-          }
-        }
-      `}</style>
+      <LoanReportPdfModal
+        open={loanPdfOpen}
+        rows={rows}
+        summary={activeData.summary}
+        setup={setup}
+        locale={locale}
+        dictionary={dictionary}
+        startDate={startDate}
+        endDate={endDate}
+        displayCurrency={displayCurrency}
+        generatedAt={loanPdfGeneratedAt || generatedAt}
+        portfolioTitle={dictionary.loanPortfolios[loanPortfolio]}
+        onClose={() => setLoanPdfOpen(false)}
+      />
     </div>
   )
 }

@@ -61,6 +61,19 @@ const usdToDisplay = (amountAfn, displayCurrency, reportRate) =>
   displayCurrency === 'USD' && reportRate > 0 ? amountAfn / reportRate : amountAfn
 
 const optionName = option => option?.label || option?.value || ''
+
+const paymentMethodLabel = details => {
+  if (typeof details !== 'string' || !details.trim()) return ''
+
+  try {
+    const parsed = JSON.parse(details)
+
+    return parsed?.payment_method || parsed?.paymentMethod || parsed?.method || parsed?.label || ''
+  } catch {
+    return details
+  }
+}
+
 const addToMap = (map, key, value) => map.set(key || 'Uncategorized', (map.get(key || 'Uncategorized') || 0) + value)
 
 const sortedMapChart = map => {
@@ -88,6 +101,7 @@ const getIncomeReport = async ({ start, end, displayCurrency, reportRate }) => {
       exchange_rate: true,
       created_at: true,
       income_type: { select: { label: true, value: true } },
+      payment_method: { select: { label: true, value: true } },
       client: { select: { company_name: true, primary_contact_name: true } },
       project: { select: { project_code: true, title: true } },
       contract: { select: { contract_number: true } },
@@ -130,7 +144,7 @@ const getIncomeReport = async ({ start, end, displayCurrency, reportRate }) => {
       amount_base: converted.afn,
       amount_usd: converted.afn,
       amount_display: converted.display,
-      payment_method: record.pay_details || '',
+      payment_method: optionName(record.payment_method) || paymentMethodLabel(record.pay_details),
       status: record.status
     }
   })
