@@ -264,7 +264,13 @@ const ContractPolicyForm = ({ open, option, locale, dictionary, onClose, onSaved
   const highlightColor = editor?.getAttributes('textStyle').backgroundColor || '#fff3cd'
 
   return (
-    <Dialog open={open} onClose={closeForm} fullWidth maxWidth='xl' PaperProps={{ className: 'form-dialog-paper options-contract-template-form' }}>
+    <Dialog
+      open={open}
+      onClose={closeForm}
+      fullWidth
+      maxWidth='2xl'
+      PaperProps={{ className: 'form-dialog-paper options-contract-template-form' }}
+    >
       <form onSubmit={handleSubmit(submitForm)} noValidate>
         <input type='hidden' {...register('category')} />
         <DialogTitle className='flex items-center justify-between gap-4'>
