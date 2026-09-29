@@ -565,9 +565,9 @@ export default function MasterContractPdf({
               </View>
             </View>
           )}
-        </View>
 
-        <View fixed style={{ height: density.paddingBottom }} />
+          <View fixed style={{ height: density.paddingBottom }} />
+        </View>
 
         <View style={[styles.footer, rowDirectionStyle, { bottom: density.footerBottom, left: 0, right: 0 }]} fixed>
           <Text
