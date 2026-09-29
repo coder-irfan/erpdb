@@ -26,15 +26,15 @@ Font.register({
 const styles = StyleSheet.create({
   page: {
     overflow: 'visible',
-    paddingTop: 112,
+    paddingTop: 0,
     paddingRight: 36,
-    paddingBottom: 96,
+    paddingBottom: 0,
     paddingLeft: 36,
     color: '#1e293b',
     fontSize: 8,
     lineHeight: 1.35
   },
-  letterhead: { position: 'absolute', top: -112, left: -36, width: 595.28, height: 841.89, objectFit: 'fill' },
+  letterhead: { position: 'absolute', top: 0, left: -36, width: 595.28, height: 841.89, objectFit: 'fill' },
   body: { flex: 1 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 },
   titleGroup: { flexDirection: 'row', alignItems: 'center' },
@@ -85,8 +85,8 @@ const styles = StyleSheet.create({
   footer: {
     position: 'absolute',
     bottom: 31,
-    left: 36,
-    right: 36,
+    left: 0,
+    right: 0,
     borderTopWidth: 0.5,
     paddingTop: 5,
     flexDirection: 'row',
@@ -200,6 +200,7 @@ const FinanceIncomePdf = ({ income, setup = {}, locale = 'en', dictionary = {} }
           src={resolveLetterhead(setup.letterhead_url || setup.company_letterhead_url)}
           style={styles.letterhead}
         />
+        <View fixed style={{ height: 112 }} />
         <View style={styles.body}>
           <View style={[styles.header, rowStyle]} wrap={false}>
             <View style={[styles.titleGroup, rowStyle]}>
@@ -353,6 +354,7 @@ const FinanceIncomePdf = ({ income, setup = {}, locale = 'en', dictionary = {} }
             </View>
           </View>
         </View>
+        <View fixed style={{ height: 96 }} />
         <View style={[styles.footer, rowStyle, { borderColor: branding.primary }]} fixed>
           <Text>{labels.receiptMessage || 'Keep this receipt as proof of payment.'}</Text>
           <Text

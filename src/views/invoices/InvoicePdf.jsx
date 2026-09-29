@@ -26,15 +26,15 @@ const EMPTY_VALUE = '—'
 const styles = StyleSheet.create({
   page: {
     overflow: 'visible',
-    paddingTop: 112,
+    paddingTop: 0,
     paddingRight: 36,
-    paddingBottom: 100,
+    paddingBottom: 0,
     paddingLeft: 36,
     color: '#172033',
     fontSize: 8.5,
     lineHeight: 1.35
   },
-  letterhead: { position: 'absolute', top: -112, left: -36, width: 595.28, height: 841.89, objectFit: 'fill' },
+  letterhead: { position: 'absolute', top: 0, left: -36, width: 595.28, height: 841.89, objectFit: 'fill' },
   body: { flex: 1 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 },
   headerTitle: { flexDirection: 'row', alignItems: 'center' },
@@ -125,8 +125,8 @@ const styles = StyleSheet.create({
   footer: {
     position: 'absolute',
     bottom: 31,
-    left: 36,
-    right: 36,
+    left: 0,
+    right: 0,
     borderTopWidth: 0.5,
     borderColor: '#cbd5e1',
     paddingTop: 5,
@@ -210,6 +210,7 @@ const InvoicePdf = ({ invoice, setup = {}, locale = 'en', dictionary = {} }) => 
           src={resolveAssetUrl(setup.letterhead_url || setup.company_letterhead_url)}
           style={styles.letterhead}
         />
+        <View fixed style={{ height: 112 }} />
         <View style={styles.body}>
           <InvoicePdfHeader
             title={labels.invoice || 'INVOICE'}
@@ -376,6 +377,7 @@ const InvoicePdf = ({ invoice, setup = {}, locale = 'en', dictionary = {} }) => 
             </View>
           </View>
         </View>
+        <View fixed style={{ height: 100 }} />
         <View style={[styles.footer, rowStyle, { borderColor: branding.primary }]} fixed>
           <Text>{labels.footer || 'Please reference the invoice number when making payment.'}</Text>
           <Text
