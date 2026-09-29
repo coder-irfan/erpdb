@@ -2210,6 +2210,8 @@
       "noRecords": "برای دوره گزارش انتخاب‌شده رکوردی موجود نیست.",
       "displayCurrency": "واحد پول نمایشی",
       "transactionRegister": "ثبت معاملات عاید",
+      "expenseTransactionRegister": "ثبت معاملات مصارف",
+      "salaryTransactionRegister": "ثبت معاش و حقوق",
       "preparingPdf": "در حال آماده‌سازی PDF…",
       "downloadPdf": "دانلود PDF",
       "page": "صفحه",

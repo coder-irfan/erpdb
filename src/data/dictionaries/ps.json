@@ -2210,6 +2210,8 @@
       "noRecords": "د ټاکل شوې راپور مودې لپاره ریکارډونه نشته.",
       "displayCurrency": "د ښودلو اسعار",
       "transactionRegister": "د عاید معاملو ثبت",
+      "expenseTransactionRegister": "د لګښت معاملو ثبت",
+      "salaryTransactionRegister": "د معاش او تنخوا ثبت",
       "preparingPdf": "PDF چمتو کېږي…",
       "downloadPdf": "PDF ډاونلوډ کړئ",
       "page": "پاڼه",

@@ -2223,6 +2223,8 @@
       "noRecords": "No records for the selected report period.",
       "displayCurrency": "Display Currency",
       "transactionRegister": "Income Transaction Register",
+      "expenseTransactionRegister": "Expense Transaction Register",
+      "salaryTransactionRegister": "Salary & Payroll Register",
       "preparingPdf": "Preparing PDF…",
       "downloadPdf": "Download PDF",
       "page": "Page",

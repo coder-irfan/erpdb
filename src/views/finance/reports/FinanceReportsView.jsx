@@ -22,11 +22,11 @@ import { formatCurrency, toFiniteNumber } from '@/utils/formatCurrency'
 
 import FinanceReportCharts from './FinanceReportCharts'
 import FinanceReportTable from './FinanceReportTable'
-import ExpenseReportPrintDocument from './ExpenseReportPrintDocument'
+import ExpenseReportPdfModal from './ExpenseReportPdfModal'
 import IncomeReportPdfModal from './IncomeReportPdfModal'
 import InventoryReportPrintDocument from './InventoryReportPrintDocument'
 import LoanReportPrintDocument from './LoanReportPrintDocument'
-import PayrollReportPdfModal from './PayrollReportPdfModal'
+import SalaryReportPdfModal from './SalaryReportPdfModal'
 
 const REPORT_TYPES = ['income', 'expenses', 'salary', 'inventory', 'loans']
 const EMPTY_REPORT = { summary: {}, rows: [], charts: {}, display_currency: 'AFN', report_exchange_rate: 65 }
@@ -91,10 +91,12 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
   const [loading, setLoading] = useState(true)
   const [page, setPage] = useState(0)
   const [rowsPerPage, setRowsPerPage] = useState(10)
-  const [payrollPdfOpen, setPayrollPdfOpen] = useState(false)
-  const [payrollPdfGeneratedAt, setPayrollPdfGeneratedAt] = useState(null)
+  const [salaryPdfOpen, setSalaryPdfOpen] = useState(false)
+  const [salaryPdfGeneratedAt, setSalaryPdfGeneratedAt] = useState(null)
   const [incomePdfOpen, setIncomePdfOpen] = useState(false)
   const [incomePdfGeneratedAt, setIncomePdfGeneratedAt] = useState(null)
+  const [expensePdfOpen, setExpensePdfOpen] = useState(false)
+  const [expensePdfGeneratedAt, setExpensePdfGeneratedAt] = useState(null)
   const requestIdRef = useRef(0)
 
   useEffect(() => {
@@ -414,9 +416,16 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
       return
     }
 
+    if (reportType === 'expenses') {
+      setExpensePdfGeneratedAt(new Date().toISOString())
+      setExpensePdfOpen(true)
+
+      return
+    }
+
     if (reportType === 'salary') {
-      setPayrollPdfGeneratedAt(new Date().toISOString())
-      setPayrollPdfOpen(true)
+      setSalaryPdfGeneratedAt(new Date().toISOString())
+      setSalaryPdfOpen(true)
 
       return
     }
@@ -712,17 +721,17 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
         currency={displayCurrency}
       />
 
-      <PayrollReportPdfModal
-        open={payrollPdfOpen}
+      <SalaryReportPdfModal
+        open={salaryPdfOpen}
         rows={rows}
-        setup={setup}
+        summary={activeData.summary}
         locale={locale}
         dictionary={dictionary}
         startDate={startDate}
         endDate={endDate}
-        generatedAt={payrollPdfGeneratedAt || generatedAt}
+        generatedAt={salaryPdfGeneratedAt || generatedAt}
         displayCurrency={displayCurrency}
-        onClose={() => setPayrollPdfOpen(false)}
+        onClose={() => setSalaryPdfOpen(false)}
       />
 
       <IncomeReportPdfModal
@@ -738,8 +747,20 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
         onClose={() => setIncomePdfOpen(false)}
       />
 
+      <ExpenseReportPdfModal
+        open={expensePdfOpen}
+        rows={rows}
+        summary={activeData.summary}
+        locale={locale}
+        dictionary={dictionary}
+        startDate={startDate}
+        endDate={endDate}
+        displayCurrency={displayCurrency}
+        generatedAt={expensePdfGeneratedAt || generatedAt}
+        onClose={() => setExpensePdfOpen(false)}
+      />
+
       <div className='hidden print:block'>
-        {reportType === 'expenses' && <ExpenseReportPrintDocument {...printDocumentProps} />}
         {reportType === 'loans' && <LoanReportPrintDocument {...printDocumentProps} />}
         {reportType === 'inventory' && <InventoryReportPrintDocument {...printDocumentProps} />}
       </div>
