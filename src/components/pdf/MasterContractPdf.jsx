@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
   },
   body: {
     position: 'relative',
-    flex: 1
+    width: '100%'
   },
   titleBand: {
     marginBottom: 12,
@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
   termsText: {
     color: COLOR_TEXT,
     fontSize: 8.5,
-    lineHeight: 1.45
+    lineHeight: 1.5
   },
   termBullet: {
     color: COLOR_TEXT,
@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
     flex: 1,
     color: COLOR_TEXT,
     fontSize: 8,
-    lineHeight: 1.35
+    lineHeight: 1.45
   },
 
   signatureSection: {
@@ -391,7 +391,7 @@ export default function MasterContractPdf({
           {
             paddingTop: 0,
             paddingRight: density.paddingHorizontal,
-            paddingBottom: 0,
+            paddingBottom: density.paddingBottom,
             paddingLeft: density.paddingHorizontal
           }
         ]}
@@ -565,8 +565,6 @@ export default function MasterContractPdf({
               </View>
             </View>
           )}
-
-          <View fixed style={{ height: density.paddingBottom }} />
         </View>
 
         <View style={[styles.footer, rowDirectionStyle, { bottom: density.footerBottom, left: 0, right: 0 }]} fixed>

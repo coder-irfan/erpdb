@@ -225,7 +225,7 @@ export default function CrmContractPdf({ contract, setup = {}, locale = 'en', di
         <Image
           fixed
           src={letterheadUrl}
-          style={[styles.letterheadBackground, { top: 0, left: -38, width: 595.28, height: 841.89 }]}
+          style={[styles.letterheadBackground, { top: 0, left: 0, width: 595.28, height: 841.89 }]}
         />
         <View fixed style={{ height: 88 }} />
         <View style={styles.body}>
