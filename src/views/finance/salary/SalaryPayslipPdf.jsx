@@ -17,15 +17,13 @@ Font.register({ family: 'Vazirmatn', fonts: [{ src: REGULAR_FONT }, { src: BOLD_
 const styles = StyleSheet.create({
   page: {
     overflow: 'visible',
-    paddingTop: 112,
-    paddingBottom: 96,
-    paddingHorizontal: 36,
+    padding: 0,
     color: '#1e293b',
     fontSize: 8,
     lineHeight: 1.35
   },
-  letterhead: { position: 'absolute', top: -112, left: -36, width: 595.28, height: 841.89, objectFit: 'fill' },
-  body: { flex: 1 },
+  letterhead: { position: 'absolute', top: 0, left: 0, width: 595.28, height: 841.89, objectFit: 'fill' },
+  body: { flex: 1, paddingTop: 112, paddingRight: 36, paddingBottom: 96, paddingLeft: 36 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 },
   titleGroup: { flexDirection: 'row', alignItems: 'center' },
   logo: { width: 30, height: 25, objectFit: 'contain', marginRight: 7 },

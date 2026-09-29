@@ -1,6 +1,7 @@
 const DEFAULT_PRIMARY = '#1E293B'
 const DEFAULT_SECONDARY = '#0F172A'
-const DEFAULT_LOGO = '/images/asantech-logo.svg'
+
+export const DEFAULT_LOGO_PATH = '/images/asantech-logo.svg'
 
 const isHexColor = value => /^#[0-9a-f]{6}$/i.test(String(value || '').trim())
 
@@ -25,13 +26,17 @@ export const pdfTint = (color, amount = 0.92) => {
 }
 
 export const resolvePdfAssetUrl = value => {
-  const source = typeof value === 'string' && value.trim() ? value.trim() : DEFAULT_LOGO
+  const source = typeof value === 'string' && value.trim() ? value.trim() : DEFAULT_LOGO_PATH
 
-  if (/^(?:https?:|data:|blob:)/i.test(source) || !source.startsWith('/')) return source
+  if (/^(?:https?:|data:|blob:|file:)/i.test(source)) return source
 
   const baseUrl = (typeof window !== 'undefined' ? window.location.origin : '') || process.env.NEXT_PUBLIC_APP_URL || ''
 
-  return baseUrl ? `${baseUrl.replace(/\/$/, '')}${source}` : source
+  if (source.startsWith('/')) return baseUrl ? `${baseUrl.replace(/\/$/, '')}${source}` : source
+
+  const relativePath = source.replace(/^\.\//, '')
+
+  return baseUrl ? `${baseUrl.replace(/\/$/, '')}/${relativePath}` : `/${relativePath}`
 }
 
 export const getPdfBranding = (setup = {}) => {
@@ -41,15 +46,19 @@ export const getPdfBranding = (setup = {}) => {
   const secondary =
     [setup.secondaryColorLight, setup.secondary_color_light, setup.secondaryColor].find(isHexColor) || DEFAULT_SECONDARY
 
-  const logoSource = setup.company_logo || setup.lightLogoUrl || setup.logoUrl || DEFAULT_LOGO
+  const logoSource = setup.company_logo || setup.lightLogoUrl || setup.logoUrl || setup.logo || DEFAULT_LOGO_PATH
 
   return {
     primary,
     secondary,
     primaryTint: pdfTint(primary),
     secondaryTint: pdfTint(secondary, 0.94),
-    logoUrl: resolvePdfAssetUrl(logoSource)
+    logoUrl: resolvePdfAssetUrl(logoSource) || resolvePdfAssetUrl(DEFAULT_LOGO_PATH)
   }
 }
 
-export const PDF_BRANDING_DEFAULTS = { primary: DEFAULT_PRIMARY, secondary: DEFAULT_SECONDARY, logoUrl: DEFAULT_LOGO }
+export const PDF_BRANDING_DEFAULTS = {
+  primary: DEFAULT_PRIMARY,
+  secondary: DEFAULT_SECONDARY,
+  logoUrl: DEFAULT_LOGO_PATH
+}

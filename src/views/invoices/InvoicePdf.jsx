@@ -26,15 +26,13 @@ const EMPTY_VALUE = '—'
 const styles = StyleSheet.create({
   page: {
     overflow: 'visible',
-    paddingTop: 112,
-    paddingBottom: 100,
-    paddingHorizontal: 36,
+    padding: 0,
     color: '#172033',
     fontSize: 8.5,
     lineHeight: 1.35
   },
-  letterhead: { position: 'absolute', top: -112, left: -36, width: 595.28, height: 841.89, objectFit: 'fill' },
-  body: { flex: 1 },
+  letterhead: { position: 'absolute', top: 0, left: 0, width: 595.28, height: 841.89, objectFit: 'fill' },
+  body: { flex: 1, paddingTop: 112, paddingRight: 36, paddingBottom: 100, paddingLeft: 36 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 },
   headerTitle: { flexDirection: 'row', alignItems: 'center' },
   headerLogo: { width: 30, height: 25, objectFit: 'contain', marginRight: 7 },

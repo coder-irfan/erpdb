@@ -70,6 +70,7 @@ const styles = StyleSheet.create({
   page: {
     position: 'relative',
     overflow: 'visible',
+    padding: 0,
     color: COLOR_TEXT,
     fontFamily: 'Helvetica',
     fontSize: 9,
@@ -382,19 +383,7 @@ export default function MasterContractPdf({
 
   return (
     <Document title={documentTitle} author={companyInfo.name} language={locale}>
-      <Page
-        size={resolvedPageSize}
-        style={[
-          styles.page,
-          directionStyle,
-          {
-            paddingTop: density.paddingTop,
-            paddingRight: density.paddingHorizontal,
-            paddingBottom: density.paddingBottom,
-            paddingLeft: density.paddingHorizontal
-          }
-        ]}
-      >
+      <Page size={resolvedPageSize} style={[styles.page, directionStyle]}>
         {resolvedLetterheadUrl ? (
           <Image
             fixed
@@ -402,8 +391,8 @@ export default function MasterContractPdf({
             style={[
               styles.letterheadBackground,
               {
-                top: -density.paddingTop,
-                left: -density.paddingHorizontal,
+                top: 0,
+                left: 0,
                 width: pageDimensions.width,
                 height: pageDimensions.height
               }
@@ -411,7 +400,17 @@ export default function MasterContractPdf({
           />
         ) : null}
 
-        <View style={styles.body}>
+        <View
+          style={[
+            styles.body,
+            {
+              paddingTop: density.paddingTop,
+              paddingRight: density.paddingHorizontal,
+              paddingBottom: density.paddingBottom,
+              paddingLeft: density.paddingHorizontal
+            }
+          ]}
+        >
           <View style={[styles.titleBand, directionStyle, { marginBottom: density.sectionMargin + 4 }]} wrap={false}>
             <View style={[styles.titleIdentity, rowDirectionStyle]}>
               <Image src={branding.logoUrl} style={styles.titleLogo} />

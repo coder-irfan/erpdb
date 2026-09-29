@@ -11,17 +11,17 @@ const DATE_LOCALES = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
 const EMPTY_VALUE = '—'
 const DEFAULT_LETTERHEAD_PATH = '/images/letterhead.png'
 
-const PAGE_LABELS = { en: 'Page', fa: '\u0635\u0641\u062d\u0647', ps: '\u067e\u0627\u06bc\u0647' }
+const PAGE_LABELS = { en: 'Page', fa: 'صفحه', ps: 'پاڼه' }
 
 const CONTENT_LABELS = {
   en: { description: 'Contract Description', clauses: 'Legal Clauses' },
   fa: {
-    description: '\u0634\u0631\u062d \u0642\u0631\u0627\u0631\u062f\u0627\u062f',
-    clauses: '\u0628\u0646\u062f\u0647\u0627\u06cc \u062d\u0642\u0648\u0642\u06cc'
+    description: 'شرح قرارداد',
+    clauses: 'بندهای حقوقی'
   },
   ps: {
-    description: '\u062f \u062a\u06d3\u0693\u0648\u0646 \u062a\u0634\u0631\u06cc\u062d',
-    clauses: '\u062d\u0642\u0648\u0642\u064a \u0645\u0627\u062f\u06d0'
+    description: 'د تړون تشریح',
+    clauses: 'حقوقي مادې'
   }
 }
 
@@ -39,17 +39,14 @@ const styles = StyleSheet.create({
   page: {
     position: 'relative',
     overflow: 'visible',
+    padding: 0,
     color: colors.ink,
     fontFamily: 'Helvetica',
     fontSize: 8.5,
-    lineHeight: 1.4,
-    paddingTop: 88,
-    paddingRight: 38,
-    paddingBottom: 86,
-    paddingLeft: 38
+    lineHeight: 1.4
   },
   letterheadBackground: { position: 'absolute', objectFit: 'fill' },
-  body: { flex: 1 },
+  body: { flex: 1, paddingTop: 88, paddingRight: 38, paddingBottom: 86, paddingLeft: 38 },
   titleIdentity: { flexDirection: 'row', alignItems: 'center' },
   titleLogo: { width: 30, height: 22, objectFit: 'contain', marginRight: 6 },
   title: { fontSize: 13, fontWeight: 700, letterSpacing: 0.4, marginBottom: 4 },
@@ -225,7 +222,7 @@ export default function CrmContractPdf({ contract, setup = {}, locale = 'en', di
         <Image
           fixed
           src={letterheadUrl}
-          style={[styles.letterheadBackground, { top: -88, left: -38, width: 595.28, height: 841.89 }]}
+          style={[styles.letterheadBackground, { top: 0, left: 0, width: 595.28, height: 841.89 }]}
         />
         <View style={styles.body}>
           <View style={[styles.titleIdentity, { flexDirection: direction }]}>
