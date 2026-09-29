@@ -39,14 +39,17 @@ const styles = StyleSheet.create({
   page: {
     position: 'relative',
     overflow: 'visible',
-    padding: 0,
+    paddingTop: 88,
+    paddingRight: 38,
+    paddingBottom: 86,
+    paddingLeft: 38,
     color: colors.ink,
     fontFamily: 'Helvetica',
     fontSize: 8.5,
     lineHeight: 1.4
   },
   letterheadBackground: { position: 'absolute', objectFit: 'fill' },
-  body: { flex: 1, paddingTop: 88, paddingRight: 38, paddingBottom: 86, paddingLeft: 38 },
+  body: { flex: 1 },
   titleIdentity: { flexDirection: 'row', alignItems: 'center' },
   titleLogo: { width: 30, height: 22, objectFit: 'contain', marginRight: 6 },
   title: { fontSize: 13, fontWeight: 700, letterSpacing: 0.4, marginBottom: 4 },
@@ -222,7 +225,7 @@ export default function CrmContractPdf({ contract, setup = {}, locale = 'en', di
         <Image
           fixed
           src={letterheadUrl}
-          style={[styles.letterheadBackground, { top: 0, left: 0, width: 595.28, height: 841.89 }]}
+          style={[styles.letterheadBackground, { top: -88, left: -38, width: 595.28, height: 841.89 }]}
         />
         <View style={styles.body}>
           <View style={[styles.titleIdentity, { flexDirection: direction }]}>

@@ -383,7 +383,19 @@ export default function MasterContractPdf({
 
   return (
     <Document title={documentTitle} author={companyInfo.name} language={locale}>
-      <Page size={resolvedPageSize} style={[styles.page, directionStyle]}>
+      <Page
+        size={resolvedPageSize}
+        style={[
+          styles.page,
+          directionStyle,
+          {
+            paddingTop: density.paddingTop,
+            paddingRight: density.paddingHorizontal,
+            paddingBottom: density.paddingBottom,
+            paddingLeft: density.paddingHorizontal
+          }
+        ]}
+      >
         {resolvedLetterheadUrl ? (
           <Image
             fixed
@@ -391,8 +403,8 @@ export default function MasterContractPdf({
             style={[
               styles.letterheadBackground,
               {
-                top: 0,
-                left: 0,
+                top: -density.paddingTop,
+                left: -density.paddingHorizontal,
                 width: pageDimensions.width,
                 height: pageDimensions.height
               }
@@ -400,17 +412,7 @@ export default function MasterContractPdf({
           />
         ) : null}
 
-        <View
-          style={[
-            styles.body,
-            {
-              paddingTop: density.paddingTop,
-              paddingRight: density.paddingHorizontal,
-              paddingBottom: density.paddingBottom,
-              paddingLeft: density.paddingHorizontal
-            }
-          ]}
-        >
+        <View style={styles.body}>
           <View style={[styles.titleBand, directionStyle, { marginBottom: density.sectionMargin + 4 }]} wrap={false}>
             <View style={[styles.titleIdentity, rowDirectionStyle]}>
               <Image src={branding.logoUrl} style={styles.titleLogo} />
