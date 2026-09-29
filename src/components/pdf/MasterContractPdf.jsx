@@ -404,7 +404,7 @@ export default function MasterContractPdf({
               styles.letterheadBackground,
               {
                 top: 0,
-                left: -density.paddingHorizontal,
+                left: 0,
                 width: pageDimensions.width,
                 height: pageDimensions.height
               }
