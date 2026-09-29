@@ -2081,7 +2081,8 @@
     "actions": {
       "exportPdf": "Export PDF",
       "exportCsv": "Export CSV / Excel",
-      "print": "Print Report"
+      "print": "Print Report",
+      "close": "Close"
     },
     "charts": {
       "titles": {
@@ -2219,7 +2220,13 @@
       "financeOfficer": "Chief Financial Officer",
       "approvedBy": "Approved By / Chief Financial Officer",
       "executiveRegister": "Executive Register",
-      "noRecords": "No records for the selected report period."
+      "noRecords": "No records for the selected report period.",
+      "displayCurrency": "Display Currency",
+      "transactionRegister": "Income Transaction Register",
+      "preparingPdf": "Preparing PDF…",
+      "downloadPdf": "Download PDF",
+      "page": "Page",
+      "of": "of"
     },
     "messages": {
       "loadFailed": "The finance report could not be loaded."

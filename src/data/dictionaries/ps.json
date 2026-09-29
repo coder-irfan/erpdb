@@ -2068,7 +2068,8 @@
     "actions": {
       "exportPdf": "PDF صادرول",
       "exportCsv": "CSV / Excel صادرول",
-      "print": "راپور چاپول"
+      "print": "راپور چاپول",
+      "close": "تړل"
     },
     "charts": {
       "titles": {
@@ -2206,7 +2207,13 @@
       "financeOfficer": "مالي رئیس",
       "approvedBy": "تاییدوونکی / مالي رئیس",
       "executiveRegister": "اجرایوي ثبت",
-      "noRecords": "د ټاکل شوې راپور مودې لپاره ریکارډونه نشته."
+      "noRecords": "د ټاکل شوې راپور مودې لپاره ریکارډونه نشته.",
+      "displayCurrency": "د ښودلو اسعار",
+      "transactionRegister": "د عاید معاملو ثبت",
+      "preparingPdf": "PDF چمتو کېږي…",
+      "downloadPdf": "PDF ډاونلوډ کړئ",
+      "page": "پاڼه",
+      "of": "له"
     },
     "messages": {
       "loadFailed": "مالي راپور پورته نه شو."

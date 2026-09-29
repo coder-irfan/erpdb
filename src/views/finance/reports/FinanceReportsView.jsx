@@ -23,7 +23,7 @@ import { formatCurrency, toFiniteNumber } from '@/utils/formatCurrency'
 import FinanceReportCharts from './FinanceReportCharts'
 import FinanceReportTable from './FinanceReportTable'
 import ExpenseReportPrintDocument from './ExpenseReportPrintDocument'
-import IncomeReportPrintDocument from './IncomeReportPrintDocument'
+import IncomeReportPdfModal from './IncomeReportPdfModal'
 import InventoryReportPrintDocument from './InventoryReportPrintDocument'
 import LoanReportPrintDocument from './LoanReportPrintDocument'
 import PayrollReportPdfModal from './PayrollReportPdfModal'
@@ -93,6 +93,8 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
   const [rowsPerPage, setRowsPerPage] = useState(10)
   const [payrollPdfOpen, setPayrollPdfOpen] = useState(false)
   const [payrollPdfGeneratedAt, setPayrollPdfGeneratedAt] = useState(null)
+  const [incomePdfOpen, setIncomePdfOpen] = useState(false)
+  const [incomePdfGeneratedAt, setIncomePdfGeneratedAt] = useState(null)
   const requestIdRef = useRef(0)
 
   useEffect(() => {
@@ -146,7 +148,9 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
   )
 
   const activeData =
-    reportType === 'loans' ? data.portfolios?.[loanPortfolio] || { ...EMPTY_REPORT, display_currency: data.display_currency } : data
+    reportType === 'loans'
+      ? data.portfolios?.[loanPortfolio] || { ...EMPTY_REPORT, display_currency: data.display_currency }
+      : data
 
   const categoryOptions = useMemo(
     () =>
@@ -403,6 +407,13 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
   }
 
   const printReport = mode => {
+    if (reportType === 'income') {
+      setIncomePdfGeneratedAt(new Date().toISOString())
+      setIncomePdfOpen(true)
+
+      return
+    }
+
     if (reportType === 'salary') {
       setPayrollPdfGeneratedAt(new Date().toISOString())
       setPayrollPdfOpen(true)
@@ -714,8 +725,20 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
         onClose={() => setPayrollPdfOpen(false)}
       />
 
+      <IncomeReportPdfModal
+        open={incomePdfOpen}
+        rows={rows}
+        summary={activeData.summary}
+        locale={locale}
+        dictionary={dictionary}
+        startDate={startDate}
+        endDate={endDate}
+        displayCurrency={displayCurrency}
+        generatedAt={incomePdfGeneratedAt || generatedAt}
+        onClose={() => setIncomePdfOpen(false)}
+      />
+
       <div className='hidden print:block'>
-        {reportType === 'income' && <IncomeReportPrintDocument {...printDocumentProps} />}
         {reportType === 'expenses' && <ExpenseReportPrintDocument {...printDocumentProps} />}
         {reportType === 'loans' && <LoanReportPrintDocument {...printDocumentProps} />}
         {reportType === 'inventory' && <InventoryReportPrintDocument {...printDocumentProps} />}

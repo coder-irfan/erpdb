@@ -2068,7 +2068,8 @@
     "actions": {
       "exportPdf": "صدور PDF",
       "exportCsv": "صدور CSV / Excel",
-      "print": "چاپ گزارش"
+      "print": "چاپ گزارش",
+      "close": "بستن"
     },
     "charts": {
       "titles": {
@@ -2206,7 +2207,13 @@
       "financeOfficer": "رئیس مالی",
       "approvedBy": "تأییدکننده / رئیس مالی",
       "executiveRegister": "دفتر اجرایی",
-      "noRecords": "برای دوره گزارش انتخاب‌شده رکوردی موجود نیست."
+      "noRecords": "برای دوره گزارش انتخاب‌شده رکوردی موجود نیست.",
+      "displayCurrency": "واحد پول نمایشی",
+      "transactionRegister": "ثبت معاملات عاید",
+      "preparingPdf": "در حال آماده‌سازی PDF…",
+      "downloadPdf": "دانلود PDF",
+      "page": "صفحه",
+      "of": "از"
     },
     "messages": {
       "loadFailed": "گزارش مالی بارگذاری نشد."
