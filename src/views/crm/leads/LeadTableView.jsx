@@ -8,7 +8,6 @@ import DashboardTablePagination from '@/components/table/DashboardTablePaginatio
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import PhoneNumber from '@/components/common/PhoneNumber'
 import QuickContact from '@/components/common/QuickContact'
-import UserAvatar from '@/components/common/UserAvatar'
 import EntityActionsMenu from '@/components/table/EntityActionsMenu'
 import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 import TableSkeletonRows from '@/components/table/TableSkeletonRows'
@@ -61,7 +60,11 @@ const LeadTableView = ({
     <EntityActionsMenu
       actions={[
         { label: dictionary.actions.view || 'View details', icon: 'tabler-eye', onClick: () => onView(lead) },
-        canLogActivity && { label: dictionary.actions.activity, icon: 'tabler-activity', onClick: () => onActivity(lead) },
+        canLogActivity && {
+          label: dictionary.actions.activity,
+          icon: 'tabler-activity',
+          onClick: () => onActivity(lead)
+        },
         canConvert &&
           !lead.converted_client && {
             label: dictionary.actions.convert,
@@ -88,8 +91,7 @@ const LeadTableView = ({
         loading={loading}
         getMobileRowId={lead => lead.id}
         renderMobilePrimary={lead => (
-          <div className='flex min-is-0 items-center gap-3'>
-            <UserAvatar user={{ name: lead.title }} size={40} />
+          <div className='min-is-0'>
             <div className='min-is-0'>
               <Typography className='truncate font-medium' color='text.primary'>
                 {lead.title}
@@ -127,7 +129,15 @@ const LeadTableView = ({
           {
             id: 'value',
             label: dictionary.table.value,
-            render: lead => <DualCurrencyAmount amount={lead.estimated_value} amountBase={lead.amount_base} currency={lead.currency || currencyCode} exchangeRate={lead.exchange_rate} locale={locale} />
+            render: lead => (
+              <DualCurrencyAmount
+                amount={lead.estimated_value}
+                amountBase={lead.amount_base}
+                currency={lead.currency || currencyCode}
+                exchangeRate={lead.exchange_rate}
+                locale={locale}
+              />
+            )
           },
           {
             id: 'follow-up',
@@ -187,8 +197,7 @@ const LeadTableView = ({
                       }}
                     >
                       <td>
-                        <div className='flex min-is-[220px] items-center gap-3'>
-                          <UserAvatar user={{ name: lead.title }} size={40} />
+                        <div className='min-is-[220px]'>
                           <div>
                             <Typography className='font-medium' color='text.primary'>
                               {lead.title}
@@ -222,7 +231,15 @@ const LeadTableView = ({
                         />
                       </td>
                       <td className='text-end'>
-                        <DualCurrencyAmount amount={lead.estimated_value} amountBase={lead.amount_base} currency={lead.currency || currencyCode} exchangeRate={lead.exchange_rate} locale={locale} className='items-end' primaryClassName='text-textSecondary' />
+                        <DualCurrencyAmount
+                          amount={lead.estimated_value}
+                          amountBase={lead.amount_base}
+                          currency={lead.currency || currencyCode}
+                          exchangeRate={lead.exchange_rate}
+                          locale={locale}
+                          className='items-end'
+                          primaryClassName='text-textSecondary'
+                        />
                       </td>
                       <td>
                         {lead.next_follow_up_date ? (

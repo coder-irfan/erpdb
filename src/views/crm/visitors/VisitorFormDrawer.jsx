@@ -26,6 +26,8 @@ const EMPTY_VALUES = {
   notes: ''
 }
 
+const SectionTitle = ({ children }) => children
+
 const VisitorFormDrawer = ({ open, visitor, staff, locale, dictionary, onClose, onSaved }) => {
   const [purposes, setPurposes] = useState([])
   const [purposesLoading, setPurposesLoading] = useState(false)
@@ -131,12 +133,7 @@ const VisitorFormDrawer = ({ open, visitor, staff, locale, dictionary, onClose, 
       : purposes
 
   return (
-    <FormModal
-      size='4xl'
-      open={open}
-      onClose={closeDrawer}
-      transitionDuration={300}
-    >
+    <FormModal size='4xl' open={open} onClose={closeDrawer} transitionDuration={300}>
       <div className='form-surface-header flex items-start justify-between gap-4 border-be border-divider p-5'>
         <div>
           <Typography variant='h5'>{visitor ? dictionary.form.editTitle : dictionary.form.addTitle}</Typography>
@@ -150,140 +147,158 @@ const VisitorFormDrawer = ({ open, visitor, staff, locale, dictionary, onClose, 
       <form onSubmit={handleSubmit(submit)} className='flex min-bs-0 flex-1 flex-col' noValidate>
         <div className='form-surface-scroll p-5'>
           <FormSectionCards labels={[dictionary.tabs.general, dictionary.tabs.visit]}>
-            <div className='grid grid-cols-12 gap-5 [&>*]:col-span-12 md:[&>*]:col-span-6'>
-              <Controller
-                name='full_name'
-                control={control}
-                render={({ field }) => (
-                  <CustomTextField
-                    {...field}
-                    required
-                    value={field.value || ''}
-                    label={dictionary.fields.name}
-                    error={Boolean(errors.full_name)}
-                    helperText={errors.full_name?.message}
-                    disabled={isSubmitting}
-                  />
-                )}
-              />
-              <Controller
-                name='phone'
-                control={control}
-                render={({ field }) => (
-                  <CustomTextField
-                    {...field}
-                    required
-                    value={field.value || ''}
-                    label={dictionary.fields.phone}
-                    error={Boolean(errors.phone)}
-                    helperText={errors.phone?.message}
-                    disabled={isSubmitting}
-                  />
-                )}
-              />
-              <Controller
-                name='email'
-                control={control}
-                render={({ field }) => (
-                  <CustomTextField
-                    {...field}
-                    value={field.value || ''}
-                    type='email'
-                    label={dictionary.fields.email}
-                    error={Boolean(errors.email)}
-                    helperText={errors.email?.message || dictionary.form.emailHelp}
-                    disabled={isSubmitting}
-                  />
-                )}
-              />
-              <Controller
-                name='company_name'
-                control={control}
-                render={({ field }) => (
-                  <CustomTextField
-                    {...field}
-                    value={field.value || ''}
-                    label={dictionary.fields.company}
-                    error={Boolean(errors.company_name)}
-                    helperText={errors.company_name?.message}
-                    disabled={isSubmitting}
-                  />
-                )}
-              />
-              <Controller
-                name='purpose'
-                control={control}
-                render={({ field }) => (
-                  <CustomTextField
-                    {...field}
-                    select
-                    required
-                    value={field.value || ''}
-                    label={dictionary.fields.purpose}
-                    error={Boolean(errors.purpose)}
-                    helperText={errors.purpose?.message}
-                    disabled={isSubmitting || purposesLoading}
-                    slotProps={{
-                      select: {
-                        displayEmpty: true,
-                        renderValue: selected =>
-                          selected ? purposeOptions.find(option => option.value === selected)?.label || selected : ''
-                      }
-                    }}
-                  >
-                    {purposeOptions.map(option => (
-                      <MenuItem key={option.id} value={option.value}>
-                        {option.label}
-                      </MenuItem>
-                    ))}
-                  </CustomTextField>
-                )}
-              />
-              <Controller
-                name='host_staff_id'
-                control={control}
-                render={({ field }) => (
-                  <CustomTextField
-                    {...field}
-                    select
-                    required
-                    value={field.value || ''}
-                    label={dictionary.fields.host}
-                    error={Boolean(errors.host_staff_id)}
-                    helperText={errors.host_staff_id?.message}
-                    disabled={isSubmitting}
-                    slotProps={{
-                      select: {
-                        displayEmpty: true,
-                        renderValue: selected => staff.find(item => item.id === selected)?.full_name || ''
-                      }
-                    }}
-                  >
-                    {staff.map(item => (
-                      <MenuItem key={item.id} value={item.id}>
-                        {item.full_name} — {item.position}
-                      </MenuItem>
-                    ))}
-                  </CustomTextField>
-                )}
-              />
-              <Controller
-                name='notes'
-                control={control}
-                render={({ field }) => (
-                  <CustomTextField
-                    {...field}
-                    value={field.value || ''}
-                    multiline
-                    minRows={4}
-                    label={dictionary.fields.notes}
-                    className='form-field-full'
-                    error={Boolean(errors.notes)}
-                    helperText={errors.notes?.message}
-                    disabled={isSubmitting}
-                  />
-                )}
-              />
+            <SectionTitle>{dictionary.tabs.general}</SectionTitle>
+            <div className='grid grid-cols-12 gap-5'>
+              <div className='col-span-12 md:col-span-4'>
+                <Controller
+                  name='full_name'
+                  control={control}
+                  render={({ field }) => (
+                    <CustomTextField
+                      {...field}
+                      required
+                      value={field.value || ''}
+                      label={dictionary.fields.name}
+                      error={Boolean(errors.full_name)}
+                      helperText={errors.full_name?.message}
+                      disabled={isSubmitting}
+                    />
+                  )}
+                />
+              </div>
+              <div className='col-span-12 md:col-span-4'>
+                <Controller
+                  name='phone'
+                  control={control}
+                  render={({ field }) => (
+                    <CustomTextField
+                      {...field}
+                      required
+                      value={field.value || ''}
+                      label={dictionary.fields.phone}
+                      error={Boolean(errors.phone)}
+                      helperText={errors.phone?.message}
+                      disabled={isSubmitting}
+                    />
+                  )}
+                />
+              </div>
+              <div className='col-span-12 md:col-span-4'>
+                <Controller
+                  name='email'
+                  control={control}
+                  render={({ field }) => (
+                    <CustomTextField
+                      {...field}
+                      value={field.value || ''}
+                      type='email'
+                      label={dictionary.fields.email}
+                      error={Boolean(errors.email)}
+                      helperText={errors.email?.message || dictionary.form.emailHelp}
+                      disabled={isSubmitting}
+                    />
+                  )}
+                />
+              </div>
+              <div className='col-span-12 md:col-span-6'>
+                <Controller
+                  name='company_name'
+                  control={control}
+                  render={({ field }) => (
+                    <CustomTextField
+                      {...field}
+                      value={field.value || ''}
+                      label={dictionary.fields.company}
+                      error={Boolean(errors.company_name)}
+                      helperText={errors.company_name?.message}
+                      disabled={isSubmitting}
+                    />
+                  )}
+                />
+              </div>
+            </div>
+            <SectionTitle>{dictionary.tabs.visit}</SectionTitle>
+            <div className='grid grid-cols-12 gap-5'>
+              <div className='col-span-12 md:col-span-6'>
+                <Controller
+                  name='purpose'
+                  control={control}
+                  render={({ field }) => (
+                    <CustomTextField
+                      {...field}
+                      select
+                      required
+                      value={field.value || ''}
+                      label={dictionary.fields.purpose}
+                      error={Boolean(errors.purpose)}
+                      helperText={errors.purpose?.message}
+                      disabled={isSubmitting || purposesLoading}
+                      slotProps={{
+                        select: {
+                          displayEmpty: true,
+                          renderValue: selected =>
+                            selected ? purposeOptions.find(option => option.value === selected)?.label || selected : ''
+                        }
+                      }}
+                    >
+                      {purposeOptions.map(option => (
+                        <MenuItem key={option.id} value={option.value}>
+                          {option.label}
+                        </MenuItem>
+                      ))}
+                    </CustomTextField>
+                  )}
+                />
+              </div>
+              <div className='col-span-12 md:col-span-6'>
+                <Controller
+                  name='host_staff_id'
+                  control={control}
+                  render={({ field }) => (
+                    <CustomTextField
+                      {...field}
+                      select
+                      required
+                      value={field.value || ''}
+                      label={dictionary.fields.host}
+                      error={Boolean(errors.host_staff_id)}
+                      helperText={errors.host_staff_id?.message}
+                      disabled={isSubmitting}
+                      slotProps={{
+                        select: {
+                          displayEmpty: true,
+                          renderValue: selected => staff.find(item => item.id === selected)?.full_name || ''
+                        }
+                      }}
+                    >
+                      {staff.map(item => (
+                        <MenuItem key={item.id} value={item.id}>
+                          {item.full_name} — {item.position}
+                        </MenuItem>
+                      ))}
+                    </CustomTextField>
+                  )}
+                />
+              </div>
+              <div className='col-span-12'>
+                <Controller
+                  name='notes'
+                  control={control}
+                  render={({ field }) => (
+                    <CustomTextField
+                      {...field}
+                      value={field.value || ''}
+                      multiline
+                      minRows={4}
+                      label={dictionary.fields.notes}
+                      className='form-field-full'
+                      error={Boolean(errors.notes)}
+                      helperText={errors.notes?.message}
+                      disabled={isSubmitting}
+                    />
+                  )}
+                />
+              </div>
             </div>
           </FormSectionCards>
         </div>

@@ -6,7 +6,6 @@ import Typography from '@mui/material/Typography'
 
 import DashboardTablePagination from '@/components/table/DashboardTablePagination'
 import QuickContact from '@/components/common/QuickContact'
-import UserAvatar from '@/components/common/UserAvatar'
 import EntityActionsMenu from '@/components/table/EntityActionsMenu'
 import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 import TableSkeletonRows from '@/components/table/TableSkeletonRows'
@@ -51,7 +50,11 @@ const ClientTableView = ({
       locale={locale}
       actions={[
         { label: dictionary.actions.view, icon: 'tabler-eye', onClick: () => onView(client) },
-        canLogActivity && { label: dictionary.actions.activity, icon: 'tabler-activity', onClick: () => onActivity(client) },
+        canLogActivity && {
+          label: dictionary.actions.activity,
+          icon: 'tabler-activity',
+          onClick: () => onActivity(client)
+        },
         canUpdate && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => onEdit(client) },
         canDelete && {
           label: dictionary.actions.delete,
@@ -84,17 +87,13 @@ const ClientTableView = ({
         getMobileRowId={client => client.id}
         onRowClick={onView}
         renderMobilePrimary={client => (
-          <div className='flex min-is-0 items-center gap-3'>
-            <UserAvatar user={{ name: client.company_name }} size={40} />
+          <div className='min-is-0'>
             <div className='min-is-0'>
               <Typography className='truncate font-semibold' color='text.primary'>
                 {client.company_name}
               </Typography>
               <Typography variant='body2' color='text.secondary' className='truncate'>
-                {client.primary_contact_name && `${client.primary_contact_name} · `}
-                <QuickContact table email={client.email} phone={client.phone}>
-                  {client.email || client.phone}
-                </QuickContact>
+                {client.primary_contact_name || '—'}
               </Typography>
             </div>
           </div>
@@ -109,6 +108,18 @@ const ClientTableView = ({
         )}
         renderMobileActions={renderActions}
         mobileMetadata={[
+          {
+            id: 'contact-channels',
+            label: dictionary.table.emailPhone,
+            render: client =>
+              client.email || client.phone ? (
+                <QuickContact table email={client.email} phone={client.phone}>
+                  {client.email && client.phone ? `${client.email} · ${client.phone}` : client.email || client.phone}
+                </QuickContact>
+              ) : (
+                '—'
+              )
+          },
           {
             id: 'metrics',
             label: dictionary.table.metrics,
@@ -134,6 +145,7 @@ const ClientTableView = ({
             <thead>
               <tr>
                 <th>{dictionary.table.company}</th>
+                <th>{dictionary.table.emailPhone}</th>
                 <th>{dictionary.table.metrics}</th>
                 <th className='text-end'>{dictionary.table.revenue}</th>
                 <th>{dictionary.table.status}</th>
@@ -142,10 +154,10 @@ const ClientTableView = ({
             </thead>
             <tbody>
               {loading ? (
-                <TableSkeletonRows columns={5} />
+                <TableSkeletonRows columns={6} />
               ) : data.clients.length === 0 ? (
                 <TableEmptyStateRow
-                  colSpan={5}
+                  colSpan={6}
                   icon='tabler-building-off'
                   title={dictionary.empty.title}
                   description={dictionary.empty.description}
@@ -160,26 +172,31 @@ const ClientTableView = ({
                     onClick={() => onView(client)}
                   >
                     <td>
-                      <div className='flex min-is-[220px] items-center gap-3'>
-                        <UserAvatar user={{ name: client.company_name }} size={40} />
+                      <div className='min-is-[220px]'>
                         <div className='min-is-0'>
                           <Typography className='font-semibold' color='text.primary'>
                             {client.company_name}
                           </Typography>
-                          <Tooltip
-                            title={[client.primary_contact_name, client.email, client.phone]
-                              .filter(Boolean)
-                              .join(' · ')}
-                          >
-                            <Typography variant='body2' color='text.secondary' className='max-is-[240px] truncate'>
-                              {client.primary_contact_name && `${client.primary_contact_name} · `}
-                              <QuickContact table email={client.email} phone={client.phone}>
-                                {client.email || client.phone}
-                              </QuickContact>
-                            </Typography>
-                          </Tooltip>
+                          <Typography variant='body2' color='text.secondary' className='max-is-[240px] truncate'>
+                            {client.primary_contact_name || '—'}
+                          </Typography>
                         </div>
                       </div>
+                    </td>
+                    <td>
+                      <Tooltip title={[client.email, client.phone].filter(Boolean).join(' · ')}>
+                        <Typography variant='body2' color='text.secondary' className='max-is-[260px] truncate'>
+                          {client.email || client.phone ? (
+                            <QuickContact table email={client.email} phone={client.phone}>
+                              {client.email && client.phone
+                                ? `${client.email} · ${client.phone}`
+                                : client.email || client.phone}
+                            </QuickContact>
+                          ) : (
+                            '—'
+                          )}
+                        </Typography>
+                      </Tooltip>
                     </td>
                     <td>
                       <div className='flex flex-wrap gap-2'>

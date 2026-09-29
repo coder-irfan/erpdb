@@ -179,11 +179,7 @@ const AttendanceDrawer = ({
   }
 
   return (
-    <FormModal
-      size='4xl'
-      open={open}
-      onClose={saving ? undefined : onClose}
-    >
+    <FormModal size='4xl' open={open} onClose={saving ? undefined : onClose}>
       <div className='form-surface-header flex items-start justify-between gap-4 border-be border-divider px-4 py-5 sm:px-6'>
         <div>
           <Typography variant='h5'>{dictionary.actions.mark}</Typography>
@@ -225,7 +221,7 @@ const AttendanceDrawer = ({
               return (
                 <div
                   key={entry.staff_id}
-                  className='attendance-staff-entry rounded-xl border border-divider p-4'
+                  className='attendance-staff-entry rounded-xl border border-divider bg-primary/5 p-4 dark:bg-actionHover'
                 >
                   <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
                     <div className='flex min-is-0 items-center gap-3'>

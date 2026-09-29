@@ -1710,6 +1710,7 @@
     },
     "table": {
       "company": "Company & Contact",
+      "emailPhone": "Email & Phone",
       "manager": "Account Manager",
       "metrics": "Linked Records",
       "status": "Status",
