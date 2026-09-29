@@ -389,9 +389,9 @@ export default function MasterContractPdf({
           styles.page,
           directionStyle,
           {
-            paddingTop: density.paddingTop,
+            paddingTop: 0,
             paddingRight: density.paddingHorizontal,
-            paddingBottom: density.paddingBottom,
+            paddingBottom: 0,
             paddingLeft: density.paddingHorizontal
           }
         ]}
@@ -403,7 +403,7 @@ export default function MasterContractPdf({
             style={[
               styles.letterheadBackground,
               {
-                top: -density.paddingTop,
+                top: 0,
                 left: -density.paddingHorizontal,
                 width: pageDimensions.width,
                 height: pageDimensions.height
@@ -411,6 +411,8 @@ export default function MasterContractPdf({
             ]}
           />
         ) : null}
+
+        <View fixed style={{ height: density.paddingTop }} />
 
         <View style={styles.body}>
           <View style={[styles.titleBand, directionStyle, { marginBottom: density.sectionMargin + 4 }]} wrap={false}>
@@ -565,14 +567,9 @@ export default function MasterContractPdf({
           )}
         </View>
 
-        <View
-          style={[
-            styles.footer,
-            rowDirectionStyle,
-            { bottom: density.footerBottom, left: density.footerHorizontal, right: density.footerHorizontal }
-          ]}
-          fixed
-        >
+        <View fixed style={{ height: density.paddingBottom }} />
+
+        <View style={[styles.footer, rowDirectionStyle, { bottom: density.footerBottom, left: 0, right: 0 }]} fixed>
           <Text
             style={[styles.pageNumber, directionStyle]}
             render={({ pageNumber, totalPages }) => `${copy.page} ${pageNumber} ${copy.of} ${totalPages}`}

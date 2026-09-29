@@ -39,9 +39,9 @@ const styles = StyleSheet.create({
   page: {
     position: 'relative',
     overflow: 'visible',
-    paddingTop: 88,
+    paddingTop: 0,
     paddingRight: 38,
-    paddingBottom: 86,
+    paddingBottom: 0,
     paddingLeft: 38,
     color: colors.ink,
     fontFamily: 'Helvetica',
@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
     fontSize: 6.8,
     color: colors.muted
   },
-  footer: { position: 'absolute', right: 38, bottom: 25 },
+  footer: { position: 'absolute', left: 0, right: 0, bottom: 25 },
   pageNumber: { fontSize: 6.8, color: colors.muted }
 })
 
@@ -225,8 +225,9 @@ export default function CrmContractPdf({ contract, setup = {}, locale = 'en', di
         <Image
           fixed
           src={letterheadUrl}
-          style={[styles.letterheadBackground, { top: -88, left: -38, width: 595.28, height: 841.89 }]}
+          style={[styles.letterheadBackground, { top: 0, left: -38, width: 595.28, height: 841.89 }]}
         />
+        <View fixed style={{ height: 88 }} />
         <View style={styles.body}>
           <View style={[styles.titleIdentity, { flexDirection: direction }]}>
             <Image src={branding.logoUrl} style={styles.titleLogo} />
@@ -336,6 +337,7 @@ export default function CrmContractPdf({ contract, setup = {}, locale = 'en', di
             </View>
           </View>
         </View>
+        <View fixed style={{ height: 86 }} />
         <View style={styles.footer} fixed>
           <Text
             style={textStyle(isRtl, styles.pageNumber)}
