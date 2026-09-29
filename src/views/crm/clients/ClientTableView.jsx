@@ -185,12 +185,15 @@ const ClientTableView = ({
                     </td>
                     <td>
                       <Tooltip title={[client.email, client.phone].filter(Boolean).join(' · ')}>
-                        <Typography variant='body2' color='text.secondary' className='max-is-[260px] truncate'>
+                        <Typography variant='body2' color='text.secondary' className='max-is-[260px]'>
                           {client.email || client.phone ? (
-                            <QuickContact table email={client.email} phone={client.phone}>
-                              {client.email && client.phone
-                                ? `${client.email} · ${client.phone}`
-                                : client.email || client.phone}
+                            <QuickContact table email={client.email} phone={client.phone} className='flex-col items-start gap-0'>
+                              {client.email && <span className='break-all'>{client.email}</span>}
+                              {client.phone && (
+                                <bdi dir='ltr' className='phone-number inline-block'>
+                                  {client.phone}
+                                </bdi>
+                              )}
                             </QuickContact>
                           ) : (
                             '—'

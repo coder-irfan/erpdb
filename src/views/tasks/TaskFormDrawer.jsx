@@ -23,8 +23,6 @@ import { toDateInputValue } from '@/utils/contractDuration'
 
 const defaultOption = options => options.find(option => option.is_default)?.id || options[0]?.id || ''
 
-const SectionTitle = ({ children }) => children
-
 const emptyValues = (options, defaultProjectId = '') => ({
   title: '',
   project_id: defaultProjectId,
@@ -205,7 +203,6 @@ const TaskFormDrawer = ({
             dictionary.tabs?.planning || 'Planning and assignment'
           ]}
         >
-          <SectionTitle>{dictionary.tabs?.general || 'General information'}</SectionTitle>
           <div className='form-field-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             {field('title', dictionary.fields.title)}
             <Controller
@@ -246,7 +243,6 @@ const TaskFormDrawer = ({
               />
             )}
           />
-          <SectionTitle>{dictionary.tabs?.planning || 'Planning and assignment'}</SectionTitle>
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             <Controller
               name='assignee_ids'
