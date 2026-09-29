@@ -18,11 +18,10 @@ import {
 } from '@/actions/financeIncome'
 import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
 import TableFiltersPopover from '@/components/table/TableFiltersPopover'
-import FinancePrintDialog from '@/views/finance/FinancePrintDialog'
 
 import FinanceIncomeDetailModal from './FinanceIncomeDetailModal'
 import FinanceIncomeFormDrawer from './FinanceIncomeFormDrawer'
-import FinanceIncomePrint from './FinanceIncomePrint'
+import FinanceIncomePrintModal from './FinanceIncomePrintModal'
 import FinanceIncomeStatsCards from './FinanceIncomeStatsCards'
 import FinanceIncomeTable from './FinanceIncomeTable'
 
@@ -323,15 +322,14 @@ const FinanceIncomeView = ({ locale, dictionary, canCreate, canUpdate, canMarkPa
           openEdit(income)
         }}
       />
-      <FinancePrintDialog
+      <FinanceIncomePrintModal
         open={Boolean(printTarget)}
-        title={dictionary.print.title}
-        printLabel={dictionary.actions.printReceipt}
-        closeLabel={dictionary.actions.close}
+        income={printTarget}
+        setup={setup}
+        locale={locale}
+        dictionary={dictionary}
         onClose={() => setPrintTarget(null)}
-      >
-        {printTarget && <FinanceIncomePrint income={printTarget} setup={setup} locale={locale} dictionary={dictionary} />}
-      </FinancePrintDialog>
+      />
       <ConfirmationDeleteModal
         open={Boolean(deleteTarget)}
         title={dictionary.delete.title}
