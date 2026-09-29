@@ -25,6 +25,7 @@ const EMPTY_VALUE = '—'
 
 const styles = StyleSheet.create({
   page: {
+    overflow: 'visible',
     paddingTop: 112,
     paddingBottom: 100,
     paddingHorizontal: 36,
@@ -32,7 +33,7 @@ const styles = StyleSheet.create({
     fontSize: 8.5,
     lineHeight: 1.35
   },
-  letterhead: { position: 'absolute', top: 0, left: 0, width: 595.28, height: 841.89, objectFit: 'fill' },
+  letterhead: { position: 'absolute', top: -112, left: -36, width: 595.28, height: 841.89, objectFit: 'fill' },
   body: { flex: 1 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 },
   headerTitle: { flexDirection: 'row', alignItems: 'center' },

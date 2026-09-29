@@ -38,6 +38,7 @@ const colors = { ink: '#0f172a', muted: '#475569', border: '#334155', soft: '#f8
 const styles = StyleSheet.create({
   page: {
     position: 'relative',
+    overflow: 'visible',
     color: colors.ink,
     fontFamily: 'Helvetica',
     fontSize: 8.5,

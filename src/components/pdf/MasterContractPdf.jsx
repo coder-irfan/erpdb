@@ -69,6 +69,7 @@ const COPY = {
 const styles = StyleSheet.create({
   page: {
     position: 'relative',
+    overflow: 'visible',
     color: COLOR_TEXT,
     fontFamily: 'Helvetica',
     fontSize: 9,
