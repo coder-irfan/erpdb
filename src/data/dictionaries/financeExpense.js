@@ -147,7 +147,7 @@ const translations = {
       forbidden: 'You do not have permission for this action.',
       loadFailed: 'Expense records could not be loaded.',
       optionsLoadFailed: 'Expense form options could not be loaded.',
-      detailLoadFailed: 'Expense details could not be loaded.', 
+      detailLoadFailed: 'Expense details could not be loaded.',
       notFound: 'Expense record was not found.',
       created: 'Expense record created successfully.',
       updated: 'Expense record updated successfully.',
@@ -190,7 +190,13 @@ const translations = {
       rate: 'Rate',
       totalDisbursed: 'TOTAL DISBURSED',
       preparedBy: 'Prepared By',
-      processedBy: 'Processed By'
+      processedBy: 'Processed By',
+      transactionDetails: 'Transaction Details',
+      receiptMessage: 'Retain this voucher for your records.',
+      page: 'Page',
+      of: 'of',
+      preparingPdf: 'Preparing PDF…',
+      downloadPdf: 'Download PDF'
     }
   }
 }
@@ -199,24 +205,56 @@ translations.fa = {
   ...translations.en,
   actions: { ...translations.en.actions, printVoucher: 'چاپ سند پرداخت' },
   print: {
-    title: 'سند پرداخت / هزینه', financeDirector: 'مدیر مالی', approvalStatus: 'وضعیت تأیید',
-    projectScope: 'محدوده پروژه', vendorSignature: 'امضای فروشنده / دریافت‌کننده',
-    financeApproval: 'تأییدکننده / مدیر مالی', disbursementDetails: 'جزئیات پرداخت',
-    pendingPayment: 'در انتظار پرداخت', lineItems: 'جزئیات اقلام', itemDescription: 'شرح قلم',
-    baseEquivalent: 'معادل پایه', rate: 'نرخ', totalDisbursed: 'مجموع پرداخت‌شده',
-    preparedBy: 'تهیه‌کننده', processedBy: 'اجراکننده'
+    ...translations.en.print,
+    title: 'سند پرداخت / هزینه',
+    financeDirector: 'مدیر مالی',
+    approvalStatus: 'وضعیت تأیید',
+    projectScope: 'محدوده پروژه',
+    vendorSignature: 'امضای فروشنده / دریافت‌کننده',
+    financeApproval: 'تأییدکننده / مدیر مالی',
+    disbursementDetails: 'جزئیات پرداخت',
+    pendingPayment: 'در انتظار پرداخت',
+    lineItems: 'جزئیات اقلام',
+    itemDescription: 'شرح قلم',
+    baseEquivalent: 'معادل پایه',
+    rate: 'نرخ',
+    totalDisbursed: 'مجموع پرداخت‌شده',
+    preparedBy: 'تهیه‌کننده',
+    processedBy: 'اجراکننده',
+    transactionDetails: 'جزئیات تراکنش',
+    receiptMessage: 'این سند را برای سوابق خود نگهداری کنید.',
+    page: 'صفحه',
+    of: 'از',
+    preparingPdf: 'در حال آماده‌سازی PDF…',
+    downloadPdf: 'دانلود PDF'
   }
 }
 translations.ps = {
   ...translations.en,
   actions: { ...translations.en.actions, printVoucher: 'د تادیې سند چاپول' },
   print: {
-    title: 'د ورکړې / لګښت سند', financeDirector: 'مالي مدیر', approvalStatus: 'د تایید حالت',
-    projectScope: 'د پروژې ساحه', vendorSignature: 'د پلورونکي / اخیستونکي لاسلیک',
-    financeApproval: 'تاییدوونکی / مالي مدیر', disbursementDetails: 'د ورکړې جزئیات',
-    pendingPayment: 'د ورکړې په تمه', lineItems: 'د توکو جزئیات', itemDescription: 'د توکي تشریح',
-    baseEquivalent: 'بنسټیز معادل', rate: 'نرخ', totalDisbursed: 'ټوله ورکړل شوې اندازه',
-    preparedBy: 'چمتو کوونکی', processedBy: 'اجرا کوونکی'
+    ...translations.en.print,
+    title: 'د ورکړې / لګښت سند',
+    financeDirector: 'مالي مدیر',
+    approvalStatus: 'د تایید حالت',
+    projectScope: 'د پروژې ساحه',
+    vendorSignature: 'د پلورونکي / اخیستونکي لاسلیک',
+    financeApproval: 'تاییدوونکی / مالي مدیر',
+    disbursementDetails: 'د ورکړې جزئیات',
+    pendingPayment: 'د ورکړې په تمه',
+    lineItems: 'د توکو جزئیات',
+    itemDescription: 'د توکي تشریح',
+    baseEquivalent: 'بنسټیز معادل',
+    rate: 'نرخ',
+    totalDisbursed: 'ټوله ورکړل شوې اندازه',
+    preparedBy: 'چمتو کوونکی',
+    processedBy: 'اجرا کوونکی',
+    transactionDetails: 'د تراکنش جزئیات',
+    receiptMessage: 'دا سند د خپلو سوابقو لپاره وساتئ.',
+    page: 'پاڼه',
+    of: 'له',
+    preparingPdf: 'PDF چمتو کېږي…',
+    downloadPdf: 'PDF ډاونلوډ کړئ'
   }
 }
 

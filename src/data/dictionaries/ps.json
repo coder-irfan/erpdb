@@ -3716,7 +3716,10 @@
         "confidentiality": "محرمانه او ځانګړی",
         "page": "پاڼه",
         "of": "له",
-        "taxId": "جواز / مالیاتي شمېره"
+        "taxId": "جواز / مالیاتي شمېره",
+        "transactionDetails": "د ورکړې جزئیات",
+        "preparingPdf": "PDF چمتو کېږي…",
+        "downloadPdf": "PDF ډاونلوډ کړئ"
       }
     },
     "status": {

@@ -3729,7 +3729,10 @@
         "confidentiality": "Confidential & Proprietary",
         "page": "Page",
         "of": "of",
-        "taxId": "License / TIN"
+        "taxId": "License / TIN",
+        "transactionDetails": "Payment Details",
+        "preparingPdf": "Preparing PDF…",
+        "downloadPdf": "Download PDF"
       }
     },
     "status": {

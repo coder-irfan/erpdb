@@ -24,11 +24,10 @@ import {
 } from '@/actions/financeExpense'
 import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
 import TableFiltersPopover from '@/components/table/TableFiltersPopover'
-import FinancePrintDialog from '@/views/finance/FinancePrintDialog'
 
 import FinanceExpenseDetailModal from './FinanceExpenseDetailModal'
 import FinanceExpenseFormDrawer from './FinanceExpenseFormDrawer'
-import FinanceExpensePrint from './FinanceExpensePrint'
+import FinanceExpensePrintModal from './FinanceExpensePrintModal'
 import FinanceExpenseStatsCards from './FinanceExpenseStatsCards'
 import FinanceExpenseTable from './FinanceExpenseTable'
 
@@ -362,15 +361,14 @@ const FinanceExpenseView = ({
         onReject={expense => openTransition(expense, 'REJECT')}
         onPay={expense => openTransition(expense, 'PAY')}
       />
-      <FinancePrintDialog
+      <FinanceExpensePrintModal
         open={Boolean(printTarget)}
-        title={dictionary.print.title}
-        printLabel={dictionary.actions.printVoucher}
-        closeLabel={dictionary.actions.close}
+        expense={printTarget}
+        setup={setup}
+        locale={locale}
+        dictionary={dictionary}
         onClose={() => setPrintTarget(null)}
-      >
-        {printTarget && <FinanceExpensePrint expense={printTarget} setup={setup} locale={locale} dictionary={dictionary} />}
-      </FinancePrintDialog>
+      />
       <ConfirmationDeleteModal
         open={Boolean(deleteTarget)}
         title={dictionary.delete.title}

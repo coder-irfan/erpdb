@@ -3716,7 +3716,10 @@
         "confidentiality": "محرمانه و اختصاصی",
         "page": "صفحه",
         "of": "از",
-        "taxId": "جواز / شماره مالیاتی"
+        "taxId": "جواز / شماره مالیاتی",
+        "transactionDetails": "جزئیات پرداخت",
+        "preparingPdf": "در حال آماده‌سازی PDF…",
+        "downloadPdf": "دانلود PDF"
       }
     },
     "status": {
