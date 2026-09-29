@@ -20,7 +20,7 @@ const ReportStatsCards = ({ items, loading, className = '' }) => (
       return (
         <Card
           key={item.label}
-          className='report-summary-card min-w-[265px] snap-start xl:min-w-0 border border-divider/70 shadow-sm'
+          className='report-summary-card min-w-[265px] snap-start md:w-full md:min-w-0 border border-divider/70 shadow-sm'
         >
           <CardContent className='flex items-center justify-between gap-4'>
             <div className='min-w-0'>
