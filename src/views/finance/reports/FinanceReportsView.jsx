@@ -24,7 +24,7 @@ import FinanceReportCharts from './FinanceReportCharts'
 import FinanceReportTable from './FinanceReportTable'
 import ExpenseReportPdfModal from './ExpenseReportPdfModal'
 import IncomeReportPdfModal from './IncomeReportPdfModal'
-import InventoryReportPrintDocument from './InventoryReportPrintDocument'
+import InventoryReportPdfModal from './InventoryReportPdfModal'
 import LoanReportPrintDocument from './LoanReportPrintDocument'
 import SalaryReportPdfModal from './SalaryReportPdfModal'
 
@@ -97,6 +97,8 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
   const [incomePdfGeneratedAt, setIncomePdfGeneratedAt] = useState(null)
   const [expensePdfOpen, setExpensePdfOpen] = useState(false)
   const [expensePdfGeneratedAt, setExpensePdfGeneratedAt] = useState(null)
+  const [inventoryPdfOpen, setInventoryPdfOpen] = useState(false)
+  const [inventoryPdfGeneratedAt, setInventoryPdfGeneratedAt] = useState(null)
   const requestIdRef = useRef(0)
 
   useEffect(() => {
@@ -426,6 +428,13 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
     if (reportType === 'salary') {
       setSalaryPdfGeneratedAt(new Date().toISOString())
       setSalaryPdfOpen(true)
+
+      return
+    }
+
+    if (reportType === 'inventory') {
+      setInventoryPdfGeneratedAt(new Date().toISOString())
+      setInventoryPdfOpen(true)
 
       return
     }
@@ -760,9 +769,21 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
         onClose={() => setExpensePdfOpen(false)}
       />
 
+      <InventoryReportPdfModal
+        open={inventoryPdfOpen}
+        rows={rows}
+        summary={activeData.summary}
+        locale={locale}
+        dictionary={dictionary}
+        startDate={startDate}
+        endDate={endDate}
+        displayCurrency={displayCurrency}
+        generatedAt={inventoryPdfGeneratedAt || generatedAt}
+        onClose={() => setInventoryPdfOpen(false)}
+      />
+
       <div className='hidden print:block'>
         {reportType === 'loans' && <LoanReportPrintDocument {...printDocumentProps} />}
-        {reportType === 'inventory' && <InventoryReportPrintDocument {...printDocumentProps} />}
       </div>
 
       <style jsx global>{`

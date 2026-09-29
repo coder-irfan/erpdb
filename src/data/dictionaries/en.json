@@ -2225,6 +2225,7 @@
       "transactionRegister": "Income Transaction Register",
       "expenseTransactionRegister": "Expense Transaction Register",
       "salaryTransactionRegister": "Salary & Payroll Register",
+      "inventoryTransactionRegister": "Inventory Valuation Register",
       "preparingPdf": "Preparing PDF…",
       "downloadPdf": "Download PDF",
       "page": "Page",
