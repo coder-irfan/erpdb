@@ -33,7 +33,7 @@ const styles = StyleSheet.create({
     marginBottom: 7
   },
   company: { flexDirection: 'row', alignItems: 'center', flex: 1, paddingRight: 10 },
-  logo: { width: 37, height: 32, objectFit: 'contain', marginRight: 6 },
+  logo: { width: 64, height: 40, objectFit: 'contain', marginRight: 6 },
   companyName: { color: '#0f172a', fontSize: 12, fontWeight: 700, marginBottom: 4 },
   companyText: { color: '#475569', fontSize: 8.4, lineHeight: 1.35 },
   documentTitle: { color: '#0f172a', fontSize: 15, fontWeight: 700, textAlign: 'right', letterSpacing: 0.5 },

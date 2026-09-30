@@ -146,11 +146,7 @@ const FinanceExpensePdf = ({ expense, setup = {}, locale = 'en', dictionary = {}
   const widths = ['46%', '15%', '19%', '20%']
 
   return (
-    <Document
-      title={`${print.title || 'Expense Voucher'} ${voucherNumber}`}
-      author={setup.company_name || 'Company'}
-      language={locale}
-    >
+    <Document title={`${print.title || 'Expense Voucher'} ${voucherNumber}`} language={locale}>
       <Page size='A4' orientation='portrait' style={[styles.page, bodyStyle]}>
         <Image fixed src={asset(setup.letterhead_url || setup.company_letterhead_url)} style={styles.letterhead} />
         <View fixed style={{ height: 112 }} />
