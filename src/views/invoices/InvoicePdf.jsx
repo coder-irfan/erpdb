@@ -31,10 +31,10 @@ const styles = StyleSheet.create({
     paddingBottom: 0,
     paddingLeft: 36,
     color: '#172033',
-    fontSize: 8.5,
+    fontSize: 9.5,
     lineHeight: 1.35
   },
-  letterhead: { position: 'absolute', top: 0, left: -36, width: 595.28, height: 841.89, objectFit: 'fill' },
+  letterhead: { position: 'absolute', top: 0, left: 0, width: 595.28, height: 841.89, objectFit: 'fill' },
   body: { flex: 1 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 },
   headerTitle: { flexDirection: 'row', alignItems: 'center' },
@@ -43,10 +43,9 @@ const styles = StyleSheet.create({
   status: {
     borderRadius: 3,
     paddingHorizontal: 6,
-    paddingVertical: 3,
     backgroundColor: '#e0e7ff',
     color: '#3730a3',
-    fontSize: 7,
+    fontSize: 8,
     fontWeight: 700
   },
   metaGrid: {
@@ -54,7 +53,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     borderTopWidth: 0.5,
     borderLeftWidth: 0.5,
-    borderColor: '#cbd5e1',
+    borderColor: '#797e85',
     marginBottom: 12
   },
   meta: {
@@ -63,24 +62,24 @@ const styles = StyleSheet.create({
     padding: 5,
     borderRightWidth: 0.5,
     borderBottomWidth: 0.5,
-    borderColor: '#cbd5e1',
+    borderColor: '#797e85',
     backgroundColor: '#f8fafc'
   },
-  metaLabel: { color: '#64748b', fontSize: 6.5, fontWeight: 700, textTransform: 'uppercase', marginBottom: 2 },
-  metaValue: { fontSize: 7.5, fontWeight: 700 },
+  metaLabel: { color: '#64748b', fontSize: 7.5, fontWeight: 700, textTransform: 'uppercase', marginBottom: 2 },
+  metaValue: { fontSize: 8.5, fontWeight: 700 },
   sectionTitle: {
     marginBottom: 5,
     color: '#334155',
-    fontSize: 8,
+    fontSize: 9,
     fontWeight: 700,
     textTransform: 'uppercase',
     letterSpacing: 0.45
   },
   partyRow: { flexDirection: 'row', marginBottom: 13 },
-  party: { width: '50%', minHeight: 93, borderWidth: 0.5, borderColor: '#cbd5e1', padding: 7 },
+  party: { width: '50%', minHeight: 93, borderWidth: 0.5, borderColor: '#797e85', padding: 7 },
   partyFirst: { borderRightWidth: 0 },
-  partyName: { color: '#0f172a', fontSize: 9, fontWeight: 700, marginBottom: 4 },
-  partyText: { color: '#475569', fontSize: 7.4, lineHeight: 1.45 },
+  partyName: { color: '#0f172a', fontSize: 10, fontWeight: 700, marginBottom: 4 },
+  partyText: { color: '#475569', fontSize: 8.4, lineHeight: 1.45 },
   table: { borderTopWidth: 0.5, borderLeftWidth: 0.5, borderColor: '#94a3b8', marginBottom: 12 },
   tableRow: { flexDirection: 'row' },
   headerCell: {
@@ -90,7 +89,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 0.5,
     borderColor: '#94a3b8',
     color: '#334155',
-    fontSize: 6.3,
+    fontSize: 7.3,
     fontWeight: 700,
     textTransform: 'uppercase'
   },
@@ -99,13 +98,13 @@ const styles = StyleSheet.create({
     minHeight: 26,
     borderRightWidth: 0.5,
     borderBottomWidth: 0.5,
-    borderColor: '#cbd5e1',
-    fontSize: 7.2
+    borderColor: '#797e85',
+    fontSize: 8.2
   },
   evenCell: { backgroundColor: '#f8fafc' },
   amount: { textAlign: 'right', fontWeight: 700 },
   summaryArea: { flexDirection: 'row', justifyContent: 'flex-end', marginBottom: 12 },
-  summary: { width: 220, borderWidth: 0.5, borderColor: '#cbd5e1', borderRadius: 3, overflow: 'hidden' },
+  summary: { width: 220, borderWidth: 0.5, borderColor: '#797e85', borderRadius: 3, overflow: 'hidden' },
   summaryRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -116,12 +115,12 @@ const styles = StyleSheet.create({
   },
   totalRow: { backgroundColor: '#0f172a', color: '#ffffff', borderBottomWidth: 0 },
   terms: { borderWidth: 0.5, borderColor: '#cbd5e1', padding: 7, marginBottom: 12 },
-  termsText: { color: '#475569', fontSize: 7.4, lineHeight: 1.5 },
+  termsText: { color: '#475569', fontSize: 9.4, lineHeight: 1.5 },
   signatures: { flexDirection: 'row', borderTopWidth: 0.5, borderColor: '#cbd5e1', paddingTop: 10, marginTop: 'auto' },
   signature: { width: '50%', minHeight: 45 },
   signatureFirst: { paddingRight: 18 },
   signatureSecond: { paddingLeft: 18 },
-  signatureLine: { borderTopWidth: 0.5, borderColor: '#64748b', paddingTop: 4, color: '#475569', fontSize: 7.2 },
+  signatureLine: { borderTopWidth: 0.5, borderColor: '#64748b', paddingTop: 4, color: '#475569', fontSize: 8.2 },
   footer: {
     position: 'absolute',
     bottom: 31,
@@ -133,7 +132,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     color: '#64748b',
-    fontSize: 6.8
+    fontSize: 7.8
   }
 })
 
