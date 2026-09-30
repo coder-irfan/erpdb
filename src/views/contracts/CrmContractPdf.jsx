@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
   label: { fontSize: 7.5, fontWeight: 700, color: colors.muted, textTransform: 'uppercase', marginBottom: 1 },
   value: { fontSize: 9, fontWeight: 700 },
   section: { marginBottom: 14 },
-  sectionTitle: { fontSize: 10, fontWeight: 700, marginBottom: 8, textTransform: 'uppercase' },
+  sectionTitle: { fontSize: 10, fontWeight: 700, marginBottom: 8, marginTop: 12, textTransform: 'uppercase' },
   partyGrid: { flexDirection: 'row', borderTopWidth: 0.5, borderLeftWidth: 0.5, borderColor: colors.border },
   party: {
     width: '50%',
