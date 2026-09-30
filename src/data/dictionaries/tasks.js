@@ -292,7 +292,7 @@ const fa = {
     legacyAssignee: 'مسئول قبلی',
     created: 'ایجادشده',
     updated: 'به‌روزرسانی‌شده',
-    timeAudit: 'سوابق تایم‌شیت',
+    timeAudit: 'سوابق حاضری',
     noTimeLogs: 'هنوز زمانی برای این وظیفه ثبت نشده است.'
   },
   hours: {
@@ -385,9 +385,9 @@ const fa = {
     statusUpdated: 'وضعیت وظیفه با موفقیت به‌روزرسانی شد.',
     assigneesUpdated: 'مسئولان وظیفه با موفقیت به‌روزرسانی شدند.',
     hoursLogged: 'ساعت‌ها با موفقیت ثبت شدند.',
-    timesheetAttached: 'رکورد تایم‌شیت به وظیفه پیوست شد.',
-    timesheetApprovalRequired: 'فقط تایم‌شیت‌های تأییدشده به وظایف پیوست می‌شوند.',
-    projectCompleted: 'این پروژه تکمیل شده و تایم‌شیت‌های آن قفل است.',
+    timesheetAttached: 'رکورد حاضری به وظیفه پیوست شد.',
+    timesheetApprovalRequired: 'فقط حاضری‌های تأییدشده به وظایف پیوست می‌شوند.',
+    projectCompleted: 'این پروژه تکمیل شده و حاضری‌های آن قفل است.',
     taskCompleted: 'وظایف تکمیل‌شده ثبت زمان تازه نمی‌پذیرند.',
     subtaskAdded: 'وظیفه فرعی افزوده شد.',
     subtaskUpdated: 'وظیفه فرعی به‌روزرسانی شد.',

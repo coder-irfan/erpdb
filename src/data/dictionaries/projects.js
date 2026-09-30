@@ -209,7 +209,7 @@ const fa = {
     addTitle: 'ایجاد پروژه',
     editTitle: 'ویرایش پروژه',
     description: 'محدوده، مسئولیت، زمان‌بندی و ارزش‌های مالی تثبیت‌شده پروژه را تعیین کنید.',
-      basePreview: 'مبلغ پایه — {currency}',
+    basePreview: 'مبلغ پایه — {currency}',
     optional: 'اختیاری'
   },
   fields: {
@@ -248,7 +248,7 @@ const fa = {
     overview: 'نمای کلی و اطلاعات',
     team: 'اعضای تیم',
     contract: 'قرارداد',
-    timesheets: 'ساعت‌ها و تایم‌شیت‌ها',
+    timesheets: 'ساعت‌ها و حاضری‌ها',
     tasks: 'وظایف',
     finances: 'مالی',
     scope: 'محدوده پروژه',
@@ -256,7 +256,7 @@ const fa = {
     timeline: 'زمان‌بندی و پیشرفت',
     noMembers: 'هیچ عضو تیمی تعیین نشده است.',
     noContract: 'هیچ قراردادی به این پروژه پیوند نشده است.',
-    noTimesheets: 'هیچ تایم‌شیتی برای پروژه ثبت نشده است.',
+    noTimesheets: 'هیچ حاضریی برای پروژه ثبت نشده است.',
     noFinances: 'هیچ رکورد مالی برای پروژه موجود نیست.',
     revenue: 'مجموع درآمد',
     expenses: 'مجموع مصارف',
@@ -367,7 +367,7 @@ const ps = {
     addTitle: 'پروژه جوړول',
     editTitle: 'پروژه سمول',
     description: 'د پروژې حدود، مسئولیت، مهالوېش او تثبیت شوي مالي ارزښتونه وټاکئ.',
-      basePreview: 'بنسټیزه اندازه — {currency}',
+    basePreview: 'بنسټیزه اندازه — {currency}',
     optional: 'اختیاري'
   },
   fields: {
