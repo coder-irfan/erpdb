@@ -37,8 +37,7 @@ const styles = StyleSheet.create({
   brandHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
   brandBlock: { width: '35%' },
   headerTitleBlock: { width: '60%' },
-  companyLogo: { width: 42, height: 20, objectFit: 'contain', marginBottom: 1 },
-  companyName: { fontSize: 9.5, fontWeight: 700, letterSpacing: 0.3 },
+  companyLogo: { width: 60, height: 32, objectFit: 'contain', marginBottom: 1 },
   documentTitle: { fontSize: 12, fontWeight: 700, letterSpacing: 0.4 },
   headerPage: { color: colors.muted, fontSize: 7.5, marginTop: 1 },
   metadata: { flexDirection: 'row', borderWidth: 0.5, borderColor: colors.border, marginBottom: 8 },
@@ -160,7 +159,6 @@ export default function LeaveBalanceReportPdf({
   const pdf = print.pdf || report.pdf || {}
   const branding = getPdfBranding(setup)
   const companyLogo = branding.logoUrl
-  const companyName = setup.company_name || 'Company'
 
   const columns = [
     { width: '22%', label: table.staff || 'Staff Member', value: row => row.staff_name || EMPTY_VALUE },
@@ -178,7 +176,6 @@ export default function LeaveBalanceReportPdf({
     <View style={[styles.repeatingHeader, { flexDirection: direction, borderBottomColor: branding.primary }]}>
       <View style={styles.brandBlock}>
         {companyLogo ? <Image src={companyLogo} style={styles.companyLogo} /> : null}
-        <Text style={textStyle(isRtl, [styles.companyName, { color: branding.primary }])}>{companyName}</Text>
       </View>
       <View style={styles.headerTitleBlock}>
         <Text
@@ -237,7 +234,7 @@ export default function LeaveBalanceReportPdf({
   ]
 
   return (
-    <Document title={report.tabs?.leaves?.label || 'Leave Balances Report'} author={companyName} language={locale}>
+    <Document title={report.tabs?.leaves?.label || 'Leave Balances Report'} language={locale}>
       <Page size='A4' orientation='landscape' style={styles.page} layout={reportLayout}>
         <View style={styles.body}>
           <View style={[styles.metadata, { flexDirection: direction, borderColor: branding.primary }]} wrap={false}>
