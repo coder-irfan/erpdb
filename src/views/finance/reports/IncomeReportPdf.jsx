@@ -108,12 +108,11 @@ const IncomeReportPdf = ({
   const safeRows = Array.isArray(rows) ? rows.filter(Boolean) : []
 
   const headers = [
-    [table.reference, '21%'],
-    [table.date, '13%'],
-    [table.sourceCategory, '22%'],
-    [table.amountLocal, '20%'],
-    [table.status, '14%'],
-    [table.paymentMethod, '10%']
+    [table.reference, '23%'],
+    [table.date, '15%'],
+    [table.sourceCategory, '24%'],
+    [table.amountLocal, '22%'],
+    [table.status, '16%']
   ]
 
   const metrics = [
@@ -164,12 +163,11 @@ const IncomeReportPdf = ({
           {safeRows.length ? (
             safeRows.map((row, index) => {
               const values = [
-                [row.reference, '21%'],
-                [date(row.date, locale), '13%'],
-                [[row.source, row.source_detail].filter(Boolean).join(' · '), '22%'],
-                [formatCurrency(row.amount_local, locale, row.currency || currency), '20%'],
-                [report.status?.[row.status] || row.status, '14%'],
-                [row.payment_method, '10%']
+                [row.reference, '23%'],
+                [date(row.date, locale), '15%'],
+                [[row.source, row.source_detail].filter(Boolean).join(' · '), '24%'],
+                [formatCurrency(row.amount_local, locale, row.currency || currency), '22%'],
+                [report.status?.[row.status] || row.status, '16%']
               ]
 
               return (
