@@ -45,20 +45,20 @@ const styles = StyleSheet.create({
     paddingLeft: 38,
     color: colors.ink,
     fontFamily: 'Helvetica',
-    fontSize: 8.5,
+    fontSize: 9.5,
     lineHeight: 1.4
   },
   letterheadBackground: { position: 'absolute', objectFit: 'fill' },
   body: { flex: 1 },
   titleIdentity: { flexDirection: 'row', alignItems: 'center' },
   titleLogo: { width: 30, height: 22, objectFit: 'contain', marginRight: 6 },
-  title: { fontSize: 13, fontWeight: 700, letterSpacing: 0.4, marginBottom: 4 },
+  title: { fontSize: 14, fontWeight: 700, letterSpacing: 0.4, marginBottom: 8 },
   headerMeta: {
     flexDirection: 'row',
     borderTopWidth: 0.5,
     borderBottomWidth: 0.5,
     borderColor: colors.border,
-    marginBottom: 11
+    marginBottom: 14
   },
   headerMetaCell: {
     width: '33.333%',
@@ -68,10 +68,10 @@ const styles = StyleSheet.create({
     borderRightColor: colors.border
   },
   headerMetaCellLast: { width: '33.333%', paddingVertical: 4, paddingHorizontal: 5 },
-  label: { fontSize: 6.5, fontWeight: 700, color: colors.muted, textTransform: 'uppercase', marginBottom: 1 },
-  value: { fontSize: 8, fontWeight: 700 },
-  section: { marginBottom: 10 },
-  sectionTitle: { fontSize: 9, fontWeight: 700, marginBottom: 4, textTransform: 'uppercase' },
+  label: { fontSize: 7.5, fontWeight: 700, color: colors.muted, textTransform: 'uppercase', marginBottom: 1 },
+  value: { fontSize: 9, fontWeight: 700 },
+  section: { marginBottom: 14 },
+  sectionTitle: { fontSize: 10, fontWeight: 700, marginBottom: 8, textTransform: 'uppercase' },
   partyGrid: { flexDirection: 'row', borderTopWidth: 0.5, borderLeftWidth: 0.5, borderColor: colors.border },
   party: {
     width: '50%',
@@ -81,8 +81,8 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     minHeight: 74
   },
-  partyTitle: { fontSize: 8, fontWeight: 700, marginBottom: 3 },
-  partyText: { fontSize: 7.5, marginBottom: 1.5 },
+  partyTitle: { fontSize: 9, fontWeight: 700, marginBottom: 4 },
+  partyText: { fontSize: 8.5, marginBottom: 2 },
   summaryGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -98,24 +98,24 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     minHeight: 31
   },
-  contractDescription: { fontSize: 8.5, lineHeight: 1.55, marginBottom: 9 },
-  legalClause: { fontSize: 7.5, lineHeight: 1.45, marginBottom: 6 },
+  contractDescription: { fontSize: 9.5, lineHeight: 1.4, marginBottom: 12 },
+  legalClause: { fontSize: 8.5, lineHeight: 1.4, marginBottom: 8 },
   legalClauseHeading: { fontWeight: 700 },
-  emptyTerms: { fontSize: 7.5, color: colors.muted },
+  emptyTerms: { fontSize: 8.5, color: colors.muted },
   signatures: { marginTop: 'auto', paddingTop: 8, borderTopWidth: 0.5, borderTopColor: colors.border },
   signatureRow: { flexDirection: 'row' },
   signatureColumn: { width: '50%', minHeight: 54, paddingRight: 12, justifyContent: 'space-between' },
   signatureColumnLast: { width: '50%', minHeight: 54, paddingLeft: 12, justifyContent: 'space-between' },
-  signatureName: { fontSize: 8, fontWeight: 700 },
+  signatureName: { fontSize: 9, fontWeight: 700 },
   signatureLine: {
     borderTopWidth: 0.5,
     borderTopColor: colors.muted,
     paddingTop: 3,
-    fontSize: 6.8,
+    fontSize: 7.8,
     color: colors.muted
   },
   footer: { position: 'absolute', left: 0, right: 0, bottom: 25 },
-  pageNumber: { fontSize: 6.8, color: colors.muted }
+  pageNumber: { fontSize: 7.8, color: colors.muted }
 })
 
 const resolveAssetUrl = value => {

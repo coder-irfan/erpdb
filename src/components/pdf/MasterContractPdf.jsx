@@ -322,7 +322,7 @@ const pageDensity = pageSize => {
     fontScale: 1,
     footerBottom: 28,
     footerHorizontal: 36,
-    paddingBottom: 90,
+    paddingBottom: 100,
     paddingHorizontal: 36,
     paddingTop: 90,
     sectionMargin: 10
