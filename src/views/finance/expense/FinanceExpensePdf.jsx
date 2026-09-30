@@ -23,37 +23,37 @@ const styles = StyleSheet.create({
     paddingBottom: 0,
     paddingLeft: 36,
     color: '#1e293b',
-    fontSize: 8,
+    fontSize: 9,
     lineHeight: 1.35
   },
-  letterhead: { position: 'absolute', top: 0, left: -36, width: 595.28, height: 841.89, objectFit: 'fill' },
+  letterhead: { position: 'absolute', top: 0, left: 0, width: 595.28, height: 841.89, objectFit: 'fill' },
   body: { flex: 1 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 },
   titleGroup: { flexDirection: 'row', alignItems: 'center' },
   logo: { width: 30, height: 25, objectFit: 'contain', marginRight: 7 },
-  title: { fontSize: 15, fontWeight: 700, letterSpacing: 0.7 },
-  status: { borderRadius: 3, paddingHorizontal: 7, paddingVertical: 4, fontSize: 7, fontWeight: 700 },
+  title: { fontSize: 16, fontWeight: 700, letterSpacing: 0.7 },
+  status: { borderRadius: 3, paddingHorizontal: 7, paddingVertical: 4, fontSize: 8, fontWeight: 700 },
   metaGrid: { flexDirection: 'row', flexWrap: 'wrap', borderTopWidth: 0.5, borderLeftWidth: 0.5, marginBottom: 12 },
   meta: { width: '25%', minHeight: 34, padding: 5, borderRightWidth: 0.5, borderBottomWidth: 0.5 },
-  metaLabel: { color: '#64748b', fontSize: 6.3, fontWeight: 700, textTransform: 'uppercase', marginBottom: 2 },
-  metaValue: { fontSize: 7.5, fontWeight: 700 },
-  sectionTitle: { fontSize: 8, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 5 },
+  metaLabel: { color: '#64748b', fontSize: 7.3, fontWeight: 700, textTransform: 'uppercase', marginBottom: 2 },
+  metaValue: { fontSize: 8.5, fontWeight: 700 },
+  sectionTitle: { fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 5 },
   partyRow: { flexDirection: 'row', marginBottom: 13 },
   party: { width: '50%', minHeight: 92, borderWidth: 0.5, padding: 7 },
   partyFirst: { borderRightWidth: 0 },
-  partyName: { color: '#0f172a', fontSize: 9, fontWeight: 700, marginBottom: 4 },
-  partyText: { color: '#475569', fontSize: 7.3, lineHeight: 1.45 },
+  partyName: { color: '#0f172a', fontSize: 10, fontWeight: 700, marginBottom: 4 },
+  partyText: { color: '#475569', fontSize: 8.3, lineHeight: 1.45 },
   table: { borderTopWidth: 0.5, borderLeftWidth: 0.5, marginBottom: 12 },
   row: { flexDirection: 'row' },
   headerCell: {
     padding: 5,
     borderRightWidth: 0.5,
     borderBottomWidth: 0.5,
-    fontSize: 6.3,
+    fontSize: 7.3,
     fontWeight: 700,
     textTransform: 'uppercase'
   },
-  cell: { padding: 5, minHeight: 29, borderRightWidth: 0.5, borderBottomWidth: 0.5, fontSize: 7.2 },
+  cell: { padding: 5, minHeight: 29, borderRightWidth: 0.5, borderBottomWidth: 0.5, fontSize: 8.2 },
   amount: { textAlign: 'right', fontWeight: 700 },
   summaryArea: { flexDirection: 'row', justifyContent: 'flex-end', marginBottom: 12 },
   summary: { width: 220, borderWidth: 0.5, borderRadius: 3, overflow: 'hidden' },
@@ -66,12 +66,12 @@ const styles = StyleSheet.create({
     borderColor: '#e2e8f0'
   },
   terms: { borderWidth: 0.5, padding: 7, marginBottom: 12 },
-  termsText: { color: '#475569', fontSize: 7.2, lineHeight: 1.45 },
+  termsText: { color: '#475569', fontSize: 8.2, lineHeight: 1.45 },
   signatures: { flexDirection: 'row', marginTop: 'auto', paddingTop: 10, borderTopWidth: 0.5 },
   signature: { width: '33.333%', minHeight: 45 },
   signatureMiddle: { paddingHorizontal: 9 },
   signatureLast: { paddingLeft: 18 },
-  signatureLine: { borderTopWidth: 0.5, borderColor: '#64748b', paddingTop: 4, color: '#475569', fontSize: 7.2 },
+  signatureLine: { borderTopWidth: 0.5, borderColor: '#64748b', paddingTop: 4, color: '#475569', fontSize: 8.2 },
   footer: {
     position: 'absolute',
     bottom: 31,
@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     color: '#64748b',
-    fontSize: 6.8
+    fontSize: 7.8
   }
 })
 
@@ -243,7 +243,7 @@ const FinanceExpensePdf = ({ expense, setup = {}, locale = 'en', dictionary = {}
                   key={index}
                   style={[
                     styles.cell,
-                    { width: widths[index], borderColor: '#cbd5e1' },
+                    { width: widths[index], borderColor: '#797e85' },
                     index > 0 ? styles.amount : null
                   ]}
                 >

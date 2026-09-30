@@ -17,39 +17,39 @@ Font.register({
 })
 
 const styles = StyleSheet.create({
-  page: { paddingTop: 32, paddingHorizontal: 28, paddingBottom: 42, color: '#0f172a', fontSize: 8, lineHeight: 1.3 },
+  page: { paddingTop: 32, paddingHorizontal: 28, paddingBottom: 42, color: '#0f172a', fontSize: 9, lineHeight: 1.3 },
   header: { borderBottomWidth: 0.5, paddingBottom: 7, marginBottom: 11 },
-  title: { fontSize: 13, fontWeight: 700, letterSpacing: 0.4, marginBottom: 4 },
-  subtitle: { color: '#475569', fontSize: 7 },
+  title: { fontSize: 14, fontWeight: 700, letterSpacing: 0.4, marginBottom: 4 },
+  subtitle: { color: '#475569', fontSize: 8 },
   metadata: { flexDirection: 'row', borderWidth: 0.5, borderColor: '#334155', marginBottom: 10 },
   meta: { width: '33.333%', minHeight: 31, padding: 4, borderRightWidth: 0.5, borderRightColor: '#334155' },
   metaLast: { width: '33.333%', minHeight: 31, padding: 4 },
-  label: { color: '#475569', fontSize: 6.2, fontWeight: 700, textTransform: 'uppercase', marginBottom: 1.5 },
-  value: { fontSize: 7.5, fontWeight: 700 },
+  label: { color: '#475569', fontSize: 7.2, fontWeight: 700, textTransform: 'uppercase', marginBottom: 1.5 },
+  value: { fontSize: 8.5, fontWeight: 700 },
   metrics: { flexDirection: 'row', marginBottom: 10 },
   metric: { width: '25%', minHeight: 46, padding: 5, borderWidth: 0.5, borderColor: '#334155' },
-  metricLabel: { color: '#475569', fontSize: 6.1, fontWeight: 700, textAlign: 'center', textTransform: 'uppercase' },
-  metricValue: { fontSize: 9.5, fontWeight: 700, textAlign: 'center', marginTop: 3 },
-  sectionTitle: { fontSize: 8.5, fontWeight: 700, marginBottom: 4 },
-  table: { borderTopWidth: 0.5, borderLeftWidth: 0.5, borderColor: '#334155' },
+  metricLabel: { color: '#475569', fontSize: 7.1, fontWeight: 700, textAlign: 'center', textTransform: 'uppercase' },
+  metricValue: { fontSize: 10.5, fontWeight: 700, textAlign: 'center', marginTop: 3 },
+  sectionTitle: { fontSize: 9.5, fontWeight: 700, marginBottom: 4 },
+  table: { borderTopWidth: 0.5, borderLeftWidth: 0.5, borderColor: '#797e85' },
   row: { flexDirection: 'row', minHeight: 20 },
   headerRow: { flexDirection: 'row', minHeight: 22 },
   cell: {
     padding: 3.5,
     borderRightWidth: 0.5,
     borderBottomWidth: 0.5,
-    borderColor: '#334155',
+    borderColor: '#797e85',
     justifyContent: 'center'
   },
-  headerText: { fontSize: 6.2, fontWeight: 700 },
-  cellText: { fontSize: 6.8 },
+  headerText: { fontSize: 7.2, fontWeight: 700 },
+  cellText: { fontSize: 7.8 },
   amount: { textAlign: 'right', fontWeight: 700 },
   empty: {
     width: '100%',
     padding: 10,
     borderRightWidth: 0.5,
     borderBottomWidth: 0.5,
-    borderColor: '#334155',
+    borderColor: '#797e85',
     textAlign: 'center',
     color: '#475569'
   },
@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     color: '#64748b',
-    fontSize: 6.5
+    fontSize: 7.5
   }
 })
 
