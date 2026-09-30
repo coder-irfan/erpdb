@@ -23,7 +23,7 @@ const DATE_LOCALES = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
 const EMPTY_VALUE = '—'
 
 const styles = StyleSheet.create({
-  page: { padding: 28, color: '#172033', fontSize: 7.2, lineHeight: 1.3 },
+  page: { padding: 28, color: '#172033', fontSize: 8.2, lineHeight: 1.3 },
   receipt: { minHeight: 355, borderWidth: 0.7, borderColor: '#94a3b8', borderRadius: 3, padding: 14 },
   header: {
     flexDirection: 'row',
@@ -34,9 +34,9 @@ const styles = StyleSheet.create({
   },
   company: { flexDirection: 'row', alignItems: 'center', flex: 1, paddingRight: 10 },
   logo: { width: 37, height: 32, objectFit: 'contain', marginRight: 6 },
-  companyName: { color: '#0f172a', fontSize: 10, fontWeight: 700 },
-  companyText: { color: '#475569', fontSize: 6.4, lineHeight: 1.35 },
-  documentTitle: { color: '#0f172a', fontSize: 13, fontWeight: 700, textAlign: 'right', letterSpacing: 0.5 },
+  companyName: { color: '#0f172a', fontSize: 11, fontWeight: 700, marginBottom: 4 },
+  companyText: { color: '#475569', fontSize: 7.4, lineHeight: 1.35 },
+  documentTitle: { color: '#0f172a', fontSize: 14, fontWeight: 700, textAlign: 'right', letterSpacing: 0.5 },
   metadata: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -53,33 +53,33 @@ const styles = StyleSheet.create({
     borderColor: '#cbd5e1',
     backgroundColor: '#f8fafc'
   },
-  metaLabel: { color: '#64748b', fontSize: 5.5, fontWeight: 700, textTransform: 'uppercase', marginBottom: 1.5 },
-  metaValue: { color: '#1e293b', fontSize: 6.8, fontWeight: 700 },
+  metaLabel: { color: '#64748b', fontSize: 6.5, fontWeight: 700, textTransform: 'uppercase', marginBottom: 1.5 },
+  metaValue: { color: '#1e293b', fontSize: 7.8, fontWeight: 700 },
   informationRow: { flexDirection: 'row', marginTop: 8 },
   informationColumn: { width: '50%', minHeight: 84, padding: 6, borderWidth: 0.5, borderColor: '#cbd5e1' },
   informationFirst: { borderRightWidth: 0 },
   sectionTitle: {
     color: '#334155',
-    fontSize: 6.4,
+    fontSize: 7.4,
     fontWeight: 700,
     letterSpacing: 0.35,
     textTransform: 'uppercase',
     marginBottom: 4
   },
   keyValue: { flexDirection: 'row', marginBottom: 2 },
-  key: { color: '#64748b', width: '42%', fontSize: 6 },
-  value: { color: '#1e293b', width: '58%', fontSize: 6.4, fontWeight: 700 },
+  key: { color: '#64748b', width: '42%', fontSize: 7 },
+  value: { color: '#1e293b', width: '58%', fontSize: 7.4, fontWeight: 700 },
   bottom: { flexDirection: 'row', marginTop: 'auto', paddingTop: 12, alignItems: 'stretch' },
   terms: {
     flex: 1,
     minHeight: 54,
     borderWidth: 0.5,
-    borderColor: '#cbd5e1',
+    borderColor: '#797e85',
     borderRadius: 2,
     padding: 5,
     backgroundColor: '#f8fafc'
   },
-  termsText: { color: '#64748b', fontSize: 5.6, lineHeight: 1.35 },
+  termsText: { color: '#64748b', fontSize: 6.6, lineHeight: 1.35 },
   signature: {
     width: 150,
     minHeight: 54,
@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
     borderColor: '#64748b',
     paddingTop: 3,
     color: '#475569',
-    fontSize: 6.2,
+    fontSize: 7.2,
     textAlign: 'center'
   },
   divider: { height: 46, justifyContent: 'center', alignItems: 'center' },
@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
     borderColor: '#64748b',
     borderStyle: 'dashed'
   },
-  cutLabel: { backgroundColor: '#ffffff', paddingHorizontal: 8, color: '#64748b', fontSize: 7, fontWeight: 700 }
+  cutLabel: { backgroundColor: '#ffffff', paddingHorizontal: 8, color: '#64748b', fontSize: 8, fontWeight: 700 }
 })
 
 const display = value => (value === null || value === undefined || value === '' ? EMPTY_VALUE : String(value))
