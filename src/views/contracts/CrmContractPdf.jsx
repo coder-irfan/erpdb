@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
   letterheadBackground: { position: 'absolute', objectFit: 'fill' },
   body: { flex: 1 },
   titleIdentity: { flexDirection: 'row', alignItems: 'center' },
-  titleLogo: { width: 30, height: 22, objectFit: 'contain', marginRight: 6 },
+  titleLogo: { width: 72, height: 40, objectFit: 'contain', marginRight: 6 },
   title: { fontSize: 14, fontWeight: 700, letterSpacing: 0.4, marginBottom: 8 },
   headerMeta: {
     flexDirection: 'row',

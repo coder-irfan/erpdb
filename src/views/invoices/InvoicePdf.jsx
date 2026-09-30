@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
   body: { flex: 1 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 },
   headerTitle: { flexDirection: 'row', alignItems: 'center' },
-  headerLogo: { width: 30, height: 25, objectFit: 'contain', marginRight: 7 },
+  headerLogo: { width: 64, height: 32, objectFit: 'contain', marginRight: 7 },
   title: { color: '#0f172a', fontSize: 20, fontWeight: 700, letterSpacing: 1.2 },
   status: {
     borderRadius: 3,

@@ -34,7 +34,6 @@ const styles = StyleSheet.create({
   },
   company: { flexDirection: 'row', alignItems: 'center', flex: 1, paddingRight: 10 },
   logo: { width: 64, height: 40, objectFit: 'contain', marginRight: 6 },
-  companyName: { color: '#0f172a', fontSize: 12, fontWeight: 700, marginBottom: 4 },
   companyText: { color: '#475569', fontSize: 8.4, lineHeight: 1.35 },
   documentTitle: { color: '#0f172a', fontSize: 15, fontWeight: 700, textAlign: 'right', letterSpacing: 0.5 },
   metadata: {
@@ -169,7 +168,6 @@ const ReceiptCopy = ({ receipt, locale, dictionary }) => {
         <View style={[styles.company, rowStyle]}>
           {logoUrl && <Image src={logoUrl} style={styles.logo} />}
           <View>
-            <Text style={[styles.companyName, { textAlign }]}>{display(setup.company_name || setup.app_name)}</Text>
             <Text style={[styles.companyText, { textAlign }]}>{display(setup.company_address)}</Text>
             <Text style={[styles.companyText, { textAlign }]}>
               {[setup.company_phone, setup.company_email].filter(Boolean).join(' · ')}
