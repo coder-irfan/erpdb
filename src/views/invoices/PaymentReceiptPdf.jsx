@@ -23,8 +23,8 @@ const DATE_LOCALES = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
 const EMPTY_VALUE = '—'
 
 const styles = StyleSheet.create({
-  page: { padding: 28, color: '#172033', fontSize: 8.2, lineHeight: 1.3 },
-  receipt: { minHeight: 355, borderWidth: 0.7, borderColor: '#94a3b8', borderRadius: 3, padding: 14 },
+  page: { padding: 28, color: '#172033', fontSize: 9.2, lineHeight: 1.3 },
+  receipt: { minHeight: 355, borderWidth: 1, borderColor: '#64748b ', borderRadius: 3, padding: 14 },
   header: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -34,15 +34,12 @@ const styles = StyleSheet.create({
   },
   company: { flexDirection: 'row', alignItems: 'center', flex: 1, paddingRight: 10 },
   logo: { width: 37, height: 32, objectFit: 'contain', marginRight: 6 },
-  companyName: { color: '#0f172a', fontSize: 11, fontWeight: 700, marginBottom: 4 },
-  companyText: { color: '#475569', fontSize: 7.4, lineHeight: 1.35 },
-  documentTitle: { color: '#0f172a', fontSize: 14, fontWeight: 700, textAlign: 'right', letterSpacing: 0.5 },
+  companyName: { color: '#0f172a', fontSize: 12, fontWeight: 700, marginBottom: 4 },
+  companyText: { color: '#475569', fontSize: 8.4, lineHeight: 1.35 },
+  documentTitle: { color: '#0f172a', fontSize: 15, fontWeight: 700, textAlign: 'right', letterSpacing: 0.5 },
   metadata: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    borderTopWidth: 0.5,
-    borderLeftWidth: 0.5,
-    borderColor: '#cbd5e1'
+    flexWrap: 'wrap'
   },
   metaCell: {
     width: '20%',
@@ -53,22 +50,22 @@ const styles = StyleSheet.create({
     borderColor: '#cbd5e1',
     backgroundColor: '#f8fafc'
   },
-  metaLabel: { color: '#64748b', fontSize: 6.5, fontWeight: 700, textTransform: 'uppercase', marginBottom: 1.5 },
-  metaValue: { color: '#1e293b', fontSize: 7.8, fontWeight: 700 },
-  informationRow: { flexDirection: 'row', marginTop: 8 },
-  informationColumn: { width: '50%', minHeight: 84, padding: 6, borderWidth: 0.5, borderColor: '#cbd5e1' },
+  metaLabel: { color: '#64748b', fontSize: 7.5, fontWeight: 700, textTransform: 'uppercase', marginBottom: 1.5 },
+  metaValue: { color: '#1e293b', fontSize: 8.8, fontWeight: 700 },
+  informationRow: { flexDirection: 'row', marginTop: 10 },
+  informationColumn: { width: '50%', minHeight: 84, padding: 8, borderWidth: 0.5, borderColor: '#64748b' },
   informationFirst: { borderRightWidth: 0 },
   sectionTitle: {
     color: '#334155',
-    fontSize: 7.4,
+    fontSize: 8.4,
     fontWeight: 700,
     letterSpacing: 0.35,
     textTransform: 'uppercase',
     marginBottom: 4
   },
-  keyValue: { flexDirection: 'row', marginBottom: 2 },
-  key: { color: '#64748b', width: '42%', fontSize: 7 },
-  value: { color: '#1e293b', width: '58%', fontSize: 7.4, fontWeight: 700 },
+  keyValue: { flexDirection: 'row', marginBottom: 4 },
+  key: { color: '#64748b', width: '42%', fontSize: 8 },
+  value: { color: '#1e293b', width: '58%', fontSize: 8.4, fontWeight: 700 },
   bottom: { flexDirection: 'row', marginTop: 'auto', paddingTop: 12, alignItems: 'stretch' },
   terms: {
     flex: 1,
@@ -79,7 +76,7 @@ const styles = StyleSheet.create({
     padding: 5,
     backgroundColor: '#f8fafc'
   },
-  termsText: { color: '#64748b', fontSize: 6.6, lineHeight: 1.35 },
+  termsText: { color: '#64748b', fontSize: 7.6, lineHeight: 1.35 },
   signature: {
     width: 150,
     minHeight: 54,
@@ -91,8 +88,6 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end'
   },
   signatureLine: {
-    borderTopWidth: 0.5,
-    borderColor: '#64748b',
     paddingTop: 3,
     color: '#475569',
     fontSize: 7.2,
@@ -170,13 +165,7 @@ const ReceiptCopy = ({ receipt, locale, dictionary }) => {
       style={[styles.receipt, { direction: isRtl ? 'rtl' : 'ltr', fontFamily: isRtl ? 'Vazirmatn' : 'Helvetica' }]}
       wrap={false}
     >
-      <View
-        style={[
-          styles.header,
-          rowStyle,
-          { borderBottomWidth: 0.8, borderBottomColor: branding.primary, paddingBottom: 5 }
-        ]}
-      >
+      <View style={[styles.header, rowStyle, { paddingBottom: 5 }]}>
         <View style={[styles.company, rowStyle]}>
           {logoUrl && <Image src={logoUrl} style={styles.logo} />}
           <View>

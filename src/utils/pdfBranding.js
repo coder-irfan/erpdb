@@ -1,7 +1,7 @@
 const DEFAULT_PRIMARY = '#1E293B'
 const DEFAULT_SECONDARY = '#0F172A'
 
-export const DEFAULT_LOGO_PATH = '/images/asantech-logo.svg'
+export const DEFAULT_LOGO_PATH = '/images/asantech-logo.png'
 
 const isHexColor = value => /^#[0-9a-f]{6}$/i.test(String(value || '').trim())
 
