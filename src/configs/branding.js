@@ -1,5 +1,5 @@
 export const DEFAULT_BRANDING = {
-  lightLogoUrl: '/images/asantech-logo.svg',
+  lightLogoUrl: '/images/asantech-logo.png',
   darkLogoUrl: '/images/asantech-logo-white.svg',
   faviconUrl: '/favicon.ico',
   primaryColorLight: '#022483',
