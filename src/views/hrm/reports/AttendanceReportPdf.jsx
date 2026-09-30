@@ -37,7 +37,7 @@ const styles = StyleSheet.create({
   brandHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
   brandBlock: { width: '35%' },
   headerTitleBlock: { width: '60%' },
-  companyLogo: { width: 42, height: 20, objectFit: 'contain', marginBottom: 1 },
+  companyLogo: { width: 56, height: 28, objectFit: 'contain', marginBottom: 1 },
   companyName: { fontSize: 9.5, fontWeight: 700, letterSpacing: 0.3 },
   documentTitle: { fontSize: 12, fontWeight: 700, letterSpacing: 0.4 },
   headerPage: { color: colors.muted, fontSize: 7.5, marginTop: 1 },
