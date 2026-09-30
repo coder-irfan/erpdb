@@ -40,8 +40,7 @@ const styles = StyleSheet.create({
     marginBottom: 10
   },
   brandBlock: { width: '35%' },
-  companyLogo: { width: 58, height: 28, objectFit: 'contain', marginBottom: 3 },
-  companyName: { fontSize: 11, fontWeight: 700, letterSpacing: 0.3 },
+  companyLogo: { width: 72, height: 40, objectFit: 'contain', marginBottom: 3 },
   documentTitle: { width: '60%', fontSize: 14, fontWeight: 700, letterSpacing: 0.4, textAlign: 'right' },
   metadata: { flexDirection: 'row', borderWidth: 0.6, borderColor: colors.border, marginBottom: 8 },
   metadataCell: { width: '25%', minHeight: 33, padding: 5, borderRightWidth: 0.6, borderRightColor: colors.border },
@@ -190,12 +189,7 @@ export default function TimesheetReportPdf({
       <Page size='A4' orientation='landscape' style={[styles.page, textStyle(isRtl)]}>
         <View style={styles.body}>
           <View style={[styles.brandHeader, { borderBottomColor: primaryColor }]} wrap={false}>
-            <View style={styles.brandBlock}>
-              {logoUrl ? <Image src={logoUrl} style={styles.companyLogo} /> : null}
-              <Text style={textStyle(isRtl, [styles.companyName, { color: primaryColor }])}>
-                {setup.company_name || 'Company'}
-              </Text>
-            </View>
+            <View style={styles.brandBlock}>{logoUrl ? <Image src={logoUrl} style={styles.companyLogo} /> : null}</View>
             <Text style={textStyle(isRtl, [styles.documentTitle, { color: primaryColor }])}>{documentTitle}</Text>
           </View>
 

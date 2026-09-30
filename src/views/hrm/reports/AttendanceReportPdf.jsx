@@ -38,7 +38,6 @@ const styles = StyleSheet.create({
   brandBlock: { width: '35%' },
   headerTitleBlock: { width: '60%' },
   companyLogo: { width: 56, height: 28, objectFit: 'contain', marginBottom: 1 },
-  companyName: { fontSize: 9.5, fontWeight: 700, letterSpacing: 0.3 },
   documentTitle: { fontSize: 12, fontWeight: 700, letterSpacing: 0.4 },
   headerPage: { color: colors.muted, fontSize: 7.5, marginTop: 1 },
   metadata: { flexDirection: 'row', borderWidth: 0.5, borderColor: colors.border, marginBottom: 8 },
@@ -159,7 +158,6 @@ export function AttendanceReportPdf({
   const pdf = print.pdf || report.pdf || {}
   const branding = getPdfBranding(setup)
   const companyLogo = branding.logoUrl
-  const companyName = setup.company_name || 'Company'
 
   const expirationLabel = row =>
     row.days_remaining < 0
@@ -202,7 +200,6 @@ export function AttendanceReportPdf({
     <View style={[styles.repeatingHeader, { flexDirection: direction, borderBottomColor: branding.primary }]}>
       <View style={styles.brandBlock}>
         {companyLogo ? <Image src={companyLogo} style={styles.companyLogo} /> : null}
-        <Text style={textStyle(isRtl, [styles.companyName, { color: branding.primary }])}>{companyName}</Text>
       </View>
       <View style={styles.headerTitleBlock}>
         <Text
@@ -268,7 +265,7 @@ export function AttendanceReportPdf({
       ]
 
   return (
-    <Document title={report.tabs?.[reportType]?.label || 'HRM Report'} author={companyName} language={locale}>
+    <Document title={report.tabs?.[reportType]?.label || 'HRM Report'} language={locale}>
       <Page size='A4' orientation='landscape' style={styles.page} layout={reportLayout}>
         <View style={styles.body}>
           <View style={[styles.metadata, { flexDirection: direction, borderColor: branding.primary }]} wrap={false}>
