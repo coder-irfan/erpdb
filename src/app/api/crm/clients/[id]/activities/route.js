@@ -14,18 +14,30 @@ const errorResponse = (error, status, code) => Response.json({ success: false, e
 
 export async function POST(request, context) {
   const locale = localeFrom(request.nextUrl.searchParams.get('locale'))
-  const [authorization, appDictionary] = await Promise.all([authorizeAction(CRM_CLIENT_ACTIVITY_CREATE_PERMISSIONS), getDictionary(locale)])
+
+  const [authorization, appDictionary] = await Promise.all([
+    authorizeAction(CRM_CLIENT_ACTIVITY_CREATE_PERMISSIONS),
+    getDictionary(locale)
+  ])
+
   const dictionary = appDictionary.crmClients
 
-  if (!authorization.authorized) return errorResponse(authorization.code === 'FORBIDDEN' ? dictionary.messages.forbidden : dictionary.messages.unauthenticated, authorization.code === 'FORBIDDEN' ? 403 : 401, authorization.code)
+  if (!authorization.authorized)
+    return errorResponse(
+      authorization.code === 'FORBIDDEN' ? dictionary.messages.forbidden : dictionary.messages.unauthenticated,
+      authorization.code === 'FORBIDDEN' ? 403 : 401,
+      authorization.code
+    )
 
   try {
     const { id } = await context.params
     const payload = await request.json()
     const parsed = safeParse(createActivitySchema(dictionary.validation), payload)
 
-    if (!parsed.success) return errorResponse(parsed.issues[0]?.message || dictionary.validation.invalid, 400, 'VALIDATION_ERROR')
-    if (!CRM_ACTIVITY_TYPES.includes(parsed.output.activity_type)) return errorResponse(dictionary.validation.activityTypeInvalid, 400, 'INVALID_ACTIVITY_TYPE')
+    if (!parsed.success)
+      return errorResponse(parsed.issues[0]?.message || dictionary.validation.invalid, 400, 'VALIDATION_ERROR')
+    if (!CRM_ACTIVITY_TYPES.includes(parsed.output.activity_type))
+      return errorResponse(dictionary.validation.activityTypeInvalid, 400, 'INVALID_ACTIVITY_TYPE')
 
     const client = await prisma.crmclient.findUnique({
       where: { id },
@@ -34,21 +46,33 @@ export async function POST(request, context) {
 
     if (!client) return errorResponse(dictionary.messages.notFound, 404, 'CLIENT_NOT_FOUND')
 
-    const staffId = await resolveActivityStaffId(authorization.session.user.id, [client.account_manager_id, client.lead?.assigned_to_id])
+    const staffId = await resolveActivityStaffId(authorization.session.user.id, [
+      client.account_manager_id,
+      client.lead?.assigned_to_id
+    ])
 
     if (!staffId) return errorResponse(dictionary.messages.staffProfileRequired, 409, 'STAFF_PROFILE_REQUIRED')
 
     await prisma.$transaction([
-      prisma.crmactivity.create({ data: {
-        client_id: id,
-        staff_id: staffId,
-        activity_type: parsed.output.activity_type,
-        title: cleanText(parsed.output.title),
-        description: cleanText(parsed.output.description) || null,
-        due_date: parseOptionalDate(parsed.output.due_date),
-        is_completed: parsed.output.is_completed
-      } }),
-      prisma.auditlog.create({ data: { user_id: authorization.session.user.id, action: 'CRM_CLIENT_ACTIVITY_ADDED', module: 'CRM', details: { clientId: id, activityType: parsed.output.activity_type } } })
+      prisma.crmactivity.create({
+        data: {
+          client_id: id,
+          staff_id: staffId,
+          activity_type: parsed.output.activity_type,
+          title: cleanText(parsed.output.title),
+          description: cleanText(parsed.output.description) || null,
+          due_date: parseOptionalDate(parsed.output.due_date),
+          is_completed: parsed.output.is_completed
+        }
+      }),
+      prisma.auditlog.create({
+        data: {
+          user_id: authorization.session.user.id,
+          action: 'CRM_CLIENT_ACTIVITY_ADDED',
+          module: 'CRM',
+          details: { clientId: id, activityType: parsed.output.activity_type }
+        }
+      })
     ])
 
     return Response.json({ success: true, message: dictionary.messages.activityAdded }, { status: 201 })

@@ -35,13 +35,14 @@ export async function PATCH(request, context) {
   const payload = await request.json()
   const transition = String(payload.transition || '').toUpperCase()
 
-  const result = transition === 'APPROVE'
-    ? await approveFinanceExpense(id, payload)
-    : transition === 'REJECT'
-      ? await rejectFinanceExpense(id, payload)
-      : transition === 'PAY'
-        ? await markFinanceExpensePaid(id, payload)
-        : { success: false, code: 'INVALID_TRANSITION', error: 'Select APPROVE, REJECT, or PAY.' }
+  const result =
+    transition === 'APPROVE'
+      ? await approveFinanceExpense(id, payload)
+      : transition === 'REJECT'
+        ? await rejectFinanceExpense(id, payload)
+        : transition === 'PAY'
+          ? await markFinanceExpensePaid(id, payload)
+          : { success: false, code: 'INVALID_TRANSITION', error: 'Select APPROVE, REJECT, or PAY.' }
 
   return Response.json(result, { status: responseStatus(result) })
 }

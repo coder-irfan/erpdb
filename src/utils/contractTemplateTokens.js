@@ -40,7 +40,11 @@ export const CONTRACT_TEMPLATE_TOKEN_GROUPS = [
     id: 'contract-finance',
     label: 'Contract, payment, and dates',
     tokens: [
-      { key: 'contract_number', label: 'Contract number', description: 'Inserts the generated contract reference number' },
+      {
+        key: 'contract_number',
+        label: 'Contract number',
+        description: 'Inserts the generated contract reference number'
+      },
       { key: 'contract_title', label: 'Contract title', description: 'Inserts the contract title' },
       { key: 'contract_type', label: 'Contract type', description: 'Inserts the selected contract type' },
       { key: 'amount', label: 'Contract amount', description: 'Inserts the agreed monetary amount' },
@@ -48,8 +52,16 @@ export const CONTRACT_TEMPLATE_TOKEN_GROUPS = [
       { key: 'base_salary', label: 'Base salary', description: 'Inserts the staff base salary and currency' },
       { key: 'currency', label: 'Currency', description: 'Inserts the contract currency code' },
       { key: 'exchange_rate', label: 'Exchange rate', description: 'Inserts the locked contract exchange rate' },
-      { key: 'amount_base', label: 'Base-currency salary', description: 'Inserts the salary converted to company base currency' },
-      { key: 'notice_period', label: 'Notice period', description: 'Inserts the required termination or resignation notice period' },
+      {
+        key: 'amount_base',
+        label: 'Base-currency salary',
+        description: 'Inserts the salary converted to company base currency'
+      },
+      {
+        key: 'notice_period',
+        label: 'Notice period',
+        description: 'Inserts the required termination or resignation notice period'
+      },
       { key: 'payment_terms', label: 'Payment terms', description: 'Inserts the agreed payment terms' },
       { key: 'start_date', label: 'Contract start date', description: 'Inserts the contract start date' },
       { key: 'end_date', label: 'Contract end date', description: 'Inserts the contract end date' },
@@ -65,7 +77,11 @@ export const CONTRACT_TEMPLATE_TOKEN_GROUPS = [
       { key: 'org_address', label: 'Organization address', description: 'Inserts your organization address' },
       { key: 'org_email', label: 'Organization email', description: 'Inserts your organization email address' },
       { key: 'org_phone', label: 'Organization phone', description: 'Inserts your organization phone number' },
-      { key: 'org_tax_id', label: 'Organization tax ID', description: 'Inserts your organization tax identification number' },
+      {
+        key: 'org_tax_id',
+        label: 'Organization tax ID',
+        description: 'Inserts your organization tax identification number'
+      },
       { key: 'signatory_name', label: 'Authorized signatory', description: 'Inserts the authorized signatory name' },
       { key: 'signatory_title', label: 'Signatory title', description: 'Inserts the authorized signatory job title' }
     ]
