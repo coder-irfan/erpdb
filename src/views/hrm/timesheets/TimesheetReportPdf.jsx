@@ -40,7 +40,7 @@ const styles = StyleSheet.create({
     marginBottom: 10
   },
   brandBlock: { width: '35%' },
-  companyLogo: { width: 72, height: 40, objectFit: 'contain', marginBottom: 3 },
+  companyLogo: { width: 96, height: 64, objectFit: 'contain', marginBottom: 3 },
   documentTitle: { width: '60%', fontSize: 14, fontWeight: 700, letterSpacing: 0.4, textAlign: 'right' },
   metadata: { flexDirection: 'row', borderWidth: 0.6, borderColor: colors.border, marginBottom: 8 },
   metadataCell: { width: '25%', minHeight: 33, padding: 5, borderRightWidth: 0.6, borderRightColor: colors.border },
