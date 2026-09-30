@@ -98,8 +98,8 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     minHeight: 31
   },
-  contractDescription: { fontSize: 9.5, lineHeight: 1.4, marginBottom: 12 },
-  legalClause: { fontSize: 8.5, lineHeight: 1.4, marginBottom: 8 },
+  contractDescription: { fontSize: 9.5, lineHeight: 1.2, marginBottom: 12 },
+  legalClause: { fontSize: 8.5, lineHeight: 1.2, marginBottom: 8 },
   legalClauseHeading: { fontWeight: 700 },
   emptyTerms: { fontSize: 8.5, color: colors.muted },
   signatures: { marginTop: 'auto', paddingTop: 8, borderTopWidth: 0.5, borderTopColor: colors.border },
