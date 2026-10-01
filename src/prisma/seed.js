@@ -7,7 +7,6 @@ import {
   SYSTEM_INVOICE_STATUS_OPTIONS,
   SYSTEM_PAYMENT_METHOD_OPTIONS
 } from '../data/systemOptions.js'
-import { seedMockData } from './mockSeed.js'
 
 const prisma = new PrismaClient()
 const SUPPORT_PERMISSIONS = ['support.tickets.view', 'support.tickets.create']
@@ -605,10 +604,7 @@ const main = async () => {
     },
     { timeout: 120_000 }
   )
-
-  await seedMockData(prisma, { passwordHash })
-
-  process.stdout.write('Permissions, roles, Super Admin, and comprehensive ERP mock data seeded successfully.\n')
+  process.stdout.write('Permissions, roles, Super Admin, and system options seeded successfully.\n')
 }
 
 main()
