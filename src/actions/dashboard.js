@@ -1,11 +1,10 @@
 'use server'
 
 import { i18n } from '@/configs/i18n'
-import { STATUS_GROUPS, SYSTEM_STATUS_VALUES } from '@/data/systemStatuses'
+import { STATUS_GROUPS } from '@/data/systemStatuses'
 import { authorizeAction } from '@/libs/actionAuthorization'
 import { getCompanySetupRecord } from '@/libs/companySetup'
-import { ACTIVE_OPERATIONAL_STATUSES, CLOSED_LOAN_STATUSES } from '@/libs/financialStatuses'
-import { normalizeLoanStatusOption } from '@/libs/financeLoans'
+import { ACTIVE_OPERATIONAL_STATUSES } from '@/libs/financialStatuses'
 import { prisma } from '@/libs/prisma'
 import { formatAfghanDate, formatAfghanMonthYear } from '@/utils/afghanDate'
 import { resolveDashboardPeriod } from '@/utils/dashboardPeriod'
@@ -13,11 +12,9 @@ import { hasPermission } from '@/utils/rbac'
 import { roundMoney, subtractMoney, toFiniteNumber } from '@/utils/formatCurrency'
 
 const DAY_IN_MS = 86_400_000
-const CLOSED_LEADS = STATUS_GROUPS.CLOSED_LEAD
 const CLOSED_CONTRACTS = STATUS_GROUPS.CLOSED_CONTRACT
 const ACTIVE_PROJECTS = ACTIVE_OPERATIONAL_STATUSES
 const CLOSED_TASKS = STATUS_GROUPS.CLOSED_DASHBOARD_TASK
-const CLOSED_LOANS = CLOSED_LOAN_STATUSES
 
 const toNumber = toFiniteNumber
 
@@ -120,21 +117,16 @@ const getCapabilities = session => {
   const can = (...permissions) => permissions.some(permission => hasPermission(session, permission))
   const isAdmin = roles.has('super_admin') || roles.has('admin')
   const isProjectManager = roles.has('project_manager') && !isAdmin
-  const crm = isAdmin || can('crm:read', 'crm:write', 'crm_lead:read')
   const contracts = isAdmin || can('contracts:read', 'contracts:write')
 
   return {
     isAdmin,
     isProjectManager,
     finance: isAdmin || can('finance:read', 'finance:write', 'finance:delete'),
-    crm,
-    pipeline: crm || contracts,
     projects: isAdmin || can('projects:read', 'projects:write', 'projects:delete'),
     tasks: isAdmin || can('tasks:read', 'tasks:write', 'tasks:read_assigned'),
     hrm: isAdmin || can('hrm:read', 'hrm:write', 'hrm_timesheet:read', 'hrm_timesheet:write'),
     contracts,
-    loans: isAdmin || roles.has('hr_manager') || can('finance:read', 'finance:write', 'finance_loan:read'),
-    inventory: isAdmin || can('finance:read', 'finance:write', 'finance_inventory:read'),
     salary: isAdmin || roles.has('hr_manager') || can('hrm_payroll:read', 'hrm_payroll:write', 'finance:read'),
     staffOnly: false
   }
@@ -222,10 +214,7 @@ const loadFinanceAnalytics = async ({ range, locale }) => {
   const currentCollected = income.reduce((sum, row) => sum + paidBase(row), 0)
   const previousCollected = previousIncome.reduce((sum, row) => sum + paidBase(row), 0)
 
-  const currentPending = receivables.reduce(
-    (sum, row) => sum + (row.status === 'PAID' ? 0 : outstandingBase(row)),
-    0
-  )
+  const currentPending = receivables.reduce((sum, row) => sum + (row.status === 'PAID' ? 0 : outstandingBase(row)), 0)
 
   const currentExpense = sumAmount(expenses)
   const previousExpense = sumAmount(previousExpenses)
@@ -240,7 +229,11 @@ const loadFinanceAnalytics = async ({ range, locale }) => {
   )
   expenses.forEach(row => {
     if (row.payroll_salary_id) payrollExpense += toNumber(row.amount_base)
-    else expenseGroups.set(row.expense_type_id, toNumber(expenseGroups.get(row.expense_type_id)) + toNumber(row.amount_base))
+    else
+      expenseGroups.set(
+        row.expense_type_id,
+        toNumber(expenseGroups.get(row.expense_type_id)) + toNumber(row.amount_base)
+      )
   })
 
   const options = await prisma.option.findMany({
@@ -280,102 +273,10 @@ const loadFinanceAnalytics = async ({ range, locale }) => {
         value: round(value),
         color: optionMap.get(id)?.color_code || 'warning'
       })),
-      ...(payrollExpense > 0
-        ? [{ id: 'PAYROLL', label: 'Payroll', value: round(payrollExpense), color: 'info' }]
-        : [])
+      ...(payrollExpense > 0 ? [{ id: 'PAYROLL', label: 'Payroll', value: round(payrollExpense), color: 'info' }] : [])
     ]
       .filter(item => item.value > 0)
       .sort((left, right) => right.value - left.value)
-  }
-}
-
-const loadPipelineAnalytics = async ({ range, locale, today, canViewLeads, canViewContracts }) => {
-  const leadPeriodWhere = { created_at: rangeWindow(range) }
-
-  const leadWhere = {
-    ...leadPeriodWhere,
-    status: { is: { value: { notIn: CLOSED_LEADS } } }
-  }
-
-  const contractWhere = {
-    created_at: rangeWindow(range),
-    end_date: { gte: today },
-    status: { is: { value: { notIn: CLOSED_CONTRACTS } } }
-  }
-
-  const previousLeadWhere = {
-    created_at: previousRangeWindow(range),
-    status: { is: { value: { notIn: CLOSED_LEADS } } }
-  }
-
-  const previousContractWhere = {
-    created_at: previousRangeWindow(range),
-    status: { is: { value: { notIn: CLOSED_CONTRACTS } } }
-  }
-
-  const [leads, contracts, previousLeads, previousContracts, funnelGroups, leadStatuses] = await Promise.all([
-    canViewLeads ? prisma.crmlead.findMany({ where: leadWhere, select: { amount_base: true, created_at: true } }) : [],
-    canViewContracts
-      ? prisma.contract.findMany({ where: contractWhere, select: { amount_base: true, created_at: true } })
-      : [],
-    canViewLeads && range.previousStart
-      ? prisma.crmlead.findMany({ where: previousLeadWhere, select: { amount_base: true } })
-      : [],
-    canViewContracts && range.previousStart
-      ? prisma.contract.findMany({ where: previousContractWhere, select: { amount_base: true } })
-      : [],
-    canViewLeads
-      ? prisma.crmlead.groupBy({
-          where: leadPeriodWhere,
-          by: ['status_id'],
-          _count: { _all: true },
-          _sum: { amount_base: true }
-        })
-      : [],
-    canViewLeads
-      ? prisma.option.findMany({
-          where: { category: 'LEAD_STATUS', value: { in: SYSTEM_STATUS_VALUES.LEAD_STATUS }, is_active: true },
-          orderBy: [{ sort_order: 'asc' }, { label: 'asc' }],
-          select: { id: true, label: true, value: true, color_code: true }
-        })
-      : []
-  ])
-
-  const { buckets, keyFor } = buildPeriodBuckets({
-    range,
-    dates: [...leads.map(row => row.created_at), ...contracts.map(row => row.created_at)],
-    locale
-  })
-
-  const bucketMap = new Map(buckets.map(bucket => [bucket.key, bucket]))
-
-  ;[...leads, ...contracts].forEach(row => {
-    const bucket = bucketMap.get(keyFor(row.created_at))
-
-    if (bucket) bucket.value += toNumber(row.amount_base)
-  })
-
-  const statusMap = new Map(funnelGroups.map(group => [group.status_id, group]))
-  const sparkline = buckets.map(bucket => round(bucket.value))
-  const pipelineValue = rows => rows.reduce((sum, row) => sum + toNumber(row.amount_base), 0)
-  const currentValue = pipelineValue(leads) + pipelineValue(contracts)
-  const previousValue = pipelineValue(previousLeads) + pipelineValue(previousContracts)
-
-  return {
-    value: round(currentValue),
-    dealCount: leads.length + contracts.length,
-    leadCount: leads.length,
-    contractCount: contracts.length,
-    growth: range.previousStart ? growth(currentValue, previousValue) : null,
-    sparkline,
-    funnel: leadStatuses.map(status => ({
-      id: status.id,
-      label: status.label,
-      status: status.value,
-      color: status.color_code || 'primary',
-      count: statusMap.get(status.id)?._count._all || 0,
-      value: round(statusMap.get(status.id)?._sum.amount_base)
-    }))
   }
 }
 
@@ -420,32 +321,9 @@ const loadOperationsAnalytics = async ({ projectWhere, range, locale }) => {
     AND: [taskScope, createdInRange, { status: { is: { value: { notIn: CLOSED_TASKS } } } }]
   }
 
-  const [activeCount, pendingTasks, projects, activityProjects, activityTasks] = await Promise.all([
+  const [activeCount, pendingTasks, activityProjects, activityTasks] = await Promise.all([
     prisma.project.count({ where: activeWhere }),
     prisma.task.count({ where: pendingTaskWhere }),
-    prisma.project.findMany({
-      where: activeWhere,
-      take: 6,
-      orderBy: [{ priority: { sort_order: 'desc' } }, { end_date: 'asc' }, { updated_at: 'desc' }],
-      select: {
-        id: true,
-        project_code: true,
-        title: true,
-        end_date: true,
-        estimated_hours: true,
-        actual_hours: true,
-        client: { select: { company_name: true } },
-        priority: { select: { label: true, value: true, color_code: true } },
-        tasks: {
-          where: { created_at: rangeWindow(range) },
-          select: { status: { select: { value: true } } }
-        },
-        timesheets: {
-          where: { date: rangeWindow(range) },
-          select: { hours_worked: true }
-        }
-      }
-    }),
     prisma.project.findMany({
       where: { AND: [projectWhere, createdInRange] },
       select: { created_at: true }
@@ -474,40 +352,14 @@ const loadOperationsAnalytics = async ({ projectWhere, range, locale }) => {
     activeProjects: activeCount,
     pendingTasks,
     ratio: `${activeCount}:${pendingTasks}`,
-    sparkline: buckets.map(bucket => bucket.value),
-    projects: projects.map(project => {
-      const totalTasks = project.tasks.length
-      const completedTasks = project.tasks.filter(task => CLOSED_TASKS.includes(task.status.value)).length
-      const loggedHours = project.timesheets.reduce((sum, row) => sum + toNumber(row.hours_worked), 0)
-
-      return {
-        id: project.id,
-        code: project.project_code,
-        title: project.title,
-        client: project.client.company_name,
-        priority: project.priority,
-        endDate: iso(project.end_date),
-        totalTasks,
-        completedTasks,
-        taskProgress: totalTasks ? Math.round((completedTasks / totalTasks) * 100) : 0,
-        estimatedHours: round(project.estimated_hours),
-        actualHours: round(project.actual_hours),
-        loggedHours: round(loggedHours)
-      }
-    })
+    sparkline: buckets.map(bucket => bucket.value)
   }
 }
 
-const loadUrgentActions = async ({ capabilities, today, staffId }) => {
+const loadUrgentActions = async ({ capabilities, today }) => {
   const nextThirtyDays = addDays(today, 30)
 
-  const loanWhere = {
-    remaining_balance: { gt: 0 },
-    status: { is: { value: { notIn: CLOSED_LOANS } } },
-    ...(!capabilities.isAdmin && capabilities.staffOnly && staffId ? { staff_id: staffId } : {})
-  }
-
-  const [outstanding, expirations, loans, loanPortfolio, inventory] = await Promise.all([
+  const [outstanding, expirations] = await Promise.all([
     capabilities.finance || capabilities.contracts
       ? prisma.financeincome.findMany({
           where: { remind_amount: { gt: 0 }, status: { not: 'PAID' } },
@@ -545,93 +397,8 @@ const loadUrgentActions = async ({ capabilities, today, staffId }) => {
             status: { select: { label: true, value: true, color_code: true } }
           }
         })
-      : [],
-    capabilities.loans
-      ? prisma.financeloan.findMany({
-          where: loanWhere,
-          take: 6,
-          orderBy: [{ issue_date: 'asc' }, { remaining_balance: 'desc' }],
-          select: {
-            id: true,
-            loan_type: true,
-            loan_number: true,
-            entity_name: true,
-            total_amount: true,
-            remaining_balance: true,
-            monthly_deduction: true,
-            amount_base: true,
-            currency: true,
-            exchange_rate: true,
-            issue_date: true,
-            staff: { select: { first_name: true, last_name: true } },
-            status: { select: { label: true, value: true, color_code: true } },
-            repayments: { select: { amount_base: true } }
-          }
-        })
-      : [],
-    capabilities.loans
-      ? prisma.financeloan.findMany({
-          where: loanWhere,
-          select: {
-            loan_type: true,
-            total_amount: true,
-            repaid_amount: true,
-            remaining_balance: true,
-            amount_base: true,
-            repayments: { select: { amount_base: true } }
-          }
-        })
-      : [],
-    capabilities.inventory
-      ? prisma.inventory.findMany({
-          orderBy: [{ quantity_in_stock: 'asc' }, { name: 'asc' }],
-          select: {
-            id: true,
-            name: true,
-            sku_code: true,
-            quantity_in_stock: true,
-            reorder_level: true,
-            category: { select: { label: true } }
-          }
-        })
       : []
   ])
-
-  const remainingBase = row => {
-    const principalBase = toNumber(row.amount_base)
-    const ledgerRepaidBase = (row.repayments || []).reduce((sum, repayment) => sum + toNumber(repayment.amount_base), 0)
-
-    if (ledgerRepaidBase > 0) return Math.max(0, principalBase - ledgerRepaidBase)
-
-    return toNumber(row.total_amount)
-      ? principalBase * Math.min(1, Math.max(0, toNumber(row.remaining_balance) / toNumber(row.total_amount)))
-      : 0
-  }
-
-  const lowInventory = inventory
-    .filter(item => item.quantity_in_stock <= item.reorder_level)
-    .slice(0, 6)
-    .map(item => ({ ...item, stockState: item.quantity_in_stock === 0 ? 'OUT_OF_STOCK' : 'LOW_STOCK' }))
-
-  const loanTotals = loanPortfolio.reduce(
-    (totals, row) => {
-      const balance = remainingBase(row)
-
-      totals.count += 1
-      totals.remaining += balance
-
-      if (row.loan_type === 'CORPORATE') {
-        totals.corporateCount += 1
-        totals.corporateLiabilities += balance
-      } else {
-        totals.staffCount += 1
-        totals.staffReceivables += balance
-      }
-
-      return totals
-    },
-    { count: 0, remaining: 0, staffCount: 0, staffReceivables: 0, corporateCount: 0, corporateLiabilities: 0 }
-  )
 
   return {
     outstanding: outstanding.map(row => ({
@@ -652,29 +419,7 @@ const loadUrgentActions = async ({ capabilities, today, staffId }) => {
       amountBase: round(row.amount_base),
       client: row.client,
       status: row.status
-    })),
-    loans: loans.map(row => {
-      const baseBalance = remainingBase(row)
-
-      return {
-        id: row.id,
-        loanType: row.loan_type,
-        loan_number: row.loan_number,
-        entityName: row.entity_name,
-        totalAmount: round(row.total_amount),
-        remainingBalance: round(row.remaining_balance),
-        monthlyDeduction: round(row.monthly_deduction),
-        amountBase: round(baseBalance),
-        currency: row.currency,
-        exchangeRate: toNumber(row.exchange_rate),
-        staff: row.staff,
-        status: normalizeLoanStatusOption(row.status),
-        borrower: fullName(row.staff) || row.entity_name || row.loan_number,
-        issueDate: iso(row.issue_date)
-      }
-    }),
-    loanTotals: Object.fromEntries(Object.entries(loanTotals).map(([key, value]) => [key, round(value)])),
-    inventory: lowInventory
+    }))
   }
 }
 
@@ -684,7 +429,7 @@ const loadPersonalSnapshot = async ({ staffId, today, range }) => {
   const assignedTask = { assignees: { some: { staff_id: staffId } } }
   const taskRange = { created_at: rangeWindow(range) }
 
-  const [openTasks, overdueTasks, attendance, hours, loan] = await Promise.all([
+  const [openTasks, overdueTasks, attendance, hours] = await Promise.all([
     prisma.task.count({
       where: { AND: [assignedTask, taskRange, { status: { is: { value: { notIn: CLOSED_TASKS } } } }] }
     }),
@@ -705,19 +450,6 @@ const loadPersonalSnapshot = async ({ staffId, today, range }) => {
     prisma.hrmstafftimesheet.aggregate({
       where: { staff_id: staffId, date: rangeWindow(range) },
       _sum: { hours_worked: true }
-    }),
-    prisma.financeloan.findMany({
-      where: {
-        staff_id: staffId,
-        remaining_balance: { gt: 0 },
-        status: { is: { value: { notIn: CLOSED_LOANS } } }
-      },
-      select: {
-        total_amount: true,
-        remaining_balance: true,
-        amount_base: true,
-        repayments: { select: { amount_base: true } }
-      }
     })
   ])
 
@@ -732,21 +464,7 @@ const loadPersonalSnapshot = async ({ staffId, today, range }) => {
           hours_worked: round(attendance.hours_worked)
         }
       : null,
-    periodHours: round(hours._sum.hours_worked),
-    loans: {
-      count: loan.length,
-      balance: round(
-        loan.reduce((sum, row) => {
-          const repaidBase = row.repayments.reduce((total, repayment) => total + toNumber(repayment.amount_base), 0)
-
-          const fallbackBalance = toNumber(row.total_amount)
-            ? toNumber(row.amount_base) * (toNumber(row.remaining_balance) / toNumber(row.total_amount))
-            : 0
-
-          return sum + (repaidBase > 0 ? Math.max(0, toNumber(row.amount_base) - repaidBase) : fallbackBalance)
-        }, 0)
-      )
-    }
+    periodHours: round(hours._sum.hours_worked)
   }
 }
 
@@ -774,7 +492,6 @@ export const getDashboardData = async (payload = {}) => {
     capabilities.staffOnly = !(
       capabilities.isAdmin ||
       capabilities.finance ||
-      capabilities.pipeline ||
       capabilities.projects ||
       capabilities.hrm ||
       capabilities.contracts
@@ -790,22 +507,11 @@ export const getDashboardData = async (payload = {}) => {
         ? {}
         : noRecords
 
-    const [finance, pipeline, operations, workforce, urgent, personal] = await Promise.all([
+    const [finance, operations, workforce, urgent, personal] = await Promise.all([
       capabilities.finance ? loadFinanceAnalytics({ range, locale }) : null,
-      capabilities.pipeline
-        ? loadPipelineAnalytics({
-            range,
-            locale,
-            today,
-            canViewLeads: capabilities.crm,
-            canViewContracts: capabilities.contracts
-          })
-        : null,
-      capabilities.projects
-        ? loadOperationsAnalytics({ projectWhere, range, locale })
-        : null,
+      capabilities.projects ? loadOperationsAnalytics({ projectWhere, range, locale }) : null,
       capabilities.hrm ? loadWorkforceSnapshot({ range, locale }) : null,
-      loadUrgentActions({ capabilities, today, staffId: staff?.id }),
+      loadUrgentActions({ capabilities, today }),
       capabilities.staffOnly ? loadPersonalSnapshot({ staffId: staff?.id, today, range }) : null
     ])
 
@@ -831,7 +537,6 @@ export const getDashboardData = async (payload = {}) => {
         },
         capabilities,
         finance,
-        pipeline,
         operations,
         workforce,
         urgent,

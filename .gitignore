@@ -44,5 +44,8 @@ src/assets/iconify-icons/generated-icons.css
 .prisma-tmp
 .next-validation
 
+# Local, credential-bearing database exports
+/artifacts/
+
 .vscode
 .vscode/

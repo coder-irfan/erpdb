@@ -11,6 +11,12 @@ import {
 const prisma = new PrismaClient()
 const SUPPORT_PERMISSIONS = ['support.tickets.view', 'support.tickets.create']
 
+const superAdmin = {
+  name: process.env.SEED_SUPER_ADMIN_NAME || 'Admin',
+  email: process.env.SEED_SUPER_ADMIN_EMAIL,
+  password: process.env.SEED_SUPER_ADMIN_PASSWORD
+}
+
 const roles = [
   {
     name: 'super_admin',
@@ -338,7 +344,11 @@ const taskPriorities = [
 ]
 
 const main = async () => {
-  const passwordHash = await bcrypt.hash('Admin123!', 10)
+  if (!superAdmin.email || !superAdmin.password) {
+    throw new Error('SEED_SUPER_ADMIN_EMAIL and SEED_SUPER_ADMIN_PASSWORD must be set before seeding.')
+  }
+
+  const passwordHash = await bcrypt.hash(superAdmin.password, 10)
 
   await prisma.$transaction(
     async transaction => {
@@ -582,18 +592,17 @@ const main = async () => {
       }
 
       await transaction.user.upsert({
-        where: { email: 'irfan.noorzada123@gmail.com' },
+        where: { email: superAdmin.email },
         update: {
-          name: 'Admin',
-          password_hash: passwordHash,
+          name: superAdmin.name,
           account_status: 'ACTIVE',
           roles: {
             connect: { id: superAdminRole.id }
           }
         },
         create: {
-          name: 'Admin',
-          email: 'irfan.noorzada123@gmail.com',
+          name: superAdmin.name,
+          email: superAdmin.email,
           password_hash: passwordHash,
           account_status: 'ACTIVE',
           roles: {

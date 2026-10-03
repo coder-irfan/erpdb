@@ -7,8 +7,6 @@ import Link from 'next/link'
 import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
-import Chip from '@mui/material/Chip'
-import LinearProgress from '@mui/material/LinearProgress'
 import MenuItem from '@mui/material/MenuItem'
 import Select from '@mui/material/Select'
 import Skeleton from '@mui/material/Skeleton'
@@ -211,17 +209,18 @@ const legendStyle = { color: 'var(--mui-palette-text-secondary)' }
 
 const CashFlowChart = ({ data, currency, locale, dictionary, loading }) => {
   const isRtl = locale === 'fa' || locale === 'ps'
+  const chartData = data?.length ? data : [{ month: '', income: 0, expense: 0 }]
 
   return (
     <Card data-tour='cash-flow-chart' className='h-full border border-divider/70 shadow-sm'>
       <PanelHeader title={dictionary.cashFlow.title} subtitle={dictionary.cashFlow.subtitle} />
       {loading ? (
         <ChartLoading />
-      ) : data?.some(row => row.income || row.expense) ? (
+      ) : (
         <div className='h-[320px] px-1 pb-4 sm:px-4'>
           <ResponsiveContainer width='100%' height='100%' initialDimension={{ width: 760, height: 320 }}>
             <AreaChart
-              data={data}
+              data={chartData}
               margin={isRtl ? { top: 12, right: -8, left: 8, bottom: 0 } : { top: 12, right: 8, left: -8, bottom: 0 }}
             >
               <defs>
@@ -282,8 +281,6 @@ const CashFlowChart = ({ data, currency, locale, dictionary, loading }) => {
             </AreaChart>
           </ResponsiveContainer>
         </div>
-      ) : (
-        <EmptyInline message={dictionary.common.noData} />
       )}
     </Card>
   )
@@ -291,8 +288,14 @@ const CashFlowChart = ({ data, currency, locale, dictionary, loading }) => {
 
 const DistributionChart = ({ finance, currency, locale, dictionary }) => {
   const [view, setView] = useState('income')
+
   const data = view === 'income' ? finance.incomeDistribution : finance.expenseDistribution
-  const total = data.reduce((sum, item) => sum + Number(item.value || 0), 0)
+
+  const chartData = data.length
+    ? data
+    : [{ id: 'empty', label: dictionary.distribution.total, value: 0, color: 'secondary' }]
+
+  const total = chartData.reduce((sum, item) => sum + Number(item.value || 0), 0)
 
   return (
     <Card className='h-full border border-divider/70 shadow-sm'>
@@ -316,157 +319,54 @@ const DistributionChart = ({ finance, currency, locale, dictionary }) => {
           </div>
         }
       />
-      {total ? (
-        <div className='grid min-h-[320px] grid-cols-1 items-center gap-2 px-3 pb-4 sm:grid-cols-[minmax(190px,0.9fr)_1.1fr]'>
-          <div className='relative h-[230px]'>
-            <div className='pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center pt-1'>
-              <Typography variant='h6' className='font-bold'>
-                {formatCurrency(total, locale, currency)}
-              </Typography>
-              <Typography variant='caption' color='text.secondary'>
-                {dictionary.distribution.total}
-              </Typography>
-            </div>
-            <ResponsiveContainer width='100%' height='100%' initialDimension={{ width: 240, height: 230 }}>
-              <PieChart>
-                <Pie data={data} dataKey='value' innerRadius={68} outerRadius={92} paddingAngle={3} stroke='none'>
-                  {data.map(item => (
-                    <Cell key={item.id} fill={resolveColor(item.color)} />
-                  ))}
-                </Pie>
-                <ChartTooltip
-                  contentStyle={tooltipStyle}
-                  labelStyle={tooltipTextStyle}
-                  itemStyle={tooltipTextStyle}
-                  formatter={value => formatCurrency(value, locale, currency)}
-                />
-              </PieChart>
-            </ResponsiveContainer>
+      <div className='grid min-h-[320px] grid-cols-1 items-center gap-2 px-3 pb-4 sm:grid-cols-[minmax(190px,0.9fr)_1.1fr]'>
+        <div className='relative h-[230px]'>
+          <div className='pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center pt-1'>
+            <Typography variant='h6' className='font-bold'>
+              {formatCurrency(total, locale, currency)}
+            </Typography>
+            <Typography variant='caption' color='text.secondary'>
+              {dictionary.distribution.total}
+            </Typography>
           </div>
-          <div className='flex flex-col gap-2.5'>
-            {data.slice(0, 6).map(item => (
-              <div key={item.id} className='flex items-center justify-between gap-3'>
-                <div className='flex min-is-0 items-center gap-2'>
-                  <span
-                    className='size-2.5 shrink-0 rounded-full'
-                    style={{ backgroundColor: resolveColor(item.color) }}
-                  />
-                  <Typography variant='body2' className='truncate'>
-                    {item.label}
-                  </Typography>
-                </div>
-                <Typography variant='caption' className='whitespace-nowrap font-semibold'>
-                  {Math.round((item.value / total) * 100)}%
-                </Typography>
-              </div>
-            ))}
-          </div>
+          <ResponsiveContainer width='100%' height='100%' initialDimension={{ width: 240, height: 230 }}>
+            <PieChart>
+              <Pie data={chartData} dataKey='value' innerRadius={68} outerRadius={92} paddingAngle={3} stroke='none'>
+                {chartData.map(item => (
+                  <Cell key={item.id} fill={resolveColor(item.color)} />
+                ))}
+              </Pie>
+              <ChartTooltip
+                contentStyle={tooltipStyle}
+                labelStyle={tooltipTextStyle}
+                itemStyle={tooltipTextStyle}
+                formatter={value => formatCurrency(value, locale, currency)}
+              />
+            </PieChart>
+          </ResponsiveContainer>
         </div>
-      ) : (
-        <EmptyInline message={dictionary.common.noData} />
-      )}
-    </Card>
-  )
-}
-
-const FunnelCard = ({ pipeline, currency, locale, dictionary }) => {
-  const max = Math.max(...pipeline.funnel.map(item => item.count), 1)
-
-  return (
-    <Card className='h-full border border-divider/70 shadow-sm'>
-      <PanelHeader title={dictionary.funnel.title} subtitle={dictionary.funnel.subtitle} />
-      {pipeline.funnel.some(item => item.count) ? (
-        <div className='flex flex-col gap-3 px-4 pb-5 sm:px-5'>
-          {pipeline.funnel.map(item => (
-            <div key={item.id} className='grid grid-cols-[minmax(90px,0.8fr)_2fr_auto] items-center gap-3'>
-              <div className='min-is-0'>
-                <Typography variant='body2' className='truncate font-medium'>
+        <div className='flex flex-col gap-2.5'>
+          {chartData.slice(0, 6).map(item => (
+            <div key={item.id} className='flex items-center justify-between gap-3'>
+              <div className='flex min-is-0 items-center gap-2'>
+                <span
+                  className='size-2.5 shrink-0 rounded-full'
+                  style={{ backgroundColor: resolveColor(item.color) }}
+                />
+                <Typography variant='body2' className='truncate'>
                   {item.label}
                 </Typography>
-                <Typography variant='caption' color='text.secondary'>
-                  {formatCurrency(item.value, locale, currency)}
-                </Typography>
               </div>
-              <div className='h-2.5 overflow-hidden rounded-full bg-actionHover'>
-                <div
-                  className='h-full rounded-full transition-[width] duration-300'
-                  style={{
-                    width: `${Math.max(item.count ? 8 : 0, (item.count / max) * 100)}%`,
-                    backgroundColor: resolveColor(item.color)
-                  }}
-                />
-              </div>
-              <span className='min-is-8 rounded-full bg-actionHover px-2 py-1 text-center text-xs font-bold'>
-                {item.count}
-              </span>
+              <Typography variant='caption' className='whitespace-nowrap font-semibold'>
+                {total ? Math.round((item.value / total) * 100) : 0}%
+              </Typography>
             </div>
           ))}
         </div>
-      ) : (
-        <EmptyInline message={dictionary.funnel.empty} />
-      )}
+      </div>
     </Card>
   )
 }
-
-const ProjectTrackers = ({ projects, dictionary, formatters }) => (
-  <Card className='h-full border border-divider/70 shadow-sm'>
-    <PanelHeader title={dictionary.projects.title} subtitle={dictionary.projects.subtitle} />
-    {projects.length ? (
-      <div className='divide-y divide-divider px-4 pb-2 sm:px-5'>
-        {projects.map(project => {
-          const overdue = project.endDate && new Date(project.endDate) < new Date()
-
-          return (
-            <div key={project.id} className='py-3'>
-              <div className='flex items-start justify-between gap-3'>
-                <div className='min-is-0'>
-                  <Typography variant='body2' className='truncate font-semibold'>
-                    {project.title}
-                  </Typography>
-                  <Typography variant='caption' color='text.secondary' className='block truncate'>
-                    {project.code} · {project.client}
-                  </Typography>
-                </div>
-                <Chip
-                  size='small'
-                  variant='tonal'
-                  color={overdue ? 'error' : 'secondary'}
-                  label={replace(overdue ? dictionary.projects.overdue : dictionary.projects.due, {
-                    date: formatters.date(project.endDate)
-                  })}
-                />
-              </div>
-              <div className='mt-2 flex items-center gap-3'>
-                <LinearProgress
-                  variant='determinate'
-                  value={project.taskProgress}
-                  className='h-1.5 flex-1 rounded-full'
-                />
-                <Typography variant='caption' className='min-is-9 text-end font-bold'>
-                  {project.taskProgress}%
-                </Typography>
-              </div>
-              <div className='mt-1.5 flex flex-wrap justify-between gap-2 text-[11px] text-textSecondary'>
-                <span>
-                  {replace(dictionary.projects.tasks, { completed: project.completedTasks, total: project.totalTasks })}
-                </span>
-                <span>
-                  {replace(dictionary.projects.hours, {
-                    actual: formatters.number(project.loggedHours),
-                    estimated: formatters.number(project.estimatedHours)
-                  })}
-                </span>
-              </div>
-            </div>
-          )
-        })}
-      </div>
-    ) : (
-      <EmptyInline message={dictionary.projects.empty} />
-    )}
-  </Card>
-)
 
 const DenseRow = ({ icon, color = 'primary', title, subtitle, value, action }) => (
   <div className='flex min-is-0 items-center gap-3 py-2.5'>
@@ -564,62 +464,6 @@ const ContractExpiryCard = ({ items, dictionary, locale, formatters }) => (
   </Card>
 )
 
-const LoanCard = ({ urgent, dictionary, locale, formatMoney }) => (
-  <Card className='border border-divider/70 shadow-sm'>
-    <PanelHeader
-      title={dictionary.urgent.loans}
-      subtitle={`${dictionary.statusLabels.staff}: ${formatMoney(urgent.loanTotals.staffReceivables, locale)} · ${dictionary.statusLabels.corporate}: ${formatMoney(urgent.loanTotals.corporateLiabilities, locale)}`}
-    />
-    {urgent.loans.length ? (
-      <div className='divide-y divide-divider px-4 pb-2'>
-        {urgent.loans.map(item => (
-          <DenseRow
-            key={item.id}
-            icon='tabler-coins'
-            color='info'
-            title={item.borrower}
-            subtitle={`${item.loan_number} · ${item.loanType === 'CORPORATE' ? dictionary.statusLabels.corporate : dictionary.statusLabels.staff}`}
-            value={
-              <DualCurrencyAmount
-                amount={item.remainingBalance}
-                amountBase={item.amountBase}
-                currency={item.currency}
-                exchangeRate={item.exchangeRate}
-                locale={locale}
-                className='items-end'
-              />
-            }
-          />
-        ))}
-      </div>
-    ) : (
-      <EmptyInline message={dictionary.urgent.noLoans} />
-    )}
-  </Card>
-)
-
-const InventoryCard = ({ items, dictionary, locale }) => (
-  <Card className='border border-divider/70 shadow-sm'>
-    <PanelHeader title={dictionary.urgent.inventory} subtitle={dictionary.urgent.inventoryHint} />
-    {items.length ? (
-      <div className='divide-y divide-divider px-4 pb-2'>
-        {items.map(item => (
-          <DenseRow
-            key={item.id}
-            icon='tabler-package-off'
-            color={item.stockState === 'OUT_OF_STOCK' ? 'error' : 'warning'}
-            title={item.name}
-            subtitle={`${item.sku_code} · ${item.category.label} · ${item.stockState === 'OUT_OF_STOCK' ? dictionary.statusLabels.out : dictionary.statusLabels.low}`}
-            value={`${item.quantity_in_stock} / ${item.reorder_level}`}
-          />
-        ))}
-      </div>
-    ) : (
-      <EmptyInline message={dictionary.urgent.noInventory} />
-    )}
-  </Card>
-)
-
 const DashboardHome = ({ initialData, dictionary }) => {
   const [data, setData] = useState(initialData)
   const [isPending, setIsPending] = useState(false)
@@ -632,7 +476,7 @@ const DashboardHome = ({ initialData, dictionary }) => {
 
   const requestId = useRef(0)
   const formatters = useFormatters(data.locale)
-  const { currentCurrency: currency, convertCurrency, formatCurrency: formatMoney } = useCurrency()
+  const { currentCurrency: currency, convertCurrency } = useCurrency()
 
   const finance = useMemo(() => {
     if (!data.finance) return null
@@ -664,19 +508,6 @@ const DashboardHome = ({ initialData, dictionary }) => {
       expenseDistribution: data.finance.expenseDistribution.map(item => ({ ...item, value: convert(item.value) }))
     }
   }, [convertCurrency, data.finance])
-
-  const pipeline = useMemo(() => {
-    if (!data.pipeline) return null
-
-    const convert = value => convertCurrency(value, 'AFN')
-
-    return {
-      ...data.pipeline,
-      value: convert(data.pipeline.value),
-      sparkline: data.pipeline.sparkline.map(convert),
-      funnel: data.pipeline.funnel.map(item => ({ ...item, value: convert(item.value) }))
-    }
-  }, [convertCurrency, data.pipeline])
 
   const operations = data.operations
   const workforce = data.workforce
@@ -771,16 +602,6 @@ const DashboardHome = ({ initialData, dictionary }) => {
       variant: 'bar',
       inverseTrend: true
     },
-    pipeline && {
-      key: 'pipeline',
-      title: dictionary.kpis.pipeline,
-      value: formatCurrency(pipeline.value, data.locale, currency),
-      hint: replace(dictionary.kpis.pipelineHint, { count: pipeline.dealCount }),
-      trend: pipeline.growth,
-      series: pipeline.sparkline,
-      color: 'info',
-      icon: 'tabler-chart-funnel'
-    },
     operations && {
       key: 'operations',
       title: dictionary.kpis.operations,
@@ -833,15 +654,6 @@ const DashboardHome = ({ initialData, dictionary }) => {
           series: [0, personal.periodHours],
           color: 'info',
           icon: 'tabler-clock-hour-4'
-        },
-        {
-          key: 'loan',
-          title: dictionary.personal.loan,
-          value: formatMoney(personal.loans.balance, data.locale),
-          hint: replace(dictionary.personal.loanHint, { count: personal.loans.count }),
-          series: [0, personal.loans.balance],
-          color: 'warning',
-          icon: 'tabler-coins'
         }
       ]
     : []
@@ -851,12 +663,8 @@ const DashboardHome = ({ initialData, dictionary }) => {
   const urgentVisible =
     data.urgent.outstanding.length ||
     data.urgent.contracts.length ||
-    data.urgent.loans.length ||
-    data.urgent.inventory.length ||
     data.capabilities.finance ||
-    data.capabilities.contracts ||
-    data.capabilities.loans ||
-    data.capabilities.inventory
+    data.capabilities.contracts
 
   return (
     <div className='flex flex-col gap-5'>
@@ -936,17 +744,6 @@ const DashboardHome = ({ initialData, dictionary }) => {
         </section>
       )}
 
-      {(pipeline?.funnel?.length || operations) && (
-        <section className='grid grid-cols-1 gap-4 xl:grid-cols-2'>
-          {pipeline?.funnel?.length ? (
-            <FunnelCard pipeline={pipeline} currency={currency} locale={data.locale} dictionary={dictionary} />
-          ) : null}
-          {operations ? (
-            <ProjectTrackers projects={operations.projects} dictionary={dictionary} formatters={formatters} />
-          ) : null}
-        </section>
-      )}
-
       {urgentVisible ? (
         <section data-tour='recent-activity'>
           <div className='mb-3'>
@@ -975,17 +772,9 @@ const DashboardHome = ({ initialData, dictionary }) => {
                 formatters={formatters}
               />
             )}
-            {data.capabilities.loans && (
-              <LoanCard urgent={data.urgent} dictionary={dictionary} locale={data.locale} formatMoney={formatMoney} />
-            )}
-            {data.capabilities.inventory && (
-              <InventoryCard items={data.urgent.inventory} dictionary={dictionary} locale={data.locale} />
-            )}
           </div>
         </section>
       ) : null}
-
-      {data.capabilities.staffOnly && !data.user.staffId && <EmptyInline message={dictionary.personal.noStaff} />}
     </div>
   )
 }
