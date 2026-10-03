@@ -602,7 +602,7 @@ const main = async () => {
         }
       })
     },
-    { timeout: 120_000 }
+    { timeout: 300_000 }
   )
   process.stdout.write('Permissions, roles, Super Admin, and system options seeded successfully.\n')
 }
