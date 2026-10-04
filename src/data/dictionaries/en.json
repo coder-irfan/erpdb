@@ -3563,7 +3563,7 @@
     "categoryMessages": {
       "created": "Inventory category created successfully.",
       "updated": "Inventory category updated successfully.",
-      "statusUpdated": "Inventory category status updated successfully.",
+      "statusUpdated": "Inventory category status updated successfully!",
       "deleted": "Inventory category deleted successfully.",
       "duplicate": "An inventory category with this name already exists.",
       "inUse": "This category is assigned to inventory items and cannot be deleted."
