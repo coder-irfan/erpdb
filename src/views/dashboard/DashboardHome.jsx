@@ -179,9 +179,9 @@ const KpiCard = ({ title, value, hint, trend, series, color = 'primary', icon, v
 
 const KpiStrip = ({ items }) => (
   <div data-tour='stats' className='no-scrollbar overflow-x-auto'>
-    <div className='grid min-is-max grid-flow-col auto-cols-[285px] gap-4'>
+    <div className='grid min-is-max grid-flow-col auto-cols-[300px] gap-4'>
       {items.map(({ key, ...item }) => (
-        <div key={key} className='is-[285px] shrink-0'>
+        <div key={key} className='is-[300px] shrink-0'>
           <KpiCard key={key} {...item} />
         </div>
       ))}
@@ -321,6 +321,12 @@ const DistributionChart = ({ finance, currency, locale, dictionary }) => {
       />
       <div className='grid min-h-[320px] grid-cols-1 items-center gap-2 px-3 pb-4 sm:grid-cols-[minmax(190px,0.9fr)_1.1fr]'>
         <div className='relative h-[230px]'>
+          {!total && (
+            <div
+              aria-hidden='true'
+              className='pointer-events-none absolute start-1/2 top-1/2 size-[184px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[24px] border-divider'
+            />
+          )}
           <div className='pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center pt-1'>
             <Typography variant='h6' className='font-bold'>
               {formatCurrency(total, locale, currency)}

@@ -13,7 +13,9 @@ const DashboardPanelSkeleton = ({ children, height = 382 }) => (
       </div>
       <Skeleton animation={shimmer} variant='rounded' width={96} height={32} />
     </div>
-    <CardContent className='pt-2'>{children || <Skeleton animation={shimmer} variant='rounded' height={height - 76} />}</CardContent>
+    <CardContent className='pt-2'>
+      {children || <Skeleton animation={shimmer} variant='rounded' height={height - 76} />}
+    </CardContent>
   </Card>
 )
 
@@ -77,15 +79,27 @@ const DashboardSkeleton = ({ label = 'Loading dashboard', showCustomRange = fals
       </div>
     </header>
     <div className='no-scrollbar overflow-x-auto pb-1'>
-      <div className='grid min-is-max grid-flow-col auto-cols-[285px] gap-4'>
-        {Array.from({ length: 5 }, (_, index) => <div key={index} className='is-[285px] shrink-0'><KpiSkeleton /></div>)}
+      <div className='grid min-is-max grid-flow-col auto-cols-[300px] gap-4'>
+        {Array.from({ length: 4 }, (_, index) => (
+          <div key={index} className='is-[300px] shrink-0'>
+            <KpiSkeleton />
+          </div>
+        ))}
       </div>
     </div>
-    <section className='grid grid-cols-1 gap-4 xl:grid-cols-2'><DashboardPanelSkeleton /><DashboardPanelSkeleton /></section>
-    <section className='grid grid-cols-1 gap-4 xl:grid-cols-2'><ListPanelSkeleton /><ListPanelSkeleton /></section>
+    <section className='grid grid-cols-1 gap-4 xl:grid-cols-2'>
+      <DashboardPanelSkeleton />
+      <DashboardPanelSkeleton />
+    </section>
     <section>
-      <div className='mb-3'><Skeleton animation={shimmer} variant='text' width={148} height={28} /><Skeleton animation={shimmer} variant='text' width={248} height={20} /></div>
-      <div className='grid grid-cols-1 gap-4 xl:grid-cols-2'><ListPanelSkeleton /><ListPanelSkeleton /></div>
+      <div className='mb-3'>
+        <Skeleton animation={shimmer} variant='text' width={148} height={28} />
+        <Skeleton animation={shimmer} variant='text' width={248} height={20} />
+      </div>
+      <div className='grid grid-cols-1 gap-4 xl:grid-cols-2'>
+        <ListPanelSkeleton />
+        <ListPanelSkeleton />
+      </div>
     </section>
   </div>
 )
