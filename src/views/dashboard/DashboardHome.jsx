@@ -178,14 +178,15 @@ const KpiCard = ({ title, value, hint, trend, series, color = 'primary', icon, v
 )
 
 const KpiStrip = ({ items }) => (
-  <div data-tour='stats' className='no-scrollbar overflow-x-auto'>
-    <div className='grid min-is-max grid-flow-col auto-cols-[300px] gap-4'>
-      {items.map(({ key, ...item }) => (
-        <div key={key} className='is-[300px] shrink-0'>
-          <KpiCard key={key} {...item} />
-        </div>
-      ))}
-    </div>
+  <div
+    data-tour='stats'
+    className='no-scrollbar flex w-full snap-x items-center gap-4 overflow-x-auto pb-3 md:pb-0 xl:grid xl:grid-cols-4 xl:overflow-visible'
+  >
+    {items.map(({ key, ...item }) => (
+      <div key={key} className='min-w-[265px] snap-start md:w-full md:min-w-0'>
+        <KpiCard {...item} />
+      </div>
+    ))}
   </div>
 )
 

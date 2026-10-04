@@ -78,14 +78,12 @@ const DashboardSkeleton = ({ label = 'Loading dashboard', showCustomRange = fals
         <Skeleton animation={shimmer} variant='rounded' width={96} height={32} className='rounded-lg' />
       </div>
     </header>
-    <div className='no-scrollbar overflow-x-auto pb-1'>
-      <div className='grid min-is-max grid-flow-col auto-cols-[300px] gap-4'>
-        {Array.from({ length: 4 }, (_, index) => (
-          <div key={index} className='is-[300px] shrink-0'>
-            <KpiSkeleton />
-          </div>
-        ))}
-      </div>
+    <div className='no-scrollbar flex w-full snap-x items-center gap-4 overflow-x-auto pb-3 md:pb-0 xl:grid xl:grid-cols-4 xl:overflow-visible'>
+      {Array.from({ length: 4 }, (_, index) => (
+        <div key={index} className='min-w-[265px] snap-start md:w-full md:min-w-0'>
+          <KpiSkeleton />
+        </div>
+      ))}
     </div>
     <section className='grid grid-cols-1 gap-4 lg:grid-cols-2'>
       <DashboardPanelSkeleton />
