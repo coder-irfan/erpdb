@@ -3,7 +3,8 @@
 import { useMemo, useState } from 'react'
 
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+
+import { useRouter } from 'nextjs-toploader/app'
 
 import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'

@@ -4,7 +4,9 @@
 import { useEffect, useMemo, useState } from 'react'
 
 // Next Imports
-import { useParams, useRouter, usePathname } from 'next/navigation'
+import { useParams, usePathname } from 'next/navigation'
+
+import { useRouter } from 'nextjs-toploader/app'
 
 // MUI Imports
 import IconButton from '@mui/material/IconButton'

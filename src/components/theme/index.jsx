@@ -14,6 +14,7 @@ import stylisRTLPlugin from 'stylis-plugin-rtl'
 
 // Component Imports
 import ModeChanger from './ModeChanger'
+import TopNavigationProgress from '@/components/TopNavigationProgress'
 
 // Config Imports
 import themeConfig from '@configs/themeConfig'
@@ -107,6 +108,7 @@ const CustomThemeProvider = props => {
         <>
           <ModeChanger systemMode={systemMode} />
           <CssBaseline />
+          <TopNavigationProgress systemMode={systemMode} />
           {children}
         </>
       </ThemeProvider>

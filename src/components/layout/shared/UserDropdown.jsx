@@ -4,7 +4,9 @@
 import { useRef, useState } from 'react'
 
 // Next Imports
-import { useParams, useRouter } from 'next/navigation'
+import { useParams } from 'next/navigation'
+
+import { useRouter } from 'nextjs-toploader/app'
 
 // MUI Imports
 import { styled } from '@mui/material/styles'

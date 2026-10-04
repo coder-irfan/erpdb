@@ -3,7 +3,10 @@
 import { useTransition } from 'react'
 
 import Link from 'next/link'
-import { useParams, useRouter } from 'next/navigation'
+import { useParams } from 'next/navigation'
+
+import { useRouter } from 'nextjs-toploader/app'
+import { useTopLoader } from 'nextjs-toploader'
 
 import { ArrowLeft, Home, LoaderCircle, LogOut, RotateCcw } from 'lucide-react'
 
@@ -53,12 +56,16 @@ export const HomeLink = () => {
 
 export const GoBackButton = () => {
   const router = useRouter()
+  const topLoader = useTopLoader()
   const dictionary = useSystemPagesDictionary()
 
   return (
     <button
       type='button'
-      onClick={() => router.back()}
+      onClick={() => {
+        topLoader.start()
+        router.back()
+      }}
       className={`${actionClassName} cursor-pointer border border-[var(--border-color)] bg-backgroundPaper text-textPrimary hover:bg-actionHover`}
     >
       <ArrowLeft className='size-4' aria-hidden='true' />

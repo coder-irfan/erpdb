@@ -2,7 +2,9 @@
 
 import { useMemo, useState } from 'react'
 
-import { useParams, useRouter } from 'next/navigation'
+import { useParams } from 'next/navigation'
+
+import { useRouter } from 'nextjs-toploader/app'
 
 import Button from '@mui/material/Button'
 import IconButton from '@mui/material/IconButton'

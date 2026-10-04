@@ -5,7 +5,9 @@ import { useEffect, useState } from 'react'
 
 // Next Imports
 import Link from 'next/link'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
+
+import { useRouter } from 'nextjs-toploader/app'
 
 // MUI Imports
 import Button from '@mui/material/Button'

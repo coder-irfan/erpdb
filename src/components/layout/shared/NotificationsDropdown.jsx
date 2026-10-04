@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react'
 
-import { useParams, useRouter } from 'next/navigation'
+import { useParams } from 'next/navigation'
+
+import { useRouter } from 'nextjs-toploader/app'
 
 import Badge from '@mui/material/Badge'
 import Button from '@mui/material/Button'

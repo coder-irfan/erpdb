@@ -1,8 +1,9 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, useTransition } from 'react'
 
-import { useRouter } from 'next/navigation'
+import { useRouter } from 'nextjs-toploader/app'
+import { useTopLoader } from 'nextjs-toploader'
 
 import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
@@ -140,6 +141,8 @@ const SettingsCard = ({ title, description, children }) => (
 
 const SetupView = ({ dictionary, initialSettings, locale, canUpdate }) => {
   const router = useRouter()
+  const topLoader = useTopLoader()
+  const [isRefreshing, startRefreshTransition] = useTransition()
   const { settings, updateSettings } = useSettings()
   const [activeTab, setActiveTab] = useState('general')
   const [savedState, setSavedState] = useState(() => getSavedState(initialSettings, settings))
@@ -160,6 +163,10 @@ const SetupView = ({ dictionary, initialSettings, locale, canUpdate }) => {
   )
 
   const updateField = event => setForm(current => ({ ...current, [event.target.name]: event.target.value }))
+
+  useEffect(() => {
+    if (!isRefreshing) topLoader.done()
+  }, [isRefreshing, topLoader])
 
   const resetToSavedState = () => {
     setForm(savedState.form)
@@ -254,7 +261,8 @@ const SetupView = ({ dictionary, initialSettings, locale, canUpdate }) => {
       setDarkLogoUrl(nextSavedState.darkLogoUrl)
       setFaviconUrl(nextSavedState.faviconUrl)
       toast.success(dictionary.saved)
-      router.refresh()
+      topLoader.start()
+      startRefreshTransition(() => router.refresh())
     } catch {
       toast.error(dictionary.saveFailed)
     } finally {
