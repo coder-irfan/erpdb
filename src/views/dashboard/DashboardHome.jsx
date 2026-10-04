@@ -738,7 +738,7 @@ const DashboardHome = ({ initialData, dictionary }) => {
       {kpis.length ? <KpiStrip items={kpis} /> : null}
 
       {finance && (
-        <section className='grid grid-cols-1 gap-4 xl:grid-cols-2'>
+        <section className='grid grid-cols-1 gap-4 lg:grid-cols-2'>
           <CashFlowChart
             data={finance.cashFlow}
             currency={currency}
@@ -760,7 +760,7 @@ const DashboardHome = ({ initialData, dictionary }) => {
               {dictionary.urgent.subtitle}
             </Typography>
           </div>
-          <div className='grid grid-cols-1 gap-4 xl:grid-cols-2'>
+          <div className='grid grid-cols-1 gap-4 lg:grid-cols-2'>
             {(data.capabilities.finance || data.capabilities.contracts) && (
               <OutstandingCard
                 items={data.urgent.outstanding}
