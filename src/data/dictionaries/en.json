@@ -448,7 +448,7 @@
     "faviconPreviewAlt": "Favicon preview",
     "save": "Save Branding",
     "saving": "Saving...",
-    "saved": "Logo settings saved.",
+    "saved": "Settings saved.",
     "saveFailed": "Could not save logo settings. Try again.",
     "invalidLogoPath": "Select valid uploaded logo and favicon files.",
     "fields": {
