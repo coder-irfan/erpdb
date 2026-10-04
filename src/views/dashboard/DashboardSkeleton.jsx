@@ -87,7 +87,7 @@ const DashboardSkeleton = ({ label = 'Loading dashboard', showCustomRange = fals
         ))}
       </div>
     </div>
-    <section className='grid grid-cols-1 gap-4 xl:grid-cols-2'>
+    <section className='grid grid-cols-1 gap-4 lg:grid-cols-2'>
       <DashboardPanelSkeleton />
       <DashboardPanelSkeleton />
     </section>
@@ -96,7 +96,7 @@ const DashboardSkeleton = ({ label = 'Loading dashboard', showCustomRange = fals
         <Skeleton animation={shimmer} variant='text' width={148} height={28} />
         <Skeleton animation={shimmer} variant='text' width={248} height={20} />
       </div>
-      <div className='grid grid-cols-1 gap-4 xl:grid-cols-2'>
+      <div className='grid grid-cols-1 gap-4 lg:grid-cols-2'>
         <ListPanelSkeleton />
         <ListPanelSkeleton />
       </div>
