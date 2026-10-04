@@ -1,7 +1,7 @@
 'use server'
 
 import { randomUUID } from 'node:crypto'
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, realpath, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
 import sanitizeHtml from 'sanitize-html'
@@ -9,6 +9,7 @@ import { safeParse } from 'valibot'
 
 import { getConfidentialUploadPolicy, isPublicUploadDirectory } from '@/configs/uploadAccess'
 import { authorizeAction } from '@/libs/actionAuthorization'
+import { getUploadUrl, getUploadRoot, resolveUploadPath } from '@/libs/uploadStorage'
 import {
   createUploadFileSchema,
   FAVICON_MIME_TYPES,
@@ -436,14 +437,22 @@ export const uploadFileAction = async formData => {
       return failure('UNSAFE_FILE', 'The file content does not match a safe supported image.')
     }
 
-    const uploadsRoot = path.resolve(process.cwd(), 'public', 'uploads')
-    const targetDirectory = path.resolve(uploadsRoot, policy.directory)
+    const targetPath = resolveUploadPath([policy.directory, '__placeholder__'])
 
-    if (!targetDirectory.startsWith(`${uploadsRoot}${path.sep}`)) {
+    if (!targetPath) {
       return failure('INVALID_UPLOAD_PATH', 'The upload destination is invalid.')
     }
 
+    const uploadsRoot = getUploadRoot()
+    const targetDirectory = path.dirname(targetPath.filePath)
+
     await mkdir(targetDirectory, { recursive: true })
+
+    const [resolvedRoot, resolvedDirectory] = await Promise.all([realpath(uploadsRoot), realpath(targetDirectory)])
+
+    if (!resolvedDirectory.startsWith(`${resolvedRoot}${path.sep}`)) {
+      return failure('INVALID_UPLOAD_PATH', 'The upload destination is invalid.')
+    }
 
     const extension = FILE_EXTENSIONS[resolvedMimeType]
     const filename = `${Date.now()}-${randomUUID()}.${extension}`
@@ -451,7 +460,7 @@ export const uploadFileAction = async formData => {
 
     await writeFile(filePath, safeBuffer, { flag: 'wx' })
 
-    const url = path.posix.join('/uploads', policy.directory, filename)
+    const url = getUploadUrl([policy.directory, filename])
 
     return {
       success: true,

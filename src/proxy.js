@@ -8,7 +8,6 @@ import { getToken } from 'next-auth/jwt'
 
 // Config Imports
 import { i18n } from '@/configs/i18n'
-import { getConfidentialUploadPolicy, isPublicUploadDirectory } from '@/configs/uploadAccess'
 import { USER_DEACTIVATED_CODE, USER_DEACTIVATED_MESSAGE } from '@/libs/authDeactivation'
 import { hasPermission } from '@/utils/rbac'
 
@@ -171,33 +170,15 @@ export async function proxy(request) {
   const { pathname } = request.nextUrl
 
   if (pathname === '/uploads' || pathname.startsWith('/uploads/')) {
-    const [, , directory] = pathname.split('/')
+    const uploadUrl = request.nextUrl.clone()
 
-    if (directory && isPublicUploadDirectory(directory)) return NextResponse.next()
+    uploadUrl.pathname = `/api/uploads${pathname.slice('/uploads'.length)}`
 
-    const { token, deactivated } = await getTokenState(request)
+    return NextResponse.rewrite(uploadUrl)
+  }
 
-    if (!token) {
-      return NextResponse.json(
-        deactivated
-          ? { success: false, error: USER_DEACTIVATED_MESSAGE, code: USER_DEACTIVATED_CODE }
-          : { success: false, error: 'Unauthorized', code: 'UNAUTHENTICATED' },
-        { status: 401 }
-      )
-    }
-
-    if (!getConfidentialUploadPolicy(directory)) {
-      return NextResponse.json(
-        { success: false, error: 'Access to this upload location is forbidden.', code: 'FORBIDDEN' },
-        { status: 403 }
-      )
-    }
-
-    const protectedUrl = request.nextUrl.clone()
-
-    protectedUrl.pathname = `/api/protected-uploads${pathname.slice('/uploads'.length)}`
-
-    return NextResponse.rewrite(protectedUrl)
+  if (pathname === '/api/uploads' || pathname.startsWith('/api/uploads/')) {
+    return NextResponse.next()
   }
 
   if (pathname.startsWith('/api/auth') || cronWebhookRoutes.has(pathname)) {
@@ -277,6 +258,7 @@ export async function proxy(request) {
 export const config = {
   matcher: [
     '/uploads/:path*',
+    '/api/uploads/:path*',
     '/((?!images|uploads|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml|.*\\..*).*)'
   ]
 }

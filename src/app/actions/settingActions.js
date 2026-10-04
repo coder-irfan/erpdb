@@ -12,8 +12,12 @@ import { getDictionary } from '@/utils/getDictionary'
 
 const SETTING_READ_PERMISSIONS = ['setup_company:read']
 const BRANDING_UPDATE_PERMISSIONS = ['setup_branding:update']
-const SAFE_LOGO_PATH = /^\/(?:images|uploads\/logos)\/[a-zA-Z0-9/_-]+\.(?:avif|bmp|gif|ico|jpe?g|png|svg|webp)$/
-const SAFE_FAVICON_PATH = /^(?:\/favicon\.ico|\/(?:images|uploads\/favicons)\/[a-zA-Z0-9/_-]+\.(?:ico|png|svg))$/
+
+const SAFE_LOGO_PATH =
+  /^\/(?:images|(?:api\/)?uploads\/logos)\/[a-zA-Z0-9/_-]+\.(?:avif|bmp|gif|ico|jpe?g|png|svg|webp)$/
+
+const SAFE_FAVICON_PATH =
+  /^(?:\/favicon\.ico|\/(?:images|(?:api\/)?uploads\/favicons)\/[a-zA-Z0-9/_-]+\.(?:ico|png|svg))$/
 
 const normalizeLocale = locale => (i18n.locales.includes(locale) ? locale : i18n.defaultLocale)
 

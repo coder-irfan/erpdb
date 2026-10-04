@@ -11,7 +11,7 @@ import { prisma } from '@/libs/prisma'
 import { getDictionary } from '@/utils/getDictionary'
 import { createChangePasswordSchema, createProfileAccountSchema } from '@/utils/validation/profileSchemas'
 
-const SAFE_PROFILE_IMAGE = /^\/uploads\/profiles\/[a-zA-Z0-9_-]+\.(?:avif|bmp|gif|jpe?g|png|svg|webp)$/
+const SAFE_PROFILE_IMAGE = /^\/(?:api\/)?uploads\/profiles\/[a-zA-Z0-9_-]+\.(?:avif|bmp|gif|jpe?g|png|svg|webp)$/
 
 const normalizeLocale = locale => (i18n.locales.includes(locale) ? locale : i18n.defaultLocale)
 

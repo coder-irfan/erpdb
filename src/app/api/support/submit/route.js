@@ -1,5 +1,5 @@
 import { randomInt } from 'node:crypto'
-import { readFile, stat } from 'node:fs/promises'
+import { readFile, realpath, stat } from 'node:fs/promises'
 import path from 'node:path'
 
 import sanitizeHtml from 'sanitize-html'
@@ -8,12 +8,13 @@ import { i18n } from '@/configs/i18n'
 import { authorizeAction } from '@/libs/actionAuthorization'
 import { prisma } from '@/libs/prisma'
 import { sendSupportTicketEmail } from '@/libs/supportMailer'
+import { resolveUploadPath } from '@/libs/uploadStorage'
 
 const SUPPORT_CREATE_PERMISSIONS = ['support.tickets.create']
 const MAX_ATTACHMENT_BYTES = 4 * 1024 * 1024
 
 const ATTACHMENT_PATH_PATTERN =
-  /^\/uploads\/support-attachments\/[a-zA-Z0-9-]+\.(?:avif|bmp|docx|gif|jpe?g|pdf|png|txt|webp)$/
+  /^\/(?:api\/)?uploads\/support-attachments\/[a-zA-Z0-9-]+\.(?:avif|bmp|docx|gif|jpe?g|pdf|png|txt|webp)$/
 
 const CATEGORY_LABELS = {
   BUG_REPORT: 'Bug Report',
@@ -113,8 +114,15 @@ const loadAttachment = async attachment => {
   if (!attachmentUrl) return null
   if (!ATTACHMENT_PATH_PATTERN.test(attachmentUrl)) throw new Error('INVALID_ATTACHMENT')
 
-  const uploadsRoot = path.resolve(process.cwd(), 'public', 'uploads', 'support-attachments')
-  const filePath = path.resolve(process.cwd(), 'public', attachmentUrl.slice(1))
+  const relativePath = attachmentUrl.replace(/^\/(?:api\/)?uploads\//, '').split('/')
+  const resolvedPath = resolveUploadPath(relativePath)
+
+  if (!resolvedPath || relativePath[0] !== 'support-attachments') throw new Error('INVALID_ATTACHMENT')
+
+  const [uploadsRoot, filePath] = await Promise.all([
+    realpath(resolvedPath.uploadRoot),
+    realpath(resolvedPath.filePath)
+  ])
 
   if (!filePath.startsWith(`${uploadsRoot}${path.sep}`)) throw new Error('INVALID_ATTACHMENT')
 

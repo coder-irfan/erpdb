@@ -47,5 +47,8 @@ src/assets/iconify-icons/generated-icons.css
 # Local, credential-bearing database exports
 /artifacts/
 
+# Local persistent file uploads (configure UPLOAD_DIR in production)
+/persistent_uploads/
+
 .vscode
 .vscode/

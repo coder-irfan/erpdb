@@ -17,10 +17,10 @@ const SETUP_READ_PERMISSIONS = ['setup_company:read']
 const SETUP_UPDATE_PERMISSIONS = ['setup_company:update', 'setup_branding:update']
 
 const SAFE_IMAGE_PATH =
-  /^\/(?:images|uploads\/(?:images|logos))\/[a-zA-Z0-9/_-]+\.(?:avif|bmp|gif|ico|jpe?g|png|svg|webp)$/
+  /^\/(?:images|(?:api\/)?uploads\/(?:images|logos))\/[a-zA-Z0-9/_-]+\.(?:avif|bmp|gif|ico|jpe?g|png|svg|webp)$/
 
 const SAFE_FAVICON_PATH =
-  /^(?:\/favicon\.ico|\/(?:images|uploads\/(?:favicons|images))\/[a-zA-Z0-9/_-]+\.(?:ico|png|svg))$/
+  /^(?:\/favicon\.ico|\/(?:images|(?:api\/)?uploads\/(?:favicons|images))\/[a-zA-Z0-9/_-]+\.(?:ico|png|svg))$/
 
 const jsonError = (error, status, code) => Response.json({ success: false, error, code }, { status })
 

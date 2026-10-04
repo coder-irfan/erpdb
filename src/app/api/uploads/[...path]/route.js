@@ -1,31 +1,34 @@
 import { readFile, realpath, stat } from 'node:fs/promises'
 import path from 'node:path'
 
-import { getConfidentialUploadPolicy } from '@/configs/uploadAccess'
+import { getConfidentialUploadPolicy, isPublicUploadDirectory } from '@/configs/uploadAccess'
 import { authorizeAction } from '@/libs/actionAuthorization'
 import { prisma } from '@/libs/prisma'
+import { getLegacyUploadUrl, getUploadUrl, resolveUploadPath } from '@/libs/uploadStorage'
 import { hasPermission } from '@/utils/rbac'
+
+export const runtime = 'nodejs'
 
 const CONTENT_TYPES = {
   '.avif': 'image/avif',
   '.bmp': 'image/bmp',
   '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   '.gif': 'image/gif',
+  '.ico': 'image/x-icon',
   '.jpeg': 'image/jpeg',
   '.jpg': 'image/jpeg',
   '.pdf': 'application/pdf',
   '.png': 'image/png',
+  '.svg': 'image/svg+xml',
   '.txt': 'text/plain; charset=utf-8',
   '.webp': 'image/webp'
 }
 
-const SAFE_PATH_SEGMENT = /^[a-zA-Z0-9._-]+$/
-
 const errorResponse = (error, status, code) => Response.json({ success: false, error, code }, { status })
 
-const canReadTaskAttachment = async (session, uploadUrl) => {
+const canReadTaskAttachment = async (session, uploadUrls) => {
   const attachment = await prisma.taskattachment.findFirst({
-    where: { url: uploadUrl },
+    where: { url: { in: uploadUrls } },
     select: {
       task: {
         select: {
@@ -64,38 +67,40 @@ const canReadTaskAttachment = async (session, uploadUrl) => {
 export async function GET(_request, { params }) {
   const routeParams = await params
   const segments = Array.isArray(routeParams?.path) ? routeParams.path : []
+  const resolvedPath = resolveUploadPath(segments)
+  const directory = segments[0]
+  const filename = segments.at(-1)
 
-  if (segments.length !== 2 || segments.some(segment => !SAFE_PATH_SEGMENT.test(segment))) {
+  if (!resolvedPath || !directory || !filename) {
     return errorResponse('The requested file was not found.', 404, 'FILE_NOT_FOUND')
   }
 
-  const [directory, filename] = segments
+  const isPublic = isPublicUploadDirectory(directory)
   const policy = getConfidentialUploadPolicy(directory)
 
-  if (!policy) return errorResponse('Access to this upload location is forbidden.', 403, 'FORBIDDEN')
+  if (!isPublic && !policy) return errorResponse('Access to this upload location is forbidden.', 403, 'FORBIDDEN')
 
-  const authorization = await authorizeAction(policy.permissions)
+  if (!isPublic) {
+    const authorization = await authorizeAction(policy.permissions)
 
-  if (!authorization.authorized) {
-    return errorResponse(
-      authorization.error,
-      authorization.code === 'FORBIDDEN' ? 403 : 401,
-      authorization.code
-    )
-  }
+    if (!authorization.authorized) {
+      return errorResponse(authorization.error, authorization.code === 'FORBIDDEN' ? 403 : 401, authorization.code)
+    }
 
-  const uploadUrl = `/uploads/${directory}/${filename}`
+    const uploadUrls = [getUploadUrl(segments), getLegacyUploadUrl(segments)]
 
-  if (policy.enforceTaskVisibility && !(await canReadTaskAttachment(authorization.session, uploadUrl))) {
-    return errorResponse('You do not have permission to access this file.', 403, 'FORBIDDEN')
+    if (policy.enforceTaskVisibility && !(await canReadTaskAttachment(authorization.session, uploadUrls))) {
+      return errorResponse('You do not have permission to access this file.', 403, 'FORBIDDEN')
+    }
   }
 
   try {
-    const directoryPath = path.resolve(process.cwd(), 'public', 'uploads', directory)
-    const filePath = path.resolve(directoryPath, filename)
-    const [resolvedDirectory, resolvedFile] = await Promise.all([realpath(directoryPath), realpath(filePath)])
+    const [resolvedRoot, resolvedFile] = await Promise.all([
+      realpath(resolvedPath.uploadRoot),
+      realpath(resolvedPath.filePath)
+    ])
 
-    if (!resolvedFile.startsWith(`${resolvedDirectory}${path.sep}`)) {
+    if (!resolvedFile.startsWith(`${resolvedRoot}${path.sep}`)) {
       return errorResponse('The requested file was not found.', 404, 'FILE_NOT_FOUND')
     }
 
@@ -108,7 +113,7 @@ export async function GET(_request, { params }) {
 
     return new Response(fileBuffer, {
       headers: {
-        'Cache-Control': 'private, no-store, max-age=0',
+        'Cache-Control': isPublic ? 'public, max-age=31536000, immutable' : 'private, no-store, max-age=0',
         'Content-Disposition': `inline; filename="${filename.replaceAll('"', '')}"`,
         'Content-Length': String(fileStats.size),
         'Content-Type': contentType,
