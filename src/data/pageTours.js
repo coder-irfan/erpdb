@@ -10,7 +10,7 @@ export const tourUi = {
     ariaLabel: 'Start a guide for this page'
   },
   fa: {
-    guide: 'راهنما',
+    guide: 'رهنما',
     next: 'بعدی',
     previous: 'قبلی',
     done: 'تکمیل',
