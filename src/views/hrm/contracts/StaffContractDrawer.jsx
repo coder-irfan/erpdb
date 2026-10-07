@@ -28,14 +28,12 @@ import { formatStatusLabel } from '@/utils/formatStatusLabel'
 
 const toInputDate = value => (value ? new Date(value).toISOString().slice(0, 10) : '')
 
-const getDefaultValues = (contract, statuses, options = {}) => ({
+const getDefaultValues = (contract, statuses) => ({
   staff_id: contract?.staff_id || '',
   contract_type_id: contract?.contract_type_id || '',
   template_id: contract?.contract_type?.category === 'CONTRACT_POLICY' ? contract.contract_type_id : '',
   contract_duration: contract?.duration_id || '',
-  legal_clause_ids: Array.isArray(contract?.legal_clause_ids)
-    ? contract.legal_clause_ids
-    : (options.clauses || []).filter(clause => clause.is_default).map(clause => clause.id),
+  legal_clause_ids: Array.isArray(contract?.legal_clause_ids) ? contract.legal_clause_ids : [],
   start_date: toInputDate(contract?.start_date) || new Date().toISOString().slice(0, 10),
   end_date: toInputDate(contract?.end_date),
   probation_days: String(contract?.probation_days ?? 90),
@@ -84,7 +82,7 @@ const StaffContractDrawer = ({ open, contract, options, locale, dictionary, onCl
     formState: { errors, isSubmitting }
   } = useForm({
     resolver: valibotResolver(createStaffContractSchema(dictionary.validation)),
-    defaultValues: getDefaultValues(contract, statusOptions, options)
+    defaultValues: getDefaultValues(contract, statusOptions)
   })
 
   const staffId = useWatch({ control, name: 'staff_id' })
@@ -99,7 +97,7 @@ const StaffContractDrawer = ({ open, contract, options, locale, dictionary, onCl
   useEffect(() => {
     if (!open) return
 
-    const resetValues = getDefaultValues(contract, statusOptions, options)
+    const resetValues = getDefaultValues(contract, statusOptions)
 
     reset(resetValues)
   }, [contract, open, options, reset, statusOptions])

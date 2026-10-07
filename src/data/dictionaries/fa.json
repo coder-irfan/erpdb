@@ -880,7 +880,7 @@
       "address": "آدرس",
       "duration": "مدت",
       "exchangeRate": "نرخ تبادله",
-      "legalClauses": "بندهای حقوقی مورد نظر را انتخاب کنید",
+      "legalClauses": "بندهای اضافی (اختیاری)",
       "terminationDate": "تاریخ فسخ",
       "terminationReason": "دلیل فسخ"
     },
@@ -2958,7 +2958,7 @@
       "autoRenew": "تمدید خودکار قرارداد",
       "email": "ایمیل",
       "customerClient": "مشتری / کارفرما",
-      "legalClauses": "بندهای حقوقی مورد نظر را انتخاب کنید",
+      "legalClauses": "بندهای اضافی (اختیاری)",
       "linkedLead": "سرنخ مرتبط (اختیاری)",
       "agreementTemplate": "قالب توافق‌نامه",
       "existingVendor": "فروشنده موجود را انتخاب کنید (اختیاری)",

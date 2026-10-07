@@ -880,7 +880,7 @@
       "address": "پته",
       "duration": "موده",
       "exchangeRate": "د تبادلې نرخ",
-      "legalClauses": "شاملېدونکې حقوقي مادې وټاکئ",
+      "legalClauses": "اضافي مادې (اختیاري)",
       "terminationDate": "د فسخ نېټه",
       "terminationReason": "د فسخ دلیل"
     },
@@ -2958,7 +2958,7 @@
       "autoRenew": "قرارداد په اوتومات ډول نوی کړئ",
       "email": "برېښنالیک",
       "customerClient": "پېرودونکی / مراجع",
-      "legalClauses": "شاملېدونکې حقوقي مادې وټاکئ",
+      "legalClauses": "اضافي مادې (اختیاري)",
       "linkedLead": "اړوند لیډ (اختیاري)",
       "agreementTemplate": "د هوکړې قالب",
       "existingVendor": "شته پلورونکی وټاکئ (اختیاري)",

@@ -880,7 +880,7 @@
       "address": "Address",
       "duration": "Duration",
       "exchangeRate": "Exchange Rate",
-      "legalClauses": "Select Legal Clauses to Include",
+      "legalClauses": "Additional Clauses (Optional)",
       "terminationDate": "Termination Date",
       "terminationReason": "Termination Reason"
     },
@@ -2961,7 +2961,7 @@
       "autoRenew": "Automatically renew this contract",
       "email": "Email",
       "customerClient": "Customer / Client",
-      "legalClauses": "Select Legal Clauses to Include",
+      "legalClauses": "Additional Clauses (Optional)",
       "linkedLead": "Linked Lead (Optional)",
       "agreementTemplate": "Agreement Template",
       "existingVendor": "Select Existing Vendor (Optional)",

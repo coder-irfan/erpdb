@@ -7,7 +7,7 @@ const escapeHtml = value =>
     .replaceAll("'", '&#039;')
 
 export const appendContractClauses = (template, clauses = []) => {
-  const selected = clauses.filter(clause => clause?.description)
+  const selected = (Array.isArray(clauses) ? clauses : []).filter(clause => clause?.description)
 
   if (selected.length === 0) return template || ''
 
