@@ -14,6 +14,7 @@ import { toast } from 'sonner'
 import CustomTextField from '@core/components/mui/TextField'
 import { createTask, updateTask } from '@/actions/tasks'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
+import CustomDatePicker from '@/components/inputs/CustomDatePicker'
 import FormModal from '@/components/dialogs/FormModal'
 import FormSectionCards from '@/components/forms/FormSectionCards'
 import RichTextEditor from '@/components/forms/RichTextEditor'
@@ -132,23 +133,28 @@ const TaskFormDrawer = ({
 
   const requiredFields = new Set(['title', 'project_id', 'status_id', 'priority_id'])
 
-  const field = (name, label, props = {}) => (
-    <Controller
-      name={name}
-      control={control}
-      render={({ field: input }) => (
-        <CustomTextField
-          {...input}
-          {...props}
-          required={requiredFields.has(name)}
-          value={input.value ?? ''}
-          label={label}
-          error={Boolean(errors[name])}
-          helperText={errors[name]?.message || props.helperText}
-        />
-      )}
-    />
-  )
+  const field = (name, label, props = {}) => {
+    const FieldComponent = props.type === 'date' ? CustomDatePicker : CustomTextField
+    const resolvedProps = props.type === 'date' ? { ...props, type: undefined, locale } : props
+
+    return (
+      <Controller
+        name={name}
+        control={control}
+        render={({ field: input }) => (
+          <FieldComponent
+            {...input}
+            {...resolvedProps}
+            required={requiredFields.has(name)}
+            value={input.value ?? ''}
+            label={label}
+            error={Boolean(errors[name])}
+            helperText={errors[name]?.message || resolvedProps.helperText}
+          />
+        )}
+      />
+    )
+  }
 
   const select = (name, label, items) => (
     <Controller

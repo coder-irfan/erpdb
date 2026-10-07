@@ -15,6 +15,7 @@ import { toast } from 'sonner'
 import CustomTextField from '@core/components/mui/TextField'
 import { recordInvoicePayment } from '@/actions/invoices'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
+import CustomDatePicker from '@/components/inputs/CustomDatePicker'
 import SearchableSelect from '@/components/ui/SearchableSelect'
 import { recordInvoicePaymentSchema } from '@/schemas/invoices'
 import { toDateInputValue } from '@/utils/contractDuration'
@@ -50,22 +51,27 @@ const InvoicePaymentDialog = ({ open, invoice, paymentMethods, locale, dictionar
     await onSaved()
   }
 
-  const field = (name, label, props = {}) => (
-    <Controller
-      name={name}
-      control={control}
-      render={({ field: controllerField }) => (
-        <CustomTextField
-          {...controllerField}
-          {...props}
-          value={controllerField.value ?? ''}
-          label={label}
-          error={Boolean(errors[name])}
-          helperText={errors[name]?.message}
-        />
-      )}
-    />
-  )
+  const field = (name, label, props = {}) => {
+    const FieldComponent = props.type === 'date' ? CustomDatePicker : CustomTextField
+    const resolvedProps = props.type === 'date' ? { ...props, type: undefined, locale } : props
+
+    return (
+      <Controller
+        name={name}
+        control={control}
+        render={({ field: controllerField }) => (
+          <FieldComponent
+            {...controllerField}
+            {...resolvedProps}
+            value={controllerField.value ?? ''}
+            label={label}
+            error={Boolean(errors[name])}
+            helperText={errors[name]?.message}
+          />
+        )}
+      />
+    )
+  }
 
   return (
     <Dialog

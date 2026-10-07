@@ -16,6 +16,7 @@ import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
+import CustomDatePicker from '@/components/inputs/CustomDatePicker'
 import FormModal from '@/components/dialogs/FormModal'
 import FormSectionCards from '@/components/forms/FormSectionCards'
 import SearchableSelect from '@/components/ui/SearchableSelect'
@@ -130,23 +131,28 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
 
   const requiredFields = new Set(['total_amount', 'currency', 'exchange_rate', 'issue_date'])
 
-  const field = (name, label, props = {}) => (
-    <Controller
-      name={name}
-      control={control}
-      render={({ field: controllerField }) => (
-        <CustomTextField
-          {...controllerField}
-          {...props}
-          required={requiredFields.has(name) || (loanType === 'CORPORATE' && name === 'entity_name')}
-          value={controllerField.value ?? ''}
-          label={label}
-          error={Boolean(errors[name])}
-          helperText={errors[name]?.message}
-        />
-      )}
-    />
-  )
+  const field = (name, label, props = {}) => {
+    const FieldComponent = props.type === 'date' ? CustomDatePicker : CustomTextField
+    const resolvedProps = props.type === 'date' ? { ...props, type: undefined, locale } : props
+
+    return (
+      <Controller
+        name={name}
+        control={control}
+        render={({ field: controllerField }) => (
+          <FieldComponent
+            {...controllerField}
+            {...resolvedProps}
+            required={requiredFields.has(name) || (loanType === 'CORPORATE' && name === 'entity_name')}
+            value={controllerField.value ?? ''}
+            label={label}
+            error={Boolean(errors[name])}
+            helperText={errors[name]?.message}
+          />
+        )}
+      />
+    )
+  }
 
   return (
     <FormModal size='4xl' open={open} onClose={isSubmitting ? undefined : onClose}>

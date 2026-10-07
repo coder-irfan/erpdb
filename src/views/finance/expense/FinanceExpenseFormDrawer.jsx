@@ -17,6 +17,7 @@ import CustomTextField from '@core/components/mui/TextField'
 import { createFinanceExpense, updateFinanceExpense } from '@/actions/financeExpense'
 import FileUpload from '@/components/common/FileUpload'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
+import CustomDatePicker from '@/components/inputs/CustomDatePicker'
 import FormModal from '@/components/dialogs/FormModal'
 import FormSectionCards from '@/components/forms/FormSectionCards'
 import SearchableSelect from '@/components/ui/SearchableSelect'
@@ -136,23 +137,28 @@ const FinanceExpenseFormDrawer = ({ open, expense, options, locale, dictionary, 
     'exchange_rate'
   ])
 
-  const field = (name, label, props = {}) => (
-    <Controller
-      name={name}
-      control={control}
-      render={({ field: controllerField }) => (
-        <CustomTextField
-          {...controllerField}
-          {...props}
-          required={requiredFields.has(name)}
-          value={controllerField.value ?? ''}
-          label={label}
-          error={Boolean(errors[name])}
-          helperText={errors[name]?.message}
-        />
-      )}
-    />
-  )
+  const field = (name, label, props = {}) => {
+    const FieldComponent = props.type === 'date' ? CustomDatePicker : CustomTextField
+    const resolvedProps = props.type === 'date' ? { ...props, type: undefined, locale } : props
+
+    return (
+      <Controller
+        name={name}
+        control={control}
+        render={({ field: controllerField }) => (
+          <FieldComponent
+            {...controllerField}
+            {...resolvedProps}
+            required={requiredFields.has(name)}
+            value={controllerField.value ?? ''}
+            label={label}
+            error={Boolean(errors[name])}
+            helperText={errors[name]?.message}
+          />
+        )}
+      />
+    )
+  }
 
   const relationField = (name, label, items, getLabel) => (
     <Controller

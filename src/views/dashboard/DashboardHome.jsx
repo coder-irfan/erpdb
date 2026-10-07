@@ -32,6 +32,7 @@ import {
 import { getDashboardData } from '@/actions/dashboard'
 import UserAvatar from '@/components/common/UserAvatar'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
+import CustomDatePicker from '@/components/inputs/CustomDatePicker'
 import DashboardSkeleton from '@/views/dashboard/DashboardSkeleton'
 import { useCurrency } from '@/contexts/CurrencyContext'
 import { formatAfghanDate, formatAfghanTime, getAppLocale } from '@/utils/afghanDate'
@@ -554,8 +555,8 @@ const DashboardHome = ({ initialData, dictionary }) => {
     if (nextPeriod !== DASHBOARD_PERIOD_KEYS.CUSTOM) refresh(filterFor(nextPeriod))
   }
 
-  const changeCustomDate = field => event => {
-    const nextRange = { ...customRange, [field]: event.target.value }
+  const changeCustomDate = field => value => {
+    const nextRange = { ...customRange, [field]: value }
 
     setCustomRange(nextRange)
 
@@ -704,20 +705,20 @@ const DashboardHome = ({ initialData, dictionary }) => {
           </Select>
           {periodKey === DASHBOARD_PERIOD_KEYS.CUSTOM && (
             <>
-              <CustomTextField
-                type='date'
+              <CustomDatePicker
                 size='small'
+                locale={data.locale}
                 value={customRange.startDate}
                 onChange={changeCustomDate('startDate')}
                 aria-label={dictionary.period.startDate}
                 className='is-[142px] [&_.MuiInputBase-root]:h-8 [&_input]:text-xs'
               />
-              <CustomTextField
-                type='date'
+              <CustomDatePicker
                 size='small'
+                locale={data.locale}
                 value={customRange.endDate}
                 onChange={changeCustomDate('endDate')}
-                inputProps={{ min: customRange.startDate || undefined }}
+                minDate={customRange.startDate || undefined}
                 aria-label={dictionary.period.endDate}
                 className='is-[142px] [&_.MuiInputBase-root]:h-8 [&_input]:text-xs'
               />
