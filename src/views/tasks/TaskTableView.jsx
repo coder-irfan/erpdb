@@ -11,7 +11,7 @@ import EntityActionsMenu from '@/components/table/EntityActionsMenu'
 import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 import TableSkeletonRows from '@/components/table/TableSkeletonRows'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
-import { toDateInputValue } from '@/utils/contractDuration'
+import { formatDisplayDate } from '@/utils/afghanDate'
 
 import { optionChipProps } from './taskUi'
 
@@ -99,7 +99,7 @@ const TaskTableView = ({
           {
             id: 'due-date',
             label: dictionary.table.dueDate,
-            render: task => task.due_date ? toDateInputValue(task.due_date) : dictionary.common.noDueDate
+            render: task => task.due_date ? formatDisplayDate(task.due_date, locale) : dictionary.common.noDueDate
           },
           {
             id: 'hours',
@@ -184,7 +184,7 @@ const TaskTableView = ({
                 <td>
                   <div className='min-is-[120px]'>
                     <Typography variant='body2' className={task.is_overdue ? 'font-medium text-error' : ''}>
-                      {task.due_date ? toDateInputValue(task.due_date) : dictionary.common.noDueDate}
+                      {task.due_date ? formatDisplayDate(task.due_date, locale) : dictionary.common.noDueDate}
                     </Typography>
                     {task.is_overdue && (
                       <Typography variant='caption' color='error'>

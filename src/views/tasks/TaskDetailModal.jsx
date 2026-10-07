@@ -23,7 +23,7 @@ import TabList from '@core/components/mui/TabList'
 import { getTaskDetail } from '@/actions/tasks'
 import UserAvatar from '@/components/common/UserAvatar'
 import DetailSkeleton from '@/components/dialogs/DetailSkeleton'
-import { toDateInputValue } from '@/utils/contractDuration'
+import { formatDisplayDate } from '@/utils/afghanDate'
 import { sanitizeRichText } from '@/utils/richText'
 
 import { optionChipProps } from './taskUi'
@@ -124,8 +124,8 @@ const TaskDetailModal = ({ open, taskId, locale, dictionary, canUpdate, canLogHo
                       {task.scope_completed && <Chip size='small' variant='tonal' color='success' label={dictionary.common.scopeCompleted} />}
                     </div>
                     <div className='grid grid-cols-2 gap-4'>
-                      <Item label={dictionary.fields.dueDate} value={toDateInputValue(task.due_date) || dictionary.common.noDueDate} />
-                      <Item label={dictionary.fields.completedAt} value={toDateInputValue(task.completed_at)} />
+                      <Item label={dictionary.fields.dueDate} value={task.due_date ? formatDisplayDate(task.due_date, locale) : dictionary.common.noDueDate} />
+                      <Item label={dictionary.fields.completedAt} value={formatDisplayDate(task.completed_at, locale)} />
                       <Item label={dictionary.fields.estimatedHours} value={`${task.estimated_hours || 0}h`} />
                       <Item label={dictionary.fields.actualHours} value={`${task.actual_hours || 0}h`} />
                     </div>
@@ -153,7 +153,7 @@ const TaskDetailModal = ({ open, taskId, locale, dictionary, canUpdate, canLogHo
                     ) : <Typography color='text.secondary'>{dictionary.common.unassigned}</Typography>}
                     <div className='mt-5 grid grid-cols-2 gap-4'>
                       <Item label={dictionary.fields.createdBy} value={task.created_by?.full_name} />
-                      <Item label={dictionary.detail.created} value={toDateInputValue(task.created_at)} />
+                      <Item label={dictionary.detail.created} value={formatDisplayDate(task.created_at, locale)} />
                     </div>
                   </CardContent>
                 </Card>

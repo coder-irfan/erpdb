@@ -10,7 +10,7 @@ import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 import TableSkeletonRows from '@/components/table/TableSkeletonRows'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
 import { useCurrency } from '@/contexts/CurrencyContext'
-import { toDateInputValue } from '@/utils/contractDuration'
+import { formatDisplayDate } from '@/utils/afghanDate'
 
 import tableStyles from '@core/styles/table.module.css'
 
@@ -170,9 +170,9 @@ const InvoiceTableView = ({
           {
             id: 'issued',
             label: dictionary.fields.issueDate,
-            render: invoice => toDateInputValue(invoice.issued_date)
+            render: invoice => formatDisplayDate(invoice.issued_date, locale)
           },
-          { id: 'due', label: dictionary.fields.dueDate, render: invoice => toDateInputValue(invoice.due_date) },
+          { id: 'due', label: dictionary.fields.dueDate, render: invoice => formatDisplayDate(invoice.due_date, locale) },
           {
             id: 'amount',
             label: dictionary.table.amountCurrency,
@@ -260,13 +260,13 @@ const InvoiceTableView = ({
                       <td>
                         <div className='min-is-[155px]'>
                           <Typography variant='body2' className='whitespace-nowrap'>
-                            {toDateInputValue(invoice.issued_date)}
+                            {formatDisplayDate(invoice.issued_date, locale)}
                           </Typography>
                           <Typography
                             variant='caption'
                             className={`whitespace-nowrap ${invoice.is_overdue ? 'font-semibold text-error' : 'text-textSecondary'}`}
                           >
-                            {toDateInputValue(invoice.due_date)}
+                            {formatDisplayDate(invoice.due_date, locale)}
                           </Typography>
                         </div>
                       </td>

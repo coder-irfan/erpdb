@@ -11,7 +11,7 @@ import Typography from '@mui/material/Typography'
 
 import UserAvatar from '@/components/common/UserAvatar'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
-import { toDateInputValue } from '@/utils/contractDuration'
+import { formatDisplayDate } from '@/utils/afghanDate'
 import { formatCurrency } from '@/utils/formatCurrency'
 import { formatLedgerText, formatPaymentMethod } from '@/utils/ledgerDisplay'
 
@@ -45,7 +45,7 @@ const FinanceLoanDetailModal = ({ open, loan, locale, dictionary, onClose }) => 
             <div>
               <Typography variant='h4'>{dictionary.detail.statement}</Typography>
               <Typography color='text.secondary'>
-                {loan.loan_number} · {toDateInputValue(loan.issue_date)}
+                {loan.loan_number} · {formatDisplayDate(loan.issue_date, locale)}
               </Typography>
             </div>
             <Chip variant='tonal' color='primary' label={loan.status.label} />
@@ -101,7 +101,7 @@ const FinanceLoanDetailModal = ({ open, loan, locale, dictionary, onClose }) => 
                     label={dictionary.fields.approver}
                     value={loan.approved_by?.full_name || dictionary.common.notAvailable}
                   />
-                  <Item label={dictionary.fields.issueDate} value={toDateInputValue(loan.issue_date)} />
+                  <Item label={dictionary.fields.issueDate} value={formatDisplayDate(loan.issue_date, locale)} />
                 </div>
               </div>
             </CardContent>
@@ -123,7 +123,7 @@ const FinanceLoanDetailModal = ({ open, loan, locale, dictionary, onClose }) => 
                 <div className='flex flex-col gap-3'>
                   {loan.repayments.map(repayment => (
                     <div key={repayment.id} className='grid grid-cols-1 gap-3 rounded-lg bg-backgroundPaper/70 p-3 sm:grid-cols-4'>
-                      <Item label={dictionary.detail.date} value={toDateInputValue(repayment.repayment_date)} />
+                      <Item label={dictionary.detail.date} value={formatDisplayDate(repayment.repayment_date, locale)} />
                       <Item label={dictionary.detail.amount} value={<DualCurrencyAmount showConversion amount={repayment.amount} amountBase={repayment.amount_base} currency={repayment.currency} exchangeRate={repayment.exchange_rate} locale={locale} />} />
                       <Item label={dictionary.detail.paymentMethod} value={formatPaymentMethod(repayment.payment_method || repayment.source) || formatLedgerText(repayment.source)} />
                       <Item label={dictionary.detail.notes} value={formatLedgerText(repayment.notes) || dictionary.common.notAvailable} />

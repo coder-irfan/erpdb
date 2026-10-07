@@ -25,7 +25,7 @@ import UserAvatar from '@/components/common/UserAvatar'
 import DetailSkeleton from '@/components/dialogs/DetailSkeleton'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
-import { toDateInputValue } from '@/utils/contractDuration'
+import { formatDisplayDate } from '@/utils/afghanDate'
 import { formatCurrency, toFiniteNumber } from '@/utils/formatCurrency'
 import { sanitizeRichText } from '@/utils/richText'
 import TasksView from '@/views/tasks/TasksView'
@@ -75,7 +75,7 @@ const ProjectTimesheetTable = ({ rows, tasks, dictionary, canAttach, locked, wor
     getMobileRowId={row => row.id}
     renderMobilePrimary={row => <Typography className='font-medium'>{row.staff.full_name}</Typography>}
     mobileMetadata={[
-      { id: 'date', label: dictionary.detail.date, render: row => toDateInputValue(row.date) },
+      { id: 'date', label: dictionary.detail.date, render: row => formatDisplayDate(row.date, locale) },
       { id: 'hours', label: dictionary.detail.hours, render: row => `${row.hours_worked || 0}h` },
       { id: 'note', label: dictionary.detail.note, render: row => row.notes || '—' },
       { id: 'task', label: dictionary.detail.task, render: row => row.task?.title || '—' }
@@ -98,7 +98,7 @@ const ProjectTimesheetTable = ({ rows, tasks, dictionary, canAttach, locked, wor
               <td className='p-3'>
                 <Typography variant='body2'>{row.staff.full_name}</Typography>
               </td>
-              <td className='p-3'>{toDateInputValue(row.date)}</td>
+              <td className='p-3'>{formatDisplayDate(row.date, locale)}</td>
               <td className='p-3'>{row.hours_worked || 0}h</td>
               <td className='max-is-[280px] p-3'>
                 <Typography variant='body2' className='truncate'>
@@ -154,7 +154,7 @@ const ProjectFinanceTable = ({ project, dictionary, locale }) => {
       renderMobilePrimary={typeChip}
       mobileMetadata={[
         { id: 'note', label: dictionary.detail.note, render: row => row.note || '—' },
-        { id: 'date', label: dictionary.detail.date, render: row => toDateInputValue(row.date) },
+        { id: 'date', label: dictionary.detail.date, render: row => formatDisplayDate(row.date, locale) },
         {
           id: 'amount',
           label: dictionary.detail.amount,
@@ -181,7 +181,7 @@ const ProjectFinanceTable = ({ project, dictionary, locale }) => {
                     {row.note || '—'}
                   </Typography>
                 </td>
-                <td className='p-3'>{toDateInputValue(row.date)}</td>
+                <td className='p-3'>{formatDisplayDate(row.date, locale)}</td>
                 <td className={`p-3 text-end ${row.rowType === 'income' ? 'text-success' : 'text-error'}`}>
                   <DualCurrencyAmount showConversion amount={row.amount} amountBase={row.amount_base} currency={row.currency} locale={locale} className='items-end' />
                 </td>
@@ -404,9 +404,9 @@ const ProjectDetailModal = ({
                       {dictionary.detail.timeline}
                     </Typography>
                     <div className='grid grid-cols-2 gap-4'>
-                      <Item label={dictionary.fields.startDate} value={toDateInputValue(project.start_date)} />
-                      <Item label={dictionary.fields.endDate} value={toDateInputValue(project.end_date)} />
-                      <Item label={dictionary.fields.actualEndDate} value={toDateInputValue(project.actual_end_date)} />
+                      <Item label={dictionary.fields.startDate} value={formatDisplayDate(project.start_date, locale)} />
+                      <Item label={dictionary.fields.endDate} value={formatDisplayDate(project.end_date, locale)} />
+                      <Item label={dictionary.fields.actualEndDate} value={formatDisplayDate(project.actual_end_date, locale)} />
                       <Item
                         label={dictionary.fields.estimatedHours}
                         value={`${formatHours(timesheetHours)} / ${formatHours(project.estimated_hours)}h`}
@@ -485,7 +485,7 @@ const ProjectDetailModal = ({
                               {member.role || member.staff.position}
                             </Typography>
                             <Typography variant='caption' color='text.secondary'>
-                              {dictionary.detail.assigned}: {toDateInputValue(member.assigned_at)}
+                              {dictionary.detail.assigned}: {formatDisplayDate(member.assigned_at, locale)}
                             </Typography>
                           </div>
                           {canManageMembers && (
@@ -561,9 +561,9 @@ const ProjectDetailModal = ({
                         />
                         <Item
                           label={dictionary.fields.startDate}
-                          value={toDateInputValue(project.contract.start_date)}
+                          value={formatDisplayDate(project.contract.start_date, locale)}
                         />
-                        <Item label={dictionary.fields.endDate} value={toDateInputValue(project.contract.end_date)} />
+                        <Item label={dictionary.fields.endDate} value={formatDisplayDate(project.contract.end_date, locale)} />
                       </div>
                     </CardContent>
                   </Card>

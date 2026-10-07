@@ -10,7 +10,7 @@ import EntityActionsMenu from '@/components/table/EntityActionsMenu'
 import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 import TableSkeletonRows from '@/components/table/TableSkeletonRows'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
-import { toDateInputValue } from '@/utils/contractDuration'
+import { formatDisplayDate } from '@/utils/afghanDate'
 
 import tableStyles from '@core/styles/table.module.css'
 
@@ -125,7 +125,7 @@ const ContractTableView = ({
           {
             id: 'duration',
             label: dictionary.table.serviceDuration,
-            render: contract => `${toDateInputValue(contract.start_date)} — ${toDateInputValue(contract.end_date)}`
+            render: contract => `${formatDisplayDate(contract.start_date, locale)} — ${formatDisplayDate(contract.end_date, locale)}`
           },
           {
             id: 'remaining',
@@ -229,7 +229,7 @@ const ContractTableView = ({
                       <td>
                         <div className='min-is-[170px]'>
                           <Typography variant='body2' className='whitespace-nowrap'>
-                            {toDateInputValue(contract.start_date)} {' -> '} {toDateInputValue(contract.end_date)}
+                            {formatDisplayDate(contract.start_date, locale)} {' -> '} {formatDisplayDate(contract.end_date, locale)}
                           </Typography>
                           <Chip
                             size='small'

@@ -18,7 +18,7 @@ import { getInvoiceDetail } from '@/actions/invoices'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import DetailSkeleton from '@/components/dialogs/DetailSkeleton'
 import PhoneNumber from '@/components/common/PhoneNumber'
-import { toDateInputValue } from '@/utils/contractDuration'
+import { formatDisplayDate } from '@/utils/afghanDate'
 
 import PaymentReceiptModal from './PaymentReceiptModal'
 
@@ -242,8 +242,8 @@ const InvoiceDetailModal = ({
                   </section>
 
                   <section className='grid grid-cols-2 gap-4 rounded-lg bg-actionHover/50 p-4'>
-                    <Detail label={dictionary.fields.issueDate} value={toDateInputValue(invoice.issued_date)} />
-                    <Detail label={dictionary.fields.dueDate} value={toDateInputValue(invoice.due_date)} />
+                    <Detail label={dictionary.fields.issueDate} value={formatDisplayDate(invoice.issued_date, locale)} />
+                    <Detail label={dictionary.fields.dueDate} value={formatDisplayDate(invoice.due_date, locale)} />
                   </section>
 
                   <section className='rounded-xl border border-divider bg-backgroundPaper p-4 shadow-sm sm:p-5'>
@@ -269,7 +269,7 @@ const InvoiceDetailModal = ({
                           {lineItems.map(item => (
                             <tr key={item.id} className='border-be border-divider last:border-0'>
                               <td className='px-4 py-3 font-medium'>{item.description}</td>
-                              <td className='px-4 py-3'>{toDateInputValue(invoice.due_date)}</td>
+                              <td className='px-4 py-3'>{formatDisplayDate(invoice.due_date, locale)}</td>
                               <td className='px-4 py-3 text-end'>
                                 <DualCurrencyAmount
                                   amount={item.unit_price}
@@ -308,7 +308,7 @@ const InvoiceDetailModal = ({
                               <Typography variant='caption' color='text.secondary' className='block'>
                                 {dictionary.fields.dueDate}
                               </Typography>
-                              <Typography variant='body2'>{toDateInputValue(invoice.due_date)}</Typography>
+                              <Typography variant='body2'>{formatDisplayDate(invoice.due_date, locale)}</Typography>
                             </div>
                             <DualCurrencyAmount
                               showConversion
@@ -381,7 +381,7 @@ const InvoiceDetailModal = ({
                           <tbody>
                             {payments.map(payment => (
                               <tr key={payment.id} className='border-be border-divider last:border-0'>
-                                <td className='px-4 py-3'>{toDateInputValue(payment.payment_date)}</td>
+                                <td className='px-4 py-3'>{formatDisplayDate(payment.payment_date, locale)}</td>
                                 <td className='px-4 py-3'>{formatPaymentMethod(payment)}</td>
                                 <td className='px-4 py-3 text-end'>
                                   <DualCurrencyAmount

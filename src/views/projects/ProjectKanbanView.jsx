@@ -14,7 +14,7 @@ import UserAvatar from '@/components/common/UserAvatar'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
 import EntityActionsMenu from '@/components/table/EntityActionsMenu'
-import { toDateInputValue } from '@/utils/contractDuration'
+import { formatDisplayDate } from '@/utils/afghanDate'
 
 const PALETTE_COLORS = new Set(['primary', 'secondary', 'success', 'error', 'warning', 'info'])
 
@@ -106,7 +106,7 @@ const ProjectKanbanView = ({ data, locale, dictionary, canUpdate, canChangeStatu
                       <div className='flex items-center justify-between gap-2'>
                         <Chip size='small' variant='outlined' label={project.priority.label} {...optionChipProps(project.priority)} />
                         <Typography variant='caption' className={project.is_overdue ? 'font-semibold text-error' : 'text-textSecondary'}>
-                          <i className='tabler-calendar-event mie-1 text-[11px]' />{toDateInputValue(project.end_date)}
+                          <i className='tabler-calendar-event mie-1 text-[11px]' />{formatDisplayDate(project.end_date, locale)}
                         </Typography>
                       </div>
                       <div>

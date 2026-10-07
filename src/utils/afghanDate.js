@@ -108,6 +108,12 @@ export const formatAfghanDate = (value, locale = 'en', options = {}) => {
   return style === 'full' ? `${WEEKDAYS[language][date.getUTCDay()]}، ${formatted}` : formatted
 }
 
+// Use this for date-only values shown in application UI. It keeps stored UTC
+// dates on their intended civil day while selecting the Afghan Solar Hijri
+// calendar for Dari and Pashto.
+export const formatDisplayDate = (value, locale = 'en', options = {}) =>
+  formatAfghanDate(value, locale, { timeZone: 'UTC', ...options })
+
 export const formatAfghanDateTime = (value, locale = 'en', options = {}) => {
   const date = formatAfghanDate(value, locale, options)
 

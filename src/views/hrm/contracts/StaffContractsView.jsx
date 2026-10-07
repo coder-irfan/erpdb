@@ -26,6 +26,7 @@ import TableFiltersPopover from '@/components/table/TableFiltersPopover'
 import NativeDateTimeInput from '@/components/inputs/NativeDateTimeInput'
 import TableSkeletonRows from '@/components/table/TableSkeletonRows'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
+import { formatDisplayDate } from '@/utils/afghanDate'
 import { formatCurrency } from '@/utils/formatCurrency'
 import { formatStatusLabel } from '@/utils/formatStatusLabel'
 import { EMPTY_TABLE_CELL, formatTableCellValue } from '@/libs/tableCell'
@@ -48,7 +49,7 @@ const STATUS_COLORS = {
 
 const formatDate = (value, locale) =>
   value
-    ? new Intl.DateTimeFormat(localeMap[locale] || 'en-US', { dateStyle: 'medium' }).format(new Date(value))
+    ? formatDisplayDate(value, locale)
     : EMPTY_TABLE_CELL
 
 const StaffContractsView = ({

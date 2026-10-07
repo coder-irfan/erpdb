@@ -9,7 +9,7 @@ import Typography from '@mui/material/Typography'
 
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import DetailDialog from '@/components/dialogs/DetailDialog'
-import { toDateInputValue } from '@/utils/contractDuration'
+import { formatDisplayDate } from '@/utils/afghanDate'
 import { formatCurrency } from '@/utils/formatCurrency'
 
 const Item = ({ label, value }) => (
@@ -60,7 +60,7 @@ const InventoryDetailDialog = ({ item, open, locale, dictionary, canViewMovement
           <div className='overflow-x-auto'>
             <table className='w-full min-w-[760px] text-sm'>
               <thead><tr className='border-be border-divider'><th className='p-2 text-start'>{dictionary.audit.date}</th><th className='p-2 text-start'>{dictionary.audit.movement}</th><th className='p-2 text-end'>{dictionary.audit.quantity}</th><th className='p-2 text-start'>{dictionary.audit.sourceReason}</th><th className='p-2 text-start'>{dictionary.audit.assignedStaff}</th><th className='p-2 text-start'>{dictionary.audit.notesReference}</th><th className='p-2 text-end'>{dictionary.audit.balance}</th></tr></thead>
-              <tbody>{movements.length ? movements.map(movement => <tr key={movement.id} className='border-be border-divider'><td className='p-2'>{toDateInputValue(movement.occurred_at)}</td><td className='p-2'>{movement.direction === 'IN' ? dictionary.adjust.stockIn : dictionary.adjust.stockOut}</td><td className={`p-2 text-end ${movement.direction === 'OUT' ? 'text-error' : 'text-success'}`}>{movement.direction === 'OUT' ? '-' : '+'}{movement.quantity}</td><td className='p-2'>{movement.source_vendor || dictionary.adjust.reasons[movement.reason] || '—'}</td><td className='p-2'>{movement.assigned_staff?.full_name || '—'}</td><td className='p-2'>{movement.notes || movement.reference_id || '—'}</td><td className='p-2 text-end font-semibold'>{movement.quantity_after}</td></tr>) : <tr><td colSpan='7' className='p-4 text-center text-textSecondary'>{dictionary.audit.empty}</td></tr>}</tbody>
+              <tbody>{movements.length ? movements.map(movement => <tr key={movement.id} className='border-be border-divider'><td className='p-2'>{formatDisplayDate(movement.occurred_at, locale)}</td><td className='p-2'>{movement.direction === 'IN' ? dictionary.adjust.stockIn : dictionary.adjust.stockOut}</td><td className={`p-2 text-end ${movement.direction === 'OUT' ? 'text-error' : 'text-success'}`}>{movement.direction === 'OUT' ? '-' : '+'}{movement.quantity}</td><td className='p-2'>{movement.source_vendor || dictionary.adjust.reasons[movement.reason] || '—'}</td><td className='p-2'>{movement.assigned_staff?.full_name || '—'}</td><td className='p-2'>{movement.notes || movement.reference_id || '—'}</td><td className='p-2 text-end font-semibold'>{movement.quantity_after}</td></tr>) : <tr><td colSpan='7' className='p-4 text-center text-textSecondary'>{dictionary.audit.empty}</td></tr>}</tbody>
             </table>
           </div>
         </section>}

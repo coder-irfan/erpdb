@@ -16,7 +16,7 @@ import Typography from '@mui/material/Typography'
 import { getFinanceIncomeDetail } from '@/actions/financeIncome'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import DetailSkeleton from '@/components/dialogs/DetailSkeleton'
-import { toDateInputValue } from '@/utils/contractDuration'
+import { formatDisplayDate } from '@/utils/afghanDate'
 import { formatCurrency } from '@/utils/formatCurrency'
 import { formatLedgerText, formatPaymentMethod } from '@/utils/ledgerDisplay'
 
@@ -202,7 +202,7 @@ const FinanceIncomeDetailModal = ({
                     label={dictionary.fields.totalUsd}
                     value={formatCurrency(income.total_usd, locale, 'USD')}
                   />
-                  <InfoItem label={dictionary.fields.reminderDate} value={toDateInputValue(income.remind_date)} />
+                  <InfoItem label={dictionary.fields.reminderDate} value={formatDisplayDate(income.remind_date, locale)} />
                 </div>
               </CardContent>
             </Card>
@@ -240,7 +240,7 @@ const FinanceIncomeDetailModal = ({
                   primary={income.invoice?.invoice_number}
                   secondary={
                     income.invoice
-                      ? `${formatCurrency(income.invoice.amount, locale, income.invoice.currency)} · ${toDateInputValue(income.invoice.due_date)}`
+                      ? `${formatCurrency(income.invoice.amount, locale, income.invoice.currency)} · ${formatDisplayDate(income.invoice.due_date, locale)}`
                       : dictionary.common.notAvailable
                   }
                 />
@@ -266,7 +266,7 @@ const FinanceIncomeDetailModal = ({
                   </ProcessingCard>
                   <ProcessingCard icon='tabler-calendar-check' label={dictionary.fields.paymentDate}>
                     <Typography className='font-medium'>
-                      {toDateInputValue(income.payment_date) || dictionary.common.notAvailable}
+                      {income.payment_date ? formatDisplayDate(income.payment_date, locale) : dictionary.common.notAvailable}
                     </Typography>
                   </ProcessingCard>
                   <ProcessingCard icon='tabler-receipt' label={dictionary.detail.receiptVoucher}>
@@ -290,13 +290,13 @@ const FinanceIncomeDetailModal = ({
                     size='small'
                     variant='outlined'
                     icon={<i className='tabler-calendar-plus' />}
-                    label={`${dictionary.detail.createdAt}: ${toDateInputValue(income.created_at)}`}
+                    label={`${dictionary.detail.createdAt}: ${formatDisplayDate(income.created_at, locale)}`}
                   />
                   <Chip
                     size='small'
                     variant='outlined'
                     icon={<i className='tabler-refresh' />}
-                    label={`${dictionary.detail.updatedAt}: ${toDateInputValue(income.updated_at)}`}
+                    label={`${dictionary.detail.updatedAt}: ${formatDisplayDate(income.updated_at, locale)}`}
                   />
                 </div>
               </CardContent>

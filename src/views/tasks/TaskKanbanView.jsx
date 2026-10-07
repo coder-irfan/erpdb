@@ -13,7 +13,7 @@ import UserAvatar from '@/components/common/UserAvatar'
 import KanbanCardSkeleton from '@/components/common/KanbanCardSkeleton'
 import EntityActionsMenu from '@/components/table/EntityActionsMenu'
 import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
-import { toDateInputValue } from '@/utils/contractDuration'
+import { formatDisplayDate } from '@/utils/afghanDate'
 
 import { optionChipProps } from './taskUi'
 
@@ -166,7 +166,7 @@ const TaskKanbanView = ({
                             className={task.is_overdue ? 'font-semibold text-error' : 'text-textSecondary'}
                           >
                             <i className='tabler-calendar-event mie-1 text-[11px]' />
-                            {task.due_date ? toDateInputValue(task.due_date) : dictionary.common.noDueDate}
+                            {task.due_date ? formatDisplayDate(task.due_date, locale) : dictionary.common.noDueDate}
                           </Typography>
                         </div>
                         <div>

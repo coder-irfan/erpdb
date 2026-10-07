@@ -23,6 +23,7 @@ import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import UserAvatar from '@/components/common/UserAvatar'
 import DetailSkeleton from '@/components/dialogs/DetailSkeleton'
 import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
+import { formatDisplayDate } from '@/utils/afghanDate'
 import { formatCurrency } from '@/utils/formatCurrency'
 import { formatStatusLabel } from '@/utils/formatStatusLabel'
 
@@ -37,7 +38,7 @@ const localeMap = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
 const formatDate = (value, locale) => {
   if (!value) return '—'
 
-  return new Intl.DateTimeFormat(localeMap[locale] || 'en-US', { dateStyle: 'medium' }).format(new Date(value))
+  return formatDisplayDate(value, locale)
 }
 
 const DetailItem = ({ label, value }) => (

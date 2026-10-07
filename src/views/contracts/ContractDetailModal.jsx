@@ -19,8 +19,8 @@ import { getContractDetail } from '@/actions/contracts'
 import QuickContact from '@/components/common/QuickContact'
 import UserAvatar from '@/components/common/UserAvatar'
 import DetailSkeleton from '@/components/dialogs/DetailSkeleton'
-import { formatAfghanDateTime } from '@/utils/afghanDate'
-import { formatContractDuration, toDateInputValue } from '@/utils/contractDuration'
+import { formatAfghanDateTime, formatDisplayDate } from '@/utils/afghanDate'
+import { formatContractDuration } from '@/utils/contractDuration'
 import { formatCurrency } from '@/utils/formatCurrency'
 
 const STATUS_COLORS = {
@@ -179,8 +179,8 @@ const ContractDetailModal = ({
                       />
                       <DetailItem label={dictionary.fields.currency} value={contract.currency} />
                       <DetailItem label={dictionary.fields.exchangeRate} value={contract.exchange_rate} />
-                      <DetailItem label={dictionary.fields.startDate} value={toDateInputValue(contract.start_date)} />
-                      <DetailItem label={dictionary.fields.endDate} value={toDateInputValue(contract.end_date)} />
+                      <DetailItem label={dictionary.fields.startDate} value={formatDisplayDate(contract.start_date, locale)} />
+                      <DetailItem label={dictionary.fields.endDate} value={formatDisplayDate(contract.end_date, locale)} />
                       <DetailItem label={dictionary.table.remaining} value={remainingText} />
                       {!isOther && <DetailItem label={dictionary.fields.duration} value={formatContractDuration(contract.duration_option, contract.contract_duration)} />}
                       <DetailItem label={isOther ? dictionary.fields.internalOwner : dictionary.fields.manager} value={contract.account_manager?.full_name} />
@@ -230,7 +230,7 @@ const ContractDetailModal = ({
                           )
                         }
                       />
-                      <DetailItem label={dictionary.detail.createdAt} value={toDateInputValue(contract.created_at)} />
+                      <DetailItem label={dictionary.detail.createdAt} value={formatDisplayDate(contract.created_at, locale)} />
                     </div>
                   </CardContent>
                 </Card>

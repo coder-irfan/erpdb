@@ -19,7 +19,7 @@ import { getFinanceExpenseDetail } from '@/actions/financeExpense'
 import UserAvatar from '@/components/common/UserAvatar'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import DetailSkeleton from '@/components/dialogs/DetailSkeleton'
-import { toDateInputValue } from '@/utils/contractDuration'
+import { formatDisplayDate } from '@/utils/afghanDate'
 import { formatCurrency } from '@/utils/formatCurrency'
 import { isImageUpload, resolveUploadUrl } from '@/utils/uploadUrl'
 
@@ -224,7 +224,7 @@ const FinanceExpenseDetailModal = ({
                         <InfoItem label={dictionary.fields.vendorPayee} value={expense.vendor_payee} />
                         <InfoItem
                           label={dictionary.fields.expenseDate}
-                          value={toDateInputValue(expense.expense_date)}
+                          value={formatDisplayDate(expense.expense_date, locale)}
                         />
                       </div>
                     </CardContent>
@@ -334,7 +334,7 @@ const FinanceExpenseDetailModal = ({
                       <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
                         <InfoItem label={dictionary.fields.approvedBy} value={expense.approved_by?.full_name} />
                         <InfoItem label={dictionary.fields.processedBy} value={expense.processed_by?.full_name} />
-                        <InfoItem label={dictionary.fields.paidAt} value={toDateInputValue(expense.paid_at)} />
+                        <InfoItem label={dictionary.fields.paidAt} value={formatDisplayDate(expense.paid_at, locale)} />
                         <InfoItem
                           label={dictionary.fields.paymentMethod}
                           value={expense.payment_method?.label || dictionary.common.notAvailable}
@@ -353,8 +353,8 @@ const FinanceExpenseDetailModal = ({
                         {dictionary.detail.systemTimestamps}
                       </Typography>
                       <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
-                        <InfoItem label={dictionary.detail.createdAt} value={toDateInputValue(expense.created_at)} />
-                        <InfoItem label={dictionary.detail.updatedAt} value={toDateInputValue(expense.updated_at)} />
+                        <InfoItem label={dictionary.detail.createdAt} value={formatDisplayDate(expense.created_at, locale)} />
+                        <InfoItem label={dictionary.detail.updatedAt} value={formatDisplayDate(expense.updated_at, locale)} />
                       </div>
                     </CardContent>
                   </Card>
