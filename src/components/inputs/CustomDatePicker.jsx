@@ -10,9 +10,9 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider'
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns'
 import { AdapterDateFnsJalali } from '@mui/x-date-pickers/AdapterDateFnsJalali'
 import { enUS as enPickerText, faIR as faPickerText } from '@mui/x-date-pickers/locales'
+import FormLabel from '@mui/material/FormLabel'
 
 import { normalizeAppLocale } from '@/utils/afghanDate'
-import CustomTextField from '@core/components/mui/TextField'
 import {
   getDatePickerLocale,
   isoDateTimeToPickerValue,
@@ -66,6 +66,7 @@ const CustomDatePicker = forwardRef(function CustomDatePicker(
   const resolvedMaxDate = maxDate || inputProps?.max
   const { min: _min, max: _max, ...htmlInputProps } = inputProps || {}
   const { htmlInput: _htmlInput, inputLabel, textField, ...pickerSlotProps } = slotProps || {}
+  const { textField: _customTextField, ...compatiblePickerSlots } = pickerSlots || {}
   const ariaLabel = props['aria-label']
   const pickerProps = { ...props }
   const isDateTime = mode === 'datetime'
@@ -79,20 +80,44 @@ const CustomDatePicker = forwardRef(function CustomDatePicker(
       adapterLocale={getDatePickerLocale(language)}
       localeText={pickerLocaleText[language]}
     >
-      <Picker
-        {...pickerProps}
-        value={isDateTime ? isoDateTimeToPickerValue(value, language) : isoToPickerValue(value, language)}
-        onChange={nextValue =>
-          onChange?.(isDateTime ? pickerValueToIsoDateTime(nextValue, language) : pickerValueToIso(nextValue, language))
-        }
-        disabled={disabled}
-        minDate={isoToPickerValue(resolvedMinDate, language)}
-        maxDate={isoToPickerValue(resolvedMaxDate, language)}
-        format={isDateTime ? 'yyyy/MM/dd HH:mm' : 'yyyy/MM/dd'}
-        desktopModeMediaQuery='@media (min-width: 768px) and (pointer: fine)'
-        sx={sx}
-        slots={{ ...pickerSlots, textField: CustomTextField }}
-        slotProps={{
+      <div className={className}>
+        {label && (
+          <FormLabel
+            component='label'
+            htmlFor={inputId}
+            required={required}
+            error={error}
+            disabled={disabled}
+            sx={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              width: 'fit-content',
+              maxWidth: '100%',
+              mb: 'calc(12px + 1px)',
+              fontSize: theme => theme.typography.body2.fontSize,
+              fontWeight: 600,
+              lineHeight: 1.153,
+              color: 'var(--mui-palette-text-primary)',
+              '.locale-fa &, .locale-ps &': { lineHeight: 1.45 }
+            }}
+          >
+            {label}
+          </FormLabel>
+        )}
+        <Picker
+          {...pickerProps}
+          value={isDateTime ? isoDateTimeToPickerValue(value, language) : isoToPickerValue(value, language)}
+          onChange={nextValue =>
+            onChange?.(isDateTime ? pickerValueToIsoDateTime(nextValue, language) : pickerValueToIso(nextValue, language))
+          }
+          disabled={disabled}
+          minDate={isoToPickerValue(resolvedMinDate, language)}
+          maxDate={isoToPickerValue(resolvedMaxDate, language)}
+          format={isDateTime ? 'yyyy/MM/dd HH:mm' : 'yyyy/MM/dd'}
+          desktopModeMediaQuery='@media (min-width: 768px) and (pointer: fine)'
+          sx={sx}
+          slots={compatiblePickerSlots}
+          slotProps={{
           ...pickerSlotProps,
           popper: {
             placement: 'bottom-start',
@@ -132,7 +157,7 @@ const CustomDatePicker = forwardRef(function CustomDatePicker(
             ...textField,
             id: inputId,
             name,
-            label,
+            label: undefined,
             required,
             error,
             helperText,
@@ -147,16 +172,17 @@ const CustomDatePicker = forwardRef(function CustomDatePicker(
               inputLabel: {
                 ...inputLabel,
                 ...textField?.slotProps?.inputLabel
+              },
+              htmlInput: {
+                ...htmlInputProps,
+                ...(ariaLabel ? { 'aria-label': ariaLabel } : {}),
+                ...textField?.slotProps?.htmlInput
               }
-            },
-            inputProps: {
-              ...htmlInputProps,
-              ...(ariaLabel ? { 'aria-label': ariaLabel } : {}),
-              ...textField?.inputProps
             }
           }
-        }}
-      />
+          }}
+        />
+      </div>
     </LocalizationProvider>
   )
 })
