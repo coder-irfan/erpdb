@@ -3,7 +3,6 @@
 import { useEffect, useMemo } from 'react'
 
 import { valibotResolver } from '@hookform/resolvers/valibot'
-import Autocomplete from '@mui/material/Autocomplete'
 import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
@@ -20,6 +19,7 @@ import FileUpload from '@/components/common/FileUpload'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
 import FormModal from '@/components/dialogs/FormModal'
 import FormSectionCards from '@/components/forms/FormSectionCards'
+import SearchableSelect from '@/components/ui/SearchableSelect'
 import { createFinanceExpenseSchema } from '@/schemas/financeExpense'
 import { toDateInputValue } from '@/utils/contractDuration'
 import { convertToBaseCurrency, formatCurrency, toFiniteNumber } from '@/utils/formatCurrency'
@@ -159,20 +159,14 @@ const FinanceExpenseFormDrawer = ({ open, expense, options, locale, dictionary, 
       name={name}
       control={control}
       render={({ field: controllerField }) => (
-        <Autocomplete
-          options={items}
-          value={items.find(item => item.id === controllerField.value) || null}
-          onChange={(_, value) => controllerField.onChange(value?.id || '')}
+        <SearchableSelect
+          error={Boolean(errors[name])}
           getOptionLabel={getLabel}
-          isOptionEqualToValue={(option, value) => option.id === value.id}
-          renderInput={params => (
-            <CustomTextField
-              {...params}
-              label={label}
-              error={Boolean(errors[name])}
-              helperText={errors[name]?.message}
-            />
-          )}
+          helperText={errors[name]?.message}
+          label={label}
+          options={items}
+          value={controllerField.value || ''}
+          onChange={controllerField.onChange}
         />
       )}
     />
@@ -214,27 +208,16 @@ const FinanceExpenseFormDrawer = ({ open, expense, options, locale, dictionary, 
               name='expense_type_id'
               control={control}
               render={({ field: controllerField }) => (
-                <CustomTextField
-                  {...controllerField}
-                  select
-                  value={controllerField.value || ''}
-                  label={dictionary.fields.expenseType}
-                  required
+                <SearchableSelect
                   error={Boolean(errors.expense_type_id)}
+                  getOptionLabel={item => item.label}
                   helperText={errors.expense_type_id?.message}
-                  slotProps={{
-                    select: {
-                      displayEmpty: true,
-                      renderValue: selected => options.expenseTypes.find(item => item.id === selected)?.label || ''
-                    }
-                  }}
-                >
-                  {options.expenseTypes.map(item => (
-                    <MenuItem key={item.id} value={item.id}>
-                      {item.label}
-                    </MenuItem>
-                  ))}
-                </CustomTextField>
+                  label={dictionary.fields.expenseType}
+                  options={options.expenseTypes}
+                  required
+                  value={controllerField.value || ''}
+                  onChange={controllerField.onChange}
+                />
               )}
             />
             {field('expense_date', dictionary.fields.expenseDate, {

@@ -8,7 +8,6 @@ import Dialog from '@mui/material/Dialog'
 import DialogActions from '@mui/material/DialogActions'
 import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
-import MenuItem from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
 import { Controller, useForm } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -16,6 +15,7 @@ import { toast } from 'sonner'
 import CustomTextField from '@core/components/mui/TextField'
 import { recordInvoicePayment } from '@/actions/invoices'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
+import SearchableSelect from '@/components/ui/SearchableSelect'
 import { recordInvoicePaymentSchema } from '@/schemas/invoices'
 import { toDateInputValue } from '@/utils/contractDuration'
 import { formatCurrency } from '@/utils/formatCurrency'
@@ -103,21 +103,16 @@ const InvoicePaymentDialog = ({ open, invoice, paymentMethods, locale, dictionar
             name='payment_method_id'
             control={control}
             render={({ field }) => (
-              <CustomTextField
+              <SearchableSelect
                 className='col-span-12'
-                {...field}
-                select
-                value={field.value || ''}
-                label={dictionary.payment.method}
                 error={Boolean(errors.payment_method_id)}
+                getOptionLabel={method => method.label}
                 helperText={errors.payment_method_id?.message}
-              >
-                {paymentMethods.map(method => (
-                  <MenuItem key={method.id} value={method.id}>
-                    {method.label}
-                  </MenuItem>
-                ))}
-              </CustomTextField>
+                label={dictionary.payment.method}
+                options={paymentMethods}
+                value={field.value || ''}
+                onChange={field.onChange}
+              />
             )}
           />
 

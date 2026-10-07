@@ -11,16 +11,18 @@ import IconButton from '@mui/material/IconButton'
 import MenuItem from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
 import { valibotResolver } from '@hookform/resolvers/valibot'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 
 import CustomTextField from '@core/components/mui/TextField'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
+import SearchableSelect from '@/components/ui/SearchableSelect'
 import { createInviteUserSchema } from '@/utils/validation/roleSchemas'
 
 const DEFAULT_VALUES = { name: '', email: '', roleId: '', staffId: '' }
 
 const InviteUserDialog = ({ open, roles, staff, onClose, onSubmit, translations }) => {
   const {
+    control,
     register,
     handleSubmit,
     reset,
@@ -105,23 +107,23 @@ const InviteUserDialog = ({ open, roles, staff, onClose, onSubmit, translations 
               </MenuItem>
             ))}
           </CustomTextField>
-          <CustomTextField
-            fullWidth
-            select
-            label={translations.inviteForm.employee}
-            defaultValue=''
-            error={Boolean(errors.staffId)}
-            helperText={errors.staffId?.message}
-            disabled={isSubmitting}
-            {...register('staffId', { setValueAs: value => value || null })}
-          >
-            <MenuItem value=''>{staff.length > 0 ? '' : translations.inviteForm.noStaffAvailable}</MenuItem>
-            {staff.map(employee => (
-              <MenuItem key={employee.id} value={employee.id}>
-                {`${employee.name} — ${employee.position}`}
-              </MenuItem>
-            ))}
-          </CustomTextField>
+          <Controller
+            name='staffId'
+            control={control}
+            render={({ field }) => (
+              <SearchableSelect
+                disabled={isSubmitting}
+                error={Boolean(errors.staffId)}
+                getOptionLabel={employee => `${employee.name} — ${employee.position || ''}`.trim()}
+                helperText={errors.staffId?.message}
+                label={translations.inviteForm.employee}
+                noOptionsText={translations.inviteForm.noStaffAvailable}
+                options={staff}
+                value={field.value || ''}
+                onChange={field.onChange}
+              />
+            )}
+          />
         </DialogContent>
         <DialogActions className='p-6'>
           <Button variant='tonal' color='secondary' onClick={handleClose} disabled={isSubmitting}>

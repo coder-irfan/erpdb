@@ -3,7 +3,6 @@
 import { useEffect, useMemo } from 'react'
 
 import { valibotResolver } from '@hookform/resolvers/valibot'
-import Autocomplete from '@mui/material/Autocomplete'
 import Button from '@mui/material/Button'
 import Chip from '@mui/material/Chip'
 import IconButton from '@mui/material/IconButton'
@@ -18,6 +17,7 @@ import LoadingButtonContent from '@/components/LoadingButtonContent'
 import FormModal from '@/components/dialogs/FormModal'
 import FormSectionCards from '@/components/forms/FormSectionCards'
 import RichTextEditor from '@/components/forms/RichTextEditor'
+import SearchableSelect from '@/components/ui/SearchableSelect'
 import { createTaskSchema } from '@/schemas/tasks'
 import { toDateInputValue } from '@/utils/contractDuration'
 
@@ -206,21 +206,15 @@ const TaskFormDrawer = ({
               name='project_id'
               control={control}
               render={({ field: input }) => (
-                <Autocomplete
-                  options={options.projects}
-                  value={options.projects.find(project => project.id === input.value) || null}
-                  onChange={(_, value) => selectProject(input, value)}
+                <SearchableSelect
+                  error={Boolean(errors.project_id)}
                   getOptionLabel={option => `${option.project_code} · ${option.title}`}
-                  isOptionEqualToValue={(option, value) => option.id === value.id}
-                  renderInput={params => (
-                    <CustomTextField
-                      {...params}
-                      label={dictionary.fields.project}
-                      required
-                      error={Boolean(errors.project_id)}
-                      helperText={errors.project_id?.message}
-                    />
-                  )}
+                  helperText={errors.project_id?.message}
+                  label={dictionary.fields.project}
+                  options={options.projects}
+                  required
+                  value={input.value || ''}
+                  onChange={(_, selected) => selectProject(input, selected)}
                 />
               )}
             />
@@ -245,14 +239,19 @@ const TaskFormDrawer = ({
               name='assignee_ids'
               control={control}
               render={({ field: input }) => (
-                <Autocomplete
+                <SearchableSelect
                   multiple
-                  options={projectStaff}
-                  value={projectStaff.filter(staff => input.value?.includes(staff.id))}
-                  onChange={(_, values) => input.onChange(values.map(value => value.id))}
                   disabled={!projectId}
+                  error={Boolean(errors.assignee_ids)}
                   getOptionLabel={option => option.full_name}
-                  isOptionEqualToValue={(option, value) => option.id === value.id}
+                  helperText={
+                    errors.assignee_ids?.message ||
+                    (projectId && projectStaff.length === 0 ? dictionary.placeholders.noProjectStaff : undefined)
+                  }
+                  label={dictionary.fields.assignees}
+                  options={projectStaff}
+                  value={input.value || []}
+                  onChange={input.onChange}
                   renderTags={(values, getTagProps) =>
                     values.map((value, index) => {
                       const { key, ...tagProps } = getTagProps({ index })
@@ -260,17 +259,6 @@ const TaskFormDrawer = ({
                       return <Chip key={key || value.id} size='small' label={value.full_name} {...tagProps} />
                     })
                   }
-                  renderInput={params => (
-                    <CustomTextField
-                      {...params}
-                      label={dictionary.fields.assignees}
-                      error={Boolean(errors.assignee_ids)}
-                      helperText={
-                        errors.assignee_ids?.message ||
-                        (projectId && projectStaff.length === 0 ? dictionary.placeholders.noProjectStaff : undefined)
-                      }
-                    />
-                  )}
                 />
               )}
             />

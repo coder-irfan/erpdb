@@ -14,6 +14,7 @@ import CustomTextField from '@core/components/mui/TextField'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
 import FormModal from '@/components/dialogs/FormModal'
 import FormSectionCards from '@/components/forms/FormSectionCards'
+import SearchableSelect from '@/components/ui/SearchableSelect'
 import { createVisitorSchema } from '@/schemas/crm/visitors'
 
 const EMPTY_VALUES = {
@@ -220,29 +221,19 @@ const VisitorFormDrawer = ({ open, visitor, staff, locale, dictionary, onClose, 
                   name='purpose'
                   control={control}
                   render={({ field }) => (
-                    <CustomTextField
-                      {...field}
-                      select
+                    <SearchableSelect
+                      disabled={isSubmitting || purposesLoading}
+                      error={Boolean(errors.purpose)}
+                      getOptionLabel={option => option.label}
+                      getOptionValue={option => option.value}
+                      helperText={errors.purpose?.message}
+                      label={dictionary.fields.purpose}
+                      loading={purposesLoading}
+                      options={purposeOptions}
                       required
                       value={field.value || ''}
-                      label={dictionary.fields.purpose}
-                      error={Boolean(errors.purpose)}
-                      helperText={errors.purpose?.message}
-                      disabled={isSubmitting || purposesLoading}
-                      slotProps={{
-                        select: {
-                          displayEmpty: true,
-                          renderValue: selected =>
-                            selected ? purposeOptions.find(option => option.value === selected)?.label || selected : ''
-                        }
-                      }}
-                    >
-                      {purposeOptions.map(option => (
-                        <MenuItem key={option.id} value={option.value}>
-                          {option.label}
-                        </MenuItem>
-                      ))}
-                    </CustomTextField>
+                      onChange={field.onChange}
+                    />
                   )}
                 />
               </div>
@@ -251,28 +242,17 @@ const VisitorFormDrawer = ({ open, visitor, staff, locale, dictionary, onClose, 
                   name='host_staff_id'
                   control={control}
                   render={({ field }) => (
-                    <CustomTextField
-                      {...field}
-                      select
+                    <SearchableSelect
+                      disabled={isSubmitting}
+                      error={Boolean(errors.host_staff_id)}
+                      getOptionLabel={item => `${item.full_name} — ${item.position || ''}`.trim()}
+                      helperText={errors.host_staff_id?.message}
+                      label={dictionary.fields.host}
+                      options={staff}
                       required
                       value={field.value || ''}
-                      label={dictionary.fields.host}
-                      error={Boolean(errors.host_staff_id)}
-                      helperText={errors.host_staff_id?.message}
-                      disabled={isSubmitting}
-                      slotProps={{
-                        select: {
-                          displayEmpty: true,
-                          renderValue: selected => staff.find(item => item.id === selected)?.full_name || ''
-                        }
-                      }}
-                    >
-                      {staff.map(item => (
-                        <MenuItem key={item.id} value={item.id}>
-                          {item.full_name} — {item.position}
-                        </MenuItem>
-                      ))}
-                    </CustomTextField>
+                      onChange={field.onChange}
+                    />
                   )}
                 />
               </div>

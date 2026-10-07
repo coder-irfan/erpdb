@@ -15,6 +15,7 @@ import LoadingButtonContent from '@/components/LoadingButtonContent'
 import FormModal from '@/components/dialogs/FormModal'
 import FormSectionCards from '@/components/forms/FormSectionCards'
 import useActiveCountries from '@/hooks/useActiveCountries'
+import SearchableSelect from '@/components/ui/SearchableSelect'
 import { createLeadSchema } from '@/schemas/crm/leads'
 
 const REQUIRED_FIELDS = new Set(['title', 'contact_name', 'email', 'currency', 'source_id', 'status_id'])
@@ -139,25 +140,17 @@ const LeadDrawer = ({ open, lead, options, baseCurrency, locale, dictionary, onC
               name='country_id'
               control={control}
               render={({ field: controllerField }) => (
-                <CustomTextField
-                  {...controllerField}
-                  select
-                  value={controllerField.value || ''}
-                  label={dictionary.fields.country || 'Operational Country'}
+                <SearchableSelect
                   error={Boolean(errors.country_id)}
+                  getOptionDisabled={item => Boolean(item.disabled)}
+                  getOptionLabel={item => item.label}
                   helperText={errors.country_id?.message}
-                >
-                  {!countryOptions.length && (
-                    <MenuItem disabled value=''>
-                      {dictionary.drawer.noActiveCountries}
-                    </MenuItem>
-                  )}
-                  {countryOptions.map(item => (
-                    <MenuItem disabled={item.disabled} key={item.id} value={item.id}>
-                      {item.label}
-                    </MenuItem>
-                  ))}
-                </CustomTextField>
+                  label={dictionary.fields.country || 'Operational Country'}
+                  noOptionsText={dictionary.drawer.noActiveCountries}
+                  options={countryOptions}
+                  value={controllerField.value || ''}
+                  onChange={controllerField.onChange}
+                />
               )}
             />
           </div>
@@ -202,21 +195,16 @@ const LeadDrawer = ({ open, lead, options, baseCurrency, locale, dictionary, onC
               name='source_id'
               control={control}
               render={({ field: controllerField }) => (
-                <CustomTextField
-                  {...controllerField}
-                  select
+                <SearchableSelect
+                  error={Boolean(errors.source_id)}
+                  getOptionLabel={item => item.label}
+                  helperText={errors.source_id?.message}
+                  label={dictionary.fields.source}
+                  options={options.sources}
                   required
                   value={controllerField.value || ''}
-                  label={dictionary.fields.source}
-                  error={Boolean(errors.source_id)}
-                  helperText={errors.source_id?.message}
-                >
-                  {options.sources.map(item => (
-                    <MenuItem key={item.id} value={item.id}>
-                      {item.label}
-                    </MenuItem>
-                  ))}
-                </CustomTextField>
+                  onChange={controllerField.onChange}
+                />
               )}
             />
             <Controller
@@ -244,20 +232,15 @@ const LeadDrawer = ({ open, lead, options, baseCurrency, locale, dictionary, onC
               name='assigned_to_id'
               control={control}
               render={({ field: controllerField }) => (
-                <CustomTextField
-                  {...controllerField}
-                  select
-                  value={controllerField.value || ''}
-                  label={dictionary.fields.assigned}
+                <SearchableSelect
                   error={Boolean(errors.assigned_to_id)}
+                  getOptionLabel={item => item.full_name}
                   helperText={errors.assigned_to_id?.message}
-                >
-                  {options.staff.map(item => (
-                    <MenuItem key={item.id} value={item.id}>
-                      {item.full_name}
-                    </MenuItem>
-                  ))}
-                </CustomTextField>
+                  label={dictionary.fields.assigned}
+                  options={options.staff}
+                  value={controllerField.value || ''}
+                  onChange={controllerField.onChange}
+                />
               )}
             />
             {field('next_follow_up_date', dictionary.fields.followUp, {

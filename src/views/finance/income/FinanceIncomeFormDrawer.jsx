@@ -3,7 +3,6 @@
 import { useEffect, useMemo } from 'react'
 
 import { valibotResolver } from '@hookform/resolvers/valibot'
-import Autocomplete from '@mui/material/Autocomplete'
 import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
@@ -19,6 +18,7 @@ import { createFinanceIncome, updateFinanceIncome } from '@/actions/financeIncom
 import LoadingButtonContent from '@/components/LoadingButtonContent'
 import FormModal from '@/components/dialogs/FormModal'
 import FormSectionCards from '@/components/forms/FormSectionCards'
+import SearchableSelect from '@/components/ui/SearchableSelect'
 import { createFinanceIncomeSchema } from '@/schemas/financeIncome'
 import { toDateInputValue } from '@/utils/contractDuration'
 import { convertToBaseCurrency, formatCurrency, toFiniteNumber } from '@/utils/formatCurrency'
@@ -164,26 +164,20 @@ const FinanceIncomeFormDrawer = ({ open, income, options, locale, dictionary, on
       name={name}
       control={control}
       render={({ field: controllerField }) => (
-        <Autocomplete
-          options={items}
+        <SearchableSelect
           disabled={disabled}
-          value={items.find(item => item.id === controllerField.value) || null}
-          onChange={(_, value) => {
-            controllerField.onChange(value?.id || '')
-            onSelected?.(value)
-          }}
-          getOptionLabel={getLabel}
+          error={Boolean(errors[name])}
           getOptionDisabled={getDisabled}
-          isOptionEqualToValue={(option, value) => option.id === value.id}
-          renderInput={params => (
-            <CustomTextField
-              {...params}
-              label={label}
-              required={requiredFields.has(name)}
-              error={Boolean(errors[name])}
-              helperText={errors[name]?.message}
-            />
-          )}
+          getOptionLabel={getLabel}
+          helperText={errors[name]?.message}
+          label={label}
+          options={items}
+          required={requiredFields.has(name)}
+          value={controllerField.value || ''}
+          onChange={(selectedId, selected) => {
+            controllerField.onChange(selectedId)
+            onSelected?.(selected)
+          }}
         />
       )}
     />
@@ -311,31 +305,19 @@ const FinanceIncomeFormDrawer = ({ open, income, options, locale, dictionary, on
               name='income_type_id'
               control={control}
               render={({ field: controllerField }) => (
-                <CustomTextField
-                  {...controllerField}
-                  select
-                  onChange={event => {
-                    controllerField.onChange(event)
+                <SearchableSelect
+                  error={Boolean(errors.income_type_id)}
+                  getOptionLabel={item => item.label}
+                  helperText={errors.income_type_id?.message}
+                  label={dictionary.fields.incomeType}
+                  options={options.incomeTypes}
+                  required
+                  value={controllerField.value || ''}
+                  onChange={value => {
+                    controllerField.onChange(value)
                     clearErrors('invoice_id')
                   }}
-                  value={controllerField.value || ''}
-                  label={dictionary.fields.incomeType}
-                  required
-                  error={Boolean(errors.income_type_id)}
-                  helperText={errors.income_type_id?.message}
-                  slotProps={{
-                    select: {
-                      displayEmpty: true,
-                      renderValue: selected => options.incomeTypes.find(item => item.id === selected)?.label || ''
-                    }
-                  }}
-                >
-                  {options.incomeTypes.map(item => (
-                    <MenuItem key={item.id} value={item.id}>
-                      {item.label}
-                    </MenuItem>
-                  ))}
-                </CustomTextField>
+                />
               )}
             />
           </div>

@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from 'react'
 
 import { valibotResolver } from '@hookform/resolvers/valibot'
-import Autocomplete from '@mui/material/Autocomplete'
 import Button from '@mui/material/Button'
 import Chip from '@mui/material/Chip'
 import IconButton from '@mui/material/IconButton'
@@ -17,6 +16,7 @@ import { createInvoice, updateInvoice } from '@/actions/invoices'
 import DateDurationHelper from '@/components/contracts/DateDurationHelper'
 import FormModal from '@/components/dialogs/FormModal'
 import FormSectionCards from '@/components/forms/FormSectionCards'
+import SearchableSelect from '@/components/ui/SearchableSelect'
 import NativeDateTimeInput from '@/components/inputs/NativeDateTimeInput'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
 import { createInvoiceSchema } from '@/schemas/invoices'
@@ -327,17 +327,21 @@ const InvoiceFormDrawer = ({
                 name='client_id'
                 control={control}
                 render={({ field: clientField }) => (
-                  <Autocomplete
-                    options={clientOptions}
-                    value={clientOptions.find(option => option.id === clientField.value) || null}
+                  <SearchableSelect
                     disabled={hasPayments || quickAddClient}
-                    onChange={(_, value) => clientField.onChange(value?.id || '')}
+                    error={Boolean(errors.client_id)}
                     getOptionLabel={option =>
                       [option.company_name, option.contact_person || option.primary_contact_name]
                         .filter(Boolean)
                         .join(' • ')
                     }
-                    isOptionEqualToValue={(option, value) => option.id === value.id}
+                    helperText={errors.client_id?.message}
+                    label={dictionary.direct.selectClient}
+                    options={clientOptions}
+                    placeholder={dictionary.direct.searchClient}
+                    required={!quickAddClient}
+                    value={clientField.value || ''}
+                    onChange={clientField.onChange}
                     filterOptions={(clientOptions, state) => {
                       const query = state.inputValue.toLowerCase().trim()
 
@@ -357,16 +361,6 @@ const InvoiceFormDrawer = ({
                             .join(' • ')}
                         </Typography>
                       </li>
-                    )}
-                    renderInput={params => (
-                      <CustomTextField
-                        {...params}
-                        required={!quickAddClient}
-                        label={dictionary.direct.selectClient}
-                        placeholder={dictionary.direct.searchClient}
-                        error={Boolean(errors.client_id)}
-                        helperText={errors.client_id?.message}
-                      />
                     )}
                   />
                 )}
@@ -440,13 +434,16 @@ const InvoiceFormDrawer = ({
                 name='contract_id'
                 control={control}
                 render={({ field: contractField }) => (
-                  <Autocomplete
-                    options={contractOptions}
-                    value={contractOptions.find(contract => contract.id === contractField.value) || null}
+                  <SearchableSelect
                     disabled={hasPayments}
-                    onChange={(_, value) => selectContract(value)}
+                    error={Boolean(errors.contract_id)}
                     getOptionLabel={option => `${option.contract_number} — ${option.title}`}
-                    isOptionEqualToValue={(option, value) => option.id === value.id}
+                    helperText={errors.contract_id?.message}
+                    label={dictionary.fields.contract}
+                    options={contractOptions}
+                    required
+                    value={contractField.value || ''}
+                    onChange={(_, selected) => selectContract(selected)}
                     renderOption={(props, option) => (
                       <li {...props} key={option.id}>
                         <div>
@@ -458,15 +455,6 @@ const InvoiceFormDrawer = ({
                           </Typography>
                         </div>
                       </li>
-                    )}
-                    renderInput={params => (
-                      <CustomTextField
-                        {...params}
-                        required
-                        label={dictionary.fields.contract}
-                        error={Boolean(errors.contract_id)}
-                        helperText={errors.contract_id?.message}
-                      />
                     )}
                   />
                 )}

@@ -3,7 +3,6 @@
 import { useEffect, useMemo } from 'react'
 
 import { valibotResolver } from '@hookform/resolvers/valibot'
-import Autocomplete from '@mui/material/Autocomplete'
 import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
@@ -19,6 +18,7 @@ import CustomTextField from '@core/components/mui/TextField'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
 import FormModal from '@/components/dialogs/FormModal'
 import FormSectionCards from '@/components/forms/FormSectionCards'
+import SearchableSelect from '@/components/ui/SearchableSelect'
 import { createFinanceLoanSchema } from '@/schemas/financeLoan'
 import { toDateInputValue } from '@/utils/contractDuration'
 import { convertToBaseCurrency, formatCurrency, toFiniteNumber } from '@/utils/formatCurrency'
@@ -180,22 +180,16 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
               name='staff_id'
               control={control}
               render={({ field }) => (
-                <Autocomplete
+                <SearchableSelect
                   className='form-field-full'
-                  options={options.staff}
-                  value={options.staff.find(item => item.id === field.value) || null}
-                  onChange={(_, value) => field.onChange(value?.id || '')}
+                  error={Boolean(errors.staff_id)}
                   getOptionLabel={item => `${item.full_name} · ${item.position}`}
-                  isOptionEqualToValue={(option, value) => option.id === value.id}
-                  renderInput={params => (
-                    <CustomTextField
-                      {...params}
-                      label={dictionary.fields.staff}
-                      required
-                      error={Boolean(errors.staff_id)}
-                      helperText={errors.staff_id?.message}
-                    />
-                  )}
+                  helperText={errors.staff_id?.message}
+                  label={dictionary.fields.staff}
+                  options={options.staff}
+                  required
+                  value={field.value || ''}
+                  onChange={field.onChange}
                 />
               )}
             />

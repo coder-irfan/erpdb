@@ -3,7 +3,6 @@
 import { useEffect, useMemo } from 'react'
 
 import { valibotResolver } from '@hookform/resolvers/valibot'
-import Autocomplete from '@mui/material/Autocomplete'
 import Button from '@mui/material/Button'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import IconButton from '@mui/material/IconButton'
@@ -22,6 +21,7 @@ import FormModal from '@/components/dialogs/FormModal'
 import FormSectionCards from '@/components/forms/FormSectionCards'
 import useActiveCountries from '@/hooks/useActiveCountries'
 import NativeDateTimeInput from '@/components/inputs/NativeDateTimeInput'
+import SearchableSelect from '@/components/ui/SearchableSelect'
 import { CONTRACT_TYPE_DOMAINS } from '@/data/contractTypes'
 import { createContractSchema } from '@/schemas/contracts'
 import { createStaffContractSchema } from '@/schemas/hrm/contracts'
@@ -29,6 +29,15 @@ import { getContractDurationHelperText, toDateInputValue } from '@/utils/contrac
 import { formatCurrency } from '@/utils/formatCurrency'
 
 const REQUIRED_FIELDS = new Set(['title', 'total_amount', 'currency', 'exchange_rate', 'start_date', 'end_date'])
+
+const SEARCHABLE_SELECT_FIELDS = new Set([
+  'account_manager_id',
+  'contract_type_id',
+  'country_id',
+  'lead_id',
+  'staff_id',
+  'template_id'
+])
 
 const getDefaultStatus = statuses =>
   statuses.find(option => option.is_default)?.id ||
@@ -264,34 +273,50 @@ const ContractFormDrawer = ({
     <Controller
       name={name}
       control={control}
-      render={({ field }) => (
-        <CustomTextField
-          {...field}
-          select
-          value={field.value || ''}
-          label={label}
-          required={['contract_type_id', 'template_id', 'status_id'].includes(name)}
-          error={Boolean(errors[name])}
-          helperText={errors[name]?.message}
-          slotProps={{
-            select: {
-              displayEmpty: true,
-              renderValue: selected => options.find(option => option.id === selected)?.label || ''
-            }
-          }}
-        >
-          {!options.length && (
-            <MenuItem disabled value=''>
-              {dictionary.form.noActiveOptions}
-            </MenuItem>
-          )}
-          {options.map(option => (
-            <MenuItem disabled={option.disabled} key={option.id} value={option.id}>
-              {option.label}
-            </MenuItem>
-          ))}
-        </CustomTextField>
-      )}
+      render={({ field }) =>
+        SEARCHABLE_SELECT_FIELDS.has(name) ? (
+          <SearchableSelect
+            disabled={isSubmitting}
+            error={Boolean(errors[name])}
+            getOptionDisabled={option => Boolean(option.disabled)}
+            getOptionLabel={option => option.label}
+            helperText={errors[name]?.message}
+            label={label}
+            noOptionsText={dictionary.form.noActiveOptions}
+            options={options}
+            required={['contract_type_id', 'template_id'].includes(name)}
+            value={field.value || ''}
+            onChange={field.onChange}
+          />
+        ) : (
+          <CustomTextField
+            {...field}
+            select
+            value={field.value || ''}
+            label={label}
+            required={['contract_type_id', 'template_id', 'status_id'].includes(name)}
+            error={Boolean(errors[name])}
+            helperText={errors[name]?.message}
+            slotProps={{
+              select: {
+                displayEmpty: true,
+                renderValue: selected => options.find(option => option.id === selected)?.label || ''
+              }
+            }}
+          >
+            {!options.length && (
+              <MenuItem disabled value=''>
+                {dictionary.form.noActiveOptions}
+              </MenuItem>
+            )}
+            {options.map(option => (
+              <MenuItem disabled={option.disabled} key={option.id} value={option.id}>
+                {option.label}
+              </MenuItem>
+            ))}
+          </CustomTextField>
+        )
+      }
     />
   )
 
@@ -300,20 +325,14 @@ const ContractFormDrawer = ({
       name='client_id'
       control={control}
       render={({ field }) => (
-        <Autocomplete
-          options={formOptions.clients}
-          value={formOptions.clients.find(client => client.id === field.value) || null}
-          onChange={(_, value) => field.onChange(value?.id || '')}
+        <SearchableSelect
+          error={Boolean(errors.client_id)}
           getOptionLabel={option => option.company_name}
-          isOptionEqualToValue={(option, value) => option.id === value.id}
-          renderInput={params => (
-            <CustomTextField
-              {...params}
-              label={dictionary.fields.customerClient}
-              error={Boolean(errors.client_id)}
-              helperText={errors.client_id?.message}
-            />
-          )}
+          helperText={errors.client_id?.message}
+          label={dictionary.fields.customerClient}
+          options={formOptions.clients}
+          value={field.value || ''}
+          onChange={field.onChange}
         />
       )}
     />
@@ -324,20 +343,14 @@ const ContractFormDrawer = ({
       name='legal_clause_ids'
       control={control}
       render={({ field }) => (
-        <Autocomplete
+        <SearchableSelect
           multiple
-          options={formOptions.clauses || []}
-          value={(formOptions.clauses || []).filter(clause => (field.value || []).includes(clause.id))}
-          onChange={(_, clauses) => field.onChange(clauses.map(clause => clause.id))}
+          error={Boolean(errors.legal_clause_ids)}
           getOptionLabel={clause => clause.label}
-          isOptionEqualToValue={(option, value) => option.id === value.id}
-          renderInput={params => (
-            <CustomTextField
-              {...params}
-              label={dictionary.fields.legalClauses}
-              error={Boolean(errors.legal_clause_ids)}
-            />
-          )}
+          label={dictionary.fields.legalClauses}
+          options={formOptions.clauses || []}
+          value={field.value || []}
+          onChange={field.onChange}
         />
       )}
     />
@@ -467,11 +480,11 @@ const ContractFormDrawer = ({
                   name='vendor_id'
                   control={control}
                   render={({ field }) => (
-                    <Autocomplete
+                    <SearchableSelect
                       options={formOptions.vendors || []}
-                      value={(formOptions.vendors || []).find(vendor => vendor.id === field.value) || null}
-                      onChange={(_, vendor) => {
-                        field.onChange(vendor?.id || '')
+                      value={field.value || ''}
+                      onChange={(vendorId, vendor) => {
+                        field.onChange(vendorId)
 
                         if (!vendor) {
                           setValue('vendor_name', '', { shouldDirty: true, shouldValidate: true })
@@ -490,7 +503,7 @@ const ContractFormDrawer = ({
                         setValue('vendor_address', vendor.address || '')
                       }}
                       getOptionLabel={vendor => vendor.company_name}
-                      isOptionEqualToValue={(option, value) => option.id === value.id}
+                      label={dictionary.fields.existingVendor}
                       renderOption={(props, vendor) => (
                         <li {...props} key={vendor.id}>
                           <div>
@@ -501,7 +514,6 @@ const ContractFormDrawer = ({
                           </div>
                         </li>
                       )}
-                      renderInput={params => <CustomTextField {...params} label={dictionary.fields.existingVendor} />}
                     />
                   )}
                 />

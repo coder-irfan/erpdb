@@ -19,6 +19,7 @@ import LoadingButtonContent from '@/components/LoadingButtonContent'
 import FormModal from '@/components/dialogs/FormModal'
 import FormSectionCards from '@/components/forms/FormSectionCards'
 import NativeDateTimeInput from '@/components/inputs/NativeDateTimeInput'
+import SearchableSelect from '@/components/ui/SearchableSelect'
 import { createLeaveSchema } from '@/schemas/hrm/leaves'
 import { calculateLeaveWorkingDays, getKabulToday } from '@/utils/leaveDates'
 import { formatStatusLabel } from '@/utils/formatStatusLabel'
@@ -216,46 +217,34 @@ const StaffLeaveDrawer = ({
               name='staff_id'
               control={control}
               render={({ field }) => (
-                <CustomTextField
-                  {...field}
-                  select
-                  fullWidth
-                  required
-                  label={dictionary.fields.staff}
-                  value={field.value || ''}
+                <SearchableSelect
                   disabled={isSubmitting || !canManage}
                   error={Boolean(errors.staff_id)}
+                  getOptionLabel={staff => `${staff.full_name} — ${staff.position}`}
                   helperText={errors.staff_id?.message}
-                >
-                  {staffOptions.map(staff => (
-                    <MenuItem key={staff.id} value={staff.id}>
-                      {staff.full_name} <>&mdash;</> {staff.position}
-                    </MenuItem>
-                  ))}
-                </CustomTextField>
+                  label={dictionary.fields.staff}
+                  options={staffOptions}
+                  required
+                  value={field.value || ''}
+                  onChange={field.onChange}
+                />
               )}
             />
             <Controller
               name='leave_type_id'
               control={control}
               render={({ field }) => (
-                <CustomTextField
-                  {...field}
-                  select
-                  fullWidth
-                  required
-                  label={dictionary.fields.leaveType}
-                  value={field.value || ''}
+                <SearchableSelect
                   disabled={isSubmitting}
                   error={Boolean(errors.leave_type_id)}
+                  getOptionLabel={type => type.label}
                   helperText={errors.leave_type_id?.message}
-                >
-                  {leaveTypes.map(type => (
-                    <MenuItem key={type.id} value={type.id}>
-                      {type.label}
-                    </MenuItem>
-                  ))}
-                </CustomTextField>
+                  label={dictionary.fields.leaveType}
+                  options={leaveTypes}
+                  required
+                  value={field.value || ''}
+                  onChange={field.onChange}
+                />
               )}
             />
           </div>

@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo } from 'react'
 
-import Autocomplete from '@mui/material/Autocomplete'
 import Button from '@mui/material/Button'
 import Chip from '@mui/material/Chip'
 import Divider from '@mui/material/Divider'
@@ -21,6 +20,7 @@ import LoadingButtonContent from '@/components/LoadingButtonContent'
 import FormModal from '@/components/dialogs/FormModal'
 import FormSectionCards from '@/components/forms/FormSectionCards'
 import NativeDateTimeInput from '@/components/inputs/NativeDateTimeInput'
+import SearchableSelect from '@/components/ui/SearchableSelect'
 import { createStaffContractSchema } from '@/schemas/hrm/contracts'
 import { getContractDurationHelperText } from '@/utils/contractDuration'
 import { formatCurrency } from '@/utils/formatCurrency'
@@ -102,11 +102,7 @@ const StaffContractDrawer = ({ open, contract, options, locale, dictionary, onCl
     reset(resetValues)
   }, [contract, open, options, reset, statusOptions])
 
-  const handleStaffChange = event => {
-    const selectedId = event.target.value
-
-    setValue('staff_id', selectedId, { shouldDirty: true, shouldValidate: true })
-  }
+  const handleStaffChange = selectedId => setValue('staff_id', selectedId, { shouldDirty: true, shouldValidate: true })
 
   const submitForm = async values => {
     try {
@@ -157,45 +153,34 @@ const StaffContractDrawer = ({ open, contract, options, locale, dictionary, onCl
               name='staff_id'
               control={control}
               render={({ field }) => (
-                <CustomTextField
-                  {...field}
-                  select
-                  fullWidth
-                  required
-                  label={dictionary.fields.staffMember}
-                  value={field.value || ''}
+                <SearchableSelect
+                  disabled={isSubmitting}
                   error={Boolean(errors.staff_id)}
+                  getOptionLabel={staff => staff.full_name}
                   helperText={errors.staff_id?.message}
+                  label={dictionary.fields.staffMember}
+                  options={staffOptions}
+                  required
+                  value={field.value || ''}
                   onChange={handleStaffChange}
-                >
-                  {staffOptions.map(staff => (
-                    <MenuItem key={staff.id} value={staff.id}>
-                      {staff.full_name}
-                    </MenuItem>
-                  ))}
-                </CustomTextField>
+                />
               )}
             />
             <Controller
               name='contract_type_id'
               control={control}
               render={({ field }) => (
-                <CustomTextField
-                  {...field}
-                  select
-                  fullWidth
-                  required
-                  label={dictionary.fields.contractType}
-                  value={field.value || ''}
+                <SearchableSelect
+                  disabled={isSubmitting}
                   error={Boolean(errors.contract_type_id)}
+                  getOptionLabel={type => type.label}
                   helperText={errors.contract_type_id?.message}
-                >
-                  {contractTypeOptions.map(type => (
-                    <MenuItem key={type.id} value={type.id}>
-                      {type.label}
-                    </MenuItem>
-                  ))}
-                </CustomTextField>
+                  label={dictionary.fields.contractType}
+                  options={contractTypeOptions}
+                  required
+                  value={field.value || ''}
+                  onChange={field.onChange}
+                />
               )}
             />
           </div>
@@ -274,41 +259,30 @@ const StaffContractDrawer = ({ open, contract, options, locale, dictionary, onCl
               name='template_id'
               control={control}
               render={({ field }) => (
-                <CustomTextField
-                  {...field}
-                  select
-                  fullWidth
-                  required
-                  label={dictionary.fields.template || dictionary.fields.contractType}
-                  value={field.value || ''}
+                <SearchableSelect
+                  disabled={isSubmitting}
                   error={Boolean(errors.template_id)}
+                  getOptionLabel={policy => policy.label}
                   helperText={errors.template_id?.message}
-                >
-                  {options.policies.map(policy => (
-                    <MenuItem key={policy.id} value={policy.id}>
-                      {policy.label}
-                    </MenuItem>
-                  ))}
-                </CustomTextField>
+                  label={dictionary.fields.template || dictionary.fields.contractType}
+                  options={options.policies}
+                  required
+                  value={field.value || ''}
+                  onChange={field.onChange}
+                />
               )}
             />
             <Controller
               name='legal_clause_ids'
               control={control}
               render={({ field }) => (
-                <Autocomplete
+                <SearchableSelect
                   multiple
-                  options={options.clauses || []}
-                  value={(options.clauses || []).filter(clause => (field.value || []).includes(clause.id))}
-                  onChange={(_, clauses) => field.onChange(clauses.map(clause => clause.id))}
                   getOptionLabel={clause => clause.label}
-                  isOptionEqualToValue={(option, value) => option.id === value.id}
-                  renderInput={params => (
-                    <CustomTextField
-                      {...params}
-                      label={dictionary.fields.legalClauses}
-                    />
-                  )}
+                  label={dictionary.fields.legalClauses}
+                  options={options.clauses || []}
+                  value={field.value || []}
+                  onChange={field.onChange}
                 />
               )}
             />

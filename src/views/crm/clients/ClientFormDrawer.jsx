@@ -15,6 +15,7 @@ import LoadingButtonContent from '@/components/LoadingButtonContent'
 import FormModal from '@/components/dialogs/FormModal'
 import FormSectionCards from '@/components/forms/FormSectionCards'
 import useActiveCountries from '@/hooks/useActiveCountries'
+import SearchableSelect from '@/components/ui/SearchableSelect'
 import { createClientSchema } from '@/schemas/crm/clients'
 
 const REQUIRED_FIELDS = new Set(['company_name', 'primary_contact_name', 'email', 'phone'])
@@ -138,26 +139,15 @@ const ClientFormDrawer = ({ open, client, staff, countries = [], locale, diction
               name='account_manager_id'
               control={control}
               render={({ field: controllerField }) => (
-                <CustomTextField
-                  {...controllerField}
-                  select
-                  value={controllerField.value || ''}
-                  label={dictionary.fields.manager}
+                <SearchableSelect
                   error={Boolean(errors.account_manager_id)}
+                  getOptionLabel={item => `${item.full_name} — ${item.position || ''}`.trim()}
                   helperText={errors.account_manager_id?.message}
-                  slotProps={{
-                    select: {
-                      displayEmpty: true,
-                      renderValue: selected => staff.find(item => item.id === selected)?.full_name || ''
-                    }
-                  }}
-                >
-                  {staff.map(item => (
-                    <MenuItem key={item.id} value={item.id}>
-                      {item.full_name} — {item.position}
-                    </MenuItem>
-                  ))}
-                </CustomTextField>
+                  label={dictionary.fields.manager}
+                  options={staff}
+                  value={controllerField.value || ''}
+                  onChange={controllerField.onChange}
+                />
               )}
             />
             <Controller
@@ -183,26 +173,18 @@ const ClientFormDrawer = ({ open, client, staff, countries = [], locale, diction
               name='country_id'
               control={control}
               render={({ field: controllerField }) => (
-                <CustomTextField
-                  {...controllerField}
-                  select
+                <SearchableSelect
                   className='form-field-full'
-                  value={controllerField.value || ''}
-                  label={dictionary.fields.country}
                   error={Boolean(errors.country_id)}
+                  getOptionDisabled={item => Boolean(item.disabled)}
+                  getOptionLabel={item => item.label}
                   helperText={errors.country_id?.message}
-                >
-                  {!countryOptions.length && (
-                    <MenuItem disabled value=''>
-                      {dictionary.form.noActiveCountries}
-                    </MenuItem>
-                  )}
-                  {countryOptions.map(item => (
-                    <MenuItem disabled={item.disabled} key={item.id} value={item.id}>
-                      {item.label}
-                    </MenuItem>
-                  ))}
-                </CustomTextField>
+                  label={dictionary.fields.country}
+                  noOptionsText={dictionary.form.noActiveCountries}
+                  options={countryOptions}
+                  value={controllerField.value || ''}
+                  onChange={controllerField.onChange}
+                />
               )}
             />
           </div>

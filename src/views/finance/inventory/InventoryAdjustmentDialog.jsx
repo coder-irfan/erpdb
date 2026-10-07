@@ -15,6 +15,7 @@ import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
+import SearchableSelect from '@/components/ui/SearchableSelect'
 
 const STOCK_OUT_REASONS = ['ASSIGNED_TO_STAFF', 'CLIENT_PROJECT', 'INTERNAL_OFFICE_USE', 'DAMAGED_LOST_WRITTEN_OFF']
 
@@ -231,53 +232,38 @@ const InventoryAdjustmentDialog = ({ open, item, options, locale, dictionary, on
               ))}
             </CustomTextField>
             {reason === 'ASSIGNED_TO_STAFF' && (
-              <CustomTextField
-                select
+              <SearchableSelect
+                error={error?.field === 'staff'}
+                getOptionLabel={staff => `${staff.full_name} · ${staff.position || dictionary.adjust.staff}`}
+                helperText={error?.field === 'staff' ? error.message : ''}
                 label={dictionary.adjust.assignedStaff}
+                options={options.staff || []}
                 value={assignedStaffId}
-                onChange={event => {
-                  setAssignedStaffId(event.target.value)
+                onChange={value => {
+                  setAssignedStaffId(value)
                   setError(null)
                 }}
-                error={error?.field === 'staff'}
-                helperText={error?.field === 'staff' ? error.message : ''}
-              >
-                {(options.staff || []).map(staff => (
-                  <MenuItem key={staff.id} value={staff.id}>
-                    {staff.full_name} · {staff.position || dictionary.adjust.staff}
-                  </MenuItem>
-                ))}
-              </CustomTextField>
+              />
             )}
             {reason === 'CLIENT_PROJECT' && (
-              <CustomTextField
-                select
-                label={dictionary.adjust.clientProject}
-                value={projectId}
-                onChange={event => {
-                  setProjectId(event.target.value)
-                  setError(null)
-                }}
+              <SearchableSelect
                 disabled={loadingProjects}
                 error={error?.field === 'project'}
+                getOptionLabel={project =>
+                  `${project.client.company_name} · ${project.project_code} · ${project.title}`
+                }
                 helperText={error?.field === 'project' ? error.message : ''}
-              >
-                {loadingProjects && (
-                  <MenuItem value='' disabled>
-                    {dictionary.adjust.loadingProjects}
-                  </MenuItem>
-                )}
-                {!loadingProjects && !projects.length && (
-                  <MenuItem value='' disabled>
-                    {dictionary.adjust.noProjects}
-                  </MenuItem>
-                )}
-                {projects.map(project => (
-                  <MenuItem key={project.id} value={project.id}>
-                    {project.client.company_name} · {project.project_code} · {project.title}
-                  </MenuItem>
-                ))}
-              </CustomTextField>
+                label={dictionary.adjust.clientProject}
+                loading={loadingProjects}
+                loadingText={dictionary.adjust.loadingProjects}
+                noOptionsText={dictionary.adjust.noProjects}
+                options={projects}
+                value={projectId}
+                onChange={value => {
+                  setProjectId(value)
+                  setError(null)
+                }}
+              />
             )}
           </>
         )}

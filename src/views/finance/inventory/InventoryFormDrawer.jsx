@@ -14,6 +14,7 @@ import CustomTextField from '@core/components/mui/TextField'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
 import FormModal from '@/components/dialogs/FormModal'
 import FormSectionCards from '@/components/forms/FormSectionCards'
+import SearchableSelect from '@/components/ui/SearchableSelect'
 import { inventoryItemSchema } from '@/schemas/inventory'
 import { convertToBaseCurrency, formatCurrency, toFiniteNumber } from '@/utils/formatCurrency'
 
@@ -128,21 +129,16 @@ const InventoryFormDrawer = ({ open, item, options, locale, dictionary, onClose,
               name='category_id'
               control={control}
               render={({ field }) => (
-                <CustomTextField
-                  {...field}
-                  select
-                  fullWidth
-                  label={dictionary.fields.category}
-                  required
+                <SearchableSelect
                   error={Boolean(errors.category_id)}
+                  getOptionLabel={option => option.label}
                   helperText={errors.category_id?.message}
-                >
-                  {options.categories.map(option => (
-                    <MenuItem key={option.id} value={option.id}>
-                      {option.label}
-                    </MenuItem>
-                  ))}
-                </CustomTextField>
+                  label={dictionary.fields.category}
+                  options={options.categories}
+                  required
+                  value={field.value || ''}
+                  onChange={field.onChange}
+                />
               )}
             />
             {field('quantity_in_stock', dictionary.fields.quantity, {

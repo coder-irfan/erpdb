@@ -18,6 +18,7 @@ import LoadingButtonContent from '@/components/LoadingButtonContent'
 import FormModal from '@/components/dialogs/FormModal'
 import FormSectionCards from '@/components/forms/FormSectionCards'
 import NativeDateTimeInput from '@/components/inputs/NativeDateTimeInput'
+import SearchableSelect from '@/components/ui/SearchableSelect'
 import { createStaff, updateStaff } from '@/actions/hrm/staff'
 import { getOptionsByCategory } from '@/actions/options'
 import { createStaffSchema, STAFF_STATUSES } from '@/schemas/hrm/staff'
@@ -213,23 +214,15 @@ const StaffDrawer = ({ open, staff, users, locale, dictionary, baseCurrency, onC
               name='user_id'
               control={control}
               render={({ field }) => (
-                <CustomTextField
-                  {...field}
-                  fullWidth
-                  select
+                <SearchableSelect
                   className='form-field-full'
-                  label={dictionary.fields.systemUser}
-                  value={field.value || ''}
-                  onChange={event => handleSystemUserChange(event.target.value)}
                   disabled={isSubmitting}
-                >
-                  <MenuItem value=''>{dictionary.fields.noSystemUser}</MenuItem>
-                  {availableUsers.map(user => (
-                    <MenuItem key={user.id} value={user.id}>
-                      {user.name || user.email}
-                    </MenuItem>
-                  ))}
-                </CustomTextField>
+                  getOptionLabel={user => user.name || user.email}
+                  label={dictionary.fields.systemUser}
+                  options={availableUsers}
+                  value={field.value || ''}
+                  onChange={handleSystemUserChange}
+                />
               )}
             />
 
@@ -293,30 +286,19 @@ const StaffDrawer = ({ open, staff, users, locale, dictionary, baseCurrency, onC
                   name='position'
                   control={control}
                   render={({ field }) => (
-                    <CustomTextField
-                      {...field}
-                      fullWidth
-                      select
-                      required
-                      label={dictionary.fields.position}
-                      value={field.value || ''}
+                    <SearchableSelect
+                      disabled={isSubmitting || positionsLoading}
                       error={Boolean(errors.position)}
                       helperText={errors.position?.message}
-                      disabled={isSubmitting || positionsLoading}
-                    >
-                      <MenuItem value='' disabled>
-                        {positionsLoading
-                          ? dictionary.actions.loadingPositions
-                          : availablePositions.length === 0
-                            ? dictionary.actions.noPositions
-                            : ''}
-                      </MenuItem>
-                      {availablePositions.map(position => (
-                        <MenuItem key={position} value={position}>
-                          {position}
-                        </MenuItem>
-                      ))}
-                    </CustomTextField>
+                      label={dictionary.fields.position}
+                      loading={positionsLoading}
+                      loadingText={dictionary.actions.loadingPositions}
+                      noOptionsText={dictionary.actions.noPositions}
+                      options={availablePositions}
+                      required
+                      value={field.value || ''}
+                      onChange={field.onChange}
+                    />
                   )}
                 />
               </div>

@@ -3,7 +3,6 @@
 import { useEffect, useMemo } from 'react'
 
 import { valibotResolver } from '@hookform/resolvers/valibot'
-import Autocomplete from '@mui/material/Autocomplete'
 import Button from '@mui/material/Button'
 import IconButton from '@mui/material/IconButton'
 import MenuItem from '@mui/material/MenuItem'
@@ -18,6 +17,7 @@ import FormModal from '@/components/dialogs/FormModal'
 import FormSectionCards from '@/components/forms/FormSectionCards'
 import useActiveCountries from '@/hooks/useActiveCountries'
 import RichTextEditor from '@/components/forms/RichTextEditor'
+import SearchableSelect from '@/components/ui/SearchableSelect'
 import { createProjectSchema } from '@/schemas/projects'
 import { toDateInputValue } from '@/utils/contractDuration'
 import { convertToBaseCurrency, formatCurrency } from '@/utils/formatCurrency'
@@ -169,34 +169,49 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
     <Controller
       name={name}
       control={control}
-      render={({ field: input }) => (
-        <CustomTextField
-          {...input}
-          select
-          required={required}
-          value={input.value || ''}
-          label={label}
-          error={Boolean(errors[name])}
-          helperText={errors[name]?.message}
-          slotProps={{
-            select: {
-              displayEmpty: true,
-              renderValue: value => items.find(item => item.id === value)?.label || ''
-            }
-          }}
-        >
-          {!items.length && (
-            <MenuItem disabled value=''>
-              {dictionary.common.noActiveOptions}
-            </MenuItem>
-          )}
-          {items.map(item => (
-            <MenuItem disabled={item.disabled} key={item.id} value={item.id}>
-              {item.label}
-            </MenuItem>
-          ))}
-        </CustomTextField>
-      )}
+      render={({ field: input }) =>
+        name === 'country_id' ? (
+          <SearchableSelect
+            error={Boolean(errors[name])}
+            getOptionDisabled={item => Boolean(item.disabled)}
+            getOptionLabel={item => item.label}
+            helperText={errors[name]?.message}
+            label={label}
+            noOptionsText={dictionary.common.noActiveOptions}
+            options={items}
+            required={required}
+            value={input.value || ''}
+            onChange={input.onChange}
+          />
+        ) : (
+          <CustomTextField
+            {...input}
+            select
+            required={required}
+            value={input.value || ''}
+            label={label}
+            error={Boolean(errors[name])}
+            helperText={errors[name]?.message}
+            slotProps={{
+              select: {
+                displayEmpty: true,
+                renderValue: value => items.find(item => item.id === value)?.label || ''
+              }
+            }}
+          >
+            {!items.length && (
+              <MenuItem disabled value=''>
+                {dictionary.common.noActiveOptions}
+              </MenuItem>
+            )}
+            {items.map(item => (
+              <MenuItem disabled={item.disabled} key={item.id} value={item.id}>
+                {item.label}
+              </MenuItem>
+            ))}
+          </CustomTextField>
+        )
+      }
     />
   )
 
@@ -221,20 +236,14 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
               name='contract_id'
               control={control}
               render={({ field: input }) => (
-                <Autocomplete
-                  options={contracts}
-                  value={contracts.find(contract => contract.id === input.value) || null}
-                  onChange={(_, value) => selectContract(value)}
+                <SearchableSelect
+                  error={Boolean(errors.contract_id)}
                   getOptionLabel={option => `${option.contract_number} · ${option.title}`}
-                  isOptionEqualToValue={(option, value) => option.id === value.id}
-                  renderInput={params => (
-                    <CustomTextField
-                      {...params}
-                      label={dictionary.fields.contract}
-                      error={Boolean(errors.contract_id)}
-                      helperText={errors.contract_id?.message}
-                    />
-                  )}
+                  helperText={errors.contract_id?.message}
+                  label={dictionary.fields.contract}
+                  options={contracts}
+                  value={input.value || ''}
+                  onChange={(_, selected) => selectContract(selected)}
                 />
               )}
             />
@@ -242,22 +251,16 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
               name='client_id'
               control={control}
               render={({ field: input }) => (
-                <Autocomplete
-                  options={options.clients}
-                  value={options.clients.find(client => client.id === input.value) || null}
-                  onChange={(_, value) => input.onChange(value?.id || '')}
+                <SearchableSelect
                   disabled={Boolean(contractId)}
+                  error={Boolean(errors.client_id)}
                   getOptionLabel={option => option.company_name}
-                  isOptionEqualToValue={(option, value) => option.id === value.id}
-                  renderInput={params => (
-                    <CustomTextField
-                      {...params}
-                      required
-                      label={dictionary.fields.client}
-                      error={Boolean(errors.client_id)}
-                      helperText={errors.client_id?.message}
-                    />
-                  )}
+                  helperText={errors.client_id?.message}
+                  label={dictionary.fields.client}
+                  options={options.clients}
+                  required
+                  value={input.value || ''}
+                  onChange={input.onChange}
                 />
               )}
             />
@@ -282,20 +285,14 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
               name='project_manager_id'
               control={control}
               render={({ field: input }) => (
-                <Autocomplete
-                  options={options.staff}
-                  value={options.staff.find(staff => staff.id === input.value) || null}
-                  onChange={(_, value) => input.onChange(value?.id || '')}
+                <SearchableSelect
+                  error={Boolean(errors.project_manager_id)}
                   getOptionLabel={option => option.full_name}
-                  isOptionEqualToValue={(option, value) => option.id === value.id}
-                  renderInput={params => (
-                    <CustomTextField
-                      {...params}
-                      label={dictionary.fields.manager}
-                      error={Boolean(errors.project_manager_id)}
-                      helperText={errors.project_manager_id?.message}
-                    />
-                  )}
+                  helperText={errors.project_manager_id?.message}
+                  label={dictionary.fields.manager}
+                  options={options.staff}
+                  value={input.value || ''}
+                  onChange={input.onChange}
                 />
               )}
             />
