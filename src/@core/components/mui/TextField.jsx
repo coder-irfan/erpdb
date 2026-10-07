@@ -125,7 +125,7 @@ const TextFieldStyled = styled(TextField)(({ theme }) => ({
   },
   '& :not(.MuiInputBase-sizeSmall).MuiInputBase-root': {
     borderRadius: '8px',
-    fontSize: '17px',
+    fontSize: '16px',
     lineHeight: '1.41',
     '& .MuiInputBase-input': {
       padding: '10.8px 16px'
