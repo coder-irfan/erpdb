@@ -32,6 +32,11 @@ const TextFieldStyled = styled(TextField)(({ theme }) => ({
       color: 'var(--mui-palette-error-main)'
     }
   },
+  '.locale-fa &, .locale-ps &': {
+    '& .MuiInputLabel-root': {
+      lineHeight: 1.353
+    }
+  },
   '& .MuiInputBase-root': {
     backgroundColor: 'var(--mui-palette-background-paper) !important',
     border: `1px solid var(--mui-palette-customColors-inputBorder)`,
