@@ -93,7 +93,7 @@ const CustomDatePicker = forwardRef(function CustomDatePicker(
               alignItems: 'center',
               width: 'fit-content',
               maxWidth: '100%',
-              mb: 'calc(12px + 1px)',
+              mb: 'calc(8px + 1px)',
               fontSize: theme => theme.typography.body2.fontSize,
               fontWeight: 600,
               lineHeight: 1.153,
@@ -108,7 +108,9 @@ const CustomDatePicker = forwardRef(function CustomDatePicker(
           {...pickerProps}
           value={isDateTime ? isoDateTimeToPickerValue(value, language) : isoToPickerValue(value, language)}
           onChange={nextValue =>
-            onChange?.(isDateTime ? pickerValueToIsoDateTime(nextValue, language) : pickerValueToIso(nextValue, language))
+            onChange?.(
+              isDateTime ? pickerValueToIsoDateTime(nextValue, language) : pickerValueToIso(nextValue, language)
+            )
           }
           disabled={disabled}
           minDate={isoToPickerValue(resolvedMinDate, language)}
@@ -118,68 +120,69 @@ const CustomDatePicker = forwardRef(function CustomDatePicker(
           sx={sx}
           slots={compatiblePickerSlots}
           slotProps={{
-          ...pickerSlotProps,
-          popper: {
-            placement: 'bottom-start',
-            modifiers: [
-              { name: 'flip', options: { padding: 12 } },
-              { name: 'preventOverflow', options: { padding: 12 } }
-            ],
-            sx: {
-              zIndex: theme => theme.zIndex.modal + 1,
-              '& .MuiPaper-root': { maxWidth: 'calc(100vw - 24px)' }
+            ...pickerSlotProps,
+            popper: {
+              placement: 'bottom-start',
+              modifiers: [
+                { name: 'flip', options: { padding: 12 } },
+                { name: 'preventOverflow', options: { padding: 12 } }
+              ],
+              sx: {
+                zIndex: theme => theme.zIndex.modal + 1,
+                '& .MuiPaper-root': { maxWidth: 'calc(100vw - 24px)' }
+              },
+              ...pickerSlotProps.popper
             },
-            ...pickerSlotProps.popper
-          },
-          dialog: {
-            ...pickerSlotProps.dialog,
-            fullWidth: true,
-            maxWidth: 'xs'
-          },
-          mobilePaper: {
-            ...pickerSlotProps.mobilePaper,
-            sx: {
-              width: 'calc(100vw - 24px)',
-              maxWidth: 380,
-              margin: 1.5,
-              '& .MuiPickersDay-root, & .MuiPickersCalendarHeader-switchViewButton, & .MuiPickersArrowSwitcher-button': {
-                minWidth: 40,
-                minHeight: 40
-              },
-              ...pickerSlotProps.mobilePaper?.sx
-            }
-          },
-          field: {
-            clearable: !required && !disabled,
-            ...pickerSlotProps.field
-          },
-          textField: {
-            ...textField,
-            id: inputId,
-            name,
-            label: undefined,
-            required,
-            error,
-            helperText,
-            disabled,
-            fullWidth,
-            size,
-            className: `${className} ${textField?.className || ''}`.trim(),
-            onBlur,
-            inputRef: ref,
-            slotProps: {
-              ...textField?.slotProps,
-              inputLabel: {
-                ...inputLabel,
-                ...textField?.slotProps?.inputLabel
-              },
-              htmlInput: {
-                ...htmlInputProps,
-                ...(ariaLabel ? { 'aria-label': ariaLabel } : {}),
-                ...textField?.slotProps?.htmlInput
+            dialog: {
+              ...pickerSlotProps.dialog,
+              fullWidth: true,
+              maxWidth: 'xs'
+            },
+            mobilePaper: {
+              ...pickerSlotProps.mobilePaper,
+              sx: {
+                width: 'calc(100vw - 24px)',
+                maxWidth: 380,
+                margin: 1.5,
+                '& .MuiPickersDay-root, & .MuiPickersCalendarHeader-switchViewButton, & .MuiPickersArrowSwitcher-button':
+                  {
+                    minWidth: 40,
+                    minHeight: 40
+                  },
+                ...pickerSlotProps.mobilePaper?.sx
+              }
+            },
+            field: {
+              clearable: !required && !disabled,
+              ...pickerSlotProps.field
+            },
+            textField: {
+              ...textField,
+              id: inputId,
+              name,
+              label: undefined,
+              required,
+              error,
+              helperText,
+              disabled,
+              fullWidth,
+              size,
+              className: `${className} ${textField?.className || ''}`.trim(),
+              onBlur,
+              inputRef: ref,
+              slotProps: {
+                ...textField?.slotProps,
+                inputLabel: {
+                  ...inputLabel,
+                  ...textField?.slotProps?.inputLabel
+                },
+                htmlInput: {
+                  ...htmlInputProps,
+                  ...(ariaLabel ? { 'aria-label': ariaLabel } : {}),
+                  ...textField?.slotProps?.htmlInput
+                }
               }
             }
-          }
           }}
         />
       </div>
