@@ -264,6 +264,8 @@ const ContractPolicyForm = ({ open, option, locale, dictionary, onClose, onSaved
   const editorDisabled = isSubmitting || !editor || sourceMode
   const textColor = editor?.getAttributes('textStyle').color || '#022483'
   const highlightColor = editor?.getAttributes('textStyle').backgroundColor || '#fff3cd'
+  const templateTokenGroups = dictionary.contractPolicies.templateTokenGroups || {}
+  const templateTokens = dictionary.contractPolicies.templateTokens || {}
 
   return (
     <Dialog
@@ -307,11 +309,11 @@ const ContractPolicyForm = ({ open, option, locale, dictionary, onClose, onSaved
             }}
           >
             {CONTRACT_TEMPLATE_TOKEN_GROUPS.flatMap(group => [
-              <ListSubheader key={`${group.id}-heading`}>{group.label}</ListSubheader>,
+              <ListSubheader key={`${group.id}-heading`}>{templateTokenGroups[group.id] || group.label}</ListSubheader>,
               ...group.tokens.map(token => (
                 <MenuItem key={token.key} value={token.key}>
                   <span className='flex is-full items-center justify-between gap-4'>
-                    <span>{token.label}</span>
+                    <span>{templateTokens[token.key] || token.label}</span>
                     <span className='font-mono text-xs text-textSecondary'>
                       {contractTemplateToken(token.key)}
                     </span>
@@ -493,7 +495,7 @@ const ContractPolicyForm = ({ open, option, locale, dictionary, onClose, onSaved
                   onChange={event => setTableRows(Number(event.target.value))}
                   disabled={editorDisabled}
                   aria-label={dictionary.editor.tableRows}
-                  className='is-[92px] shrink-0'
+                  className='is-[160px] shrink-0'
                 >
                   {TABLE_SIZES.map(size => (
                     <MenuItem key={size} value={size}>{dictionary.editor.tableRowsShort.replace('{count}', size)}</MenuItem>
@@ -505,7 +507,7 @@ const ContractPolicyForm = ({ open, option, locale, dictionary, onClose, onSaved
                   onChange={event => setTableColumns(Number(event.target.value))}
                   disabled={editorDisabled}
                   aria-label={dictionary.editor.tableColumns}
-                  className='is-[92px] shrink-0'
+                  className='is-[160px] shrink-0'
                 >
                   {TABLE_SIZES.map(size => (
                     <MenuItem key={size} value={size}>{dictionary.editor.tableColumnsShort.replace('{count}', size)}</MenuItem>

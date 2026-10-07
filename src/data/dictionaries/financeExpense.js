@@ -204,8 +204,15 @@ const translations = {
 
 translations.fa = {
   ...translations.en,
+  metrics: { total: 'مجموع مصارف', project: 'مصارف پروژه', overhead: 'هزینه‌های عملیاتی', month: 'مصارف این ماه' },
+  filters: { search: 'جستجوی مصارف', searchPlaceholder: 'جزئیات، پروژه یا نام کارمند...', type: 'نوع مصرف', project: 'پروژه', staff: 'مصرف‌شده توسط', allTypes: 'همه انواع مصرف', allProjects: 'همه پروژه‌ها', allStaff: 'همه کارمندان', clear: 'پاک‌کردن فلترها' },
+  table: { details: 'جزئیات و رسید', type: 'نوع', scope: 'محدوده و مصرف‌کننده', date: 'تاریخ مصرف', quantity: 'تعداد و قیمت واحد', subtotal: 'جمع جزء و ارز', actions: 'عملیات', status: 'وضعیت تأیید' },
   tabs: { general: 'معلومات مصرف', payment: 'پرداخت و اسناد' },
-  actions: { ...translations.en.actions, printVoucher: 'چاپ سند پرداخت' },
+  actions: { add: 'ثبت مصرف', view: 'مشاهده جزئیات', edit: 'ویرایش مصرف', printVoucher: 'چاپ سند پرداخت', delete: 'حذف ثبت', cancel: 'لغو', create: 'ایجاد مصرف', save: 'ذخیره تغییرات', saving: 'در حال ذخیره...', close: 'بستن', download: 'دانلود رسید', approve: 'تأیید مصرف', reject: 'رد', markPaid: 'علامت‌گذاری به‌عنوان پرداخت‌شده' },
+  form: { addTitle: 'ثبت مصرف', editTitle: 'ویرایش مصرف', description: 'محدوده مصرف، رسید و مقادیر تثبیت‌شده تراکنش را ثبت کنید.', calculation: 'محاسبه زنده', subtotalPreview: 'جمع جزء تراکنش', basePreview: 'مبلغ پایه — {currency}', usdPreview: 'معادل دالر', statusManagedHint: 'مصارف جدید و ویرایش‌شده در انتظار تأیید قرار می‌گیرند.' },
+  fields: { details: 'جزئیات مصرف', expenseType: 'نوع مصرف', project: 'پروژه', spentBy: 'مصرف‌شده توسط', paymentMethod: 'روش پرداخت', expenseDate: 'تاریخ مصرف', quantity: 'تعداد', unitPrice: 'قیمت واحد', subtotal: 'جمع جزء', currency: 'ارز', exchangeRate: 'نرخ تبادله دالر / افغانی', baseAmount: 'مبلغ پایه', totalUsd: 'معادل دالر', receipt: 'پیوست رسید', vendorPayee: 'فروشنده / دریافت‌کننده', approvalStatus: 'وضعیت تأیید', voucherNumber: 'شماره سند', approvedBy: 'تأییدکننده', processedBy: 'مسئول اجرا', paidAt: 'تاریخ پرداخت', rejectionReason: 'دلیل رد' },
+  placeholders: { details: 'توضیح دهید چه چیزی خریداری یا پرداخت شد', expenseType: 'نوع مصرف را انتخاب کنید', project: 'هزینه عمومی / بدون پروژه', spentBy: 'کارمند تعیین نشده', paymentMethod: 'روش پرداخت انتخاب نشده', vendorPayee: 'مثلاً تبلیغات گوگل، مالک ساختمان یا برق کابل...' },
+  status: { DRAFT: 'پیش‌نویس', PENDING_APPROVAL: 'در انتظار تأیید', APPROVED: 'تأییدشده', PAID: 'پرداخت‌شده', REJECTED: 'ردشده' },
   print: {
     ...translations.en.print,
     title: 'سند پرداخت / هزینه',
@@ -233,8 +240,15 @@ translations.fa = {
 }
 translations.ps = {
   ...translations.en,
+  metrics: { total: 'ټول لګښتونه', project: 'د پروژې لګښتونه', overhead: 'عملي لګښتونه', month: 'د دې میاشتې لګښت' },
+  filters: { search: 'لګښتونه لټول', searchPlaceholder: 'تفصیل، پروژه یا د کارکوونکي نوم...', type: 'د لګښت ډول', project: 'پروژه', staff: 'لګښت کوونکی', allTypes: 'د لګښت ټول ډولونه', allProjects: 'ټولې پروژې', allStaff: 'ټول کارکوونکي', clear: 'فلټرونه پاکول' },
+  table: { details: 'تفصیل او رسید', type: 'ډول', scope: 'ساحه او لګښت کوونکی', date: 'د لګښت نېټه', quantity: 'شمېر او د واحد بیه', subtotal: 'فرعي ټول او اسعار', actions: 'کړنې', status: 'د تایید حالت' },
   tabs: { general: 'د لګښت معلومات', payment: 'ورکړه او اسناد' },
-  actions: { ...translations.en.actions, printVoucher: 'د تادیې سند چاپول' },
+  actions: { add: 'لګښت ثبتول', view: 'تفصیل کتل', edit: 'لګښت سمول', printVoucher: 'د تادیې سند چاپول', delete: 'ثبت ړنګول', cancel: 'لغوه', create: 'لګښت جوړول', save: 'بدلونونه ساتل', saving: 'ساتل کېږي...', close: 'تړل', download: 'رسید ښکته کول', approve: 'لګښت تاییدول', reject: 'ردول', markPaid: 'د ورکړل شوي په توګه نښه کول' },
+  form: { addTitle: 'لګښت ثبتول', editTitle: 'لګښت سمول', description: 'د لګښت ساحه، رسید او د تراکنش تړل شوي ارزښتونه ثبت کړئ.', calculation: 'ژوندۍ محاسبه', subtotalPreview: 'د تراکنش فرعي ټول', basePreview: 'بنسټیزه اندازه — {currency}', usdPreview: 'د ډالر معادل', statusManagedHint: 'نوي او سم شوي لګښتونه د تایید په تمه وي.' },
+  fields: { details: 'د لګښت تفصیل', expenseType: 'د لګښت ډول', project: 'پروژه', spentBy: 'لګښت کوونکی', paymentMethod: 'د ورکړې طریقه', expenseDate: 'د لګښت نېټه', quantity: 'شمېر', unitPrice: 'د واحد بیه', subtotal: 'فرعي ټول', currency: 'اسعار', exchangeRate: 'د ډالر / افغانۍ د تبادلې نرخ', baseAmount: 'بنسټیزه اندازه', totalUsd: 'د ډالر معادل', receipt: 'د رسید ضمیمه', vendorPayee: 'پلورونکی / اخیستونکی', approvalStatus: 'د تایید حالت', voucherNumber: 'د سند شمېره', approvedBy: 'تاییدوونکی', processedBy: 'د اجرا مسئول', paidAt: 'د ورکړې نېټه', rejectionReason: 'د رد دلیل' },
+  placeholders: { details: 'تشریح کړئ چې څه شی اخیستل یا ورکړل شول', expenseType: 'د لګښت ډول وټاکئ', project: 'عمومي لګښت / بې پروژې', spentBy: 'ټاکل شوی کارکوونکی نشته', paymentMethod: 'د ورکړې طریقه نه ده ټاکل شوې', vendorPayee: 'لکه د ګوګل اعلانونه، د ودانۍ مالک یا کابل برېښنا...' },
+  status: { DRAFT: 'مسوده', PENDING_APPROVAL: 'د تایید په تمه', APPROVED: 'تایید شوی', PAID: 'ورکړل شوی', REJECTED: 'رد شوی' },
   print: {
     ...translations.en.print,
     title: 'د ورکړې / لګښت سند',

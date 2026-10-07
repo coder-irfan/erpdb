@@ -180,8 +180,8 @@ const ClientFormDrawer = ({ open, client, staff, countries = [], locale, diction
                 </CustomTextField>
               )}
             />
-          </div>
-          <Controller
+
+            <Controller
             name='country_id'
             control={control}
             render={({ field: controllerField }) => (
@@ -207,6 +207,7 @@ const ClientFormDrawer = ({ open, client, staff, countries = [], locale, diction
               </CustomTextField>
             )}
           />
+          </div>
           {field('notes', dictionary.fields.notes, { multiline: true, minRows: 3 })}
         </FormSectionCards>
         <div className='form-surface-actions -mx-5 -mb-5 mt-auto flex justify-end gap-3 px-5 pt-5'>

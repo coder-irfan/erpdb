@@ -475,7 +475,6 @@ const InvoiceFormDrawer = ({
                 label={dictionary.fields.client}
                 value={client?.company_name || ''}
                 disabled
-                helperText={client ? client.email : dictionary.form.selectContractHelp}
               />
             </div>
           )}
@@ -485,9 +484,6 @@ const InvoiceFormDrawer = ({
               <div className='flex flex-wrap items-center justify-between gap-2'>
                 <div>
                   <Typography variant='subtitle1'>{dictionary.direct.services}</Typography>
-                  <Typography variant='caption' color='text.secondary'>
-                    {dictionary.direct.servicesHelp}
-                  </Typography>
                 </div>
                 {!hasPayments && (
                   <Button

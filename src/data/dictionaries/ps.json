@@ -933,7 +933,6 @@
       "description": "کارکوونکی او پالیسي وټاکئ؛ قانوني سند د خوندي کولو پر مهال جوړېږي.",
       "templateHelpTitle": "په اتومات ډول ډکېدونکي ځایونه",
       "templateHelpSubtitle": "کله چې قرارداد جوړېږي، دا ځایونه د کارکوونکي له پروفایل څخه په اتومات ډول ډکېږي:",
-      "legalClausesHelp": "ټاکل شوې مادې د قرارداد په سند کې ساتل کېږي.",
       "templateFields": {
         "staffName": "د کارکوونکي نوم",
         "tazkira": "تذکره / ملي پېژندپاڼه",
@@ -951,7 +950,6 @@
     },
     "durationHelper": {
       "title": "د تمدید موده",
-      "helperText": "یوه موده وټاکئ یا د پای نېټه په لاسي ډول دننه کړئ.",
       "manualEndDate": "لاسي پای نېټه",
       "invalidDuration": "ناسم - لاسي پای نېټه وکاروئ"
     },
@@ -2385,6 +2383,15 @@
       "emptyDescription": "د قرارداد د شرایطو د معیاري کولو لپاره لومړۍ پالیسي جوړه کړئ.",
       "deleteTitle": "د قرارداد پالیسي ړنګول",
       "deleteDescription": "«{name}» ړنګ شي؟ دا کړنه بېرته نه راګرځي.",
+      "templateTokenGroups": {
+        "staff": "د کارکوونکي او شخصي معلومات", "client-project": "د پېرودونکي او پروژې معلومات", "contract-finance": "قرارداد، ورکړه او نېټې", "organization": "د ادارې معلومات"
+      },
+      "templateTokens": {
+        "name": "بشپړ نوم", "first_name": "لومړی نوم", "last_name": "تخلص", "father_name": "د پلار نوم", "tazkira": "د تذکرې شمېره", "position": "دنده یا رول", "email": "برېښنالیک پته", "phone": "د ټیلیفون شمېره", "address": "پته", "join_date": "د یوځای کېدو نېټه", "probation_period": "آزمایښتي موده", "contract_period": "د استخدام موده",
+        "company_name": "د شرکت نوم", "contact_name": "د اصلي اړیکې نوم", "client_email": "د پېرودونکي برېښنالیک", "client_phone": "د پېرودونکي ټیلیفون", "client_address": "د پېرودونکي پته", "tax_id": "د پېرودونکي مالیاتي پېژند", "project_name": "د پروژې نوم", "project_code": "د پروژې کوډ", "project_area": "د پروژې ساحه", "project_sponsor": "د پروژې تمویل کوونکی", "project_manager": "د پروژې مدیر", "project_start_date": "د پروژې د پیل نېټه", "project_end_date": "د پروژې د پای نېټه",
+        "contract_number": "د قرارداد شمېره", "contract_title": "د قرارداد سرلیک", "contract_type": "د قرارداد ډول", "amount": "د قرارداد اندازه", "monthly_salary": "میاشتنی معاش", "base_salary": "اساسي معاش", "currency": "اسعار", "exchange_rate": "د تبادلې نرخ", "amount_base": "په بنسټیز اسعارو معاش", "notice_period": "د خبرتیا موده", "payment_terms": "د ورکړې شرایط", "start_date": "د قرارداد د پیل نېټه", "end_date": "د قرارداد د پای نېټه", "signed_date": "د لاسلیک نېټه", "created_date": "د جوړېدو نېټه",
+        "org_name": "د ادارې نوم", "org_address": "د ادارې پته", "org_email": "د ادارې برېښنالیک", "org_phone": "د ادارې ټیلیفون", "org_tax_id": "د ادارې مالیاتي پېژند", "signatory_name": "مجاز لاسلیک کوونکی", "signatory_title": "د لاسلیک کوونکي عنوان"
+      },
       "fields": {
         "name": "د پالیسۍ نوم / سرلیک",
         "namePlaceholder": "لکه د کارکوونکو معیاري استخدام پالیسي",
@@ -2923,7 +2930,6 @@
       "endDateHelp": "له ټاکل شوې مودې څخه په اوتومات ډول محاسبه کېږي.",
       "selectDurationHelp": "لومړی د پیل نېټه او موده وټاکئ.",
       "noActiveOptions": "فعال انتخابونه نشته",
-      "legalClausesHelp": "ټاکل شوې مادې د قرارداد په سند کې ساتل کېږي.",
       "thirdPartySection": "د درېیم اړخ جزئیات",
       "contractDetailsSection": "د قرارداد جزئیات",
       "financialStatusSection": "مالي او حالت"
@@ -2984,7 +2990,6 @@
     },
     "durationHelper": {
       "title": "د تمدید موده",
-      "helperText": "یوه موده وټاکئ یا د پای نېټه په لاسي ډول دننه کړئ.",
       "manualEndDate": "لاسي پای نېټه",
       "invalidDuration": "ناسم - لاسي پای نېټه وکاروئ"
     },
@@ -3193,7 +3198,6 @@
       "phone": "تلیفون",
       "clientDetails": "د ټاکل شوي پېرودونکي معلومات",
       "services": "خدمتونه / توکي",
-      "servicesHelp": "هر خدمت یا سپارنه په جلا کرښه کې ورزیاته کړئ.",
       "addService": "خدمت ورزیات کړئ",
       "removeService": "خدمت لرې کړئ",
       "serviceName": "د خدمت نوم",
@@ -3266,7 +3270,6 @@
       "createTitle": "بل جوړ کړئ",
       "editTitle": "بل سم کړئ",
       "description": "د پېرودونکي د قرارداد بل جوړ او اداره کړئ.",
-      "selectContractHelp": "د پېرودونکي د ډکولو لپاره قرارداد وټاکئ.",
       "baseAmount": "محاسبه شوې بنسټیزه اندازه — {currency}"
     },
     "fields": {
@@ -3288,7 +3291,6 @@
     },
     "durationHelper": {
       "title": "د تادیې موده",
-      "helperText": "یوه موده وټاکئ یا د سررسېدنې نېټه په لاسي ډول دننه کړئ.",
       "manualEndDate": "لاسي سررسېدنې نېټه",
       "invalidDuration": "ناسم - لاسي سررسېدنې نېټه وکاروئ"
     },

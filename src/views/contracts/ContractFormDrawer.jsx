@@ -335,7 +335,6 @@ const ContractFormDrawer = ({
             <CustomTextField
               {...params}
               label={dictionary.fields.legalClauses}
-              helperText={dictionary.form.legalClausesHelp}
               error={Boolean(errors.legal_clause_ids)}
             />
           )}

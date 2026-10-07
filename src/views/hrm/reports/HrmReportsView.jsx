@@ -1088,30 +1088,6 @@ const HrmReportsView = ({
         </CardContent>
       </Card>
 
-      <Card className='no-print print:hidden no-scrollbar overflow-x-auto'>
-        <Tabs
-          value={reportType}
-          variant='scrollable'
-          scrollButtons='auto'
-          onChange={(_, value) => {
-            setLoading(true)
-            setData(EMPTY_REPORT)
-            setReportType(value)
-            setPage(0)
-          }}
-        >
-          {REPORT_TYPES.map(type => (
-            <Tab
-              key={type}
-              value={type}
-              icon={<i className={dictionary.tabs[type].icon} />}
-              iconPosition='start'
-              label={dictionary.tabs[type].label}
-            />
-          ))}
-        </Tabs>
-      </Card>
-
       <div className='report-print-header hidden border-b-2 border-black pb-5 text-black'>
         <div className='flex items-start justify-between gap-6'>
           <div>
@@ -1150,6 +1126,28 @@ const HrmReportsView = ({
       <ReportStatsCards items={stats} loading={loading} className='print:hidden' />
 
       <Card className='report-table-card print:hidden border border-divider/70 shadow-sm'>
+        <Tabs
+          value={reportType}
+          variant='scrollable'
+          scrollButtons='auto'
+          className='border-be border-divider px-3'
+          onChange={(_, value) => {
+            setLoading(true)
+            setData(EMPTY_REPORT)
+            setReportType(value)
+            setPage(0)
+          }}
+        >
+          {REPORT_TYPES.map(type => (
+            <Tab
+              key={type}
+              value={type}
+              icon={<i className={dictionary.tabs[type].icon} />}
+              iconPosition='start'
+              label={dictionary.tabs[type].label}
+            />
+          ))}
+        </Tabs>
         <CardContent className='flex flex-wrap items-center justify-between gap-2 border-be border-divider'>
           <div>
             <Typography variant='h5'>{activeReport.tableTitle}</Typography>

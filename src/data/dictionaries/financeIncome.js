@@ -179,8 +179,15 @@ const translations = {
 
 translations.fa = {
   ...translations.en,
+  metrics: { totalIncome: 'مجموع عاید', totalCollected: 'مجموع دریافت‌شده', pendingReceivables: 'مطالبات در انتظار', overdueReceivables: 'مطالبات تأخیری' },
+  filters: { ...translations.en.filters, search: 'جستجوی عاید', searchPlaceholder: 'نام، پرداخت، مشتری یا پروژه...', client: 'مشتری', project: 'پروژه', type: 'نوع عاید', status: 'وضعیت', allClients: 'همه مشتریان', allProjects: 'همه پروژه‌ها', allTypes: 'همه انواع عاید', allStatuses: 'همه وضعیت‌ها', clear: 'پاک‌کردن فلترها' },
+  table: { income: 'نام و منبع عاید', type: 'نوع', amounts: 'مبالغ و ارز', receiver: 'دریافت‌کننده', reminder: 'تاریخ یادآوری', status: 'وضعیت', actions: 'عملیات', paid: 'پرداخت‌شده', due: 'سررسید' },
   tabs: { general: 'معلومات عاید', source: 'منبع و تخصیص' },
-  actions: { ...translations.en.actions, printReceipt: 'چاپ رسید' },
+  actions: { add: 'افزودن عاید', view: 'مشاهده جزئیات', edit: 'ویرایش عاید', printReceipt: 'چاپ رسید', markPaid: 'ثبت پرداخت کامل', delete: 'حذف ثبت', cancel: 'لغو', create: 'ایجاد عاید', save: 'ذخیره تغییرات', saving: 'در حال ذخیره...', close: 'بستن' },
+  form: { addTitle: 'افزودن عاید', editTitle: 'ویرایش عاید', description: 'منبع، موارد مرتبط و مقادیر تثبیت‌شده تراکنش را ثبت کنید.', paymentPreview: 'خلاصه پرداخت', basePreview: 'مبلغ پایه — {currency}', usdPreview: 'معادل دالر', derivedStatus: 'وضعیت محاسبه‌شده' },
+  fields: { name: 'نام عاید', client: 'مشتری', project: 'پروژه', contract: 'قرارداد', invoice: 'صورتحساب', incomeType: 'نوع عاید', totalAmount: 'مبلغ مجموعی', paidAmount: 'مبلغ پرداخت‌شده', remainingAmount: 'مانده', currency: 'ارز', exchangeRate: 'نرخ تبادله دالر / افغانی', receivedBy: 'دریافت‌شده توسط', paymentMethod: 'روش پرداخت', paymentDate: 'تاریخ پرداخت', notes: 'یادداشت', paymentDetails: 'جزئیات پرداخت', reminderDate: 'تاریخ یادآوری', baseAmount: 'مبلغ پایه', totalUsd: 'معادل دالر', status: 'وضعیت' },
+  placeholders: { client: 'مشتری مرتبط نیست', project: 'پروژه مرتبط نیست', contract: 'قرارداد مرتبط نیست', invoice: 'صورتحساب مرتبط نیست', incomeType: 'نوع عاید را انتخاب کنید', receivedBy: 'کارمند دریافت‌کننده را انتخاب کنید', paymentMethod: 'روش پرداخت را انتخاب کنید', notes: 'یادداشت اختیاری رسید', paymentDetails: 'روش پرداخت، مرجع یا یادداشت داخلی' },
+  status: { PAID: 'پرداخت‌شده', PARTIAL: 'قسمی', PENDING: 'در انتظار' },
   print: {
     ...translations.en.print,
     title: 'رسید رسمی پرداخت',
@@ -215,8 +222,15 @@ translations.fa = {
 }
 translations.ps = {
   ...translations.en,
+  metrics: { totalIncome: 'ټول عاید', totalCollected: 'ټول ترلاسه شوی', pendingReceivables: 'د ترلاسه کولو په تمه', overdueReceivables: 'ناوخته ترلاسه کېدونکې پیسې' },
+  filters: { ...translations.en.filters, search: 'عاید لټول', searchPlaceholder: 'نوم، ورکړه، پېرودونکی یا پروژه...', client: 'پېرودونکی', project: 'پروژه', type: 'د عاید ډول', status: 'حالت', allClients: 'ټول پېرودونکي', allProjects: 'ټولې پروژې', allTypes: 'د عاید ټول ډولونه', allStatuses: 'ټول حالتونه', clear: 'فلټرونه پاکول' },
+  table: { income: 'د عاید نوم او سرچینه', type: 'ډول', amounts: 'اندازې او اسعار', receiver: 'ترلاسه کوونکی', reminder: 'د یادونې نېټه', status: 'حالت', actions: 'کړنې', paid: 'ورکړل شوی', due: 'سررسېدنه' },
   tabs: { general: 'د عاید معلومات', source: 'سرچینه او تخصیص' },
-  actions: { ...translations.en.actions, printReceipt: 'رسید چاپول' },
+  actions: { add: 'عاید زیاتول', view: 'تفصیل کتل', edit: 'عاید سمول', printReceipt: 'رسید چاپول', markPaid: 'بشپړه ورکړه ثبتول', delete: 'ثبت ړنګول', cancel: 'لغوه', create: 'عاید جوړول', save: 'بدلونونه ساتل', saving: 'ساتل کېږي...', close: 'تړل' },
+  form: { addTitle: 'عاید زیاتول', editTitle: 'عاید سمول', description: 'سرچینه، تړلي ریکارډونه او د تراکنش تړل شوي ارزښتونه ثبت کړئ.', paymentPreview: 'د ورکړې لنډیز', basePreview: 'بنسټیزه اندازه — {currency}', usdPreview: 'د ډالر معادل', derivedStatus: 'محاسبه شوی حالت' },
+  fields: { name: 'د عاید نوم', client: 'پېرودونکی', project: 'پروژه', contract: 'قرارداد', invoice: 'بل', incomeType: 'د عاید ډول', totalAmount: 'ټوله اندازه', paidAmount: 'ورکړل شوې اندازه', remainingAmount: 'پاتې اندازه', currency: 'اسعار', exchangeRate: 'د ډالر / افغانۍ د تبادلې نرخ', receivedBy: 'ترلاسه کوونکی', paymentMethod: 'د ورکړې طریقه', paymentDate: 'د ورکړې نېټه', notes: 'یادښت', paymentDetails: 'د ورکړې جزئیات', reminderDate: 'د یادونې نېټه', baseAmount: 'بنسټیزه اندازه', totalUsd: 'د ډالر معادل', status: 'حالت' },
+  placeholders: { client: 'تړلی پېرودونکی نشته', project: 'تړلې پروژه نشته', contract: 'تړلی قرارداد نشته', invoice: 'تړلی بل نشته', incomeType: 'د عاید ډول وټاکئ', receivedBy: 'ترلاسه کوونکی کارکوونکی وټاکئ', paymentMethod: 'د ورکړې طریقه وټاکئ', notes: 'د رسید اختیاري یادښت', paymentDetails: 'د ورکړې طریقه، مرجع یا داخلي یادښت' },
+  status: { PAID: 'ورکړل شوی', PARTIAL: 'یوه برخه', PENDING: 'په تمه' },
   print: {
     ...translations.en.print,
     title: 'د ورکړې رسمي رسید',

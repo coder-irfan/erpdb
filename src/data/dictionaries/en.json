@@ -933,7 +933,6 @@
       "description": "Choose a staff member and policy; the legal document snapshot is compiled when saved.",
       "templateHelpTitle": "Auto-filled Template Fields",
       "templateHelpSubtitle": "These fields will automatically populate from the staff member's profile when the contract is rendered:",
-      "legalClausesHelp": "Selected clauses are saved into the contract document snapshot.",
       "templateFields": {
         "staffName": "Employee Name",
         "tazkira": "National ID / Tazkira",
@@ -951,7 +950,6 @@
     },
     "durationHelper": {
       "title": "Renewal Term",
-      "helperText": "Choose a term or enter the end date manually.",
       "manualEndDate": "Manual end date",
       "invalidDuration": "invalid - use manual end date"
     },
@@ -2385,6 +2383,18 @@
       "emptyDescription": "Create your first policy to standardize staff contract terms.",
       "deleteTitle": "Delete Contract Policy",
       "deleteDescription": "Delete \"{name}\"? This action cannot be undone.",
+      "templateTokenGroups": {
+        "staff": "Staff and personal details",
+        "client-project": "Client and project details",
+        "contract-finance": "Contract, payment, and dates",
+        "organization": "Organization details"
+      },
+      "templateTokens": {
+        "name": "Full name", "first_name": "First name", "last_name": "Last name", "father_name": "Father's name", "tazkira": "National ID number", "position": "Position or role", "email": "Email address", "phone": "Phone number", "address": "Address", "join_date": "Joining date", "probation_period": "Probation period", "contract_period": "Employment period",
+        "company_name": "Company name", "contact_name": "Primary contact name", "client_email": "Client email", "client_phone": "Client phone", "client_address": "Client address", "tax_id": "Client tax ID", "project_name": "Project name", "project_code": "Project code", "project_area": "Project area", "project_sponsor": "Project sponsor", "project_manager": "Project manager", "project_start_date": "Project start date", "project_end_date": "Project end date",
+        "contract_number": "Contract number", "contract_title": "Contract title", "contract_type": "Contract type", "amount": "Contract amount", "monthly_salary": "Monthly salary", "base_salary": "Base salary", "currency": "Currency", "exchange_rate": "Exchange rate", "amount_base": "Base-currency salary", "notice_period": "Notice period", "payment_terms": "Payment terms", "start_date": "Contract start date", "end_date": "Contract end date", "signed_date": "Signature date", "created_date": "Created date",
+        "org_name": "Organization name", "org_address": "Organization address", "org_email": "Organization email", "org_phone": "Organization phone", "org_tax_id": "Organization tax ID", "signatory_name": "Authorized signatory", "signatory_title": "Signatory title"
+      },
       "fields": {
         "name": "Policy Name / Title",
         "namePlaceholder": "e.g., Standard Staff Employment Policy",
@@ -2923,7 +2933,6 @@
       "endDateHelp": "Calculated automatically from the selected duration.",
       "selectDurationHelp": "Select a start date and duration first.",
       "noActiveOptions": "No active options are available",
-      "legalClausesHelp": "Selected clauses are saved into the contract document snapshot.",
       "thirdPartySection": "Third-Party Details",
       "contractDetailsSection": "Contract Details",
       "financialStatusSection": "Financial & Status"
@@ -2984,7 +2993,6 @@
     },
     "durationHelper": {
       "title": "Renewal Term",
-      "helperText": "Choose a term or enter the end date manually.",
       "manualEndDate": "Manual end date",
       "invalidDuration": "invalid - use manual end date"
     },
@@ -3193,7 +3201,6 @@
       "phone": "Phone",
       "clientDetails": "Selected Client Details",
       "services": "Services / Items",
-      "servicesHelp": "Add each service or deliverable as a separate line.",
       "addService": "Add Service",
       "removeService": "Remove Service",
       "serviceName": "Service Name",
@@ -3266,7 +3273,6 @@
       "createTitle": "Create Invoice",
       "editTitle": "Edit Invoice",
       "description": "Generate and maintain an invoice against a client contract.",
-      "selectContractHelp": "Select a contract to populate the client.",
       "baseAmount": "Calculated base amount — {currency}"
     },
     "fields": {
@@ -3288,7 +3294,6 @@
     },
     "durationHelper": {
       "title": "Payment Term",
-      "helperText": "Choose a term or enter the due date manually.",
       "manualEndDate": "Manual due date",
       "invalidDuration": "invalid - use manual due date"
     },

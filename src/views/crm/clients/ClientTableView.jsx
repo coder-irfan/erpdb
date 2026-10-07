@@ -113,7 +113,7 @@ const ClientTableView = ({
             label: dictionary.table.emailPhone,
             render: client =>
               client.email || client.phone ? (
-                <QuickContact table email={client.email} phone={client.phone}>
+                <QuickContact table email={client.email} phone={client.phone} showMenuIndicator={false}>
                   {client.email && client.phone ? `${client.email} · ${client.phone}` : client.email || client.phone}
                 </QuickContact>
               ) : (
@@ -187,7 +187,7 @@ const ClientTableView = ({
                       <Tooltip title={[client.email, client.phone].filter(Boolean).join(' · ')}>
                         <Typography variant='body2' color='text.secondary' className='max-is-[260px]'>
                           {client.email || client.phone ? (
-                            <QuickContact table email={client.email} phone={client.phone} className='flex-col items-start gap-0'>
+                            <QuickContact table email={client.email} phone={client.phone} showMenuIndicator={false} className='flex-col items-start gap-0'>
                               {client.email && <span className='break-all'>{client.email}</span>}
                               {client.phone && (
                                 <bdi dir='ltr' className='phone-number inline-block'>

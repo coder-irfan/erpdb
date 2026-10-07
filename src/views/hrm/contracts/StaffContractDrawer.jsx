@@ -309,7 +309,6 @@ const StaffContractDrawer = ({ open, contract, options, locale, dictionary, onCl
                     <CustomTextField
                       {...params}
                       label={dictionary.fields.legalClauses}
-                      helperText={dictionary.drawer.legalClausesHelp}
                     />
                   )}
                 />

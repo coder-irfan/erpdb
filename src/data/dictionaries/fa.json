@@ -933,7 +933,6 @@
       "description": "کارمند و پالیسی را انتخاب کنید؛ نسخه سند قانونی هنگام ذخیره ساخته می‌شود.",
       "templateHelpTitle": "فیلدهای خودکار قالب",
       "templateHelpSubtitle": "هنگام نمایش قرارداد، این فیلدها به‌صورت خودکار از پروفایل کارمند تکمیل می‌شوند:",
-      "legalClausesHelp": "بندهای انتخاب‌شده در نسخه سند قرارداد ذخیره می‌شوند.",
       "templateFields": {
         "staffName": "نام کارمند",
         "tazkira": "تذکره / شناسه ملی",
@@ -951,7 +950,6 @@
     },
     "durationHelper": {
       "title": "مدت تمدید",
-      "helperText": "مدت را انتخاب کنید یا تاریخ پایان را دستی وارد کنید.",
       "manualEndDate": "تاریخ پایان دستی",
       "invalidDuration": "نامعتبر - از تاریخ پایان دستی استفاده کنید"
     },
@@ -2385,6 +2383,15 @@
       "emptyDescription": "برای معیاری‌سازی شرایط قرارداد، اولین پالیسی را ایجاد کنید.",
       "deleteTitle": "حذف پالیسی قرارداد",
       "deleteDescription": "آیا «{name}» حذف شود؟ این عمل قابل بازگشت نیست.",
+      "templateTokenGroups": {
+        "staff": "مشخصات کارمند و فردی", "client-project": "مشخصات مشتری و پروژه", "contract-finance": "قرارداد، پرداخت و تاریخ‌ها", "organization": "مشخصات سازمان"
+      },
+      "templateTokens": {
+        "name": "نام کامل", "first_name": "نام", "last_name": "نام خانوادگی", "father_name": "نام پدر", "tazkira": "شماره تذکره", "position": "بست یا نقش", "email": "آدرس ایمیل", "phone": "شماره تلفن", "address": "آدرس", "join_date": "تاریخ پیوستن", "probation_period": "دوره آزمایشی", "contract_period": "دوره استخدام",
+        "company_name": "نام شرکت", "contact_name": "نام تماس اصلی", "client_email": "ایمیل مشتری", "client_phone": "تلفن مشتری", "client_address": "آدرس مشتری", "tax_id": "شماره مالیاتی مشتری", "project_name": "نام پروژه", "project_code": "کد پروژه", "project_area": "منطقه پروژه", "project_sponsor": "حامی پروژه", "project_manager": "مدیر پروژه", "project_start_date": "تاریخ شروع پروژه", "project_end_date": "تاریخ پایان پروژه",
+        "contract_number": "شماره قرارداد", "contract_title": "عنوان قرارداد", "contract_type": "نوع قرارداد", "amount": "مبلغ قرارداد", "monthly_salary": "معاش ماهانه", "base_salary": "معاش پایه", "currency": "واحد پول", "exchange_rate": "نرخ تبادله", "amount_base": "معاش به ارز پایه", "notice_period": "مدت اطلاع", "payment_terms": "شرایط پرداخت", "start_date": "تاریخ شروع قرارداد", "end_date": "تاریخ پایان قرارداد", "signed_date": "تاریخ امضا", "created_date": "تاریخ ایجاد",
+        "org_name": "نام سازمان", "org_address": "آدرس سازمان", "org_email": "ایمیل سازمان", "org_phone": "تلفن سازمان", "org_tax_id": "شماره مالیاتی سازمان", "signatory_name": "امضاکننده مجاز", "signatory_title": "عنوان امضاکننده"
+      },
       "fields": {
         "name": "نام / عنوان پالیسی",
         "namePlaceholder": "مثلاً پالیسی معیاری استخدام کارمندان",
@@ -2923,7 +2930,6 @@
       "endDateHelp": "از مدت انتخاب‌شده خودکار محاسبه می‌شود.",
       "selectDurationHelp": "ابتدا تاریخ شروع و مدت را انتخاب کنید.",
       "noActiveOptions": "گزینه فعالی موجود نیست",
-      "legalClausesHelp": "بندهای انتخاب‌شده در نسخه سند قرارداد ذخیره می‌شوند.",
       "thirdPartySection": "جزئیات طرف سوم",
       "contractDetailsSection": "جزئیات قرارداد",
       "financialStatusSection": "مالی و وضعیت"
@@ -2984,7 +2990,6 @@
     },
     "durationHelper": {
       "title": "مدت تمدید",
-      "helperText": "مدت را انتخاب کنید یا تاریخ پایان را دستی وارد کنید.",
       "manualEndDate": "تاریخ پایان دستی",
       "invalidDuration": "نامعتبر - از تاریخ پایان دستی استفاده کنید"
     },
@@ -3193,7 +3198,6 @@
       "phone": "تلفن",
       "clientDetails": "جزئیات مشتری انتخاب‌شده",
       "services": "خدمات / اقلام",
-      "servicesHelp": "هر خدمت یا محصول را در یک ردیف جداگانه اضافه کنید.",
       "addService": "افزودن خدمت",
       "removeService": "حذف خدمت",
       "serviceName": "نام خدمت",
@@ -3266,7 +3270,6 @@
       "createTitle": "ایجاد صورتحساب",
       "editTitle": "ویرایش صورتحساب",
       "description": "صورتحساب قرارداد مشتری را ایجاد و مدیریت کنید.",
-      "selectContractHelp": "برای تکمیل مشتری، قرارداد را انتخاب کنید.",
       "baseAmount": "مبلغ پایه محاسبه‌شده — {currency}"
     },
     "fields": {
@@ -3288,7 +3291,6 @@
     },
     "durationHelper": {
       "title": "مدت پرداخت",
-      "helperText": "یک مدت را انتخاب کنید یا تاریخ سررسید را دستی وارد کنید.",
       "manualEndDate": "تاریخ سررسید دستی",
       "invalidDuration": "نامعتبر - از تاریخ سررسید دستی استفاده کنید"
     },
