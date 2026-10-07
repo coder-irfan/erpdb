@@ -204,6 +204,10 @@ const translations = {
 
 translations.fa = {
   ...translations.en,
+  empty: {
+    title: 'هیچ رکورد مصرف یافت نشد',
+    description: 'یک مصرف ثبت کنید یا جستجو و فلترهای فعلی را تغییر دهید.'
+  },
   metrics: { total: 'مجموع مصارف', project: 'مصارف پروژه', overhead: 'هزینه‌های عملیاتی', month: 'مصارف این ماه' },
   filters: { search: 'جستجوی مصارف', searchPlaceholder: 'جزئیات، پروژه یا نام کارمند...', type: 'نوع مصرف', project: 'پروژه', staff: 'مصرف‌شده توسط', allTypes: 'همه انواع مصرف', allProjects: 'همه پروژه‌ها', allStaff: 'همه کارمندان', clear: 'پاک‌کردن فلترها' },
   table: { details: 'جزئیات و رسید', type: 'نوع', scope: 'محدوده و مصرف‌کننده', date: 'تاریخ مصرف', quantity: 'تعداد و قیمت واحد', subtotal: 'جمع جزء و ارز', actions: 'عملیات', status: 'وضعیت تأیید' },
@@ -240,6 +244,10 @@ translations.fa = {
 }
 translations.ps = {
   ...translations.en,
+  empty: {
+    title: 'د لګښت هېڅ ریکارډ ونه موندل شو',
+    description: 'یو لګښت ثبت کړئ یا اوسنۍ لټون او فلټرونه بدل کړئ.'
+  },
   metrics: { total: 'ټول لګښتونه', project: 'د پروژې لګښتونه', overhead: 'عملي لګښتونه', month: 'د دې میاشتې لګښت' },
   filters: { search: 'لګښتونه لټول', searchPlaceholder: 'تفصیل، پروژه یا د کارکوونکي نوم...', type: 'د لګښت ډول', project: 'پروژه', staff: 'لګښت کوونکی', allTypes: 'د لګښت ټول ډولونه', allProjects: 'ټولې پروژې', allStaff: 'ټول کارکوونکي', clear: 'فلټرونه پاکول' },
   table: { details: 'تفصیل او رسید', type: 'ډول', scope: 'ساحه او لګښت کوونکی', date: 'د لګښت نېټه', quantity: 'شمېر او د واحد بیه', subtotal: 'فرعي ټول او اسعار', actions: 'کړنې', status: 'د تایید حالت' },

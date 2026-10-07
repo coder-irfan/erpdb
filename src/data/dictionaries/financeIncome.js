@@ -179,6 +179,10 @@ const translations = {
 
 translations.fa = {
   ...translations.en,
+  empty: {
+    title: 'هیچ رکورد عاید یافت نشد',
+    description: 'یک رکورد عاید اضافه کنید یا جستجو و فلترهای فعلی را تغییر دهید.'
+  },
   metrics: { totalIncome: 'مجموع عاید', totalCollected: 'مجموع دریافت‌شده', pendingReceivables: 'مطالبات در انتظار', overdueReceivables: 'مطالبات تأخیری' },
   filters: { ...translations.en.filters, search: 'جستجوی عاید', searchPlaceholder: 'نام، پرداخت، مشتری یا پروژه...', client: 'مشتری', project: 'پروژه', type: 'نوع عاید', status: 'وضعیت', allClients: 'همه مشتریان', allProjects: 'همه پروژه‌ها', allTypes: 'همه انواع عاید', allStatuses: 'همه وضعیت‌ها', clear: 'پاک‌کردن فلترها' },
   table: { income: 'نام و منبع عاید', type: 'نوع', amounts: 'مبالغ و ارز', receiver: 'دریافت‌کننده', reminder: 'تاریخ یادآوری', status: 'وضعیت', actions: 'عملیات', paid: 'پرداخت‌شده', due: 'سررسید' },
@@ -222,6 +226,10 @@ translations.fa = {
 }
 translations.ps = {
   ...translations.en,
+  empty: {
+    title: 'د عاید هېڅ ریکارډ ونه موندل شو',
+    description: 'د عاید یو ریکارډ اضافه کړئ یا اوسنۍ لټون او فلټرونه بدل کړئ.'
+  },
   metrics: { totalIncome: 'ټول عاید', totalCollected: 'ټول ترلاسه شوی', pendingReceivables: 'د ترلاسه کولو په تمه', overdueReceivables: 'ناوخته ترلاسه کېدونکې پیسې' },
   filters: { ...translations.en.filters, search: 'عاید لټول', searchPlaceholder: 'نوم، ورکړه، پېرودونکی یا پروژه...', client: 'پېرودونکی', project: 'پروژه', type: 'د عاید ډول', status: 'حالت', allClients: 'ټول پېرودونکي', allProjects: 'ټولې پروژې', allTypes: 'د عاید ټول ډولونه', allStatuses: 'ټول حالتونه', clear: 'فلټرونه پاکول' },
   table: { income: 'د عاید نوم او سرچینه', type: 'ډول', amounts: 'اندازې او اسعار', receiver: 'ترلاسه کوونکی', reminder: 'د یادونې نېټه', status: 'حالت', actions: 'کړنې', paid: 'ورکړل شوی', due: 'سررسېدنه' },
