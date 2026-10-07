@@ -34,7 +34,7 @@ const TextFieldStyled = styled(TextField)(({ theme }) => ({
   },
   '.locale-fa &, .locale-ps &': {
     '& .MuiInputLabel-root': {
-      lineHeight: 1.353
+      lineHeight: 1.45
     }
   },
   '& .MuiInputBase-root': {
