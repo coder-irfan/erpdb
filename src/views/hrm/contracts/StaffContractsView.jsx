@@ -514,14 +514,12 @@ const StaffContractsView = ({
         open={Boolean(terminationTarget)}
         onClose={busyId ? undefined : () => setTerminationTarget(null)}
         fullWidth
-        maxWidth='sm'
+        maxWidth='xs'
         PaperProps={{ className: 'form-dialog-paper' }}
       >
         <DialogTitle>{dictionary.termination.title}</DialogTitle>
         <DialogContent className='form-dialog-grid grid grid-cols-12 gap-4 pt-2'>
-          <Typography color='text.secondary'>
-            {dictionary.termination.description}
-          </Typography>
+          <Typography color='text.secondary'>{dictionary.termination.description}</Typography>
           <NativeDateTimeInput
             locale={locale}
             label={dictionary.fields.terminationDate}
@@ -558,7 +556,10 @@ const StaffContractsView = ({
               })
             }
           >
-            <LoadingButtonContent loading={busyId === terminationTarget?.contract.id} loadingLabel={dictionary.actions.saving}>
+            <LoadingButtonContent
+              loading={busyId === terminationTarget?.contract.id}
+              loadingLabel={dictionary.actions.saving}
+            >
               {dictionary.termination.confirm}
             </LoadingButtonContent>
           </Button>

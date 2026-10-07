@@ -435,7 +435,7 @@ const ContractOptionsView = ({
         open={Boolean(formCategory)}
         onClose={loading ? undefined : resetForm}
         fullWidth
-        maxWidth='sm'
+        maxWidth='xs'
         PaperProps={{ className: 'form-dialog-paper options-compact-form' }}
       >
         <DialogTitle className='flex items-center justify-between gap-4'>

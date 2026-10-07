@@ -72,7 +72,7 @@ const InvoicePaymentDialog = ({ open, invoice, paymentMethods, locale, dictionar
       open={open}
       onClose={isSubmitting ? undefined : onClose}
       fullWidth
-      maxWidth='sm'
+      maxWidth='xs'
       PaperProps={{ className: 'form-dialog-paper w-[calc(100%-32px)] max-w-[500px]' }}
     >
       <DialogTitle>{dictionary.payment.title}</DialogTitle>

@@ -31,9 +31,7 @@ import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
 
 import tableStyles from '@core/styles/table.module.css'
 
-const SECTIONS = [
-  { category: 'LEAD_SOURCE', key: 'sources', icon: 'tabler-affiliate' }
-]
+const SECTIONS = [{ category: 'LEAD_SOURCE', key: 'sources', icon: 'tabler-affiliate' }]
 
 const localeMap = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
 
@@ -186,9 +184,25 @@ const CrmLeadOptionsView = ({ initialData, canWrite, canDelete, locale, dictiona
   const renderActions = option => (
     <EntityActionsMenu
       actions={[
-        canWrite && { label: managementDictionary.common.edit, icon: 'tabler-edit', disabled: busyId === option.id, onClick: () => openEdit(option) },
-        canWrite && { label: option.is_active ? dictionary.common.deactivate : dictionary.common.activate, icon: option.is_active ? 'tabler-toggle-right' : 'tabler-toggle-left', disabled: busyId === option.id, onClick: () => toggle(option) },
-        canDelete && { label: managementDictionary.common.delete, icon: 'tabler-trash', color: 'error', disabled: busyId === option.id, onClick: () => setDeleteTarget(option) }
+        canWrite && {
+          label: managementDictionary.common.edit,
+          icon: 'tabler-edit',
+          disabled: busyId === option.id,
+          onClick: () => openEdit(option)
+        },
+        canWrite && {
+          label: option.is_active ? dictionary.common.deactivate : dictionary.common.activate,
+          icon: option.is_active ? 'tabler-toggle-right' : 'tabler-toggle-left',
+          disabled: busyId === option.id,
+          onClick: () => toggle(option)
+        },
+        canDelete && {
+          label: managementDictionary.common.delete,
+          icon: 'tabler-trash',
+          color: 'error',
+          disabled: busyId === option.id,
+          onClick: () => setDeleteTarget(option)
+        }
       ]}
       moreActionsLabel={dictionary.common.actions}
     />
@@ -221,12 +235,21 @@ const CrmLeadOptionsView = ({ initialData, canWrite, canDelete, locale, dictiona
             getMobileRowId={option => option.id}
             renderMobilePrimary={option => (
               <div className='min-is-0'>
-                <Typography className='truncate font-medium' color='text.primary'>{option.name}</Typography>
-                <Typography variant='body2' color='text.secondary' className='line-clamp-2'>{option.description || '-'}</Typography>
+                <Typography className='truncate font-medium' color='text.primary'>
+                  {option.name}
+                </Typography>
+                <Typography variant='body2' color='text.secondary' className='line-clamp-2'>
+                  {option.description || '-'}
+                </Typography>
               </div>
             )}
             renderMobileStatus={option => (
-              <Chip size='small' variant='tonal' color={option.is_active ? 'success' : 'secondary'} label={option.is_active ? dictionary.common.active : dictionary.common.inactive} />
+              <Chip
+                size='small'
+                variant='tonal'
+                color={option.is_active ? 'success' : 'secondary'}
+                label={option.is_active ? dictionary.common.active : dictionary.common.inactive}
+              />
             )}
             renderMobileActions={renderActions}
             mobileMetadata={[
@@ -236,66 +259,75 @@ const CrmLeadOptionsView = ({ initialData, canWrite, canDelete, locale, dictiona
                 render: option => formatDate(option.created_at, locale)
               }
             ]}
-            emptyState={{ icon: section.icon, title: dictionary.common.empty, actionLabel: canWrite ? dictionary.common.create : undefined, onAction: canWrite ? () => openCreate(section.category) : undefined }}
+            emptyState={{
+              icon: section.icon,
+              title: dictionary.common.empty,
+              actionLabel: canWrite ? dictionary.common.create : undefined,
+              onAction: canWrite ? () => openCreate(section.category) : undefined
+            }}
           >
             <div className='overflow-x-auto'>
-            <table className={tableStyles.table}>
-              <thead>
-                <tr>
-                  <th>{dictionary.common.name}</th>
-                  <th>{dictionary.common.description}</th>
-                  <th>{dictionary.common.status}</th>
-                  <th title={managementDictionary.common.createdDate}>{managementDictionary.common.createdDate}</th>
-                  <th className='text-end'>{dictionary.common.actions}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data[section.category].length === 0 ? (
-                  <TableEmptyStateRow
-                    colSpan={5}
-                    icon={section.icon}
-                    title={dictionary.common.empty}
-                    actionLabel={canWrite ? dictionary.common.create : null}
-                    onAction={canWrite ? () => openCreate(section.category) : null}
-                  />
-                ) : (
-                  data[section.category].map(option => (
-                    <tr key={option.id}>
-                      <td>
-                        <Typography className='font-medium' color='text.primary'>
-                          {option.name}
-                        </Typography>
-                      </td>
-                      <td>
-                        <Tooltip title={option.description || managementDictionary.common.noDescription}>
-                          <Typography color='text.secondary' className='max-is-[440px] truncate'>
-                            {option.description || managementDictionary.common.noDescription}
+              <table className={tableStyles.table}>
+                <thead>
+                  <tr>
+                    <th>{dictionary.common.name}</th>
+                    <th>{dictionary.common.description}</th>
+                    <th>{dictionary.common.status}</th>
+                    <th title={managementDictionary.common.createdDate}>{managementDictionary.common.createdDate}</th>
+                    <th className='text-end'>{dictionary.common.actions}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data[section.category].length === 0 ? (
+                    <TableEmptyStateRow
+                      colSpan={5}
+                      icon={section.icon}
+                      title={dictionary.common.empty}
+                      actionLabel={canWrite ? dictionary.common.create : null}
+                      onAction={canWrite ? () => openCreate(section.category) : null}
+                    />
+                  ) : (
+                    data[section.category].map(option => (
+                      <tr key={option.id}>
+                        <td>
+                          <Typography className='font-medium' color='text.primary'>
+                            {option.name}
                           </Typography>
-                        </Tooltip>
-                      </td>
-                      <td>
-                        <Chip
-                          size='small'
-                          variant='tonal'
-                          color={option.is_active ? 'success' : 'secondary'}
-                          label={option.is_active ? dictionary.common.active : dictionary.common.inactive}
-                        />
-                      </td>
-                      <td>{formatDate(option.created_at, locale)}</td>
-                      <td className='text-end'>
-                        {renderActions(option)}
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
+                        </td>
+                        <td>
+                          <Tooltip title={option.description || managementDictionary.common.noDescription}>
+                            <Typography color='text.secondary' className='max-is-[440px] truncate'>
+                              {option.description || managementDictionary.common.noDescription}
+                            </Typography>
+                          </Tooltip>
+                        </td>
+                        <td>
+                          <Chip
+                            size='small'
+                            variant='tonal'
+                            color={option.is_active ? 'success' : 'secondary'}
+                            label={option.is_active ? dictionary.common.active : dictionary.common.inactive}
+                          />
+                        </td>
+                        <td>{formatDate(option.created_at, locale)}</td>
+                        <td className='text-end'>{renderActions(option)}</td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
             </div>
           </ResponsiveDataTable>
         </Card>
       ))}
 
-      <Dialog open={Boolean(category)} onClose={closeForm} fullWidth maxWidth='sm' PaperProps={{ className: 'form-dialog-paper options-compact-form' }}>
+      <Dialog
+        open={Boolean(category)}
+        onClose={closeForm}
+        fullWidth
+        maxWidth='xs'
+        PaperProps={{ className: 'form-dialog-paper options-compact-form' }}
+      >
         <DialogTitle>{editingOption ? managementDictionary.common.edit : dictionary.common.add}</DialogTitle>
         <DialogContent dividers className='form-dialog-grid grid grid-cols-12 gap-4'>
           <CustomTextField

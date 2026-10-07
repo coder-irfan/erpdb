@@ -179,9 +179,25 @@ const InventoryCategoriesView = ({ locale, dictionary, canWrite, canDelete }) =>
   const renderActions = option => (
     <EntityActionsMenu
       actions={[
-        canWrite && { label: dictionary.categoryActions.edit, icon: 'tabler-edit', disabled: busyId === option.id, onClick: () => openForm(option) },
-        canWrite && { label: option.is_active ? dictionary.categoryActions.deactivate : dictionary.categoryActions.activate, icon: option.is_active ? 'tabler-toggle-right' : 'tabler-toggle-left', disabled: busyId === option.id, onClick: () => toggle(option) },
-        canDelete && { label: dictionary.categoryActions.delete, icon: 'tabler-trash', color: 'error', disabled: busyId === option.id, onClick: () => setDeleteTarget(option) }
+        canWrite && {
+          label: dictionary.categoryActions.edit,
+          icon: 'tabler-edit',
+          disabled: busyId === option.id,
+          onClick: () => openForm(option)
+        },
+        canWrite && {
+          label: option.is_active ? dictionary.categoryActions.deactivate : dictionary.categoryActions.activate,
+          icon: option.is_active ? 'tabler-toggle-right' : 'tabler-toggle-left',
+          disabled: busyId === option.id,
+          onClick: () => toggle(option)
+        },
+        canDelete && {
+          label: dictionary.categoryActions.delete,
+          icon: 'tabler-trash',
+          color: 'error',
+          disabled: busyId === option.id,
+          onClick: () => setDeleteTarget(option)
+        }
       ]}
       moreActionsLabel={dictionary.table.actions}
     />
@@ -211,72 +227,91 @@ const InventoryCategoriesView = ({ locale, dictionary, canWrite, canDelete }) =>
         renderMobilePrimary={option => (
           <div className='min-is-0'>
             <Typography className='truncate font-medium'>{option.label}</Typography>
-            <Typography color='text.secondary' className='line-clamp-2'>{option.description || '-'}</Typography>
+            <Typography color='text.secondary' className='line-clamp-2'>
+              {option.description || '-'}
+            </Typography>
           </div>
         )}
         renderMobileStatus={option => (
-          <Chip size='small' variant='tonal' color={option.is_active ? 'success' : 'secondary'} label={option.is_active ? dictionary.categoryStatus.active : dictionary.categoryStatus.inactive} />
+          <Chip
+            size='small'
+            variant='tonal'
+            color={option.is_active ? 'success' : 'secondary'}
+            label={option.is_active ? dictionary.categoryStatus.active : dictionary.categoryStatus.inactive}
+          />
         )}
         renderMobileActions={renderActions}
-        mobileMetadata={[{ id: 'created', label: dictionary.table.createdAt, render: option => formatDate(option.created_at, locale) }]}
-        emptyState={{ icon: 'tabler-category', title: dictionary.categoryEmpty.title, description: dictionary.categoryEmpty.description, actionLabel: canWrite ? dictionary.categoryActions.add : undefined, onAction: canWrite ? () => openForm(null) : undefined }}
+        mobileMetadata={[
+          { id: 'created', label: dictionary.table.createdAt, render: option => formatDate(option.created_at, locale) }
+        ]}
+        emptyState={{
+          icon: 'tabler-category',
+          title: dictionary.categoryEmpty.title,
+          description: dictionary.categoryEmpty.description,
+          actionLabel: canWrite ? dictionary.categoryActions.add : undefined,
+          onAction: canWrite ? () => openForm(null) : undefined
+        }}
       >
         <div className='no-scrollbar overflow-x-auto'>
-        <table className={tableStyles.table}>
-          <thead>
-            <tr>
-              <th>{dictionary.fields.category}</th>
-              <th>{dictionary.categoryForm.description}</th>
-              <th>{dictionary.fields.status}</th>
-              <th>{dictionary.table.createdAt}</th>
-              <th className='text-end'>{dictionary.table.actions}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
-              <TableSkeletonRows columns={5} />
-            ) : visibleOptions.length === 0 ? (
-              <TableEmptyStateRow
-                colSpan={5}
-                icon='tabler-category'
-                title={dictionary.categoryEmpty.title}
-                description={dictionary.categoryEmpty.description}
-                actionLabel={canWrite ? dictionary.categoryActions.add : null}
-                onAction={canWrite ? () => openForm(null) : null}
-              />
-            ) : (
-              visibleOptions.map(option => (
-                <tr key={option.id}>
-                  <td>
-                    <Typography className='font-medium'>{option.label}</Typography>
-                  </td>
-                  <td>
-                    <Tooltip title={option.description || '-'}>
-                    <Typography color='text.secondary' className='max-is-[440px] truncate'>
-                      {option.description || '-'}
-                    </Typography>
-                    </Tooltip>
-                  </td>
-                  <td>
-                    <Chip
-                      size='small'
-                      variant='tonal'
-                      color={option.is_active ? 'success' : 'secondary'}
-                      label={option.is_active ? dictionary.categoryStatus.active : dictionary.categoryStatus.inactive}
-                    />
-                  </td>
-                  <td className='whitespace-nowrap'>{formatDate(option.created_at, locale)}</td>
-                  <td className='text-end'>
-                    {renderActions(option)}
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+          <table className={tableStyles.table}>
+            <thead>
+              <tr>
+                <th>{dictionary.fields.category}</th>
+                <th>{dictionary.categoryForm.description}</th>
+                <th>{dictionary.fields.status}</th>
+                <th>{dictionary.table.createdAt}</th>
+                <th className='text-end'>{dictionary.table.actions}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {loading ? (
+                <TableSkeletonRows columns={5} />
+              ) : visibleOptions.length === 0 ? (
+                <TableEmptyStateRow
+                  colSpan={5}
+                  icon='tabler-category'
+                  title={dictionary.categoryEmpty.title}
+                  description={dictionary.categoryEmpty.description}
+                  actionLabel={canWrite ? dictionary.categoryActions.add : null}
+                  onAction={canWrite ? () => openForm(null) : null}
+                />
+              ) : (
+                visibleOptions.map(option => (
+                  <tr key={option.id}>
+                    <td>
+                      <Typography className='font-medium'>{option.label}</Typography>
+                    </td>
+                    <td>
+                      <Tooltip title={option.description || '-'}>
+                        <Typography color='text.secondary' className='max-is-[440px] truncate'>
+                          {option.description || '-'}
+                        </Typography>
+                      </Tooltip>
+                    </td>
+                    <td>
+                      <Chip
+                        size='small'
+                        variant='tonal'
+                        color={option.is_active ? 'success' : 'secondary'}
+                        label={option.is_active ? dictionary.categoryStatus.active : dictionary.categoryStatus.inactive}
+                      />
+                    </td>
+                    <td className='whitespace-nowrap'>{formatDate(option.created_at, locale)}</td>
+                    <td className='text-end'>{renderActions(option)}</td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
         </div>
       </ResponsiveDataTable>
-      <Dialog open={formOpen} onClose={closeForm} fullWidth maxWidth='sm' PaperProps={{ className: 'form-dialog-paper options-compact-form' }}>
+      <Dialog
+        open={formOpen}
+        onClose={closeForm}
+        fullWidth
+        maxWidth='xs'
+        PaperProps={{ className: 'form-dialog-paper options-compact-form' }}
+      >
         <DialogTitle>{editing ? dictionary.categoryForm.editTitle : dictionary.categoryForm.addTitle}</DialogTitle>
         <DialogContent dividers className='form-dialog-grid grid grid-cols-12 gap-4'>
           <CustomTextField

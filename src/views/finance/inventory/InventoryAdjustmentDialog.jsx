@@ -16,12 +16,7 @@ import { toast } from 'sonner'
 import CustomTextField from '@core/components/mui/TextField'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
 
-const STOCK_OUT_REASONS = [
-  'ASSIGNED_TO_STAFF',
-  'CLIENT_PROJECT',
-  'INTERNAL_OFFICE_USE',
-  'DAMAGED_LOST_WRITTEN_OFF'
-]
+const STOCK_OUT_REASONS = ['ASSIGNED_TO_STAFF', 'CLIENT_PROJECT', 'INTERNAL_OFFICE_USE', 'DAMAGED_LOST_WRITTEN_OFF']
 
 const interpolate = (message, values) =>
   Object.entries(values).reduce((result, [key, value]) => result.replace(`{${key}}`, String(value)), message)
@@ -158,13 +153,20 @@ const InventoryAdjustmentDialog = ({ open, item, options, locale, dictionary, on
         </Typography>
         <div className='grid grid-cols-12 gap-3 rounded bg-actionHover p-3 [&>*]:col-span-12 sm:[&>*]:col-span-6'>
           <div>
-            <Typography variant='caption' color='text.secondary'>{dictionary.fields.currentStock}</Typography>
+            <Typography variant='caption' color='text.secondary'>
+              {dictionary.fields.currentStock}
+            </Typography>
             <Typography variant='h6'>{item?.quantity_in_stock || 0}</Typography>
           </div>
           <div>
-            <Typography variant='caption' color='text.secondary'>{dictionary.adjust.resultingStock}</Typography>
+            <Typography variant='caption' color='text.secondary'>
+              {dictionary.adjust.resultingStock}
+            </Typography>
             <Typography variant='h6'>
-              {Math.max(0, Number(item?.quantity_in_stock || 0) + (direction === 'OUT' ? -1 : 1) * (Number(quantity) || 0))}
+              {Math.max(
+                0,
+                Number(item?.quantity_in_stock || 0) + (direction === 'OUT' ? -1 : 1) * (Number(quantity) || 0)
+              )}
             </Typography>
           </div>
         </div>
@@ -179,8 +181,14 @@ const InventoryAdjustmentDialog = ({ open, item, options, locale, dictionary, on
             }
           }}
         >
-          <ToggleButton value='IN'><i className='tabler-package-import mie-2' />{dictionary.adjust.stockIn}</ToggleButton>
-          <ToggleButton value='OUT'><i className='tabler-package-export mie-2' />{dictionary.adjust.stockOut}</ToggleButton>
+          <ToggleButton value='IN'>
+            <i className='tabler-package-import mie-2' />
+            {dictionary.adjust.stockIn}
+          </ToggleButton>
+          <ToggleButton value='OUT'>
+            <i className='tabler-package-export mie-2' />
+            {dictionary.adjust.stockOut}
+          </ToggleButton>
         </ToggleButtonGroup>
         <CustomTextField
           autoFocus
@@ -198,7 +206,11 @@ const InventoryAdjustmentDialog = ({ open, item, options, locale, dictionary, on
           inputProps={{ inputMode: 'numeric', pattern: '[1-9][0-9]*' }}
         />
         {direction === 'IN' ? (
-          <CustomTextField label={dictionary.adjust.vendor} value={sourceVendor} onChange={event => setSourceVendor(event.target.value)} />
+          <CustomTextField
+            label={dictionary.adjust.vendor}
+            value={sourceVendor}
+            onChange={event => setSourceVendor(event.target.value)}
+          />
         ) : (
           <>
             <CustomTextField
@@ -212,7 +224,11 @@ const InventoryAdjustmentDialog = ({ open, item, options, locale, dictionary, on
                 setError(null)
               }}
             >
-              {STOCK_OUT_REASONS.map(value => <MenuItem key={value} value={value}>{dictionary.adjust.reasons[value]}</MenuItem>)}
+              {STOCK_OUT_REASONS.map(value => (
+                <MenuItem key={value} value={value}>
+                  {dictionary.adjust.reasons[value]}
+                </MenuItem>
+              ))}
             </CustomTextField>
             {reason === 'ASSIGNED_TO_STAFF' && (
               <CustomTextField
@@ -227,7 +243,9 @@ const InventoryAdjustmentDialog = ({ open, item, options, locale, dictionary, on
                 helperText={error?.field === 'staff' ? error.message : ''}
               >
                 {(options.staff || []).map(staff => (
-                  <MenuItem key={staff.id} value={staff.id}>{staff.full_name} · {staff.position || dictionary.adjust.staff}</MenuItem>
+                  <MenuItem key={staff.id} value={staff.id}>
+                    {staff.full_name} · {staff.position || dictionary.adjust.staff}
+                  </MenuItem>
                 ))}
               </CustomTextField>
             )}
@@ -244,8 +262,16 @@ const InventoryAdjustmentDialog = ({ open, item, options, locale, dictionary, on
                 error={error?.field === 'project'}
                 helperText={error?.field === 'project' ? error.message : ''}
               >
-                {loadingProjects && <MenuItem value='' disabled>{dictionary.adjust.loadingProjects}</MenuItem>}
-                {!loadingProjects && !projects.length && <MenuItem value='' disabled>{dictionary.adjust.noProjects}</MenuItem>}
+                {loadingProjects && (
+                  <MenuItem value='' disabled>
+                    {dictionary.adjust.loadingProjects}
+                  </MenuItem>
+                )}
+                {!loadingProjects && !projects.length && (
+                  <MenuItem value='' disabled>
+                    {dictionary.adjust.noProjects}
+                  </MenuItem>
+                )}
                 {projects.map(project => (
                   <MenuItem key={project.id} value={project.id}>
                     {project.client.company_name} · {project.project_code} · {project.title}
@@ -264,9 +290,13 @@ const InventoryAdjustmentDialog = ({ open, item, options, locale, dictionary, on
         />
       </DialogContent>
       <DialogActions className='gap-2 p-5'>
-        <Button variant='tonal' color='secondary' disabled={saving} onClick={onClose}>{dictionary.actions.cancel}</Button>
+        <Button variant='tonal' color='secondary' disabled={saving} onClick={onClose}>
+          {dictionary.actions.cancel}
+        </Button>
         <Button variant='contained' disabled={saving} onClick={submit}>
-          <LoadingButtonContent loading={saving} loadingLabel={dictionary.actions.saving}>{dictionary.adjust.record}</LoadingButtonContent>
+          <LoadingButtonContent loading={saving} loadingLabel={dictionary.actions.saving}>
+            {dictionary.adjust.record}
+          </LoadingButtonContent>
         </Button>
       </DialogActions>
     </Dialog>

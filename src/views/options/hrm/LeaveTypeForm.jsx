@@ -18,7 +18,13 @@ import { createOption, updateOption } from '@/actions/options'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
 import { createOptionSchema } from '@/schemas/options'
 
-const DEFAULT_VALUES = { name: '', category: 'LEAVE_TYPE', description: '', is_active: true, allowed_days_per_year: '18' }
+const DEFAULT_VALUES = {
+  name: '',
+  category: 'LEAVE_TYPE',
+  description: '',
+  is_active: true,
+  allowed_days_per_year: '18'
+}
 
 const LeaveTypeForm = ({ open, option, locale, dictionary, onClose, onSaved }) => {
   const {
@@ -69,7 +75,13 @@ const LeaveTypeForm = ({ open, option, locale, dictionary, onClose, onSaved }) =
   }
 
   return (
-    <Dialog open={open} onClose={closeForm} fullWidth maxWidth='sm' PaperProps={{ className: 'form-dialog-paper options-compact-form' }}>
+    <Dialog
+      open={open}
+      onClose={closeForm}
+      fullWidth
+      maxWidth='xs'
+      PaperProps={{ className: 'form-dialog-paper options-compact-form' }}
+    >
       <form onSubmit={handleSubmit(submitForm)} noValidate>
         <input type='hidden' {...register('category')} />
         <DialogTitle>{option ? dictionary.leaveTypes.editTitle : dictionary.leaveTypes.addTitle}</DialogTitle>

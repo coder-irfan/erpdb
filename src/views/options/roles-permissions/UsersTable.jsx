@@ -150,20 +150,22 @@ const UsersTable = ({
             disabled: protectedUser || busyUserId === user.id,
             onClick: () => openRoleDialog(user)
           },
-          capabilities.usersRevokeInvitation && user.status === 'PENDING_ACTIVATION' && {
-            label: translations.revokeInvitation,
-            icon: 'tabler-mail-x',
-            color: 'error',
-            disabled: protectedUser || busyUserId === user.id,
-            onClick: () => setConfirmAction({ type: 'revoke', user })
-          },
-          capabilities.usersRemoveAccess && user.status !== 'PENDING_ACTIVATION' && {
-            label: translations.removeUserAccess,
-            icon: 'tabler-user-x',
-            color: 'error',
-            disabled: protectedUser || busyUserId === user.id,
-            onClick: () => setConfirmAction({ type: 'remove', user })
-          }
+          capabilities.usersRevokeInvitation &&
+            user.status === 'PENDING_ACTIVATION' && {
+              label: translations.revokeInvitation,
+              icon: 'tabler-mail-x',
+              color: 'error',
+              disabled: protectedUser || busyUserId === user.id,
+              onClick: () => setConfirmAction({ type: 'revoke', user })
+            },
+          capabilities.usersRemoveAccess &&
+            user.status !== 'PENDING_ACTIVATION' && {
+              label: translations.removeUserAccess,
+              icon: 'tabler-user-x',
+              color: 'error',
+              disabled: protectedUser || busyUserId === user.id,
+              onClick: () => setConfirmAction({ type: 'remove', user })
+            }
         ]}
         statusOptions={
           capabilities.usersChangeStatus && currentStatusIsSelectable
@@ -194,14 +196,16 @@ const UsersTable = ({
               className='is-full sm:is-[300px]'
               slotProps={{ input: { startAdornment: <i className='tabler-search text-textSecondary' /> } }}
             />
-            {capabilities.usersInvite && <Button
-              variant='contained'
-              startIcon={<i className='tabler-user-plus' />}
-              onClick={onInvite}
-              className='is-full sm:is-auto'
-            >
-              {translations.inviteUser}
-            </Button>}
+            {capabilities.usersInvite && (
+              <Button
+                variant='contained'
+                startIcon={<i className='tabler-user-plus' />}
+                onClick={onInvite}
+                className='is-full sm:is-auto'
+              >
+                {translations.inviteUser}
+              </Button>
+            )}
           </div>
         </CardContent>
         <ResponsiveDataTable
@@ -347,7 +351,7 @@ const UsersTable = ({
         open={Boolean(roleUser)}
         onClose={closeRoleDialog}
         fullWidth
-        maxWidth='sm'
+        maxWidth='xs'
         PaperProps={{ className: 'form-dialog-paper options-compact-form' }}
       >
         <DialogTitle>{translations.editUserRole}</DialogTitle>

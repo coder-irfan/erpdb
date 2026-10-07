@@ -61,7 +61,7 @@ const PaymentMethod = ({ open, setOpen }) => {
       fullWidth
       open={open}
       onClose={() => setOpen(false)}
-      maxWidth='sm'
+      maxWidth='xs'
       scroll='body'
       closeAfterTransition={false}
       sx={{ '& .MuiDialog-paper': { overflow: 'visible' } }}
