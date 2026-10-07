@@ -198,7 +198,9 @@ const LeaveTypeTable = ({ initialResult, initialError, canCreate, canUpdate, can
           getMobileRowId={option => option.id}
           renderMobilePrimary={option => (
             <div className='min-is-0'>
-              <Typography color='text.primary' className='truncate font-medium'>{option.name}</Typography>
+              <Typography color='text.primary' className='truncate font-medium'>
+                {option.name}
+              </Typography>
               <Typography variant='body2' color='text.secondary' className='line-clamp-2'>
                 {option.description || dictionary.common.noDescription}
               </Typography>
@@ -234,69 +236,67 @@ const LeaveTypeTable = ({ initialResult, initialError, canCreate, canUpdate, can
           }}
         >
           <div className='overflow-x-auto'>
-          <table className={tableStyles.table}>
-            <thead>
-              <tr>
-                <th>{dictionary.leaveTypes.table.title}</th>
-                <th>{dictionary.leaveTypes.table.description}</th>
-                <th>{dictionary.leaveTypes.table.yearlyAllowance}</th>
-                <th>{dictionary.common.status}</th>
-                <th>{dictionary.common.createdDate}</th>
-                <th className='text-end'>{dictionary.common.actions}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? (
-                <TableSkeletonRows columns={6} />
-              ) : options.length === 0 ? (
-                <TableEmptyStateRow
-                  colSpan={6}
-                  icon='tabler-calendar-off'
-                  title={dictionary.leaveTypes.emptyTitle}
-                  description={dictionary.leaveTypes.emptyDescription}
-                  actionLabel={canCreate ? dictionary.leaveTypes.addFirst : null}
-                  onAction={
-                    canCreate
-                      ? () => {
-                          setEditingOption(null)
-                          setFormOpen(true)
-                        }
-                      : null
-                  }
-                />
-              ) : (
-                options.map(option => (
-                  <tr key={option.id}>
-                    <td>
-                      <Typography color='text.primary' className='min-is-[210px] font-medium'>
-                        {option.name}
-                      </Typography>
-                    </td>
-                    <td>
-                      <Tooltip title={option.description || dictionary.common.noDescription}>
-                        <Typography color='text.secondary' className='max-is-[440px] truncate'>
-                          {option.description || dictionary.common.noDescription}
+            <table className={tableStyles.table}>
+              <thead>
+                <tr>
+                  <th>{dictionary.leaveTypes.table.title}</th>
+                  <th>{dictionary.leaveTypes.table.description}</th>
+                  <th>{dictionary.leaveTypes.table.yearlyAllowance}</th>
+                  <th>{dictionary.common.status}</th>
+                  <th>{dictionary.common.createdDate}</th>
+                  <th className='text-end'>{dictionary.common.actions}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {loading ? (
+                  <TableSkeletonRows columns={6} />
+                ) : options.length === 0 ? (
+                  <TableEmptyStateRow
+                    colSpan={6}
+                    icon='tabler-calendar-off'
+                    title={dictionary.leaveTypes.emptyTitle}
+                    description={dictionary.leaveTypes.emptyDescription}
+                    actionLabel={canCreate ? dictionary.leaveTypes.addFirst : null}
+                    onAction={
+                      canCreate
+                        ? () => {
+                            setEditingOption(null)
+                            setFormOpen(true)
+                          }
+                        : null
+                    }
+                  />
+                ) : (
+                  options.map(option => (
+                    <tr key={option.id}>
+                      <td>
+                        <Typography color='text.primary' className='min-is-[210px] font-medium'>
+                          {option.name}
                         </Typography>
-                      </Tooltip>
-                    </td>
-                    <td>{option.allowed_days_per_year ?? 0} days</td>
-                    <td>
-                      <Chip
-                        size='small'
-                        variant='tonal'
-                        color={option.is_active ? 'success' : 'secondary'}
-                        label={option.is_active ? dictionary.common.active : dictionary.common.inactive}
-                      />
-                    </td>
-                    <td>{formatDate(option.created_at, locale)}</td>
-                    <td className='text-end'>
-                      {renderOptionActions(option)}
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+                      </td>
+                      <td>
+                        <Tooltip title={option.description || dictionary.common.noDescription}>
+                          <Typography color='text.secondary' className='max-is-[440px] truncate'>
+                            {option.description || dictionary.common.noDescription}
+                          </Typography>
+                        </Tooltip>
+                      </td>
+                      <td>{option.allowed_days_per_year ?? 0} days</td>
+                      <td>
+                        <Chip
+                          size='small'
+                          variant='tonal'
+                          color={option.is_active ? 'success' : 'secondary'}
+                          label={option.is_active ? dictionary.common.active : dictionary.common.inactive}
+                        />
+                      </td>
+                      <td>{formatDate(option.created_at, locale)}</td>
+                      <td className='text-end'>{renderOptionActions(option)}</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
           </div>
         </ResponsiveDataTable>
         <DashboardTablePagination

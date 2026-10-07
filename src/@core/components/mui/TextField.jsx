@@ -19,7 +19,7 @@ const TextFieldStyled = styled(TextField)(({ theme }) => ({
     lineHeight: 1.153,
     position: 'relative',
     fontSize: theme.typography.body2.fontSize,
-    marginBottom: theme.spacing(1.5),
+    marginBottom: `calc(${theme.spacing(1.5)} + 1px)`,
     fontWeight: 600,
     color: 'var(--mui-palette-text-primary)',
     '&:not(.Mui-error).MuiFormLabel-colorPrimary.Mui-focused': {
