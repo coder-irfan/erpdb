@@ -122,9 +122,7 @@ const ClientFormDrawer = ({ open, client, staff, countries = [], locale, diction
         </IconButton>
       </div>
       <form onSubmit={handleSubmit(submit)} className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' noValidate>
-        <FormSectionCards
-          labels={[dictionary.tabs.overview, dictionary.tabs.relationships]}
-        >
+        <FormSectionCards labels={[dictionary.tabs.overview, dictionary.tabs.relationships]}>
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             {field('company_name', dictionary.fields.company)}
             {field('primary_contact_name', dictionary.fields.contact)}
@@ -135,7 +133,7 @@ const ClientFormDrawer = ({ open, client, staff, countries = [], locale, diction
             {field('tax_number', dictionary.fields.tax)}
           </div>
           {field('address', dictionary.fields.address, { multiline: true, minRows: 3 })}
-          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             <Controller
               name='account_manager_id'
               control={control}
@@ -182,31 +180,31 @@ const ClientFormDrawer = ({ open, client, staff, countries = [], locale, diction
             />
 
             <Controller
-            name='country_id'
-            control={control}
-            render={({ field: controllerField }) => (
-              <CustomTextField
-                {...controllerField}
-                select
-                className='form-field-full'
-                value={controllerField.value || ''}
-                label={dictionary.fields.country}
-                error={Boolean(errors.country_id)}
-                helperText={errors.country_id?.message}
-              >
-                {!countryOptions.length && (
-                  <MenuItem disabled value=''>
-                    {dictionary.form.noActiveCountries}
-                  </MenuItem>
-                )}
-                {countryOptions.map(item => (
-                  <MenuItem disabled={item.disabled} key={item.id} value={item.id}>
-                    {item.label}
-                  </MenuItem>
-                ))}
-              </CustomTextField>
-            )}
-          />
+              name='country_id'
+              control={control}
+              render={({ field: controllerField }) => (
+                <CustomTextField
+                  {...controllerField}
+                  select
+                  className='form-field-full'
+                  value={controllerField.value || ''}
+                  label={dictionary.fields.country}
+                  error={Boolean(errors.country_id)}
+                  helperText={errors.country_id?.message}
+                >
+                  {!countryOptions.length && (
+                    <MenuItem disabled value=''>
+                      {dictionary.form.noActiveCountries}
+                    </MenuItem>
+                  )}
+                  {countryOptions.map(item => (
+                    <MenuItem disabled={item.disabled} key={item.id} value={item.id}>
+                      {item.label}
+                    </MenuItem>
+                  ))}
+                </CustomTextField>
+              )}
+            />
           </div>
           {field('notes', dictionary.fields.notes, { multiline: true, minRows: 3 })}
         </FormSectionCards>
