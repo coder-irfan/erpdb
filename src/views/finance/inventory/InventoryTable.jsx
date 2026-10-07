@@ -36,7 +36,7 @@ const InventoryTable = ({
   const renderActions = item => (
     <EntityActionsMenu
       actions={[
-        { label: dictionary.actions.view || 'View details', icon: 'tabler-eye', onClick: () => onView(item) },
+        { label: dictionary.actions.view, icon: 'tabler-eye', onClick: () => onView(item) },
         canUpdate && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => onEdit(item) },
         canCreateMovement && { label: dictionary.actions.adjust, icon: 'tabler-arrows-exchange', onClick: () => onAdjust(item) },
         canDelete && {
@@ -85,7 +85,7 @@ const InventoryTable = ({
           { id: 'quantity', label: dictionary.table.quantity, render: item => item.quantity_in_stock },
           {
             id: 'unit-price',
-            label: 'Purchase Unit Cost',
+            label: dictionary.table.unitPrice,
             render: item => <DualCurrencyAmount amount={item.unit_price} amountBase={item.amount_base} currency={item.currency} exchangeRate={item.exchange_rate} locale={locale} />
           },
           {

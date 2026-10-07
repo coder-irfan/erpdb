@@ -38,7 +38,7 @@ const DEFAULT_VALUES = { name: '', category: 'CONTRACT_POLICY', description: '',
 const FONT_FAMILIES = ['Public Sans', 'IRANYekan', 'Vazirmatn', 'Arial', 'Georgia', 'Times New Roman', 'monospace']
 const FONT_SIZES = ['12px', '14px', '16px', '18px', '20px', '24px', '28px', '32px']
 const LINE_HEIGHTS = ['1', '1.25', '1.5', '1.75', '2']
-const TOKEN_TOOLTIP_PLACEMENT = { en: 'right', fa: 'left', ps: 'left' }
+const TABLE_SIZES = [3, 4, 5, 6, 7, 8]
 
 const Indent = Extension.create({
   name: 'indent',
@@ -99,6 +99,8 @@ const ColorControl = ({ label, value, onChange, disabled }) => (
 const ContractPolicyForm = ({ open, option, locale, dictionary, onClose, onSaved }) => {
   const [sourceMode, setSourceMode] = useState(false)
   const [sourceHtml, setSourceHtml] = useState('')
+  const [tableRows, setTableRows] = useState(3)
+  const [tableColumns, setTableColumns] = useState(3)
   const sourceTextareaRef = useRef(null)
 
   const {
@@ -286,54 +288,52 @@ const ContractPolicyForm = ({ open, option, locale, dictionary, onClose, onSaved
             error={Boolean(errors.name)}
             helperText={errors.name?.message}
             disabled={isSubmitting}
+            className='col-span-12 sm:col-span-6'
             {...register('name')}
           />
 
-          <div>
+          <CustomTextField
+            select
+            value=''
+            label={dictionary.editor.insertTemplateField}
+            disabled={isSubmitting || !editor}
+            onChange={event => insertTemplateToken(event.target.value)}
+            className='col-span-12 sm:col-span-6'
+            slotProps={{
+              select: {
+                displayEmpty: true,
+                renderValue: () => dictionary.editor.chooseTemplateField
+              }
+            }}
+          >
+            {CONTRACT_TEMPLATE_TOKEN_GROUPS.flatMap(group => [
+              <ListSubheader key={`${group.id}-heading`}>{group.label}</ListSubheader>,
+              ...group.tokens.map(token => (
+                <MenuItem key={token.key} value={token.key}>
+                  <span className='flex is-full items-center justify-between gap-4'>
+                    <span>{token.label}</span>
+                    <span className='font-mono text-xs text-textSecondary'>
+                      {contractTemplateToken(token.key)}
+                    </span>
+                  </span>
+                </MenuItem>
+              ))
+            ])}
+          </CustomTextField>
+
+          <div className='col-span-12'>
             <div className='mb-2 text-sm font-medium text-textPrimary'>
               {dictionary.contractPolicies.fields.description}
             </div>
-            <div className='mb-2 flex items-center gap-2'>
-              <CustomTextField
-                select
-                value=''
-                label={dictionary.editor.insertTemplateField}
-                disabled={isSubmitting || !editor}
-                onChange={event => insertTemplateToken(event.target.value)}
-                className='is-full sm:is-[300px]'
-                slotProps={{
-                  select: {
-                    displayEmpty: true,
-                    renderValue: () => dictionary.editor.chooseTemplateField
-                  }
-                }}
-              >
-                {CONTRACT_TEMPLATE_TOKEN_GROUPS.flatMap(group => [
-                  <ListSubheader key={`${group.id}-heading`}>{group.label}</ListSubheader>,
-                  ...group.tokens.map(token => (
-                    <MenuItem key={token.key} value={token.key}>
-                      <Tooltip title={token.description} placement={TOKEN_TOOLTIP_PLACEMENT[locale] || 'right'} arrow>
-                        <span className='flex is-full items-center justify-between gap-4'>
-                          <span>{token.label}</span>
-                          <span className='font-mono text-xs text-textSecondary'>
-                            {contractTemplateToken(token.key)}
-                          </span>
-                        </span>
-                      </Tooltip>
-                    </MenuItem>
-                  ))
-                ])}
-              </CustomTextField>
-            </div>
             <div className='overflow-hidden rounded border border-divider transition-colors focus-within:border-primary focus-within:shadow-[0_0_0_3px_rgb(var(--mui-palette-primary-mainChannel)/0.16)]'>
-              <div className='flex flex-wrap items-center gap-1 border-be border-divider bg-actionHover p-2'>
+              <div className='flex flex-nowrap items-center gap-1 overflow-x-auto border-be border-divider bg-actionHover p-2 lg:flex-wrap lg:overflow-visible'>
                 <CustomTextField
                   select
                   value={getBlockType()}
                   onChange={event => setBlockType(event.target.value)}
                   disabled={editorDisabled}
                   aria-label={dictionary.editor.heading}
-                  className='is-[130px]'
+                  className='is-[150px] shrink-0'
                 >
                   <MenuItem value='paragraph'>{dictionary.editor.paragraph}</MenuItem>
                   {[1, 2, 3, 4, 5, 6].map(level => (
@@ -346,7 +346,7 @@ const ContractPolicyForm = ({ open, option, locale, dictionary, onClose, onSaved
                   onChange={event => editor?.chain().focus().setFontFamily(event.target.value).run()}
                   disabled={editorDisabled}
                   aria-label={dictionary.editor.fontFamily}
-                  className='is-[150px]'
+                  className='is-[180px] shrink-0'
                 >
                   <MenuItem value=''>{dictionary.editor.defaultFont}</MenuItem>
                   {FONT_FAMILIES.map(font => (
@@ -361,7 +361,7 @@ const ContractPolicyForm = ({ open, option, locale, dictionary, onClose, onSaved
                   onChange={event => editor?.chain().focus().setFontSize(event.target.value).run()}
                   disabled={editorDisabled}
                   aria-label={dictionary.editor.fontSize}
-                  className='is-[90px]'
+                  className='is-[110px] shrink-0'
                 >
                   <MenuItem value=''>{dictionary.editor.defaultSize}</MenuItem>
                   {FONT_SIZES.map(size => (
@@ -376,7 +376,7 @@ const ContractPolicyForm = ({ open, option, locale, dictionary, onClose, onSaved
                   onChange={event => editor?.chain().focus().setLineHeight(event.target.value).run()}
                   disabled={editorDisabled}
                   aria-label={dictionary.editor.lineHeight}
-                  className='is-[80px]'
+                  className='is-[110px] shrink-0'
                 >
                   <MenuItem value=''>{dictionary.editor.lineHeight}</MenuItem>
                   {LINE_HEIGHTS.map(height => (
@@ -487,10 +487,34 @@ const ContractPolicyForm = ({ open, option, locale, dictionary, onClose, onSaved
                 />
 
                 <Divider orientation='vertical' flexItem className='mx-1' />
+                <CustomTextField
+                  select
+                  value={tableRows}
+                  onChange={event => setTableRows(Number(event.target.value))}
+                  disabled={editorDisabled}
+                  aria-label={dictionary.editor.tableRows}
+                  className='is-[92px] shrink-0'
+                >
+                  {TABLE_SIZES.map(size => (
+                    <MenuItem key={size} value={size}>{dictionary.editor.tableRowsShort.replace('{count}', size)}</MenuItem>
+                  ))}
+                </CustomTextField>
+                <CustomTextField
+                  select
+                  value={tableColumns}
+                  onChange={event => setTableColumns(Number(event.target.value))}
+                  disabled={editorDisabled}
+                  aria-label={dictionary.editor.tableColumns}
+                  className='is-[92px] shrink-0'
+                >
+                  {TABLE_SIZES.map(size => (
+                    <MenuItem key={size} value={size}>{dictionary.editor.tableColumnsShort.replace('{count}', size)}</MenuItem>
+                  ))}
+                </CustomTextField>
                 <EditorButton
                   label={dictionary.editor.insertTable}
                   icon='tabler-table-plus'
-                  onClick={() => editor?.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}
+                  onClick={() => editor?.chain().focus().insertTable({ rows: tableRows, cols: tableColumns, withHeaderRow: true }).run()}
                   disabled={editorDisabled}
                 />
                 <EditorButton
@@ -569,7 +593,7 @@ const ContractPolicyForm = ({ open, option, locale, dictionary, onClose, onSaved
             name='is_active'
             control={control}
             render={({ field }) => (
-              <FormControlLabel
+              <FormControlLabel className='col-span-12'
                 control={
                   <Switch
                     color={field.value ? 'primary' : 'secondary'}

@@ -191,10 +191,7 @@ const FinanceExpenseFormDrawer = ({ open, expense, options, locale, dictionary, 
       </div>
       <form className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' onSubmit={handleSubmit(submit)} noValidate>
         <FormSectionCards
-          labels={[
-            dictionary.tabs?.general || 'Expense information',
-            dictionary.tabs?.payment || 'Payment and evidence'
-          ]}
+          labels={[dictionary.tabs.general, dictionary.tabs.payment]}
         >
           <div className='flex items-center justify-between gap-3 rounded border border-divider p-3'>
             <div>

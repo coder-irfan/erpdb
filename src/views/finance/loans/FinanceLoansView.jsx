@@ -152,7 +152,7 @@ const FinanceLoansView = ({
 
   return (
     <div className='flex flex-col gap-4'>
-      <FinanceLoanStatsCards summary={data.summary} loanType={loanType} locale={locale} loading={loading} />
+      <FinanceLoanStatsCards summary={data.summary} loanType={loanType} locale={locale} loading={loading} dictionary={dictionary} />
       <Card className='border border-divider/70 shadow-sm'>
         <Tabs
           value={loanType}
@@ -229,7 +229,7 @@ const FinanceLoansView = ({
                   setFormOpen(true)
                 }}
               >
-                {loanType === 'STAFF' ? 'Create Staff Loan' : 'Create Corporate Debt'}
+                {loanType === 'STAFF' ? dictionary.actions.createStaff : dictionary.actions.createCorporate}
               </Button>
             )}
           </div>

@@ -53,6 +53,11 @@ const translations = {
       basePreview: 'Base amount — {currency}',
       optional: 'Optional'
     },
+    tabs: {
+      general: 'Project information',
+      planning: 'Planning and ownership',
+      financial: 'Financial terms'
+    },
     fields: {
       title: 'Title',
       description: 'Description',
@@ -212,6 +217,11 @@ const fa = {
     basePreview: 'مبلغ پایه — {currency}',
     optional: 'اختیاری'
   },
+  tabs: {
+    general: 'معلومات پروژه',
+    planning: 'برنامه‌ریزی و مسئولیت',
+    financial: 'شرایط مالی'
+  },
   fields: {
     title: 'عنوان',
     description: 'توضیحات',
@@ -369,6 +379,11 @@ const ps = {
     description: 'د پروژې حدود، مسئولیت، مهالوېش او تثبیت شوي مالي ارزښتونه وټاکئ.',
     basePreview: 'بنسټیزه اندازه — {currency}',
     optional: 'اختیاري'
+  },
+  tabs: {
+    general: 'د پروژې معلومات',
+    planning: 'پلان او مسئولیت',
+    financial: 'مالي شرایط'
   },
   fields: {
     title: 'سرلیک',

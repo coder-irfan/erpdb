@@ -198,10 +198,7 @@ const TaskFormDrawer = ({
       </div>
       <form className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' onSubmit={handleSubmit(submit)} noValidate>
         <FormSectionCards
-          labels={[
-            dictionary.tabs?.general || 'General information',
-            dictionary.tabs?.planning || 'Planning and assignment'
-          ]}
+          labels={[dictionary.tabs.general, dictionary.tabs.planning]}
         >
           <div className='form-field-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             {field('title', dictionary.fields.title)}
@@ -270,9 +267,7 @@ const TaskFormDrawer = ({
                       error={Boolean(errors.assignee_ids)}
                       helperText={
                         errors.assignee_ids?.message ||
-                        (projectId && projectStaff.length === 0
-                          ? 'No staff members are assigned to this project.'
-                          : undefined)
+                        (projectId && projectStaff.length === 0 ? dictionary.placeholders.noProjectStaff : undefined)
                       }
                     />
                   )}

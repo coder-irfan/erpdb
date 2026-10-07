@@ -213,11 +213,7 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
       </div>
       <form className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' onSubmit={handleSubmit(submit)} noValidate>
         <FormSectionCards
-          labels={[
-            dictionary.tabs?.general || 'Project information',
-            dictionary.tabs?.planning || 'Planning and ownership',
-            dictionary.tabs?.financial || 'Financial terms'
-          ]}
+          labels={[dictionary.tabs.general, dictionary.tabs.planning, dictionary.tabs.financial]}
         >
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             {field('title', dictionary.fields.title, { required: true })}
@@ -305,7 +301,7 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
             />
             {select('status_id', dictionary.fields.status, options.statuses, true)}
             {select('priority_id', dictionary.fields.priority, options.priorities, true)}
-            {select('country_id', dictionary.fields.country || 'Country / Jurisdiction', countryOptions)}
+            {select('country_id', dictionary.fields.country, countryOptions)}
           </div>
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             {field('estimated_hours', dictionary.fields.estimatedHours, {

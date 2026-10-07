@@ -15,6 +15,7 @@
     "appsPages": "برنامه‌ها و صفحات",
     "apps": "برنامه‌ها",
     "dashboard": "دشبورد",
+    "breadcrumb": "مسیر صفحه",
     "products": "محصولات",
     "list": "فهرست",
     "add": "افزودن",
@@ -2356,6 +2357,10 @@
       "horizontalRule": "خط افقی",
       "codeBlock": "بلوک کد",
       "insertTable": "درج جدول",
+      "tableRows": "سطرهای جدول",
+      "tableColumns": "ستون‌های جدول",
+      "tableRowsShort": "{count} سطر",
+      "tableColumnsShort": "{count} ستون",
       "addColumn": "افزودن ستون",
       "deleteColumn": "حذف ستون",
       "addRow": "افزودن سطر",
@@ -3471,7 +3476,8 @@
       "saving": "در حال ذخیره...",
       "adjust": "تنظیم مقدار",
       "delete": "حذف",
-      "cancel": "لغو"
+      "cancel": "لغو",
+      "view": "مشاهده جزئیات"
     },
     "fields": {
       "name": "نام قلم",
@@ -3485,10 +3491,17 @@
       "status": "وضعیت",
       "baseAmount": "ارزش واحد به دالر",
       "baseTotal": "ارزش مجموعی به دالر",
-      "currentStock": "موجودی فعلی"
+      "currentStock": "موجودی فعلی",
+      "calculatedUsdUnitValue": "ارزش محاسبه‌شده واحد به دالر",
+      "calculatedUsdTotalValue": "ارزش محاسبه‌شده مجموع به دالر"
     },
     "placeholders": {
-      "autoSku": "برای ایجاد خودکار خالی بگذارید"
+      "autoSku": "برای ایجاد خودکار خالی بگذارید",
+      "autoSkuExample": "به‌صورت خودکار ایجاد می‌شود (برای مثال ITM-010)"
+    },
+    "tabs": {
+      "general": "معلومات قلم",
+      "valuation": "موجودی و ارزش‌گذاری"
     },
     "form": {
       "addTitle": "افزودن قلم موجودی",
@@ -3848,7 +3861,15 @@
       "activeHint": "مانده قرضه‌های فعال و تأییدشده",
       "repaidHint": "بازپرداخت‌شده در همه قرضه‌ها",
       "recoveryHint": "کسورات مورد انتظار ماهانه",
-      "portfolioHint": "ارزش اصلی قرضه‌های صادرشده"
+      "portfolioHint": "ارزش اصلی قرضه‌های صادرشده",
+      "staffReceivables": "مجموع مطالبات کارمندان",
+      "payrollRecovery": "بازیافت ماهانه از معاش",
+      "activeStaffBorrowers": "وام‌گیرندگان فعال کارمند",
+      "staffRecoveredThisMonth": "بازیافت‌شده در این ماه",
+      "corporateDebt": "مجموع بدهی شرکتی",
+      "monthlyDebtObligation": "تعهد ماهانه بدهی",
+      "activeCorporateLoans": "وام‌های شرکتی فعال",
+      "corporatePaidThisMonth": "پرداخت‌شده به وام‌دهندگان در این ماه"
     },
     "filters": {
       "search": "جستجوی قرضه‌ها",
@@ -3867,7 +3888,10 @@
     },
     "tabs": {
       "staff": "قرضه کارمندان و پیش‌پرداخت معاش",
-      "corporate": "بدهی و تعهدات شرکتی"
+      "corporate": "بدهی و تعهدات شرکتی",
+      "general": "معلومات قرضه",
+      "terms": "شرایط بازپرداخت",
+      "schedule": "جدول بازپرداخت"
     },
     "lenderTypes": {
       "BANK": "بانک",
@@ -3900,7 +3924,12 @@
       "reject": "رد قرضه",
       "activate": "پرداخت / فعال‌سازی",
       "void": "لغو / ابطال",
-      "delete": "حذف قرضه"
+      "delete": "حذف قرضه",
+      "createStaff": "ایجاد قرضه کارمند",
+      "createCorporate": "ایجاد بدهی شرکتی",
+      "approveDisburse": "تأیید و پرداخت",
+      "disburse": "پرداخت",
+      "viewSchedule": "مشاهده جدول"
     },
     "fields": {
       "loanType": "نوع قرضه",
@@ -3931,6 +3960,10 @@
       "title": "ایجاد قرضه",
       "description": "پیش‌پرداخت کارمند یا تمویل بیرونی را با مقادیر ارزی قفل‌شده ثبت کنید.",
       "calculation": "پیش‌نمایش مالی",
+      "staffTitle": "قرضه کارمند و پیش‌پرداخت معاش",
+      "corporateTitle": "بدهی و تعهد شرکتی",
+      "staffFlow": "شرکت ← طلب از کارمند",
+      "corporateFlow": "قرض‌دهنده ← پرداختنی شرکت",
       "baseEquivalent": "مبلغ پایه افغانی / معادل دالر",
       "amortizationSchedule": "جدول محاسبه‌شده بازپرداخت",
       "amountsIn": "مبالغ به {currency} نمایش داده می‌شوند"

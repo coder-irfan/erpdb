@@ -165,18 +165,14 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
         noValidate
       >
         <FormSectionCards
-          labels={[
-            dictionary.tabs?.general || 'Loan information',
-            dictionary.tabs?.terms || 'Repayment terms',
-            dictionary.tabs?.schedule || 'Repayment schedule'
-          ]}
+          labels={[dictionary.tabs.general, dictionary.tabs.terms, dictionary.tabs.schedule]}
         >
           <div className='rounded border border-primary/30 bg-primaryLighter p-4'>
             <Typography variant='h6'>
-              {loanType === 'STAFF' ? 'Staff Loan & Salary Advance' : 'Corporate Debt & Liability'}
+              {loanType === 'STAFF' ? dictionary.form.staffTitle : dictionary.form.corporateTitle}
             </Typography>
             <Typography variant='body2' color='text.secondary'>
-              {loanType === 'STAFF' ? 'Company \u2192 employee receivable' : 'Lender \u2192 company payable'}
+              {loanType === 'STAFF' ? dictionary.form.staffFlow : dictionary.form.corporateFlow}
             </Typography>
           </div>
           {loanType === 'STAFF' ? (

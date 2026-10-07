@@ -1177,7 +1177,10 @@ table td {
 
 @media (max-width: 639px) {
   .MuiDrawer-paper .MuiInputBase-root,
-  .MuiDialog-paper .MuiInputBase-root,
+  .MuiDialog-paper .MuiInputBase-root {
+    min-block-size: 40px;
+  }
+
   .MuiDrawer-paper .MuiButton-root,
   .MuiDialog-paper .MuiButton-root {
     min-block-size: 44px;

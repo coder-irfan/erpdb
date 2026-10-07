@@ -66,13 +66,18 @@ const translations = {
       project: 'Select project',
       assignees: 'Select one or more staff',
       status: 'Select status',
-      priority: 'Select priority'
+      priority: 'Select priority',
+      noProjectStaff: 'No staff members are assigned to this project.'
     },
     form: {
       addTitle: 'Create Task',
       editTitle: 'Edit Task',
       description: 'Define ownership, priority, schedule, and working-hour estimates.',
       actualHoursLocked: 'Actual hours are read-only and can only increase through time logs.'
+    },
+    tabs: {
+      general: 'General information',
+      planning: 'Planning and assignment'
     },
     detail: {
       title: 'Task Details',
@@ -270,13 +275,18 @@ const fa = {
     project: 'پروژه را انتخاب کنید',
     assignees: 'یک یا چند کارمند انتخاب کنید',
     status: 'وضعیت را انتخاب کنید',
-    priority: 'اولویت را انتخاب کنید'
+    priority: 'اولویت را انتخاب کنید',
+    noProjectStaff: 'هیچ کارمندی به این پروژه تعیین نشده است.'
   },
   form: {
     addTitle: 'ایجاد وظیفه',
     editTitle: 'ویرایش وظیفه',
     description: 'مسئولیت، اولویت، زمان‌بندی و ساعت‌های تخمینی کار را تعیین کنید.',
     actualHoursLocked: 'ساعت‌های واقعی فقط با ثبت زمان افزایش می‌یابد.'
+  },
+  tabs: {
+    general: 'معلومات عمومی',
+    planning: 'برنامه‌ریزی و تعیین مسئول'
   },
   detail: {
     title: 'جزئیات وظیفه',
@@ -473,13 +483,18 @@ const ps = {
     project: 'پروژه وټاکئ',
     assignees: 'یو یا څو کارکوونکي وټاکئ',
     status: 'حالت وټاکئ',
-    priority: 'لومړیتوب وټاکئ'
+    priority: 'لومړیتوب وټاکئ',
+    noProjectStaff: 'دې پروژې ته هېڅ کارکوونکی نه دی ټاکل شوی.'
   },
   form: {
     addTitle: 'دنده جوړول',
     editTitle: 'دنده سمول',
     description: 'د کار مسئولیت، لومړیتوب، مهالوېش او اټکل شوي ساعتونه وټاکئ.',
     actualHoursLocked: 'اصلي ساعتونه یوازې د وخت ثبتولو له لارې زیاتېږي.'
+  },
+  tabs: {
+    general: 'عمومي معلومات',
+    planning: 'پلان او سپارنه'
   },
   detail: {
     title: 'د دندې جزییات',

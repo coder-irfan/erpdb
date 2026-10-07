@@ -123,10 +123,7 @@ const ClientFormDrawer = ({ open, client, staff, countries = [], locale, diction
       </div>
       <form onSubmit={handleSubmit(submit)} className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' noValidate>
         <FormSectionCards
-          labels={[
-            dictionary.tabs?.general || 'Client information',
-            dictionary.tabs?.relationship || 'Relationship management'
-          ]}
+          labels={[dictionary.tabs.overview, dictionary.tabs.relationships]}
         >
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             {field('company_name', dictionary.fields.company)}
@@ -193,7 +190,7 @@ const ClientFormDrawer = ({ open, client, staff, countries = [], locale, diction
                 select
                 className='form-field-full'
                 value={controllerField.value || ''}
-                label={dictionary.fields.country || 'Billing Country'}
+                label={dictionary.fields.country}
                 error={Boolean(errors.country_id)}
                 helperText={errors.country_id?.message}
               >

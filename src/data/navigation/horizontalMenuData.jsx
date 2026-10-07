@@ -1,4 +1,5 @@
-const horizontalMenuData = dictionary => [
+const horizontalMenuData = dictionary => {
+  const menuItems = [
   {
     label: dictionary.navigation.dashboard,
     icon: 'tabler-smart-home',
@@ -267,6 +268,20 @@ const horizontalMenuData = dictionary => [
       }
     ]
   }
-]
+  ]
+
+  // Business navigation order: Dashboard, CRM, Contracts, Projects, Tasks, HRM, Finance, Options, Setup.
+  return [
+    menuItems[0],
+    menuItems[4],
+    menuItems[3],
+    menuItems[2],
+    menuItems[5],
+    menuItems[1],
+    menuItems[6],
+    menuItems[7],
+    menuItems[8]
+  ]
+}
 
 export default horizontalMenuData

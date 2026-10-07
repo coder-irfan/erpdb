@@ -15,9 +15,7 @@ const FinanceLoanRepaymentDialog = ({ open, loan, locale, dictionary, onClose, o
   const remainingBalance = toFiniteNumber(loan?.remaining_balance)
   const enteredAmount = toFiniteNumber(amount)
 
-  const repaymentExceedsBalanceMessage =
-    dictionary.validation?.repaymentExceedsBalance ||
-    'Repayment amount cannot exceed the remaining balance of {balance}.'
+  const repaymentExceedsBalanceMessage = dictionary.validation.repaymentExceedsBalance
 
   const overBalanceError =
     amount && enteredAmount > remainingBalance

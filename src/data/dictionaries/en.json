@@ -15,6 +15,7 @@
     "appsPages": "Apps & Pages",
     "apps": "Apps",
     "dashboard": "Dashboard",
+    "breadcrumb": "Breadcrumb",
     "products": "Products",
     "list": "List",
     "add": "Add",
@@ -2356,6 +2357,10 @@
       "horizontalRule": "Horizontal rule",
       "codeBlock": "Code block",
       "insertTable": "Insert table",
+      "tableRows": "Table rows",
+      "tableColumns": "Table columns",
+      "tableRowsShort": "{count} rows",
+      "tableColumnsShort": "{count} cols",
       "addColumn": "Add column",
       "deleteColumn": "Delete column",
       "addRow": "Add row",
@@ -3471,7 +3476,8 @@
       "saving": "Saving...",
       "adjust": "Adjust Quantity",
       "delete": "Delete",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "view": "View details"
     },
     "fields": {
       "name": "Item Name",
@@ -3485,10 +3491,17 @@
       "status": "Status",
       "baseAmount": "USD Unit Value",
       "baseTotal": "USD Total Value",
-      "currentStock": "Current Stock"
+      "currentStock": "Current Stock",
+      "calculatedUsdUnitValue": "Calculated USD Unit Value",
+      "calculatedUsdTotalValue": "Calculated USD Total Value"
     },
     "placeholders": {
-      "autoSku": "Leave empty to create automatically"
+      "autoSku": "Leave empty to create automatically",
+      "autoSkuExample": "Auto-generated (for example ITM-010)"
+    },
+    "tabs": {
+      "general": "Item information",
+      "valuation": "Stock and valuation"
     },
     "form": {
       "addTitle": "Add Inventory Item",
@@ -3848,7 +3861,15 @@
       "activeHint": "Outstanding active and approved loans",
       "repaidHint": "Recovered across all loans",
       "recoveryHint": "Expected monthly deductions",
-      "portfolioHint": "Original issued value"
+      "portfolioHint": "Original issued value",
+      "staffReceivables": "Staff Receivables Total",
+      "payrollRecovery": "Monthly Payroll Recovery",
+      "activeStaffBorrowers": "Active Staff Borrowers",
+      "staffRecoveredThisMonth": "Recovered This Month",
+      "corporateDebt": "Corporate Debt Total",
+      "monthlyDebtObligation": "Monthly Debt Obligation",
+      "activeCorporateLoans": "Active Corporate Loans",
+      "corporatePaidThisMonth": "Paid To Lenders This Month"
     },
     "filters": {
       "search": "Search loans",
@@ -3867,7 +3888,10 @@
     },
     "tabs": {
       "staff": "Staff Loans & Salary Advances",
-      "corporate": "Corporate Debt & Liabilities"
+      "corporate": "Corporate Debt & Liabilities",
+      "general": "Loan information",
+      "terms": "Repayment terms",
+      "schedule": "Repayment schedule"
     },
     "lenderTypes": {
       "BANK": "Bank",
@@ -3900,7 +3924,12 @@
       "reject": "Reject Loan",
       "activate": "Disburse / Mark Active",
       "void": "Cancel / Void",
-      "delete": "Delete Loan"
+      "delete": "Delete Loan",
+      "createStaff": "Create Staff Loan",
+      "createCorporate": "Create Corporate Debt",
+      "approveDisburse": "Approve & Disburse",
+      "disburse": "Disburse",
+      "viewSchedule": "View Schedule"
     },
     "fields": {
       "loanType": "Loan Type",
@@ -3931,6 +3960,10 @@
       "title": "Create Loan",
       "description": "Record a staff advance or an external financing arrangement with locked currency values.",
       "calculation": "Financial Preview",
+      "staffTitle": "Staff Loan & Salary Advance",
+      "corporateTitle": "Corporate Debt & Liability",
+      "staffFlow": "Company → employee receivable",
+      "corporateFlow": "Lender → company payable",
       "baseEquivalent": "AFN Base Amount / USD Equivalent",
       "amortizationSchedule": "Calculated Amortization Schedule",
       "amountsIn": "Amounts shown in {currency}"

@@ -53,6 +53,7 @@ const translations = {
       usdPreview: 'USD equivalent',
       statusManagedHint: 'New and revised expenses enter Pending Approval.'
     },
+    tabs: { general: 'Expense information', payment: 'Payment and evidence' },
     fields: {
       details: 'Expense Details',
       expenseType: 'Expense Type',
@@ -203,6 +204,7 @@ const translations = {
 
 translations.fa = {
   ...translations.en,
+  tabs: { general: 'معلومات مصرف', payment: 'پرداخت و اسناد' },
   actions: { ...translations.en.actions, printVoucher: 'چاپ سند پرداخت' },
   print: {
     ...translations.en.print,
@@ -231,6 +233,7 @@ translations.fa = {
 }
 translations.ps = {
   ...translations.en,
+  tabs: { general: 'د لګښت معلومات', payment: 'ورکړه او اسناد' },
   actions: { ...translations.en.actions, printVoucher: 'د تادیې سند چاپول' },
   print: {
     ...translations.en.print,

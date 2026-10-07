@@ -114,13 +114,13 @@ const InventoryFormDrawer = ({ open, item, options, locale, dictionary, onClose,
       </div>
       <form className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' onSubmit={handleSubmit(submit)} noValidate>
         <FormSectionCards
-          labels={[dictionary.tabs?.general || 'Item information', dictionary.tabs?.valuation || 'Stock and valuation']}
+          labels={[dictionary.tabs.general, dictionary.tabs.valuation]}
         >
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             {field('name', dictionary.fields.name)}
             {field('sku_code', dictionary.fields.sku, {
               disabled: true,
-              placeholder: 'Auto-generated (for example ITM-010)'
+              placeholder: dictionary.placeholders.autoSkuExample
             })}
           </div>
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
@@ -169,7 +169,7 @@ const InventoryFormDrawer = ({ open, item, options, locale, dictionary, onClose,
             />
           </div>
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
-            {field('unit_price', 'Purchase Unit Cost', { type: 'number', inputProps: { min: 0.01, step: '0.01' } })}
+            {field('unit_price', dictionary.fields.unitPrice, { type: 'number', inputProps: { min: 0.01, step: '0.01' } })}
             <Controller
               name='currency'
               control={control}
@@ -188,7 +188,7 @@ const InventoryFormDrawer = ({ open, item, options, locale, dictionary, onClose,
           <div className='grid grid-cols-12 gap-4 rounded-xl bg-actionHover p-4 [&>*]:col-span-12 sm:[&>*]:col-span-6'>
             <div className='rounded-lg bg-backgroundPaper/70 p-3'>
               <Typography variant='caption' color='text.secondary'>
-                Calculated USD Unit Value
+                {dictionary.fields.calculatedUsdUnitValue}
               </Typography>
               <Typography className='font-semibold text-primary'>
                 {formatCurrency(usdUnitValue, locale, 'USD')}
@@ -196,7 +196,7 @@ const InventoryFormDrawer = ({ open, item, options, locale, dictionary, onClose,
             </div>
             <div className='rounded-lg bg-backgroundPaper/70 p-3'>
               <Typography variant='caption' color='text.secondary'>
-                Calculated USD Total Value
+                {dictionary.fields.calculatedUsdTotalValue}
               </Typography>
               <Typography className='font-semibold text-primary'>
                 {formatCurrency(toFiniteNumber(usdTotalValue), locale, 'USD')}

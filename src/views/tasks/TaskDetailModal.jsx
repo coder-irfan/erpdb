@@ -98,9 +98,9 @@ const TaskDetailModal = ({ open, taskId, locale, dictionary, canUpdate, canLogHo
         {loading ? <div className='p-6'><DetailSkeleton /></div> : error ? <div className='p-6'><Alert severity='error'>{error}</Alert></div> : task ? (
           <TabContext value={activeTab}>
             <div className='shrink-0 border-b border-divider px-4'>
-              <TabList variant='scrollable' onChange={(_, value) => setActiveTab(value)} aria-label={tabs.label || 'Task detail sections'}>
+              <TabList variant='scrollable' onChange={(_, value) => setActiveTab(value)} aria-label={tabs.label}>
                 <Tab value='overview' icon={<i className='tabler-layout-dashboard' />} iconPosition='start' label={tabs.overview || dictionary.detail.overview} />
-                {(detailPermissions.subtasks || detailPermissions.attachments) && <Tab value='resources' icon={<i className='tabler-list-check' />} iconPosition='start' label={tabs.resources || 'Sub-tasks & Attachments'} />}
+                {(detailPermissions.subtasks || detailPermissions.attachments) && <Tab value='resources' icon={<i className='tabler-list-check' />} iconPosition='start' label={tabs.resources} />}
                 {detailPermissions.comments && <Tab value='discussion' icon={<i className='tabler-messages' />} iconPosition='start' label={tabs.discussion || dictionary.collaboration.comments} />}
               </TabList>
             </div>

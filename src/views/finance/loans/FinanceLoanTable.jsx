@@ -43,7 +43,7 @@ const FinanceLoanTable = ({
       return [
         canApproveAndDisburse && {
           ...common,
-          label: 'Approve & Disburse',
+          label: dictionary.actions.approveDisburse,
           icon: 'tabler-cash-banknote',
           requiresConfirmation: false,
           onClick: () => onApproveAndDisburse(loan)
@@ -62,7 +62,7 @@ const FinanceLoanTable = ({
       return [
         canApproveAndDisburse && {
           ...common,
-          label: 'Disburse',
+          label: dictionary.actions.disburse,
           icon: 'tabler-cash-banknote',
           requiresConfirmation: false,
           onClick: () => onApproveAndDisburse(loan)
@@ -103,7 +103,7 @@ const FinanceLoanTable = ({
           skipConfirmation: true,
           onClick: () => onRepay(loan)
         },
-      { label: 'View Schedule', icon: 'tabler-calendar-dollar', onClick: () => onView(loan) },
+      { label: dictionary.actions.viewSchedule, icon: 'tabler-calendar-dollar', onClick: () => onView(loan) },
       ...statusActions(loan)
     ]
 

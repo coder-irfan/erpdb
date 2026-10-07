@@ -52,6 +52,7 @@ const translations = {
       usdPreview: 'USD equivalent',
       derivedStatus: 'Calculated status'
     },
+    tabs: { general: 'Income information', source: 'Source and allocation' },
     fields: {
       name: 'Income Name',
       client: 'Client',
@@ -178,6 +179,7 @@ const translations = {
 
 translations.fa = {
   ...translations.en,
+  tabs: { general: 'معلومات عاید', source: 'منبع و تخصیص' },
   actions: { ...translations.en.actions, printReceipt: 'چاپ رسید' },
   print: {
     ...translations.en.print,
@@ -213,6 +215,7 @@ translations.fa = {
 }
 translations.ps = {
   ...translations.en,
+  tabs: { general: 'د عاید معلومات', source: 'سرچینه او تخصیص' },
   actions: { ...translations.en.actions, printReceipt: 'رسید چاپول' },
   print: {
     ...translations.en.print,

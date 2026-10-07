@@ -15,6 +15,7 @@
     "appsPages": "اپلېکېشنونه او پاڼې",
     "apps": "اپلېکېشنونه",
     "dashboard": "ډشبورډ",
+    "breadcrumb": "د پاڼې لاره",
     "products": "محصولات",
     "list": "لېست",
     "add": "زیاتول",
@@ -2356,6 +2357,10 @@
       "horizontalRule": "افقي کرښه",
       "codeBlock": "د کوډ برخه",
       "insertTable": "جدول زیاتول",
+      "tableRows": "د جدول کتارونه",
+      "tableColumns": "د جدول ستنې",
+      "tableRowsShort": "{count} کتارونه",
+      "tableColumnsShort": "{count} ستنې",
       "addColumn": "ستون زیاتول",
       "deleteColumn": "ستون ړنګول",
       "addRow": "کتار زیاتول",
@@ -3471,7 +3476,8 @@
       "saving": "ساتل کېږي...",
       "adjust": "شمېر برابرول",
       "delete": "ړنګول",
-      "cancel": "لغوه"
+      "cancel": "لغوه",
+      "view": "تفصیل کتل"
     },
     "fields": {
       "name": "د توکي نوم",
@@ -3485,10 +3491,17 @@
       "status": "حالت",
       "baseAmount": "د واحد ډالري ارزښت",
       "baseTotal": "ټول ډالري ارزښت",
-      "currentStock": "اوسنۍ زېرمه"
+      "currentStock": "اوسنۍ زېرمه",
+      "calculatedUsdUnitValue": "محاسبه شوی د واحد ډالري ارزښت",
+      "calculatedUsdTotalValue": "محاسبه شوی ټول ډالري ارزښت"
     },
     "placeholders": {
-      "autoSku": "د اتومات جوړولو لپاره تش پرېږدئ"
+      "autoSku": "د اتومات جوړولو لپاره تش پرېږدئ",
+      "autoSkuExample": "په اتومات ډول جوړېږي (لکه ITM-010)"
+    },
+    "tabs": {
+      "general": "د توکي معلومات",
+      "valuation": "موجودي او ارزونه"
     },
     "form": {
       "addTitle": "زېرمه کې توکی زیاتول",
@@ -3848,7 +3861,15 @@
       "activeHint": "د فعال او منظور شوو پورونو پاتې",
       "repaidHint": "په ټولو پورونو کې بېرته اخیستل شوی",
       "recoveryHint": "تمه شوي میاشتني کسرونه",
-      "portfolioHint": "د ورکړل شوو پورونو اصلي ارزښت"
+      "portfolioHint": "د ورکړل شوو پورونو اصلي ارزښت",
+      "staffReceivables": "د کارکوونکو ټولې ترلاسه کېدونکې پیسې",
+      "payrollRecovery": "میاشتنی د معاش بېرته ترلاسه کول",
+      "activeStaffBorrowers": "فعال کارکوونکي پور اخیستونکي",
+      "staffRecoveredThisMonth": "پدې میاشت کې بېرته ترلاسه شوي",
+      "corporateDebt": "ټول شرکتي پور",
+      "monthlyDebtObligation": "میاشتنی د پور مکلفیت",
+      "activeCorporateLoans": "فعال شرکتي پورونه",
+      "corporatePaidThisMonth": "پدې میاشت کې پور ورکوونکو ته ورکړل شوي"
     },
     "filters": {
       "search": "پورونه لټول",
@@ -3867,7 +3888,10 @@
     },
     "tabs": {
       "staff": "د کارکوونکو پورونه او د معاش مخکې ورکړې",
-      "corporate": "د شرکت پورونه او ژمنې"
+      "corporate": "د شرکت پورونه او ژمنې",
+      "general": "د پور معلومات",
+      "terms": "د بېرته ورکولو شرایط",
+      "schedule": "د بېرته ورکولو مهالویش"
     },
     "lenderTypes": {
       "BANK": "بانک",
@@ -3900,7 +3924,12 @@
       "reject": "پور رد کړئ",
       "activate": "ورکړه / فعال یې کړئ",
       "void": "لغوه / باطل کړئ",
-      "delete": "پور ړنګول"
+      "delete": "پور ړنګول",
+      "createStaff": "د کارکوونکي پور جوړول",
+      "createCorporate": "شرکتي پور جوړول",
+      "approveDisburse": "تصویبول او ورکول",
+      "disburse": "ورکول",
+      "viewSchedule": "مهالویش کتل"
     },
     "fields": {
       "loanType": "د پور ډول",
@@ -3931,6 +3960,10 @@
       "title": "پور جوړول",
       "description": "د کارکوونکي مخکې ورکړه یا بهرنۍ تمویل د تړل شوو اسعارو ارزښتونو سره ثبت کړئ.",
       "calculation": "مالي مخکتنه",
+      "staffTitle": "د کارکوونکي پور او د معاش مخکې ورکړه",
+      "corporateTitle": "شرکتي پور او مکلفیت",
+      "staffFlow": "شرکت → له کارکوونکي ترلاسه کېدونکې پیسې",
+      "corporateFlow": "پور ورکوونکی → د شرکت ورکول کېدونکې پیسې",
       "baseEquivalent": "افغانۍ بنسټیز مبلغ / ډالري معادل",
       "amortizationSchedule": "محاسبه شوی د قسطونو جدول",
       "amountsIn": "مبلغونه په {currency} ښودل کېږي"

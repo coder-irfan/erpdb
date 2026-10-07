@@ -5,7 +5,23 @@ import { usePathname } from 'next/navigation'
 
 import MuiBreadcrumbs from '@mui/material/Breadcrumbs'
 
+import en from '@/data/dictionaries/en.json'
+import fa from '@/data/dictionaries/fa.json'
+import ps from '@/data/dictionaries/ps.json'
+
 const LOCALES = new Set(['en', 'fa', 'ps'])
+const DICTIONARIES = { en, fa, ps }
+
+const SEGMENT_KEYS = {
+  crm: 'crm', clients: 'crmClients', leads: 'crmLeads', visitors: 'visitors',
+  contracts: 'contractModule', projects: 'projects', tasks: 'tasks', hrm: 'hrm',
+  staff: 'staffList', leaves: 'leaves', timesheets: 'timesheets', payroll: 'payroll',
+  finance: 'finance', income: 'incomes', expenses: 'expenses', salary: 'salary', loans: 'loans',
+  inventory: 'inventory', options: 'options', setup: 'setupSettings', roles: 'rolesPermissions',
+  support: 'supportFeedback', 'audit-logs': 'systemAuditLogs', 'company-setup': 'companySetup',
+  'email-settings': 'emailSettings', 'contract-management': 'contractManagement',
+  'contract-templates': 'contractTemplates', 'contract-types': 'contractTypes'
+}
 
 const formatSegment = segment =>
   decodeURIComponent(segment)
@@ -17,6 +33,7 @@ const Breadcrumbs = () => {
   const pathname = usePathname()
   const segments = pathname.split('/').filter(Boolean)
   const locale = LOCALES.has(segments[0]) ? segments.shift() : 'en'
+  const navigation = DICTIONARIES[locale].navigation
 
   if (segments[0] === 'dashboard') segments.shift()
 
@@ -27,17 +44,17 @@ const Breadcrumbs = () => {
     <MuiBreadcrumbs
       data-tour='page-header'
       separator={<span aria-hidden='true'>/</span>}
-      aria-label='Breadcrumb'
+      aria-label={navigation.breadcrumb || navigation.dashboard}
       className='mb-4 text-xs text-muted-foreground text-textSecondary md:text-sm'
     >
       <Link href={`/${locale}/dashboard`} className='inline-flex items-center gap-1 text-inherit hover:text-primary'>
         <i className='tabler-home text-base' aria-hidden='true' />
-        <span>Dashboard</span>
+        <span>{navigation.dashboard}</span>
       </Link>
       {segments.map((segment, index) => {
         const isActive = index === segments.length - 1
         const key = segments.slice(0, index + 1).join('/')
-        const label = formatSegment(segment)
+        const label = navigation[SEGMENT_KEYS[segment]] || formatSegment(segment)
 
         return isActive ? (
           <span key={key} className='font-semibold text-foreground text-textPrimary' aria-current='page'>

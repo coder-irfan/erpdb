@@ -11,19 +11,19 @@ const InventoryStatsCards = ({ summary, locale, dictionary }) => {
 
   const cards = [
     {
-      label: 'Total Inventory Value',
+      label: dictionary.metrics.totalValue,
       value: formatCurrency(summary.totalValue, locale, 'AFN'),
       icon: 'tabler-report-money',
       tone: 'bg-primaryLighter text-primary'
     },
     {
-      label: 'Low Stock Alerts Count',
+      label: dictionary.metrics.lowStock,
       value: summary.lowStock,
       icon: 'tabler-alert-triangle',
       tone: 'bg-secondaryLighter text-warning'
     },
     {
-      label: 'Out of Stock Count',
+      label: dictionary.metrics.outOfStock,
       value: summary.outOfStock,
       icon: 'tabler-package-off',
       tone: 'bg-errorLighter text-error'

@@ -9,26 +9,26 @@ import { useCurrency } from '@/contexts/CurrencyContext'
 
 const STAFF_CARDS = [
   {
-    label: 'Staff Receivables Total',
+    labelKey: 'staffReceivables',
     key: 'staffReceivables',
     icon: 'tabler-user-dollar',
     tone: 'bg-primaryLighter text-primary'
   },
   {
-    label: 'Monthly Payroll Recovery',
+    labelKey: 'payrollRecovery',
     key: 'payrollRecovery',
     icon: 'tabler-calendar-dollar',
     tone: 'bg-infoLighter text-info'
   },
   {
-    label: 'Active Staff Borrowers',
+    labelKey: 'activeStaffBorrowers',
     key: 'activeStaffBorrowers',
     icon: 'tabler-users',
     tone: 'bg-successLighter text-success',
     count: true
   },
   {
-    label: 'Recovered This Month',
+    labelKey: 'staffRecoveredThisMonth',
     key: 'staffRecoveredThisMonth',
     icon: 'tabler-cash-banknote',
     tone: 'bg-successLighter text-success'
@@ -37,33 +37,33 @@ const STAFF_CARDS = [
 
 const CORPORATE_CARDS = [
   {
-    label: 'Corporate Debt Total',
+    labelKey: 'corporateDebt',
     key: 'corporateDebt',
     icon: 'tabler-building-bank',
     tone: 'bg-secondaryLighter text-warning'
   },
   {
-    label: 'Monthly Debt Obligation',
+    labelKey: 'monthlyDebtObligation',
     key: 'monthlyDebtObligation',
     icon: 'tabler-calendar-dollar',
     tone: 'bg-errorLighter text-error'
   },
   {
-    label: 'Active Corporate Loans',
+    labelKey: 'activeCorporateLoans',
     key: 'activeCorporateLoans',
     icon: 'tabler-file-dollar',
     tone: 'bg-infoLighter text-info',
     count: true
   },
   {
-    label: 'Paid To Lenders This Month',
+    labelKey: 'corporatePaidThisMonth',
     key: 'corporatePaidThisMonth',
     icon: 'tabler-transfer-out',
     tone: 'bg-primaryLighter text-primary'
   }
 ]
 
-const FinanceLoanStatsCards = ({ summary, loanType, locale, loading }) => {
+const FinanceLoanStatsCards = ({ summary, loanType, locale, loading, dictionary }) => {
   const { formatCurrency } = useCurrency()
   const cards = loanType === 'CORPORATE' ? CORPORATE_CARDS : STAFF_CARDS
 
@@ -74,13 +74,13 @@ const FinanceLoanStatsCards = ({ summary, loanType, locale, loading }) => {
     >
       {cards.map(card => (
         <Card
-          key={card.label}
+          key={card.key}
           className='min-w-[265px] snap-start md:w-full md:min-w-0 border border-divider/70 shadow-sm'
         >
           <CardContent className='flex items-center justify-between gap-4'>
             <div className='min-is-0'>
               <Typography color='text.secondary' className='text-sm font-semibold truncate'>
-                {card.label}
+                {dictionary.metrics[card.labelKey]}
               </Typography>
               {loading ? (
                 <Skeleton variant='rounded' width={120} height={29} className='mt-1' />
