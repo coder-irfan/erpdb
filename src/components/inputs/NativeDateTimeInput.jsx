@@ -41,10 +41,10 @@ const NativeDateTimeInput = forwardRef(function NativeDateTimeInput(
     error,
     helperText,
     className = '',
-    locale: _locale,
-    size: _size,
-    sx: _sx,
-    fullWidth: _fullWidth,
+    locale,
+    size,
+    sx,
+    fullWidth,
     slotProps,
     inputProps,
     ...props
@@ -83,6 +83,10 @@ const NativeDateTimeInput = forwardRef(function NativeDateTimeInput(
     error,
     helperText,
     className,
+    locale,
+    size,
+    sx,
+    fullWidth,
     inputProps,
     slotProps
   }
@@ -91,6 +95,7 @@ const NativeDateTimeInput = forwardRef(function NativeDateTimeInput(
 
   if (inputType === 'time') return <TimePickerInput {...sharedProps} ref={ref} />
   if (inputType === 'date') return <DatePickerInput {...sharedProps} ref={ref} />
+  if (inputType === 'datetime-local') return <DatePickerInput {...sharedProps} ref={ref} mode='datetime' />
 
   return (
     <div className={`block min-w-0 ${className}`}>

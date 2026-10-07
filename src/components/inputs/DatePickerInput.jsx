@@ -16,6 +16,7 @@ const DatePickerInput = forwardRef(function DatePickerInput(
     required,
     error,
     helperText,
+    mode,
     className = '',
     inputProps,
     slotProps,
@@ -42,6 +43,7 @@ const DatePickerInput = forwardRef(function DatePickerInput(
       required={required}
       error={error}
       helperText={helperText}
+      mode={mode}
       className={className}
       size={size}
       sx={sx}

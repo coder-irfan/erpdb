@@ -14,6 +14,7 @@ import CustomTextField from '@core/components/mui/TextField'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
 import FormModal from '@/components/dialogs/FormModal'
 import FormSectionCards from '@/components/forms/FormSectionCards'
+import NativeDateTimeInput from '@/components/inputs/NativeDateTimeInput'
 import useActiveCountries from '@/hooks/useActiveCountries'
 import SearchableSelect from '@/components/ui/SearchableSelect'
 import { createLeadSchema } from '@/schemas/crm/leads'
@@ -97,23 +98,29 @@ const LeadDrawer = ({ open, lead, options, baseCurrency, locale, dictionary, onC
     }
   }
 
-  const field = (name, label, props = {}) => (
-    <Controller
-      name={name}
-      control={control}
-      render={({ field: controllerField }) => (
-        <CustomTextField
-          {...controllerField}
-          {...props}
-          required={REQUIRED_FIELDS.has(name)}
-          value={controllerField.value ?? ''}
-          label={label}
-          error={Boolean(errors[name])}
-          helperText={errors[name]?.message}
-        />
-      )}
-    />
-  )
+  const field = (name, label, props = {}) => {
+    const isDateTime = props.type === 'datetime-local'
+    const FieldComponent = isDateTime ? NativeDateTimeInput : CustomTextField
+    const resolvedProps = isDateTime ? { ...props, type: undefined, mode: 'datetime', locale } : props
+
+    return (
+      <Controller
+        name={name}
+        control={control}
+        render={({ field: controllerField }) => (
+          <FieldComponent
+            {...controllerField}
+            {...resolvedProps}
+            required={REQUIRED_FIELDS.has(name)}
+            value={controllerField.value ?? ''}
+            label={label}
+            error={Boolean(errors[name])}
+            helperText={errors[name]?.message}
+          />
+        )}
+      />
+    )
+  }
 
   return (
     <FormModal size='4xl' open={open} onClose={isSubmitting ? undefined : onClose}>

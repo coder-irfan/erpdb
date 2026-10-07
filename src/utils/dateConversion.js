@@ -87,3 +87,53 @@ export const pickerValueToIso = (pickerValue, locale = 'en') => {
 
   return `${year}-${month}-${day}`
 }
+
+export const isoDateTimeToPickerValue = (value, locale = 'en') => {
+  if (!value) return null
+
+  const localDateTime = String(value).match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/)
+
+  if (!localDateTime) {
+    const date = new Date(value)
+
+    if (Number.isNaN(date.getTime())) return null
+
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate(), date.getHours(), date.getMinutes())
+  }
+
+  const [, yearValue, monthValue, dayValue, hourValue, minuteValue] = localDateTime
+  const year = Number(yearValue)
+  const month = Number(monthValue)
+  const day = Number(dayValue)
+  const hour = Number(hourValue)
+  const minute = Number(minuteValue)
+  const date = new Date(year, month - 1, day, hour, minute)
+
+  if (
+    Number.isNaN(date.getTime()) ||
+    date.getFullYear() !== year ||
+    date.getMonth() !== month - 1 ||
+    date.getDate() !== day ||
+    date.getHours() !== hour ||
+    date.getMinutes() !== minute
+  )
+    return null
+
+  normalizeAppLocale(locale)
+
+  return date
+}
+
+export const pickerValueToIsoDateTime = (pickerValue, locale = 'en') => {
+  const date = pickerValue instanceof Date ? pickerValue : new Date(pickerValue)
+
+  if (!pickerValue || Number.isNaN(date.getTime())) return ''
+
+  normalizeAppLocale(locale)
+
+  const datePart = pickerValueToIso(date, locale)
+  const hours = String(date.getHours()).padStart(2, '0')
+  const minutes = String(date.getMinutes()).padStart(2, '0')
+
+  return `${datePart}T${hours}:${minutes}`
+}

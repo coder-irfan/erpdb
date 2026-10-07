@@ -5,16 +5,20 @@ import { forwardRef, useId } from 'react'
 import { useParams } from 'next/navigation'
 
 import { DatePicker } from '@mui/x-date-pickers/DatePicker'
+import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker'
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider'
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns'
 import { AdapterDateFnsJalali } from '@mui/x-date-pickers/AdapterDateFnsJalali'
 import { enUS as enPickerText, faIR as faPickerText } from '@mui/x-date-pickers/locales'
 
 import { normalizeAppLocale } from '@/utils/afghanDate'
+import CustomTextField from '@core/components/mui/TextField'
 import {
   getDatePickerLocale,
+  isoDateTimeToPickerValue,
   isoToPickerValue,
   isSolarLocale,
+  pickerValueToIsoDateTime,
   pickerValueToIso
 } from '@/utils/dateConversion'
 
@@ -36,6 +40,7 @@ const CustomDatePicker = forwardRef(function CustomDatePicker(
     helperText,
     required = false,
     disabled = false,
+    mode = 'date',
     minDate,
     maxDate,
     locale,
@@ -45,6 +50,7 @@ const CustomDatePicker = forwardRef(function CustomDatePicker(
     inputProps,
     slotProps,
     sx,
+    slots: pickerSlots,
     ...props
   },
   ref
@@ -54,6 +60,7 @@ const CustomDatePicker = forwardRef(function CustomDatePicker(
   const language = normalizeAppLocale(locale || params?.lang)
   const solar = isSolarLocale(language)
   const Adapter = solar ? AdapterDateFnsJalali : AdapterDateFns
+  const Picker = mode === 'datetime' ? DateTimePicker : DatePicker
   const inputId = id || name || `date-${generatedId}`
   const resolvedMinDate = minDate || inputProps?.min
   const resolvedMaxDate = maxDate || inputProps?.max
@@ -61,6 +68,7 @@ const CustomDatePicker = forwardRef(function CustomDatePicker(
   const { htmlInput: _htmlInput, inputLabel, textField, ...pickerSlotProps } = slotProps || {}
   const ariaLabel = props['aria-label']
   const pickerProps = { ...props }
+  const isDateTime = mode === 'datetime'
 
   delete pickerProps['aria-label']
 
@@ -71,17 +79,51 @@ const CustomDatePicker = forwardRef(function CustomDatePicker(
       adapterLocale={getDatePickerLocale(language)}
       localeText={pickerLocaleText[language]}
     >
-      <DatePicker
+      <Picker
         {...pickerProps}
-        value={isoToPickerValue(value, language)}
-        onChange={nextValue => onChange?.(pickerValueToIso(nextValue, language))}
+        value={isDateTime ? isoDateTimeToPickerValue(value, language) : isoToPickerValue(value, language)}
+        onChange={nextValue =>
+          onChange?.(isDateTime ? pickerValueToIsoDateTime(nextValue, language) : pickerValueToIso(nextValue, language))
+        }
         disabled={disabled}
         minDate={isoToPickerValue(resolvedMinDate, language)}
         maxDate={isoToPickerValue(resolvedMaxDate, language)}
-        format='yyyy/MM/dd'
+        format={isDateTime ? 'yyyy/MM/dd HH:mm' : 'yyyy/MM/dd'}
+        desktopModeMediaQuery='@media (min-width: 768px) and (pointer: fine)'
         sx={sx}
+        slots={{ ...pickerSlots, textField: CustomTextField }}
         slotProps={{
           ...pickerSlotProps,
+          popper: {
+            placement: 'bottom-start',
+            modifiers: [
+              { name: 'flip', options: { padding: 12 } },
+              { name: 'preventOverflow', options: { padding: 12 } }
+            ],
+            sx: {
+              zIndex: theme => theme.zIndex.modal + 1,
+              '& .MuiPaper-root': { maxWidth: 'calc(100vw - 24px)' }
+            },
+            ...pickerSlotProps.popper
+          },
+          dialog: {
+            ...pickerSlotProps.dialog,
+            fullWidth: true,
+            maxWidth: 'xs'
+          },
+          mobilePaper: {
+            ...pickerSlotProps.mobilePaper,
+            sx: {
+              width: 'calc(100vw - 24px)',
+              maxWidth: 380,
+              margin: 1.5,
+              '& .MuiPickersDay-root, & .MuiPickersCalendarHeader-switchViewButton, & .MuiPickersArrowSwitcher-button': {
+                minWidth: 40,
+                minHeight: 40
+              },
+              ...pickerSlotProps.mobilePaper?.sx
+            }
+          },
           field: {
             clearable: !required && !disabled,
             ...pickerSlotProps.field
