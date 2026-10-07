@@ -20,7 +20,7 @@ const NativeDateInput = forwardRef(function NativeDateInput(
     <NativeDateTimeInput
       {...props}
       ref={ref}
-      type='date'
+      mode='date'
       value={toDateValue(selected)}
       onChange={event => {
         if (!event?.target) return

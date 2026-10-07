@@ -99,9 +99,9 @@ const LeadDrawer = ({ open, lead, options, baseCurrency, locale, dictionary, onC
   }
 
   const field = (name, label, props = {}) => {
-    const isDateTime = props.type === 'datetime-local'
+    const isDateTime = props.mode === 'datetime'
     const FieldComponent = isDateTime ? NativeDateTimeInput : CustomTextField
-    const resolvedProps = isDateTime ? { ...props, type: undefined, mode: 'datetime', locale } : props
+    const resolvedProps = isDateTime ? { ...props, locale } : props
 
     return (
       <Controller
@@ -251,7 +251,7 @@ const LeadDrawer = ({ open, lead, options, baseCurrency, locale, dictionary, onC
               )}
             />
             {field('next_follow_up_date', dictionary.fields.followUp, {
-              type: 'datetime-local',
+              mode: 'datetime',
               slotProps: { inputLabel: { shrink: true } }
             })}
           </div>
