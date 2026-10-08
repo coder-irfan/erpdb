@@ -1564,6 +1564,32 @@
       "activityTypeInvalid": "نوع فعالیت معتبر انتخاب کنید."
     }
   },
+  "crmHub": {
+    "title": "مرکز کاری CRM",
+    "description": "فعالیت مشتریان را مرور کرده و میان بازدیدکنندگان، سرنخ‌ها و مشتریان جابه‌جا شوید.",
+    "tabsLabel": "بخش‌های مرکز کاری CRM",
+    "tabs": {
+      "overview": "نمای کلی",
+      "visitors": "بازدیدکنندگان",
+      "leads": "سرنخ‌ها",
+      "clients": "مشتریان"
+    },
+    "kpis": {
+      "visitors": "مجموع بازدیدکنندگان",
+      "leads": "مجموع سرنخ‌ها",
+      "clients": "مجموع مشتریان"
+    },
+    "columns": {
+      "name": "نام",
+      "company": "شرکت",
+      "estimatedValue": "ارزش تخمینی",
+      "totalRevenue": "مجموع درآمد",
+      "phone": "تلفن",
+      "status": "وضعیت"
+    },
+    "viewAll": "مشاهده همه",
+    "noRecords": "رکورد تازه‌ای موجود نیست"
+  },
   "crmVisitors": {
     "summary": {
       "totalToday": "بازدیدکنندگان امروز",
@@ -2552,7 +2578,8 @@
       "Other": "سایر مجوزها"
     },
     "permissionSections": {
-      "Support tickets": "درخواست‌های پشتیبانی"
+      "Support tickets": "درخواست‌های پشتیبانی",
+      "CRM workspace": "مرکز کاری CRM"
     },
     "permissionActions": {
       "create": "ایجاد رکوردها",
@@ -2601,6 +2628,7 @@
       "crm:read": "مشاهده رکوردهای CRM",
       "crm:write": "ایجاد و به‌روزرسانی رکوردهای CRM",
       "crm:delete": "حذف رکوردهای CRM",
+      "crm_overview:read": "مشاهده نمای کلی یکپارچه CRM",
       "crm_lead:read": "مشاهده سرنخ‌ها",
       "crm_lead:write": "ایجاد و به‌روزرسانی سرنخ‌ها",
       "crm_lead:delete": "حذف سرنخ‌های تبدیل‌نشده",

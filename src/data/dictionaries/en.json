@@ -1580,6 +1580,32 @@
       "activityTypeInvalid": "Select a valid activity type."
     }
   },
+  "crmHub": {
+    "title": "CRM Workspace",
+    "description": "Review customer activity and switch between visitors, leads, and clients.",
+    "tabsLabel": "CRM workspace sections",
+    "tabs": {
+      "overview": "Overview",
+      "visitors": "Visitors",
+      "leads": "Leads",
+      "clients": "Clients"
+    },
+    "kpis": {
+      "visitors": "Total Visitors",
+      "leads": "Total Leads",
+      "clients": "Total Clients"
+    },
+    "columns": {
+      "name": "Name",
+      "company": "Company",
+      "estimatedValue": "Estimated Value",
+      "totalRevenue": "Total Revenue",
+      "phone": "Phone",
+      "status": "Status"
+    },
+    "viewAll": "View All",
+    "noRecords": "No recent records"
+  },
   "crmVisitors": {
     "summary": {
       "totalToday": "Visitors Today",
@@ -2568,7 +2594,8 @@
       "Other": "Other Permissions"
     },
     "permissionSections": {
-      "Support tickets": "Support tickets"
+      "Support tickets": "Support tickets",
+      "CRM workspace": "CRM workspace"
     },
     "permissionActions": {
       "create": "Create records",
@@ -2617,6 +2644,7 @@
       "crm:read": "View CRM records",
       "crm:write": "Create and update CRM records",
       "crm:delete": "Delete CRM records",
+      "crm_overview:read": "View the combined CRM overview",
       "crm_lead:read": "View leads",
       "crm_lead:write": "Create and update leads",
       "crm_lead:delete": "Delete unconverted leads",

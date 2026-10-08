@@ -1,0 +1,235 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+
+import Button from '@mui/material/Button'
+import Card from '@mui/material/Card'
+import CardContent from '@mui/material/CardContent'
+import Chip from '@mui/material/Chip'
+import Skeleton from '@mui/material/Skeleton'
+import Table from '@mui/material/Table'
+import TableBody from '@mui/material/TableBody'
+import TableCell from '@mui/material/TableCell'
+import TableHead from '@mui/material/TableHead'
+import TableRow from '@mui/material/TableRow'
+import Typography from '@mui/material/Typography'
+
+import { useCurrency } from '@/contexts/CurrencyContext'
+
+const EMPTY_DATA = {
+  visitors: null,
+  leads: null,
+  clients: null
+}
+
+const KPI_CONFIG = [
+  { key: 'visitors', icon: 'tabler-users', classes: 'bg-primaryLighter text-primary' },
+  { key: 'leads', icon: 'tabler-target-arrow', classes: 'bg-warningLighter text-warning' },
+  { key: 'clients', icon: 'tabler-building-community', classes: 'bg-successLighter text-success' }
+]
+
+const StatusChip = ({ label }) => <Chip size='small' variant='tonal' label={label || '—'} />
+
+const MiniSummaryTable = ({ title, columns, rows, loading, emptyLabel, viewAllLabel, onViewAll }) => (
+  <Card className='h-full border border-divider/70 shadow-sm'>
+    <CardContent className='flex items-center justify-between gap-3 border-be border-divider pb-3'>
+      <Typography variant='h6'>{title}</Typography>
+      <Button size='small' variant='tonal' endIcon={<i className='tabler-arrow-right' />} onClick={onViewAll}>
+        {viewAllLabel}
+      </Button>
+    </CardContent>
+    <div className='overflow-x-auto'>
+      <Table size='small'>
+        <TableHead>
+          <TableRow>
+            {columns.map(column => (
+              <TableCell key={column} className='whitespace-nowrap text-xs font-semibold'>
+                {column}
+              </TableCell>
+            ))}
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {loading ? (
+            Array.from({ length: 5 }, (_, rowIndex) => (
+              <TableRow key={rowIndex}>
+                {columns.map(column => (
+                  <TableCell key={column}>
+                    <Skeleton width='90%' height={20} animation='wave' />
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))
+          ) : rows.length ? (
+            rows.map(row => (
+              <TableRow key={row.id} hover>
+                {row.cells.map((cell, index) => (
+                  <TableCell key={`${row.id}-${index}`} className='max-is-[170px] whitespace-nowrap text-xs'>
+                    {cell}
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))
+          ) : (
+            <TableRow>
+              <TableCell colSpan={columns.length} align='center' className='py-8 text-textSecondary'>
+                {emptyLabel}
+              </TableCell>
+            </TableRow>
+          )}
+        </TableBody>
+      </Table>
+    </div>
+  </Card>
+)
+
+const CrmOverview = ({ locale, currencyCode, dictionary, moduleDictionaries, permissions, onNavigate }) => {
+  const { formatCurrency } = useCurrency()
+  const [data, setData] = useState(EMPTY_DATA)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    const loadModule = async (enabled, endpoint) => {
+      if (!enabled) return null
+
+      const response = await fetch(endpoint, { cache: 'no-store', signal: controller.signal })
+      const result = await response.json()
+
+      return response.ok && result.success ? result.data : null
+    }
+
+    const loadOverview = async () => {
+      setLoading(true)
+
+      try {
+        const [visitors, leads, clients] = await Promise.all([
+          loadModule(permissions.visitors.read, `/api/crm/visitors?page=1&limit=5&date_range=ALL&locale=${locale}`),
+          loadModule(permissions.leads.read, `/api/crm/leads?page=1&limit=5&view=table&locale=${locale}`),
+          loadModule(permissions.clients.read, `/api/crm/clients?page=1&limit=5&locale=${locale}`)
+        ])
+
+        if (!controller.signal.aborted) setData({ visitors, leads, clients })
+      } catch (error) {
+        if (error.name !== 'AbortError') setData(EMPTY_DATA)
+      } finally {
+        if (!controller.signal.aborted) setLoading(false)
+      }
+    }
+
+    loadOverview()
+
+    return () => controller.abort()
+  }, [locale, permissions.clients.read, permissions.leads.read, permissions.visitors.read])
+
+  const kpiValues = {
+    visitors: data.visitors?.totalCount || 0,
+    leads: data.leads?.totalCount || 0,
+    clients: data.clients?.totalCount || 0
+  }
+
+  const visitorRows = (data.visitors?.visitors || []).slice(0, 5).map(visitor => ({
+    id: visitor.id,
+    cells: [
+      visitor.full_name,
+      visitor.company_name || '—',
+      visitor.phone || '—',
+      <StatusChip
+        key={`${visitor.id}-status`}
+        label={moduleDictionaries.visitors.status[visitor.status] || visitor.status}
+      />
+    ]
+  }))
+
+  const leadRows = (data.leads?.leads || []).slice(0, 5).map(lead => ({
+    id: lead.id,
+    cells: [
+      lead.contact_name || lead.title,
+      formatCurrency(lead.estimated_value, locale, lead.currency || currencyCode),
+      lead.phone || '—',
+      <StatusChip key={`${lead.id}-status`} label={lead.status?.label} />
+    ]
+  }))
+
+  const clientRows = (data.clients?.clients || []).slice(0, 5).map(client => ({
+    id: client.id,
+    cells: [
+      client.company_name,
+      formatCurrency(client.total_revenue, locale, currencyCode),
+      client.phone || '—',
+      <StatusChip
+        key={`${client.id}-status`}
+        label={moduleDictionaries.clients.status[client.status] || client.status}
+      />
+    ]
+  }))
+
+  const tableColumns = dictionary.columns
+
+  return (
+    <div className='flex flex-col gap-5'>
+      <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
+        {KPI_CONFIG.filter(item => permissions[item.key].read).map(item => (
+          <Card key={item.key} className='border border-divider/70 shadow-sm'>
+            <CardContent className='flex items-center justify-between gap-4'>
+              <div>
+                <Typography color='text.secondary' className='truncate text-sm font-semibold'>
+                  {dictionary.kpis[item.key]}
+                </Typography>
+                {loading ? (
+                  <Skeleton width={72} height={34} animation='wave' />
+                ) : (
+                  <Typography variant='h5' className='mt-1'>
+                    {kpiValues[item.key]}
+                  </Typography>
+                )}
+              </div>
+              <span className={`flex size-12 items-center justify-center rounded ${item.classes}`}>
+                <i className={`${item.icon} text-xl lg:text-2xl`} />
+              </span>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <div className='grid grid-cols-1 gap-4 xl:grid-cols-3'>
+        {permissions.visitors.read && (
+          <MiniSummaryTable
+            title={dictionary.tabs.visitors}
+            columns={[tableColumns.name, tableColumns.company, tableColumns.phone, tableColumns.status]}
+            rows={visitorRows}
+            loading={loading}
+            emptyLabel={dictionary.noRecords}
+            viewAllLabel={dictionary.viewAll}
+            onViewAll={() => onNavigate('visitors')}
+          />
+        )}
+        {permissions.leads.read && (
+          <MiniSummaryTable
+            title={dictionary.tabs.leads}
+            columns={[tableColumns.name, tableColumns.estimatedValue, tableColumns.phone, tableColumns.status]}
+            rows={leadRows}
+            loading={loading}
+            emptyLabel={dictionary.noRecords}
+            viewAllLabel={dictionary.viewAll}
+            onViewAll={() => onNavigate('leads')}
+          />
+        )}
+        {permissions.clients.read && (
+          <MiniSummaryTable
+            title={dictionary.tabs.clients}
+            columns={[tableColumns.name, tableColumns.totalRevenue, tableColumns.phone, tableColumns.status]}
+            rows={clientRows}
+            loading={loading}
+            emptyLabel={dictionary.noRecords}
+            viewAllLabel={dictionary.viewAll}
+            onViewAll={() => onNavigate('clients')}
+          />
+        )}
+      </div>
+    </div>
+  )
+}
+
+export default CrmOverview

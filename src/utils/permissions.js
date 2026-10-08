@@ -29,7 +29,11 @@ export const filterNavByPermissions = (menuData, userPermissions, userRole) => {
       if (!item.roles.some(role => roles.includes(role))) return filteredItems
     }
 
-    if (hasPermission(accessContext, item.permission)) filteredItems.push(item)
+    const hasItemPermission = Array.isArray(item.anyOf)
+      ? item.anyOf.some(permission => hasPermission(accessContext, permission))
+      : hasPermission(accessContext, item.permission)
+
+    if (hasItemPermission) filteredItems.push(item)
 
     return filteredItems
   }, [])
@@ -55,7 +59,8 @@ export const flattenNavigationItems = (menuData, parentLabels = [], inheritedIco
         icon,
         label: item.label,
         parentLabels,
-        permission: item.permission
+        permission: item.permission,
+        anyOf: item.anyOf
       }
     ]
   })

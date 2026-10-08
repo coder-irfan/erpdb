@@ -114,6 +114,10 @@ const routePermissionRules = [
   { matches: routePath => routeMatches(routePath, '/crm/leads'), permissions: ['crm_lead:read'] },
   { matches: routePath => routeMatches(routePath, '/crm/clients'), permissions: ['crm_client:read'] },
   { matches: routePath => routeMatches(routePath, '/crm/visitors'), permissions: ['crm_visitor:read'] },
+  {
+    matches: routePath => routeMatches(routePath, '/crm'),
+    permissions: ['crm_overview:read', 'crm_visitor:read', 'crm_lead:read', 'crm_client:read']
+  },
   { matches: routePath => routeMatches(routePath, '/contracts/invoices'), permissions: ['contracts_invoice:read'] },
   { matches: routePath => routeMatches(routePath, '/contracts/others'), permissions: ['contracts_other:read'] },
   {

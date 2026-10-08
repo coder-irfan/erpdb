@@ -1564,6 +1564,32 @@
       "activityTypeInvalid": "سم فعالیت ډول وټاکئ."
     }
   },
+  "crmHub": {
+    "title": "د CRM کاري مرکز",
+    "description": "د پېرودونکو فعالیت وګورئ او د لیدونکو، احتمالي پېرودونکو او مراجعینو ترمنځ لاړ شئ.",
+    "tabsLabel": "د CRM کاري مرکز برخې",
+    "tabs": {
+      "overview": "لنډیز",
+      "visitors": "لیدونکي",
+      "leads": "احتمالي پېرودونکي",
+      "clients": "مراجعین"
+    },
+    "kpis": {
+      "visitors": "ټول لیدونکي",
+      "leads": "ټول احتمالي پېرودونکي",
+      "clients": "ټول مراجعین"
+    },
+    "columns": {
+      "name": "نوم",
+      "company": "شرکت",
+      "estimatedValue": "اټکلي ارزښت",
+      "totalRevenue": "ټول عاید",
+      "phone": "تلیفون",
+      "status": "حالت"
+    },
+    "viewAll": "ټول کتل",
+    "noRecords": "وروستي ریکارډونه نشته"
+  },
   "crmVisitors": {
     "summary": {
       "totalToday": "د نن ورځې لیدونکي",
@@ -2552,7 +2578,8 @@
       "Other": "نورې اجازې"
     },
     "permissionSections": {
-      "Support tickets": "د ملاتړ غوښتنې"
+      "Support tickets": "د ملاتړ غوښتنې",
+      "CRM workspace": "د CRM کاري مرکز"
     },
     "permissionActions": {
       "create": "ریکارډونه جوړول",
@@ -2601,6 +2628,7 @@
       "crm:read": "د CRM ریکارډونه کتل",
       "crm:write": "د CRM ریکارډونه جوړول او تازه کول",
       "crm:delete": "د CRM ریکارډونه ړنګول",
+      "crm_overview:read": "د CRM ګډ لنډیز کتل",
       "crm_lead:read": "مخکښ پېرودونکي کتل",
       "crm_lead:write": "مخکښ پېرودونکي جوړول او تازه کول",
       "crm_lead:delete": "ناتبدیل شوي مخکښ پېرودونکي ړنګول",

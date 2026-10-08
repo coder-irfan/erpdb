@@ -67,13 +67,13 @@ export const GenerateVerticalMenu = ({ menuData }) => {
             {...rest}
             {...(Icon && { icon: Icon })}
           >
-          {children && renderMenuItems(children, level + 1)}
+            {children && renderMenuItems(children, level + 1)}
           </VerticalSubMenu>
         )
       }
 
       // If the current item is neither a section nor a sub menu, return a MenuItem component
-      const { label, excludeLang, icon, permission, prefix, suffix, ...rest } = menuItem
+      const { label, excludeLang, icon, permission, anyOf, prefix, suffix, ...rest } = menuItem
 
       // Localize the href
       const href = rest.href?.startsWith('http')
@@ -140,7 +140,7 @@ export const GenerateHorizontalMenu = ({ menuData }) => {
       }
 
       // If the current item is not a sub menu, return a MenuItem component
-      const { label, excludeLang, icon, permission, prefix, suffix, ...rest } = menuItem
+      const { label, excludeLang, icon, permission, anyOf, prefix, suffix, ...rest } = menuItem
 
       // Localize the href
       const href = rest.href?.startsWith('http')

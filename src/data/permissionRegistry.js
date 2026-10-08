@@ -274,6 +274,9 @@ export const permissionRegistry = [
   legacy('crm:read', 'CRM', 'Legacy module-wide CRM read access'),
   legacy('crm:write', 'CRM', 'Legacy module-wide CRM create and update access'),
   legacy('crm:delete', 'CRM', 'Legacy module-wide CRM delete access'),
+  permission('crm_overview:read', 'CRM', 'CRM workspace', 'View the combined CRM overview', {
+    impliedBy: ['crm:read']
+  }),
   permission('crm_client:read', 'CRM', 'Clients', 'View clients', { impliedBy: ['crm:read'] }),
   legacy('crm_client:write', 'CRM', 'Legacy client create and update access'),
   permission('crm_client:create', 'CRM', 'Clients', 'Create clients', {
