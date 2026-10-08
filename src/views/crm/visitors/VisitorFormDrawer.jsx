@@ -146,7 +146,6 @@ const VisitorFormDrawer = ({ open, visitor, staff, locale, dictionary, onClose, 
       <form onSubmit={handleSubmit(submit)} className='flex min-bs-0 flex-1 flex-col' noValidate>
         <div className='form-surface-scroll p-5'>
           <FormSectionCards labels={[dictionary.tabs.general, dictionary.tabs.visit]}>
-            {/* SECTION 1: General Visitor Info (3 columns on desktop) */}
             <div className='grid grid-cols-12 gap-5'>
               <div className='col-span-12 md:col-span-4'>
                 <Controller
@@ -217,7 +216,6 @@ const VisitorFormDrawer = ({ open, visitor, staff, locale, dictionary, onClose, 
               </div>
             </div>
 
-            {/* SECTION 2: Visit Details & Host (3 columns on desktop) */}
             <div className='grid grid-cols-12 gap-5'>
               <div className='col-span-12 md:col-span-4'>
                 <Controller
