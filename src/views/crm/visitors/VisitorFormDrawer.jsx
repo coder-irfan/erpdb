@@ -146,135 +146,138 @@ const VisitorFormDrawer = ({ open, visitor, staff, locale, dictionary, onClose, 
       <form onSubmit={handleSubmit(submit)} className='flex min-bs-0 flex-1 flex-col' noValidate>
         <div className='form-surface-scroll p-5'>
           <FormSectionCards labels={[dictionary.tabs.general, dictionary.tabs.visit]}>
+            {/* SECTION 1: General Visitor Info (3 columns on desktop) */}
             <div className='grid grid-cols-12 gap-5'>
-              <div className='col-span-12 md:col-span-6'>
-              <Controller
-                name='full_name'
-                control={control}
-                render={({ field }) => (
-                  <CustomTextField
-                    {...field}
-                    required
-                    value={field.value || ''}
-                    label={dictionary.fields.name}
-                    error={Boolean(errors.full_name)}
-                    helperText={errors.full_name?.message}
-                    disabled={isSubmitting}
-                  />
-                )}
-              />
+              <div className='col-span-12 md:col-span-4'>
+                <Controller
+                  name='full_name'
+                  control={control}
+                  render={({ field }) => (
+                    <CustomTextField
+                      {...field}
+                      required
+                      value={field.value || ''}
+                      label={dictionary.fields.name}
+                      error={Boolean(errors.full_name)}
+                      helperText={errors.full_name?.message}
+                      disabled={isSubmitting}
+                    />
+                  )}
+                />
+              </div>
+              <div className='col-span-12 md:col-span-4'>
+                <Controller
+                  name='phone'
+                  control={control}
+                  render={({ field }) => (
+                    <CustomTextField
+                      {...field}
+                      required
+                      value={field.value || ''}
+                      label={dictionary.fields.phone}
+                      error={Boolean(errors.phone)}
+                      helperText={errors.phone?.message}
+                      disabled={isSubmitting}
+                    />
+                  )}
+                />
+              </div>
+              <div className='col-span-12 md:col-span-4'>
+                <Controller
+                  name='email'
+                  control={control}
+                  render={({ field }) => (
+                    <CustomTextField
+                      {...field}
+                      value={field.value || ''}
+                      type='email'
+                      label={dictionary.fields.email}
+                      error={Boolean(errors.email)}
+                      helperText={errors.email?.message || dictionary.form.emailHelp}
+                      disabled={isSubmitting}
+                    />
+                  )}
+                />
+              </div>
+              <div className='col-span-12 md:col-span-4'>
+                <Controller
+                  name='company_name'
+                  control={control}
+                  render={({ field }) => (
+                    <CustomTextField
+                      {...field}
+                      value={field.value || ''}
+                      label={dictionary.fields.company}
+                      error={Boolean(errors.company_name)}
+                      helperText={errors.company_name?.message}
+                      disabled={isSubmitting}
+                    />
+                  )}
+                />
+              </div>
             </div>
-              <div className='col-span-12 md:col-span-6'>
-              <Controller
-                name='phone'
-                control={control}
-                render={({ field }) => (
-                  <CustomTextField
-                    {...field}
-                    required
-                    value={field.value || ''}
-                    label={dictionary.fields.phone}
-                    error={Boolean(errors.phone)}
-                    helperText={errors.phone?.message}
-                    disabled={isSubmitting}
-                  />
-                )}
-              />
-            </div>
-              <div className='col-span-12 md:col-span-6'>
-              <Controller
-                name='email'
-                control={control}
-                render={({ field }) => (
-                  <CustomTextField
-                    {...field}
-                    value={field.value || ''}
-                    type='email'
-                    label={dictionary.fields.email}
-                    error={Boolean(errors.email)}
-                    helperText={errors.email?.message || dictionary.form.emailHelp}
-                    disabled={isSubmitting}
-                  />
-                )}
-              />
-            </div>
-              <div className='col-span-12 md:col-span-6'>
-              <Controller
-                name='company_name'
-                control={control}
-                render={({ field }) => (
-                  <CustomTextField
-                    {...field}
-                    value={field.value || ''}
-                    label={dictionary.fields.company}
-                    error={Boolean(errors.company_name)}
-                    helperText={errors.company_name?.message}
-                    disabled={isSubmitting}
-                  />
-                )}
-              />
-            </div>
-            </div>
+
+            {/* SECTION 2: Visit Details & Host (3 columns on desktop) */}
             <div className='grid grid-cols-12 gap-5'>
-              <div className='col-span-12 md:col-span-6'>
-              <Controller
-                name='purpose'
-                control={control}
-                render={({ field }) => (
-                  <SearchableSelect
-                    disabled={isSubmitting || purposesLoading}
-                    error={Boolean(errors.purpose)}
-                    getOptionLabel={option => option.label}
-                    getOptionValue={option => option.value}
-                    helperText={errors.purpose?.message}
-                    label={dictionary.fields.purpose}
-                    loading={purposesLoading}
-                    options={purposeOptions}
-                    required
-                    value={field.value || ''}
-                    onChange={field.onChange}
-                  />
-                )}
-              />
-            </div>
-              <div className='col-span-12 md:col-span-6'>
-              <Controller
-                name='host_staff_id'
-                control={control}
-                render={({ field }) => (
-                  <SearchableSelect
-                    disabled={isSubmitting}
-                    error={Boolean(errors.host_staff_id)}
-                    getOptionLabel={item => `${item.full_name} — ${item.position || ''}`.trim()}
-                    helperText={errors.host_staff_id?.message}
-                    label={dictionary.fields.host}
-                    options={staff}
-                    required
-                    value={field.value || ''}
-                    onChange={field.onChange}
-                  />
-                )}
-              />
-            </div>
+              <div className='col-span-12 md:col-span-4'>
+                <Controller
+                  name='purpose'
+                  control={control}
+                  render={({ field }) => (
+                    <SearchableSelect
+                      disabled={isSubmitting || purposesLoading}
+                      error={Boolean(errors.purpose)}
+                      getOptionLabel={option => option.label}
+                      getOptionValue={option => option.value}
+                      helperText={errors.purpose?.message}
+                      label={dictionary.fields.purpose}
+                      loading={purposesLoading}
+                      options={purposeOptions}
+                      required
+                      value={field.value || ''}
+                      onChange={field.onChange}
+                    />
+                  )}
+                />
+              </div>
+              <div className='col-span-12 md:col-span-4'>
+                <Controller
+                  name='host_staff_id'
+                  control={control}
+                  render={({ field }) => (
+                    <SearchableSelect
+                      disabled={isSubmitting}
+                      error={Boolean(errors.host_staff_id)}
+                      getOptionLabel={item => `${item.full_name} — ${item.position || ''}`.trim()}
+                      helperText={errors.host_staff_id?.message}
+                      label={dictionary.fields.host}
+                      options={staff}
+                      required
+                      value={field.value || ''}
+                      onChange={field.onChange}
+                    />
+                  )}
+                />
+              </div>
               <div className='col-span-12'>
-              <Controller
-                name='notes'
-                control={control}
-                render={({ field }) => (
-                  <CustomTextField
-                    {...field}
-                    value={field.value || ''}
-                    multiline
-                    minRows={4}
-                    label={dictionary.fields.notes}
-                    className='form-field-full'
-                    error={Boolean(errors.notes)}
-                    helperText={errors.notes?.message}
-                    disabled={isSubmitting}
-                  />
-                )}
-              />
-            </div>
+                <Controller
+                  name='notes'
+                  control={control}
+                  render={({ field }) => (
+                    <CustomTextField
+                      {...field}
+                      value={field.value || ''}
+                      multiline
+                      minRows={4}
+                      label={dictionary.fields.notes}
+                      className='form-field-full'
+                      error={Boolean(errors.notes)}
+                      helperText={errors.notes?.message}
+                      disabled={isSubmitting}
+                    />
+                  )}
+                />
+              </div>
             </div>
           </FormSectionCards>
         </div>

@@ -93,79 +93,85 @@ const QuickContactCard = ({ dictionary }) => {
   const { mode } = useColorScheme()
 
   const contactItems = [
-    { icon: 'tabler-phone', label: dictionary.phone, value: '+93 745 62 5625', href: 'tel:+93745625625' },
+    {
+      icon: 'tabler-phone',
+      label: dictionary.phone,
+      value: '+93 745 62 5625',
+      href: 'tel:+93745625625',
+      cardClass: 'hover:border-primary hover:bg-primaryLighter',
+      iconClass: 'bg-primaryLighter text-primary group-hover:bg-primary/20',
+      arrowClass: 'group-hover:text-primary'
+    },
     {
       icon: 'tabler-brand-whatsapp',
       label: dictionary.whatsApp,
       value: '+93 745 62 5625',
       href: 'https://wa.me/93745625625',
-      external: true
+      external: true,
+      cardClass: 'hover:border-success hover:bg-success/10',
+      iconClass: 'bg-success/10 text-success group-hover:bg-success/20',
+      arrowClass: 'group-hover:text-success'
     },
     {
       icon: 'tabler-map-pin',
       label: dictionary.address,
       value: 'Kabul, Shar-e-Naw, Faryab Market',
       href: 'https://www.google.com/maps/search/?api=1&query=Kabul%2C%20Shar-e-Naw%2C%20Faryab%20Market',
-      external: true
+      external: true,
+      cardClass: 'hover:border-secondary hover:bg-secondaryLighter',
+      iconClass: 'bg-secondaryLighter text-secondary group-hover:bg-secondary/15',
+      arrowClass: 'group-hover:text-secondary'
     }
   ]
 
   return (
-    <Card className='overflow-hidden border border-divider bg-paper shadow-none'>
-      <CardContent className='relative overflow-hidden p-5 sm:p-6'>
-        <div className='pointer-events-none absolute inset-0 bg-gradient-to-br from-primary/15 via-transparent to-primary/5' />
-        <div className='relative flex flex-col gap-5'>
-          <div className='flex items-start justify-between gap-4'>
-            <div>
-              <Typography variant='h6'>{dictionary.title}</Typography>
-              <Typography variant='body2' color='text.secondary' className='mt-1'>
-                {dictionary.directSupport}
-              </Typography>
-            </div>
-            <span className='flex size-11 shrink-0 items-center justify-center rounded-lg border border-divider bg-paper p-2'>
-              <img
-                src={mode === 'dark' ? '/images/asantech-logo.svg' : '/images/asantech-logo-white.svg'}
-                alt='Asantech'
-                className='max-bs-full max-is-full object-contain'
-              />
-            </span>
+    <Card className='h-full overflow-hidden border border-divider bg-paper shadow-none'>
+      <CardContent className='flex h-full flex-col gap-5 p-5 sm:p-6'>
+        <div className='flex items-start justify-between gap-4'>
+          <div>
+            <Typography variant='h6'>{dictionary.title}</Typography>
+            <Typography variant='body2' color='text.secondary' className='mt-1'>
+              {dictionary.directSupport}
+            </Typography>
           </div>
+          <img
+            src={mode === 'dark' ? '/images/asantech-logo.svg' : '/images/asantech-logo-white.svg'}
+            alt='Asantech'
+            className='size-16 shrink-0 object-contain'
+          />
+        </div>
 
-          <div className='flex flex-col gap-3'>
-            {contactItems.map(item => (
-              <a
-                key={item.label}
-                href={item.href}
-                target={item.external ? '_blank' : undefined}
-                rel={item.external ? 'noreferrer' : undefined}
-                className='group flex items-center gap-3 rounded-lg border border-divider bg-actionHover p-3 transition-colors hover:border-primary hover:bg-primaryLighter'
+        <div className='flex flex-col gap-3'>
+          {contactItems.map(item => (
+            <a
+              key={item.label}
+              href={item.href}
+              target={item.external ? '_blank' : undefined}
+              rel={item.external ? 'noreferrer' : undefined}
+              className={`group flex items-center gap-3 rounded-lg border border-divider bg-actionHover p-3 transition-colors ${item.cardClass}`}
+            >
+              <span
+                className={`flex size-9 shrink-0 items-center justify-center rounded transition-colors ${item.iconClass}`}
               >
-                <span className='flex size-9 shrink-0 items-center justify-center rounded bg-primaryLighter text-primary group-hover:bg-primary group-hover:text-primaryContrast'>
-                  <i className={`${item.icon} text-xl`} />
-                </span>
-                <span className='min-is-0 flex-1'>
-                  <Typography variant='caption' color='text.secondary' className='block'>
-                    {item.label}
-                  </Typography>
-                  <Typography variant='body2' className='break-words font-medium'>
-                    {item.value}
-                  </Typography>
-                </span>
-                <i
-                  className={
-                    item.external
-                      ? 'tabler-external-link text-textSecondary'
-                      : 'tabler-chevron-right text-textSecondary'
-                  }
-                />
-              </a>
-            ))}
-          </div>
-
-          <div className='flex items-center gap-2 text-textSecondary'>
-            <i className='tabler-map-2 text-lg text-primary' />
-            <Typography variant='caption'>{dictionary.location}</Typography>
-          </div>
+                <i className={`${item.icon} text-xl`} />
+              </span>
+              <span className='min-is-0 flex-1'>
+                <Typography variant='caption' color='text.secondary' className='block'>
+                  {item.label}
+                </Typography>
+                <Typography variant='body2' className='break-words font-medium'>
+                  {item.value}
+                </Typography>
+              </span>
+              <i
+                className={
+                  item.external
+                    ? `tabler-external-link text-textSecondary transition-colors ${item.arrowClass}`
+                    : `tabler-chevron-right text-textSecondary transition-colors ${item.arrowClass}`
+                }
+              />
+            </a>
+          ))}
         </div>
       </CardContent>
     </Card>
@@ -435,7 +441,7 @@ const SupportFeedbackView = ({ dictionary, locale, direction, canCreate }) => {
         </Card>
       </div>
       <aside className='xl:col-span-4'>
-        <div className='sticky top-6'>
+        <div className='sticky top-24 xl:h-[calc(100dvh-7rem)]'>
           <QuickContactCard dictionary={dictionary.quickContact} />
         </div>
       </aside>
