@@ -30,7 +30,7 @@ const TAB_CONFIG = [
   {
     key: 'leads',
     icon: 'tabler-target-arrow',
-    inactiveClass: 'bg-warningLighter text-warning',
+    inactiveClass: 'bg-warningLight text-warning',
     activeClass: 'bg-warning text-white'
   },
   {
