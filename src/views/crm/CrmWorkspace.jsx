@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 
+import { useTopLoader } from 'nextjs-toploader'
 import { createPortal } from 'react-dom'
 
 import Card from '@mui/material/Card'
@@ -53,6 +54,7 @@ const TAB_CONFIG = [
 
 const CrmWorkspace = ({ locale, currencyCode, dictionary, moduleDictionaries, permissions }) => {
   const router = useRouter()
+  const topLoader = useTopLoader()
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const [headerActions, setHeaderActions] = useState(null)
@@ -62,6 +64,8 @@ const CrmWorkspace = ({ locale, currencyCode, dictionary, moduleDictionaries, pe
   const activeTab = availableTabKeys.includes(requestedTab) ? requestedTab : 'overview'
 
   const navigate = tab => {
+    if (tab === activeTab) return
+
     const params = new URLSearchParams(searchParams.toString())
 
     if (tab === 'overview') params.delete('tab')
@@ -69,6 +73,7 @@ const CrmWorkspace = ({ locale, currencyCode, dictionary, moduleDictionaries, pe
 
     const query = params.toString()
 
+    topLoader.start()
     router.push(query ? `${pathname}?${query}` : pathname, { scroll: false })
   }
 
