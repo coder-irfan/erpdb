@@ -252,7 +252,7 @@ const VisitorFormDrawer = ({ open, visitor, staff, locale, dictionary, onClose, 
                 )}
               />
             </div>
-            <div className='md:col-span-3'>
+            <div className='md:col-span-12'>
               <Controller
                 name='notes'
                 control={control}
