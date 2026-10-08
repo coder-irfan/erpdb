@@ -139,9 +139,9 @@
     "crmManagement": "مدیریت CRM",
     "crmLeadOptions": "وضعیت‌ها و منابع سرنخ",
     "setupSettings": "تنظیمات سیستم",
-    "companySetup": "تنظیمات شرکت",
-    "systemAuditLogs": "ثبت‌های تفتیش سیستم",
-    "supportFeedback": "پشتیبانی و بازخورد",
+    "companySetup": "سازمان",
+    "systemAuditLogs": "گزارش‌های تفتیش",
+    "supportFeedback": "پشتیبانی",
     "invoiceOptions": "گزینه‌های صورتحساب",
     "otherContracts": "سایر قراردادها",
     "contractTypes": "انواع قرارداد",
@@ -604,6 +604,14 @@
     "title": "پشتیبانی و بازخورد",
     "description": "مشکل، ناهماهنگی داده‌ها، درخواست قابلیت یا پرسش عمومی خود را برای تیم پشتیبانی ارسال کنید.",
     "loading": "در حال بارگذاری فرم پشتیبانی و اطلاعات تشخیصی...",
+    "quickContact": {
+      "title": "تماس سریع",
+      "directSupport": "پشتیبانی مستقیم",
+      "phone": "تلفن",
+      "whatsApp": "واتس‌اپ",
+      "address": "نشانی",
+      "location": "کابل، شهر نو، مارکیت فاریاب"
+    },
     "fields": {
       "category": "دسته‌بندی درخواست",
       "otherCategory": "درخواست دیگر",
@@ -4107,6 +4115,7 @@
     }
   },
   "shared": {
+    "optional": "اختیاری",
     "actions": {
       "confirm": "تأیید",
       "cancel": "لغو",

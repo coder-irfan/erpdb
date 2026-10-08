@@ -400,7 +400,7 @@ export const syncActionableNotifications = async () => {
             ? 'DUE_SOON'
             : task.status.value
 
-    const users = [task.project.project_manager?.user_id, ...task.assignees.map(item => item.staff.user_id)]
+    const users = [task.project?.project_manager?.user_id, ...task.assignees.map(item => item.staff.user_id)]
     const persistent = status === 'OVERDUE' || status === 'DUE_SOON'
     const activePrefix = status === 'OVERDUE' ? 'task-overdue:' : status === 'DUE_SOON' ? 'task-due:' : null
 
@@ -425,7 +425,7 @@ export const syncActionableNotifications = async () => {
         category: 'TASK',
         priority,
         title,
-        description: translated('taskDescription', { title: task.title, project: task.project.project_code }),
+        description: translated('taskDescription', { title: task.title, project: task.project?.project_code || '' }),
         actionUrl: `/tasks?task=${task.id}`,
         entityType: 'TASK',
         entityId: task.id,
@@ -441,7 +441,7 @@ export const syncActionableNotifications = async () => {
         category: 'TASK',
         priority: 'URGENT',
         title,
-        description: translated('taskDescription', { title: task.title, project: task.project.project_code }),
+        description: translated('taskDescription', { title: task.title, project: task.project?.project_code || '' }),
         actionUrl: `/tasks?task=${task.id}`,
         entityType: 'TASK',
         entityId: task.id,

@@ -239,7 +239,15 @@ const CommentRow = ({ entry, locale, dictionary, disabled, onEdit, onDelete }) =
   )
 }
 
-const TaskCollaborationPanels = ({ task, locale, dictionary, detailPermissions, collaborationPermissions, onChanged, section = 'all' }) => {
+const TaskCollaborationPanels = ({
+  task,
+  locale,
+  dictionary,
+  detailPermissions,
+  collaborationPermissions,
+  onChanged,
+  section = 'all'
+}) => {
   const [subtaskTitle, setSubtaskTitle] = useState('')
   const [subtaskParent, setSubtaskParent] = useState(null)
   const [comment, setComment] = useState('')
@@ -266,13 +274,13 @@ const TaskCollaborationPanels = ({ task, locale, dictionary, detailPermissions, 
   const mentionCandidates = useMemo(() => {
     const byId = new Map()
 
-    task.project.members.forEach(member => byId.set(member.staff.id, member.staff))
+    ;(task.project?.members || []).forEach(member => byId.set(member.staff.id, member.staff))
     task.assignees.forEach(assignee => byId.set(assignee.staff.id, assignee.staff))
 
     return [...byId.values()]
       .filter(staff => !mentionQuery || staff.full_name.toLocaleLowerCase().includes(mentionQuery))
       .slice(0, 6)
-  }, [mentionQuery, task.assignees, task.project.members])
+  }, [mentionQuery, task.assignees, task.project?.members])
 
   const activity = useMemo(
     () =>

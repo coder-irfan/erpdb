@@ -109,13 +109,15 @@ const TaskKanbanView = ({
                         <div className='flex items-start justify-between gap-2'>
                           <div className='min-is-0'>
                             <Typography className='line-clamp-2 font-semibold'>{task.title}</Typography>
-                            <Chip
-                              size='small'
-                              variant='outlined'
-                              color='primary'
-                              label={`${task.project.project_code} · ${task.project.title}`}
-                              className='mt-2 max-is-full'
-                            />
+                            {task.project && (
+                              <Chip
+                                size='small'
+                                variant='outlined'
+                                color='primary'
+                                label={`${task.project.project_code} · ${task.project.title}`}
+                                className='mt-2 max-is-full'
+                              />
+                            )}
                           </div>
                           <div onClick={event => event.stopPropagation()}>
                             <EntityActionsMenu
@@ -210,10 +212,16 @@ const TaskKanbanView = ({
                             <div className='flex items-center gap-1'>
                               {task.assignees.slice(0, 2).map(assignee => (
                                 <Tooltip key={assignee.id} title={assignee.staff.full_name}>
-                                  <span><UserAvatar user={assignee.staff} size={28} /></span>
+                                  <span>
+                                    <UserAvatar user={assignee.staff} size={28} />
+                                  </span>
                                 </Tooltip>
                               ))}
-                              {task.assignees.length > 2 && <Typography variant='caption' color='text.secondary'>+{task.assignees.length - 2}</Typography>}
+                              {task.assignees.length > 2 && (
+                                <Typography variant='caption' color='text.secondary'>
+                                  +{task.assignees.length - 2}
+                                </Typography>
+                              )}
                             </div>
                           ) : (
                             <Typography variant='caption' color='text.secondary'>

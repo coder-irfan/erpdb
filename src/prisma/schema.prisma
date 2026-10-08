@@ -996,7 +996,7 @@ model systemsetting {
 
 model task {
   id              String              @id @default(cuid())
-  project_id      String
+  project_id      String?
   title           String
   description     String?             @db.Text
   status_id       String
@@ -1010,7 +1010,7 @@ model task {
   updated_at      DateTime            @updatedAt
   created_by      hrmstaff?           @relation("task_created_by_idTohrmstaff", fields: [created_by_id], references: [id], map: "Task_created_by_id_fkey")
   priority        option              @relation("task_priority_idTooption", fields: [priority_id], references: [id], map: "Task_priority_id_fkey")
-  project         project             @relation(fields: [project_id], references: [id], map: "Task_project_id_fkey")
+  project         project?            @relation(fields: [project_id], references: [id], onDelete: SetNull, map: "Task_project_id_fkey")
   status          option              @relation("task_status_idTooption", fields: [status_id], references: [id], map: "Task_status_id_fkey")
   assignees       taskassignee[]
   timesheets      hrmstafftimesheet[]

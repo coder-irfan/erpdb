@@ -131,7 +131,7 @@ const TaskFormDrawer = ({
     await onSaved(result.data?.id)
   }
 
-  const requiredFields = new Set(['title', 'project_id', 'status_id', 'priority_id'])
+  const requiredFields = new Set(['title', 'status_id', 'priority_id'])
 
   const field = (name, label, props = {}) => {
     const FieldComponent = props.type === 'date' ? CustomDatePicker : CustomTextField
@@ -203,9 +203,7 @@ const TaskFormDrawer = ({
         </IconButton>
       </div>
       <form className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' onSubmit={handleSubmit(submit)} noValidate>
-        <FormSectionCards
-          labels={[dictionary.tabs.general, dictionary.tabs.planning]}
-        >
+        <FormSectionCards labels={[dictionary.tabs.general, dictionary.tabs.planning]}>
           <div className='form-field-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             {field('title', dictionary.fields.title)}
             <Controller
@@ -216,9 +214,8 @@ const TaskFormDrawer = ({
                   error={Boolean(errors.project_id)}
                   getOptionLabel={option => `${option.project_code} · ${option.title}`}
                   helperText={errors.project_id?.message}
-                  label={dictionary.fields.project}
+                  label={`${dictionary.fields.project} (${dictionary.common.optional})`}
                   options={options.projects}
-                  required
                   value={input.value || ''}
                   onChange={(_, selected) => selectProject(input, selected)}
                 />

@@ -89,7 +89,7 @@ const TaskTableView = ({
                 {task.title}
               </Typography>
               <Typography variant='caption' color='text.secondary' className='block truncate'>
-                {task.project.project_code} · {task.project.title}
+                {task.project ? `${task.project.project_code} · ${task.project.title}` : dictionary.common.noProject}
               </Typography>
             </div>
           </div>
@@ -167,7 +167,9 @@ const TaskTableView = ({
                             </Typography>
                           </Tooltip>
                           <Typography variant='caption' color='text.secondary' className='whitespace-nowrap'>
-                            {task.project.project_code} · {task.project.title}
+                            {task.project
+                              ? `${task.project.project_code} · ${task.project.title}`
+                              : dictionary.common.noProject}
                           </Typography>
                         </div>
                       </div>

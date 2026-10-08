@@ -39,7 +39,7 @@ const TO_DO_VALUES = STATUS_GROUPS.TODO_TASK_LEGACY
 const normalizeLocale = locale => (i18n.locales.includes(locale) ? locale : i18n.defaultLocale)
 const normalizeId = value => (typeof value === 'string' ? value.trim() : '')
 const iso = value => value?.toISOString() ?? null
-const decimal = value => value == null ? null : value.toFixed(2)
+const decimal = value => (value == null ? null : value.toFixed(2))
 const uniqueIds = values => [...new Set((Array.isArray(values) ? values : []).map(normalizeId).filter(Boolean))]
 
 const getContext = async (payload, permissions) => {
@@ -48,23 +48,42 @@ const getContext = async (payload, permissions) => {
   const translations = getTasksDictionary(locale)
 
   if (!authorization.authorized) {
-    return { authorized: false, code: authorization.code, error: authorization.code === 'UNAUTHENTICATED' ? translations.messages.unauthenticated : translations.messages.forbidden, locale, translations }
+    return {
+      authorized: false,
+      code: authorization.code,
+      error:
+        authorization.code === 'UNAUTHENTICATED'
+          ? translations.messages.unauthenticated
+          : translations.messages.forbidden,
+      locale,
+      translations
+    }
   }
 
   const session = authorization.session
-  const globalRead = hasPermission(session, 'tasks:read') || hasPermission(session, 'tasks:write') || hasPermission(session, 'tasks:delete')
+
+  const globalRead =
+    hasPermission(session, 'tasks:read') ||
+    hasPermission(session, 'tasks:write') ||
+    hasPermission(session, 'tasks:delete')
 
   const staff = await prisma.hrmstaff.findFirst({
     where: {
-      OR: [
-        { user_id: session.user.id },
-        ...(session.user.email ? [{ email: session.user.email }] : [])
-      ]
+      OR: [{ user_id: session.user.id }, ...(session.user.email ? [{ email: session.user.email }] : [])]
     },
     select: { id: true, first_name: true, last_name: true }
   })
 
-  return { authorized: true, session, locale, translations, staffId: staff?.id || null, globalRead, canManage: hasPermission(session, 'tasks:write'), canDelete: hasPermission(session, 'tasks:delete') }
+  return {
+    authorized: true,
+    session,
+    locale,
+    translations,
+    staffId: staff?.id || null,
+    globalRead,
+    canManage: hasPermission(session, 'tasks:write'),
+    canDelete: hasPermission(session, 'tasks:delete')
+  }
 }
 
 const visibilityWhere = context => {
@@ -99,12 +118,27 @@ const taskSelect = {
   completed_at: true,
   created_at: true,
   updated_at: true,
-  project: { select: { id: true, project_code: true, title: true, project_manager_id: true, client: { select: { id: true, company_name: true } }, members: { select: { staff: { select: staffSelect } } } } },
+  project: {
+    select: {
+      id: true,
+      project_code: true,
+      title: true,
+      project_manager_id: true,
+      client: { select: { id: true, company_name: true } },
+      members: { select: { staff: { select: staffSelect } } }
+    }
+  },
   status: { select: optionSelect },
   priority: { select: optionSelect },
   created_by: { select: staffSelect },
-  assignees: { select: { id: true, assigned_at: true, staff: { select: staffSelect } }, orderBy: { assigned_at: 'asc' } },
-  subtasks: { select: { id: true, parent_id: true, title: true, is_completed: true, sort_order: true }, orderBy: [{ sort_order: 'asc' }, { created_at: 'asc' }] },
+  assignees: {
+    select: { id: true, assigned_at: true, staff: { select: staffSelect } },
+    orderBy: { assigned_at: 'asc' }
+  },
+  subtasks: {
+    select: { id: true, parent_id: true, title: true, is_completed: true, sort_order: true },
+    orderBy: [{ sort_order: 'asc' }, { created_at: 'asc' }]
+  },
   _count: { select: { attachments: true, comments: true } }
 }
 
@@ -121,14 +155,33 @@ const taskDetailSelect = {
     },
     orderBy: [{ work_date: 'desc' }, { created_at: 'desc' }]
   },
-  attachments: { select: { id: true, attachment_type: true, name: true, url: true, mime_type: true, file_size: true, created_at: true }, orderBy: { created_at: 'desc' } },
-  comments: { select: { id: true, body: true, created_at: true, author: { select: staffSelect } }, orderBy: { created_at: 'asc' } }
+  attachments: {
+    select: {
+      id: true,
+      attachment_type: true,
+      name: true,
+      url: true,
+      mime_type: true,
+      file_size: true,
+      created_at: true
+    },
+    orderBy: { created_at: 'desc' }
+  },
+  comments: {
+    select: { id: true, body: true, created_at: true, author: { select: staffSelect } },
+    orderBy: { created_at: 'asc' }
+  }
 }
 
-const withFullName = staff => staff ? { ...staff, full_name: `${staff.first_name} ${staff.last_name}`.trim() } : null
+const withFullName = staff => (staff ? { ...staff, full_name: `${staff.first_name} ${staff.last_name}`.trim() } : null)
 
 const normalizeTask = task => {
-  const normalizedAssignees = task.assignees.map(assignee => ({ ...assignee, assigned_at: iso(assignee.assigned_at), staff: withFullName(assignee.staff) }))
+  const normalizedAssignees = task.assignees.map(assignee => ({
+    ...assignee,
+    assigned_at: iso(assignee.assigned_at),
+    staff: withFullName(assignee.staff)
+  }))
+
   const subtaskTotal = task.subtasks?.length || 0
   const subtaskCompleted = task.subtasks?.filter(subtask => subtask.is_completed).length || 0
 
@@ -143,22 +196,36 @@ const normalizeTask = task => {
     created_at: iso(task.created_at),
     updated_at: iso(task.updated_at),
     created_by: withFullName(task.created_by),
-    project: { ...task.project, members: task.project.members?.map(member => ({ staff: withFullName(member.staff) })) || [] },
+    project: task.project
+      ? { ...task.project, members: task.project.members?.map(member => ({ staff: withFullName(member.staff) })) || [] }
+      : null,
     assignees: normalizedAssignees,
-    subtask_summary: { total: subtaskTotal, completed: subtaskCompleted, percentage: subtaskTotal ? Math.round(subtaskCompleted / subtaskTotal * 100) : 0 },
-    time_logs: task.time_logs?.map(entry => ({
-      ...entry,
-      work_date: iso(entry.work_date),
-      worked_hours: decimal(entry.worked_hours),
-      created_at: iso(entry.created_at),
-      staff: withFullName(entry.staff)
-    })) || [],
+    subtask_summary: {
+      total: subtaskTotal,
+      completed: subtaskCompleted,
+      percentage: subtaskTotal ? Math.round((subtaskCompleted / subtaskTotal) * 100) : 0
+    },
+    time_logs:
+      task.time_logs?.map(entry => ({
+        ...entry,
+        work_date: iso(entry.work_date),
+        worked_hours: decimal(entry.worked_hours),
+        created_at: iso(entry.created_at),
+        staff: withFullName(entry.staff)
+      })) || [],
     attachments: task.attachments?.map(entry => ({ ...entry, created_at: iso(entry.created_at) })) || [],
-    comments: task.comments?.map(entry => ({ ...entry, created_at: iso(entry.created_at), author: withFullName(entry.author) })) || [],
+    comments:
+      task.comments?.map(entry => ({
+        ...entry,
+        created_at: iso(entry.created_at),
+        author: withFullName(entry.author)
+      })) || [],
     is_overdue: isOverdue({ dueDate: task.due_date, completed: COMPLETED_VALUES.includes(task.status.value), today }),
-    progress: Math.round(toFiniteNumber(task.actual_hours) / Math.max(toFiniteNumber(task.estimated_hours), 1) * 100),
+    progress: Math.round((toFiniteNumber(task.actual_hours) / Math.max(toFiniteNumber(task.estimated_hours), 1)) * 100),
     scope_completed: COMPLETED_VALUES.includes(task.status.value),
-    hours_variance: decimal(new Prisma.Decimal(toFiniteNumber(task.estimated_hours) - toFiniteNumber(task.actual_hours)))
+    hours_variance: decimal(
+      new Prisma.Decimal(toFiniteNumber(task.estimated_hours) - toFiniteNumber(task.actual_hours))
+    )
   }
 }
 
@@ -169,7 +236,7 @@ const revalidateTasks = () => {
 
 const validationPayload = payload => ({
   title: payload?.title,
-  project_id: payload?.project_id,
+  project_id: normalizeId(payload?.project_id),
   description: payload?.description || '',
   assignee_ids: uniqueIds(payload?.assignee_ids),
   status_id: payload?.status_id,
@@ -188,16 +255,32 @@ const validDueDate = (dueDate, earliestDate) => {
 }
 
 const validateTaskRelations = async (values, current = null) => {
+  const projectId = normalizeId(values.project_id)
   const assigneeIds = uniqueIds(values.assignee_ids)
 
   const [project, status, priority, staffCount] = await Promise.all([
-    prisma.project.findUnique({ where: { id: values.project_id }, select: { id: true } }),
-    prisma.option.findFirst({ where: { id: values.status_id, category: 'TASK_STATUS', value: { in: TASK_STATUS_VALUES }, ...(current?.status_id === values.status_id ? {} : { is_active: true }) }, select: { id: true, value: true } }),
-    prisma.option.findFirst({ where: { id: values.priority_id, category: 'TASK_PRIORITY', ...(current?.priority_id === values.priority_id ? {} : { is_active: true }) }, select: { id: true } }),
+    projectId ? prisma.project.findUnique({ where: { id: projectId }, select: { id: true } }) : null,
+    prisma.option.findFirst({
+      where: {
+        id: values.status_id,
+        category: 'TASK_STATUS',
+        value: { in: TASK_STATUS_VALUES },
+        ...(current?.status_id === values.status_id ? {} : { is_active: true })
+      },
+      select: { id: true, value: true }
+    }),
+    prisma.option.findFirst({
+      where: {
+        id: values.priority_id,
+        category: 'TASK_PRIORITY',
+        ...(current?.priority_id === values.priority_id ? {} : { is_active: true })
+      },
+      select: { id: true }
+    }),
     assigneeIds.length
       ? prisma.projectmember.count({
           where: {
-            project_id: values.project_id,
+            project_id: projectId,
             staff_id: { in: assigneeIds },
             staff: { is: { status: { not: 'TERMINATED' } } }
           }
@@ -205,14 +288,29 @@ const validateTaskRelations = async (values, current = null) => {
       : 0
   ])
 
-  return { valid: Boolean(project && status && priority && staffCount === assigneeIds.length), status, assigneeIds }
+  return {
+    valid: Boolean(
+      (!projectId || project) &&
+        status &&
+        priority &&
+        (!projectId ? assigneeIds.length === 0 : staffCount === assigneeIds.length)
+    ),
+    status,
+    assigneeIds
+  }
 }
 
 const syncAssignees = async (transaction, taskId, staffIds) => {
   const ids = uniqueIds(staffIds)
 
-  await transaction.taskassignee.deleteMany({ where: { task_id: taskId, ...(ids.length ? { staff_id: { notIn: ids } } : {}) } })
-  if (ids.length) await transaction.taskassignee.createMany({ data: ids.map(staffId => ({ task_id: taskId, staff_id: staffId })), skipDuplicates: true })
+  await transaction.taskassignee.deleteMany({
+    where: { task_id: taskId, ...(ids.length ? { staff_id: { notIn: ids } } : {}) }
+  })
+  if (ids.length)
+    await transaction.taskassignee.createMany({
+      data: ids.map(staffId => ({ task_id: taskId, staff_id: staffId })),
+      skipDuplicates: true
+    })
 }
 
 export const getTasks = async (payload = {}) => {
@@ -230,7 +328,22 @@ export const getTasks = async (payload = {}) => {
   const visibility = visibilityWhere(context)
 
   const filters = {
-    AND: [visibility, projectId ? { project_id: projectId } : {}, priorityId ? { priority_id: priorityId } : {}, statusId ? { status_id: statusId } : {}, assigneeId ? { assignees: { some: { staff_id: assigneeId } } } : {}, search ? { OR: [{ title: { contains: search } }, { description: { contains: search } }, { project: { is: { title: { contains: search } } } }] } : {}]
+    AND: [
+      visibility,
+      projectId ? { project_id: projectId } : {},
+      priorityId ? { priority_id: priorityId } : {},
+      statusId ? { status_id: statusId } : {},
+      assigneeId ? { assignees: { some: { staff_id: assigneeId } } } : {},
+      search
+        ? {
+            OR: [
+              { title: { contains: search } },
+              { description: { contains: search } },
+              { project: { is: { title: { contains: search } } } }
+            ]
+          }
+        : {}
+    ]
   }
 
   const today = toUtcDateOnly(new Date())
@@ -238,15 +351,50 @@ export const getTasks = async (payload = {}) => {
   try {
     const [totalCount, tasks, inProgress, overdue, hours, statuses, priorities] = await prisma.$transaction([
       prisma.task.count({ where: filters }),
-      prisma.task.findMany({ where: filters, select: taskSelect, orderBy: { created_at: 'desc' }, ...(isKanban ? { take: 500 } : { skip: (page - 1) * limit, take: limit }) }),
+      prisma.task.findMany({
+        where: filters,
+        select: taskSelect,
+        orderBy: { created_at: 'desc' },
+        ...(isKanban ? { take: 500 } : { skip: (page - 1) * limit, take: limit })
+      }),
       prisma.task.count({ where: { AND: [filters, { status: { is: { value: { in: ACTIVE_VALUES } } } }] } }),
-      prisma.task.count({ where: { AND: [filters, { due_date: { lt: today } }, { status: { is: { value: { notIn: COMPLETED_VALUES } } } }] } }),
+      prisma.task.count({
+        where: {
+          AND: [filters, { due_date: { lt: today } }, { status: { is: { value: { notIn: COMPLETED_VALUES } } } }]
+        }
+      }),
       prisma.task.aggregate({ where: filters, _sum: { actual_hours: true, estimated_hours: true } }),
-      prisma.option.findMany({ where: { category: 'TASK_STATUS', value: { in: TASK_STATUS_VALUES }, is_active: true }, select: optionSelect, orderBy: [{ sort_order: 'asc' }, { label: 'asc' }] }),
-      prisma.option.findMany({ where: { category: 'TASK_PRIORITY', is_active: true }, select: optionSelect, orderBy: [{ sort_order: 'asc' }, { label: 'asc' }] })
+      prisma.option.findMany({
+        where: { category: 'TASK_STATUS', value: { in: TASK_STATUS_VALUES }, is_active: true },
+        select: optionSelect,
+        orderBy: [{ sort_order: 'asc' }, { label: 'asc' }]
+      }),
+      prisma.option.findMany({
+        where: { category: 'TASK_PRIORITY', is_active: true },
+        select: optionSelect,
+        orderBy: [{ sort_order: 'asc' }, { label: 'asc' }]
+      })
     ])
 
-    return { success: true, data: { tasks: tasks.map(normalizeTask), totalCount, statuses, priorities, page, scope: context.globalRead ? 'GLOBAL' : 'ASSIGNED', currentStaffId: context.staffId, summary: { total: totalCount, inProgress, overdue, actualHours: toFiniteNumber(hours._sum.actual_hours), estimatedHours: toFiniteNumber(hours._sum.estimated_hours) } } }
+    return {
+      success: true,
+      data: {
+        tasks: tasks.map(normalizeTask),
+        totalCount,
+        statuses,
+        priorities,
+        page,
+        scope: context.globalRead ? 'GLOBAL' : 'ASSIGNED',
+        currentStaffId: context.staffId,
+        summary: {
+          total: totalCount,
+          inProgress,
+          overdue,
+          actualHours: toFiniteNumber(hours._sum.actual_hours),
+          estimatedHours: toFiniteNumber(hours._sum.estimated_hours)
+        }
+      }
+    }
   } catch {
     return { success: false, code: 'TASKS_LOAD_FAILED', error: context.translations.messages.loadFailed }
   }
@@ -258,19 +406,67 @@ export const getTaskFormOptions = async (payload = {}) => {
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
   try {
-    const projectWhere = context.globalRead ? {} : context.staffId ? { OR: [{ project_manager_id: context.staffId }, { members: { some: { staff_id: context.staffId } } }, { tasks: { some: visibilityWhere(context) } }] } : { id: '__NONE__' }
+    const projectWhere = context.globalRead
+      ? {}
+      : context.staffId
+        ? {
+            OR: [
+              { project_manager_id: context.staffId },
+              { members: { some: { staff_id: context.staffId } } },
+              { tasks: { some: visibilityWhere(context) } }
+            ]
+          }
+        : { id: '__NONE__' }
 
     const [projectsWithMembers, options] = await Promise.all([
-      prisma.project.findMany({ where: projectWhere, select: { id: true, project_code: true, title: true, status: { select: { value: true } }, members: { where: { staff: { is: { status: { not: 'TERMINATED' } } } }, select: { staff_id: true, staff: { select: staffSelect } } } }, orderBy: { title: 'asc' }, take: 500 }),
-      prisma.option.findMany({ where: { category: { in: ['TASK_STATUS', 'TASK_PRIORITY'] }, is_active: true, OR: [{ category: 'TASK_PRIORITY' }, { value: { in: TASK_STATUS_VALUES } }] }, select: { ...optionSelect, category: true }, orderBy: [{ category: 'asc' }, { sort_order: 'asc' }, { label: 'asc' }] })
+      prisma.project.findMany({
+        where: projectWhere,
+        select: {
+          id: true,
+          project_code: true,
+          title: true,
+          status: { select: { value: true } },
+          members: {
+            where: { staff: { is: { status: { not: 'TERMINATED' } } } },
+            select: { staff_id: true, staff: { select: staffSelect } }
+          }
+        },
+        orderBy: { title: 'asc' },
+        take: 500
+      }),
+      prisma.option.findMany({
+        where: {
+          category: { in: ['TASK_STATUS', 'TASK_PRIORITY'] },
+          is_active: true,
+          OR: [{ category: 'TASK_PRIORITY' }, { value: { in: TASK_STATUS_VALUES } }]
+        },
+        select: { ...optionSelect, category: true },
+        orderBy: [{ category: 'asc' }, { sort_order: 'asc' }, { label: 'asc' }]
+      })
     ])
 
-    const staff = [...new Map(projectsWithMembers.flatMap(project => project.members.map(member => [member.staff_id, withFullName(member.staff)]))).values()]
-      .sort((left, right) => left.full_name.localeCompare(right.full_name))
+    const staff = [
+      ...new Map(
+        projectsWithMembers.flatMap(project =>
+          project.members.map(member => [member.staff_id, withFullName(member.staff)])
+        )
+      ).values()
+    ].sort((left, right) => left.full_name.localeCompare(right.full_name))
 
-    const projects = projectsWithMembers.map(project => ({ ...project, members: project.members.map(member => ({ staff_id: member.staff_id })) }))
+    const projects = projectsWithMembers.map(project => ({
+      ...project,
+      members: project.members.map(member => ({ staff_id: member.staff_id }))
+    }))
 
-    return { success: true, data: { projects, staff, statuses: options.filter(option => option.category === 'TASK_STATUS'), priorities: options.filter(option => option.category === 'TASK_PRIORITY') } }
+    return {
+      success: true,
+      data: {
+        projects,
+        staff,
+        statuses: options.filter(option => option.category === 'TASK_STATUS'),
+        priorities: options.filter(option => option.category === 'TASK_PRIORITY')
+      }
+    }
   } catch {
     return { success: false, code: 'OPTIONS_LOAD_FAILED', error: context.translations.messages.optionsLoadFailed }
   }
@@ -282,7 +478,10 @@ export const getTaskDetail = async (id, payload = {}) => {
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
   try {
-    const task = await prisma.task.findFirst({ where: { AND: [{ id: normalizeId(id) }, visibilityWhere(context)] }, select: taskDetailSelect })
+    const task = await prisma.task.findFirst({
+      where: { AND: [{ id: normalizeId(id) }, visibilityWhere(context)] },
+      select: taskDetailSelect
+    })
 
     if (!task) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
 
@@ -312,13 +511,37 @@ export const createTask = async (payload = {}) => {
 
   const relations = await validateTaskRelations(validation.output)
 
-  if (!relations.valid) return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.invalidRelation }
+  if (!relations.valid)
+    return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.invalidRelation }
 
   try {
     const created = await prisma.$transaction(async transaction => {
-      const task = await transaction.task.create({ data: { project_id: validation.output.project_id, title: validation.output.title, description: sanitizeRichText(validation.output.description) || null, status_id: validation.output.status_id, priority_id: validation.output.priority_id, created_by_id: context.staffId, estimated_hours: new Prisma.Decimal(toFiniteNumber(validation.output.estimated_hours)), actual_hours: new Prisma.Decimal(0), due_date: validation.output.due_date ? toUtcDateOnly(validation.output.due_date) : null, completed_at: COMPLETED_VALUES.includes(relations.status.value) ? new Date() : null, ...(relations.assigneeIds.length ? { assignees: { create: relations.assigneeIds.map(staffId => ({ staff_id: staffId })) } } : {}) } })
+      const task = await transaction.task.create({
+        data: {
+          project_id: validation.output.project_id || null,
+          title: validation.output.title,
+          description: sanitizeRichText(validation.output.description) || null,
+          status_id: validation.output.status_id,
+          priority_id: validation.output.priority_id,
+          created_by_id: context.staffId,
+          estimated_hours: new Prisma.Decimal(toFiniteNumber(validation.output.estimated_hours)),
+          actual_hours: new Prisma.Decimal(0),
+          due_date: validation.output.due_date ? toUtcDateOnly(validation.output.due_date) : null,
+          completed_at: COMPLETED_VALUES.includes(relations.status.value) ? new Date() : null,
+          ...(relations.assigneeIds.length
+            ? { assignees: { create: relations.assigneeIds.map(staffId => ({ staff_id: staffId })) } }
+            : {})
+        }
+      })
 
-      await transaction.auditlog.create({ data: { user_id: context.session.user.id, action: 'TASK_CREATED', module: 'TASKS', details: { taskId: task.id, projectId: task.project_id, assigneeIds: relations.assigneeIds } } })
+      await transaction.auditlog.create({
+        data: {
+          user_id: context.session.user.id,
+          action: 'TASK_CREATED',
+          module: 'TASKS',
+          details: { taskId: task.id, projectId: task.project_id, assigneeIds: relations.assigneeIds }
+        }
+      })
 
       return task
     })
@@ -338,10 +561,18 @@ export const updateTask = async (id, payload = {}) => {
   const taskId = normalizeId(id)
   const validation = safeParse(createTaskSchema(context.translations.validation), validationPayload(payload))
 
-  if (!taskId || !validation.success) return { success: false, code: 'VALIDATION_ERROR', error: validation.issues?.[0]?.message || context.translations.messages.notFound }
+  if (!taskId || !validation.success)
+    return {
+      success: false,
+      code: 'VALIDATION_ERROR',
+      error: validation.issues?.[0]?.message || context.translations.messages.notFound
+    }
 
   try {
-    const current = await prisma.task.findUnique({ where: { id: taskId }, select: { id: true, status_id: true, priority_id: true, completed_at: true, created_at: true } })
+    const current = await prisma.task.findUnique({
+      where: { id: taskId },
+      select: { id: true, status_id: true, priority_id: true, completed_at: true, created_at: true }
+    })
 
     if (!current) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
 
@@ -359,7 +590,10 @@ export const updateTask = async (id, payload = {}) => {
       return { success: false, status: 403, code: 'FORBIDDEN', error: context.translations.messages.forbidden }
     }
 
-    const earliestDueDate = toUtcDateOnly(new Date()) > toUtcDateOnly(current.created_at) ? toUtcDateOnly(new Date()) : toUtcDateOnly(current.created_at)
+    const earliestDueDate =
+      toUtcDateOnly(new Date()) > toUtcDateOnly(current.created_at)
+        ? toUtcDateOnly(new Date())
+        : toUtcDateOnly(current.created_at)
 
     if (!validDueDate(validation.output.due_date, earliestDueDate)) {
       return { success: false, code: 'INVALID_DUE_DATE', error: context.translations.validation.dueDateBeforeCreated }
@@ -367,11 +601,31 @@ export const updateTask = async (id, payload = {}) => {
 
     const relations = await validateTaskRelations(validation.output, current)
 
-    if (!relations.valid) return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.invalidRelation }
+    if (!relations.valid)
+      return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.invalidRelation }
     await prisma.$transaction(async transaction => {
-      await transaction.task.update({ where: { id: taskId }, data: { project_id: validation.output.project_id, title: validation.output.title, description: sanitizeRichText(validation.output.description) || null, status_id: validation.output.status_id, priority_id: validation.output.priority_id, estimated_hours: new Prisma.Decimal(toFiniteNumber(validation.output.estimated_hours)), due_date: validation.output.due_date ? toUtcDateOnly(validation.output.due_date) : null, completed_at: COMPLETED_VALUES.includes(relations.status.value) ? current.completed_at || new Date() : null } })
+      await transaction.task.update({
+        where: { id: taskId },
+        data: {
+          project_id: validation.output.project_id || null,
+          title: validation.output.title,
+          description: sanitizeRichText(validation.output.description) || null,
+          status_id: validation.output.status_id,
+          priority_id: validation.output.priority_id,
+          estimated_hours: new Prisma.Decimal(toFiniteNumber(validation.output.estimated_hours)),
+          due_date: validation.output.due_date ? toUtcDateOnly(validation.output.due_date) : null,
+          completed_at: COMPLETED_VALUES.includes(relations.status.value) ? current.completed_at || new Date() : null
+        }
+      })
       await syncAssignees(transaction, taskId, relations.assigneeIds)
-      await transaction.auditlog.create({ data: { user_id: context.session.user.id, action: 'TASK_UPDATED', module: 'TASKS', details: { taskId, assigneeIds: relations.assigneeIds } } })
+      await transaction.auditlog.create({
+        data: {
+          user_id: context.session.user.id,
+          action: 'TASK_UPDATED',
+          module: 'TASKS',
+          details: { taskId, assigneeIds: relations.assigneeIds }
+        }
+      })
     })
     revalidateTasks()
 
@@ -391,21 +645,30 @@ export const syncTaskAssignees = async (taskId, staffIds = [], payload = {}) => 
   try {
     const task = await prisma.task.findUnique({ where: { id }, select: { id: true, project_id: true } })
 
-    const count = task && ids.length
-      ? await prisma.projectmember.count({
-          where: {
-            project_id: task.project_id,
-            staff_id: { in: ids },
-            staff: { is: { status: { not: 'TERMINATED' } } }
-          }
-        })
-      : 0
+    const count =
+      task && ids.length
+        ? await prisma.projectmember.count({
+            where: {
+              project_id: task.project_id,
+              staff_id: { in: ids },
+              staff: { is: { status: { not: 'TERMINATED' } } }
+            }
+          })
+        : 0
 
     if (!task) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
-    if (count !== ids.length) return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.invalidRelation }
+    if (count !== ids.length)
+      return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.invalidRelation }
     await prisma.$transaction(async transaction => {
       await syncAssignees(transaction, id, ids)
-      await transaction.auditlog.create({ data: { user_id: context.session.user.id, action: 'TASK_ASSIGNEES_SYNCED', module: 'TASKS', details: { taskId: id, assigneeIds: ids } } })
+      await transaction.auditlog.create({
+        data: {
+          user_id: context.session.user.id,
+          action: 'TASK_ASSIGNEES_SYNCED',
+          module: 'TASKS',
+          details: { taskId: id, assigneeIds: ids }
+        }
+      })
     })
     revalidateTasks()
 
@@ -423,20 +686,40 @@ export const updateTaskStatus = async (taskId, statusId, payload = {}) => {
 
   try {
     const [task, status] = await Promise.all([
-      prisma.task.findFirst({ where: { AND: [{ id }, visibilityWhere(context)] }, select: { id: true, completed_at: true } }),
-      prisma.option.findFirst({ where: { id: normalizeId(statusId), category: 'TASK_STATUS', is_active: true }, select: { id: true, value: true } })
+      prisma.task.findFirst({
+        where: { AND: [{ id }, visibilityWhere(context)] },
+        select: { id: true, completed_at: true }
+      }),
+      prisma.option.findFirst({
+        where: { id: normalizeId(statusId), category: 'TASK_STATUS', is_active: true },
+        select: { id: true, value: true }
+      })
     ])
 
     if (!task) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
-    if (!status) return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.invalidRelation }
+    if (!status)
+      return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.invalidRelation }
 
     if (!context.canManage && !COMPLETED_VALUES.includes(status.value)) {
       return { success: false, code: 'FORBIDDEN', error: context.translations.messages.forbidden }
     }
 
     await prisma.$transaction([
-      prisma.task.update({ where: { id }, data: { status_id: status.id, completed_at: COMPLETED_VALUES.includes(status.value) ? task.completed_at || new Date() : null } }),
-      prisma.auditlog.create({ data: { user_id: context.session.user.id, action: 'TASK_STATUS_UPDATED', module: 'TASKS', details: { taskId: id, status: status.value } } })
+      prisma.task.update({
+        where: { id },
+        data: {
+          status_id: status.id,
+          completed_at: COMPLETED_VALUES.includes(status.value) ? task.completed_at || new Date() : null
+        }
+      }),
+      prisma.auditlog.create({
+        data: {
+          user_id: context.session.user.id,
+          action: 'TASK_STATUS_UPDATED',
+          module: 'TASKS',
+          details: { taskId: id, status: status.value }
+        }
+      })
     ])
     revalidateTasks()
 
@@ -450,7 +733,8 @@ export const logTaskHours = async (taskId, payload = {}) => {
   const context = await getContext(payload, LOG_HOURS_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
-  if (!context.staffId) return { success: false, code: 'STAFF_PROFILE_REQUIRED', error: context.translations.messages.staffProfileRequired }
+  if (!context.staffId)
+    return { success: false, code: 'STAFF_PROFILE_REQUIRED', error: context.translations.messages.staffProfileRequired }
 
   const validation = safeParse(logTaskHoursSchema(context.translations.validation), {
     hours: String(payload?.hours ?? ''),
@@ -481,7 +765,15 @@ export const logTaskHours = async (taskId, payload = {}) => {
       return { success: false, code: 'TASK_COMPLETED', error: context.translations.messages.taskCompleted }
     }
 
-    if (task.project.status.value === 'COMPLETED') {
+    if (!task.project_id) {
+      return {
+        success: false,
+        code: 'PROJECT_REQUIRED_FOR_HOURS',
+        error: context.translations.messages.projectRequiredForHours
+      }
+    }
+
+    if (task.project?.status.value === 'COMPLETED') {
       return { success: false, code: 'PROJECT_COMPLETED', error: context.translations.messages.projectCompleted }
     }
 
@@ -496,11 +788,18 @@ export const logTaskHours = async (taskId, payload = {}) => {
     const hours = new Prisma.Decimal(toFiniteNumber(validation.output.hours))
 
     const inProgressStatus = TO_DO_VALUES.includes(task.status.value)
-      ? await prisma.option.findFirst({ where: { category: 'TASK_STATUS', value: 'IN_PROGRESS', is_active: true }, select: { id: true } })
+      ? await prisma.option.findFirst({
+          where: { category: 'TASK_STATUS', value: 'IN_PROGRESS', is_active: true },
+          select: { id: true }
+        })
       : null
 
     if (TO_DO_VALUES.includes(task.status.value) && !inProgressStatus) {
-      return { success: false, code: 'STATUS_CONFIGURATION_MISSING', error: context.translations.messages.operationFailed }
+      return {
+        success: false,
+        code: 'STATUS_CONFIGURATION_MISSING',
+        error: context.translations.messages.operationFailed
+      }
     }
 
     const result = await prisma.$transaction(async transaction => {
@@ -554,7 +853,11 @@ export const logTaskHours = async (taskId, payload = {}) => {
 
     revalidateTasks()
 
-    return { success: true, data: { actualHours: decimal(result.actual_hours) }, message: context.translations.messages.hoursLogged }
+    return {
+      success: true,
+      data: { actualHours: decimal(result.actual_hours) },
+      message: context.translations.messages.hoursLogged
+    }
   } catch {
     return { success: false, code: 'HOURS_LOG_FAILED', error: context.translations.messages.operationFailed }
   }
@@ -579,7 +882,7 @@ export const attachTimesheetToTask = async (taskId, timesheetId, payload = {}) =
       })
     ])
 
-    if (!task || !timesheet || timesheet.project_id !== task.project_id) {
+    if (!task || !task.project_id || !timesheet || timesheet.project_id !== task.project_id) {
       return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
     }
 
@@ -588,10 +891,14 @@ export const attachTimesheetToTask = async (taskId, timesheetId, payload = {}) =
     }
 
     if (timesheet.status !== 'APPROVED') {
-      return { success: false, code: 'TIMESHEET_NOT_APPROVED', error: context.translations.messages.timesheetApprovalRequired }
+      return {
+        success: false,
+        code: 'TIMESHEET_NOT_APPROVED',
+        error: context.translations.messages.timesheetApprovalRequired
+      }
     }
 
-    if (task.project.status.value === 'COMPLETED') {
+    if (task.project?.status.value === 'COMPLETED') {
       return { success: false, code: 'PROJECT_COMPLETED', error: context.translations.messages.projectCompleted }
     }
 
@@ -614,10 +921,11 @@ export const attachTimesheetToTask = async (taskId, timesheetId, payload = {}) =
   }
 }
 
-const getCollaborativeTask = (context, taskId) => prisma.task.findFirst({
-  where: { AND: [{ id: normalizeId(taskId) }, visibilityWhere(context)] },
-  select: { id: true, project_id: true }
-})
+const getCollaborativeTask = (context, taskId) =>
+  prisma.task.findFirst({
+    where: { AND: [{ id: normalizeId(taskId) }, visibilityWhere(context)] },
+    select: { id: true, project_id: true }
+  })
 
 export const addTaskSubtask = async (taskId, payload = {}) => {
   const context = await getContext(payload, SUBTASK_PERMISSIONS)
@@ -626,21 +934,34 @@ export const addTaskSubtask = async (taskId, payload = {}) => {
   const title = typeof payload.title === 'string' ? payload.title.trim() : ''
   const parentId = normalizeId(payload.parent_id)
 
-  if (!title || title.length > 191) return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.subtaskInvalid }
+  if (!title || title.length > 191)
+    return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.subtaskInvalid }
 
   try {
     const task = await getCollaborativeTask(context, taskId)
 
     if (!task) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
 
-    const parent = parentId ? await prisma.tasksubtask.findFirst({ where: { id: parentId, task_id: task.id }, select: { id: true } }) : null
+    const parent = parentId
+      ? await prisma.tasksubtask.findFirst({ where: { id: parentId, task_id: task.id }, select: { id: true } })
+      : null
 
-    if (parentId && !parent) return { success: false, code: 'INVALID_PARENT', error: context.translations.validation.subtaskInvalid }
+    if (parentId && !parent)
+      return { success: false, code: 'INVALID_PARENT', error: context.translations.validation.subtaskInvalid }
 
-    const aggregate = await prisma.tasksubtask.aggregate({ where: { task_id: task.id, parent_id: parentId || null }, _max: { sort_order: true } })
+    const aggregate = await prisma.tasksubtask.aggregate({
+      where: { task_id: task.id, parent_id: parentId || null },
+      _max: { sort_order: true }
+    })
 
     const created = await prisma.tasksubtask.create({
-      data: { task_id: task.id, parent_id: parentId || null, title, created_by_id: context.staffId, sort_order: (aggregate._max.sort_order ?? -1) + 1 },
+      data: {
+        task_id: task.id,
+        parent_id: parentId || null,
+        title,
+        created_by_id: context.staffId,
+        sort_order: (aggregate._max.sort_order ?? -1) + 1
+      },
       select: { id: true }
     })
 
@@ -659,7 +980,13 @@ export const toggleTaskSubtask = async (taskId, subtaskId, payload = {}) => {
 
   try {
     const task = await getCollaborativeTask(context, taskId)
-    const subtask = task ? await prisma.tasksubtask.findFirst({ where: { id: normalizeId(subtaskId), task_id: task.id }, select: { id: true, is_completed: true } }) : null
+
+    const subtask = task
+      ? await prisma.tasksubtask.findFirst({
+          where: { id: normalizeId(subtaskId), task_id: task.id },
+          select: { id: true, is_completed: true }
+        })
+      : null
 
     if (!subtask) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
 
@@ -678,11 +1005,18 @@ export const updateTaskSubtask = async (taskId, subtaskId, payload = {}) => {
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
   const title = typeof payload.title === 'string' ? payload.title.trim() : ''
 
-  if (!title || title.length > 191) return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.subtaskInvalid }
+  if (!title || title.length > 191)
+    return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.subtaskInvalid }
 
   try {
     const task = await getCollaborativeTask(context, taskId)
-    const subtask = task ? await prisma.tasksubtask.findFirst({ where: { id: normalizeId(subtaskId), task_id: task.id }, select: { id: true } }) : null
+
+    const subtask = task
+      ? await prisma.tasksubtask.findFirst({
+          where: { id: normalizeId(subtaskId), task_id: task.id },
+          select: { id: true }
+        })
+      : null
 
     if (!subtask) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
 
@@ -702,7 +1036,13 @@ export const deleteTaskSubtask = async (taskId, subtaskId, payload = {}) => {
 
   try {
     const task = await getCollaborativeTask(context, taskId)
-    const subtask = task ? await prisma.tasksubtask.findFirst({ where: { id: normalizeId(subtaskId), task_id: task.id }, select: { id: true } }) : null
+
+    const subtask = task
+      ? await prisma.tasksubtask.findFirst({
+          where: { id: normalizeId(subtaskId), task_id: task.id },
+          select: { id: true }
+        })
+      : null
 
     if (!subtask) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
 
@@ -710,7 +1050,10 @@ export const deleteTaskSubtask = async (taskId, subtaskId, payload = {}) => {
     await prisma.tasksubtask.delete({ where: { id: subtask.id } })
     revalidateTasks()
 
-    return { success: true, message: context.translations.messages.subtaskDeleted || context.translations.messages.subtaskUpdated }
+    return {
+      success: true,
+      message: context.translations.messages.subtaskDeleted || context.translations.messages.subtaskUpdated
+    }
   } catch {
     return { success: false, code: 'SUBTASK_DELETE_FAILED', error: context.translations.messages.operationFailed }
   }
@@ -723,9 +1066,12 @@ export const addTaskAttachment = async (taskId, payload = {}) => {
   const type = payload.attachment_type === 'LINK' ? 'LINK' : 'FILE'
   const name = typeof payload.name === 'string' ? payload.name.trim().slice(0, 191) : ''
   const url = typeof payload.url === 'string' ? payload.url.trim() : ''
-  const validUrl = type === 'LINK' ? /^https?:\/\//i.test(url) : /^\/uploads\/task-attachments\/[a-zA-Z0-9._-]+$/.test(url)
 
-  if (!name || !validUrl) return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.attachmentInvalid }
+  const validUrl =
+    type === 'LINK' ? /^https?:\/\//i.test(url) : /^\/uploads\/task-attachments\/[a-zA-Z0-9._-]+$/.test(url)
+
+  if (!name || !validUrl)
+    return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.attachmentInvalid }
 
   try {
     const task = await getCollaborativeTask(context, taskId)
@@ -760,13 +1106,22 @@ export const updateTaskAttachment = async (taskId, attachmentId, payload = {}) =
   const type = payload.attachment_type === 'LINK' ? 'LINK' : 'FILE'
   const name = typeof payload.name === 'string' ? payload.name.trim().slice(0, 191) : ''
   const url = typeof payload.url === 'string' ? payload.url.trim() : ''
-  const validUrl = type === 'LINK' ? /^https?:\/\//i.test(url) : /^\/uploads\/task-attachments\/[a-zA-Z0-9._-]+$/.test(url)
 
-  if (!name || !validUrl) return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.attachmentInvalid }
+  const validUrl =
+    type === 'LINK' ? /^https?:\/\//i.test(url) : /^\/uploads\/task-attachments\/[a-zA-Z0-9._-]+$/.test(url)
+
+  if (!name || !validUrl)
+    return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.attachmentInvalid }
 
   try {
     const task = await getCollaborativeTask(context, taskId)
-    const attachment = task ? await prisma.taskattachment.findFirst({ where: { id: normalizeId(attachmentId), task_id: task.id }, select: { id: true } }) : null
+
+    const attachment = task
+      ? await prisma.taskattachment.findFirst({
+          where: { id: normalizeId(attachmentId), task_id: task.id },
+          select: { id: true }
+        })
+      : null
 
     if (!attachment) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
 
@@ -782,7 +1137,10 @@ export const updateTaskAttachment = async (taskId, attachmentId, payload = {}) =
     })
     revalidateTasks()
 
-    return { success: true, message: context.translations.messages.attachmentUpdated || context.translations.messages.attachmentAdded }
+    return {
+      success: true,
+      message: context.translations.messages.attachmentUpdated || context.translations.messages.attachmentAdded
+    }
   } catch {
     return { success: false, code: 'ATTACHMENT_UPDATE_FAILED', error: context.translations.messages.operationFailed }
   }
@@ -795,14 +1153,23 @@ export const deleteTaskAttachment = async (taskId, attachmentId, payload = {}) =
 
   try {
     const task = await getCollaborativeTask(context, taskId)
-    const attachment = task ? await prisma.taskattachment.findFirst({ where: { id: normalizeId(attachmentId), task_id: task.id }, select: { id: true } }) : null
+
+    const attachment = task
+      ? await prisma.taskattachment.findFirst({
+          where: { id: normalizeId(attachmentId), task_id: task.id },
+          select: { id: true }
+        })
+      : null
 
     if (!attachment) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
 
     await prisma.taskattachment.delete({ where: { id: attachment.id } })
     revalidateTasks()
 
-    return { success: true, message: context.translations.messages.attachmentDeleted || context.translations.messages.attachmentAdded }
+    return {
+      success: true,
+      message: context.translations.messages.attachmentDeleted || context.translations.messages.attachmentAdded
+    }
   } catch {
     return { success: false, code: 'ATTACHMENT_DELETE_FAILED', error: context.translations.messages.operationFailed }
   }
@@ -814,21 +1181,38 @@ export const updateTaskComment = async (taskId, commentId, payload = {}) => {
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
   const body = typeof payload.body === 'string' ? payload.body.trim() : ''
 
-  if (!body || body.length > 5000) return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.commentInvalid }
+  if (!body || body.length > 5000)
+    return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.commentInvalid }
 
   try {
     const task = await getCollaborativeTask(context, taskId)
-    const comment = task ? await prisma.taskcomment.findFirst({ where: { id: normalizeId(commentId), task_id: task.id }, select: { id: true } }) : null
+
+    const comment = task
+      ? await prisma.taskcomment.findFirst({
+          where: { id: normalizeId(commentId), task_id: task.id },
+          select: { id: true }
+        })
+      : null
 
     if (!comment) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
 
     await prisma.$transaction([
       prisma.taskcomment.update({ where: { id: comment.id }, data: { body } }),
-      prisma.auditlog.create({ data: { user_id: context.session.user.id, action: 'TASK_COMMENT_UPDATED', module: 'TASKS', details: { taskId: task.id, commentId: comment.id } } })
+      prisma.auditlog.create({
+        data: {
+          user_id: context.session.user.id,
+          action: 'TASK_COMMENT_UPDATED',
+          module: 'TASKS',
+          details: { taskId: task.id, commentId: comment.id }
+        }
+      })
     ])
     revalidateTasks()
 
-    return { success: true, message: context.translations.messages.commentUpdated || context.translations.messages.commentAdded }
+    return {
+      success: true,
+      message: context.translations.messages.commentUpdated || context.translations.messages.commentAdded
+    }
   } catch {
     return { success: false, code: 'COMMENT_UPDATE_FAILED', error: context.translations.messages.operationFailed }
   }
@@ -841,17 +1225,33 @@ export const deleteTaskComment = async (taskId, commentId, payload = {}) => {
 
   try {
     const task = await getCollaborativeTask(context, taskId)
-    const comment = task ? await prisma.taskcomment.findFirst({ where: { id: normalizeId(commentId), task_id: task.id }, select: { id: true } }) : null
+
+    const comment = task
+      ? await prisma.taskcomment.findFirst({
+          where: { id: normalizeId(commentId), task_id: task.id },
+          select: { id: true }
+        })
+      : null
 
     if (!comment) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
 
     await prisma.$transaction([
       prisma.taskcomment.delete({ where: { id: comment.id } }),
-      prisma.auditlog.create({ data: { user_id: context.session.user.id, action: 'TASK_COMMENT_DELETED', module: 'TASKS', details: { taskId: task.id, commentId: comment.id } } })
+      prisma.auditlog.create({
+        data: {
+          user_id: context.session.user.id,
+          action: 'TASK_COMMENT_DELETED',
+          module: 'TASKS',
+          details: { taskId: task.id, commentId: comment.id }
+        }
+      })
     ])
     revalidateTasks()
 
-    return { success: true, message: context.translations.messages.commentDeleted || context.translations.messages.commentAdded }
+    return {
+      success: true,
+      message: context.translations.messages.commentDeleted || context.translations.messages.commentAdded
+    }
   } catch {
     return { success: false, code: 'COMMENT_DELETE_FAILED', error: context.translations.messages.operationFailed }
   }
@@ -861,10 +1261,12 @@ export const addTaskComment = async (taskId, payload = {}) => {
   const context = await getContext(payload, COMMENT_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
-  if (!context.staffId) return { success: false, code: 'STAFF_PROFILE_REQUIRED', error: context.translations.messages.staffProfileRequired }
+  if (!context.staffId)
+    return { success: false, code: 'STAFF_PROFILE_REQUIRED', error: context.translations.messages.staffProfileRequired }
   const body = typeof payload.body === 'string' ? payload.body.trim() : ''
 
-  if (!body || body.length > 5000) return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.commentInvalid }
+  if (!body || body.length > 5000)
+    return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.commentInvalid }
 
   try {
     const task = await getCollaborativeTask(context, taskId)
@@ -872,10 +1274,22 @@ export const addTaskComment = async (taskId, payload = {}) => {
     if (!task) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
 
     const created = await prisma.$transaction(async transaction => {
-      const comment = await transaction.taskcomment.create({ data: { task_id: task.id, author_id: context.staffId, body }, select: { id: true } })
+      const comment = await transaction.taskcomment.create({
+        data: { task_id: task.id, author_id: context.staffId, body },
+        select: { id: true }
+      })
 
       await transaction.auditlog.create({
-        data: { user_id: context.session.user.id, action: 'TASK_COMMENT_ADDED', module: 'TASKS', details: { taskId: task.id, commentId: comment.id, mentions: [...body.matchAll(/@([\p{L}\p{N}_. -]+)/gu)].map(match => match[1].trim()) } }
+        data: {
+          user_id: context.session.user.id,
+          action: 'TASK_COMMENT_ADDED',
+          module: 'TASKS',
+          details: {
+            taskId: task.id,
+            commentId: comment.id,
+            mentions: [...body.matchAll(/@([\p{L}\p{N}_. -]+)/gu)].map(match => match[1].trim())
+          }
+        }
       })
 
       return comment
@@ -901,7 +1315,14 @@ export const deleteTask = async (taskId, payload = {}) => {
     if (!task) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
     await prisma.$transaction([
       prisma.task.delete({ where: { id } }),
-      prisma.auditlog.create({ data: { user_id: context.session.user.id, action: 'TASK_DELETED', module: 'TASKS', details: { taskId: id, title: task.title } } })
+      prisma.auditlog.create({
+        data: {
+          user_id: context.session.user.id,
+          action: 'TASK_DELETED',
+          module: 'TASKS',
+          details: { taskId: id, title: task.title }
+        }
+      })
     ])
     revalidateTasks()
 

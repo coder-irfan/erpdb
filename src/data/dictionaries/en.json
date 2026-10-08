@@ -142,9 +142,9 @@
     "crmManagement": "CRM Management",
     "crmLeadOptions": "Lead Sources",
     "setupSettings": "Setup",
-    "companySetup": "Company Setup",
-    "systemAuditLogs": "System Audit Logs",
-    "supportFeedback": "Support & Feedback",
+    "companySetup": "Organization",
+    "systemAuditLogs": "Audit Logs",
+    "supportFeedback": "Support",
     "invoiceOptions": "Invoice Options",
     "incomeCategories": "Income Categories",
     "expenseCategories": "Expense Categories",
@@ -604,6 +604,14 @@
     "title": "Support & Feedback",
     "description": "Report an issue, flag a data discrepancy, request a feature, or send a general inquiry to the support team.",
     "loading": "Loading support form and diagnostics...",
+    "quickContact": {
+      "title": "Quick Contact",
+      "directSupport": "Direct Support",
+      "phone": "Phone",
+      "whatsApp": "WhatsApp",
+      "address": "Address",
+      "location": "Kabul, Shar-e-Naw, Faryab Market"
+    },
     "fields": {
       "category": "Inquiry Category",
       "otherCategory": "Other Inquiry",
@@ -4123,6 +4131,7 @@
     }
   },
   "shared": {
+    "optional": "Optional",
     "actions": {
       "confirm": "Confirm",
       "cancel": "Cancel",

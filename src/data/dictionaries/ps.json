@@ -139,9 +139,9 @@
     "crmManagement": "د CRM مدیریت",
     "crmLeadOptions": "د فرصت حالتونه او سرچینې",
     "setupSettings": "سیسټم او امستنې",
-    "companySetup": "د شرکت امستنې",
-    "systemAuditLogs": "د سیسټم د تفتیش ثبتونه",
-    "supportFeedback": "پاملرنه او فیډبیک",
+    "companySetup": "اداره",
+    "systemAuditLogs": "د تفتیش ثبتونه",
+    "supportFeedback": "ملاتړ",
     "invoiceOptions": "د بل اختیارونه",
     "otherContracts": "نور قراردادونه",
     "contractTypes": "د قرارداد ډولونه",
@@ -604,6 +604,14 @@
     "title": "پاملرنه او فیډبیک",
     "description": "ستونزه، د معلوماتو توپیر، د نوې ځانګړنې غوښتنه یا عمومي پوښتنه د ملاتړ ډلې ته واستوئ.",
     "loading": "د ملاتړ فورمه او تشخیصي معلومات بارېږي...",
+    "quickContact": {
+      "title": "چټک اړیکه",
+      "directSupport": "مستقیم ملاتړ",
+      "phone": "تلیفون",
+      "whatsApp": "واټس‌اپ",
+      "address": "پته",
+      "location": "کابل، شهر نو، فاریاب مارکېټ"
+    },
     "fields": {
       "category": "د پوښتنې کټګوري",
       "otherCategory": "بله پوښتنه",
@@ -4107,6 +4115,7 @@
     }
   },
   "shared": {
+    "optional": "اختیاري",
     "actions": {
       "confirm": "تایید",
       "cancel": "لغوه",
