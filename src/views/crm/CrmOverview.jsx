@@ -94,7 +94,7 @@ const MiniSummaryTable = ({ title, columns, rows, loading, emptyLabel, emptyIcon
               </TableRow>
             ))
           ) : (
-            <TableEmptyStateRow colSpan={columns.length} icon={emptyIcon} title={emptyLabel} />
+            <TableEmptyStateRow colSpan={columns.length} icon={emptyIcon} title={emptyLabel} compact />
           )}
         </TableBody>
       </Table>

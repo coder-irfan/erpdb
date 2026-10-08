@@ -1,12 +1,22 @@
 import Button from '@mui/material/Button'
 import Typography from '@mui/material/Typography'
 
-const TableEmptyStateRow = ({ colSpan, icon = 'tabler-file-x', title, description, actionLabel, onAction }) => (
+const TableEmptyStateRow = ({
+  colSpan,
+  icon = 'tabler-file-x',
+  title,
+  description,
+  actionLabel,
+  onAction,
+  compact = false
+}) => (
   <tr data-empty-state='true' className='!bg-transparent hover:!bg-transparent'>
     <td colSpan={colSpan} className='!p-0'>
-      <div className='flex flex-col items-center justify-center px-4 py-10 text-center'>
-        <div className='mb-4 flex size-16 items-center justify-center rounded-full bg-primaryLighter text-primary'>
-          <i className={`${icon} text-5xl opacity-70`} />
+      <div className={`flex flex-col items-center justify-center px-4 text-center ${compact ? 'py-7' : 'py-10'}`}>
+        <div
+          className={`flex items-center justify-center rounded-full bg-primaryLighter text-primary ${compact ? 'mb-3 size-12' : 'mb-4 size-16'}`}
+        >
+          <i className={`${icon} ${compact ? 'text-3xl' : 'text-5xl'} opacity-70`} />
         </div>
         <Typography variant='h6' color='text.primary'>
           {title}
@@ -17,7 +27,13 @@ const TableEmptyStateRow = ({ colSpan, icon = 'tabler-file-x', title, descriptio
           </Typography>
         )}
         {actionLabel && onAction && (
-          <Button variant='tonal' color='secondary' startIcon={<i className='tabler-plus' />} onClick={onAction} className='mt-5'>
+          <Button
+            variant='tonal'
+            color='secondary'
+            startIcon={<i className='tabler-plus' />}
+            onClick={onAction}
+            className='mt-5'
+          >
             {actionLabel}
           </Button>
         )}
