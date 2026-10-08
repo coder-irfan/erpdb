@@ -30,6 +30,23 @@ const KPI_CONFIG = [
 
 const StatusChip = ({ label }) => <Chip size='small' variant='tonal' label={label || '—'} />
 
+const getStatusColor = status => {
+  const value = status?.toUpperCase()
+
+  if (['ACTIVE', 'COMPLETED', 'WON'].includes(value)) return 'success'
+  if (['CHECKED_IN', 'NEW', 'CONTACTED'].includes(value)) return 'info'
+  if (value === 'PROPOSAL_SENT') return 'warning'
+  if (['INACTIVE', 'LOST'].includes(value)) return 'error'
+
+  return 'secondary'
+}
+
+const SemanticStatusChip = ({ label, status, color }) => {
+  if (!status && !color) return <StatusChip label={label} />
+
+  return <Chip size='small' variant='tonal' color={color || getStatusColor(status)} label={label || '—'} />
+}
+
 const MiniSummaryTable = ({ title, columns, rows, loading, emptyLabel, viewAllLabel, onViewAll }) => (
   <Card className='h-full border border-divider/70 shadow-sm'>
     <CardContent className='flex items-center justify-between gap-3 border-be border-divider pb-3'>
@@ -53,9 +70,14 @@ const MiniSummaryTable = ({ title, columns, rows, loading, emptyLabel, viewAllLa
           {loading ? (
             Array.from({ length: 5 }, (_, rowIndex) => (
               <TableRow key={rowIndex}>
-                {columns.map(column => (
+                {columns.map((column, index) => (
                   <TableCell key={column}>
-                    <Skeleton width='90%' height={20} animation='wave' />
+                    <Skeleton
+                      variant={index === columns.length - 1 ? 'rounded' : 'text'}
+                      width={index === columns.length - 1 ? 70 : '90%'}
+                      height={20}
+                      animation='wave'
+                    />
                   </TableCell>
                 ))}
               </TableRow>
@@ -135,9 +157,10 @@ const CrmOverview = ({ locale, currencyCode, dictionary, moduleDictionaries, per
       visitor.full_name,
       visitor.company_name || '—',
       visitor.phone || '—',
-      <StatusChip
+      <SemanticStatusChip
         key={`${visitor.id}-status`}
         label={moduleDictionaries.visitors.status[visitor.status] || visitor.status}
+        status={visitor.status}
       />
     ]
   }))
@@ -148,7 +171,12 @@ const CrmOverview = ({ locale, currencyCode, dictionary, moduleDictionaries, per
       lead.contact_name || lead.title,
       formatCurrency(lead.estimated_value, locale, lead.currency || currencyCode),
       lead.phone || '—',
-      <StatusChip key={`${lead.id}-status`} label={lead.status?.label} />
+      <SemanticStatusChip
+        key={`${lead.id}-status`}
+        label={lead.status?.label}
+        status={lead.status?.value}
+        color={lead.status?.color_code}
+      />
     ]
   }))
 
@@ -158,9 +186,10 @@ const CrmOverview = ({ locale, currencyCode, dictionary, moduleDictionaries, per
       client.company_name,
       formatCurrency(client.total_revenue, locale, currencyCode),
       client.phone || '—',
-      <StatusChip
+      <SemanticStatusChip
         key={`${client.id}-status`}
         label={moduleDictionaries.clients.status[client.status] || client.status}
+        status={client.status}
       />
     ]
   }))

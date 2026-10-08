@@ -1581,8 +1581,6 @@
     }
   },
   "crmHub": {
-    "title": "CRM Workspace",
-    "description": "Review customer activity and switch between visitors, leads, and clients.",
     "tabsLabel": "CRM workspace sections",
     "tabs": {
       "overview": "Overview",

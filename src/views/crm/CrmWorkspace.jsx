@@ -7,8 +7,6 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import Card from '@mui/material/Card'
 import CardActionArea from '@mui/material/CardActionArea'
 import CardContent from '@mui/material/CardContent'
-import Tab from '@mui/material/Tab'
-import Tabs from '@mui/material/Tabs'
 import Typography from '@mui/material/Typography'
 
 import ClientsView from './ClientsView'
@@ -16,18 +14,18 @@ import CrmOverview from './CrmOverview'
 import LeadsView from './LeadsView'
 import VisitorsView from './VisitorsView'
 
-const MODULE_CONFIG = [
-  { key: 'visitors', icon: 'tabler-users' },
-  { key: 'leads', icon: 'tabler-target-arrow' },
-  { key: 'clients', icon: 'tabler-building-community' }
+const TAB_CONFIG = [
+  { key: 'overview', icon: 'tabler-layout-dashboard', inactiveClass: 'bg-primaryLighter text-primary', activeClass: 'bg-primary text-white' },
+  { key: 'visitors', icon: 'tabler-users', inactiveClass: 'bg-infoLighter text-info', activeClass: 'bg-info text-white' },
+  { key: 'leads', icon: 'tabler-target-arrow', inactiveClass: 'bg-warningLighter text-warning', activeClass: 'bg-warning text-white' },
+  { key: 'clients', icon: 'tabler-building-community', inactiveClass: 'bg-successLighter text-success', activeClass: 'bg-success text-white' }
 ]
 
 const CrmWorkspace = ({ locale, currencyCode, dictionary, moduleDictionaries, permissions }) => {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
-  const availableModules = MODULE_CONFIG.filter(item => permissions[item.key].read)
-  const availableTabs = ['overview', ...availableModules.map(item => item.key)]
+  const availableTabs = TAB_CONFIG.filter(item => item.key === 'overview' || permissions[item.key].read)
   const requestedTab = searchParams.get('tab') || 'overview'
   const activeTab = availableTabs.includes(requestedTab) ? requestedTab : 'overview'
 
@@ -53,65 +51,29 @@ const CrmWorkspace = ({ locale, currencyCode, dictionary, moduleDictionaries, pe
 
   return (
     <div className='flex flex-col gap-5'>
-      <Card className='border border-divider/70 shadow-sm'>
-        <CardContent className='flex flex-col gap-4 p-3 sm:p-4'>
-          <div className='flex flex-wrap items-center justify-between gap-3 px-1'>
-            <div>
-              <Typography variant='h5'>{dictionary.title}</Typography>
-              <Typography variant='body2' color='text.secondary'>
-                {dictionary.description}
-              </Typography>
-            </div>
-            <Tabs
-              value={activeTab}
-              variant='scrollable'
-              scrollButtons='auto'
-              onChange={(_, value) => navigate(value)}
-              aria-label={dictionary.tabsLabel}
-            >
-              <Tab
-                value='overview'
-                label={dictionary.tabs.overview}
-                icon={<i className='tabler-layout-dashboard' />}
-                iconPosition='start'
-              />
-              {availableModules.map(item => (
-                <Tab
-                  key={item.key}
-                  value={item.key}
-                  label={dictionary.tabs[item.key]}
-                  icon={<i className={item.icon} />}
-                  iconPosition='start'
-                />
-              ))}
-            </Tabs>
-          </div>
+      <nav className='grid grid-cols-2 gap-2 sm:flex sm:flex-wrap' aria-label={dictionary.tabsLabel}>
+        {availableTabs.map(item => {
+          const selected = activeTab === item.key
 
-          <div className='grid grid-cols-1 gap-3 md:grid-cols-3'>
-            {availableModules.map(item => (
-              <Card
-                key={item.key}
-                variant='outlined'
-                className={
-                  activeTab === item.key ? 'border-primary bg-primaryLighter' : 'border-divider bg-actionHover'
-                }
+          return (
+            <Card
+              key={item.key}
+              className={`h-16 w-full max-w-none overflow-hidden border shadow-none transition-colors sm:w-40 ${selected ? item.activeClass : `${item.inactiveClass} border-transparent hover:border-current`}`}
+            >
+              <CardActionArea
+                className='h-full'
+                onClick={() => navigate(item.key)}
+                aria-current={selected ? 'page' : undefined}
               >
-                <CardActionArea onClick={() => navigate(item.key)}>
-                  <CardContent className='flex items-center gap-3 p-3 sm:p-4'>
-                    <span
-                      className={`flex size-10 shrink-0 items-center justify-center rounded ${activeTab === item.key ? 'bg-primary text-primaryContrast' : 'bg-paper text-primary'}`}
-                    >
-                      <i className={`${item.icon} text-xl`} />
-                    </span>
-                    <Typography className='font-semibold'>{dictionary.tabs[item.key]}</Typography>
-                    <i className='tabler-chevron-right ms-auto text-textSecondary' />
-                  </CardContent>
-                </CardActionArea>
-              </Card>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+                <CardContent className='flex h-full items-center gap-2.5 p-3'>
+                  <i className={`${item.icon} text-xl`} />
+                  <Typography className='truncate text-sm font-semibold'>{dictionary.tabs[item.key]}</Typography>
+                </CardContent>
+              </CardActionArea>
+            </Card>
+          )
+        })}
+      </nav>
 
       {activeTab === 'overview' && (
         <CrmOverview
