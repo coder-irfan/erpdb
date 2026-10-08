@@ -32,8 +32,8 @@ const TAB_CONFIG = [
   {
     key: 'leads',
     icon: 'tabler-target-arrow',
-    inactiveClass: 'bg-warningLighter text-warning',
-    activeClass: 'bg-warning text-white'
+    inactiveClass: 'bg-secondaryLighter text-secondary',
+    activeClass: 'bg-secondary text-white'
   },
   {
     key: 'clients',

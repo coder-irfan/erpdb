@@ -25,7 +25,7 @@ const EMPTY_DATA = {
 
 const KPI_CONFIG = [
   { key: 'visitors', icon: 'tabler-users', classes: 'bg-primaryLighter text-primary' },
-  { key: 'leads', icon: 'tabler-target-arrow', classes: 'bg-warningLighter text-warning' },
+  { key: 'leads', icon: 'tabler-target-arrow', classes: 'bg-secondaryLighter text-secondary' },
   { key: 'clients', icon: 'tabler-building-community', classes: 'bg-successLighter text-success' }
 ]
 
@@ -195,9 +195,9 @@ const CrmOverview = ({ locale, currencyCode, dictionary, moduleDictionaries, per
 
   return (
     <div className='flex flex-col gap-5'>
-      <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
+      <div className='no-scrollbar flex w-full snap-x items-center gap-4 overflow-x-auto pb-3 md:pb-0 xl:grid xl:grid-cols-3 xl:overflow-visible'>
         {KPI_CONFIG.filter(item => permissions[item.key].read).map(item => (
-          <Card key={item.key} className='border border-divider/70 shadow-sm'>
+          <Card key={item.key} className='min-w-[265px] snap-start border border-divider/70 shadow-sm xl:min-w-0'>
             <CardContent className='flex items-center justify-between gap-4'>
               <div>
                 <Typography color='text.secondary' className='truncate text-sm font-semibold'>

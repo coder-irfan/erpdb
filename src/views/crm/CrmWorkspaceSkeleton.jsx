@@ -15,9 +15,9 @@ const CrmWorkspaceSkeleton = () => (
       ))}
     </div>
 
-    <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
+    <div className='no-scrollbar flex w-full snap-x items-center gap-4 overflow-x-auto pb-3 md:pb-0 xl:grid xl:grid-cols-3 xl:overflow-visible'>
       {Array.from({ length: 3 }, (_, index) => (
-        <Card key={index} className='border border-divider/70 shadow-sm'>
+        <Card key={index} className='min-w-[265px] snap-start border border-divider/70 shadow-sm xl:min-w-0'>
           <CardContent className='flex items-center justify-between gap-4'>
             <div className='flex-1'>
               <Skeleton width={110} height={18} animation='wave' />
