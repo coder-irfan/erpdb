@@ -15,10 +15,30 @@ import LeadsView from './LeadsView'
 import VisitorsView from './VisitorsView'
 
 const TAB_CONFIG = [
-  { key: 'overview', icon: 'tabler-layout-dashboard', inactiveClass: 'bg-primaryLighter text-primary', activeClass: 'bg-primary text-white' },
-  { key: 'visitors', icon: 'tabler-users', inactiveClass: 'bg-infoLighter text-info', activeClass: 'bg-info text-white' },
-  { key: 'leads', icon: 'tabler-target-arrow', inactiveClass: 'bg-warningLighter text-warning', activeClass: 'bg-warning text-white' },
-  { key: 'clients', icon: 'tabler-building-community', inactiveClass: 'bg-successLighter text-success', activeClass: 'bg-success text-white' }
+  {
+    key: 'overview',
+    icon: 'tabler-layout-dashboard',
+    inactiveClass: 'bg-primaryLighter text-primary',
+    activeClass: 'bg-primary text-white'
+  },
+  {
+    key: 'visitors',
+    icon: 'tabler-users',
+    inactiveClass: 'bg-infoLighter text-info',
+    activeClass: 'bg-info text-white'
+  },
+  {
+    key: 'leads',
+    icon: 'tabler-target-arrow',
+    inactiveClass: 'bg-warningLighter text-warning',
+    activeClass: 'bg-warning text-white'
+  },
+  {
+    key: 'clients',
+    icon: 'tabler-building-community',
+    inactiveClass: 'bg-successLighter text-success',
+    activeClass: 'bg-success text-white'
+  }
 ]
 
 const CrmWorkspace = ({ locale, currencyCode, dictionary, moduleDictionaries, permissions }) => {
@@ -51,7 +71,7 @@ const CrmWorkspace = ({ locale, currencyCode, dictionary, moduleDictionaries, pe
 
   return (
     <div className='flex flex-col gap-5'>
-      <nav className='grid grid-cols-2 gap-2 sm:flex sm:flex-wrap' aria-label={dictionary.tabsLabel}>
+      <nav className='grid grid-cols-2 gap-2 sm:flex sm:flex-wrap items-end' aria-label={dictionary.tabsLabel}>
         {availableTabs.map(item => {
           const selected = activeTab === item.key
 
