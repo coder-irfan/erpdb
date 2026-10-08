@@ -21,25 +21,29 @@ const TAB_CONFIG = [
     key: 'overview',
     icon: 'tabler-layout-dashboard',
     inactiveClass: 'bg-primaryLighter text-primary',
-    activeClass: 'bg-primary text-white'
+    activeClass: 'bg-primary',
+    activeColor: 'var(--mui-palette-primary-contrastText)'
   },
   {
     key: 'visitors',
     icon: 'tabler-users',
     inactiveClass: 'bg-infoLighter text-info',
-    activeClass: 'bg-info text-white'
+    activeClass: 'bg-info',
+    activeColor: 'var(--mui-palette-info-contrastText)'
   },
   {
     key: 'leads',
     icon: 'tabler-target-arrow',
     inactiveClass: 'bg-secondaryLighter text-secondary',
-    activeClass: 'bg-secondary text-white'
+    activeClass: 'bg-secondary',
+    activeColor: 'var(--mui-palette-secondary-contrastText)'
   },
   {
     key: 'clients',
     icon: 'tabler-building-community',
     inactiveClass: 'bg-successLighter text-success',
-    activeClass: 'bg-success text-white'
+    activeClass: 'bg-success',
+    activeColor: 'var(--mui-palette-success-contrastText)'
   }
 ]
 
@@ -86,6 +90,7 @@ const CrmWorkspace = ({ locale, currencyCode, dictionary, moduleDictionaries, pe
           <Card
             key={item.key}
             className={`h-11 w-full max-w-none overflow-hidden rounded-md border shadow-none transition-colors sm:w-28 ${selected ? item.activeClass : `${item.inactiveClass} border-transparent hover:border-current`}`}
+            style={selected ? { color: item.activeColor } : undefined}
           >
             <CardActionArea
               className='h-full'

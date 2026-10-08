@@ -13,14 +13,34 @@ const LOCALES = new Set(['en', 'fa', 'ps'])
 const DICTIONARIES = { en, fa, ps }
 
 const SEGMENT_KEYS = {
-  crm: 'crm', clients: 'crmClients', leads: 'crmLeads', visitors: 'visitors',
-  contracts: 'contractModule', projects: 'projects', tasks: 'tasks', hrm: 'hrm',
-  staff: 'staffList', leaves: 'leaves', timesheets: 'timesheets', payroll: 'payroll',
-  finance: 'finance', income: 'incomes', expenses: 'expenses', salary: 'salary', loans: 'loans',
-  inventory: 'inventory', options: 'options', setup: 'setupSettings', roles: 'rolesPermissions',
-  support: 'supportFeedback', 'audit-logs': 'systemAuditLogs', 'company-setup': 'companySetup',
-  'email-settings': 'emailSettings', 'contract-management': 'contractManagement',
-  'contract-templates': 'contractTemplates', 'contract-types': 'contractTypes'
+  crm: 'crm',
+  clients: 'crmClients',
+  leads: 'crmLeads',
+  visitors: 'visitors',
+  contracts: 'contractModule',
+  projects: 'projects',
+  tasks: 'tasks',
+  hrm: 'hrm',
+  staff: 'staffList',
+  leaves: 'leaves',
+  timesheets: 'timesheets',
+  payroll: 'payroll',
+  finance: 'finance',
+  income: 'incomes',
+  expenses: 'expenses',
+  salary: 'salary',
+  loans: 'loans',
+  inventory: 'inventory',
+  options: 'options',
+  setup: 'setupSettings',
+  roles: 'rolesPermissions',
+  support: 'supportFeedback',
+  'audit-logs': 'systemAuditLogs',
+  'company-setup': 'companySetup',
+  'email-settings': 'emailSettings',
+  'contract-management': 'contractManagement',
+  'contract-templates': 'contractTemplates',
+  'contract-types': 'contractTypes'
 }
 
 const formatSegment = segment =>
@@ -43,7 +63,9 @@ const Breadcrumbs = () => {
   const isCrmWorkspace = segments.length === 1 && segments[0] === 'crm'
 
   return (
-    <div className={`mb-4 ${isCrmWorkspace ? 'flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between' : ''}`}>
+    <div
+      className={`mb-4 ${isCrmWorkspace ? 'flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between' : ''}`}
+    >
       <MuiBreadcrumbs
         data-tour='page-header'
         separator={<span aria-hidden='true'>/</span>}
