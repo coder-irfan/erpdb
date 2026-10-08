@@ -118,7 +118,7 @@ const FinanceExpenseTable = ({
         mobileRows={data.expenses}
         loading={loading}
         getMobileRowId={expense => expense.id}
-        onRowClick={onView}
+        onPrimaryClick={onView}
         renderMobilePrimary={expense => (
           <div className='flex min-is-0 items-center gap-3'>
             <span className='flex size-9 shrink-0 items-center justify-center rounded bg-errorLighter text-error'>
@@ -190,8 +190,8 @@ const FinanceExpenseTable = ({
                 />
               ) : (
                 data.expenses.map(expense => (
-                  <tr key={expense.id} onClick={() => onView(expense)}>
-                    <td>
+                  <tr key={expense.id}>
+                    <td className='cursor-pointer' onClick={() => onView(expense)}>
                       <div className='flex min-is-[230px] items-center gap-3'>
                         <span className='flex size-9 shrink-0 items-center justify-center rounded bg-errorLighter text-error'>
                           <i className='tabler-receipt-tax' />

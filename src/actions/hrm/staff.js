@@ -21,6 +21,7 @@ const STAFF_READ_PERMISSIONS = ['hrm_staff:read']
 const STAFF_CREATE_PERMISSIONS = ['hrm_staff:create']
 const STAFF_UPDATE_PERMISSIONS = ['hrm_staff:update']
 const STAFF_STATUS_PERMISSIONS = ['hrm_staff:change_status']
+const STAFF_DELETE_PERMISSIONS = ['hrm_staff:delete']
 const STAFF_WRITE_PERMISSIONS = [...new Set([...STAFF_CREATE_PERMISSIONS, ...STAFF_UPDATE_PERMISSIONS])]
 const DEFAULT_PAGE_SIZE = 10
 const MAX_PAGE_SIZE = 100
@@ -122,9 +123,7 @@ const getActionContext = async (payload, permissions) => {
 
   if (!authorization.authorized) {
     const error =
-      authorization.code === 'UNAUTHENTICATED'
-        ? translations.messages.unauthenticated
-        : translations.messages.forbidden
+      authorization.code === 'UNAUTHENTICATED' ? translations.messages.unauthenticated : translations.messages.forbidden
 
     return { authorized: false, code: authorization.code, error, translations }
   }
@@ -250,46 +249,43 @@ const applyStaffOffboarding = async (transaction, { staffId, userIds, effectiveD
   const projectIds = activeProjects.map(project => project.id)
   const taskIds = activeTasks.map(task => task.id)
 
-  const [users, sessions, contracts, leaves, projectMemberships, taskAssignments, managedProjects] =
-    await Promise.all([
-      linkedUserIds.length
-        ? transaction.user.updateMany({
-            where: { id: { in: linkedUserIds } },
-            data: { account_status: 'INACTIVE' }
-          })
-        : { count: 0 },
-      linkedUserIds.length
-        ? transaction.session.deleteMany({ where: { userId: { in: linkedUserIds } } })
-        : { count: 0 },
-      transaction.hrmstaffcontract.updateMany({
-        where: { staff_id: staffId, status: { is: { value: 'ACTIVE' } } },
-        data: {
-          status_id: expiredContractStatus.id,
-          end_date: effectiveDate,
-          termination_date: effectiveDate,
-          termination_reason: 'Staff member was offboarded from the HRM staff record.',
-          payroll_frozen: true,
-          renewal_review_required: false,
-          final_settlement_required: true
-        }
-      }),
-      transaction.hrmstaffleave.updateMany({
-        where: { staff_id: staffId, status: { is: { value: 'PENDING' } } },
-        data: { status_id: rejectedLeaveStatus.id }
-      }),
-      projectIds.length
-        ? transaction.projectmember.deleteMany({ where: { staff_id: staffId, project_id: { in: projectIds } } })
-        : { count: 0 },
-      taskIds.length
-        ? transaction.taskassignee.deleteMany({ where: { staff_id: staffId, task_id: { in: taskIds } } })
-        : { count: 0 },
-      projectIds.length
-        ? transaction.project.updateMany({
-            where: { id: { in: projectIds }, project_manager_id: staffId },
-            data: { project_manager_id: null }
-          })
-        : { count: 0 }
-    ])
+  const [users, sessions, contracts, leaves, projectMemberships, taskAssignments, managedProjects] = await Promise.all([
+    linkedUserIds.length
+      ? transaction.user.updateMany({
+          where: { id: { in: linkedUserIds } },
+          data: { account_status: 'INACTIVE' }
+        })
+      : { count: 0 },
+    linkedUserIds.length ? transaction.session.deleteMany({ where: { userId: { in: linkedUserIds } } }) : { count: 0 },
+    transaction.hrmstaffcontract.updateMany({
+      where: { staff_id: staffId, status: { is: { value: 'ACTIVE' } } },
+      data: {
+        status_id: expiredContractStatus.id,
+        end_date: effectiveDate,
+        termination_date: effectiveDate,
+        termination_reason: 'Staff member was offboarded from the HRM staff record.',
+        payroll_frozen: true,
+        renewal_review_required: false,
+        final_settlement_required: true
+      }
+    }),
+    transaction.hrmstaffleave.updateMany({
+      where: { staff_id: staffId, status: { is: { value: 'PENDING' } } },
+      data: { status_id: rejectedLeaveStatus.id }
+    }),
+    projectIds.length
+      ? transaction.projectmember.deleteMany({ where: { staff_id: staffId, project_id: { in: projectIds } } })
+      : { count: 0 },
+    taskIds.length
+      ? transaction.taskassignee.deleteMany({ where: { staff_id: staffId, task_id: { in: taskIds } } })
+      : { count: 0 },
+    projectIds.length
+      ? transaction.project.updateMany({
+          where: { id: { in: projectIds }, project_manager_id: staffId },
+          data: { project_manager_id: null }
+        })
+      : { count: 0 }
+  ])
 
   return {
     usersDisabled: users.count,
@@ -312,9 +308,7 @@ export const getStaffList = async (payload = {}) => {
   const page = Number.isFinite(requestedPage) && requestedPage > 0 ? requestedPage : 1
 
   const limit =
-    Number.isFinite(requestedLimit) && requestedLimit > 0
-      ? Math.min(requestedLimit, MAX_PAGE_SIZE)
-      : DEFAULT_PAGE_SIZE
+    Number.isFinite(requestedLimit) && requestedLimit > 0 ? Math.min(requestedLimit, MAX_PAGE_SIZE) : DEFAULT_PAGE_SIZE
 
   const search = typeof payload.search === 'string' ? payload.search.trim() : ''
   const status = typeof payload.status === 'string' && STAFF_STATUSES.includes(payload.status) ? payload.status : ''
@@ -556,48 +550,51 @@ export const updateStaff = async (id, payload = {}) => {
         ? currentStaff.termination_date
         : toUtcDateOnly(new Date())
 
-    const updatedStaff = await prisma.$transaction(async transaction => {
-      const isOffboarding = OFFBOARDING_STATUSES.has(validation.output.status)
+    const updatedStaff = await prisma.$transaction(
+      async transaction => {
+        const isOffboarding = OFFBOARDING_STATUSES.has(validation.output.status)
 
-      const staff = await transaction.hrmstaff.update({
-        where: { id: staffId },
-        data: {
-          ...toStaffData(validation.output, setup.usd_afn_exchange_rate, SYSTEM_BASE_CURRENCY),
-          termination_date: isOffboarding ? effectiveDate : null
-        },
-        select: staffListSelect
-      })
+        const staff = await transaction.hrmstaff.update({
+          where: { id: staffId },
+          data: {
+            ...toStaffData(validation.output, setup.usd_afn_exchange_rate, SYSTEM_BASE_CURRENCY),
+            termination_date: isOffboarding ? effectiveDate : null
+          },
+          select: staffListSelect
+        })
 
-      const offboarding = isOffboarding
-        ? await applyStaffOffboarding(transaction, {
-            staffId,
-            userIds: [currentStaff.user_id, staff.user_id],
-            effectiveDate
-          })
-        : null
+        const offboarding = isOffboarding
+          ? await applyStaffOffboarding(transaction, {
+              staffId,
+              userIds: [currentStaff.user_id, staff.user_id],
+              effectiveDate
+            })
+          : null
 
-      const reactivation = isOffboarding
-        ? null
-        : await restoreStaffAccess(transaction, { staffId, userId: staff.user_id })
+        const reactivation = isOffboarding
+          ? null
+          : await restoreStaffAccess(transaction, { staffId, userId: staff.user_id })
 
-      await transaction.auditlog.create({
-        data: {
-          user_id: context.session.user.id,
-          action: 'HRM_STAFF_UPDATED',
-          module: 'HRM',
-          details: {
-            staffId: staff.id,
-            staffName: `${staff.first_name} ${staff.last_name}`.trim(),
-            previousStatus: currentStaff.status,
-            status: staff.status,
-            offboarding,
-            reactivation
+        await transaction.auditlog.create({
+          data: {
+            user_id: context.session.user.id,
+            action: 'HRM_STAFF_UPDATED',
+            module: 'HRM',
+            details: {
+              staffId: staff.id,
+              staffName: `${staff.first_name} ${staff.last_name}`.trim(),
+              previousStatus: currentStaff.status,
+              status: staff.status,
+              offboarding,
+              reactivation
+            }
           }
-        }
-      })
+        })
 
-      return staff
-    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
+        return staff
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }
+    )
 
     revalidateStaffPage()
 
@@ -645,51 +642,149 @@ export const updateStaffStatus = async (id, newStatus, payload = {}) => {
         ? currentStaff.termination_date
         : toUtcDateOnly(new Date())
 
-    const updatedStaff = await prisma.$transaction(async transaction => {
-      const isOffboarding = OFFBOARDING_STATUSES.has(newStatus)
+    const updatedStaff = await prisma.$transaction(
+      async transaction => {
+        const isOffboarding = OFFBOARDING_STATUSES.has(newStatus)
 
-      const staff = await transaction.hrmstaff.update({
-        where: { id: staffId },
-        data: { status: newStatus, termination_date: isOffboarding ? effectiveDate : null },
-        select: staffListSelect
-      })
+        const staff = await transaction.hrmstaff.update({
+          where: { id: staffId },
+          data: { status: newStatus, termination_date: isOffboarding ? effectiveDate : null },
+          select: staffListSelect
+        })
 
-      const offboarding = isOffboarding
-        ? await applyStaffOffboarding(transaction, {
-            staffId,
-            userIds: [currentStaff.user_id],
-            effectiveDate
-          })
-        : null
+        const offboarding = isOffboarding
+          ? await applyStaffOffboarding(transaction, {
+              staffId,
+              userIds: [currentStaff.user_id],
+              effectiveDate
+            })
+          : null
 
-      const reactivation = isOffboarding
-        ? null
-        : await restoreStaffAccess(transaction, { staffId, userId: staff.user_id })
+        const reactivation = isOffboarding
+          ? null
+          : await restoreStaffAccess(transaction, { staffId, userId: staff.user_id })
 
-      await transaction.auditlog.create({
-        data: {
-          user_id: context.session.user.id,
-          action: 'HRM_STAFF_STATUS_UPDATED',
-          module: 'HRM',
-          details: {
-            staffId,
-            staffName: `${staff.first_name} ${staff.last_name}`.trim(),
-            previousStatus: currentStaff.status,
-            status: newStatus,
-            offboarding,
-            reactivation
+        await transaction.auditlog.create({
+          data: {
+            user_id: context.session.user.id,
+            action: 'HRM_STAFF_STATUS_UPDATED',
+            module: 'HRM',
+            details: {
+              staffId,
+              staffName: `${staff.first_name} ${staff.last_name}`.trim(),
+              previousStatus: currentStaff.status,
+              status: newStatus,
+              offboarding,
+              reactivation
+            }
           }
-        }
-      })
+        })
 
-      return staff
-    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
+        return staff
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }
+    )
 
     revalidateStaffPage()
 
     return { success: true, data: normalizeStaff(updatedStaff), message: context.translations.messages.statusUpdated }
   } catch {
     return { success: false, code: 'STATUS_UPDATE_FAILED', error: context.translations.messages.operationFailed }
+  }
+}
+
+export const deleteStaffAction = async (id, payload = {}) => {
+  const context = await getActionContext(payload, STAFF_DELETE_PERMISSIONS)
+
+  if (!context.authorized) return { success: false, code: context.code, error: context.error }
+
+  const staffId = normalizeId(id)
+
+  if (!staffId) return { success: false, code: 'INVALID_STAFF', error: context.translations.messages.notFound }
+
+  try {
+    const deleted = await prisma.$transaction(
+      async transaction => {
+        const staff = await transaction.hrmstaff.findUnique({
+          where: { id: staffId },
+          select: { id: true, first_name: true, last_name: true, user_id: true }
+        })
+
+        if (!staff) return { notFound: true }
+
+        // A staff profile is only disposable before it has taken part in any operational workflow.
+        // Keep these records intact so financial, contractual, and audit history remains traceable.
+        const dependencyCounts = await Promise.all([
+          transaction.hrmstaffcontract.count({ where: { staff_id: staffId } }),
+          transaction.contract.count({ where: { account_manager_id: staffId } }),
+          transaction.financesalary.count({ where: { OR: [{ staff_id: staffId }, { processed_by_id: staffId }] } }),
+          transaction.hrmstafftimesheet.count({ where: { staff_id: staffId } }),
+          transaction.hrmstaffleave.count({ where: { OR: [{ staff_id: staffId }, { approved_by_id: staffId }] } }),
+          transaction.taskassignee.count({ where: { staff_id: staffId } }),
+          transaction.task.count({ where: { created_by_id: staffId } }),
+          transaction.tasktimesheet.count({ where: { staff_id: staffId } }),
+          transaction.taskcomment.count({ where: { author_id: staffId } }),
+          transaction.tasksubtask.count({ where: { created_by_id: staffId } }),
+          transaction.project.count({ where: { project_manager_id: staffId } }),
+          transaction.projectmember.count({ where: { staff_id: staffId } }),
+          transaction.crmactivity.count({ where: { staff_id: staffId } }),
+          transaction.crmclient.count({ where: { account_manager_id: staffId } }),
+          transaction.crmlead.count({ where: { assigned_to_id: staffId } }),
+          transaction.crmvisitor.count({ where: { host_staff_id: staffId } }),
+          transaction.financeloan.count({ where: { OR: [{ staff_id: staffId }, { approved_by_id: staffId }] } }),
+          transaction.financeexpense.count({
+            where: { OR: [{ spent_by_id: staffId }, { approved_by_id: staffId }, { processed_by_id: staffId }] }
+          }),
+          transaction.financeincome.count({ where: { received_by_id: staffId } }),
+          transaction.inventorymovement.count({ where: { assigned_staff_id: staffId } })
+        ])
+
+        if (dependencyCounts.some(count => count > 0)) return { blocked: true }
+
+        await transaction.hrmstaff.delete({ where: { id: staffId } })
+
+        await transaction.auditlog.create({
+          data: {
+            user_id: context.session.user.id,
+            action: 'HRM_STAFF_DELETED',
+            module: 'HRM',
+            details: {
+              staffId,
+              staffName: `${staff.first_name} ${staff.last_name}`.trim(),
+              linkedUserDeleted: Boolean(staff.user_id)
+            }
+          }
+        })
+
+        if (staff.user_id) await transaction.user.delete({ where: { id: staff.user_id } })
+
+        return { staff }
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }
+    )
+
+    if (deleted.notFound)
+      return { success: false, code: 'STAFF_NOT_FOUND', error: context.translations.messages.notFound }
+
+    if (deleted.blocked) {
+      return {
+        success: false,
+        code: 'STAFF_DELETE_BLOCKED',
+        error:
+          context.translations.messages.deleteBlocked ||
+          'Cannot delete staff member with existing financial or contract history. Please terminate their account instead.'
+      }
+    }
+
+    revalidateStaffPage()
+
+    return { success: true, message: context.translations.messages.deleted || 'Staff member deleted successfully.' }
+  } catch (error) {
+    if (error?.code === 'P2025') {
+      return { success: false, code: 'STAFF_NOT_FOUND', error: context.translations.messages.notFound }
+    }
+
+    return { success: false, code: 'STAFF_DELETE_FAILED', error: context.translations.messages.operationFailed }
   }
 }
 

@@ -58,6 +58,7 @@ const QuickContact = ({ email, phone, children, className = '', table = false, s
         onKeyDown={event => {
           if (event.key === 'Enter' || event.key === ' ') {
             event.preventDefault()
+            event.stopPropagation()
             setAnchorEl(event.currentTarget)
           }
         }}

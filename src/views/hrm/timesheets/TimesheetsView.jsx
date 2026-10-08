@@ -525,7 +525,7 @@ const TimesheetsView = ({
                 record.hours_worked
                   ? `${Number(record.hours_worked).toFixed(2)} ${dictionary.hoursShort}`
                   : EMPTY_TABLE_CELL
-            },
+            }
           ]}
           emptyState={{
             icon: 'tabler-calendar-time',
@@ -537,7 +537,7 @@ const TimesheetsView = ({
                 : undefined,
             onAction: canBulkUpdate && !attendanceBlocked && data.attendanceStaff.length > 0 ? openCreate : undefined
           }}
-          onRowClick={record => setViewingRecord(record)}
+          onPrimaryClick={record => setViewingRecord(record)}
         >
           <div className='no-scrollbar overflow-x-auto scroll-smooth'>
             <table className={tableStyles.table}>
@@ -571,19 +571,8 @@ const TimesheetsView = ({
                   />
                 ) : (
                   data.records.map(record => (
-                    <tr
-                      key={record.id}
-                      className='cursor-pointer'
-                      onClick={event => {
-                        if (
-                          !event.target.closest(
-                            'button, a, input, select, textarea, [role="button"], [data-row-action]'
-                          )
-                        )
-                          setViewingRecord(record)
-                      }}
-                    >
-                      <td>
+                    <tr key={record.id}>
+                      <td className='cursor-pointer' onClick={() => setViewingRecord(record)}>
                         <div className='flex min-is-[250px] items-center gap-3'>
                           <UserAvatar user={record.staff} size={40} />
                           <div className='flex min-is-0 flex-col'>

@@ -31,6 +31,7 @@ const StaffPage = async props => {
   const canCreate = hasAnyPermission(session, ['hrm:write', 'hrm_staff:create'])
   const canUpdate = hasAnyPermission(session, ['hrm:write', 'hrm_staff:update'])
   const canChangeStatus = hasAnyPermission(session, ['hrm_staff:change_status'])
+  const canDelete = hasAnyPermission(session, ['hrm_staff:delete'])
   const canAssignContract = hasAnyPermission(session, ['hrm_contract:create'])
   const requestContext = { locale: lang }
 
@@ -55,6 +56,7 @@ const StaffPage = async props => {
       canCreate={canCreate}
       canUpdate={canUpdate}
       canChangeStatus={canChangeStatus}
+      canDelete={canDelete}
       canAssignContract={canAssignContract}
       contractFormOptions={contractOptionsResult.success ? contractOptionsResult.data : EMPTY_CONTRACT_OPTIONS}
       detailPermissions={{

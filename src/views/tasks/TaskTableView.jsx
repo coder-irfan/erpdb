@@ -46,8 +46,17 @@ const TaskTableView = ({
       actions={[
         { label: dictionary.actions.view, icon: 'tabler-eye', onClick: () => onView(task) },
         canUpdate && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => onEdit(task) },
-        canLogHours && { label: dictionary.actions.logHours, icon: 'tabler-clock-plus', onClick: () => onLogHours(task) },
-        canDelete && { label: dictionary.actions.delete, icon: 'tabler-trash', color: 'error', onClick: () => onDelete(task) }
+        canLogHours && {
+          label: dictionary.actions.logHours,
+          icon: 'tabler-clock-plus',
+          onClick: () => onLogHours(task)
+        },
+        canDelete && {
+          label: dictionary.actions.delete,
+          icon: 'tabler-trash',
+          color: 'error',
+          onClick: () => onDelete(task)
+        }
       ]}
       statusOptions={
         canChangeStatus
@@ -69,14 +78,16 @@ const TaskTableView = ({
         mobileRows={data.tasks}
         loading={loading}
         getMobileRowId={task => task.id}
-        onRowClick={onView}
+        onPrimaryClick={onView}
         renderMobilePrimary={task => (
           <div className='flex min-is-0 items-center gap-3'>
             <span className='flex size-9 shrink-0 items-center justify-center rounded bg-primaryLighter text-primary'>
               <i className='tabler-checkbox' />
             </span>
             <div className='min-is-0'>
-              <Typography variant='body2' className='truncate font-semibold'>{task.title}</Typography>
+              <Typography variant='body2' className='truncate font-semibold'>
+                {task.title}
+              </Typography>
               <Typography variant='caption' color='text.secondary' className='block truncate'>
                 {task.project.project_code} · {task.project.title}
               </Typography>
@@ -90,16 +101,17 @@ const TaskTableView = ({
         mobileMetadata={[
           {
             id: 'assignees',
-            label: dictionary.table.assignees, 
-            render: task => task.assignees.length
-              ? task.assignees.map(assignee => assignee.staff.full_name).join(', ')
-              : dictionary.common.unassigned
+            label: dictionary.table.assignees,
+            render: task =>
+              task.assignees.length
+                ? task.assignees.map(assignee => assignee.staff.full_name).join(', ')
+                : dictionary.common.unassigned
           },
           { id: 'priority', label: dictionary.table.priority, render: task => task.priority.label },
           {
             id: 'due-date',
             label: dictionary.table.dueDate,
-            render: task => task.due_date ? formatDisplayDate(task.due_date, locale) : dictionary.common.noDueDate
+            render: task => (task.due_date ? formatDisplayDate(task.due_date, locale) : dictionary.common.noDueDate)
           },
           {
             id: 'hours',
@@ -116,107 +128,126 @@ const TaskTableView = ({
         }}
       >
         <div className='no-scrollbar overflow-x-auto scroll-smooth'>
-      <table className={tableStyles.table}>
-        <thead>
-          <tr>
-            <th>{dictionary.table.task}</th>
-            <th>{dictionary.table.assignees}</th>
-            <th>{dictionary.table.priority}</th>
-            <th>{dictionary.table.dueDate}</th>
-            <th>{dictionary.table.hours}</th>
-            <th>{dictionary.table.status}</th>
-            <th className='text-end'>{dictionary.table.actions}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {loading ? (
-            <TableSkeletonRows columns={7} />
-          ) : data.tasks.length === 0 ? (
-            <TableEmptyStateRow
-              colSpan={7}
-              icon='tabler-list-check'
-              title={dictionary.empty.title}
-              description={dictionary.empty.description}
-              actionLabel={canCreate ? dictionary.actions.add : null}
-              onAction={canCreate ? onAdd : null}
-            />
-          ) : (
-            data.tasks.map(task => (
-              <tr key={task.id} onClick={() => onView(task)}>
-                <td>
-                  <div className='flex min-is-[220px] items-center gap-3'>
-                    <span className='flex size-9 shrink-0 items-center justify-center rounded bg-primaryLighter text-primary'>
-                      <i className='tabler-checkbox' />
-                    </span>
-                    <div className='min-is-0'>
-                      <Tooltip title={task.title}>
-                        <Typography variant='body2' className='max-is-[220px] truncate font-semibold'>
-                          {task.title}
-                        </Typography>
-                      </Tooltip>
-                      <Typography variant='caption' color='text.secondary' className='whitespace-nowrap'>
-                        {task.project.project_code} · {task.project.title}
-                      </Typography>
-                    </div>
-                  </div>
-                </td>
-                <td>
-                  <div className='min-is-[130px]'>
-                    {task.assignees.length ? (
-                      <div className='flex items-center gap-1'>
-                        {task.assignees.slice(0, 2).map(assignee => (
-                          <Tooltip key={assignee.id} title={`${assignee.staff.full_name} · ${assignee.staff.position}`}>
-                            <span><UserAvatar user={assignee.staff} size={32} /></span>
-                          </Tooltip>
-                        ))}
-                        {task.assignees.length > 2 && <Typography variant='caption' color='text.secondary'>+{task.assignees.length - 2}</Typography>}
-                      </div>
-                    ) : (
-                      <Typography variant='body2' color='text.secondary'>
-                        {dictionary.common.unassigned}
-                      </Typography>
-                    )}
-                  </div>
-                </td>
-                <td>
-                  <Chip size='small' variant='tonal' label={task.priority.label} {...optionChipProps(task.priority)} />
-                </td>
-                <td>
-                  <div className='min-is-[120px]'>
-                    <Typography variant='body2' className={task.is_overdue ? 'font-medium text-error' : ''}>
-                      {task.due_date ? formatDisplayDate(task.due_date, locale) : dictionary.common.noDueDate}
-                    </Typography>
-                    {task.is_overdue && (
-                      <Typography variant='caption' color='error'>
-                        {dictionary.common.overdue}
-                      </Typography>
-                    )}
-                  </div>
-                </td>
-                <td>
-                  <div className='min-is-[150px]'>
-                    <div className='mb-1 flex justify-between gap-2'>
-                      <Typography variant='caption'>
-                        {task.actual_hours || 0} / {task.estimated_hours || 0}h
-                      </Typography>
-                      <Typography variant='caption' color='text.secondary'>
-                        {task.progress}%
-                      </Typography>
-                    </div>
-                    <LinearProgress variant='determinate' value={Math.min(100, task.progress)} color={task.progress > 100 ? 'error' : 'primary'} className='bs-1.5 rounded' />
-                  </div>
-                </td>
-                <td>
-                  <Chip size='small' variant='tonal' label={task.status.label} {...optionChipProps(task.status)} />
-                </td>
-                <td className='text-end' onClick={event => event.stopPropagation()}>
-                  {renderActions(task)}
-                </td>
+          <table className={tableStyles.table}>
+            <thead>
+              <tr>
+                <th>{dictionary.table.task}</th>
+                <th>{dictionary.table.assignees}</th>
+                <th>{dictionary.table.priority}</th>
+                <th>{dictionary.table.dueDate}</th>
+                <th>{dictionary.table.hours}</th>
+                <th>{dictionary.table.status}</th>
+                <th className='text-end'>{dictionary.table.actions}</th>
               </tr>
-            ))
-          )}
-        </tbody>
-      </table>
+            </thead>
+            <tbody>
+              {loading ? (
+                <TableSkeletonRows columns={7} />
+              ) : data.tasks.length === 0 ? (
+                <TableEmptyStateRow
+                  colSpan={7}
+                  icon='tabler-list-check'
+                  title={dictionary.empty.title}
+                  description={dictionary.empty.description}
+                  actionLabel={canCreate ? dictionary.actions.add : null}
+                  onAction={canCreate ? onAdd : null}
+                />
+              ) : (
+                data.tasks.map(task => (
+                  <tr key={task.id}>
+                    <td className='cursor-pointer' onClick={() => onView(task)}>
+                      <div className='flex min-is-[220px] items-center gap-3'>
+                        <span className='flex size-9 shrink-0 items-center justify-center rounded bg-primaryLighter text-primary'>
+                          <i className='tabler-checkbox' />
+                        </span>
+                        <div className='min-is-0'>
+                          <Tooltip title={task.title}>
+                            <Typography variant='body2' className='max-is-[220px] truncate font-semibold'>
+                              {task.title}
+                            </Typography>
+                          </Tooltip>
+                          <Typography variant='caption' color='text.secondary' className='whitespace-nowrap'>
+                            {task.project.project_code} · {task.project.title}
+                          </Typography>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div className='min-is-[130px]'>
+                        {task.assignees.length ? (
+                          <div className='flex items-center gap-1'>
+                            {task.assignees.slice(0, 2).map(assignee => (
+                              <Tooltip
+                                key={assignee.id}
+                                title={`${assignee.staff.full_name} · ${assignee.staff.position}`}
+                              >
+                                <span>
+                                  <UserAvatar user={assignee.staff} size={32} />
+                                </span>
+                              </Tooltip>
+                            ))}
+                            {task.assignees.length > 2 && (
+                              <Typography variant='caption' color='text.secondary'>
+                                +{task.assignees.length - 2}
+                              </Typography>
+                            )}
+                          </div>
+                        ) : (
+                          <Typography variant='body2' color='text.secondary'>
+                            {dictionary.common.unassigned}
+                          </Typography>
+                        )}
+                      </div>
+                    </td>
+                    <td>
+                      <Chip
+                        size='small'
+                        variant='tonal'
+                        label={task.priority.label}
+                        {...optionChipProps(task.priority)}
+                      />
+                    </td>
+                    <td>
+                      <div className='min-is-[120px]'>
+                        <Typography variant='body2' className={task.is_overdue ? 'font-medium text-error' : ''}>
+                          {task.due_date ? formatDisplayDate(task.due_date, locale) : dictionary.common.noDueDate}
+                        </Typography>
+                        {task.is_overdue && (
+                          <Typography variant='caption' color='error'>
+                            {dictionary.common.overdue}
+                          </Typography>
+                        )}
+                      </div>
+                    </td>
+                    <td>
+                      <div className='min-is-[150px]'>
+                        <div className='mb-1 flex justify-between gap-2'>
+                          <Typography variant='caption'>
+                            {task.actual_hours || 0} / {task.estimated_hours || 0}h
+                          </Typography>
+                          <Typography variant='caption' color='text.secondary'>
+                            {task.progress}%
+                          </Typography>
+                        </div>
+                        <LinearProgress
+                          variant='determinate'
+                          value={Math.min(100, task.progress)}
+                          color={task.progress > 100 ? 'error' : 'primary'}
+                          className='bs-1.5 rounded'
+                        />
+                      </div>
+                    </td>
+                    <td>
+                      <Chip size='small' variant='tonal' label={task.status.label} {...optionChipProps(task.status)} />
+                    </td>
+                    <td className='text-end' onClick={event => event.stopPropagation()}>
+                      {renderActions(task)}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
         </div>
       </ResponsiveDataTable>
       <DashboardTablePagination

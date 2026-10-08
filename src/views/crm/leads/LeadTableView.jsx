@@ -152,7 +152,7 @@ const LeadTableView = ({
           actionLabel: canCreate ? dictionary.actions.newLead : undefined,
           onAction: canCreate ? onAdd : undefined
         }}
-        onRowClick={row => onView(row.original || row)}
+        onPrimaryClick={row => onView(row.original || row)}
       >
         <div className='no-scrollbar overflow-x-auto scroll-smooth'>
           <table className={tableStyles.table}>
@@ -184,19 +184,8 @@ const LeadTableView = ({
                     lead.next_follow_up_date && new Date(lead.next_follow_up_date) < now && !lead.converted_client
 
                   return (
-                    <tr
-                      key={lead.id}
-                      className='cursor-pointer'
-                      onClick={event => {
-                        if (
-                          !event.target.closest(
-                            'button, a, input, select, textarea, [role="button"], [data-row-action]'
-                          )
-                        )
-                          onView(lead)
-                      }}
-                    >
-                      <td>
+                    <tr key={lead.id}>
+                      <td className='cursor-pointer' onClick={() => onView(lead)}>
                         <div className='min-is-[220px]'>
                           <div>
                             <Typography className='font-medium' color='text.primary'>

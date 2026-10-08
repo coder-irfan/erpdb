@@ -59,7 +59,9 @@ const StaffDetailModal = ({
   dictionary,
   contractDictionary,
   detailPermissions,
+  canDelete,
   onAssignContract,
+  onDelete,
   onExited,
   onClose
 }) => {
@@ -154,6 +156,16 @@ const StaffDetailModal = ({
                   )}
                 </div>
               </div>
+              {canDelete && (
+                <Button
+                  color='error'
+                  variant='tonal'
+                  startIcon={<i className='tabler-trash' />}
+                  onClick={() => onDelete?.(staff)}
+                >
+                  {dictionary.actions.delete || 'Delete'}
+                </Button>
+              )}
             </div>
 
             <Tabs value={activeTab} onChange={(_, value) => setActiveTab(value)} variant='scrollable'>
@@ -291,9 +303,9 @@ const StaffDetailModal = ({
                         <DetailItem
                           label={contractDictionary.fields.baseSalary}
                           value={
-                          <DualCurrencyAmount
-                            showConversion
-                            amount={contract.salary}
+                            <DualCurrencyAmount
+                              showConversion
+                              amount={contract.salary}
                               amountBase={contract.amount_base}
                               currency={contract.salary_currency}
                               exchangeRate={contract.salary_exchange_rate}

@@ -85,7 +85,7 @@ const FinanceIncomeTable = ({
         mobileRows={data.incomes}
         loading={loading}
         getMobileRowId={income => income.id}
-        onRowClick={onView}
+        onPrimaryClick={onView}
         renderMobilePrimary={income => (
           <div className='flex min-is-0 items-center gap-3'>
             <span className='flex size-9 shrink-0 items-center justify-center rounded bg-successLighter text-success'>
@@ -115,10 +115,26 @@ const FinanceIncomeTable = ({
           {
             id: 'amount',
             label: dictionary.table.amounts,
-            render: income => <DualCurrencyAmount amount={income.total_amount} amountBase={income.amount_base} currency={income.currency} exchangeRate={income.exchange_rate} locale={locale} />
+            render: income => (
+              <DualCurrencyAmount
+                amount={income.total_amount}
+                amountBase={income.amount_base}
+                currency={income.currency}
+                exchangeRate={income.exchange_rate}
+                locale={locale}
+              />
+            )
           },
-          { id: 'paid', label: dictionary.table.paid, render: income => formatCurrency(income.paid_amount, locale, income.currency) },
-          { id: 'due', label: dictionary.table.due, render: income => formatCurrency(income.remind_amount, locale, income.currency) }
+          {
+            id: 'paid',
+            label: dictionary.table.paid,
+            render: income => formatCurrency(income.paid_amount, locale, income.currency)
+          },
+          {
+            id: 'due',
+            label: dictionary.table.due,
+            render: income => formatCurrency(income.remind_amount, locale, income.currency)
+          }
         ]}
         emptyState={{
           icon: 'tabler-cash-off',
@@ -160,8 +176,8 @@ const FinanceIncomeTable = ({
                     : income.client?.company_name || dictionary.common.notAvailable
 
                   return (
-                    <tr key={income.id} onClick={() => onView(income)}>
-                      <td>
+                    <tr key={income.id}>
+                      <td className='cursor-pointer' onClick={() => onView(income)}>
                         <div className='flex min-is-[220px] items-center gap-3'>
                           <span className='flex size-9 shrink-0 items-center justify-center rounded bg-successLighter text-success'>
                             <i className='tabler-cash-banknote' />
@@ -192,11 +208,21 @@ const FinanceIncomeTable = ({
                       </td>
                       <td>
                         <div className='min-is-[225px]'>
-                          <DualCurrencyAmount amount={income.total_amount} amountBase={income.amount_base} currency={income.currency} exchangeRate={income.exchange_rate} locale={locale} />
+                          <DualCurrencyAmount
+                            amount={income.total_amount}
+                            amountBase={income.amount_base}
+                            currency={income.currency}
+                            exchangeRate={income.exchange_rate}
+                            locale={locale}
+                          />
                         </div>
                       </td>
-                      <td className='whitespace-nowrap text-end'>{formatCurrency(income.paid_amount, locale, income.currency)}</td>
-                      <td className='whitespace-nowrap text-end'>{formatCurrency(income.remind_amount, locale, income.currency)}</td>
+                      <td className='whitespace-nowrap text-end'>
+                        {formatCurrency(income.paid_amount, locale, income.currency)}
+                      </td>
+                      <td className='whitespace-nowrap text-end'>
+                        {formatCurrency(income.remind_amount, locale, income.currency)}
+                      </td>
                       <td>
                         <Chip
                           size='small'

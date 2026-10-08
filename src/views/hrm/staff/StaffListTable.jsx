@@ -22,7 +22,14 @@ import TableFiltersPopover from '@/components/table/TableFiltersPopover'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
 import { formatCurrency } from '@/utils/formatCurrency'
 import { formatStatusLabel } from '@/utils/formatStatusLabel'
-import { getAvailableStaffUsers, getStaffList, getStaffStats, updateStaffStatus } from '@/actions/hrm/staff'
+import {
+  deleteStaffAction,
+  getAvailableStaffUsers,
+  getStaffList,
+  getStaffStats,
+  updateStaffStatus
+} from '@/actions/hrm/staff'
+import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
 import ContractFormDrawer from '@/views/contracts/ContractFormDrawer'
 
 import StaffDetailModal from './StaffDetailModal'
@@ -40,6 +47,7 @@ const StaffListTable = ({
   canCreate,
   canUpdate,
   canChangeStatus,
+  canDelete,
   canAssignContract,
   contractFormOptions,
   detailPermissions,
@@ -67,6 +75,8 @@ const StaffListTable = ({
   const [detailStaffId, setDetailStaffId] = useState(null)
   const [pendingContractStaff, setPendingContractStaff] = useState(null)
   const [contractStaff, setContractStaff] = useState(null)
+  const [deleteTarget, setDeleteTarget] = useState(null)
+  const [deleteLoading, setDeleteLoading] = useState(false)
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -195,6 +205,37 @@ const StaffListTable = ({
     [dictionary.messages.operationFailed, locale, refreshData]
   )
 
+  const deleteStaff = async () => {
+    if (!deleteTarget) return { success: false }
+
+    setDeleteLoading(true)
+
+    try {
+      const result = await deleteStaffAction(deleteTarget.id, { locale })
+
+      if (!result.success) {
+        toast.error(result.error || dictionary.messages.operationFailed)
+
+        return result
+      }
+
+      toast.success(result.message)
+      if (detailStaffId === deleteTarget.id) setDetailStaffId(null)
+      setDeleteTarget(null)
+      await refreshData()
+
+      return result
+    } catch {
+      const error = dictionary.messages.operationFailed
+
+      toast.error(error)
+
+      return { success: false, error }
+    } finally {
+      setDeleteLoading(false)
+    }
+  }
+
   const columns = useMemo(
     () => [
       columnHelper.accessor(row => row.full_name, {
@@ -267,6 +308,12 @@ const StaffListTable = ({
                   label: dictionary.actions.edit,
                   icon: 'tabler-edit',
                   onClick: () => openEditDrawer(employee)
+                },
+                canDelete && {
+                  label: dictionary.actions.delete || 'Delete',
+                  icon: 'tabler-trash',
+                  color: 'error',
+                  onClick: () => setDeleteTarget(employee)
                 }
               ]}
               statusOptions={
@@ -287,7 +334,17 @@ const StaffListTable = ({
         }
       })
     ],
-    [baseCurrency, busyStaffId, canChangeStatus, canUpdate, dictionary, handleStatusChange, locale, openEditDrawer]
+    [
+      baseCurrency,
+      busyStaffId,
+      canChangeStatus,
+      canDelete,
+      canUpdate,
+      dictionary,
+      handleStatusChange,
+      locale,
+      openEditDrawer
+    ]
   )
 
   const table = useReactTable({
@@ -392,7 +449,7 @@ const StaffListTable = ({
         <ResponsiveDataTable
           table={table}
           loading={loading}
-          onRowClick={employee => setDetailStaffId(employee.id)}
+          onPrimaryClick={employee => setDetailStaffId(employee.id)}
           primaryColumnId='staff'
           statusColumnId='status'
           actionsColumnId='actions'
@@ -438,6 +495,8 @@ const StaffListTable = ({
         dictionary={dictionary}
         contractDictionary={contractDictionary}
         detailPermissions={{ ...detailPermissions, assignContracts: canAssignContract }}
+        canDelete={canDelete}
+        onDelete={employee => setDeleteTarget(employee)}
         onAssignContract={employee => {
           setPendingContractStaff(employee)
           setDetailStaffId(null)
@@ -460,6 +519,17 @@ const StaffListTable = ({
         initialValues={{ staff_id: contractStaff?.id || '' }}
         onClose={() => setContractStaff(null)}
         onSaved={refreshData}
+      />
+      <ConfirmationDeleteModal
+        open={Boolean(deleteTarget)}
+        title={dictionary.delete.title}
+        description={dictionary.delete.description}
+        itemName={deleteTarget?.full_name}
+        confirmText={dictionary.actions.delete || 'Delete'}
+        cancelText={dictionary.actions.cancel}
+        loading={deleteLoading}
+        onConfirm={deleteStaff}
+        onClose={() => setDeleteTarget(null)}
       />
     </div>
   )

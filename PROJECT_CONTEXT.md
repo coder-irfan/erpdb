@@ -135,11 +135,15 @@ This blueprint defines system-wide Role-Based Access Control (RBAC) rules mapped
 - **Setup (`SystemSetting`, `Setup`):** Read, Update (Controls global branding, currency, tax rates).
 - **Options (`Option`):** Create, Read, Update, Delete (Controls all dropdowns like Lead Status, Task Priorities, Expense Types).
 - **Auth & Roles (`User`, `Role`, `Permission`, `AuditLog`):** Create, Read, Update, Delete (Assigns roles to users, reviews security audit logs).
-- **All Other Modules:** Full CRUD (Create, Read, Update, Delete) access to everything globally.
+- **All Other Modules:** Full CRUD (Create, Read, Update, Delete) access to everything globally, subject to record-lifecycle and audit-integrity safeguards.
+
+#### HRM staff lifecycle
+
+Staff records with active or historical operational data must be **Terminated/Archived** to preserve audit integrity. Permanent deletion is restricted to fresh staff records with zero dependencies (including contracts, payroll/salary records, timesheets, task assignments, and other operational history). A permitted Super Admin or user with `hrm_staff:delete` can delete only these eligible records; deletion also removes the linked login account.
 
 ### 2. HR Manager (Human Resources)
 
-- **HRM (`HrmStaff`, `HrmStaffContract`):** Create, Read, Update, Delete (Adds employees and manages employment contracts).
+- **HRM (`HrmStaff`, `HrmStaffContract`):** Create, Read, Update, and delete only eligible fresh staff profiles; staff with history must be terminated/archived (Adds employees and manages employment contracts).
 - **Attendance & Leaves (`HrmStaffLeave`, `HrmStaffTimesheet`):** Read (Global), Update (Approve/Reject leaves and timesheets).
 - **Finance (Payroll & Loans) (`FinanceSalary`, `FinanceLoan`):** Create, Read, Update (Prepares draft salaries based on attendance and approves staff loan requests).
 - **Options (`Option`):** Read (Views Leave Types, Contract Types).

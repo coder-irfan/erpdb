@@ -156,7 +156,7 @@ const VisitorTableView = ({
           actionLabel: canCreate ? dictionary.actions.add : undefined,
           onAction: canCreate ? onAdd : undefined
         }}
-        onRowClick={row => onView(row.original || row)}
+        onPrimaryClick={row => onView(row.original || row)}
       >
         <div className='no-scrollbar overflow-x-auto scroll-smooth'>
           <table className={tableStyles.table}>
@@ -183,17 +183,8 @@ const VisitorTableView = ({
                 />
               ) : (
                 data.visitors.map(visitor => (
-                  <tr
-                    key={visitor.id}
-                    className='cursor-pointer'
-                    onClick={event => {
-                      if (
-                        !event.target.closest('button, a, input, select, textarea, [role="button"], [data-row-action]')
-                      )
-                        onView(visitor)
-                    }}
-                  >
-                    <td>
+                  <tr key={visitor.id}>
+                    <td className='cursor-pointer' onClick={() => onView(visitor)}>
                       <div className='flex min-is-[220px] items-center gap-3'>
                         <UserAvatar user={visitor} size={40} />
                         <div>

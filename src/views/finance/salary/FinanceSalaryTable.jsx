@@ -86,7 +86,7 @@ const FinanceSalaryTable = ({
         mobileRows={data.salaries}
         loading={loading}
         getMobileRowId={salary => salary.id}
-        onRowClick={onView}
+        onPrimaryClick={onView}
         renderMobilePrimary={salary => (
           <div className='flex min-is-0 items-center gap-3'>
             <UserAvatar user={salary.staff} size={40} />
@@ -95,7 +95,10 @@ const FinanceSalaryTable = ({
                 <Typography className='truncate font-medium'>{salary.staff.full_name}</Typography>
                 {salary.status === 'FINALIZED' && !salary.contract_payable && (
                   <Tooltip title={dictionary.contract.missingTooltip}>
-                    <i className='tabler-alert-triangle shrink-0 text-base text-warning' aria-label={dictionary.contract.missingBadge} />
+                    <i
+                      className='tabler-alert-triangle shrink-0 text-base text-warning'
+                      aria-label={dictionary.contract.missingBadge}
+                    />
                   </Tooltip>
                 )}
               </div>
@@ -118,7 +121,8 @@ const FinanceSalaryTable = ({
           {
             id: 'days',
             label: dictionary.table.monthDays,
-            render: salary => dictionary.common.days.replace('{worked}', salary.worked_days).replace('{total}', salary.total_month_days)
+            render: salary =>
+              dictionary.common.days.replace('{worked}', salary.worked_days).replace('{total}', salary.total_month_days)
           },
           {
             id: 'base',
@@ -155,7 +159,9 @@ const FinanceSalaryTable = ({
                   exchangeRate={salary.exchange_rate}
                   locale={locale}
                 />
-              ) : '--'
+              ) : (
+                '--'
+              )
           },
           {
             id: 'payable',
@@ -203,13 +209,15 @@ const FinanceSalaryTable = ({
                 />
               ) : (
                 data.salaries.map(salary => (
-                  <tr key={salary.id} onClick={() => onView(salary)}>
-                    <td>
+                  <tr key={salary.id}>
+                    <td className='cursor-pointer' onClick={() => onView(salary)}>
                       <div className='flex min-is-[210px] items-center gap-3'>
                         <UserAvatar user={salary.staff} size={40} />
                         <div className='min-is-0'>
                           <div className='flex items-center gap-1.5'>
-                            <Typography className='max-is-[170px] truncate font-medium'>{salary.staff.full_name}</Typography>
+                            <Typography className='max-is-[170px] truncate font-medium'>
+                              {salary.staff.full_name}
+                            </Typography>
                             {salary.status === 'FINALIZED' && !salary.contract_payable && (
                               <Tooltip title={dictionary.contract.missingTooltip}>
                                 <i

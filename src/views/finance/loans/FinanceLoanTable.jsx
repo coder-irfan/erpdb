@@ -127,7 +127,7 @@ const FinanceLoanTable = ({
         mobileRows={data.loans}
         loading={loading}
         getMobileRowId={loan => loan.id}
-        onRowClick={onView}
+        onPrimaryClick={onView}
         renderMobilePrimary={loan => {
           const borrower = loan.staff?.full_name || loan.entity_name || dictionary.common.unassigned
 
@@ -244,8 +244,8 @@ const FinanceLoanTable = ({
                   const statusColor = COLORS.has(loan.status.color_code) ? loan.status.color_code : 'secondary'
 
                   return (
-                    <tr key={loan.id} onClick={() => onView(loan)}>
-                      <td>
+                    <tr key={loan.id}>
+                      <td className='cursor-pointer' onClick={() => onView(loan)}>
                         <div className='flex min-is-[180px] items-center gap-3'>
                           <span className='flex size-9 shrink-0 items-center justify-center rounded bg-secondaryLighter text-secondary'>
                             <i className='tabler-receipt-tax' />

@@ -75,7 +75,7 @@ const ResponsiveDataTable = ({
   actionsColumnId,
   emptyState,
   loadingRows = 5,
-  onRowClick,
+  onPrimaryClick,
   desktopTableClassName = tableStyles.table,
   getDesktopCellClassName
 }) => {
@@ -84,11 +84,21 @@ const ResponsiveDataTable = ({
   const headersByColumnId = new Map(table?.getFlatHeaders().map(header => [header.column.id, header]) || [])
   const cardRows = table ? tanstackRows : mobileRows || []
 
-  const triggerRowClick = (event, row) => {
-    if (!onRowClick || event.target.closest('button, a, input, select, textarea, [role="button"], [data-row-action]'))
+  const triggerPrimaryClick = (event, row) => {
+    if (
+      !onPrimaryClick ||
+      event.target.closest('button, a, input, select, textarea, [role="button"], [data-row-action]')
+    )
       return
 
-    onRowClick(row.original || row)
+    onPrimaryClick(row.original || row)
+  }
+
+  const triggerPrimaryKeyDown = (event, row) => {
+    if (event.key !== 'Enter' && event.key !== ' ') return
+
+    event.preventDefault()
+    onPrimaryClick?.(row.original || row)
   }
 
   const desktopContent = children || (
@@ -120,11 +130,7 @@ const ResponsiveDataTable = ({
             <TableEmptyStateRow {...emptyState} colSpan={columns.length} />
           ) : (
             tanstackRows.map(row => (
-              <tr
-                key={row.id}
-                onClick={event => triggerRowClick(event, row)}
-                className={onRowClick ? 'cursor-pointer' : undefined}
-              >
+              <tr key={row.id}>
                 {row.getVisibleCells().map(cell => (
                   <td
                     key={cell.id}
@@ -132,7 +138,19 @@ const ResponsiveDataTable = ({
                       getDesktopCellClassName?.(cell) || (cell.column.id === actionsColumnId ? 'text-end' : undefined)
                     }
                   >
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    {cell.column.id === primaryColumnId && onPrimaryClick ? (
+                      <div
+                        role='button'
+                        tabIndex={0}
+                        className='cursor-pointer'
+                        onClick={event => triggerPrimaryClick(event, row)}
+                        onKeyDown={event => triggerPrimaryKeyDown(event, row)}
+                      >
+                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      </div>
+                    ) : (
+                      flexRender(cell.column.columnDef.cell, cell.getContext())
+                    )}
                   </td>
                 ))}
               </tr>
@@ -181,15 +199,18 @@ const ResponsiveDataTable = ({
                 : renderMobileActions?.(row, rowIndex)
 
               return (
-                <Card
-                  key={rowKey}
-                  variant='outlined'
-                  onClick={event => triggerRowClick(event, row)}
-                  className={`border border-divider/70 shadow-sm ${onRowClick ? 'cursor-pointer transition-transform hover:-translate-y-0.5' : ''}`}
-                >
+                <Card key={rowKey} variant='outlined' className='border border-divider/70 shadow-sm'>
                   <CardContent className='flex flex-col gap-2 p-3 sm:gap-3 sm:p-4'>
                     <div className='flex items-end justify-between gap-3'>
-                      <div className='min-is-0 flex-1'>{primaryContent}</div>
+                      <div
+                        role={onPrimaryClick ? 'button' : undefined}
+                        tabIndex={onPrimaryClick ? 0 : undefined}
+                        className={`min-is-0 flex-1 ${onPrimaryClick ? 'cursor-pointer' : ''}`}
+                        onClick={event => triggerPrimaryClick(event, row)}
+                        onKeyDown={event => triggerPrimaryKeyDown(event, row)}
+                      >
+                        {primaryContent}
+                      </div>
                       <div className='flex shrink-0 items-center gap-2'>
                         {statusContent}
                         {actionsContent && mobileActionsPlacement !== 'bottom' && (
@@ -240,7 +261,10 @@ const ResponsiveDataTable = ({
                       </div>
                     )}
                     {actionsContent && mobileActionsPlacement === 'bottom' && (
-                      <div className='mt-2 flex justify-end border-t border-divider/40 pt-3' onClick={event => event.stopPropagation()}>
+                      <div
+                        className='mt-2 flex justify-end border-t border-divider/40 pt-3'
+                        onClick={event => event.stopPropagation()}
+                      >
                         {actionsContent}
                       </div>
                     )}

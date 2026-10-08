@@ -47,10 +47,7 @@ const STATUS_COLORS = {
   TERMINATED: 'error'
 }
 
-const formatDate = (value, locale) =>
-  value
-    ? formatDisplayDate(value, locale)
-    : EMPTY_TABLE_CELL
+const formatDate = (value, locale) => (value ? formatDisplayDate(value, locale) : EMPTY_TABLE_CELL)
 
 const StaffContractsView = ({
   initialResult,
@@ -389,7 +386,7 @@ const StaffContractsView = ({
             actionLabel: canWrite ? dictionary.actions.addFirst : undefined,
             onAction: canWrite ? openCreate : undefined
           }}
-          onRowClick={contract => setViewingContract(contract)}
+          onPrimaryClick={contract => setViewingContract(contract)}
         >
           <div className='no-scrollbar overflow-x-auto scroll-smooth'>
             <table className={tableStyles.table}>
@@ -418,8 +415,8 @@ const StaffContractsView = ({
                   />
                 ) : (
                   contracts.map(contract => (
-                    <tr key={contract.id} className='cursor-pointer' onClick={() => setViewingContract(contract)}>
-                      <td>
+                    <tr key={contract.id}>
+                      <td className='cursor-pointer' onClick={() => setViewingContract(contract)}>
                         <div className='flex min-is-[170px] items-center gap-3'>
                           <span className='flex size-9 shrink-0 items-center justify-center rounded-full bg-primaryLighter text-primary'>
                             <i className='tabler-file-certificate text-xl' />

@@ -436,7 +436,7 @@ const StaffLeavesView = ({ locale, dictionary }) => {
             actionLabel: canCreate ? dictionary.empty.action : undefined,
             onAction: canCreate ? openCreate : undefined
           }}
-          onRowClick={leave => setViewingLeave(leave)}
+          onPrimaryClick={leave => setViewingLeave(leave)}
         >
           <div className='no-scrollbar overflow-x-auto scroll-smooth'>
             <table className={tableStyles.table}>
@@ -464,19 +464,8 @@ const StaffLeavesView = ({ locale, dictionary }) => {
                   />
                 ) : (
                   data.leaves.map(leave => (
-                    <tr
-                      key={leave.id}
-                      className='cursor-pointer'
-                      onClick={event => {
-                        if (
-                          !event.target.closest(
-                            'button, a, input, select, textarea, [role="button"], [data-row-action]'
-                          )
-                        )
-                          setViewingLeave(leave)
-                      }}
-                    >
-                      <td>
+                    <tr key={leave.id}>
+                      <td className='cursor-pointer' onClick={() => setViewingLeave(leave)}>
                         <div className='flex min-is-[220px] items-center gap-3'>
                           <UserAvatar user={leave.staff} size={40} />
                           <div>
@@ -495,9 +484,9 @@ const StaffLeavesView = ({ locale, dictionary }) => {
                       <td>
                         <div className='min-is-[190px]'>
                           <Tooltip title={dictionary.table.days.replace('{count}', leave.total_days)}>
-                          <Typography color='text.primary' className='w-fit cursor-default'>
-                            {formatDate(leave.start_date, locale)} {' \u2192 '} {formatDate(leave.end_date, locale)}
-                          </Typography>
+                            <Typography color='text.primary' className='w-fit cursor-default'>
+                              {formatDate(leave.start_date, locale)} {' \u2192 '} {formatDate(leave.end_date, locale)}
+                            </Typography>
                           </Tooltip>
                         </div>
                       </td>

@@ -807,15 +807,7 @@
       "taxId": "جواز / شماره مالیاتی"
     },
     "export": {
-      "columns": [
-        "نام کارمند",
-        "بست",
-        "وضعیت",
-        "ورود",
-        "خروج",
-        "ساعات",
-        "یادداشت"
-      ]
+      "columns": ["نام کارمند", "بست", "وضعیت", "ورود", "خروج", "ساعات", "یادداشت"]
     },
     "messages": {
       "created": "حاضری با موفقیت ذخیره شد.",
@@ -1016,6 +1008,10 @@
     }
   },
   "hrmStaff": {
+    "delete": {
+      "title": "Delete Staff Member",
+      "description": "Delete {name}? This permanently removes the staff profile and linked login account. This action cannot be undone."
+    },
     "stats": {
       "total": "مجموع کارمندان",
       "active": "کارمندان فعال",
@@ -1155,20 +1151,7 @@
     }
   },
   "hrmPayroll": {
-    "months": [
-      "جنوری",
-      "فبروری",
-      "مارچ",
-      "اپریل",
-      "می",
-      "جون",
-      "جولای",
-      "اگست",
-      "سپتمبر",
-      "اکتوبر",
-      "نومبر",
-      "دسمبر"
-    ],
+    "months": ["جنوری", "فبروری", "مارچ", "اپریل", "می", "جون", "جولای", "اگست", "سپتمبر", "اکتوبر", "نومبر", "دسمبر"],
     "period": {
       "month": "ماه",
       "year": "سال"
@@ -2384,13 +2367,59 @@
       "deleteTitle": "حذف پالیسی قرارداد",
       "deleteDescription": "آیا «{name}» حذف شود؟ این عمل قابل بازگشت نیست.",
       "templateTokenGroups": {
-        "staff": "مشخصات کارمند و فردی", "client-project": "مشخصات مشتری و پروژه", "contract-finance": "قرارداد، پرداخت و تاریخ‌ها", "organization": "مشخصات سازمان"
+        "staff": "مشخصات کارمند و فردی",
+        "client-project": "مشخصات مشتری و پروژه",
+        "contract-finance": "قرارداد، پرداخت و تاریخ‌ها",
+        "organization": "مشخصات سازمان"
       },
       "templateTokens": {
-        "name": "نام کامل", "first_name": "نام", "last_name": "نام خانوادگی", "father_name": "نام پدر", "tazkira": "شماره تذکره", "position": "بست یا نقش", "email": "آدرس ایمیل", "phone": "شماره تلفن", "address": "آدرس", "join_date": "تاریخ پیوستن", "probation_period": "دوره آزمایشی", "contract_period": "دوره استخدام",
-        "company_name": "نام شرکت", "contact_name": "نام تماس اصلی", "client_email": "ایمیل مشتری", "client_phone": "تلفن مشتری", "client_address": "آدرس مشتری", "tax_id": "شماره مالیاتی مشتری", "project_name": "نام پروژه", "project_code": "کد پروژه", "project_area": "منطقه پروژه", "project_sponsor": "حامی پروژه", "project_manager": "مدیر پروژه", "project_start_date": "تاریخ شروع پروژه", "project_end_date": "تاریخ پایان پروژه",
-        "contract_number": "شماره قرارداد", "contract_title": "عنوان قرارداد", "contract_type": "نوع قرارداد", "amount": "مبلغ قرارداد", "monthly_salary": "معاش ماهانه", "base_salary": "معاش پایه", "currency": "واحد پول", "exchange_rate": "نرخ تبادله", "amount_base": "معاش به ارز پایه", "notice_period": "مدت اطلاع", "payment_terms": "شرایط پرداخت", "start_date": "تاریخ شروع قرارداد", "end_date": "تاریخ پایان قرارداد", "signed_date": "تاریخ امضا", "created_date": "تاریخ ایجاد",
-        "org_name": "نام سازمان", "org_address": "آدرس سازمان", "org_email": "ایمیل سازمان", "org_phone": "تلفن سازمان", "org_tax_id": "شماره مالیاتی سازمان", "signatory_name": "امضاکننده مجاز", "signatory_title": "عنوان امضاکننده"
+        "name": "نام کامل",
+        "first_name": "نام",
+        "last_name": "نام خانوادگی",
+        "father_name": "نام پدر",
+        "tazkira": "شماره تذکره",
+        "position": "بست یا نقش",
+        "email": "آدرس ایمیل",
+        "phone": "شماره تلفن",
+        "address": "آدرس",
+        "join_date": "تاریخ پیوستن",
+        "probation_period": "دوره آزمایشی",
+        "contract_period": "دوره استخدام",
+        "company_name": "نام شرکت",
+        "contact_name": "نام تماس اصلی",
+        "client_email": "ایمیل مشتری",
+        "client_phone": "تلفن مشتری",
+        "client_address": "آدرس مشتری",
+        "tax_id": "شماره مالیاتی مشتری",
+        "project_name": "نام پروژه",
+        "project_code": "کد پروژه",
+        "project_area": "منطقه پروژه",
+        "project_sponsor": "حامی پروژه",
+        "project_manager": "مدیر پروژه",
+        "project_start_date": "تاریخ شروع پروژه",
+        "project_end_date": "تاریخ پایان پروژه",
+        "contract_number": "شماره قرارداد",
+        "contract_title": "عنوان قرارداد",
+        "contract_type": "نوع قرارداد",
+        "amount": "مبلغ قرارداد",
+        "monthly_salary": "معاش ماهانه",
+        "base_salary": "معاش پایه",
+        "currency": "واحد پول",
+        "exchange_rate": "نرخ تبادله",
+        "amount_base": "معاش به ارز پایه",
+        "notice_period": "مدت اطلاع",
+        "payment_terms": "شرایط پرداخت",
+        "start_date": "تاریخ شروع قرارداد",
+        "end_date": "تاریخ پایان قرارداد",
+        "signed_date": "تاریخ امضا",
+        "created_date": "تاریخ ایجاد",
+        "org_name": "نام سازمان",
+        "org_address": "آدرس سازمان",
+        "org_email": "ایمیل سازمان",
+        "org_phone": "تلفن سازمان",
+        "org_tax_id": "شماره مالیاتی سازمان",
+        "signatory_name": "امضاکننده مجاز",
+        "signatory_title": "عنوان امضاکننده"
       },
       "fields": {
         "name": "نام / عنوان پالیسی",
@@ -4103,12 +4132,7 @@
       "description": "شما تغییرات ذخیره‌نشده دارید. آیا مطمئن هستید که می‌خواهید آن‌ها را کنار بگذارید؟",
       "discard": "کنار گذاشتن",
       "keepEditing": "ادامه ویرایش",
-      "closeLabels": [
-        "لغو",
-        "بستن",
-        "رد کردن",
-        "بازگشت"
-      ]
+      "closeLabels": ["لغو", "بستن", "رد کردن", "بازگشت"]
     },
     "tableFilters": {
       "filters": "فلترها",
@@ -4127,29 +4151,8 @@
       "flagLabel": "پرچم {country}"
     },
     "afghanCalendar": {
-      "months": [
-        "حمل",
-        "ثور",
-        "جوزا",
-        "سرطان",
-        "اسد",
-        "سنبله",
-        "میزان",
-        "عقرب",
-        "قوس",
-        "جدی",
-        "دلو",
-        "حوت"
-      ],
-      "weekdays": [
-        "یکشنبه",
-        "دوشنبه",
-        "سه‌شنبه",
-        "چهارشنبه",
-        "پنجشنبه",
-        "جمعه",
-        "شنبه"
-      ]
+      "months": ["حمل", "ثور", "جوزا", "سرطان", "اسد", "سنبله", "میزان", "عقرب", "قوس", "جدی", "دلو", "حوت"],
+      "weekdays": ["یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه"]
     }
   },
   "systemPages": {

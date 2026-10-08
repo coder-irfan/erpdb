@@ -72,7 +72,9 @@ const OthersContractTableView = ({
         }
       ]}
       statusOptions={
-        canChangeStatus ? data.statuses.map(status => ({ ...status, skipConfirmation: status.value === 'TERMINATED' })) : []
+        canChangeStatus
+          ? data.statuses.map(status => ({ ...status, skipConfirmation: status.value === 'TERMINATED' }))
+          : []
       }
       currentStatus={contract.status_id}
       statusDisabled={statusUpdating === contract.id}
@@ -88,7 +90,7 @@ const OthersContractTableView = ({
         mobileRows={data.contracts}
         loading={loading}
         getMobileRowId={contract => contract.id}
-        onRowClick={onView}
+        onPrimaryClick={onView}
         renderMobilePrimary={contract => (
           <div className='flex min-is-0 items-center gap-3'>
             <span className='flex size-9 shrink-0 items-center justify-center rounded bg-primaryLighter text-primary'>
@@ -180,8 +182,8 @@ const OthersContractTableView = ({
                   const vendorName = contract.vendor?.company_name || contract.title
 
                   return (
-                    <tr key={contract.id} className='cursor-pointer' onClick={() => onView(contract)}>
-                      <td>
+                    <tr key={contract.id}>
+                      <td className='cursor-pointer' onClick={() => onView(contract)}>
                         <div className='flex min-is-[210px] items-center gap-3'>
                           <span className='flex size-9 shrink-0 items-center justify-center rounded bg-primaryLighter text-primary'>
                             <i className='tabler-file-certificate' />

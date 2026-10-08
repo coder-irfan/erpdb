@@ -85,7 +85,7 @@ const ClientTableView = ({
         mobileRows={data.clients}
         loading={loading}
         getMobileRowId={client => client.id}
-        onRowClick={onView}
+        onPrimaryClick={onView}
         renderMobilePrimary={client => (
           <div className='min-is-0'>
             <div className='min-is-0'>
@@ -166,12 +166,8 @@ const ClientTableView = ({
                 />
               ) : (
                 data.clients.map(client => (
-                  <tr
-                    key={client.id}
-                    className='cursor-pointer transition-colors duration-200'
-                    onClick={() => onView(client)}
-                  >
-                    <td>
+                  <tr key={client.id}>
+                    <td className='cursor-pointer' onClick={() => onView(client)}>
                       <div className='min-is-[220px]'>
                         <div className='min-is-0'>
                           <Typography className='font-semibold' color='text.primary'>
@@ -187,7 +183,13 @@ const ClientTableView = ({
                       <Tooltip title={[client.email, client.phone].filter(Boolean).join(' · ')}>
                         <Typography variant='body2' color='text.secondary' className='max-is-[260px]'>
                           {client.email || client.phone ? (
-                            <QuickContact table email={client.email} phone={client.phone} showMenuIndicator={false} className='flex-col items-start gap-0'>
+                            <QuickContact
+                              table
+                              email={client.email}
+                              phone={client.phone}
+                              showMenuIndicator={false}
+                              className='flex-col items-start gap-0'
+                            >
                               {client.email && <span className='break-all'>{client.email}</span>}
                               {client.phone && (
                                 <bdi dir='ltr' className='phone-number inline-block'>

@@ -807,15 +807,7 @@
       "taxId": "License / TIN"
     },
     "export": {
-      "columns": [
-        "Staff Name",
-        "Position",
-        "Status",
-        "Check-In",
-        "Check-Out",
-        "Hours",
-        "Notes"
-      ]
+      "columns": ["Staff Name", "Position", "Status", "Check-In", "Check-Out", "Hours", "Notes"]
     },
     "messages": {
       "created": "Attendance saved successfully.",
@@ -1061,6 +1053,7 @@
       "add": "Add New Staff",
       "view": "View Profile",
       "edit": "Edit Staff",
+      "delete": "Delete Staff",
       "changeStatus": "Change staff status",
       "addFirst": "Add First Staff Member",
       "create": "Create Staff",
@@ -1097,6 +1090,10 @@
       "editTitle": "Edit Staff",
       "description": "Enter the staff details in English."
     },
+    "delete": {
+      "title": "Delete Staff Member",
+      "description": "Delete {name}? This permanently removes the staff profile and linked login account. This action cannot be undone."
+    },
     "details": {
       "title": "Staff Profile",
       "description": "Staff and job details.",
@@ -1130,6 +1127,8 @@
       "created": "Staff member created successfully.",
       "updated": "Staff member updated successfully.",
       "statusUpdated": "Staff status updated successfully.",
+      "deleted": "Staff member deleted successfully.",
+      "deleteBlocked": "Cannot delete staff member with existing financial or contract history. Please terminate their account instead.",
       "emailExists": "A staff member with this email already exists.",
       "userUnavailable": "This login account is already connected or unavailable.",
       "notFound": "The selected staff record could not be found.",
@@ -2390,10 +2389,53 @@
         "organization": "Organization details"
       },
       "templateTokens": {
-        "name": "Full name", "first_name": "First name", "last_name": "Last name", "father_name": "Father's name", "tazkira": "National ID number", "position": "Position or role", "email": "Email address", "phone": "Phone number", "address": "Address", "join_date": "Joining date", "probation_period": "Probation period", "contract_period": "Employment period",
-        "company_name": "Company name", "contact_name": "Primary contact name", "client_email": "Client email", "client_phone": "Client phone", "client_address": "Client address", "tax_id": "Client tax ID", "project_name": "Project name", "project_code": "Project code", "project_area": "Project area", "project_sponsor": "Project sponsor", "project_manager": "Project manager", "project_start_date": "Project start date", "project_end_date": "Project end date",
-        "contract_number": "Contract number", "contract_title": "Contract title", "contract_type": "Contract type", "amount": "Contract amount", "monthly_salary": "Monthly salary", "base_salary": "Base salary", "currency": "Currency", "exchange_rate": "Exchange rate", "amount_base": "Base-currency salary", "notice_period": "Notice period", "payment_terms": "Payment terms", "start_date": "Contract start date", "end_date": "Contract end date", "signed_date": "Signature date", "created_date": "Created date",
-        "org_name": "Organization name", "org_address": "Organization address", "org_email": "Organization email", "org_phone": "Organization phone", "org_tax_id": "Organization tax ID", "signatory_name": "Authorized signatory", "signatory_title": "Signatory title"
+        "name": "Full name",
+        "first_name": "First name",
+        "last_name": "Last name",
+        "father_name": "Father's name",
+        "tazkira": "National ID number",
+        "position": "Position or role",
+        "email": "Email address",
+        "phone": "Phone number",
+        "address": "Address",
+        "join_date": "Joining date",
+        "probation_period": "Probation period",
+        "contract_period": "Employment period",
+        "company_name": "Company name",
+        "contact_name": "Primary contact name",
+        "client_email": "Client email",
+        "client_phone": "Client phone",
+        "client_address": "Client address",
+        "tax_id": "Client tax ID",
+        "project_name": "Project name",
+        "project_code": "Project code",
+        "project_area": "Project area",
+        "project_sponsor": "Project sponsor",
+        "project_manager": "Project manager",
+        "project_start_date": "Project start date",
+        "project_end_date": "Project end date",
+        "contract_number": "Contract number",
+        "contract_title": "Contract title",
+        "contract_type": "Contract type",
+        "amount": "Contract amount",
+        "monthly_salary": "Monthly salary",
+        "base_salary": "Base salary",
+        "currency": "Currency",
+        "exchange_rate": "Exchange rate",
+        "amount_base": "Base-currency salary",
+        "notice_period": "Notice period",
+        "payment_terms": "Payment terms",
+        "start_date": "Contract start date",
+        "end_date": "Contract end date",
+        "signed_date": "Signature date",
+        "created_date": "Created date",
+        "org_name": "Organization name",
+        "org_address": "Organization address",
+        "org_email": "Organization email",
+        "org_phone": "Organization phone",
+        "org_tax_id": "Organization tax ID",
+        "signatory_name": "Authorized signatory",
+        "signatory_title": "Signatory title"
       },
       "fields": {
         "name": "Policy Name / Title",
@@ -4106,12 +4148,7 @@
       "description": "You have unsaved changes. Are you sure you want to discard them?",
       "discard": "Discard",
       "keepEditing": "Keep Editing",
-      "closeLabels": [
-        "Cancel",
-        "Close",
-        "Dismiss",
-        "Back"
-      ]
+      "closeLabels": ["Cancel", "Close", "Dismiss", "Back"]
     },
     "tableFilters": {
       "filters": "Filters",
@@ -4144,15 +4181,7 @@
         "Dalw",
         "Hoot"
       ],
-      "weekdays": [
-        "Sunday",
-        "Monday",
-        "Tuesday",
-        "Wednesday",
-        "Thursday",
-        "Friday",
-        "Saturday"
-      ]
+      "weekdays": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
     }
   },
   "systemPages": {

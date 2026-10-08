@@ -807,15 +807,7 @@
       "taxId": "جواز / مالیاتي شمېره"
     },
     "export": {
-      "columns": [
-        "د کارکوونکي نوم",
-        "دنده",
-        "حالت",
-        "ننوتل",
-        "وتل",
-        "ساعتونه",
-        "یادښتونه"
-      ]
+      "columns": ["د کارکوونکي نوم", "دنده", "حالت", "ننوتل", "وتل", "ساعتونه", "یادښتونه"]
     },
     "messages": {
       "created": "حاضري په بریالیتوب خوندي شوه.",
@@ -1016,6 +1008,10 @@
     }
   },
   "hrmStaff": {
+    "delete": {
+      "title": "Delete Staff Member",
+      "description": "Delete {name}? This permanently removes the staff profile and linked login account. This action cannot be undone."
+    },
     "stats": {
       "total": "ټول کارکوونکي",
       "active": "فعال کارکوونکي",
@@ -1155,20 +1151,7 @@
     }
   },
   "hrmPayroll": {
-    "months": [
-      "جنوري",
-      "فبروري",
-      "مارچ",
-      "اپرېل",
-      "می",
-      "جون",
-      "جولای",
-      "اګست",
-      "سپتمبر",
-      "اکتوبر",
-      "نومبر",
-      "دسمبر"
-    ],
+    "months": ["جنوري", "فبروري", "مارچ", "اپرېل", "می", "جون", "جولای", "اګست", "سپتمبر", "اکتوبر", "نومبر", "دسمبر"],
     "period": {
       "month": "میاشت",
       "year": "کال"
@@ -2384,13 +2367,59 @@
       "deleteTitle": "د قرارداد پالیسي ړنګول",
       "deleteDescription": "«{name}» ړنګ شي؟ دا کړنه بېرته نه راګرځي.",
       "templateTokenGroups": {
-        "staff": "د کارکوونکي او شخصي معلومات", "client-project": "د پېرودونکي او پروژې معلومات", "contract-finance": "قرارداد، ورکړه او نېټې", "organization": "د ادارې معلومات"
+        "staff": "د کارکوونکي او شخصي معلومات",
+        "client-project": "د پېرودونکي او پروژې معلومات",
+        "contract-finance": "قرارداد، ورکړه او نېټې",
+        "organization": "د ادارې معلومات"
       },
       "templateTokens": {
-        "name": "بشپړ نوم", "first_name": "لومړی نوم", "last_name": "تخلص", "father_name": "د پلار نوم", "tazkira": "د تذکرې شمېره", "position": "دنده یا رول", "email": "برېښنالیک پته", "phone": "د ټیلیفون شمېره", "address": "پته", "join_date": "د یوځای کېدو نېټه", "probation_period": "آزمایښتي موده", "contract_period": "د استخدام موده",
-        "company_name": "د شرکت نوم", "contact_name": "د اصلي اړیکې نوم", "client_email": "د پېرودونکي برېښنالیک", "client_phone": "د پېرودونکي ټیلیفون", "client_address": "د پېرودونکي پته", "tax_id": "د پېرودونکي مالیاتي پېژند", "project_name": "د پروژې نوم", "project_code": "د پروژې کوډ", "project_area": "د پروژې ساحه", "project_sponsor": "د پروژې تمویل کوونکی", "project_manager": "د پروژې مدیر", "project_start_date": "د پروژې د پیل نېټه", "project_end_date": "د پروژې د پای نېټه",
-        "contract_number": "د قرارداد شمېره", "contract_title": "د قرارداد سرلیک", "contract_type": "د قرارداد ډول", "amount": "د قرارداد اندازه", "monthly_salary": "میاشتنی معاش", "base_salary": "اساسي معاش", "currency": "اسعار", "exchange_rate": "د تبادلې نرخ", "amount_base": "په بنسټیز اسعارو معاش", "notice_period": "د خبرتیا موده", "payment_terms": "د ورکړې شرایط", "start_date": "د قرارداد د پیل نېټه", "end_date": "د قرارداد د پای نېټه", "signed_date": "د لاسلیک نېټه", "created_date": "د جوړېدو نېټه",
-        "org_name": "د ادارې نوم", "org_address": "د ادارې پته", "org_email": "د ادارې برېښنالیک", "org_phone": "د ادارې ټیلیفون", "org_tax_id": "د ادارې مالیاتي پېژند", "signatory_name": "مجاز لاسلیک کوونکی", "signatory_title": "د لاسلیک کوونکي عنوان"
+        "name": "بشپړ نوم",
+        "first_name": "لومړی نوم",
+        "last_name": "تخلص",
+        "father_name": "د پلار نوم",
+        "tazkira": "د تذکرې شمېره",
+        "position": "دنده یا رول",
+        "email": "برېښنالیک پته",
+        "phone": "د ټیلیفون شمېره",
+        "address": "پته",
+        "join_date": "د یوځای کېدو نېټه",
+        "probation_period": "آزمایښتي موده",
+        "contract_period": "د استخدام موده",
+        "company_name": "د شرکت نوم",
+        "contact_name": "د اصلي اړیکې نوم",
+        "client_email": "د پېرودونکي برېښنالیک",
+        "client_phone": "د پېرودونکي ټیلیفون",
+        "client_address": "د پېرودونکي پته",
+        "tax_id": "د پېرودونکي مالیاتي پېژند",
+        "project_name": "د پروژې نوم",
+        "project_code": "د پروژې کوډ",
+        "project_area": "د پروژې ساحه",
+        "project_sponsor": "د پروژې تمویل کوونکی",
+        "project_manager": "د پروژې مدیر",
+        "project_start_date": "د پروژې د پیل نېټه",
+        "project_end_date": "د پروژې د پای نېټه",
+        "contract_number": "د قرارداد شمېره",
+        "contract_title": "د قرارداد سرلیک",
+        "contract_type": "د قرارداد ډول",
+        "amount": "د قرارداد اندازه",
+        "monthly_salary": "میاشتنی معاش",
+        "base_salary": "اساسي معاش",
+        "currency": "اسعار",
+        "exchange_rate": "د تبادلې نرخ",
+        "amount_base": "په بنسټیز اسعارو معاش",
+        "notice_period": "د خبرتیا موده",
+        "payment_terms": "د ورکړې شرایط",
+        "start_date": "د قرارداد د پیل نېټه",
+        "end_date": "د قرارداد د پای نېټه",
+        "signed_date": "د لاسلیک نېټه",
+        "created_date": "د جوړېدو نېټه",
+        "org_name": "د ادارې نوم",
+        "org_address": "د ادارې پته",
+        "org_email": "د ادارې برېښنالیک",
+        "org_phone": "د ادارې ټیلیفون",
+        "org_tax_id": "د ادارې مالیاتي پېژند",
+        "signatory_name": "مجاز لاسلیک کوونکی",
+        "signatory_title": "د لاسلیک کوونکي عنوان"
       },
       "fields": {
         "name": "د پالیسۍ نوم / سرلیک",
@@ -4103,12 +4132,7 @@
       "description": "تاسو ناخوندي بدلونونه لرئ. ډاډه یاست چې غواړئ دا بدلونونه پرېږدئ؟",
       "discard": "بدلونونه پرېښودل",
       "keepEditing": "سمون ته دوام ورکول",
-      "closeLabels": [
-        "لغوه",
-        "تړل",
-        "نه منل",
-        "شاته"
-      ]
+      "closeLabels": ["لغوه", "تړل", "نه منل", "شاته"]
     },
     "tableFilters": {
       "filters": "فلټرونه",
@@ -4127,29 +4151,8 @@
       "flagLabel": "د {country} بیرغ"
     },
     "afghanCalendar": {
-      "months": [
-        "وری",
-        "غویی",
-        "غبرګولی",
-        "چنګاښ",
-        "زمری",
-        "وږی",
-        "تله",
-        "لړم",
-        "لیندۍ",
-        "مرغومی",
-        "سلواغه",
-        "کب"
-      ],
-      "weekdays": [
-        "یکشنبه",
-        "دوشنبه",
-        "سه‌شنبه",
-        "چهارشنبه",
-        "پنجشنبه",
-        "جمعه",
-        "شنبه"
-      ]
+      "months": ["وری", "غویی", "غبرګولی", "چنګاښ", "زمری", "وږی", "تله", "لړم", "لیندۍ", "مرغومی", "سلواغه", "کب"],
+      "weekdays": ["یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه"]
     }
   },
   "systemPages": {

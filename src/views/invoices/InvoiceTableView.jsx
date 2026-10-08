@@ -172,7 +172,11 @@ const InvoiceTableView = ({
             label: dictionary.fields.issueDate,
             render: invoice => formatDisplayDate(invoice.issued_date, locale)
           },
-          { id: 'due', label: dictionary.fields.dueDate, render: invoice => formatDisplayDate(invoice.due_date, locale) },
+          {
+            id: 'due',
+            label: dictionary.fields.dueDate,
+            render: invoice => formatDisplayDate(invoice.due_date, locale)
+          },
           {
             id: 'amount',
             label: dictionary.table.amountCurrency,
@@ -194,7 +198,7 @@ const InvoiceTableView = ({
           actionLabel: canCreate ? dictionary.actions.create : undefined,
           onAction: canCreate ? onAdd : undefined
         }}
-        onRowClick={invoice => onView(invoice.id)}
+        onPrimaryClick={invoice => onView(invoice.id)}
       >
         <div className='no-scrollbar overflow-x-auto scroll-smooth'>
           <table className={tableStyles.table}>
@@ -225,8 +229,8 @@ const InvoiceTableView = ({
                   const displayStatus = invoice.is_overdue ? 'OVERDUE' : invoice.status.value
 
                   return (
-                    <tr key={invoice.id} className='cursor-pointer' onClick={() => onView(invoice.id)}>
-                      <td>
+                    <tr key={invoice.id}>
+                      <td className='cursor-pointer' onClick={() => onView(invoice.id)}>
                         <div className='flex min-is-[205px] items-center gap-3'>
                           <span className='flex size-9 shrink-0 items-center justify-center rounded bg-primaryLighter text-primary'>
                             <i className='tabler-receipt' />

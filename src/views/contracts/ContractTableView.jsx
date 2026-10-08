@@ -90,7 +90,7 @@ const ContractTableView = ({
         mobileRows={data.contracts}
         loading={loading}
         getMobileRowId={contract => contract.id}
-        onRowClick={onView}
+        onPrimaryClick={onView}
         renderMobilePrimary={contract => (
           <div className='flex min-is-0 items-center gap-3'>
             <span className='flex size-9 shrink-0 items-center justify-center rounded bg-primaryLighter text-primary'>
@@ -125,7 +125,8 @@ const ContractTableView = ({
           {
             id: 'duration',
             label: dictionary.table.serviceDuration,
-            render: contract => `${formatDisplayDate(contract.start_date, locale)} — ${formatDisplayDate(contract.end_date, locale)}`
+            render: contract =>
+              `${formatDisplayDate(contract.start_date, locale)} — ${formatDisplayDate(contract.end_date, locale)}`
           },
           {
             id: 'remaining',
@@ -187,8 +188,8 @@ const ContractTableView = ({
                   const remaining = remainingProps(contract.remaining_days)
 
                   return (
-                    <tr key={contract.id} onClick={() => onView(contract)}>
-                      <td>
+                    <tr key={contract.id}>
+                      <td className='cursor-pointer' onClick={() => onView(contract)}>
                         <div className='flex min-is-[210px] items-center gap-3'>
                           <span className='flex size-9 shrink-0 items-center justify-center rounded bg-primaryLighter text-primary'>
                             <i className='tabler-file-certificate' />
@@ -229,7 +230,8 @@ const ContractTableView = ({
                       <td>
                         <div className='min-is-[170px]'>
                           <Typography variant='body2' className='whitespace-nowrap'>
-                            {formatDisplayDate(contract.start_date, locale)} {' -> '} {formatDisplayDate(contract.end_date, locale)}
+                            {formatDisplayDate(contract.start_date, locale)} {' -> '}{' '}
+                            {formatDisplayDate(contract.end_date, locale)}
                           </Typography>
                           <Chip
                             size='small'
