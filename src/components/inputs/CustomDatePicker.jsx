@@ -93,7 +93,6 @@ const CustomDatePicker = forwardRef(function CustomDatePicker(
               alignItems: 'center',
               width: 'fit-content',
               maxWidth: '100%',
-              mb: 'calc(8px + 1px)',
               fontSize: theme => theme.typography.body2.fontSize,
               fontWeight: 600,
               lineHeight: 1.153,
@@ -117,7 +116,12 @@ const CustomDatePicker = forwardRef(function CustomDatePicker(
           maxDate={isoToPickerValue(resolvedMaxDate, language)}
           format={isDateTime ? 'yyyy/MM/dd HH:mm' : 'yyyy/MM/dd'}
           desktopModeMediaQuery='@media (min-width: 768px) and (pointer: fine)'
-          sx={sx}
+          sx={{
+            '& .MuiPickersInputBase-root': {
+              backgroundColor: 'var(--mui-palette-background-paper) !important'
+            },
+            ...sx
+          }}
           slots={compatiblePickerSlots}
           slotProps={{
             ...pickerSlotProps,
