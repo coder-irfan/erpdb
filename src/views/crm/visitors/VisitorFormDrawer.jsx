@@ -13,6 +13,7 @@ import { toast } from 'sonner'
 import CustomTextField from '@core/components/mui/TextField'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
 import FormModal from '@/components/dialogs/FormModal'
+import FormSectionCards from '@/components/forms/FormSectionCards'
 import SearchableSelect from '@/components/ui/SearchableSelect'
 import { createVisitorSchema } from '@/schemas/crm/visitors'
 
@@ -144,8 +145,9 @@ const VisitorFormDrawer = ({ open, visitor, staff, locale, dictionary, onClose, 
 
       <form onSubmit={handleSubmit(submit)} className='flex min-bs-0 flex-1 flex-col' noValidate>
         <div className='form-surface-scroll p-5'>
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
-            <div>
+          <FormSectionCards labels={[dictionary.tabs.general, dictionary.tabs.visit]}>
+            <div className='grid grid-cols-12 gap-5'>
+              <div className='col-span-12 md:col-span-6'>
               <Controller
                 name='full_name'
                 control={control}
@@ -162,7 +164,7 @@ const VisitorFormDrawer = ({ open, visitor, staff, locale, dictionary, onClose, 
                 )}
               />
             </div>
-            <div>
+              <div className='col-span-12 md:col-span-6'>
               <Controller
                 name='phone'
                 control={control}
@@ -179,7 +181,7 @@ const VisitorFormDrawer = ({ open, visitor, staff, locale, dictionary, onClose, 
                 )}
               />
             </div>
-            <div>
+              <div className='col-span-12 md:col-span-6'>
               <Controller
                 name='email'
                 control={control}
@@ -196,7 +198,7 @@ const VisitorFormDrawer = ({ open, visitor, staff, locale, dictionary, onClose, 
                 )}
               />
             </div>
-            <div>
+              <div className='col-span-12 md:col-span-6'>
               <Controller
                 name='company_name'
                 control={control}
@@ -212,7 +214,9 @@ const VisitorFormDrawer = ({ open, visitor, staff, locale, dictionary, onClose, 
                 )}
               />
             </div>
-            <div>
+            </div>
+            <div className='grid grid-cols-12 gap-5'>
+              <div className='col-span-12 md:col-span-6'>
               <Controller
                 name='purpose'
                 control={control}
@@ -233,7 +237,7 @@ const VisitorFormDrawer = ({ open, visitor, staff, locale, dictionary, onClose, 
                 )}
               />
             </div>
-            <div>
+              <div className='col-span-12 md:col-span-6'>
               <Controller
                 name='host_staff_id'
                 control={control}
@@ -252,7 +256,7 @@ const VisitorFormDrawer = ({ open, visitor, staff, locale, dictionary, onClose, 
                 )}
               />
             </div>
-            <div className='md:col-span-12'>
+              <div className='col-span-12'>
               <Controller
                 name='notes'
                 control={control}
@@ -271,7 +275,8 @@ const VisitorFormDrawer = ({ open, visitor, staff, locale, dictionary, onClose, 
                 )}
               />
             </div>
-          </div>
+            </div>
+          </FormSectionCards>
         </div>
 
         <div className='form-surface-actions flex justify-end gap-3 p-5'>
