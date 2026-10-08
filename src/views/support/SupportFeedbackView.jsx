@@ -137,11 +137,11 @@ const QuickContactCard = ({ dictionary }) => {
           <img
             src={mode === 'dark' ? '/images/asantech-logo-white.svg' : '/images/asantech-logo.svg'}
             alt='Asantech'
-            className='size-32 shrink-0 object-contain'
+            className='w-20 h-auto shrink-0 object-contain'
           />
         </div>
 
-        <div className='flex flex-col gap-3 md:gap-8'>
+        <div className='flex flex-col gap-3'>
           {contactItems.map(item => (
             <a
               key={item.label}
@@ -441,7 +441,7 @@ const SupportFeedbackView = ({ dictionary, locale, direction, canCreate }) => {
         </Card>
       </div>
       <aside className='xl:col-span-4'>
-        <div className='sticky top-32 xl:h-[calc(100dvh-7rem)]'>
+        <div className='sticky top-32 xl:h-[calc(100dvh-6rem)]'>
           <QuickContactCard dictionary={dictionary.quickContact} />
         </div>
       </aside>

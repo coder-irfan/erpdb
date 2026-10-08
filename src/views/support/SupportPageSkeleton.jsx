@@ -2,6 +2,13 @@ import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Skeleton from '@mui/material/Skeleton'
 
+const FieldSkeleton = () => (
+  <div className='flex flex-col gap-1.5'>
+    <Skeleton width={88} height={16} animation='wave' />
+    <Skeleton variant='rounded' width='100%' height={40} animation='wave' />
+  </div>
+)
+
 const SupportPageSkeleton = ({ label = 'Loading support form...' }) => (
   <div className='grid grid-cols-1 gap-6 xl:grid-cols-12' aria-label={label} aria-busy='true'>
     <div className='xl:col-span-8'>
@@ -17,18 +24,20 @@ const SupportPageSkeleton = ({ label = 'Loading support form...' }) => (
 
           <div className='rounded-lg bg-actionHover p-4 sm:p-5'>
             <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-              {Array.from({ length: 4 }, (_, index) => (
-                <Skeleton key={index} variant='rounded' width='100%' height={56} animation='wave' />
-              ))}
+              {Array.from({ length: 4 }, (_, index) => <FieldSkeleton key={index} />)}
             </div>
           </div>
 
           <div className='rounded-lg bg-actionHover p-4 sm:p-5'>
-            <Skeleton variant='rounded' width='100%' height={210} animation='wave' />
+            <div className='flex flex-col gap-1.5'>
+              <Skeleton width={96} height={16} animation='wave' />
+              <Skeleton variant='rounded' width='100%' height={204} animation='wave' />
+            </div>
           </div>
 
           <div className='rounded-lg border border-divider bg-actionHover p-4 sm:p-5'>
-            <Skeleton variant='rounded' width='100%' height={116} animation='wave' />
+            <Skeleton width={104} height={16} animation='wave' />
+            <Skeleton variant='rounded' width='100%' height={96} animation='wave' />
           </div>
 
           <div className='flex justify-end'>
@@ -39,7 +48,7 @@ const SupportPageSkeleton = ({ label = 'Loading support form...' }) => (
     </div>
 
     <aside className='xl:col-span-4'>
-      <div className='sticky top-24 xl:h-[calc(100dvh-7rem)]'>
+      <div className='sticky top-32 xl:h-[calc(100dvh-6rem)]'>
         <Card className='h-full overflow-hidden border border-divider bg-paper shadow-none'>
           <CardContent className='flex h-full flex-col gap-5 p-5 sm:p-6'>
             <div className='flex items-start justify-between gap-4'>
