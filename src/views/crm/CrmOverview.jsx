@@ -14,6 +14,7 @@ import TableHead from '@mui/material/TableHead'
 import TableRow from '@mui/material/TableRow'
 import Typography from '@mui/material/Typography'
 
+import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 import { useCurrency } from '@/contexts/CurrencyContext'
 
 const EMPTY_DATA = {
@@ -47,7 +48,7 @@ const SemanticStatusChip = ({ label, status, color }) => {
   return <Chip size='small' variant='tonal' color={color || getStatusColor(status)} label={label || '—'} />
 }
 
-const MiniSummaryTable = ({ title, columns, rows, loading, emptyLabel, viewAllLabel, onViewAll }) => (
+const MiniSummaryTable = ({ title, columns, rows, loading, emptyLabel, emptyIcon, viewAllLabel, onViewAll }) => (
   <Card className='h-full border border-divider/70 shadow-sm'>
     <CardContent className='flex items-center justify-between gap-3 border-be border-divider pb-3'>
       <Typography variant='h6'>{title}</Typography>
@@ -93,11 +94,7 @@ const MiniSummaryTable = ({ title, columns, rows, loading, emptyLabel, viewAllLa
               </TableRow>
             ))
           ) : (
-            <TableRow>
-              <TableCell colSpan={columns.length} align='center' className='py-8 text-textSecondary'>
-                {emptyLabel}
-              </TableCell>
-            </TableRow>
+            <TableEmptyStateRow colSpan={columns.length} icon={emptyIcon} title={emptyLabel} />
           )}
         </TableBody>
       </Table>
@@ -230,6 +227,7 @@ const CrmOverview = ({ locale, currencyCode, dictionary, moduleDictionaries, per
             rows={visitorRows}
             loading={loading}
             emptyLabel={dictionary.noRecords}
+            emptyIcon='tabler-users-minus'
             viewAllLabel={dictionary.viewAll}
             onViewAll={() => onNavigate('visitors')}
           />
@@ -241,6 +239,7 @@ const CrmOverview = ({ locale, currencyCode, dictionary, moduleDictionaries, per
             rows={leadRows}
             loading={loading}
             emptyLabel={dictionary.noRecords}
+            emptyIcon='tabler-target-off'
             viewAllLabel={dictionary.viewAll}
             onViewAll={() => onNavigate('leads')}
           />
@@ -252,6 +251,7 @@ const CrmOverview = ({ locale, currencyCode, dictionary, moduleDictionaries, per
             rows={clientRows}
             loading={loading}
             emptyLabel={dictionary.noRecords}
+            emptyIcon='tabler-building-off'
             viewAllLabel={dictionary.viewAll}
             onViewAll={() => onNavigate('clients')}
           />

@@ -11,7 +11,7 @@ const CrmWorkspaceSkeleton = () => (
   <div className='flex flex-col gap-5' aria-busy='true'>
     <div className='grid grid-cols-2 gap-2 sm:flex sm:flex-wrap'>
       {Array.from({ length: 4 }, (_, index) => (
-        <Skeleton key={index} variant='rounded' className='h-16 w-full sm:w-40' animation='wave' />
+        <Skeleton key={index} variant='rounded' className='h-11 w-full sm:w-28' animation='wave' />
       ))}
     </div>
 

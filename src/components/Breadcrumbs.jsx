@@ -40,33 +40,38 @@ const Breadcrumbs = () => {
   if (segments.at(-1) === 'print') return null
   if (segments.length === 0) return null
 
-  return (
-    <MuiBreadcrumbs
-      data-tour='page-header'
-      separator={<span aria-hidden='true'>/</span>}
-      aria-label={navigation.breadcrumb || navigation.dashboard}
-      className='mb-4 text-xs text-muted-foreground text-textSecondary md:text-sm'
-    >
-      <Link href={`/${locale}/dashboard`} className='inline-flex items-center gap-1 text-inherit hover:text-primary'>
-        <i className='tabler-home text-base' aria-hidden='true' />
-        <span>{navigation.dashboard}</span>
-      </Link>
-      {segments.map((segment, index) => {
-        const isActive = index === segments.length - 1
-        const key = segments.slice(0, index + 1).join('/')
-        const label = navigation[SEGMENT_KEYS[segment]] || formatSegment(segment)
+  const isCrmWorkspace = segments.length === 1 && segments[0] === 'crm'
 
-        return isActive ? (
-          <span key={key} className='font-semibold text-foreground text-textPrimary' aria-current='page'>
-            {label}
-          </span>
-        ) : (
-          <span key={key} className='text-muted-foreground text-textSecondary'>
-            {label}
-          </span>
-        )
-      })}
-    </MuiBreadcrumbs>
+  return (
+    <div className={`mb-4 ${isCrmWorkspace ? 'flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between' : ''}`}>
+      <MuiBreadcrumbs
+        data-tour='page-header'
+        separator={<span aria-hidden='true'>/</span>}
+        aria-label={navigation.breadcrumb || navigation.dashboard}
+        className='text-xs text-muted-foreground text-textSecondary md:text-sm'
+      >
+        <Link href={`/${locale}/dashboard`} className='inline-flex items-center gap-1 text-inherit hover:text-primary'>
+          <i className='tabler-home text-base' aria-hidden='true' />
+          <span>{navigation.dashboard}</span>
+        </Link>
+        {segments.map((segment, index) => {
+          const isActive = index === segments.length - 1
+          const key = segments.slice(0, index + 1).join('/')
+          const label = navigation[SEGMENT_KEYS[segment]] || formatSegment(segment)
+
+          return isActive ? (
+            <span key={key} className='font-semibold text-foreground text-textPrimary' aria-current='page'>
+              {label}
+            </span>
+          ) : (
+            <span key={key} className='text-muted-foreground text-textSecondary'>
+              {label}
+            </span>
+          )
+        })}
+      </MuiBreadcrumbs>
+      {isCrmWorkspace && <div id='crm-workspace-tabs' className='shrink-0' />}
+    </div>
   )
 }
 
