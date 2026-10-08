@@ -326,7 +326,7 @@ const DistributionChart = ({ finance, currency, locale, dictionary }) => {
           {!total && (
             <div
               aria-hidden='true'
-              className='pointer-events-none absolute start-1/2 top-1/2 size-[184px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[24px] border-divider'
+              className='pointer-events-none absolute left-1/2 top-1/2 size-[184px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[24px] border-divider'
             />
           )}
           <div className='pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center pt-1'>
@@ -339,7 +339,16 @@ const DistributionChart = ({ finance, currency, locale, dictionary }) => {
           </div>
           <ResponsiveContainer width='100%' height='100%' initialDimension={{ width: 240, height: 230 }}>
             <PieChart>
-              <Pie data={chartData} dataKey='value' innerRadius={68} outerRadius={92} paddingAngle={3} stroke='none'>
+              <Pie
+                data={chartData}
+                dataKey='value'
+                cx='50%'
+                cy='50%'
+                innerRadius={68}
+                outerRadius={92}
+                paddingAngle={3}
+                stroke='none'
+              >
                 {chartData.map(item => (
                   <Cell key={item.id} fill={resolveColor(item.color)} />
                 ))}
