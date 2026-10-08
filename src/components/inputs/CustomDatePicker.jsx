@@ -93,6 +93,7 @@ const CustomDatePicker = forwardRef(function CustomDatePicker(
               alignItems: 'center',
               width: 'fit-content',
               maxWidth: '100%',
+              mb: 'calc(2px + 1px)',
               fontSize: theme => theme.typography.body2.fontSize,
               fontWeight: 600,
               lineHeight: 1.153,
