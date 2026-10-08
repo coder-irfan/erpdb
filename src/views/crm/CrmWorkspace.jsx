@@ -22,6 +22,7 @@ const TAB_CONFIG = [
     icon: 'tabler-layout-dashboard',
     inactiveClass: 'bg-primaryLighter text-primary',
     activeClass: 'bg-primary',
+    inactiveColor: 'var(--mui-palette-primary-main)',
     activeColor: 'var(--mui-palette-primary-contrastText)'
   },
   {
@@ -29,21 +30,24 @@ const TAB_CONFIG = [
     icon: 'tabler-users',
     inactiveClass: 'bg-infoLighter text-info',
     activeClass: 'bg-info',
-    activeColor: 'var(--mui-palette-info-contrastText)'
+    inactiveColor: 'var(--mui-palette-info-main)',
+    activeColor: 'var(--mui-palette-common-black)'
   },
   {
     key: 'leads',
     icon: 'tabler-target-arrow',
     inactiveClass: 'bg-secondaryLighter text-secondary',
     activeClass: 'bg-secondary',
-    activeColor: 'var(--mui-palette-secondary-contrastText)'
+    inactiveColor: 'var(--mui-palette-secondary-main)',
+    activeColor: 'var(--mui-palette-common-black)'
   },
   {
     key: 'clients',
     icon: 'tabler-building-community',
     inactiveClass: 'bg-successLighter text-success',
     activeClass: 'bg-success',
-    activeColor: 'var(--mui-palette-success-contrastText)'
+    inactiveColor: 'var(--mui-palette-success-main)',
+    activeColor: 'var(--mui-palette-common-black)'
   }
 ]
 
@@ -85,21 +89,24 @@ const CrmWorkspace = ({ locale, currencyCode, dictionary, moduleDictionaries, pe
     <nav className='grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap' aria-label={dictionary.tabsLabel}>
       {availableTabs.map(item => {
         const selected = activeTab === item.key
+        const textColor = selected ? item.activeColor : item.inactiveColor
 
         return (
           <Card
             key={item.key}
             className={`h-11 w-full max-w-none overflow-hidden rounded-md border shadow-none transition-colors sm:w-28 ${selected ? item.activeClass : `${item.inactiveClass} border-transparent hover:border-current`}`}
-            style={selected ? { color: item.activeColor } : undefined}
+            style={{ color: textColor }}
           >
             <CardActionArea
               className='h-full'
               onClick={() => navigate(item.key)}
               aria-current={selected ? 'page' : undefined}
             >
-              <CardContent className='flex h-full items-center justify-center gap-1.5 p-2'>
+              <CardContent className='flex h-full items-center justify-center gap-1.5 p-2' style={{ color: textColor }}>
                 <i className={`${item.icon} text-lg`} />
-                <Typography className='truncate text-base font-semibold'>{dictionary.tabs[item.key]}</Typography>
+                <Typography className='truncate text-base font-semibold' style={{ color: textColor }}>
+                  {dictionary.tabs[item.key]}
+                </Typography>
               </CardContent>
             </CardActionArea>
           </Card>
