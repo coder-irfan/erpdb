@@ -1637,8 +1637,7 @@
     "form": {
       "addTitle": "Log New Visitor",
       "editTitle": "Edit Visitor",
-      "description": "Record guest contact details and assign an active staff host.",
-      "emailHelp": "An email address is required only when converting the visitor into a lead."
+      "description": "Record guest contact details and assign an active staff host."
     },
     "placeholders": {
       "purpose": "Select visit purpose...",
