@@ -32,7 +32,7 @@ const TAB_CONFIG = [
     inactiveClass: 'bg-infoLighter text-info',
     activeClass: 'bg-info',
     inactiveColor: 'var(--mui-palette-info-main)',
-    activeColor: 'var(--mui-palette-common-black)'
+    activeColor: 'var(--mui-palette-primary-contrastText)'
   },
   {
     key: 'leads',
@@ -40,7 +40,7 @@ const TAB_CONFIG = [
     inactiveClass: 'bg-secondaryLighter text-secondary',
     activeClass: 'bg-secondary',
     inactiveColor: 'var(--mui-palette-secondary-main)',
-    activeColor: 'var(--mui-palette-common-black)'
+    activeColor: 'var(--mui-palette-primary-contrastText)'
   },
   {
     key: 'clients',
@@ -48,7 +48,7 @@ const TAB_CONFIG = [
     inactiveClass: 'bg-successLighter text-success',
     activeClass: 'bg-success',
     inactiveColor: 'var(--mui-palette-success-main)',
-    activeColor: 'var(--mui-palette-common-black)'
+    activeColor: 'var(--mui-palette-primary-contrastText)'
   }
 ]
 
