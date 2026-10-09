@@ -71,7 +71,19 @@ const ContractStatsCards = ({ summary, locale, currency, dictionary, variant = '
     }
   ]
 
-  const cards = variant === 'others' ? otherCards : standardCards
+  const overviewCards = [
+    { label: 'Total Active Contracts', value: summary.activeCount, icon: 'tabler-file-check', tone: 'success' },
+    {
+      label: 'Total Contract Value',
+      value: formatCurrency(toFiniteNumber(summary.totalValue), locale, currency),
+      icon: 'tabler-cash',
+      tone: 'primary'
+    },
+    { label: 'Expiring Soon', value: summary.expiringCount, icon: 'tabler-clock-exclamation', tone: 'warning' },
+    { label: 'Pending Approvals', value: summary.draftCount, icon: 'tabler-file-description', tone: 'info' }
+  ]
+
+  const cards = variant === 'others' ? otherCards : variant === 'overview' ? overviewCards : standardCards
 
   return (
     <div

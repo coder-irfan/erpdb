@@ -208,6 +208,14 @@ const contractTypes = [
   { category: 'CONTRACT_TYPE_OTHER', label: 'External NDA', value: 'EXTERNAL_NDA', sort_order: 3 }
 ]
 
+const contractServiceTypes = [
+  { label: 'Website Development', value: 'WEBSITE_DEVELOPMENT', sort_order: 1 },
+  { label: 'Database', value: 'DATABASE', sort_order: 2 },
+  { label: 'Graphic Design', value: 'GRAPHIC_DESIGN', sort_order: 3 },
+  { label: 'Hosting & Domain', value: 'HOSTING_DOMAIN', sort_order: 4 },
+  { label: 'Other', value: 'OTHER', sort_order: 5 }
+]
+
 const contractDurations = [
   { label: '1 Year', value: '1_YEAR', sort_order: 1 },
   { label: '2 Years', value: '2_YEARS', sort_order: 2 },
@@ -385,6 +393,14 @@ const main = async () => {
           where: { category_value: { category: contractType.category, value: contractType.value } },
           update: { ...contractType, is_active: true },
           create: { ...contractType, is_active: true }
+        })
+      }
+
+      for (const serviceType of contractServiceTypes) {
+        await transaction.option.upsert({
+          where: { category_value: { category: 'CONTRACT_SERVICE_TYPE', value: serviceType.value } },
+          update: { ...serviceType, is_active: true },
+          create: { category: 'CONTRACT_SERVICE_TYPE', ...serviceType, is_active: true }
         })
       }
 

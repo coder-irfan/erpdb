@@ -108,6 +108,8 @@ model contract {
   total_amount       Decimal                @db.Decimal(12, 2)
   contract_duration  String?
   contract_type_id   String
+  service_type_id    String?
+  service_metadata   Json?
   template_id        String?
   content_html       String?                @db.Text
   legal_clause_ids   Json?
@@ -130,6 +132,7 @@ model contract {
   client             crmclient?             @relation(fields: [client_id], references: [id], map: "Contract_client_id_fkey")
   vendor             contractvendor?        @relation(fields: [vendor_id], references: [id], map: "Contract_vendor_id_fkey")
   contract_type      option                 @relation("contract_contract_type_idTooption", fields: [contract_type_id], references: [id], map: "Contract_contract_type_id_fkey")
+  service_type       option?                @relation("contract_service_type_idTooption", fields: [service_type_id], references: [id], map: "Contract_service_type_id_fkey")
   template           option?                @relation("contract_template_idTooption", fields: [template_id], references: [id], map: "Contract_template_id_fkey")
   country            option?                @relation("contract_country_idTooption", fields: [country_id], references: [id], map: "Contract_country_id_fkey")
   lead               crmlead?               @relation(fields: [lead_id], references: [id], map: "Contract_lead_id_fkey")
@@ -147,6 +150,7 @@ model contract {
   @@index([lead_id])
   @@index([level_id])
   @@index([status_id])
+  @@index([service_type_id, status_id], map: "Contract_service_type_id_status_id_idx")
   @@index([template_id])
   @@index([vendor_id])
 }
@@ -806,6 +810,7 @@ model option {
   updated_at               DateTime           @updatedAt
   description              String?            @db.Text
   contract_types_ref       contract[]         @relation("contract_contract_type_idTooption")
+  contract_service_types   contract[]         @relation("contract_service_type_idTooption")
   contract_templates_ref   contract[]         @relation("contract_template_idTooption")
   contract_countries       contract[]         @relation("contract_country_idTooption")
   crm_client_countries     crmclient[]        @relation("crmclient_country_idTooption")

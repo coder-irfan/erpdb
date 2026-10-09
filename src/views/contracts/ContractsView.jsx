@@ -28,6 +28,7 @@ import ContractFormDrawer from './ContractFormDrawer'
 import ContractStatsCards from './ContractStatsCards'
 import ContractTableView from './ContractTableView'
 import ContractTerminationDialog from './ContractTerminationDialog'
+import ContractReportPrintModal from './ContractReportPrintModal'
 import OthersContractTableView from './OthersContractTableView'
 
 const EMPTY_DATA = {
@@ -75,11 +76,15 @@ const ContractsView = ({
   canPrint,
   canRunAudit,
   scope = 'CUSTOMER',
-  contractContext = scope
+  contractContext = scope,
+  statsVariant,
+  initialStatusFilter = 'ALL',
+  reportAction = null,
+  enableReport = false
 }) => {
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
-  const [statusFilter, setStatusFilter] = useState('ALL')
+  const [statusFilter, setStatusFilter] = useState(initialStatusFilter)
   const [serviceTypeId, setServiceTypeId] = useState('')
   const [clientId, setClientId] = useState('')
   const [fromDate, setFromDate] = useState('')
@@ -99,6 +104,9 @@ const ContractsView = ({
   const [statusUpdating, setStatusUpdating] = useState(null)
   const [auditRunning, setAuditRunning] = useState(false)
   const [terminationTarget, setTerminationTarget] = useState(null)
+  const [reportOpen, setReportOpen] = useState(false)
+  const [reportLoading, setReportLoading] = useState(false)
+  const [reportRows, setReportRows] = useState([])
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -247,6 +255,28 @@ const ContractsView = ({
     setAuditRunning(false)
   }
 
+  const openReport = async () => {
+    setReportOpen(true)
+    setReportLoading(true)
+
+    const result = await getContracts({
+      page: 1,
+      limit: 100,
+      search,
+      statusFilter,
+      serviceTypeId,
+      clientId,
+      fromDate,
+      toDate,
+      scope,
+      locale
+    })
+
+    if (!result.success) toast.error(result.error || dictionary.messages.loadFailed)
+    else setReportRows(result.data.contracts)
+    setReportLoading(false)
+  }
+
   const statusFilters = [
     ['ALL', dictionary.filters.allStatuses],
     ['ACTIVE', dictionary.tabs.active],
@@ -280,7 +310,7 @@ const ContractsView = ({
         locale={locale}
         currency={data.baseCurrency}
         dictionary={dictionary}
-        variant={scope === 'OTHERS' ? 'others' : 'default'}
+        variant={statsVariant || (scope === 'OTHERS' ? 'others' : 'default')}
       />
       <Card className='border border-divider/70 shadow-sm'>
         <CardContent className='flex flex-wrap items-center justify-between gap-4'>
@@ -397,6 +427,12 @@ const ContractsView = ({
                 {auditRunning ? dictionary.actions.runningAudit : dictionary.actions.runAudit}
               </Button>
             )}
+            {reportAction}
+            {enableReport && canPrint && (
+              <Button variant='tonal' color='secondary' startIcon={<i className='tabler-printer' />} onClick={openReport}>
+                Print Report
+              </Button>
+            )}
             {canCreate && (
               <Button
                 data-tour='primary-action-btn'
@@ -484,6 +520,14 @@ const ContractsView = ({
         loading={Boolean(terminationTarget && statusUpdating === terminationTarget.contract.id)}
         onClose={() => setTerminationTarget(null)}
         onConfirm={reason => performStatusChange(terminationTarget.contract, terminationTarget.statusId, reason)}
+      />
+      <ContractReportPrintModal
+        open={reportOpen}
+        loading={reportLoading}
+        rows={reportRows}
+        locale={locale}
+        setup={setup}
+        onClose={() => setReportOpen(false)}
       />
     </div>
   )

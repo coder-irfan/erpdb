@@ -53,23 +53,7 @@ const horizontalMenuData = dictionary => {
       label: dictionary.navigation.contractModule,
       icon: 'tabler-file-text',
       permission: 'contracts:read',
-      children: [
-        {
-          label: dictionary.navigation.contractList,
-          href: '/contracts',
-          permission: 'contracts:read'
-        },
-        {
-          label: dictionary.navigation.contractInvoices,
-          href: '/contracts/invoices',
-          permission: 'contracts_invoice:read'
-        },
-        {
-          label: dictionary.navigation.otherContracts,
-          href: '/contracts/others',
-          permission: 'contracts_other:read'
-        }
-      ]
+      href: '/contracts'
     },
     {
       label: dictionary.navigation.crm,
