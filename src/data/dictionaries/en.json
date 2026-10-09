@@ -1516,7 +1516,21 @@
       "cancel": "Cancel",
       "create": "Create Lead",
       "save": "Save Changes",
-      "saving": "Saving..."
+      "saving": "Saving...",
+      "print": "Print"
+    },
+    "print": {
+      "title": "Leads Report",
+      "downloadPdf": "Download PDF",
+      "preparingPdf": "Preparing PDF…",
+      "reportPeriod": "Lead Creation Date Range",
+      "activeFilters": "Active Filters",
+      "allRecords": "All records",
+      "generated": "Generated",
+      "totalRecords": "Total Records",
+      "page": "Page",
+      "of": "of",
+      "noRecords": "No leads match the current filters."
     },
     "activity": {
       "title": "Lead Activity & History",
@@ -1867,7 +1881,21 @@
       "close": "Close",
       "create": "Create Client",
       "save": "Save Changes",
-      "saving": "Saving..."
+      "saving": "Saving...",
+      "print": "Print"
+    },
+    "print": {
+      "title": "Clients Report",
+      "downloadPdf": "Download PDF",
+      "preparingPdf": "Preparing PDF…",
+      "reportPeriod": "Client Creation Date Range",
+      "activeFilters": "Active Filters",
+      "allRecords": "All records",
+      "generated": "Generated",
+      "totalRecords": "Total Records",
+      "page": "Page",
+      "of": "of",
+      "noRecords": "No clients match the current filters."
     },
     "empty": {
       "title": "No Clients Found",

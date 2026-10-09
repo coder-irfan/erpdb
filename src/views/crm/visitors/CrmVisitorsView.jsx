@@ -84,7 +84,12 @@ const CrmVisitorsView = ({ locale, dictionary, setup, canCreate, canUpdate, canC
   const [printOpen, setPrintOpen] = useState(false)
   const [printLoading, setPrintLoading] = useState(false)
   const [printData, setPrintData] = useState(EMPTY)
+  const [printSetup, setPrintSetup] = useState(setup || {})
   const [printGeneratedAt, setPrintGeneratedAt] = useState(null)
+
+  useEffect(() => {
+    setPrintSetup(setup || {})
+  }, [setup])
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -202,8 +207,18 @@ const CrmVisitorsView = ({ locale, dictionary, setup, canCreate, canUpdate, canC
         report: true
       })
 
-      const response = await fetch(`/api/crm/visitors?${params.toString()}`, { cache: 'no-store' })
+      const [response, setupResponse] = await Promise.all([
+        fetch(`/api/crm/visitors?${params.toString()}`, { cache: 'no-store' }),
+        fetch('/api/setup', { cache: 'no-store' }).catch(() => null)
+      ])
+
       const result = await response.json()
+
+      if (setupResponse?.ok) {
+        const setupResult = await setupResponse.json()
+
+        if (setupResult.success) setPrintSetup(setupResult.data)
+      }
 
       if (!response.ok || !result.success) {
         toast.error(result.error || dictionary.messages.loadFailed)
@@ -472,7 +487,7 @@ const CrmVisitorsView = ({ locale, dictionary, setup, canCreate, canUpdate, canC
         loading={printLoading}
         rows={printData.visitors}
         totalCount={printData.totalCount}
-        setup={setup}
+        setup={printSetup}
         locale={locale}
         dictionary={dictionary}
         dateRange={dateRange}

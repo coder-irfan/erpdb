@@ -1500,7 +1500,21 @@
       "cancel": "لغو",
       "create": "ایجاد سرنخ",
       "save": "ذخیره تغییرات",
-      "saving": "در حال ذخیره..."
+      "saving": "در حال ذخیره...",
+      "print": "چاپ"
+    },
+    "print": {
+      "title": "گزارش سرنخ‌ها",
+      "downloadPdf": "دریافت PDF",
+      "preparingPdf": "در حال آماده‌سازی PDF…",
+      "reportPeriod": "بازه تاریخ ایجاد سرنخ",
+      "activeFilters": "فلترهای فعال",
+      "allRecords": "همه سوابق",
+      "generated": "تاریخ صدور",
+      "totalRecords": "مجموع سوابق",
+      "page": "صفحه",
+      "of": "از",
+      "noRecords": "هیچ سرنخی با فلترهای فعلی مطابقت ندارد."
     },
     "activity": {
       "title": "فعالیت و تاریخچه سرنخ",
@@ -1851,7 +1865,21 @@
       "close": "بستن",
       "create": "ایجاد مشتری",
       "save": "ذخیره تغییرات",
-      "saving": "در حال ذخیره..."
+      "saving": "در حال ذخیره...",
+      "print": "چاپ"
+    },
+    "print": {
+      "title": "گزارش مشتریان",
+      "downloadPdf": "دریافت PDF",
+      "preparingPdf": "در حال آماده‌سازی PDF…",
+      "reportPeriod": "بازه تاریخ ایجاد مشتری",
+      "activeFilters": "فلترهای فعال",
+      "allRecords": "همه سوابق",
+      "generated": "تاریخ صدور",
+      "totalRecords": "مجموع سوابق",
+      "page": "صفحه",
+      "of": "از",
+      "noRecords": "هیچ مشتری با فلترهای فعلی مطابقت ندارد."
     },
     "empty": {
       "title": "مشتری یافت نشد",

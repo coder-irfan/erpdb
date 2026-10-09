@@ -142,6 +142,7 @@ const CrmWorkspace = ({ locale, currencyCode, dictionary, moduleDictionaries, pe
           locale={locale}
           dictionary={moduleDictionaries.leads}
           currencyCode={currencyCode}
+          setup={setup}
           {...permissions.leads}
         />
       )}
@@ -150,6 +151,7 @@ const CrmWorkspace = ({ locale, currencyCode, dictionary, moduleDictionaries, pe
           locale={locale}
           dictionary={moduleDictionaries.clients}
           currencyCode={currencyCode}
+          setup={setup}
           {...permissions.clients}
         />
       )}

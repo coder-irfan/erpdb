@@ -16,6 +16,7 @@ import TableFiltersPopover from '@/components/table/TableFiltersPopover'
 import ClientActivityDialog from './ClientActivityDialog'
 import ClientFormDrawer from './ClientFormDrawer'
 import ClientProfileModal from './ClientProfileModal'
+import ClientReportPrintModal from './ClientReportPrintModal'
 import ClientStatsCards from './ClientStatsCards'
 import ClientTableView from './ClientTableView'
 
@@ -26,10 +27,44 @@ const EMPTY = {
   options: { staff: [], countries: [] }
 }
 
+const clientQueryParams = ({
+  page,
+  limit,
+  dateRange,
+  fromDate,
+  toDate,
+  locale,
+  search,
+  managerId,
+  status,
+  report = false
+}) => {
+  const params = new URLSearchParams({
+    page: String(page),
+    limit: String(limit),
+    date_range: dateRange,
+    locale
+  })
+
+  if (search) params.set('search', search)
+  if (managerId) params.set('account_manager_id', managerId)
+  if (status) params.set('status', status)
+
+  if (dateRange === 'CUSTOM') {
+    if (fromDate) params.set('start_date', fromDate)
+    if (toDate) params.set('end_date', toDate)
+  }
+
+  if (report) params.set('report', 'true')
+
+  return params
+}
+
 const CrmClientsView = ({
   locale,
   dictionary,
   currencyCode,
+  setup,
   canCreate,
   canUpdate,
   canLogActivity,
@@ -55,6 +90,15 @@ const CrmClientsView = ({
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [deleting, setDeleting] = useState(false)
   const [statusUpdating, setStatusUpdating] = useState(null)
+  const [printOpen, setPrintOpen] = useState(false)
+  const [printLoading, setPrintLoading] = useState(false)
+  const [printData, setPrintData] = useState(EMPTY)
+  const [printSetup, setPrintSetup] = useState(setup || {})
+  const [printGeneratedAt, setPrintGeneratedAt] = useState(null)
+
+  useEffect(() => {
+    setPrintSetup(setup || {})
+  }, [setup])
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -69,21 +113,17 @@ const CrmClientsView = ({
     setLoading(true)
 
     try {
-      const params = new URLSearchParams({
-        page: String(page + 1),
-        limit: String(rowsPerPage),
-        date_range: dateRange,
-        locale
+      const params = clientQueryParams({
+        page: page + 1,
+        limit: rowsPerPage,
+        dateRange,
+        fromDate,
+        toDate,
+        locale,
+        search,
+        managerId,
+        status
       })
-
-      if (search) params.set('search', search)
-      if (managerId) params.set('account_manager_id', managerId)
-      if (status) params.set('status', status)
-
-      if (dateRange === 'CUSTOM') {
-        if (fromDate) params.set('start_date', fromDate)
-        if (toDate) params.set('end_date', toDate)
-      }
 
       const response = await fetch(`/api/crm/clients?${params.toString()}`, { cache: 'no-store' })
       const result = await response.json()
@@ -104,6 +144,54 @@ const CrmClientsView = ({
   const refresh = async () => {
     await loadData()
     setDetailVersion(value => value + 1)
+  }
+
+  const openPrintPreview = async () => {
+    setPrintOpen(true)
+    setPrintLoading(true)
+    setPrintGeneratedAt(new Date().toISOString())
+
+    try {
+      const params = clientQueryParams({
+        page: 1,
+        limit: rowsPerPage,
+        dateRange,
+        fromDate,
+        toDate,
+        locale,
+        search,
+        managerId,
+        status,
+        report: true
+      })
+
+      const [response, setupResponse] = await Promise.all([
+        fetch(`/api/crm/clients?${params.toString()}`, { cache: 'no-store' }),
+        fetch('/api/setup', { cache: 'no-store' }).catch(() => null)
+      ])
+
+      const result = await response.json()
+
+      if (setupResponse?.ok) {
+        const setupResult = await setupResponse.json()
+
+        if (setupResult.success) setPrintSetup(setupResult.data)
+      }
+
+      if (!response.ok || !result.success) {
+        toast.error(result.error || dictionary.messages.loadFailed)
+        setPrintOpen(false)
+
+        return
+      }
+
+      setPrintData(result.data)
+    } catch {
+      toast.error(dictionary.messages.loadFailed)
+      setPrintOpen(false)
+    } finally {
+      setPrintLoading(false)
+    }
   }
 
   const remove = async () => {
@@ -284,6 +372,14 @@ const CrmClientsView = ({
                 </>
               )}
             </TableFiltersPopover>
+            <Button
+              variant='outlined'
+              startIcon={<i className='tabler-printer' />}
+              onClick={openPrintPreview}
+              disabled={printLoading}
+            >
+              {dictionary.actions.print}
+            </Button>
             {canCreate && (
               <Button
                 data-tour='primary-action-btn'
@@ -372,6 +468,24 @@ const CrmClientsView = ({
         loading={deleting}
         onConfirm={remove}
         onClose={() => setDeleteTarget(null)}
+      />
+      <ClientReportPrintModal
+        open={printOpen}
+        loading={printLoading}
+        rows={printData.clients}
+        totalCount={printData.totalCount}
+        setup={printSetup}
+        locale={locale}
+        dictionary={dictionary}
+        currencyCode={currencyCode}
+        dateRange={dateRange}
+        fromDate={fromDate}
+        toDate={toDate}
+        search={search}
+        manager={data.options.staff.find(item => item.id === managerId)?.full_name}
+        status={status ? dictionary.status[status] : ''}
+        generatedAt={printGeneratedAt}
+        onClose={() => setPrintOpen(false)}
       />
     </div>
   )

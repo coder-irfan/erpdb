@@ -19,6 +19,7 @@ import LeadActivityDrawer from './LeadActivityDrawer'
 import LeadDrawer from './LeadDrawer'
 import LeadDetailDialog from './LeadDetailDialog'
 import LeadKanbanBoard from './LeadKanbanBoard'
+import LeadReportPrintModal from './LeadReportPrintModal'
 import LeadStatsCards from './LeadStatsCards'
 import LeadTableView from './LeadTableView'
 
@@ -29,10 +30,48 @@ const EMPTY = {
   options: { statuses: [], sources: [], staff: [], countries: [] }
 }
 
+const leadQueryParams = ({
+  view,
+  page,
+  limit,
+  dateRange,
+  fromDate,
+  toDate,
+  locale,
+  search,
+  statusId,
+  sourceId,
+  assignedId,
+  report = false
+}) => {
+  const params = new URLSearchParams({
+    view,
+    page: String(page),
+    limit: String(limit),
+    date_range: dateRange,
+    locale
+  })
+
+  if (search) params.set('search', search)
+  if (statusId) params.set('status_id', statusId)
+  if (sourceId) params.set('source_id', sourceId)
+  if (assignedId) params.set('assigned_to_id', assignedId)
+
+  if (dateRange === 'CUSTOM') {
+    if (fromDate) params.set('start_date', fromDate)
+    if (toDate) params.set('end_date', toDate)
+  }
+
+  if (report) params.set('report', 'true')
+
+  return params
+}
+
 const CrmLeadsView = ({
   locale,
   dictionary,
   currencyCode,
+  setup,
   canCreate,
   canUpdate,
   canChangeStatus,
@@ -60,6 +99,15 @@ const CrmLeadsView = ({
   const [activityLeadId, setActivityLeadId] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [busy, setBusy] = useState(false)
+  const [printOpen, setPrintOpen] = useState(false)
+  const [printLoading, setPrintLoading] = useState(false)
+  const [printData, setPrintData] = useState(EMPTY)
+  const [printSetup, setPrintSetup] = useState(setup || {})
+  const [printGeneratedAt, setPrintGeneratedAt] = useState(null)
+
+  useEffect(() => {
+    setPrintSetup(setup || {})
+  }, [setup])
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -74,23 +122,19 @@ const CrmLeadsView = ({
     setLoading(true)
 
     try {
-      const params = new URLSearchParams({
+      const params = leadQueryParams({
         view,
-        page: String(page + 1),
-        limit: String(rowsPerPage),
-        date_range: dateRange,
-        locale
+        page: page + 1,
+        limit: rowsPerPage,
+        dateRange,
+        fromDate,
+        toDate,
+        locale,
+        search,
+        statusId,
+        sourceId,
+        assignedId
       })
-
-      if (search) params.set('search', search)
-      if (statusId) params.set('status_id', statusId)
-      if (sourceId) params.set('source_id', sourceId)
-      if (assignedId) params.set('assigned_to_id', assignedId)
-
-      if (dateRange === 'CUSTOM') {
-        if (fromDate) params.set('start_date', fromDate)
-        if (toDate) params.set('end_date', toDate)
-      }
 
       const response = await fetch(`/api/crm/leads?${params.toString()}`, { cache: 'no-store' })
       const result = await response.json()
@@ -157,6 +201,56 @@ const CrmLeadsView = ({
     }
   }
 
+  const openPrintPreview = async () => {
+    setPrintOpen(true)
+    setPrintLoading(true)
+    setPrintGeneratedAt(new Date().toISOString())
+
+    try {
+      const params = leadQueryParams({
+        view,
+        page: 1,
+        limit: rowsPerPage,
+        dateRange,
+        fromDate,
+        toDate,
+        locale,
+        search,
+        statusId,
+        sourceId,
+        assignedId,
+        report: true
+      })
+
+      const [response, setupResponse] = await Promise.all([
+        fetch(`/api/crm/leads?${params.toString()}`, { cache: 'no-store' }),
+        fetch('/api/setup', { cache: 'no-store' }).catch(() => null)
+      ])
+
+      const result = await response.json()
+
+      if (setupResponse?.ok) {
+        const setupResult = await setupResponse.json()
+
+        if (setupResult.success) setPrintSetup(setupResult.data)
+      }
+
+      if (!response.ok || !result.success) {
+        toast.error(result.error || dictionary.messages.loadFailed)
+        setPrintOpen(false)
+
+        return
+      }
+
+      setPrintData(result.data)
+    } catch {
+      toast.error(dictionary.messages.loadFailed)
+      setPrintOpen(false)
+    } finally {
+      setPrintLoading(false)
+    }
+  }
+
   const remove = async () => {
     if (!deleteTarget) return
     setBusy(true)
@@ -210,6 +304,14 @@ const CrmLeadsView = ({
                 {dictionary.views.kanban}
               </ToggleButton>
             </ToggleButtonGroup>
+            <Button
+              variant='outlined'
+              startIcon={<i className='tabler-printer' />}
+              onClick={openPrintPreview}
+              disabled={printLoading}
+            >
+              {dictionary.actions.print}
+            </Button>
             <TableFiltersPopover
               activeCount={
                 Number(Boolean(searchInput.trim())) +
@@ -431,6 +533,25 @@ const CrmLeadsView = ({
         loading={busy}
         onConfirm={remove}
         onClose={() => setDeleteTarget(null)}
+      />
+      <LeadReportPrintModal
+        open={printOpen}
+        loading={printLoading}
+        rows={printData.leads}
+        totalCount={printData.totalCount}
+        setup={printSetup}
+        locale={locale}
+        dictionary={dictionary}
+        currencyCode={currencyCode}
+        dateRange={dateRange}
+        fromDate={fromDate}
+        toDate={toDate}
+        search={search}
+        source={data.options.sources.find(item => item.id === sourceId)?.label}
+        status={data.options.statuses.find(item => item.id === statusId)?.label}
+        assigned={data.options.staff.find(item => item.id === assignedId)?.full_name}
+        generatedAt={printGeneratedAt}
+        onClose={() => setPrintOpen(false)}
       />
     </div>
   )

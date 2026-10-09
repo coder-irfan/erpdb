@@ -25,6 +25,8 @@ const VisitorReportPrintModal = ({ open, loading, onClose, ...props }) => {
       description={print.reportPeriod || 'Visit Date Range'}
       closeLabel={props.dictionary.actions.cancel || 'Close'}
       landscape
+      actionsPosition='footer'
+      contentClassName='p-0 sm:p-0'
       actions={
         !loading && (
           <VisitorReportPdfDownloadLink {...props} fileName={fileName}>

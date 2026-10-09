@@ -33,10 +33,10 @@ const styles = StyleSheet.create({
     alignItems: 'center'
   },
   brandBlock: { width: '22%' },
-  logo: { width: 68, height: 38, objectFit: 'contain' },
+  logo: { width: 88, height: 48, objectFit: 'contain' },
   titleBlock: { width: '72%' },
   title: { fontSize: 14, fontWeight: 700, letterSpacing: 0.3 },
-  subtitle: { color: colors.muted, fontSize: 7.5, marginTop: 2 },
+  subtitle: { color: colors.muted, fontSize: 7.5, marginTop: 6 },
   metadata: { borderWidth: 0.5, borderColor: colors.border, marginBottom: 10 },
   metadataCell: { width: '33.333%', minHeight: 34, padding: 4, borderRightWidth: 0.5, borderRightColor: colors.border },
   metadataCellLast: { width: '33.333%', minHeight: 34, padding: 4 },

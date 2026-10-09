@@ -52,6 +52,7 @@ export async function GET(request) {
   const sourceId = params.get('source_id') || ''
   const assignedToId = params.get('assigned_to_id') || ''
   const dateRange = getCrmDateRange(params.get('date_range') || 'ALL', params.get('start_date') || '', params.get('end_date') || '')
+  const reportMode = params.get('report') === 'true'
   const page = Math.max(1, Number.parseInt(params.get('page') || '1', 10) || 1)
   const requestedLimit = Number.parseInt(params.get('limit') || '10', 10) || 10
   const limit = view === 'kanban' ? MAX_PAGE_SIZE : Math.min(MAX_PAGE_SIZE, Math.max(1, requestedLimit))
@@ -78,8 +79,7 @@ export async function GET(request) {
         where,
         include: leadInclude,
         orderBy: { created_at: 'desc' },
-        skip: view === 'kanban' ? 0 : (page - 1) * limit,
-        take: limit
+        ...(reportMode ? {} : { skip: view === 'kanban' ? 0 : (page - 1) * limit, take: limit })
       }),
       prisma.crmlead.count({ where }),
       prisma.crmlead.findMany({

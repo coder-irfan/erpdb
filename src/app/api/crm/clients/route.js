@@ -34,6 +34,7 @@ export async function GET(request) {
   const accountManagerId = params.get('account_manager_id') || ''
   const status = ['ACTIVE', 'INACTIVE'].includes(params.get('status')) ? params.get('status') : ''
   const dateRange = getCrmDateRange(params.get('date_range') || 'ALL', params.get('start_date') || '', params.get('end_date') || '')
+  const reportMode = params.get('report') === 'true'
   const page = Math.max(1, Number.parseInt(params.get('page') || '1', 10) || 1)
   const limit = Math.min(MAX_PAGE_SIZE, Math.max(1, Number.parseInt(params.get('limit') || '10', 10) || 10))
 
@@ -64,8 +65,7 @@ export async function GET(request) {
           _count: { select: { projects: true, contracts: true, invoices: true, activities: true } }
         },
         orderBy: { created_at: 'desc' },
-        skip: (page - 1) * limit,
-        take: limit
+        ...(reportMode ? {} : { skip: (page - 1) * limit, take: limit })
       }),
       prisma.crmclient.count({ where }),
       prisma.crmclient.findMany({ where, select: { status: true, projects: { select: { status: { select: { value: true } } } }, invoices: { select: { amount_base: true, status: { select: { value: true } } } } } }),
