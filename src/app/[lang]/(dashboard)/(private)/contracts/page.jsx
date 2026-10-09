@@ -10,7 +10,13 @@ import ContractsWorkspace from '@/views/contracts/ContractsWorkspace'
 
 const ContractsPage = async props => {
   const { lang } = await props.params
-  const [dictionary, session, setup, branding] = await Promise.all([getDictionary(lang), getServerSession(authOptions), getCompanySetupRecord(), getBrandingSettings()])
+
+  const [dictionary, session, setup, branding] = await Promise.all([
+    getDictionary(lang),
+    getServerSession(authOptions),
+    getCompanySetupRecord(),
+    getBrandingSettings()
+  ])
 
   const customerPermissions = {
     read: hasAnyPermission(session, ['contracts:read']),
@@ -29,7 +35,8 @@ const ContractsPage = async props => {
       dictionaries={{
         contracts: dictionary.contractsMain,
         invoices: dictionary.contractInvoices,
-        website: dictionary.websiteContracts
+        website: dictionary.websiteContracts,
+        workspace: dictionary.contractWorkspace
       }}
       setup={{ ...setup, company_logo: setup.company_logo || branding.lightLogoUrl || null }}
       permissions={{

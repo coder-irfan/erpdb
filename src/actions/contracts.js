@@ -230,75 +230,76 @@ const validateRelations = async (values, currentContract = null) => {
     ['level', values.level_id, 'CONTRACT_LEVEL', currentContract?.level_id]
   ]
 
-  const [client, lead, manager, contractType, serviceType, template, clauses, setup, ...optionResults] = await Promise.all([
-    values.client_id
-      ? prisma.crmclient.findUnique({
-          where: { id: values.client_id },
-          select: {
-            id: true,
-            company_name: true,
-            primary_contact_name: true,
-            email: true,
-            phone: true,
-            address: true,
-            tax_id: true
-          }
-        })
-      : null,
-    values.lead_id ? prisma.crmlead.findUnique({ where: { id: values.lead_id }, select: { id: true } }) : null,
-    values.account_manager_id
-      ? prisma.hrmstaff.findFirst({
-          where: { id: values.account_manager_id, status: 'ACTIVE' },
-          select: { id: true, first_name: true, last_name: true, email: true, phone: true, position: true }
-        })
-      : null,
-    prisma.option.findFirst({
-      where: {
-        id: values.contract_type_id,
-        category: {
-          in: getContextTypeCategories(values.target_category)
+  const [client, lead, manager, contractType, serviceType, template, clauses, setup, ...optionResults] =
+    await Promise.all([
+      values.client_id
+        ? prisma.crmclient.findUnique({
+            where: { id: values.client_id },
+            select: {
+              id: true,
+              company_name: true,
+              primary_contact_name: true,
+              email: true,
+              phone: true,
+              address: true,
+              tax_id: true
+            }
+          })
+        : null,
+      values.lead_id ? prisma.crmlead.findUnique({ where: { id: values.lead_id }, select: { id: true } }) : null,
+      values.account_manager_id
+        ? prisma.hrmstaff.findFirst({
+            where: { id: values.account_manager_id, status: 'ACTIVE' },
+            select: { id: true, first_name: true, last_name: true, email: true, phone: true, position: true }
+          })
+        : null,
+      prisma.option.findFirst({
+        where: {
+          id: values.contract_type_id,
+          category: {
+            in: getContextTypeCategories(values.target_category)
+          },
+          ...(currentContract?.contract_type_id === values.contract_type_id ? {} : { is_active: true })
         },
-        ...(currentContract?.contract_type_id === values.contract_type_id ? {} : { is_active: true })
-      },
-      select: { id: true, label: true, value: true, description: true, category: true }
-    }),
-    values.service_type_id
-      ? prisma.option.findFirst({
-          where: {
-            id: values.service_type_id,
-            category: 'CONTRACT_SERVICE_TYPE',
-            ...(currentContract?.service_type_id === values.service_type_id ? {} : { is_active: true })
-          },
-          select: { id: true, label: true, value: true, category: true, is_active: true }
-        })
-      : null,
-    values.template_id
-      ? prisma.option.findFirst({
-          where: {
-            id: values.template_id,
-            category: 'CONTRACT_POLICY',
-            ...(currentContract?.template_id === values.template_id ? {} : { is_active: true })
-          },
-          select: { id: true, label: true, value: true, description: true }
-        })
-      : null,
-    values.legal_clause_ids.length
-      ? prisma.option.findMany({
-          where: { id: { in: values.legal_clause_ids }, category: 'CONTRACT_CLAUSE', is_active: true },
-          select: { id: true, label: true, description: true, sort_order: true },
-          orderBy: [{ sort_order: 'asc' }, { label: 'asc' }]
-        })
-      : [],
-    getCompanySetupRecord(),
-    ...categories.map(([, id, category, currentId]) =>
-      id
+        select: { id: true, label: true, value: true, description: true, category: true }
+      }),
+      values.service_type_id
         ? prisma.option.findFirst({
-            where: { id, category, ...(id === currentId ? {} : { is_active: true }) },
+            where: {
+              id: values.service_type_id,
+              category: 'CONTRACT_SERVICE_TYPE',
+              ...(currentContract?.service_type_id === values.service_type_id ? {} : { is_active: true })
+            },
+            select: { id: true, label: true, value: true, category: true, is_active: true }
+          })
+        : null,
+      values.template_id
+        ? prisma.option.findFirst({
+            where: {
+              id: values.template_id,
+              category: 'CONTRACT_POLICY',
+              ...(currentContract?.template_id === values.template_id ? {} : { is_active: true })
+            },
             select: { id: true, label: true, value: true, description: true }
           })
-        : null
-    )
-  ])
+        : null,
+      values.legal_clause_ids.length
+        ? prisma.option.findMany({
+            where: { id: { in: values.legal_clause_ids }, category: 'CONTRACT_CLAUSE', is_active: true },
+            select: { id: true, label: true, description: true, sort_order: true },
+            orderBy: [{ sort_order: 'asc' }, { label: 'asc' }]
+          })
+        : [],
+      getCompanySetupRecord(),
+      ...categories.map(([, id, category, currentId]) =>
+        id
+          ? prisma.option.findFirst({
+              where: { id, category, ...(id === currentId ? {} : { is_active: true }) },
+              select: { id: true, label: true, value: true, description: true }
+            })
+          : null
+      )
+    ])
 
   const statusOption = optionResults[categories.findIndex(([key]) => key === 'status')]
 
@@ -697,7 +698,16 @@ export const getContractFormOptions = async (payload = {}) => {
         }),
         prisma.option.findMany({
           where: {
-            category: { in: ['CONTRACT_TYPE', 'CONTRACT_DURATION', 'CONTRACT_COUNTRY', 'COUNTRY', 'CONTRACT_LEVEL'] },
+            category: {
+              in: [
+                'CONTRACT_TYPE',
+                'CONTRACT_DURATION',
+                'CONTRACT_COUNTRY',
+                'COUNTRY',
+                'CONTRACT_LANGUAGE',
+                'CONTRACT_LEVEL'
+              ]
+            },
             is_active: true
           },
           select: {
@@ -739,7 +749,7 @@ export const getContractFormOptions = async (payload = {}) => {
         leads,
         staff: staff.map(person => ({ ...person, full_name: `${person.first_name} ${person.last_name}`.trim() })),
         options: Object.fromEntries(
-          ['CONTRACT_TYPE', 'CONTRACT_DURATION', 'CONTRACT_COUNTRY', 'COUNTRY', 'CONTRACT_LEVEL']
+          ['CONTRACT_TYPE', 'CONTRACT_DURATION', 'CONTRACT_COUNTRY', 'COUNTRY', 'CONTRACT_LANGUAGE', 'CONTRACT_LEVEL']
             .map(category => [category, options.filter(option => option.category === category)])
             .concat([
               ['CONTRACT_STATUS', statuses],

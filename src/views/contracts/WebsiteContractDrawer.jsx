@@ -15,6 +15,7 @@ import { toast } from 'sonner'
 import CustomTextField from '@core/components/mui/TextField'
 import { createContract, updateContract } from '@/actions/contracts'
 import FormModal from '@/components/dialogs/FormModal'
+import FormSectionCards from '@/components/forms/FormSectionCards'
 import CustomDatePicker from '@/components/inputs/CustomDatePicker'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
 import SearchableSelect from '@/components/ui/SearchableSelect'
@@ -24,7 +25,6 @@ import {
   parseWebsiteContractMetadata,
   serializeWebsiteContractMetadata,
   TECHNOLOGY_ICONS,
-  WEBSITE_LANGUAGES,
   WEBSITE_TECHNOLOGIES
 } from '@/utils/websiteContractMetadata'
 
@@ -53,14 +53,19 @@ const emptyValues = options => ({
   end_date_mode: 'AUTO'
 })
 
-const Section = ({ title, children }) => (
-  <section className='rounded-lg border border-divider p-4'>
-    <Typography variant='subtitle1' className='mb-4 font-semibold'>
-      {title}
-    </Typography>
-    <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>{children}</div>
-  </section>
-)
+const SectionTitle = ({ children }) => children
+
+const compactMultiSelectSx = {
+  '& .MuiAutocomplete-inputRoot': {
+    flexWrap: 'nowrap',
+    overflowX: 'auto',
+    overflowY: 'hidden',
+    scrollbarWidth: 'none'
+  },
+  '& .MuiAutocomplete-inputRoot::-webkit-scrollbar': { display: 'none' },
+  '& .MuiAutocomplete-tag': { flexShrink: 0 },
+  '& .MuiAutocomplete-endAdornment': { flexShrink: 0 }
+}
 
 const WebsiteContractDrawer = ({
   open,
@@ -95,6 +100,12 @@ const WebsiteContractDrawer = ({
   const clientId = useWatch({ control, name: 'client_id' })
   const selectedClient = formOptions.clients.find(client => client.id === clientId)
   const durations = useMemo(() => formOptions.options.CONTRACT_DURATION || [], [formOptions.options.CONTRACT_DURATION])
+
+  const languageOptions = useMemo(
+    () => formOptions.options.CONTRACT_LANGUAGE || [],
+    [formOptions.options.CONTRACT_LANGUAGE]
+  )
+
   const serviceType = formOptions.serviceTypes?.find(option => option.value === 'WEBSITE_DEVELOPMENT')
 
   useEffect(() => {
@@ -139,7 +150,7 @@ const WebsiteContractDrawer = ({
   }, [durationId, durations, endDateMode, setValue, startDate])
 
   const submit = async values => {
-    if (!serviceType) return toast.error('Website Development service type is not configured.')
+    if (!serviceType) return toast.error(w.serviceTypeMissing || 'Website Development service type is not configured.')
 
     let metadata
 
@@ -224,206 +235,222 @@ const WebsiteContractDrawer = ({
           <i className='tabler-x' />
         </IconButton>
       </div>
-      <form className='flex flex-col gap-4 p-5' onSubmit={handleSubmit(submit)} noValidate>
-        <Section title={w.clientAgreement || 'Client & agreement'}>
-          <Controller
-            name='client_id'
-            control={control}
-            render={({ field }) => (
-              <SearchableSelect
-                required
-                label={w.selectClient || 'Select Client'}
-                options={formOptions.clients}
-                value={field.value || ''}
-                onChange={field.onChange}
-                getOptionLabel={item => item.company_name}
-                error={Boolean(errors.client_id)}
-                helperText={errors.client_id?.message}
-              />
-            )}
-          />
-          {text('title', w.contractTitle || 'Contract Title', { required: true })}
-          {selectedClient && (
-            <div className='col-span-12 rounded border border-primary/20 bg-primaryLighter p-3'>
-              <Typography className='font-semibold'>{selectedClient.company_name}</Typography>
-              <Typography variant='body2'>
-                {[selectedClient.primary_contact_name, selectedClient.email, selectedClient.phone]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </Typography>
-              {selectedClient.address && (
-                <Typography variant='caption' color='text.secondary'>
-                  {selectedClient.address}
-                </Typography>
+      <form className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' onSubmit={handleSubmit(submit)} noValidate>
+        <FormSectionCards
+          labels={[
+            w.clientAgreement || 'Client & agreement',
+            w.websiteScope || 'Website scope',
+            w.termFinancials || 'Term & financials',
+            w.notes || 'Notes'
+          ]}
+        >
+          <SectionTitle>{w.clientAgreement || 'Client & agreement'}</SectionTitle>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
+            <Controller
+              name='client_id'
+              control={control}
+              render={({ field }) => (
+                <SearchableSelect
+                  required
+                  label={w.selectClient || 'Select Client'}
+                  options={formOptions.clients}
+                  value={field.value || ''}
+                  onChange={field.onChange}
+                  getOptionLabel={item => item.company_name}
+                  error={Boolean(errors.client_id)}
+                  helperText={errors.client_id?.message}
+                />
               )}
-            </div>
-          )}
-          {select(
-            'contract_type_id',
-            w.agreementType || 'Agreement Type',
-            formOptions.options.CONTRACT_TYPE_CUSTOMER || formOptions.options.CONTRACT_TYPES || []
-          )}
-          {select('template_id', w.template || 'Agreement Template', formOptions.templates || [])}
-          <Controller
-            name='legal_clause_ids'
-            control={control}
-            render={({ field }) => (
-              <SearchableSelect
-                multiple
-                label={w.clauses || 'Legal Clauses'}
-                options={formOptions.clauses || []}
-                value={field.value || []}
-                onChange={field.onChange}
-                getOptionLabel={item => item.label}
-              />
-            )}
-          />
-        </Section>
-        <Section title={w.websiteScope || 'Website scope'}>
-          <Controller
-            name='technologies'
-            control={control}
-            render={({ field }) => (
-              <SearchableSelect
-                multiple
-                freeSolo
-                label={w.technologies || 'Technologies'}
-                options={WEBSITE_TECHNOLOGIES}
-                value={field.value || []}
-                onChange={field.onChange}
-                getOptionLabel={item => item}
-                getOptionValue={item => item}
-                renderOption={(props, item) => (
-                  <li {...props} key={item}>
-                    <Icon icon={TECHNOLOGY_ICONS[item] || 'tabler:code'} className='me-2 text-lg' />
-                    {item}
-                  </li>
+            />
+            {text('title', w.contractTitle || 'Contract Title', { required: true })}
+            {selectedClient && (
+              <div className='form-field-full rounded border border-primary/20 bg-primaryLighter p-3'>
+                <Typography className='font-semibold'>{selectedClient.company_name}</Typography>
+                <Typography variant='body2'>
+                  {[selectedClient.primary_contact_name, selectedClient.email, selectedClient.phone]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </Typography>
+                {selectedClient.address && (
+                  <Typography variant='caption' color='text.secondary'>
+                    {selectedClient.address}
+                  </Typography>
                 )}
-                renderTags={(items, getTagProps) =>
-                  items.map((item, index) => (
-                    <Chip
-                      {...getTagProps({ index })}
-                      key={item}
-                      icon={TECHNOLOGY_ICONS[item] ? <Icon icon={TECHNOLOGY_ICONS[item]} /> : undefined}
-                      label={item}
-                      size='small'
-                    />
-                  ))
-                }
-              />
+              </div>
             )}
-          />
-          {text('page_count', w.pages || 'Number of Pages', { type: 'number', inputProps: { min: 1, step: 1 } })}
-          <Controller
-            name='languages'
-            control={control}
-            render={({ field }) => (
-              <SearchableSelect
-                multiple
-                freeSolo
-                label={w.languages || 'Languages'}
-                options={WEBSITE_LANGUAGES}
-                value={field.value || []}
-                onChange={field.onChange}
-                getOptionLabel={item => item}
-                getOptionValue={item => item}
-              />
+            {select(
+              'contract_type_id',
+              w.agreementType || 'Agreement Type',
+              formOptions.options.CONTRACT_TYPE_CUSTOMER || formOptions.options.CONTRACT_TYPES || []
             )}
-          />
-          {text('host', w.host || 'Host / Provider')}
-          {text('domain', w.domain || 'Domain')}
-        </Section>
-        <Section title={w.termFinancials || 'Term & financials'}>
-          <Controller
-            name='start_date'
-            control={control}
-            render={({ field }) => (
-              <CustomDatePicker
-                required
-                locale={locale}
-                label={w.startDate || 'Start Date'}
-                {...field}
-                error={Boolean(errors.start_date)}
-                helperText={errors.start_date?.message}
-              />
-            )}
-          />
-          <Controller
-            name='contract_duration'
-            control={control}
-            render={({ field }) => (
-              <CustomTextField
-                select
-                required
-                label={w.renewalTerm || 'Renewal Term'}
-                {...field}
-                onChange={event => {
-                  field.onChange(event)
-                  setValue('end_date_mode', 'AUTO')
-                }}
-              >
-                <MenuItem value=''>Select term</MenuItem>
-                {durations.map(item => (
-                  <MenuItem key={item.id} value={item.id}>
-                    {item.label}
-                  </MenuItem>
-                ))}
-              </CustomTextField>
-            )}
-          />
-          <Controller
-            name='end_date'
-            control={control}
-            render={({ field }) => (
-              <CustomDatePicker
-                required
-                locale={locale}
-                label={w.endDate || 'End Date'}
-                {...field}
-                minDate={startDate}
-                onChange={value => {
-                  field.onChange(value)
-                  setValue('end_date_mode', 'MANUAL')
-                }}
-                error={Boolean(errors.end_date)}
-                helperText={
-                  endDateMode === 'MANUAL'
-                    ? 'Manual override'
-                    : errors.end_date?.message || 'Calculated from the renewal term'
-                }
-              />
-            )}
-          />
-          {text('total_amount', w.amount || 'Amount', {
-            required: true,
-            type: 'number',
-            inputProps: { min: 0, step: '0.01' }
-          })}
-          <Controller
-            name='currency'
-            control={control}
-            render={({ field }) => (
-              <CustomTextField select required label={w.currency || 'Currency'} {...field}>
-                {['AFN', 'USD'].map(item => (
-                  <MenuItem key={item} value={item}>
-                    {item}
-                  </MenuItem>
-                ))}
-              </CustomTextField>
-            )}
-          />
-          {text('exchange_rate', w.exchangeRate || 'Exchange Rate', {
-            required: true,
-            type: 'number',
-            inputProps: { min: 0, step: '0.0001' }
-          })}
-          {text('extend_fee', w.extendFee || 'Extend Fee', { type: 'number', inputProps: { min: 0, step: '0.01' } })}
-          {select('status_id', w.status || 'Status', formOptions.options.CONTRACT_STATUS || [])}
-        </Section>
-        <Section title={w.notes || 'Notes'}>
-          {text('note', w.note || 'Note', { multiline: true, minRows: 3, className: 'md:col-span-12' })}
-        </Section>
-        <div className='flex justify-end gap-3'>
+            {select('template_id', w.template || 'Agreement Template', formOptions.templates || [])}
+            <Controller
+              name='legal_clause_ids'
+              control={control}
+              render={({ field }) => (
+                <SearchableSelect
+                  multiple
+                  label={w.clauses || 'Legal Clauses'}
+                  options={formOptions.clauses || []}
+                  value={field.value || []}
+                  onChange={field.onChange}
+                  getOptionLabel={item => item.label}
+                />
+              )}
+            />
+          </div>
+          <SectionTitle>{w.websiteScope || 'Website scope'}</SectionTitle>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
+            <Controller
+              name='technologies'
+              control={control}
+              render={({ field }) => (
+                <SearchableSelect
+                  multiple
+                  forcePopupIcon
+                  label={w.technologies || 'Technologies'}
+                  options={WEBSITE_TECHNOLOGIES}
+                  value={field.value || []}
+                  onChange={field.onChange}
+                  getOptionLabel={item => item}
+                  getOptionValue={item => item}
+                  sx={compactMultiSelectSx}
+                  renderOption={(props, item) => (
+                    <li {...props} key={item}>
+                      <Icon icon={TECHNOLOGY_ICONS[item] || 'tabler:code'} className='me-2 text-lg' />
+                      {item}
+                    </li>
+                  )}
+                  renderTags={(items, getTagProps) =>
+                    items.map((item, index) => (
+                      <Chip
+                        {...getTagProps({ index })}
+                        key={item}
+                        icon={TECHNOLOGY_ICONS[item] ? <Icon icon={TECHNOLOGY_ICONS[item]} /> : undefined}
+                        label={item}
+                        size='small'
+                      />
+                    ))
+                  }
+                />
+              )}
+            />
+            {text('page_count', w.pages || 'Number of Pages', { type: 'number', inputProps: { min: 1, step: 1 } })}
+            <Controller
+              name='languages'
+              control={control}
+              render={({ field }) => (
+                <SearchableSelect
+                  multiple
+                  forcePopupIcon
+                  label={w.languages || 'Languages'}
+                  options={languageOptions}
+                  value={field.value || []}
+                  onChange={field.onChange}
+                  getOptionLabel={item => item.label}
+                  getOptionValue={item => item.label}
+                  noOptionsText={w.noLanguages || 'No active languages have been configured.'}
+                  sx={compactMultiSelectSx}
+                />
+              )}
+            />
+            {text('host', w.host || 'Host / Provider')}
+            {text('domain', w.domain || 'Domain')}
+          </div>
+          <SectionTitle>{w.termFinancials || 'Term & financials'}</SectionTitle>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
+            <Controller
+              name='start_date'
+              control={control}
+              render={({ field }) => (
+                <CustomDatePicker
+                  required
+                  locale={locale}
+                  label={w.startDate || 'Start Date'}
+                  {...field}
+                  error={Boolean(errors.start_date)}
+                  helperText={errors.start_date?.message}
+                />
+              )}
+            />
+            <Controller
+              name='contract_duration'
+              control={control}
+              render={({ field }) => (
+                <CustomTextField
+                  select
+                  required
+                  label={w.renewalTerm || 'Renewal Term'}
+                  {...field}
+                  onChange={event => {
+                    field.onChange(event)
+                    setValue('end_date_mode', 'AUTO')
+                  }}
+                >
+                  <MenuItem value=''>{w.selectTerm || 'Select term'}</MenuItem>
+                  {durations.map(item => (
+                    <MenuItem key={item.id} value={item.id}>
+                      {item.label}
+                    </MenuItem>
+                  ))}
+                </CustomTextField>
+              )}
+            />
+            <Controller
+              name='end_date'
+              control={control}
+              render={({ field }) => (
+                <CustomDatePicker
+                  required
+                  locale={locale}
+                  label={w.endDate || 'End Date'}
+                  {...field}
+                  minDate={startDate}
+                  onChange={value => {
+                    field.onChange(value)
+                    setValue('end_date_mode', 'MANUAL')
+                  }}
+                  error={Boolean(errors.end_date)}
+                  helperText={
+                    endDateMode === 'MANUAL'
+                      ? w.manualOverride || 'Manual override'
+                      : errors.end_date?.message || w.calculatedEndDate || 'Calculated from the renewal term'
+                  }
+                />
+              )}
+            />
+            {text('total_amount', w.amount || 'Amount', {
+              required: true,
+              type: 'number',
+              inputProps: { min: 0, step: '0.01' }
+            })}
+            <Controller
+              name='currency'
+              control={control}
+              render={({ field }) => (
+                <CustomTextField select required label={w.currency || 'Currency'} {...field}>
+                  {['AFN', 'USD'].map(item => (
+                    <MenuItem key={item} value={item}>
+                      {item}
+                    </MenuItem>
+                  ))}
+                </CustomTextField>
+              )}
+            />
+            {text('exchange_rate', w.exchangeRate || 'Exchange Rate', {
+              required: true,
+              type: 'number',
+              inputProps: { min: 0, step: '0.0001' }
+            })}
+            {text('extend_fee', w.extendFee || 'Extend Fee', { type: 'number', inputProps: { min: 0, step: '0.01' } })}
+            {select('status_id', w.status || 'Status', formOptions.options.CONTRACT_STATUS || [])}
+          </div>
+          <SectionTitle>{w.notes || 'Notes'}</SectionTitle>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12'>
+            {text('note', w.note || 'Note', { multiline: true, minRows: 3 })}
+          </div>
+        </FormSectionCards>
+        <div className='form-surface-actions -mx-5 -mb-5 mt-auto flex justify-end gap-3 px-5 pt-5'>
           <Button variant='tonal' color='secondary' onClick={onClose} disabled={isSubmitting}>
             {w.cancel || 'Cancel'}
           </Button>

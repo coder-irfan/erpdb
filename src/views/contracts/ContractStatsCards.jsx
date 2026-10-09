@@ -46,25 +46,25 @@ const ContractStatsCards = ({ summary, locale, currency, dictionary, variant = '
 
   const otherCards = [
     {
-      label: 'Total Contracts',
+      label: dictionary.kpis.total,
       value: summary.totalCount || 0,
       icon: 'tabler-files',
       tone: 'primary'
     },
     {
-      label: 'Active',
+      label: dictionary.tabs.active,
       value: summary.activeCount,
       icon: 'tabler-file-check',
       tone: 'success'
     },
     {
-      label: 'Expiring Soon',
+      label: dictionary.kpis.expiring,
       value: summary.expiringCount,
       icon: 'tabler-clock-exclamation',
       tone: 'warning'
     },
     {
-      label: 'Total Value',
+      label: dictionary.kpis.totalValue,
       value: formatCurrency(toFiniteNumber(summary.totalValue), locale, currency),
       icon: 'tabler-cash',
       tone: 'info'
@@ -72,15 +72,25 @@ const ContractStatsCards = ({ summary, locale, currency, dictionary, variant = '
   ]
 
   const overviewCards = [
-    { label: 'Total Active Contracts', value: summary.activeCount, icon: 'tabler-file-check', tone: 'success' },
+    { label: dictionary.kpis.active, value: summary.activeCount, icon: 'tabler-file-check', tone: 'success' },
     {
-      label: 'Total Contract Value',
+      label: dictionary.kpis.totalValue,
       value: formatCurrency(toFiniteNumber(summary.totalValue), locale, currency),
       icon: 'tabler-cash',
       tone: 'primary'
     },
-    { label: 'Expiring Soon', value: summary.expiringCount, icon: 'tabler-clock-exclamation', tone: 'warning' },
-    { label: 'Pending Approvals', value: summary.draftCount, icon: 'tabler-file-description', tone: 'info' }
+    {
+      label: dictionary.kpis.expiring,
+      value: summary.expiringCount,
+      icon: 'tabler-clock-exclamation',
+      tone: 'warning'
+    },
+    {
+      label: dictionary.kpis.pendingApprovals,
+      value: summary.draftCount,
+      icon: 'tabler-file-description',
+      tone: 'info'
+    }
   ]
 
   const websiteCards = [

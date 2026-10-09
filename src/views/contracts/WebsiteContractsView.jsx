@@ -35,7 +35,13 @@ const EMPTY_OPTIONS = {
   templates: [],
   clauses: [],
   serviceTypes: [],
-  options: { CONTRACT_TYPES: [], CONTRACT_TYPE_CUSTOMER: [], CONTRACT_DURATION: [], CONTRACT_STATUS: [] },
+  options: {
+    CONTRACT_TYPES: [],
+    CONTRACT_TYPE_CUSTOMER: [],
+    CONTRACT_DURATION: [],
+    CONTRACT_LANGUAGE: [],
+    CONTRACT_STATUS: []
+  },
   baseCurrency: 'AFN',
   exchangeRate: '65'
 }
@@ -286,7 +292,7 @@ const WebsiteContractsView = ({
         </CardContent>
         {!serviceTypeId && !loading ? (
           <CardContent className='text-error'>
-            The WEBSITE_DEVELOPMENT service option is missing. Apply the additive contracts migration and seed.
+            {websiteDictionary.serviceTypeMissing || 'Website Development service type is not configured.'}
           </CardContent>
         ) : (
           <WebsiteContractsTable

@@ -114,7 +114,7 @@
     "contractManagement": "مدیریت قرارداد",
     "financeManagement": "مدیریت مالی",
     "contractOptions": "شرایط و بندها",
-    "contractCountries": "کشورها",
+    "contractCountries": "کشورها و زبان‌ها",
     "contractList": "مشتریان",
     "contractInvoices": "صورت‌حساب‌ها",
     "crmLeads": "سرنخ‌ها",
@@ -2340,7 +2340,8 @@
       }
     },
     "contractCountries": {
-      "title": "کشورهای قرارداد",
+      "title": "کشورها و زبان‌ها",
+      "sectionTitle": "کشورها",
       "description": "کشورهای قابل استفاده برای فروشندگان و طرف‌های خارجی را مدیریت کنید.",
       "add": "افزودن کشور",
       "addTitle": "ایجاد کشور",
@@ -2352,6 +2353,22 @@
       "deleteDescription": "این کشور حذف شود؟ کشورهای استفاده‌شده در قرارداد قابل حذف نیستند.",
       "fields": {
         "name": "نام کشور",
+        "description": "توضیحات"
+      }
+    },
+    "contractLanguages": {
+      "sectionTitle": "زبان‌ها",
+      "description": "زبان‌های قابل استفاده برای خدمات و تحویل‌دادنی‌های قرارداد را مدیریت کنید.",
+      "add": "افزودن زبان",
+      "addTitle": "ایجاد زبان",
+      "editTitle": "ویرایش زبان",
+      "searchPlaceholder": "جستجوی زبان یا توضیحات",
+      "emptyTitle": "زبانی یافت نشد",
+      "emptyDescription": "اولین زبان قابل استفاده در قراردادها را اضافه کنید.",
+      "deleteTitle": "حذف زبان",
+      "deleteDescription": "این زبان حذف شود؟ قراردادهای موجود مقدار زبان ذخیره‌شده خود را حفظ می‌کنند.",
+      "fields": {
+        "name": "نام زبان",
         "description": "توضیحات"
       }
     },
@@ -2984,6 +3001,9 @@
       "expiring": "در حال انقضا (۳۰ روز)",
       "monthlyRevenue": "درآمد ماهانه فعال",
       "drafts": "قراردادهای پیش‌نویس / در انتظار",
+      "total": "همه قراردادها",
+      "totalValue": "ارزش کل قراردادها",
+      "pendingApprovals": "در انتظار تأیید",
       "baseCurrency": "جمع به {currency}",
       "awaiting": "در انتظار امضا یا تأیید"
     },
@@ -3038,6 +3058,7 @@
       "edit": "ویرایش",
       "view": "مشاهده",
       "printDocument": "چاپ سند",
+      "printReport": "چاپ گزارش",
       "delete": "حذف",
       "cancel": "لغو",
       "runAudit": "بررسی انقضا",
@@ -3223,6 +3244,19 @@
       "terminationReasonRequired": "پیش از فسخ قرارداد، دلیل فسخ را وارد کنید."
     }
   },
+  "contractWorkspace": {
+    "overview": "نمای کلی",
+    "website-development": "توسعه وب‌سایت",
+    "graphic-design": "طراحی گرافیک",
+    "hosting-domain": "هاست و دامنه",
+    "database": "دیتابیس",
+    "clients": "مشتریان",
+    "others": "سایر",
+    "expiring": "در حال انقضا",
+    "invoices": "صورت‌حساب‌ها",
+    "tabsLabel": "فضای کاری قراردادها",
+    "servicePlaceholder": "فضای کاری خدمت آماده است. فیلدها و جریان‌های کاری اختصاصی در مرحله بعد افزوده می‌شوند."
+  },
   "websiteContracts": {
     "add": "افزودن قرارداد وب",
     "newTitle": "قرارداد جدید توسعه وب‌سایت",
@@ -3251,6 +3285,11 @@
     "extendFee": "هزینه تمدید",
     "status": "وضعیت",
     "note": "یادداشت",
+    "selectTerm": "مدت را انتخاب کنید",
+    "manualOverride": "تغییر دستی",
+    "calculatedEndDate": "بر اساس مدت تمدید محاسبه شده است",
+    "noLanguages": "هیچ زبان فعالی پیکربندی نشده است.",
+    "serviceTypeMissing": "نوع خدمت توسعه وب‌سایت پیکربندی نشده است.",
     "save": "ذخیره قرارداد",
     "saving": "در حال ذخیره…",
     "cancel": "لغو",
@@ -3266,6 +3305,11 @@
     "hostDomain": "هاست و دامنه",
     "financials": "امور مالی",
     "statusExpiration": "وضعیت و انقضا",
+    "term": "مدت",
+    "pagesSuffix": "صفحه",
+    "extension": "تمدید",
+    "daysExpired": "{days} روز گذشته",
+    "daysLeft": "{days} روز باقی مانده",
     "emptyTitle": "قرارداد وبی موجود نیست",
     "emptyDescription": "اولین قرارداد توسعه وب‌سایت را ایجاد کنید."
   },

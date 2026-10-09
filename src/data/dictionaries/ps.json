@@ -114,7 +114,7 @@
     "contractManagement": "د قرارداد اداره",
     "financeManagement": "مالي مدیریت",
     "contractOptions": "شرطونه او مادې",
-    "contractCountries": "هېوادونه",
+    "contractCountries": "هېوادونه او ژبې",
     "contractList": "قراردادونه",
     "contractInvoices": "صورتحسابونه",
     "crmLeads": "احتمالي پېرېدونکي",
@@ -2340,7 +2340,8 @@
       }
     },
     "contractCountries": {
-      "title": "د قرارداد هېوادونه",
+      "title": "هېوادونه او ژبې",
+      "sectionTitle": "هېوادونه",
       "description": "د پلورونکو او بهرنیو قراردادي اړخونو لپاره هېوادونه اداره کړئ.",
       "add": "هېواد زیات کړئ",
       "addTitle": "هېواد جوړ کړئ",
@@ -2352,6 +2353,22 @@
       "deleteDescription": "دا هېواد ړنګ شي؟ په قرارداد کې کارول شوي هېوادونه نه ړنګېږي.",
       "fields": {
         "name": "د هېواد نوم",
+        "description": "تشریح"
+      }
+    },
+    "contractLanguages": {
+      "sectionTitle": "ژبې",
+      "description": "د خدمتونو او قرارداد سپارلو لپاره شته ژبې اداره کړئ.",
+      "add": "ژبه زیاته کړئ",
+      "addTitle": "ژبه جوړه کړئ",
+      "editTitle": "ژبه سمه کړئ",
+      "searchPlaceholder": "ژبه یا تشریح ولټوئ",
+      "emptyTitle": "ژبه ونه موندل شوه",
+      "emptyDescription": "د قراردادونو لپاره لومړۍ شته ژبه زیاته کړئ.",
+      "deleteTitle": "ژبه ړنګه کړئ",
+      "deleteDescription": "دا ژبه ړنګه شي؟ اوسني قراردادونه خپله خوندي شوې ژبه ساتي.",
+      "fields": {
+        "name": "د ژبې نوم",
         "description": "تشریح"
       }
     },
@@ -2984,6 +3001,9 @@
       "expiring": "ژر پای ته رسېدونکي (۳۰ ورځې)",
       "monthlyRevenue": "میاشتنی فعال عاید",
       "drafts": "مسوده / منتظر قراردادونه",
+      "total": "ټول قراردادونه",
+      "totalValue": "د قراردادونو ټول ارزښت",
+      "pendingApprovals": "د تایید په انتظار",
       "baseCurrency": "په {currency} کې مجموعه",
       "awaiting": "د لاسلیک یا تایید په تمه"
     },
@@ -3038,6 +3058,7 @@
       "edit": "سمون",
       "view": "کتل",
       "printDocument": "سند چاپول",
+      "printReport": "راپور چاپول",
       "delete": "ړنګول",
       "cancel": "لغوه",
       "runAudit": "د پای نېټه وګورئ",
@@ -3223,6 +3244,19 @@
       "terminationReasonRequired": "د قرارداد له ختمولو مخکې دلیل ولیکئ."
     }
   },
+  "contractWorkspace": {
+    "overview": "عمومي کتنه",
+    "website-development": "وېب پراختیا",
+    "graphic-design": "ګرافیک ډیزاین",
+    "hosting-domain": "هوسټ او ډومېن",
+    "database": "ډیټابیس",
+    "clients": "پېرودونکي",
+    "others": "نور",
+    "expiring": "ژر پای ته رسېږي",
+    "invoices": "صورت‌حسابونه",
+    "tabsLabel": "د قراردادونو کاري فضا",
+    "servicePlaceholder": "د خدمت کاري فضا چمتو ده. ځانګړي ډګرونه او کاري بهیرونه به په راتلونکې مرحله کې ورزیات شي."
+  },
   "websiteContracts": {
     "add": "د وېب قرارداد زیاتول",
     "newTitle": "د وېب‌سایټ پراختیا نوی قرارداد",
@@ -3251,6 +3285,11 @@
     "extendFee": "د غځولو فیس",
     "status": "حالت",
     "note": "یادښت",
+    "selectTerm": "موده وټاکئ",
+    "manualOverride": "لاسي بدلون",
+    "calculatedEndDate": "د نوي کولو له مودې محاسبه شوې",
+    "noLanguages": "هیڅ فعاله ژبه نه ده تنظیم شوې.",
+    "serviceTypeMissing": "د وېب‌سایټ پراختیا خدمت ډول نه دی تنظیم شوی.",
     "save": "قرارداد خوندي کړئ",
     "saving": "خوندي کېږي…",
     "cancel": "لغوه",
@@ -3266,6 +3305,11 @@
     "hostDomain": "هوسټ او ډومېن",
     "financials": "مالي چارې",
     "statusExpiration": "حالت او پای",
+    "term": "موده",
+    "pagesSuffix": "پاڼې",
+    "extension": "غځول",
+    "daysExpired": "{days} ورځې تېرې شوې",
+    "daysLeft": "{days} ورځې پاتې",
     "emptyTitle": "د وېب قرارداد نشته",
     "emptyDescription": "د وېب‌سایټ پراختیا لومړی قرارداد جوړ کړئ."
   },

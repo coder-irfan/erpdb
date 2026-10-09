@@ -230,6 +230,14 @@ const contractCountries = [
   { label: 'United States', value: 'UNITED_STATES', sort_order: 2 }
 ]
 
+const contractLanguages = [
+  { label: 'English', value: 'ENGLISH', sort_order: 1, is_default: true },
+  { label: 'Dari', value: 'DARI', sort_order: 2 },
+  { label: 'Pashto', value: 'PASHTO', sort_order: 3 },
+  { label: 'Arabic', value: 'ARABIC', sort_order: 4 },
+  { label: 'Urdu', value: 'URDU', sort_order: 5 }
+]
+
 const contractLevels = [
   { label: 'Standard', value: 'STANDARD', sort_order: 1, is_default: true },
   { label: 'Premium', value: 'PREMIUM', sort_order: 2 },
@@ -424,6 +432,14 @@ const main = async () => {
           where: { category_value: { category: 'COUNTRY', value: country.value } },
           update: { ...country, is_active: true },
           create: { category: 'COUNTRY', ...country, is_active: true }
+        })
+      }
+
+      for (const language of contractLanguages) {
+        await transaction.option.upsert({
+          where: { category_value: { category: 'CONTRACT_LANGUAGE', value: language.value } },
+          update: { ...language, is_active: true },
+          create: { category: 'CONTRACT_LANGUAGE', ...language, is_active: true }
         })
       }
 

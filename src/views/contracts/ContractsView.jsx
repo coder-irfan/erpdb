@@ -430,7 +430,7 @@ const ContractsView = ({
             {reportAction}
             {enableReport && canPrint && (
               <Button variant='tonal' color='secondary' startIcon={<i className='tabler-printer' />} onClick={openReport}>
-                Print Report
+                {dictionary.actions.printReport}
               </Button>
             )}
             {canCreate && (

@@ -107,20 +107,21 @@ const WebsiteContractsTable = ({
         )}
         renderMobileActions={actions}
         mobileMetadata={[
-          { id: 'client', label: 'Client', render: row => row.client.company_name },
+          { id: 'client', label: w.client || 'Client', render: row => row.client.company_name },
           {
             id: 'scope',
-            label: 'Scope',
-            render: row => `${parseWebsiteContractMetadata(row.service_metadata).pageCount || '—'} pages`
+            label: w.scope || 'Scope',
+            render: row =>
+              `${parseWebsiteContractMetadata(row.service_metadata).pageCount || '—'} ${w.pagesSuffix || 'Pages'}`
           },
           {
             id: 'term',
-            label: 'Term',
+            label: w.term || 'Term',
             render: row => `${formatDisplayDate(row.start_date, locale)} — ${formatDisplayDate(row.end_date, locale)}`
           },
           {
             id: 'domain',
-            label: 'Domain',
+            label: w.domain || 'Domain',
             render: row => parseWebsiteContractMetadata(row.service_metadata).domain || '—'
           }
         ]}
@@ -197,7 +198,7 @@ const WebsiteContractsTable = ({
                         <Chip
                           size='small'
                           variant='tonal'
-                          label={metadata.pageCount ? `${metadata.pageCount} Pages` : '—'}
+                          label={metadata.pageCount ? `${metadata.pageCount} ${w.pagesSuffix || 'Pages'}` : '—'}
                         />
                         <div className='mt-1 flex flex-wrap gap-1'>
                           {metadata.languages.map(language => (
@@ -232,7 +233,7 @@ const WebsiteContractsTable = ({
                         />
                         {metadata.extendFee && (
                           <Typography variant='caption' color='text.secondary'>
-                            Extension: {metadata.extendFee} {contract.currency}
+                            {w.extension || 'Extension'}: {metadata.extendFee} {contract.currency}
                           </Typography>
                         )}
                       </td>
@@ -250,8 +251,11 @@ const WebsiteContractsTable = ({
                         >
                           {formatDisplayDate(contract.end_date, locale)} ·{' '}
                           {contract.remaining_days < 0
-                            ? `${Math.abs(contract.remaining_days)} days expired`
-                            : `${contract.remaining_days} days left`}
+                            ? (w.daysExpired || '{days} days expired').replace(
+                                '{days}',
+                                Math.abs(contract.remaining_days)
+                              )
+                            : (w.daysLeft || '{days} days left').replace('{days}', contract.remaining_days)}
                         </Typography>
                       </td>
                       <td className='text-end'>{actions(contract)}</td>

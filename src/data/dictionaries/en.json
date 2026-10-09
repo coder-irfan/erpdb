@@ -114,7 +114,7 @@
     "contractManagement": "Contract Management",
     "financeManagement": "Finance Management",
     "contractOptions": "Terms & Clauses",
-    "contractCountries": "Countries",
+    "contractCountries": "Countries & Languages",
     "contractList": "Clients",
     "otherContracts": "Others",
     "contractTypes": "Contract Types",
@@ -2356,7 +2356,8 @@
       }
     },
     "contractCountries": {
-      "title": "Contract Countries",
+      "title": "Countries & Languages",
+      "sectionTitle": "Countries",
       "description": "Maintain countries available for vendors and external contract parties.",
       "add": "Add Country",
       "addTitle": "Create Country",
@@ -2368,6 +2369,22 @@
       "deleteDescription": "Delete this country? Countries already used by contracts cannot be removed.",
       "fields": {
         "name": "Country Name",
+        "description": "Description"
+      }
+    },
+    "contractLanguages": {
+      "sectionTitle": "Languages",
+      "description": "Maintain the languages available for service contract deliverables.",
+      "add": "Add Language",
+      "addTitle": "Create Language",
+      "editTitle": "Edit Language",
+      "searchPlaceholder": "Search languages or descriptions",
+      "emptyTitle": "No Languages Found",
+      "emptyDescription": "Add the first language available for contracts.",
+      "deleteTitle": "Delete Language",
+      "deleteDescription": "Delete this language? Existing contracts keep their saved language values.",
+      "fields": {
+        "name": "Language Name",
         "description": "Description"
       }
     },
@@ -3000,6 +3017,9 @@
       "expiring": "Expiring Soon (30 Days)",
       "monthlyRevenue": "Monthly Active Revenue",
       "drafts": "Draft / Pending Contracts",
+      "total": "Total Contracts",
+      "totalValue": "Total Contract Value",
+      "pendingApprovals": "Pending Approvals",
       "baseCurrency": "Aggregated in {currency}",
       "awaiting": "Awaiting signature or approval"
     },
@@ -3054,6 +3074,7 @@
       "edit": "Edit",
       "view": "View",
       "printDocument": "Print Document",
+      "printReport": "Print Report",
       "delete": "Delete",
       "cancel": "Cancel",
       "runAudit": "Run Expiration Check",
@@ -3239,6 +3260,19 @@
       "terminationReasonRequired": "Enter a termination reason before terminating this contract."
     }
   },
+  "contractWorkspace": {
+    "overview": "Overview",
+    "website-development": "Website Dev",
+    "graphic-design": "Graphic Design",
+    "hosting-domain": "Hosting & Domain",
+    "database": "Database",
+    "clients": "Clients",
+    "others": "Others",
+    "expiring": "Expiring Soon",
+    "invoices": "Invoices",
+    "tabsLabel": "Contracts workspace",
+    "servicePlaceholder": "The service workspace is ready. Service-specific fields and workflows will be added in a later step."
+  },
   "websiteContracts": {
     "add": "Add Web Contract",
     "newTitle": "New Website Contract",
@@ -3267,6 +3301,11 @@
     "extendFee": "Extend Fee",
     "status": "Status",
     "note": "Note",
+    "selectTerm": "Select term",
+    "manualOverride": "Manual override",
+    "calculatedEndDate": "Calculated from the renewal term",
+    "noLanguages": "No active languages have been configured.",
+    "serviceTypeMissing": "Website Development service type is not configured.",
     "save": "Save Contract",
     "saving": "Saving…",
     "cancel": "Cancel",
@@ -3282,6 +3321,11 @@
     "hostDomain": "Host & Domain",
     "financials": "Financials",
     "statusExpiration": "Status & Expiration",
+    "term": "Term",
+    "pagesSuffix": "Pages",
+    "extension": "Extension",
+    "daysExpired": "{days} days expired",
+    "daysLeft": "{days} days left",
     "emptyTitle": "No website contracts",
     "emptyDescription": "Create the first Website Development contract."
   },
