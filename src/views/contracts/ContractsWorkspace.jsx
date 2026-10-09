@@ -21,8 +21,8 @@ const TAB_STYLES = [
   ['tabler-brush', 'var(--mui-palette-secondary-main)', 'var(--mui-palette-secondary-contrastText)'],
   ['tabler-server', 'var(--mui-palette-warning-main)', 'var(--mui-palette-warning-contrastText)'],
   ['tabler-database', 'var(--mui-palette-success-main)', 'var(--mui-palette-success-contrastText)'],
-  ['tabler-building-store', 'var(--mui-palette-error-main)', 'var(--mui-palette-error-contrastText)'],
-  ['tabler-clock-exclamation', '#7C3AED', '#FFFFFF'],
+  ['tabler-building-store', '#7C3AED', '#FFFFFF'],
+  ['tabler-clock-exclamation', 'var(--mui-palette-error-main)', 'var(--mui-palette-error-contrastText)'],
   ['tabler-receipt', '#0891B2', '#FFFFFF']
 ]
 
@@ -91,7 +91,7 @@ const ContractsWorkspace = ({ locale, mode, dictionaries, setup, permissions }) 
   }
 
   const tabNavigation = (
-    <div className='no-scrollbar overflow-x-auto rounded-lg border border-divider bg-backgroundPaper p-2 shadow-sm'>
+    <div className='no-scrollbar overflow-x-auto'>
       <nav className='flex w-max min-w-full gap-2 scroll-smooth' aria-label={labels.tabsLabel}>
         {availableTabs.map((tab, index) => {
           const selected = tab === activeTab

@@ -73,7 +73,7 @@ const CrmWorkspace = ({ locale, currencyCode, dictionary, moduleDictionaries, pe
   }, [activeTab, pathname, requestedTab, router, searchParams])
 
   const tabNavigation = (
-    <div className='no-scrollbar overflow-x-auto rounded-lg border border-divider bg-backgroundPaper p-2 shadow-sm'>
+    <div className='no-scrollbar overflow-x-auto'>
       <nav className='flex w-max min-w-full gap-2' aria-label={dictionary.tabsLabel}>
         {availableTabs.map(item => {
           const selected = activeTab === item.key
