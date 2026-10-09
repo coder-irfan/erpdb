@@ -3,6 +3,7 @@ import sanitizeHtml from 'sanitize-html'
 import { safeParse } from 'valibot'
 
 import { authorizeAction } from '@/libs/actionAuthorization'
+import { getCrmDateRange } from '@/libs/crmDateRange'
 import { SYSTEM_STATUS_VALUES } from '@/data/systemStatuses'
 import { getCompanySetupRecord } from '@/libs/companySetup'
 import {
@@ -50,6 +51,7 @@ export async function GET(request) {
   const statusId = params.get('status_id') || ''
   const sourceId = params.get('source_id') || ''
   const assignedToId = params.get('assigned_to_id') || ''
+  const dateRange = getCrmDateRange(params.get('date_range') || 'ALL', params.get('start_date') || '', params.get('end_date') || '')
   const page = Math.max(1, Number.parseInt(params.get('page') || '1', 10) || 1)
   const requestedLimit = Number.parseInt(params.get('limit') || '10', 10) || 10
   const limit = view === 'kanban' ? MAX_PAGE_SIZE : Math.min(MAX_PAGE_SIZE, Math.max(1, requestedLimit))
@@ -58,6 +60,7 @@ export async function GET(request) {
     ...(statusId && { status_id: statusId }),
     ...(sourceId && { source_id: sourceId }),
     ...(assignedToId && { assigned_to_id: assignedToId }),
+    ...(dateRange && { created_at: dateRange }),
     ...(search && {
       OR: [
         { title: { contains: search } },

@@ -1437,7 +1437,17 @@
       "status": "وضعیت",
       "allStatuses": "همه وضعیت‌ها",
       "assigned": "کارمند مسئول",
-      "allStaff": "همه کارمندان"
+      "allStaff": "همه کارمندان",
+      "dateRange": "تاریخ ایجاد",
+      "fromDate": "از تاریخ",
+      "toDate": "تا تاریخ"
+    },
+    "ranges": {
+      "TODAY": "امروز",
+      "LAST_7_DAYS": "۷ روز گذشته",
+      "LAST_30_DAYS": "۳۰ روز گذشته",
+      "ALL": "همه تاریخ‌ها",
+      "CUSTOM": "دلخواه"
     },
     "views": {
       "table": "جدول",
@@ -1602,13 +1612,16 @@
       "allHosts": "همه میزبان‌ها",
       "status": "وضعیت",
       "allStatuses": "همه وضعیت‌ها",
-      "dateRange": "تاریخ بازدید"
+      "dateRange": "تاریخ بازدید",
+      "fromDate": "از تاریخ",
+      "toDate": "تا تاریخ"
     },
     "ranges": {
       "TODAY": "امروز",
       "LAST_7_DAYS": "۷ روز گذشته",
       "LAST_30_DAYS": "۳۰ روز گذشته",
-      "ALL": "همه تاریخ‌ها"
+      "ALL": "همه تاریخ‌ها",
+      "CUSTOM": "دلخواه"
     },
     "table": {
       "visitor": "اطلاعات بازدیدکننده",
@@ -1663,7 +1676,8 @@
       "save": "ذخیره تغییرات",
       "checkin": "ثبت ورود",
       "saving": "در حال ذخیره...",
-      "converting": "در حال تبدیل..."
+      "converting": "در حال تبدیل...",
+      "print": "چاپ"
     },
     "tabs": {
       "general": "اطلاعات بازدیدکننده",
@@ -1677,6 +1691,19 @@
       "activityTitle": "تبدیل بازدیدکننده به سرنخ",
       "activityDescription": "این فرصت از سابقه بازدید پذیرش ایجاد شده است.",
       "note": "تبدیل‌شده به سرنخ: {title}"
+    },
+    "print": {
+      "title": "گزارش بازدیدکنندگان",
+      "downloadPdf": "دریافت PDF",
+      "preparingPdf": "در حال آماده‌سازی PDF…",
+      "reportPeriod": "بازه تاریخ بازدید",
+      "activeFilters": "فلترهای فعال",
+      "allRecords": "همه سوابق",
+      "generated": "تاریخ صدور",
+      "totalRecords": "مجموع سوابق",
+      "page": "صفحه",
+      "of": "از",
+      "noRecords": "هیچ سابقه بازدیدی با فلترهای فعلی مطابقت ندارد."
     },
     "empty": {
       "title": "سابقه بازدید یافت نشد",
@@ -1727,7 +1754,17 @@
       "manager": "مسئول حساب",
       "allManagers": "همه مسئولان حساب",
       "status": "وضعیت",
-      "allStatuses": "همه وضعیت‌ها"
+      "allStatuses": "همه وضعیت‌ها",
+      "dateRange": "تاریخ ایجاد",
+      "fromDate": "از تاریخ",
+      "toDate": "تا تاریخ"
+    },
+    "ranges": {
+      "TODAY": "امروز",
+      "LAST_7_DAYS": "۷ روز گذشته",
+      "LAST_30_DAYS": "۳۰ روز گذشته",
+      "ALL": "همه تاریخ‌ها",
+      "CUSTOM": "دلخواه"
     },
     "table": {
       "company": "شرکت و شخص تماس",

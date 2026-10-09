@@ -2,13 +2,13 @@ import sanitizeHtml from 'sanitize-html'
 import { safeParse } from 'valibot'
 
 import { authorizeAction } from '@/libs/actionAuthorization'
+import { getCrmDateRange } from '@/libs/crmDateRange'
 import { CRM_VISITOR_CREATE_PERMISSIONS, CRM_VISITOR_READ_PERMISSIONS, normalizeVisitor, visitorInclude } from '@/libs/crmVisitors'
 import { prisma } from '@/libs/prisma'
 import { createVisitorSchema } from '@/schemas/crm/visitors'
 import { getDictionary } from '@/utils/getDictionary'
 
 const MAX_PAGE_SIZE = 100
-const DAY_MS = 86_400_000
 const localeFrom = value => (['en', 'fa', 'ps'].includes(value) ? value : 'en')
 const cleanText = value => sanitizeHtml(value || '', { allowedTags: [], allowedAttributes: {} }).trim()
 const errorResponse = (error, status, code) => Response.json({ success: false, error, code }, { status })
@@ -20,24 +20,6 @@ const getContext = async (request, permissions) => {
   return { authorization, dictionary: dictionary.crmVisitors }
 }
 
-const getDateRange = value => {
-  const now = new Date()
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-
-  if (!value || value === 'TODAY') return { gte: today, lt: new Date(today.getTime() + DAY_MS) }
-  if (value === 'ALL') return undefined
-  if (value === 'LAST_7_DAYS') return { gte: new Date(today.getTime() - 6 * DAY_MS), lt: new Date(today.getTime() + DAY_MS) }
-  if (value === 'LAST_30_DAYS') return { gte: new Date(today.getTime() - 29 * DAY_MS), lt: new Date(today.getTime() + DAY_MS) }
-
-  const [startValue, endValue] = value.split(',')
-  const start = new Date(startValue)
-  const end = new Date(endValue || startValue)
-
-  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return { gte: today, lt: new Date(today.getTime() + DAY_MS) }
-
-  return { gte: new Date(start.getFullYear(), start.getMonth(), start.getDate()), lt: new Date(end.getFullYear(), end.getMonth(), end.getDate() + 1) }
-}
-
 export async function GET(request) {
   const { authorization, dictionary } = await getContext(request, CRM_VISITOR_READ_PERMISSIONS)
 
@@ -47,7 +29,8 @@ export async function GET(request) {
   const search = (params.get('search') || '').trim()
   const hostStaffId = params.get('host_staff_id') || ''
   const status = ['CHECKED_IN', 'COMPLETED'].includes(params.get('status')) ? params.get('status') : ''
-  const dateRange = getDateRange(params.get('date_range') || 'TODAY')
+  const dateRange = getCrmDateRange(params.get('date_range') || 'TODAY', params.get('start_date') || '', params.get('end_date') || '')
+  const reportMode = params.get('report') === 'true'
   const page = Math.max(1, Number.parseInt(params.get('page') || '1', 10) || 1)
   const limit = Math.min(MAX_PAGE_SIZE, Math.max(1, Number.parseInt(params.get('limit') || '10', 10) || 10))
 
@@ -57,13 +40,16 @@ export async function GET(request) {
   }
 
   const where = { ...sharedWhere, ...(status && { status }), ...(dateRange && { visited_at: dateRange }) }
-  const now = new Date()
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-  const todayWhere = { ...sharedWhere, visited_at: { gte: today, lt: new Date(today.getTime() + DAY_MS) } }
+  const todayWhere = { ...sharedWhere, visited_at: getCrmDateRange('TODAY') }
 
   try {
     const [visitors, totalCount, totalToday, activeGuests, completedToday, convertedCount, staff, purposes] = await Promise.all([
-      prisma.crmvisitor.findMany({ where, include: visitorInclude, orderBy: { created_at: 'desc' }, skip: (page - 1) * limit, take: limit }),
+      prisma.crmvisitor.findMany({
+        where,
+        include: visitorInclude,
+        orderBy: { created_at: 'desc' },
+        ...(reportMode ? {} : { skip: (page - 1) * limit, take: limit })
+      }),
       prisma.crmvisitor.count({ where }),
       prisma.crmvisitor.count({ where: todayWhere }),
       prisma.crmvisitor.count({ where: { ...sharedWhere, status: 'CHECKED_IN', check_out_time: null } }),

@@ -13,6 +13,7 @@ const PrintPreviewModal = ({
   printLabel = 'Print',
   closeLabel = 'Close',
   landscape = false,
+  actions,
   children,
   onClose
 }) => (
@@ -43,9 +44,11 @@ const PrintPreviewModal = ({
         </div>
       </div>
       <div className='flex items-center gap-2'>
-        <Button variant='contained' startIcon={<i className='tabler-printer' />} onClick={() => window.print()}>
-          {printLabel}
-        </Button>
+        {actions !== undefined ? actions : (
+          <Button variant='contained' startIcon={<i className='tabler-printer' />} onClick={() => window.print()}>
+            {printLabel}
+          </Button>
+        )}
         <Button className='hidden sm:inline-flex' color='secondary' variant='tonal' onClick={onClose}>
           {closeLabel}
         </Button>

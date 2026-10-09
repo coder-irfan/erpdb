@@ -53,6 +53,7 @@ const CrmPage = async props => {
     <CrmWorkspace
       locale={lang}
       currencyCode={setup.currency_code || 'AFN'}
+      setup={setup}
       dictionary={dictionary.crmHub}
       moduleDictionaries={{
         visitors: dictionary.crmVisitors,

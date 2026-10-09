@@ -3,6 +3,7 @@ import sanitizeHtml from 'sanitize-html'
 import { safeParse } from 'valibot'
 
 import { authorizeAction } from '@/libs/actionAuthorization'
+import { getCrmDateRange } from '@/libs/crmDateRange'
 import { CRM_CLIENT_CREATE_PERMISSIONS, CRM_CLIENT_READ_PERMISSIONS, normalizeClientListItem } from '@/libs/crmClients'
 import { prisma } from '@/libs/prisma'
 import { createClientSchema } from '@/schemas/crm/clients'
@@ -32,12 +33,14 @@ export async function GET(request) {
   const search = (params.get('search') || '').trim()
   const accountManagerId = params.get('account_manager_id') || ''
   const status = ['ACTIVE', 'INACTIVE'].includes(params.get('status')) ? params.get('status') : ''
+  const dateRange = getCrmDateRange(params.get('date_range') || 'ALL', params.get('start_date') || '', params.get('end_date') || '')
   const page = Math.max(1, Number.parseInt(params.get('page') || '1', 10) || 1)
   const limit = Math.min(MAX_PAGE_SIZE, Math.max(1, Number.parseInt(params.get('limit') || '10', 10) || 10))
 
   const where = {
     ...(accountManagerId && { account_manager_id: accountManagerId }),
     ...(status && { status }),
+    ...(dateRange && { created_at: dateRange }),
     ...(search && { OR: [{ company_name: { contains: search } }, { primary_contact_name: { contains: search } }, { email: { contains: search } }, { phone: { contains: search } }] })
   }
 

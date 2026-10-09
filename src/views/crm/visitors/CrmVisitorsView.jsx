@@ -17,6 +17,7 @@ import VisitorConvertDialog from './VisitorConvertDialog'
 import VisitorEmailDialog from './VisitorEmailDialog'
 import VisitorFormDrawer from './VisitorFormDrawer'
 import VisitorDetailDialog from './VisitorDetailDialog'
+import VisitorReportPrintModal from './VisitorReportPrintModal'
 import VisitorStatsCards from './VisitorStatsCards'
 import VisitorTableView from './VisitorTableView'
 
@@ -29,12 +30,46 @@ const EMPTY = {
 
 const hasValidEmail = email => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email?.trim() || '')
 
-const CrmVisitorsView = ({ locale, dictionary, canCreate, canUpdate, canCheckout, canConvert, canDelete }) => {
+const visitorQueryParams = ({
+  page,
+  limit,
+  dateRange,
+  fromDate,
+  toDate,
+  locale,
+  search,
+  hostId,
+  status,
+  report = false
+}) => {
+  const params = new URLSearchParams({
+    page: String(page),
+    limit: String(limit),
+    date_range: dateRange,
+    locale
+  })
+
+  if (dateRange === 'CUSTOM') {
+    if (fromDate) params.set('start_date', fromDate)
+    if (toDate) params.set('end_date', toDate)
+  }
+
+  if (search) params.set('search', search)
+  if (hostId) params.set('host_staff_id', hostId)
+  if (status) params.set('status', status)
+  if (report) params.set('report', 'true')
+
+  return params
+}
+
+const CrmVisitorsView = ({ locale, dictionary, setup, canCreate, canUpdate, canCheckout, canConvert, canDelete }) => {
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const [hostId, setHostId] = useState('')
   const [status, setStatus] = useState('')
   const [dateRange, setDateRange] = useState('TODAY')
+  const [fromDate, setFromDate] = useState('')
+  const [toDate, setToDate] = useState('')
   const [page, setPage] = useState(0)
   const [rowsPerPage, setRowsPerPage] = useState(10)
   const [data, setData] = useState(EMPTY)
@@ -46,6 +81,10 @@ const CrmVisitorsView = ({ locale, dictionary, canCreate, canUpdate, canCheckout
   const [emailTarget, setEmailTarget] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [busyId, setBusyId] = useState(null)
+  const [printOpen, setPrintOpen] = useState(false)
+  const [printLoading, setPrintLoading] = useState(false)
+  const [printData, setPrintData] = useState(EMPTY)
+  const [printGeneratedAt, setPrintGeneratedAt] = useState(null)
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -60,16 +99,17 @@ const CrmVisitorsView = ({ locale, dictionary, canCreate, canUpdate, canCheckout
     setLoading(true)
 
     try {
-      const params = new URLSearchParams({
-        page: String(page + 1),
-        limit: String(rowsPerPage),
-        date_range: dateRange,
-        locale
+      const params = visitorQueryParams({
+        page: page + 1,
+        limit: rowsPerPage,
+        dateRange,
+        fromDate,
+        toDate,
+        locale,
+        search,
+        hostId,
+        status
       })
-
-      if (search) params.set('search', search)
-      if (hostId) params.set('host_staff_id', hostId)
-      if (status) params.set('status', status)
 
       const response = await fetch(`/api/crm/visitors?${params.toString()}`, { cache: 'no-store' })
       const result = await response.json()
@@ -81,7 +121,7 @@ const CrmVisitorsView = ({ locale, dictionary, canCreate, canUpdate, canCheckout
     } finally {
       setLoading(false)
     }
-  }, [dateRange, dictionary.messages.loadFailed, hostId, locale, page, rowsPerPage, search, status])
+  }, [dateRange, dictionary.messages.loadFailed, fromDate, hostId, locale, page, rowsPerPage, search, status, toDate])
 
   useEffect(() => {
     loadData()
@@ -143,6 +183,44 @@ const CrmVisitorsView = ({ locale, dictionary, canCreate, canUpdate, canCheckout
     setConvertTarget(current => ({ ...(current || emailTarget), email }))
   }
 
+  const openPrintPreview = async () => {
+    setPrintOpen(true)
+    setPrintLoading(true)
+    setPrintGeneratedAt(new Date().toISOString())
+
+    try {
+      const params = visitorQueryParams({
+        page: 1,
+        limit: rowsPerPage,
+        dateRange,
+        fromDate,
+        toDate,
+        locale,
+        search,
+        hostId,
+        status,
+        report: true
+      })
+
+      const response = await fetch(`/api/crm/visitors?${params.toString()}`, { cache: 'no-store' })
+      const result = await response.json()
+
+      if (!response.ok || !result.success) {
+        toast.error(result.error || dictionary.messages.loadFailed)
+        setPrintOpen(false)
+
+        return
+      }
+
+      setPrintData(result.data)
+    } catch {
+      toast.error(dictionary.messages.loadFailed)
+      setPrintOpen(false)
+    } finally {
+      setPrintLoading(false)
+    }
+  }
+
   const remove = async () => {
     if (!deleteTarget) return
     setBusyId(deleteTarget.id)
@@ -190,6 +268,8 @@ const CrmVisitorsView = ({ locale, dictionary, canCreate, canUpdate, canCheckout
                 setHostId('')
                 setStatus('')
                 setDateRange('TODAY')
+                setFromDate('')
+                setToDate('')
                 setPage(0)
               }}
             >
@@ -251,8 +331,44 @@ const CrmVisitorsView = ({ locale, dictionary, canCreate, canUpdate, canCheckout
                 <MenuItem value='LAST_7_DAYS'>{dictionary.ranges.LAST_7_DAYS}</MenuItem>
                 <MenuItem value='LAST_30_DAYS'>{dictionary.ranges.LAST_30_DAYS}</MenuItem>
                 <MenuItem value='ALL'>{dictionary.ranges.ALL}</MenuItem>
+                <MenuItem value='CUSTOM'>{dictionary.ranges.CUSTOM}</MenuItem>
               </CustomTextField>
+              {dateRange === 'CUSTOM' && (
+                <>
+                  <CustomTextField
+                    type='date'
+                    label={dictionary.filters.fromDate}
+                    value={fromDate}
+                    onChange={event => {
+                      setFromDate(event.target.value)
+                      setPage(0)
+                    }}
+                    className='is-full'
+                    slotProps={{ inputLabel: { shrink: true } }}
+                  />
+                  <CustomTextField
+                    type='date'
+                    label={dictionary.filters.toDate}
+                    value={toDate}
+                    onChange={event => {
+                      setToDate(event.target.value)
+                      setPage(0)
+                    }}
+                    inputProps={{ min: fromDate || undefined }}
+                    className='is-full'
+                    slotProps={{ inputLabel: { shrink: true } }}
+                  />
+                </>
+              )}
             </TableFiltersPopover>
+            <Button
+              variant='outlined'
+              startIcon={<i className='tabler-printer' />}
+              onClick={openPrintPreview}
+              disabled={printLoading}
+            >
+              {dictionary.actions.print}
+            </Button>
             {canCreate && (
               <Button
                 data-tour='primary-action-btn'
@@ -350,6 +466,23 @@ const CrmVisitorsView = ({ locale, dictionary, canCreate, canUpdate, canCheckout
         loading={Boolean(deleteTarget && busyId === deleteTarget.id)}
         onConfirm={remove}
         onClose={() => setDeleteTarget(null)}
+      />
+      <VisitorReportPrintModal
+        open={printOpen}
+        loading={printLoading}
+        rows={printData.visitors}
+        totalCount={printData.totalCount}
+        setup={setup}
+        locale={locale}
+        dictionary={dictionary}
+        dateRange={dateRange}
+        fromDate={fromDate}
+        toDate={toDate}
+        search={search}
+        host={data.options.staff.find(item => item.id === hostId)?.full_name}
+        status={status ? dictionary.status[status] : ''}
+        generatedAt={printGeneratedAt}
+        onClose={() => setPrintOpen(false)}
       />
     </div>
   )

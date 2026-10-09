@@ -52,7 +52,7 @@ const TAB_CONFIG = [
   }
 ]
 
-const CrmWorkspace = ({ locale, currencyCode, dictionary, moduleDictionaries, permissions }) => {
+const CrmWorkspace = ({ locale, currencyCode, dictionary, moduleDictionaries, permissions, setup }) => {
   const router = useRouter()
   const topLoader = useTopLoader()
   const pathname = usePathname()
@@ -135,7 +135,7 @@ const CrmWorkspace = ({ locale, currencyCode, dictionary, moduleDictionaries, pe
         />
       )}
       {activeTab === 'visitors' && (
-        <VisitorsView locale={locale} dictionary={moduleDictionaries.visitors} {...permissions.visitors} />
+        <VisitorsView locale={locale} dictionary={moduleDictionaries.visitors} setup={setup} {...permissions.visitors} />
       )}
       {activeTab === 'leads' && (
         <LeadsView

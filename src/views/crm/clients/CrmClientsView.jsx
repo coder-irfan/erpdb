@@ -40,6 +40,9 @@ const CrmClientsView = ({
   const [search, setSearch] = useState('')
   const [managerId, setManagerId] = useState('')
   const [status, setStatus] = useState('')
+  const [dateRange, setDateRange] = useState('ALL')
+  const [fromDate, setFromDate] = useState('')
+  const [toDate, setToDate] = useState('')
   const [page, setPage] = useState(0)
   const [rowsPerPage, setRowsPerPage] = useState(10)
   const [data, setData] = useState(EMPTY)
@@ -66,11 +69,21 @@ const CrmClientsView = ({
     setLoading(true)
 
     try {
-      const params = new URLSearchParams({ page: String(page + 1), limit: String(rowsPerPage), locale })
+      const params = new URLSearchParams({
+        page: String(page + 1),
+        limit: String(rowsPerPage),
+        date_range: dateRange,
+        locale
+      })
 
       if (search) params.set('search', search)
       if (managerId) params.set('account_manager_id', managerId)
       if (status) params.set('status', status)
+
+      if (dateRange === 'CUSTOM') {
+        if (fromDate) params.set('start_date', fromDate)
+        if (toDate) params.set('end_date', toDate)
+      }
 
       const response = await fetch(`/api/crm/clients?${params.toString()}`, { cache: 'no-store' })
       const result = await response.json()
@@ -82,7 +95,7 @@ const CrmClientsView = ({
     } finally {
       setLoading(false)
     }
-  }, [dictionary.messages.loadFailed, locale, managerId, page, rowsPerPage, search, status])
+  }, [dateRange, dictionary.messages.loadFailed, fromDate, locale, managerId, page, rowsPerPage, search, status, toDate])
 
   useEffect(() => {
     loadData()
@@ -165,13 +178,21 @@ const CrmClientsView = ({
           />
           <div className='grid is-full grid-cols-2 gap-2 sm:flex sm:is-auto sm:flex-wrap sm:gap-3 sm:justify-end'>
             <TableFiltersPopover
-              activeCount={Number(Boolean(searchInput.trim())) + Number(Boolean(managerId)) + Number(Boolean(status))}
+              activeCount={
+                Number(Boolean(searchInput.trim())) +
+                Number(Boolean(managerId)) +
+                Number(Boolean(status)) +
+                Number(dateRange !== 'ALL')
+              }
               locale={locale}
               onReset={() => {
                 setSearchInput('')
                 setSearch('')
                 setManagerId('')
                 setStatus('')
+                setDateRange('ALL')
+                setFromDate('')
+                setToDate('')
                 setPage(0)
               }}
             >
@@ -219,6 +240,49 @@ const CrmClientsView = ({
                 <MenuItem value='ACTIVE'>{dictionary.status.ACTIVE}</MenuItem>
                 <MenuItem value='INACTIVE'>{dictionary.status.INACTIVE}</MenuItem>
               </CustomTextField>
+              <CustomTextField
+                select
+                label={dictionary.filters.dateRange}
+                value={dateRange}
+                onChange={event => {
+                  setDateRange(event.target.value)
+                  setPage(0)
+                }}
+                className='is-full'
+              >
+                <MenuItem value='TODAY'>{dictionary.ranges.TODAY}</MenuItem>
+                <MenuItem value='LAST_7_DAYS'>{dictionary.ranges.LAST_7_DAYS}</MenuItem>
+                <MenuItem value='LAST_30_DAYS'>{dictionary.ranges.LAST_30_DAYS}</MenuItem>
+                <MenuItem value='ALL'>{dictionary.ranges.ALL}</MenuItem>
+                <MenuItem value='CUSTOM'>{dictionary.ranges.CUSTOM}</MenuItem>
+              </CustomTextField>
+              {dateRange === 'CUSTOM' && (
+                <>
+                  <CustomTextField
+                    type='date'
+                    label={dictionary.filters.fromDate}
+                    value={fromDate}
+                    onChange={event => {
+                      setFromDate(event.target.value)
+                      setPage(0)
+                    }}
+                    className='is-full'
+                    slotProps={{ inputLabel: { shrink: true } }}
+                  />
+                  <CustomTextField
+                    type='date'
+                    label={dictionary.filters.toDate}
+                    value={toDate}
+                    onChange={event => {
+                      setToDate(event.target.value)
+                      setPage(0)
+                    }}
+                    inputProps={{ min: fromDate || undefined }}
+                    className='is-full'
+                    slotProps={{ inputLabel: { shrink: true } }}
+                  />
+                </>
+              )}
             </TableFiltersPopover>
             {canCreate && (
               <Button

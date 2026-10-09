@@ -1453,7 +1453,17 @@
       "status": "Status",
       "allStatuses": "All Statuses",
       "assigned": "Assigned Staff",
-      "allStaff": "All Staff"
+      "allStaff": "All Staff",
+      "dateRange": "Created Date",
+      "fromDate": "From Date",
+      "toDate": "To Date"
+    },
+    "ranges": {
+      "TODAY": "Today",
+      "LAST_7_DAYS": "Last 7 Days",
+      "LAST_30_DAYS": "Last 30 Days",
+      "ALL": "All Dates",
+      "CUSTOM": "Custom"
     },
     "views": {
       "table": "Table",
@@ -1618,13 +1628,16 @@
       "allHosts": "All Host Staff",
       "status": "Status",
       "allStatuses": "All Statuses",
-      "dateRange": "Visit Date"
+      "dateRange": "Visit Date",
+      "fromDate": "From Date",
+      "toDate": "To Date"
     },
     "ranges": {
       "TODAY": "Today",
       "LAST_7_DAYS": "Last 7 Days",
       "LAST_30_DAYS": "Last 30 Days",
-      "ALL": "All Dates"
+      "ALL": "All Dates",
+      "CUSTOM": "Custom"
     },
     "table": {
       "visitor": "Visitor Information",
@@ -1679,7 +1692,8 @@
       "save": "Save Changes",
       "checkin": "Check In Visitor",
       "saving": "Saving...",
-      "converting": "Converting..."
+      "converting": "Converting...",
+      "print": "Print"
     },
     "tabs": {
       "general": "Visitor information",
@@ -1693,6 +1707,19 @@
       "activityTitle": "Visitor Converted to Lead",
       "activityDescription": "This opportunity originated from a front-desk visitor record.",
       "note": "Converted to Lead: {title}"
+    },
+    "print": {
+      "title": "Visitors Report",
+      "downloadPdf": "Download PDF",
+      "preparingPdf": "Preparing PDF…",
+      "reportPeriod": "Visit Date Range",
+      "activeFilters": "Active Filters",
+      "allRecords": "All records",
+      "generated": "Generated",
+      "totalRecords": "Total Records",
+      "page": "Page",
+      "of": "of",
+      "noRecords": "No visitor records match the current filters."
     },
     "empty": {
       "title": "No Visitor Records Found",
@@ -1743,7 +1770,17 @@
       "manager": "Account Manager",
       "allManagers": "All Account Managers",
       "status": "Status",
-      "allStatuses": "All Statuses"
+      "allStatuses": "All Statuses",
+      "dateRange": "Created Date",
+      "fromDate": "From Date",
+      "toDate": "To Date"
+    },
+    "ranges": {
+      "TODAY": "Today",
+      "LAST_7_DAYS": "Last 7 Days",
+      "LAST_30_DAYS": "Last 30 Days",
+      "ALL": "All Dates",
+      "CUSTOM": "Custom"
     },
     "table": {
       "company": "Company & Contact",
