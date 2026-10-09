@@ -53,8 +53,6 @@ const emptyValues = options => ({
   end_date_mode: 'AUTO'
 })
 
-const SectionTitle = ({ children }) => children
-
 const compactMultiSelectSx = {
   '& .MuiAutocomplete-inputRoot': {
     flexWrap: 'nowrap',
@@ -202,12 +200,13 @@ const WebsiteContractDrawer = ({
     />
   )
 
-  const select = (name, label, options) => (
+  const select = (name, label, options, props = {}) => (
     <Controller
       name={name}
       control={control}
       render={({ field }) => (
         <SearchableSelect
+          {...props}
           label={label}
           options={options}
           value={field.value || ''}
@@ -244,7 +243,6 @@ const WebsiteContractDrawer = ({
             w.notes || 'Notes'
           ]}
         >
-          <SectionTitle>{w.clientAgreement || 'Client & agreement'}</SectionTitle>
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             <Controller
               name='client_id'
@@ -262,9 +260,9 @@ const WebsiteContractDrawer = ({
                 />
               )}
             />
-            {text('title', w.contractTitle || 'Contract Title', { required: true })}
+            {text('title', w.contractTitle || 'Contract Title', { required: true, className: 'md:!col-span-6' })}
             {selectedClient && (
-              <div className='form-field-full rounded border border-primary/20 bg-primaryLighter p-3'>
+              <div className='form-field-full md:!col-span-6 rounded border border-primary/20 bg-primaryLighter p-3'>
                 <Typography className='font-semibold'>{selectedClient.company_name}</Typography>
                 <Typography variant='body2'>
                   {[selectedClient.primary_contact_name, selectedClient.email, selectedClient.phone]
@@ -281,15 +279,19 @@ const WebsiteContractDrawer = ({
             {select(
               'contract_type_id',
               w.agreementType || 'Agreement Type',
-              formOptions.options.CONTRACT_TYPE_CUSTOMER || formOptions.options.CONTRACT_TYPES || []
+              formOptions.options.CONTRACT_TYPE_CUSTOMER || formOptions.options.CONTRACT_TYPES || [],
+              { className: 'md:!col-span-6' }
             )}
-            {select('template_id', w.template || 'Agreement Template', formOptions.templates || [])}
+            {select('template_id', w.template || 'Agreement Template', formOptions.templates || [], {
+              className: 'md:!col-span-6'
+            })}
             <Controller
               name='legal_clause_ids'
               control={control}
               render={({ field }) => (
                 <SearchableSelect
                   multiple
+                  className='md:!col-span-6'
                   label={w.clauses || 'Legal Clauses'}
                   options={formOptions.clauses || []}
                   value={field.value || []}
@@ -299,7 +301,6 @@ const WebsiteContractDrawer = ({
               )}
             />
           </div>
-          <SectionTitle>{w.websiteScope || 'Website scope'}</SectionTitle>
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             <Controller
               name='technologies'
@@ -354,10 +355,9 @@ const WebsiteContractDrawer = ({
                 />
               )}
             />
-            {text('host', w.host || 'Host / Provider')}
-            {text('domain', w.domain || 'Domain')}
+            {text('host', w.host || 'Host / Provider', { className: 'md:!col-span-6' })}
+            {text('domain', w.domain || 'Domain', { className: 'md:!col-span-6' })}
           </div>
-          <SectionTitle>{w.termFinancials || 'Term & financials'}</SectionTitle>
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             <Controller
               name='start_date'
@@ -442,10 +442,15 @@ const WebsiteContractDrawer = ({
               type: 'number',
               inputProps: { min: 0, step: '0.0001' }
             })}
-            {text('extend_fee', w.extendFee || 'Extend Fee', { type: 'number', inputProps: { min: 0, step: '0.01' } })}
-            {select('status_id', w.status || 'Status', formOptions.options.CONTRACT_STATUS || [])}
+            {text('extend_fee', w.extendFee || 'Extend Fee', {
+              type: 'number',
+              inputProps: { min: 0, step: '0.01' },
+              className: 'md:!col-span-6'
+            })}
+            {select('status_id', w.status || 'Status', formOptions.options.CONTRACT_STATUS || [], {
+              className: 'md:!col-span-6'
+            })}
           </div>
-          <SectionTitle>{w.notes || 'Notes'}</SectionTitle>
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12'>
             {text('note', w.note || 'Note', { multiline: true, minRows: 3 })}
           </div>
