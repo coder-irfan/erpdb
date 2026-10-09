@@ -3,15 +3,17 @@ import { getServerSession } from 'next-auth'
 import CrmWorkspace from '@/views/crm/CrmWorkspace'
 import { authOptions } from '@/libs/auth'
 import { getCompanySetupRecord } from '@/libs/companySetup'
+import { getBrandingSettings } from '@/libs/systemSettings'
 import { getDictionary } from '@/utils/getDictionary'
 import { hasAnyPermission } from '@/utils/rbac'
 
 const CrmPage = async props => {
   const { lang } = await props.params
 
-  const [dictionary, setup, session] = await Promise.all([
+  const [dictionary, setup, branding, session] = await Promise.all([
     getDictionary(lang),
     getCompanySetupRecord(),
+    getBrandingSettings(),
     getServerSession(authOptions)
   ])
 
@@ -53,7 +55,7 @@ const CrmPage = async props => {
     <CrmWorkspace
       locale={lang}
       currencyCode={setup.currency_code || 'AFN'}
-      setup={setup}
+      setup={{ ...setup, company_logo: setup.company_logo || branding.lightLogoUrl || null, ...branding }}
       dictionary={dictionary.crmHub}
       moduleDictionaries={{
         visitors: dictionary.crmVisitors,

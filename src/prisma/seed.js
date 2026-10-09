@@ -217,10 +217,12 @@ const contractServiceTypes = [
 ]
 
 const contractDurations = [
-  { label: '1 Year', value: '1_YEAR', sort_order: 1 },
-  { label: '2 Years', value: '2_YEARS', sort_order: 2 },
-  { label: '3 Years', value: '3_YEARS', sort_order: 3 },
-  { label: '5 Years', value: '5_YEARS', sort_order: 4 }
+  { label: '3 Months', value: '3_MONTHS', sort_order: 1 },
+  { label: '6 Months', value: '6_MONTHS', sort_order: 2 },
+  { label: '1 Year', value: '1_YEAR', sort_order: 3 },
+  { label: '2 Years', value: '2_YEARS', sort_order: 4 },
+  { label: '3 Years', value: '3_YEARS', sort_order: 5 },
+  { label: '5 Years', value: '5_YEARS', sort_order: 6 }
 ]
 
 const contractCountries = [

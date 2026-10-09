@@ -27,6 +27,7 @@ import {
 } from '@/utils/contractDuration'
 import { SYSTEM_BASE_CURRENCY, convertToBaseCurrency, toFiniteNumber } from '@/utils/formatCurrency'
 import { getDictionary } from '@/utils/getDictionary'
+import { serializeWebsiteContractMetadata } from '@/utils/websiteContractMetadata'
 
 const FORM_PERMISSIONS = [
   'contracts:read',
@@ -99,6 +100,8 @@ const contractSelect = {
   total_amount: true,
   contract_duration: true,
   contract_type_id: true,
+  service_type_id: true,
+  service_metadata: true,
   template_id: true,
   content_html: true,
   legal_clause_ids: true,
@@ -141,6 +144,7 @@ const contractSelect = {
   },
   status: { select: { id: true, label: true, value: true, color_code: true, is_active: true } },
   contract_type: { select: { id: true, label: true, value: true, category: true, is_active: true } },
+  service_type: { select: { id: true, label: true, value: true, category: true, is_active: true } },
   template: { select: { id: true, label: true, value: true, description: true, is_active: true } },
   country: { select: { id: true, label: true, value: true } },
   level: { select: { id: true, label: true, value: true } },
@@ -226,7 +230,7 @@ const validateRelations = async (values, currentContract = null) => {
     ['level', values.level_id, 'CONTRACT_LEVEL', currentContract?.level_id]
   ]
 
-  const [client, lead, manager, contractType, template, clauses, setup, ...optionResults] = await Promise.all([
+  const [client, lead, manager, contractType, serviceType, template, clauses, setup, ...optionResults] = await Promise.all([
     values.client_id
       ? prisma.crmclient.findUnique({
           where: { id: values.client_id },
@@ -258,6 +262,16 @@ const validateRelations = async (values, currentContract = null) => {
       },
       select: { id: true, label: true, value: true, description: true, category: true }
     }),
+    values.service_type_id
+      ? prisma.option.findFirst({
+          where: {
+            id: values.service_type_id,
+            category: 'CONTRACT_SERVICE_TYPE',
+            ...(currentContract?.service_type_id === values.service_type_id ? {} : { is_active: true })
+          },
+          select: { id: true, label: true, value: true, category: true, is_active: true }
+        })
+      : null,
     values.template_id
       ? prisma.option.findFirst({
           where: {
@@ -297,6 +311,7 @@ const validateRelations = async (values, currentContract = null) => {
     lead,
     manager,
     contractType,
+    serviceType,
     template,
     clauses,
     setup,
@@ -318,6 +333,8 @@ const validationPayload = (payload, contractContext) => ({
   lead_id: payload?.lead_id || '',
   title: payload?.title,
   contract_type_id: payload?.contract_type_id,
+  service_type_id: payload?.service_type_id || '',
+  service_metadata: payload?.service_metadata,
   template_id: payload?.template_id || '',
   contract_duration: payload?.contract_duration || '',
   legal_clause_ids: Array.isArray(payload?.legal_clause_ids) ? payload.legal_clause_ids : [],
@@ -350,6 +367,23 @@ const prepareContractData = async (values, translations, currentContract = null)
     return { success: false, error: translations.validation.invalidOption }
   }
 
+  const serviceTypeId = values.service_type_id || currentContract?.service_type_id || null
+
+  if (serviceTypeId && !relations.serviceType && serviceTypeId !== currentContract?.service_type_id) {
+    return { success: false, error: translations.validation.invalidOption }
+  }
+
+  const serviceType = relations.serviceType || currentContract?.service_type || null
+  let serviceMetadata = values.service_metadata ?? currentContract?.service_metadata ?? null
+
+  if (serviceType?.value === 'WEBSITE_DEVELOPMENT') {
+    try {
+      serviceMetadata = serializeWebsiteContractMetadata(serviceMetadata)
+    } catch (error) {
+      return { success: false, error: error.message }
+    }
+  }
+
   if (values.lead_id && !relations.lead) return { success: false, error: translations.validation.invalidOption }
 
   if (values.account_manager_id && !relations.manager) {
@@ -373,8 +407,9 @@ const prepareContractData = async (values, translations, currentContract = null)
 
   const startDate = toUtcDateOnly(values.start_date)
 
+  const manualEndDate = serviceMetadata?.endDateMode === 'MANUAL'
   const calculatedEndDate = relations.duration ? calculateContractEndDate(startDate, relations.duration) : null
-  const endDate = calculatedEndDate || toUtcDateOnly(values.end_date)
+  const endDate = manualEndDate ? toUtcDateOnly(values.end_date) : calculatedEndDate || toUtcDateOnly(values.end_date)
 
   const amount = toFiniteNumber(values.total_amount)
   const exchangeRate = toFiniteNumber(values.exchange_rate)
@@ -400,6 +435,8 @@ const prepareContractData = async (values, translations, currentContract = null)
       total_amount: new Prisma.Decimal(amount),
       contract_duration: values.contract_duration || null,
       contract_type_id: values.contract_type_id,
+      service_type_id: serviceTypeId,
+      service_metadata: serviceMetadata,
       template_id: values.template_id,
       legal_clause_ids: values.legal_clause_ids,
       country_id: values.country_id || null,
@@ -516,6 +553,7 @@ export const getContracts = async (payload = {}) => {
   const search = typeof payload.search === 'string' ? payload.search.trim() : ''
   const statusFilter = typeof payload.statusFilter === 'string' ? payload.statusFilter : 'ALL'
   const serviceTypeId = normalizeId(payload.serviceTypeId)
+  const contractTypeId = normalizeId(payload.contractTypeId)
   const clientId = normalizeId(payload.clientId)
   const fromDate = payload.fromDate ? toUtcDateOnly(payload.fromDate) : null
   const toDate = payload.toDate ? toUtcDateOnly(payload.toDate) : null
@@ -534,7 +572,8 @@ export const getContracts = async (payload = {}) => {
     AND: [
       statusWhere,
       scopeWhere,
-      serviceTypeId ? { contract_type_id: serviceTypeId } : {},
+      serviceTypeId ? { service_type_id: serviceTypeId } : {},
+      contractTypeId ? { contract_type_id: contractTypeId } : {},
       clientId ? { client_id: clientId } : {},
       fromDate || toDate
         ? { end_date: { ...(fromDate ? { gte: fromDate } : {}), ...(toDate ? { lt: toDate } : {}) } }
@@ -554,9 +593,20 @@ export const getContracts = async (payload = {}) => {
     ]
   }
 
-  const activeWhere = { AND: [scopeWhere, { status: { is: { value: 'ACTIVE' } }, end_date: { gte: today } }] }
+  const summaryScopeWhere = {
+    AND: [
+      scopeWhere,
+      serviceTypeId ? { service_type_id: serviceTypeId } : {},
+      contractTypeId ? { contract_type_id: contractTypeId } : {}
+    ]
+  }
+
+  const activeWhere = {
+    AND: [summaryScopeWhere, { status: { is: { value: 'ACTIVE' } }, end_date: { gte: today } }]
+  }
+
   const expiringWhere = { ...activeWhere, end_date: { gte: today, lte: inThirtyDays } }
-  const draftWhere = { AND: [scopeWhere, { status: { is: { value: { in: DRAFT_VALUES } } } }] }
+  const draftWhere = { AND: [summaryScopeWhere, { status: { is: { value: { in: DRAFT_VALUES } } } }] }
 
   try {
     const statuses = await getContractStatusOptions()
@@ -575,8 +625,8 @@ export const getContracts = async (payload = {}) => {
         prisma.contract.aggregate({ where: expiringWhere, _count: { _all: true }, _sum: { amount_base: true } }),
         prisma.contract.aggregate({ where: activeWhere, _sum: { amount_base: true } }),
         prisma.contract.count({ where: draftWhere }),
-        prisma.contract.count({ where: scopeWhere }),
-        prisma.contract.aggregate({ where: scopeWhere, _sum: { amount_base: true } }),
+        prisma.contract.count({ where: summaryScopeWhere }),
+        prisma.contract.aggregate({ where: summaryScopeWhere, _sum: { amount_base: true } }),
         prisma.setup.findUnique({ where: { scope: 'GLOBAL' }, select: { currency_code: true } })
       ])
 
@@ -614,11 +664,18 @@ export const getContractFormOptions = async (payload = {}) => {
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
   try {
-    const [clients, vendors, leads, staff, options, contractTypes, templates, clauses, statuses, setup] =
+    const [clients, vendors, leads, staff, options, contractTypes, serviceTypes, templates, clauses, statuses, setup] =
       await Promise.all([
         prisma.crmclient.findMany({
           where: { status: 'ACTIVE', NOT: { email: { endsWith: '.invalid' } } },
-          select: { id: true, company_name: true, primary_contact_name: true, email: true },
+          select: {
+            id: true,
+            company_name: true,
+            primary_contact_name: true,
+            email: true,
+            phone: true,
+            address: true
+          },
           orderBy: { company_name: 'asc' },
           take: 500
         }),
@@ -656,6 +713,11 @@ export const getContractFormOptions = async (payload = {}) => {
         }),
         getContractTypeOptions(),
         prisma.option.findMany({
+          where: { category: 'CONTRACT_SERVICE_TYPE', is_active: true },
+          select: { id: true, category: true, label: true, value: true, is_active: true, sort_order: true },
+          orderBy: [{ sort_order: 'asc' }, { label: 'asc' }]
+        }),
+        prisma.option.findMany({
           where: { category: 'CONTRACT_POLICY', is_active: true },
           select: { id: true, label: true, value: true, description: true },
           orderBy: [{ sort_order: 'asc' }, { label: 'asc' }]
@@ -690,6 +752,7 @@ export const getContractFormOptions = async (payload = {}) => {
         ),
         templates,
         clauses,
+        serviceTypes,
         baseCurrency: SYSTEM_BASE_CURRENCY,
         exchangeRate: setup.usd_afn_exchange_rate || '65.0000'
       }
@@ -776,8 +839,10 @@ export const createContract = async (payload = {}, moduleContext = 'CUSTOMER') =
     const contract = await withSequentialNumberRetry(() =>
       prisma.$transaction(
         async transaction => {
+          const isWebsiteContract = prepared.relations.serviceType?.value === 'WEBSITE_DEVELOPMENT'
+
           const contractNumber = await nextSequentialNumber(transaction, 'contract', {
-            prefix: `CON-${new Date().getUTCFullYear()}-`,
+            prefix: `${isWebsiteContract ? 'WD' : 'CON'}-${new Date().getUTCFullYear()}-`,
             digits: 4
           })
 

@@ -7,7 +7,7 @@ import Typography from '@mui/material/Typography'
 import { toFiniteNumber } from '@/utils/formatCurrency'
 import { useCurrency } from '@/contexts/CurrencyContext'
 
-const ContractStatsCards = ({ summary, locale, currency, dictionary, variant = 'default' }) => {
+const ContractStatsCards = ({ summary, locale, currency, dictionary, variant = 'default', websiteDictionary = {} }) => {
   const { formatCurrency } = useCurrency()
 
   const toneClasses = {
@@ -83,7 +83,41 @@ const ContractStatsCards = ({ summary, locale, currency, dictionary, variant = '
     { label: 'Pending Approvals', value: summary.draftCount, icon: 'tabler-file-description', tone: 'info' }
   ]
 
-  const cards = variant === 'others' ? otherCards : variant === 'overview' ? overviewCards : standardCards
+  const websiteCards = [
+    {
+      label: websiteDictionary.activeContracts || 'Active Web Contracts',
+      value: summary.activeCount || 0,
+      icon: 'tabler-world-code',
+      tone: 'primary'
+    },
+    {
+      label: websiteDictionary.totalValue || 'Total Web Value',
+      value: formatCurrency(toFiniteNumber(summary.totalValue), locale, currency),
+      icon: 'tabler-cash',
+      tone: 'primary'
+    },
+    {
+      label: websiteDictionary.inDevelopment || 'In Development',
+      value: summary.draftCount || 0,
+      icon: 'tabler-code',
+      tone: 'info'
+    },
+    {
+      label: websiteDictionary.activeWarranty || 'Active Warranty',
+      value: summary.activeCount || 0,
+      icon: 'tabler-shield-check',
+      tone: 'success'
+    }
+  ]
+
+  const cards =
+    variant === 'others'
+      ? otherCards
+      : variant === 'overview'
+        ? overviewCards
+        : variant === 'website'
+          ? websiteCards
+          : standardCards
 
   return (
     <div

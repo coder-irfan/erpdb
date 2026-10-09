@@ -73,8 +73,9 @@ const Breadcrumbs = () => {
         separator={<span aria-hidden='true'>/</span>}
         aria-label={navigation.breadcrumb || navigation.dashboard}
         className='text-xs text-muted-foreground text-textSecondary md:text-sm'
+        sx={{ '& .MuiBreadcrumbs-ol, & .MuiBreadcrumbs-li': { alignItems: 'flex-start' } }}
       >
-        <Link href={`/${locale}/dashboard`} className='inline-flex items-center gap-1 text-inherit hover:text-primary'>
+        <Link href={`/${locale}/dashboard`} className='inline-flex items-start gap-1 text-inherit hover:text-primary'>
           <i className='tabler-home text-base' aria-hidden='true' />
           <span>{navigation.dashboard}</span>
         </Link>

@@ -5,6 +5,7 @@ import { Document, Font, Image, Page, PDFDownloadLink, PDFViewer, StyleSheet, Te
 import { formatContractDuration } from '@/utils/contractDuration'
 import { formatCurrency, normalizeCurrency } from '@/utils/formatCurrency'
 import { getPdfBranding } from '@/utils/pdfBranding'
+import { parseWebsiteContractMetadata } from '@/utils/websiteContractMetadata'
 
 const RTL_LOCALES = new Set(['fa', 'ps'])
 const DATE_LOCALES = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
@@ -206,6 +207,11 @@ export default function CrmContractPdf({ contract, setup = {}, locale = 'en', di
   const totalAmount = formatCurrency(contract.total_amount, locale, normalizeCurrency(contract.currency))
   const branding = getPdfBranding(setup)
 
+  const websiteMetadata =
+    contract.service_type?.value === 'WEBSITE_DEVELOPMENT'
+      ? parseWebsiteContractMetadata(contract.service_metadata)
+      : null
+
   const headerItems = [
     [report.table?.number || 'Contract Number', contract.contract_number],
     [fields.startDate || 'Issue Date', formatDate(contract.signed_date || contract.start_date, locale)],
@@ -218,6 +224,16 @@ export default function CrmContractPdf({ contract, setup = {}, locale = 'en', di
     [fields.autoRenew || 'Auto-Renewal', contract.auto_renew ? common.yes || 'Yes' : common.no || 'No'],
     [fields.amount || 'Total Contract Amount', totalAmount]
   ]
+
+  if (websiteMetadata) {
+    summaryItems.push(
+      ['Technologies', websiteMetadata.technologies.join(', ') || EMPTY_VALUE],
+      ['Website Scope', websiteMetadata.pageCount ? `${websiteMetadata.pageCount} pages` : EMPTY_VALUE],
+      ['Languages', websiteMetadata.languages.join(', ') || EMPTY_VALUE],
+      ['Hosting / Domain', [websiteMetadata.host, websiteMetadata.domain].filter(Boolean).join(' / ') || EMPTY_VALUE],
+      ['Extension Fee', websiteMetadata.extendFee ? `${websiteMetadata.extendFee} ${contract.currency}` : EMPTY_VALUE]
+    )
+  }
 
   return (
     <Document title={title} author={setup.company_name} language={locale}>

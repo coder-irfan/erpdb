@@ -26,7 +26,11 @@ const ContractsPage = async props => {
     <ContractsWorkspace
       locale={lang}
       mode={getAppMode()}
-      dictionaries={{ contracts: dictionary.contractsMain, invoices: dictionary.contractInvoices }}
+      dictionaries={{
+        contracts: dictionary.contractsMain,
+        invoices: dictionary.contractInvoices,
+        website: dictionary.websiteContracts
+      }}
       setup={{ ...setup, company_logo: setup.company_logo || branding.lightLogoUrl || null }}
       permissions={{
         customer: customerPermissions,

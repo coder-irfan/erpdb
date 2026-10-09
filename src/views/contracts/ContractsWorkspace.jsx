@@ -17,6 +17,7 @@ import InvoicesView from '@/views/invoices/InvoicesView'
 import ContractServicePlaceholder from './ContractServicePlaceholder'
 import ContractsOverview from './ContractsOverview'
 import ContractsView from './ContractsView'
+import WebsiteContractsView from './WebsiteContractsView'
 
 const TAB_LABELS = {
   en: {
@@ -55,15 +56,15 @@ const TAB_LABELS = {
 }
 
 const TAB_STYLES = [
-  ['tabler-layout-dashboard', 'bg-primaryLighter text-primary', 'bg-primary'],
-  ['tabler-world-code', 'bg-infoLighter text-info', 'bg-info'],
-  ['tabler-brush', 'bg-secondaryLighter text-secondary', 'bg-secondary'],
-  ['tabler-server', 'bg-warningLighter text-warning', 'bg-warning'],
-  ['tabler-database', 'bg-successLighter text-success', 'bg-success'],
-  ['tabler-users', 'bg-infoLighter text-info', 'bg-info'],
-  ['tabler-file-text', 'bg-secondaryLighter text-secondary', 'bg-secondary'],
-  ['tabler-clock-exclamation', 'bg-warningLighter text-warning', 'bg-warning'],
-  ['tabler-receipt', 'bg-successLighter text-success', 'bg-success']
+  ['tabler-layout-dashboard', 'var(--mui-palette-primary-main)', 'var(--mui-palette-primary-contrastText)'],
+  ['tabler-world-code', 'var(--mui-palette-info-main)', 'var(--mui-palette-info-contrastText)'],
+  ['tabler-brush', 'var(--mui-palette-secondary-main)', 'var(--mui-palette-secondary-contrastText)'],
+  ['tabler-server', 'var(--mui-palette-warning-main)', 'var(--mui-palette-warning-contrastText)'],
+  ['tabler-database', 'var(--mui-palette-success-main)', 'var(--mui-palette-success-contrastText)'],
+  ['tabler-users', 'var(--mui-palette-info-main)', 'var(--mui-palette-info-contrastText)'],
+  ['tabler-file-text', 'var(--mui-palette-secondary-main)', 'var(--mui-palette-secondary-contrastText)'],
+  ['tabler-clock-exclamation', 'var(--mui-palette-warning-main)', 'var(--mui-palette-warning-contrastText)'],
+  ['tabler-receipt', 'var(--mui-palette-success-main)', 'var(--mui-palette-success-contrastText)']
 ]
 
 const AGENCY_TABS = [
@@ -78,7 +79,7 @@ const AGENCY_TABS = [
 ]
 
 const GENERIC_TABS = ['overview', 'clients', 'others', 'expiring', 'invoices']
-const SERVICE_TABS = new Set(['website-development', 'graphic-design', 'hosting-domain', 'database'])
+const SERVICE_TABS = new Set(['graphic-design', 'hosting-domain', 'database'])
 
 const ContractsWorkspace = ({ locale, mode, dictionaries, setup, permissions }) => {
   const router = useRouter()
@@ -139,12 +140,21 @@ const ContractsWorkspace = ({ locale, mode, dictionaries, setup, permissions }) 
     <nav className='grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap' aria-label='Contracts workspace'>
       {availableTabs.map((tab, index) => {
         const selected = tab === activeTab
-        const [icon, inactiveClass, activeClass] = TAB_STYLES[index % TAB_STYLES.length]
+        const [icon, color, contrastColor] = TAB_STYLES[index % TAB_STYLES.length]
+
+        const tabStyle = {
+          color: selected ? contrastColor : color,
+          backgroundColor: selected
+            ? color
+            : `color-mix(in srgb, ${color} 12%, var(--mui-palette-background-paper))`,
+          borderColor: selected ? color : `color-mix(in srgb, ${color} 36%, var(--mui-palette-divider))`
+        }
 
         return (
           <Card
             key={tab}
-            className={`h-11 w-full overflow-hidden rounded-md border shadow-none transition-colors sm:w-auto sm:min-w-28 ${selected ? activeClass : `${inactiveClass} border-transparent hover:border-current`}`}
+            className='h-11 w-full overflow-hidden rounded-md border shadow-none transition-colors hover:brightness-95 sm:w-auto sm:min-w-28'
+            style={tabStyle}
           >
             <CardActionArea className='h-full' onClick={() => navigate(tab)} aria-current={selected ? 'page' : undefined}>
               <CardContent className='flex h-full items-center justify-center gap-1.5 px-3 py-2'>
@@ -167,6 +177,9 @@ const ContractsWorkspace = ({ locale, mode, dictionaries, setup, permissions }) 
       {activeTab === 'overview' && <ContractsOverview {...customerProps} />}
       {activeTab === 'clients' && <ContractsView {...customerProps} />}
       {activeTab === 'expiring' && <ContractsView {...customerProps} initialStatusFilter='EXPIRING' />}
+      {activeTab === 'website-development' && mode === 'AGENCY' && (
+        <WebsiteContractsView {...customerProps} websiteDictionary={dictionaries.website} />
+      )}
       {SERVICE_TABS.has(activeTab) && (
         <ContractServicePlaceholder
           title={labels[activeTab]}

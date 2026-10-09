@@ -29,6 +29,7 @@
         "@formatjs/intl-localematcher": "0.6.2",
         "@fortawesome/fontawesome-svg-core": "^7.3.1",
         "@hookform/resolvers": "5.2.2",
+        "@iconify/react": "^6.0.2",
         "@mui/lab": "7.0.1-beta.19",
         "@mui/material": "7.3.6",
         "@mui/material-nextjs": "7.3.6",

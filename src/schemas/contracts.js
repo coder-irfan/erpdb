@@ -12,7 +12,8 @@ import {
   regex,
   string,
   trim,
-  union
+  union,
+  unknown
 } from 'valibot'
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
@@ -42,6 +43,8 @@ export const createContractSchema = customMessages => {
     lead_id: optional(pipe(string(), trim()), ''),
     title: pipe(string(messages.required), trim(), nonEmpty(messages.required), maxLength(191, messages.titleTooLong)),
     contract_type_id: pipe(string(messages.required), trim(), nonEmpty(messages.required)),
+    service_type_id: optional(pipe(string(), trim()), ''),
+    service_metadata: optional(unknown()),
     template_id: pipe(string(messages.required), trim(), nonEmpty(messages.required)),
     contract_duration: optional(pipe(string(), trim()), ''),
     legal_clause_ids: optional(array(pipe(string(), trim(), nonEmpty(messages.required))), []),

@@ -21,34 +21,26 @@ const TAB_CONFIG = [
   {
     key: 'overview',
     icon: 'tabler-layout-dashboard',
-    inactiveClass: 'bg-primaryLighter text-primary',
-    activeClass: 'bg-primary',
-    inactiveColor: 'var(--mui-palette-primary-main)',
-    activeColor: 'var(--mui-palette-primary-contrastText)'
+    color: 'var(--mui-palette-primary-main)',
+    contrastColor: 'var(--mui-palette-primary-contrastText)'
   },
   {
     key: 'visitors',
     icon: 'tabler-users',
-    inactiveClass: 'bg-infoLighter text-info',
-    activeClass: 'bg-info',
-    inactiveColor: 'var(--mui-palette-info-main)',
-    activeColor: 'var(--mui-palette-primary-contrastText)'
+    color: 'var(--mui-palette-info-main)',
+    contrastColor: 'var(--mui-palette-info-contrastText)'
   },
   {
     key: 'leads',
     icon: 'tabler-target-arrow',
-    inactiveClass: 'bg-secondaryLighter text-secondary',
-    activeClass: 'bg-secondary',
-    inactiveColor: 'var(--mui-palette-secondary-main)',
-    activeColor: 'var(--mui-palette-primary-contrastText)'
+    color: 'var(--mui-palette-secondary-main)',
+    contrastColor: 'var(--mui-palette-secondary-contrastText)'
   },
   {
     key: 'clients',
     icon: 'tabler-building-community',
-    inactiveClass: 'bg-successLighter text-success',
-    activeClass: 'bg-success',
-    inactiveColor: 'var(--mui-palette-success-main)',
-    activeColor: 'var(--mui-palette-primary-contrastText)'
+    color: 'var(--mui-palette-success-main)',
+    contrastColor: 'var(--mui-palette-success-contrastText)'
   }
 ]
 
@@ -94,13 +86,21 @@ const CrmWorkspace = ({ locale, currencyCode, dictionary, moduleDictionaries, pe
     <nav className='grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap' aria-label={dictionary.tabsLabel}>
       {availableTabs.map(item => {
         const selected = activeTab === item.key
-        const textColor = selected ? item.activeColor : item.inactiveColor
+        const textColor = selected ? item.contrastColor : item.color
+
+        const tabStyle = {
+          color: textColor,
+          backgroundColor: selected
+            ? item.color
+            : `color-mix(in srgb, ${item.color} 12%, var(--mui-palette-background-paper))`,
+          borderColor: selected ? item.color : `color-mix(in srgb, ${item.color} 36%, var(--mui-palette-divider))`
+        }
 
         return (
           <Card
             key={item.key}
-            className={`h-11 w-full max-w-none overflow-hidden rounded-md border shadow-none transition-colors sm:w-28 ${selected ? item.activeClass : `${item.inactiveClass} border-transparent hover:border-current`}`}
-            style={{ color: textColor }}
+            className='h-11 w-full max-w-none overflow-hidden rounded-md border shadow-none transition-colors hover:brightness-95 sm:w-28'
+            style={tabStyle}
           >
             <CardActionArea
               className='h-full'

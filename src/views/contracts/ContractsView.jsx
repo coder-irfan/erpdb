@@ -19,7 +19,7 @@ import {
 } from '@/actions/contracts'
 import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
 import TableFiltersPopover from '@/components/table/TableFiltersPopover'
-import NativeDateTimeInput from '@/components/inputs/NativeDateTimeInput'
+import CustomDatePicker from '@/components/inputs/CustomDatePicker'
 import { CONTRACT_TYPE_DOMAINS } from '@/data/contractTypes'
 
 import ContractDetailModal from './ContractDetailModal'
@@ -125,7 +125,7 @@ const ContractsView = ({
       limit: rowsPerPage,
       search,
       statusFilter,
-      serviceTypeId,
+      contractTypeId: serviceTypeId,
       clientId,
       fromDate,
       toDate,
@@ -264,7 +264,7 @@ const ContractsView = ({
       limit: 100,
       search,
       statusFilter,
-      serviceTypeId,
+      contractTypeId: serviceTypeId,
       clientId,
       fromDate,
       toDate,
@@ -378,21 +378,21 @@ const ContractsView = ({
                 />
               )}
               <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
-                <NativeDateTimeInput
+                <CustomDatePicker
                   locale={locale}
                   label={dictionary.filters.fromDate}
                   value={fromDate}
-                  onChange={event => {
-                    setFromDate(event.target.value)
+                  onChange={value => {
+                    setFromDate(value)
                     setPage(0)
                   }}
                 />
-                <NativeDateTimeInput
+                <CustomDatePicker
                   locale={locale}
                   label={dictionary.filters.toDate}
                   value={toDate}
-                  onChange={event => {
-                    setToDate(event.target.value)
+                  onChange={value => {
+                    setToDate(value)
                     setPage(0)
                   }}
                 />

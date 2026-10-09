@@ -10,6 +10,7 @@ import Typography from '@mui/material/Typography'
 import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
+import CustomDatePicker from '@/components/inputs/CustomDatePicker'
 import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
 import TableFiltersPopover from '@/components/table/TableFiltersPopover'
 
@@ -350,8 +351,7 @@ const CrmVisitorsView = ({ locale, dictionary, setup, canCreate, canUpdate, canC
               </CustomTextField>
               {dateRange === 'CUSTOM' && (
                 <>
-                  <CustomTextField
-                    type='date'
+                  <CustomDatePicker
                     label={dictionary.filters.fromDate}
                     value={fromDate}
                     onChange={event => {
@@ -359,19 +359,16 @@ const CrmVisitorsView = ({ locale, dictionary, setup, canCreate, canUpdate, canC
                       setPage(0)
                     }}
                     className='is-full'
-                    slotProps={{ inputLabel: { shrink: true } }}
                   />
-                  <CustomTextField
-                    type='date'
+                  <CustomDatePicker
                     label={dictionary.filters.toDate}
                     value={toDate}
                     onChange={event => {
                       setToDate(event.target.value)
                       setPage(0)
                     }}
-                    inputProps={{ min: fromDate || undefined }}
                     className='is-full'
-                    slotProps={{ inputLabel: { shrink: true } }}
+                    minDate={fromDate || undefined}
                   />
                 </>
               )}
