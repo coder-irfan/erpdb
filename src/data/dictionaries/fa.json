@@ -115,6 +115,7 @@
     "financeManagement": "مدیریت مالی",
     "contractOptions": "شرایط و بندها",
     "hostingDomainOptions": "میزبانی و دامنه",
+    "graphicDesignOptions": "طراحی گرافیک",
     "contractCountries": "کشورها و زبان‌ها",
     "contractList": "مشتریان",
     "contractInvoices": "صورت‌حساب‌ها",
@@ -3313,6 +3314,15 @@
     "daysLeft": "{days} روز باقی مانده",
     "emptyTitle": "قرارداد وبی موجود نیست",
     "emptyDescription": "اولین قرارداد توسعه وب‌سایت را ایجاد کنید."
+  },
+  "graphicDesignContracts": {
+    "add": "افزودن قرارداد طراحی", "newTitle": "قرارداد جدید طراحی گرافیک", "editTitle": "ویرایش قرارداد طراحی گرافیک", "documentTitle": "قرارداد طراحی گرافیک", "description": "تحویلی‌های طراحی، ابزارهای تولید، شرایط مالی و جزئیات قرارداد.",
+    "clientAgreement": "مشتری و قرارداد", "deliverablesSection": "تحویلی‌های تفکیک‌شده", "toolsSection": "نرم‌افزار و ابزارهای طراحی", "termFinancials": "زمان‌بندی و امور مالی", "notes": "یادداشت‌ها", "selectClient": "انتخاب مشتری", "contractTitle": "عنوان قرارداد", "agreementType": "نوع قرارداد", "template": "قالب قرارداد", "clauses": "بندهای حقوقی",
+    "deliverable": "نام تحویلی", "quantity": "تعداد", "unitPrice": "قیمت واحد", "subtotal": "جمع جزئی", "addDeliverable": "افزودن تحویلی", "removeDeliverable": "حذف تحویلی", "itemsTotal": "مجموع اقلام", "designTools": "ابزارهای طراحی", "startDate": "تاریخ آغاز", "renewalTerm": "مدت تمدید", "endDate": "تاریخ پایان", "totalAmount": "مبلغ کل", "currency": "واحد پول", "exchangeRate": "نرخ تبادله", "extendFee": "هزینه تمدید", "status": "وضعیت", "note": "یادداشت", "selectTerm": "انتخاب مدت", "manualOverride": "تنظیم دستی", "calculatedEndDate": "محاسبه‌شده از مدت تمدید", "amountOverrideHelp": "مبلغ کل قرارداد به‌صورت دستی", "autoCalculatedHelp": "محاسبه خودکار از تحویلی‌ها", "useItemsTotal": "استفاده از مجموع اقلام", "serviceTypeMissing": "نوع خدمت طراحی گرافیک تنظیم نشده است.", "save": "ذخیره قرارداد", "saving": "در حال ذخیره…", "cancel": "لغو", "searchPlaceholder": "جستجوی قراردادهای طراحی گرافیک…",
+    "activeContracts": "قراردادهای فعال طراحی", "totalPipeline": "مجموع پروژه‌های طراحی", "inProduction": "در حال تولید", "retainerValue": "ارزش قراردادهای دوامدار", "contractTitleColumn": "قرارداد و عنوان", "client": "مشتری", "scopeDeliverables": "دامنه / تحویلی‌ها", "financials": "امور مالی", "statusExpiration": "وضعیت و انقضا", "term": "مدت", "daysExpired": "{days} روز گذشته", "daysLeft": "{days} روز باقی", "emptyTitle": "قرارداد طراحی موجود نیست", "emptyDescription": "اولین قرارداد طراحی گرافیک را ایجاد کنید.", "legalTerms": "قرارداد و بندهای حقوقی", "page": "صفحه", "preparingPdf": "آماده‌سازی PDF…"
+  },
+  "graphicDesignOptions": {
+    "title": "تحویلی‌های طراحی گرافیک", "sectionTitle": "تحویلی‌های طراحی گرافیک", "description": "انواع تحویلی قابل استفاده در قراردادهای طراحی را مدیریت کنید.", "add": "افزودن نوع تحویلی", "addTitle": "ایجاد نوع تحویلی", "editTitle": "ویرایش نوع تحویلی", "searchPlaceholder": "جستجوی انواع تحویلی", "emptyTitle": "نوع تحویلی موجود نیست", "emptyDescription": "اولین نوع تحویلی طراحی را اضافه کنید.", "deleteTitle": "حذف نوع تحویلی", "deleteDescription": "این نوع تحویلی حذف شود؟", "fields": { "name": "نام تحویلی", "description": "توضیحات" }
   },
   "databaseContracts": {
     "add": "افزودن قرارداد سیستم", "newTitle": "قرارداد جدید دیتابیس / سیستم", "editTitle": "ویرایش قرارداد دیتابیس / سیستم", "documentTitle": "قرارداد دیتابیس / سیستم", "description": "تحویلی‌های سیستم، دامنه فنی، شرایط تجاری و جزئیات قرارداد.",

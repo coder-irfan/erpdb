@@ -25,7 +25,8 @@ export const OPTION_CATEGORIES = [
   'LEAD_STATUS',
   'LEAD_SOURCE',
   'HOSTING_PLAN',
-  'DOMAIN_TLD'
+  'DOMAIN_TLD',
+  'GRAPHIC_DESIGN_DELIVERABLE'
 ]
 export const OPTION_CATEGORY_PATTERN = /^[A-Z][A-Z0-9_]*$/
 const LEAVE_ALLOWANCE_PATTERN = /^(?:\d{1,3})(?:\.5)?$/

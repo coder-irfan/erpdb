@@ -56,6 +56,7 @@ const WebsiteContractsView = ({
   DrawerComponent = WebsiteContractDrawer,
   TableComponent = WebsiteContractsTable,
   PrintComponent = ContractPrintModal,
+  labelOptionCategory,
   setup,
   canCreate,
   canUpdate,
@@ -85,6 +86,14 @@ const WebsiteContractsView = ({
   const [terminationTarget, setTerminationTarget] = useState(null)
   const [detailRefresh, setDetailRefresh] = useState(0)
   const serviceTypeId = options.serviceTypes.find(item => item.value === serviceTypeValue)?.id
+
+  const deliverableLabels = useMemo(
+    () =>
+      Object.fromEntries(
+        (labelOptionCategory ? options.options[labelOptionCategory] || [] : []).map(item => [item.id, item.label])
+      ),
+    [labelOptionCategory, options.options]
+  )
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -213,6 +222,7 @@ const WebsiteContractsView = ({
         dictionary={dictionary}
         websiteDictionary={websiteDictionary}
         databaseDictionary={labels}
+        graphicDictionary={labels}
         variant={statsVariant}
       />
       <Card className='border border-divider/70 shadow-sm'>
@@ -313,6 +323,8 @@ const WebsiteContractsView = ({
             dictionary={dictionary}
             websiteDictionary={websiteDictionary}
             databaseDictionary={labels}
+            graphicDictionary={labels}
+            deliverableLabels={deliverableLabels}
             canCreate={canCreate}
             canUpdate={canUpdate}
             canChangeStatus={canChangeStatus}
@@ -343,6 +355,8 @@ const WebsiteContractsView = ({
         dictionary={dictionary}
         websiteDictionary={websiteDictionary}
         databaseDictionary={labels}
+        graphicDictionary={labels}
+        deliverableLabels={deliverableLabels}
         onClose={() => setFormOpen(false)}
         onSaved={refresh}
       />
@@ -368,6 +382,7 @@ const WebsiteContractsView = ({
         locale={locale}
         dictionary={dictionary}
         technicalDictionary={labels}
+        deliverableLabels={deliverableLabels}
         onClose={() => setPrintId(null)}
       />
       <ConfirmationDeleteModal

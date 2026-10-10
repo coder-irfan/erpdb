@@ -228,6 +228,17 @@ const hostingDomainOptions = [
   { category: 'DOMAIN_TLD', label: '.edu.af', value: '.edu.af', sort_order: 5 }
 ]
 
+const graphicDesignDeliverables = [
+  { label: 'Logo & Brand Identity', value: 'LOGO_BRAND_IDENTITY', sort_order: 1 },
+  { label: 'Social Media Post', value: 'SOCIAL_MEDIA_POST', sort_order: 2 },
+  { label: 'UI/UX Screen Design', value: 'UI_UX_SCREEN', sort_order: 3 },
+  { label: 'Banner / Poster', value: 'BANNER_POSTER', sort_order: 4 },
+  { label: 'Packaging Design', value: 'PACKAGING_DESIGN', sort_order: 5 },
+  { label: 'Brochure / Catalog', value: 'BROCHURE_CATALOG', sort_order: 6 },
+  { label: 'Vector Graphic', value: 'VECTOR_GRAPHIC', sort_order: 7 },
+  { label: 'Business Card', value: 'BUSINESS_CARD', sort_order: 8 }
+]
+
 const contractDurations = [
   { label: '3 Months', value: '3_MONTHS', sort_order: 1 },
   { label: '6 Months', value: '6_MONTHS', sort_order: 2 },
@@ -431,6 +442,16 @@ const main = async () => {
           where: { category_value: { category: option.category, value: option.value } },
           update: { ...option, is_active: true },
           create: { ...option, is_active: true }
+        })
+      }
+
+      for (const deliverable of graphicDesignDeliverables) {
+        await transaction.option.upsert({
+          where: {
+            category_value: { category: 'GRAPHIC_DESIGN_DELIVERABLE', value: deliverable.value }
+          },
+          update: { ...deliverable, is_active: true },
+          create: { category: 'GRAPHIC_DESIGN_DELIVERABLE', ...deliverable, is_active: true }
         })
       }
 

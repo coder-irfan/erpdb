@@ -10,10 +10,10 @@ import Button from '@mui/material/Button'
 
 import InvoicesView from '@/views/invoices/InvoicesView'
 
-import ContractServicePlaceholder from './ContractServicePlaceholder'
 import ContractsOverview from './ContractsOverview'
 import ContractsView from './ContractsView'
 import DatabaseContractsView from './DatabaseContractsView'
+import GraphicDesignContractsView from './GraphicDesignContractsView'
 import WebsiteContractsView from './WebsiteContractsView'
 import HostingContractsView from './HostingContractsView'
 
@@ -40,7 +40,6 @@ const AGENCY_TABS = [
 ]
 
 const GENERIC_TABS = ['overview', 'clients', 'others', 'expiring', 'invoices']
-const SERVICE_TABS = new Set(['graphic-design'])
 
 const ContractsWorkspace = ({ locale, mode, dictionaries, setup, permissions }) => {
   const router = useRouter()
@@ -139,8 +138,8 @@ const ContractsWorkspace = ({ locale, mode, dictionaries, setup, permissions }) 
       {activeTab === 'database' && mode === 'AGENCY' && (
         <DatabaseContractsView {...customerProps} databaseDictionary={dictionaries.database} />
       )}
-      {SERVICE_TABS.has(activeTab) && (
-        <ContractServicePlaceholder title={labels[activeTab]} description={labels.servicePlaceholder} />
+      {activeTab === 'graphic-design' && mode === 'AGENCY' && (
+        <GraphicDesignContractsView {...customerProps} graphicDictionary={dictionaries.graphic} />
       )}
       {activeTab === 'others' && (
         <ContractsView

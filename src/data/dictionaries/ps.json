@@ -115,6 +115,7 @@
     "financeManagement": "مالي مدیریت",
     "contractOptions": "شرطونه او مادې",
     "hostingDomainOptions": "کوربه‌توب او ډومېن",
+    "graphicDesignOptions": "ګرافیک ډیزاین",
     "contractCountries": "هېوادونه او ژبې",
     "contractList": "قراردادونه",
     "contractInvoices": "صورتحسابونه",
@@ -3313,6 +3314,15 @@
     "daysLeft": "{days} ورځې پاتې",
     "emptyTitle": "د وېب قرارداد نشته",
     "emptyDescription": "د وېب‌سایټ پراختیا لومړی قرارداد جوړ کړئ."
+  },
+  "graphicDesignContracts": {
+    "add": "د ډیزاین تړون زیاتول", "newTitle": "نوی د ګرافیک ډیزاین تړون", "editTitle": "د ګرافیک ډیزاین تړون سمول", "documentTitle": "د ګرافیک ډیزاین تړون", "description": "د ډیزاین سپارنې، د تولید وسایل، مالي شرایط او د تړون جزئیات.",
+    "clientAgreement": "پېرودونکی او تړون", "deliverablesSection": "توکي شوي سپارنې", "toolsSection": "د ډیزاین سافټویر او وسایل", "termFinancials": "مهالوېش او مالي چارې", "notes": "یادښتونه", "selectClient": "پېرودونکی وټاکئ", "contractTitle": "د تړون سرلیک", "agreementType": "د تړون ډول", "template": "د تړون نمونه", "clauses": "حقوقي مادې",
+    "deliverable": "د سپارنې نوم", "quantity": "شمېر", "unitPrice": "د واحد بیه", "subtotal": "فرعي مجموعه", "addDeliverable": "سپارنه زیاتول", "removeDeliverable": "سپارنه لرې کول", "itemsTotal": "د توکو ټول", "designTools": "د ډیزاین وسایل", "startDate": "د پیل نېټه", "renewalTerm": "د نوي کولو موده", "endDate": "د پای نېټه", "totalAmount": "ټوله اندازه", "currency": "اسعار", "exchangeRate": "د تبادلې نرخ", "extendFee": "د تمدید فیس", "status": "حالت", "note": "یادښت", "selectTerm": "موده وټاکئ", "manualOverride": "لاسي ټاکنه", "calculatedEndDate": "د نوي کولو له مودې حساب شوی", "amountOverrideHelp": "د تړون ټول په لاسي ډول", "autoCalculatedHelp": "له سپارنو اتومات محاسبه", "useItemsTotal": "د توکو ټول وکاروئ", "serviceTypeMissing": "د ګرافیک ډیزاین خدمت ډول نه دی تنظیم شوی.", "save": "تړون خوندي کړئ", "saving": "خوندي کېږي…", "cancel": "لغوه", "searchPlaceholder": "د ګرافیک ډیزاین تړونونه ولټوئ…",
+    "activeContracts": "فعال ډیزاین تړونونه", "totalPipeline": "د ډیزاین ټول پایپ‌لاین", "inProduction": "د تولید په حال کې", "retainerValue": "د دوامدار تړون ارزښت", "contractTitleColumn": "تړون او سرلیک", "client": "پېرودونکی", "scopeDeliverables": "ساحه / سپارنې", "financials": "مالي چارې", "statusExpiration": "حالت او پای", "term": "موده", "daysExpired": "{days} ورځې تېرې", "daysLeft": "{days} ورځې پاتې", "emptyTitle": "د ډیزاین تړون نشته", "emptyDescription": "لومړی د ګرافیک ډیزاین تړون جوړ کړئ.", "legalTerms": "تړون او حقوقي مادې", "page": "پاڼه", "preparingPdf": "PDF چمتو کېږي…"
+  },
+  "graphicDesignOptions": {
+    "title": "د ګرافیک ډیزاین سپارنې", "sectionTitle": "د ګرافیک ډیزاین سپارنې", "description": "په ډیزاین تړونونو کې شته د سپارنې ډولونه اداره کړئ.", "add": "د سپارنې ډول زیاتول", "addTitle": "د سپارنې ډول جوړول", "editTitle": "د سپارنې ډول سمول", "searchPlaceholder": "د سپارنې ډولونه ولټوئ", "emptyTitle": "د سپارنې ډول نشته", "emptyDescription": "لومړی د ډیزاین سپارنې ډول زیات کړئ.", "deleteTitle": "د سپارنې ډول ړنګول", "deleteDescription": "دا د سپارنې ډول ړنګ شي؟", "fields": { "name": "د سپارنې نوم", "description": "تشریح" }
   },
   "databaseContracts": {
     "add": "د سیستم تړون زیاتول", "newTitle": "نوی د ډیټابیس / سیستم تړون", "editTitle": "د ډیټابیس / سیستم تړون سمول", "documentTitle": "د ډیټابیس / سیستم تړون", "description": "د سیستم سپارنې، تخنیکي ساحه، سوداګریز شرایط او د تړون جزئیات.",

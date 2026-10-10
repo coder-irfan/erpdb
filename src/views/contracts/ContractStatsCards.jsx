@@ -15,7 +15,8 @@ const ContractStatsCards = ({
   variant = 'default',
   websiteDictionary = {},
   hostingDictionary = {},
-  databaseDictionary = {}
+  databaseDictionary = {},
+  graphicDictionary = {}
 }) => {
   const { formatCurrency } = useCurrency()
 
@@ -143,6 +144,13 @@ const ContractStatsCards = ({
     { label: databaseDictionary.activeSupport, value: summary.activeCount || 0, icon: 'tabler-shield-check', tone: 'success' }
   ]
 
+  const graphicCards = [
+    { label: graphicDictionary.activeContracts, value: summary.activeCount || 0, icon: 'tabler-palette', tone: 'success' },
+    { label: graphicDictionary.totalPipeline, value: formatCurrency(toFiniteNumber(summary.totalValue), locale, currency), icon: 'tabler-cash', tone: 'primary' },
+    { label: graphicDictionary.inProduction, value: summary.draftCount || 0, icon: 'tabler-brush', tone: 'info' },
+    { label: graphicDictionary.retainerValue, value: formatCurrency(toFiniteNumber(summary.activeValue), locale, currency), icon: 'tabler-repeat', tone: 'warning' }
+  ]
+
   const cards =
     variant === 'others'
       ? otherCards
@@ -154,7 +162,9 @@ const ContractStatsCards = ({
             ? hostingCards
             : variant === 'database'
               ? databaseCards
-              : standardCards
+              : variant === 'graphic'
+                ? graphicCards
+                : standardCards
 
   return (
     <div

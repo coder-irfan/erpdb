@@ -38,6 +38,7 @@ const ContractsPage = async props => {
         website: dictionary.websiteContracts,
         hosting: dictionary.hostingContracts,
         database: dictionary.databaseContracts,
+        graphic: dictionary.graphicDesignContracts,
         workspace: dictionary.contractWorkspace
       }}
       setup={{ ...setup, company_logo: setup.company_logo || branding.lightLogoUrl || null }}

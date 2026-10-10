@@ -532,6 +532,7 @@ export const permissionRegistry = [
     ['options_contract_policies', 'Contracts · Policies & clauses', 'contract policy or clause'],
     ['options_contract_countries', 'Contracts · Countries', 'contract country'],
     ['options_hosting_domain', 'Contracts · Hosting & domain', 'hosting plan or domain TLD'],
+    ['options_graphic_design', 'Contracts · Graphic design', 'graphic design deliverable'],
     ['options_invoices', 'Contracts · Invoice options', 'invoice option'],
     ['options_inventory_categories', 'Finance · Inventory categories', 'inventory category'],
     ['options_income_categories', 'Finance · Income categories', 'income category'],

@@ -38,7 +38,8 @@ const CATEGORY_PATHS = {
   INVOICE_STATUS: '/[lang]/options/contract-management/invoices',
   PAYMENT_METHOD: '/[lang]/options/contract-management/invoices',
   HOSTING_PLAN: '/[lang]/options/contract-management/hosting-domain',
-  DOMAIN_TLD: '/[lang]/options/contract-management/hosting-domain'
+  DOMAIN_TLD: '/[lang]/options/contract-management/hosting-domain',
+  GRAPHIC_DESIGN_DELIVERABLE: '/[lang]/options/contract-management/graphic-design'
 }
 
 const CATEGORY_PERMISSION_KEYS = {
@@ -63,7 +64,8 @@ const CATEGORY_PERMISSION_KEYS = {
   INCOME_TYPE: 'options_income_categories',
   EXPENSE_TYPE: 'options_expense_categories',
   HOSTING_PLAN: 'options_hosting_domain',
-  DOMAIN_TLD: 'options_hosting_domain'
+  DOMAIN_TLD: 'options_hosting_domain',
+  GRAPHIC_DESIGN_DELIVERABLE: 'options_graphic_design'
 }
 
 const normalizeLocale = locale => (i18n.locales.includes(locale) ? locale : i18n.defaultLocale)

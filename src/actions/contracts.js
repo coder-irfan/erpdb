@@ -28,6 +28,7 @@ import {
 import { SYSTEM_BASE_CURRENCY, convertToBaseCurrency, toFiniteNumber } from '@/utils/formatCurrency'
 import { getDictionary } from '@/utils/getDictionary'
 import { serializeDatabaseContractMetadata } from '@/utils/databaseContractMetadata'
+import { serializeGraphicDesignContractMetadata } from '@/utils/graphicDesignContractMetadata'
 import { serializeHostingContractMetadata } from '@/utils/hostingContractMetadata'
 import { serializeWebsiteContractMetadata } from '@/utils/websiteContractMetadata'
 
@@ -396,6 +397,23 @@ const prepareContractData = async (values, translations, currentContract = null)
     }
   }
 
+  if (serviceType?.value === 'GRAPHIC_DESIGN') {
+    try {
+      serviceMetadata = serializeGraphicDesignContractMetadata(serviceMetadata)
+      const deliverableIds = [...new Set(serviceMetadata.designItems.map(item => item.deliverableId))]
+
+      const deliverableCount = await prisma.option.count({
+        where: { id: { in: deliverableIds }, category: 'GRAPHIC_DESIGN_DELIVERABLE', is_active: true }
+      })
+
+      if (deliverableCount !== deliverableIds.length) {
+        return { success: false, error: translations.validation.invalidOption }
+      }
+    } catch (error) {
+      return { success: false, error: error.message }
+    }
+  }
+
   if (serviceType?.value === 'HOSTING_DOMAIN') {
     try {
       serviceMetadata = serializeHostingContractMetadata(serviceMetadata)
@@ -747,7 +765,8 @@ export const getContractFormOptions = async (payload = {}) => {
                 'CONTRACT_LANGUAGE',
                 'CONTRACT_LEVEL',
                 'HOSTING_PLAN',
-                'DOMAIN_TLD'
+                'DOMAIN_TLD',
+                'GRAPHIC_DESIGN_DELIVERABLE'
               ]
             },
             is_active: true
@@ -799,7 +818,8 @@ export const getContractFormOptions = async (payload = {}) => {
             'CONTRACT_LANGUAGE',
             'CONTRACT_LEVEL',
             'HOSTING_PLAN',
-            'DOMAIN_TLD'
+            'DOMAIN_TLD',
+            'GRAPHIC_DESIGN_DELIVERABLE'
           ]
             .map(category => [category, options.filter(option => option.category === category)])
             .concat([

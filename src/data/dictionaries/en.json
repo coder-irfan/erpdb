@@ -115,6 +115,7 @@
     "financeManagement": "Finance Management",
     "contractOptions": "Terms & Clauses",
     "hostingDomainOptions": "Hosting & Domain",
+    "graphicDesignOptions": "Graphic Design",
     "contractCountries": "Countries & Languages",
     "contractList": "Clients",
     "otherContracts": "Others",
@@ -3329,6 +3330,15 @@
     "daysLeft": "{days} days left",
     "emptyTitle": "No website contracts",
     "emptyDescription": "Create the first Website Development contract."
+  },
+  "graphicDesignContracts": {
+    "add": "Add Design Contract", "newTitle": "New Graphic Design Contract", "editTitle": "Edit Graphic Design Contract", "documentTitle": "Graphic Design Agreement", "description": "Design deliverables, production tools, commercial terms, and agreement details.",
+    "clientAgreement": "Client & agreement", "deliverablesSection": "Itemized Deliverables", "toolsSection": "Design Software & Tools", "termFinancials": "Timeline & financials", "notes": "Notes", "selectClient": "Select Client", "contractTitle": "Contract Title", "agreementType": "Agreement Type", "template": "Contract Template", "clauses": "Legal Clauses",
+    "deliverable": "Deliverable Name", "quantity": "Qty", "unitPrice": "Unit Price", "subtotal": "Subtotal", "addDeliverable": "Add Deliverable", "removeDeliverable": "Remove deliverable", "itemsTotal": "Items Total", "designTools": "Design Tools Used", "startDate": "Start Date", "renewalTerm": "Renewal Term", "endDate": "End Date", "totalAmount": "Total Amount", "currency": "Currency", "exchangeRate": "Exchange Rate", "extendFee": "Extend Fee", "status": "Status", "note": "Notes", "selectTerm": "Select term", "manualOverride": "Manual override", "calculatedEndDate": "Calculated from the renewal term", "amountOverrideHelp": "Manual contract total override", "autoCalculatedHelp": "Auto-calculated from deliverables", "useItemsTotal": "Use items total", "serviceTypeMissing": "Graphic Design service type is not configured.", "save": "Save Contract", "saving": "Saving…", "cancel": "Cancel", "searchPlaceholder": "Search graphic design contracts…",
+    "activeContracts": "Active Design Contracts", "totalPipeline": "Total Design Pipeline", "inProduction": "In Production", "retainerValue": "Retainer Value", "contractTitleColumn": "Contract & Title", "client": "Client", "scopeDeliverables": "Scope / Deliverables", "financials": "Financials", "statusExpiration": "Status & Expiration", "term": "Term", "daysExpired": "{days} days expired", "daysLeft": "{days} days left", "emptyTitle": "No design contracts", "emptyDescription": "Create the first graphic design contract.", "legalTerms": "Agreement & Legal Clauses", "page": "Page", "preparingPdf": "Preparing PDF…"
+  },
+  "graphicDesignOptions": {
+    "title": "Graphic Design Deliverables", "sectionTitle": "Graphic Design Deliverables", "description": "Maintain deliverable types available in graphic design contracts.", "add": "Add Deliverable Type", "addTitle": "Create Deliverable Type", "editTitle": "Edit Deliverable Type", "searchPlaceholder": "Search deliverable types", "emptyTitle": "No Deliverable Types", "emptyDescription": "Add the first graphic design deliverable type.", "deleteTitle": "Delete Deliverable Type", "deleteDescription": "Delete this deliverable type?", "fields": { "name": "Deliverable Name", "description": "Description" }
   },
   "databaseContracts": {
     "add": "Add System Contract", "newTitle": "New Database / Systems Contract", "editTitle": "Edit Database / Systems Contract", "documentTitle": "Database / Systems Agreement", "description": "System deliverables, technical scope, commercial terms, and agreement details.",
