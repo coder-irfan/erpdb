@@ -3314,6 +3314,12 @@
     "emptyTitle": "د وېب قرارداد نشته",
     "emptyDescription": "د وېب‌سایټ پراختیا لومړی قرارداد جوړ کړئ."
   },
+  "databaseContracts": {
+    "add": "د سیستم تړون زیاتول", "newTitle": "نوی د ډیټابیس / سیستم تړون", "editTitle": "د ډیټابیس / سیستم تړون سمول", "documentTitle": "د ډیټابیس / سیستم تړون", "description": "د سیستم سپارنې، تخنیکي ساحه، سوداګریز شرایط او د تړون جزئیات.",
+    "clientAgreement": "پېرودونکی او تړون", "websiteScope": "د سیستم سپارنې", "termFinancials": "مهالوېش او مالي چارې", "notes": "یادښتونه", "selectClient": "پېرودونکی وټاکئ", "contractTitle": "د تړون سرلیک", "agreementType": "د تړون ډول", "template": "د تړون نمونه", "clauses": "حقوقي مادې",
+    "technologies": "ټکنالوژۍ", "pages": "د پاڼو / لیدونو شمېر", "languages": "ژبې", "host": "کوربه‌توب / کلاوډ چاپېریال", "domain": "د سیستم ډومېن", "startDate": "د پیل نېټه", "renewalTerm": "د تړون موده", "endDate": "د پای نېټه", "amount": "ټوله اندازه", "currency": "اسعار", "exchangeRate": "د تبادلې نرخ", "extendFee": "د تمدید فیس", "status": "حالت", "note": "یادښت", "selectTerm": "موده وټاکئ", "manualOverride": "لاسي ټاکنه", "calculatedEndDate": "د تړون له مودې حساب شوی", "noLanguages": "فعاله ژبه نه ده تنظیم شوې.", "serviceTypeMissing": "د ډیټابیس خدمت ډول نه دی تنظیم شوی.", "save": "تړون خوندي کړئ", "saving": "خوندي کېږي…", "cancel": "لغوه", "searchPlaceholder": "د ډیټابیس او سیستم تړونونه ولټوئ…",
+    "activeContracts": "فعال سیسټمي تړونونه", "totalPipeline": "د سیستم ټول پایپ‌لاین", "inDevelopment": "د جوړېدو په حال کې", "activeSupport": "فعال ملاتړ / SLA", "contractTitleColumn": "تړون او سرلیک", "client": "پېرودونکی", "techStack": "ټکنالوژۍ", "techScope": "ټکنالوژي او ساحه", "scope": "د سیستم ساحه", "hostDomain": "کوربه‌توب / ډومېن", "financials": "مالي چارې", "statusExpiration": "حالت او پای", "term": "موده", "pagesSuffix": "لیدونه", "extension": "تمدید", "daysExpired": "{days} ورځې تېرې", "daysLeft": "{days} ورځې پاتې", "emptyTitle": "د سیستم تړون نشته", "emptyDescription": "لومړی د ډیټابیس یا ادارې سیستم تړون جوړ کړئ."
+  },
   "hostingContracts": {
     "add": "د کوربه‌توب/ډومېن تړون زیاتول", "newTitle": "نوی د کوربه‌توب او ډومېن تړون", "editTitle": "د کوربه‌توب او ډومېن تړون سمول", "description": "د کوربه‌توب ګډونونه، د ډومېن ثبت او سوداګریز شرایط.",
     "clientAgreement": "پېرودونکی او تړون", "serviceScope": "د کوربه‌توب او ډومېن ساحه", "termFinancials": "موده او مالي چارې", "notes": "یادښتونه", "selectClient": "پېرودونکی وټاکئ", "contractTitle": "د تړون سرلیک", "agreementType": "د تړون ډول", "template": "د تړون نمونه", "clauses": "حقوقي مادې",

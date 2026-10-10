@@ -50,6 +50,12 @@ const WebsiteContractsView = ({
   locale,
   dictionary,
   websiteDictionary = {},
+  technicalDictionary,
+  serviceTypeValue = 'WEBSITE_DEVELOPMENT',
+  statsVariant = 'website',
+  DrawerComponent = WebsiteContractDrawer,
+  TableComponent = WebsiteContractsTable,
+  PrintComponent = ContractPrintModal,
   setup,
   canCreate,
   canUpdate,
@@ -57,6 +63,7 @@ const WebsiteContractsView = ({
   canDelete,
   canPrint
 }) => {
+  const labels = technicalDictionary || websiteDictionary
   const [options, setOptions] = useState(EMPTY_OPTIONS)
   const [data, setData] = useState(EMPTY_DATA)
   const [searchInput, setSearchInput] = useState('')
@@ -77,7 +84,7 @@ const WebsiteContractsView = ({
   const [statusUpdating, setStatusUpdating] = useState(null)
   const [terminationTarget, setTerminationTarget] = useState(null)
   const [detailRefresh, setDetailRefresh] = useState(0)
-  const serviceTypeId = options.serviceTypes.find(item => item.value === 'WEBSITE_DEVELOPMENT')?.id
+  const serviceTypeId = options.serviceTypes.find(item => item.value === serviceTypeValue)?.id
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -205,13 +212,14 @@ const WebsiteContractsView = ({
         currency={data.baseCurrency}
         dictionary={dictionary}
         websiteDictionary={websiteDictionary}
-        variant='website'
+        databaseDictionary={labels}
+        variant={statsVariant}
       />
       <Card className='border border-divider/70 shadow-sm'>
         <CardContent className='flex flex-wrap items-center justify-between gap-4'>
           <CustomTextField
             label={dictionary.filters.search}
-            placeholder={websiteDictionary.searchPlaceholder || 'Search website contracts…'}
+            placeholder={labels.searchPlaceholder || 'Search technical contracts…'}
             value={searchInput}
             onChange={event => setSearchInput(event.target.value)}
             className='is-full sm:is-[360px]'
@@ -285,17 +293,17 @@ const WebsiteContractsView = ({
             </TableFiltersPopover>
             {canCreate && (
               <Button variant='contained' startIcon={<i className='tabler-plus' />} onClick={openCreate}>
-                {websiteDictionary.add || 'Add Web Contract'}
+                {labels.add || 'Add Contract'}
               </Button>
             )}
           </div>
         </CardContent>
         {!serviceTypeId && !loading ? (
           <CardContent className='text-error'>
-            {websiteDictionary.serviceTypeMissing || 'Website Development service type is not configured.'}
+            {labels.serviceTypeMissing || 'The contract service type is not configured.'}
           </CardContent>
         ) : (
-          <WebsiteContractsTable
+          <TableComponent
             data={data}
             loading={loading}
             statusUpdating={statusUpdating}
@@ -304,6 +312,7 @@ const WebsiteContractsView = ({
             locale={locale}
             dictionary={dictionary}
             websiteDictionary={websiteDictionary}
+            databaseDictionary={labels}
             canCreate={canCreate}
             canUpdate={canUpdate}
             canChangeStatus={canChangeStatus}
@@ -326,13 +335,14 @@ const WebsiteContractsView = ({
           />
         )}
       </Card>
-      <WebsiteContractDrawer
+      <DrawerComponent
         open={formOpen}
         contract={editing}
         formOptions={options}
         locale={locale}
         dictionary={dictionary}
         websiteDictionary={websiteDictionary}
+        databaseDictionary={labels}
         onClose={() => setFormOpen(false)}
         onSaved={refresh}
       />
@@ -351,12 +361,13 @@ const WebsiteContractsView = ({
           setFormOpen(true)
         }}
       />
-      <ContractPrintModal
+      <PrintComponent
         open={Boolean(printId)}
         contractId={printId}
         setup={setup}
         locale={locale}
         dictionary={dictionary}
+        technicalDictionary={labels}
         onClose={() => setPrintId(null)}
       />
       <ConfirmationDeleteModal

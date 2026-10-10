@@ -10,7 +10,7 @@ import PdfPreviewModal from '@/components/pdf/PdfPreviewModal'
 
 import { CrmContractPdfDownloadLink, CrmContractPdfPreview } from './CrmContractPdf'
 
-const ContractPrintModal = ({ open, contractId, setup, locale, dictionary, other, onClose }) => {
+const ContractPrintModal = ({ open, contractId, setup, locale, dictionary, technicalDictionary, other, onClose }) => {
   const [contract, setContract] = useState(null)
   const [error, setError] = useState('')
 
@@ -32,9 +32,12 @@ const ContractPrintModal = ({ open, contractId, setup, locale, dictionary, other
     }
   }, [contractId, dictionary.messages.loadFailed, locale, open, other])
 
-  const title = other ? contract?.title || dictionary.print.officialAgreement : dictionary.print.customerAgreement
+  const title = other
+    ? contract?.title || dictionary.print.officialAgreement
+    : technicalDictionary?.documentTitle || dictionary.print.customerAgreement
+
   const fileName = `${contract?.contract_number || 'contract'}.pdf`.replace(/[<>:"/\\|?*]+/g, '-')
-  const pdfProps = { contract, setup, locale, dictionary, other }
+  const pdfProps = { contract, setup, locale, dictionary, technicalDictionary, other }
 
   return (
     <PdfPreviewModal

@@ -5,6 +5,7 @@ import { Document, Font, Image, Page, PDFDownloadLink, PDFViewer, StyleSheet, Te
 import { formatContractDuration } from '@/utils/contractDuration'
 import { formatCurrency, normalizeCurrency } from '@/utils/formatCurrency'
 import { getPdfBranding } from '@/utils/pdfBranding'
+import { parseDatabaseContractMetadata } from '@/utils/databaseContractMetadata'
 import { parseWebsiteContractMetadata } from '@/utils/websiteContractMetadata'
 
 const RTL_LOCALES = new Set(['fa', 'ps'])
@@ -183,7 +184,14 @@ const splitContractContent = value => {
 
 const display = value => (value === null || value === undefined || value === '' ? EMPTY_VALUE : String(value))
 
-export default function CrmContractPdf({ contract, setup = {}, locale = 'en', dictionary, other = false }) {
+export default function CrmContractPdf({
+  contract,
+  setup = {},
+  locale = 'en',
+  dictionary,
+  technicalDictionary = {},
+  other = false
+}) {
   const isRtl = RTL_LOCALES.has(locale)
   const direction = isRtl ? 'row-reverse' : 'row'
   const report = dictionary || {}
@@ -198,7 +206,7 @@ export default function CrmContractPdf({ contract, setup = {}, locale = 'en', di
 
   const title = other
     ? contract.title || print.officialAgreement || 'OFFICIAL AGREEMENT'
-    : print.customerAgreement || 'CUSTOMER SERVICE AGREEMENT'
+    : technicalDictionary.documentTitle || print.customerAgreement || 'CUSTOMER SERVICE AGREEMENT'
 
   const duration = formatContractDuration(contract.duration_option, contract.contract_duration) || EMPTY_VALUE
   const content = splitContractContent(contract.content_html)
@@ -211,6 +219,11 @@ export default function CrmContractPdf({ contract, setup = {}, locale = 'en', di
     contract.service_type?.value === 'WEBSITE_DEVELOPMENT'
       ? parseWebsiteContractMetadata(contract.service_metadata)
       : null
+
+  const databaseMetadata =
+    contract.service_type?.value === 'DATABASE' ? parseDatabaseContractMetadata(contract.service_metadata) : null
+
+  const technicalMetadata = websiteMetadata || databaseMetadata
 
   const headerItems = [
     [report.table?.number || 'Contract Number', contract.contract_number],
@@ -225,13 +238,24 @@ export default function CrmContractPdf({ contract, setup = {}, locale = 'en', di
     [fields.amount || 'Total Contract Amount', totalAmount]
   ]
 
-  if (websiteMetadata) {
+  if (technicalMetadata) {
     summaryItems.push(
-      ['Technologies', websiteMetadata.technologies.join(', ') || EMPTY_VALUE],
-      ['Website Scope', websiteMetadata.pageCount ? `${websiteMetadata.pageCount} pages` : EMPTY_VALUE],
-      ['Languages', websiteMetadata.languages.join(', ') || EMPTY_VALUE],
-      ['Hosting / Domain', [websiteMetadata.host, websiteMetadata.domain].filter(Boolean).join(' / ') || EMPTY_VALUE],
-      ['Extension Fee', websiteMetadata.extendFee ? `${websiteMetadata.extendFee} ${contract.currency}` : EMPTY_VALUE]
+      [technicalDictionary.technologies || 'Technologies', technicalMetadata.technologies.join(', ') || EMPTY_VALUE],
+      [
+        technicalDictionary.scope || (databaseMetadata ? 'System Scope' : 'Website Scope'),
+        technicalMetadata.pageCount
+          ? `${technicalMetadata.pageCount} ${technicalDictionary.pagesSuffix || (databaseMetadata ? 'views' : 'pages')}`
+          : EMPTY_VALUE
+      ],
+      [technicalDictionary.languages || 'Languages', technicalMetadata.languages.join(', ') || EMPTY_VALUE],
+      [
+        technicalDictionary.hostDomain || 'Hosting / Domain',
+        [technicalMetadata.host, technicalMetadata.domain].filter(Boolean).join(' / ') || EMPTY_VALUE
+      ],
+      [
+        technicalDictionary.extendFee || 'Extension Fee',
+        technicalMetadata.extendFee ? `${technicalMetadata.extendFee} ${contract.currency}` : EMPTY_VALUE
+      ]
     )
   }
 

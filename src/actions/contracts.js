@@ -27,6 +27,7 @@ import {
 } from '@/utils/contractDuration'
 import { SYSTEM_BASE_CURRENCY, convertToBaseCurrency, toFiniteNumber } from '@/utils/formatCurrency'
 import { getDictionary } from '@/utils/getDictionary'
+import { serializeDatabaseContractMetadata } from '@/utils/databaseContractMetadata'
 import { serializeHostingContractMetadata } from '@/utils/hostingContractMetadata'
 import { serializeWebsiteContractMetadata } from '@/utils/websiteContractMetadata'
 
@@ -382,6 +383,14 @@ const prepareContractData = async (values, translations, currentContract = null)
   if (serviceType?.value === 'WEBSITE_DEVELOPMENT') {
     try {
       serviceMetadata = serializeWebsiteContractMetadata(serviceMetadata)
+    } catch (error) {
+      return { success: false, error: error.message }
+    }
+  }
+
+  if (serviceType?.value === 'DATABASE') {
+    try {
+      serviceMetadata = serializeDatabaseContractMetadata(serviceMetadata)
     } catch (error) {
       return { success: false, error: error.message }
     }

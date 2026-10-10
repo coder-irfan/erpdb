@@ -72,6 +72,9 @@ const WebsiteContractDrawer = ({
   locale,
   dictionary,
   websiteDictionary: w = {},
+  serviceTypeValue = 'WEBSITE_DEVELOPMENT',
+  parseMetadata = parseWebsiteContractMetadata,
+  serializeMetadata = serializeWebsiteContractMetadata,
   onClose,
   onSaved
 }) => {
@@ -104,11 +107,11 @@ const WebsiteContractDrawer = ({
     [formOptions.options.CONTRACT_LANGUAGE]
   )
 
-  const serviceType = formOptions.serviceTypes?.find(option => option.value === 'WEBSITE_DEVELOPMENT')
+  const serviceType = formOptions.serviceTypes?.find(option => option.value === serviceTypeValue)
 
   useEffect(() => {
     if (!open) return
-    const metadata = parseWebsiteContractMetadata(contract?.service_metadata)
+    const metadata = parseMetadata(contract?.service_metadata)
 
     reset(
       contract
@@ -137,7 +140,7 @@ const WebsiteContractDrawer = ({
           }
         : emptyValues(formOptions)
     )
-  }, [contract, formOptions, open, reset])
+  }, [contract, formOptions, open, parseMetadata, reset])
 
   useEffect(() => {
     if (endDateMode !== 'AUTO' || !startDate || !durationId) return
@@ -153,7 +156,7 @@ const WebsiteContractDrawer = ({
     let metadata
 
     try {
-      metadata = serializeWebsiteContractMetadata({
+      metadata = serializeMetadata({
         technologies: values.technologies,
         pageCount: values.page_count,
         languages: values.languages,

@@ -37,6 +37,8 @@ const WebsiteContractsTable = ({
   locale,
   dictionary,
   websiteDictionary: w = {},
+  parseMetadata = parseWebsiteContractMetadata,
+  variant = 'website',
   canCreate,
   canUpdate,
   canChangeStatus,
@@ -112,7 +114,7 @@ const WebsiteContractsTable = ({
             id: 'scope',
             label: w.scope || 'Scope',
             render: row =>
-              `${parseWebsiteContractMetadata(row.service_metadata).pageCount || '—'} ${w.pagesSuffix || 'Pages'}`
+              `${parseMetadata(row.service_metadata).pageCount || '—'} ${w.pagesSuffix || 'Pages / Views'}`
           },
           {
             id: 'term',
@@ -120,9 +122,15 @@ const WebsiteContractsTable = ({
             render: row => `${formatDisplayDate(row.start_date, locale)} — ${formatDisplayDate(row.end_date, locale)}`
           },
           {
-            id: 'domain',
-            label: w.domain || 'Domain',
-            render: row => parseWebsiteContractMetadata(row.service_metadata).domain || '—'
+            id: variant === 'database' ? 'languages' : 'domain',
+            label: variant === 'database' ? w.languages || 'Languages' : w.domain || 'Domain',
+            render: row => {
+              const metadata = parseMetadata(row.service_metadata)
+
+              return variant === 'database'
+                ? metadata.languages.map(getLanguageCode).join(', ') || '—'
+                : metadata.domain || '—'
+            }
           }
         ]}
         emptyState={{
@@ -139,9 +147,9 @@ const WebsiteContractsTable = ({
               <tr>
                 <th>{w.contractTitleColumn || 'Contract & Title'}</th>
                 <th>{w.client || 'Client'}</th>
-                <th>{w.techStack || 'Tech Stack'}</th>
-                <th>{w.scope || 'Scope'}</th>
-                <th>{w.hostDomain || 'Host & Domain'}</th>
+                <th>{variant === 'database' ? w.techScope || 'Tech Stack & Scope' : w.techStack || 'Tech Stack'}</th>
+                {variant === 'website' && <th>{w.scope || 'Scope'}</th>}
+                <th>{variant === 'database' ? w.languages || 'Languages' : w.hostDomain || 'Host & Domain'}</th>
                 <th className='text-end'>{w.financials || 'Financials'}</th>
                 <th>{w.statusExpiration || 'Status & Expiration'}</th>
                 <th className='text-end'>{dictionary.table.actions}</th>
@@ -149,10 +157,10 @@ const WebsiteContractsTable = ({
             </thead>
             <tbody>
               {loading ? (
-                <TableSkeletonRows columns={8} />
+                <TableSkeletonRows columns={variant === 'database' ? 7 : 8} />
               ) : data.contracts.length === 0 ? (
                 <TableEmptyStateRow
-                  colSpan={8}
+                  colSpan={variant === 'database' ? 7 : 8}
                   icon='tabler-world-code'
                   title={w.emptyTitle || 'No website contracts'}
                   description={w.emptyDescription || 'Create the first Website Development contract.'}
@@ -161,7 +169,7 @@ const WebsiteContractsTable = ({
                 />
               ) : (
                 data.contracts.map(contract => {
-                  const metadata = parseWebsiteContractMetadata(contract.service_metadata)
+                  const metadata = parseMetadata(contract.service_metadata)
 
                   return (
                     <tr key={contract.id}>
@@ -193,33 +201,55 @@ const WebsiteContractsTable = ({
                               ))
                             : '—'}
                         </div>
+                        {variant === 'database' && (
+                          <Chip
+                            className='mt-1'
+                            size='small'
+                            variant='tonal'
+                            label={metadata.pageCount ? `${metadata.pageCount} ${w.pagesSuffix || 'Views'}` : '—'}
+                          />
+                        )}
                       </td>
+                      {variant === 'website' && (
+                        <td>
+                          <Chip
+                            size='small'
+                            variant='tonal'
+                            label={metadata.pageCount ? `${metadata.pageCount} ${w.pagesSuffix || 'Pages'}` : '—'}
+                          />
+                          <div className='mt-1 flex flex-wrap gap-1'>
+                            {metadata.languages.map(language => (
+                              <Chip key={language} size='small' label={getLanguageCode(language)} />
+                            ))}
+                          </div>
+                        </td>
+                      )}
                       <td>
-                        <Chip
-                          size='small'
-                          variant='tonal'
-                          label={metadata.pageCount ? `${metadata.pageCount} ${w.pagesSuffix || 'Pages'}` : '—'}
-                        />
-                        <div className='mt-1 flex flex-wrap gap-1'>
-                          {metadata.languages.map(language => (
-                            <Chip key={language} size='small' label={getLanguageCode(language)} />
-                          ))}
-                        </div>
-                      </td>
-                      <td>
-                        <Chip size='small' variant='tonal' label={metadata.host || '—'} />
-                        {metadata.domain ? (
-                          <Link
-                            className='mt-1 block'
-                            href={domainHref(metadata.domain)}
-                            target='_blank'
-                            rel='noreferrer'
-                            variant='caption'
-                          >
-                            {metadata.domain}
-                          </Link>
+                        {variant === 'database' ? (
+                          <div className='flex flex-wrap gap-1'>
+                            {metadata.languages.length
+                              ? metadata.languages.map(language => (
+                                  <Chip key={language} size='small' variant='tonal' label={getLanguageCode(language)} />
+                                ))
+                              : '—'}
+                          </div>
                         ) : (
-                          <Typography variant='caption'>—</Typography>
+                          <>
+                            <Chip size='small' variant='tonal' label={metadata.host || '—'} />
+                            {metadata.domain ? (
+                              <Link
+                                className='mt-1 block'
+                                href={domainHref(metadata.domain)}
+                                target='_blank'
+                                rel='noreferrer'
+                                variant='caption'
+                              >
+                                {metadata.domain}
+                              </Link>
+                            ) : (
+                              <Typography variant='caption'>—</Typography>
+                            )}
+                          </>
                         )}
                       </td>
                       <td className='text-end'>

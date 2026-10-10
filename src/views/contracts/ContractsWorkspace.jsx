@@ -13,6 +13,7 @@ import InvoicesView from '@/views/invoices/InvoicesView'
 import ContractServicePlaceholder from './ContractServicePlaceholder'
 import ContractsOverview from './ContractsOverview'
 import ContractsView from './ContractsView'
+import DatabaseContractsView from './DatabaseContractsView'
 import WebsiteContractsView from './WebsiteContractsView'
 import HostingContractsView from './HostingContractsView'
 
@@ -39,7 +40,7 @@ const AGENCY_TABS = [
 ]
 
 const GENERIC_TABS = ['overview', 'clients', 'others', 'expiring', 'invoices']
-const SERVICE_TABS = new Set(['graphic-design', 'database'])
+const SERVICE_TABS = new Set(['graphic-design'])
 
 const ContractsWorkspace = ({ locale, mode, dictionaries, setup, permissions }) => {
   const router = useRouter()
@@ -134,6 +135,9 @@ const ContractsWorkspace = ({ locale, mode, dictionaries, setup, permissions }) 
       )}
       {activeTab === 'hosting-domain' && mode === 'AGENCY' && (
         <HostingContractsView {...customerProps} hostingDictionary={dictionaries.hosting} />
+      )}
+      {activeTab === 'database' && mode === 'AGENCY' && (
+        <DatabaseContractsView {...customerProps} databaseDictionary={dictionaries.database} />
       )}
       {SERVICE_TABS.has(activeTab) && (
         <ContractServicePlaceholder title={labels[activeTab]} description={labels.servicePlaceholder} />
