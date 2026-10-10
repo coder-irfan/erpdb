@@ -114,6 +114,7 @@
     "contractManagement": "مدیریت قرارداد",
     "financeManagement": "مدیریت مالی",
     "contractOptions": "شرایط و بندها",
+    "hostingDomainOptions": "میزبانی و دامنه",
     "contractCountries": "کشورها و زبان‌ها",
     "contractList": "مشتریان",
     "contractInvoices": "صورت‌حساب‌ها",
@@ -3312,6 +3313,18 @@
     "daysLeft": "{days} روز باقی مانده",
     "emptyTitle": "قرارداد وبی موجود نیست",
     "emptyDescription": "اولین قرارداد توسعه وب‌سایت را ایجاد کنید."
+  },
+  "hostingContracts": {
+    "add": "افزودن قرارداد میزبانی/دامنه", "newTitle": "قرارداد جدید میزبانی و دامنه", "editTitle": "ویرایش قرارداد میزبانی و دامنه", "description": "اشتراک‌های میزبانی، ثبت دامنه و شرایط قرارداد.",
+    "clientAgreement": "مشتری و قرارداد", "serviceScope": "دامنه خدمات میزبانی و دامنه", "termFinancials": "مدت و امور مالی", "notes": "یادداشت‌ها", "selectClient": "انتخاب مشتری", "contractTitle": "عنوان قرارداد", "agreementType": "نوع قرارداد", "template": "قالب قرارداد", "clauses": "بندهای حقوقی",
+    "includeHosting": "شامل پلان میزبانی", "includeDomain": "شامل ثبت دامنه", "hostingPlan": "پلان میزبانی", "storageGb": "فضای ذخیره (GB)", "emailAccounts": "حساب‌های ایمیل", "domainName": "نام دامنه", "tld": "پسوند دامنه", "quantity": "تعداد", "unitPrice": "قیمت واحد", "lineTotal": "مجموع ردیف", "addHosting": "افزودن پلان میزبانی", "addDomain": "افزودن دامنه", "hostingTotal": "مجموع میزبانی", "domainTotal": "مجموع دامنه", "contractTotal": "مجموع قرارداد",
+    "startDate": "تاریخ آغاز", "renewalTerm": "مدت تمدید", "endDate": "تاریخ پایان", "amount": "مبلغ", "currency": "واحد پول", "exchangeRate": "نرخ تبادله", "extendFee": "هزینه تمدید", "status": "وضعیت", "note": "یادداشت", "selectTerm": "انتخاب مدت", "manualOverride": "تنظیم دستی", "calculatedEndDate": "محاسبه‌شده از مدت تمدید", "serviceTypeMissing": "نوع خدمت میزبانی و دامنه تنظیم نشده است.", "save": "ذخیره قرارداد", "saving": "در حال ذخیره…", "cancel": "لغو", "searchPlaceholder": "جستجوی قراردادهای میزبانی و دامنه…",
+    "activeContracts": "میزبانی و دامنه‌های فعال", "revenue": "درآمد میزبانی/دامنه", "expiringSoon": "در حال انقضا (۳۰ روز)", "activeSubscriptions": "اشتراک‌های فعال", "contractTitleColumn": "قرارداد و عنوان", "client": "مشتری", "scope": "دامنه خدمات", "financials": "امور مالی", "statusExpiration": "وضعیت و انقضا", "term": "مدت", "daysExpired": "{days} روز گذشته", "daysLeft": "{days} روز باقی", "emptyTitle": "قرارداد میزبانی/دامنه موجود نیست", "emptyDescription": "اولین قرارداد میزبانی یا دامنه را ایجاد کنید.",
+    "documentTitle": "قرارداد میزبانی و دامنه", "hostingItems": "مشخصات میزبانی", "domainItems": "ثبت دامنه‌ها", "legalTerms": "قرارداد و بندهای حقوقی", "page": "صفحه", "preparingPdf": "آماده‌سازی PDF…"
+  },
+  "hostingDomainOptions": {
+    "hostingPlans": { "title": "پلان‌های میزبانی", "sectionTitle": "پلان‌های میزبانی", "description": "پلان‌های میزبانی قابل استفاده در قراردادها را مدیریت کنید.", "add": "افزودن پلان", "addTitle": "ایجاد پلان میزبانی", "editTitle": "ویرایش پلان میزبانی", "searchPlaceholder": "جستجوی پلان‌ها", "emptyTitle": "پلانی موجود نیست", "emptyDescription": "اولین پلان میزبانی را اضافه کنید.", "deleteTitle": "حذف پلان", "deleteDescription": "این پلان حذف شود؟", "fields": { "name": "نام پلان", "description": "توضیحات" } },
+    "domainTlds": { "title": "پسوندهای دامنه", "sectionTitle": "پسوندهای دامنه", "description": "پسوندهای قابل ثبت دامنه را مدیریت کنید.", "add": "افزودن پسوند", "addTitle": "ایجاد پسوند", "editTitle": "ویرایش پسوند", "searchPlaceholder": "جستجوی پسوندها", "emptyTitle": "پسوندی موجود نیست", "emptyDescription": "اولین پسوند دامنه را اضافه کنید.", "deleteTitle": "حذف پسوند", "deleteDescription": "این پسوند حذف شود؟", "fields": { "name": "پسوند دامنه", "description": "توضیحات" } }
   },
   "contractOptions": {
     "hrmTypes": {

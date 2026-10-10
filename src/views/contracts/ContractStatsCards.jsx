@@ -7,7 +7,15 @@ import Typography from '@mui/material/Typography'
 import { toFiniteNumber } from '@/utils/formatCurrency'
 import { useCurrency } from '@/contexts/CurrencyContext'
 
-const ContractStatsCards = ({ summary, locale, currency, dictionary, variant = 'default', websiteDictionary = {} }) => {
+const ContractStatsCards = ({
+  summary,
+  locale,
+  currency,
+  dictionary,
+  variant = 'default',
+  websiteDictionary = {},
+  hostingDictionary = {}
+}) => {
   const { formatCurrency } = useCurrency()
 
   const toneClasses = {
@@ -120,6 +128,13 @@ const ContractStatsCards = ({ summary, locale, currency, dictionary, variant = '
     }
   ]
 
+  const hostingCards = [
+    { label: hostingDictionary.activeContracts, value: summary.activeCount || 0, icon: 'tabler-server', tone: 'success' },
+    { label: hostingDictionary.revenue, value: formatCurrency(toFiniteNumber(summary.totalValue), locale, currency), icon: 'tabler-cash', tone: 'primary' },
+    { label: hostingDictionary.expiringSoon, value: summary.expiringCount || 0, icon: 'tabler-clock-exclamation', tone: 'warning' },
+    { label: hostingDictionary.activeSubscriptions, value: summary.activeCount || 0, icon: 'tabler-world-check', tone: 'info' }
+  ]
+
   const cards =
     variant === 'others'
       ? otherCards
@@ -127,7 +142,9 @@ const ContractStatsCards = ({ summary, locale, currency, dictionary, variant = '
         ? overviewCards
         : variant === 'website'
           ? websiteCards
-          : standardCards
+          : variant === 'hosting'
+            ? hostingCards
+            : standardCards
 
   return (
     <div

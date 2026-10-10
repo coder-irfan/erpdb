@@ -27,6 +27,7 @@ import {
 } from '@/utils/contractDuration'
 import { SYSTEM_BASE_CURRENCY, convertToBaseCurrency, toFiniteNumber } from '@/utils/formatCurrency'
 import { getDictionary } from '@/utils/getDictionary'
+import { serializeHostingContractMetadata } from '@/utils/hostingContractMetadata'
 import { serializeWebsiteContractMetadata } from '@/utils/websiteContractMetadata'
 
 const FORM_PERMISSIONS = [
@@ -376,10 +377,40 @@ const prepareContractData = async (values, translations, currentContract = null)
 
   const serviceType = relations.serviceType || currentContract?.service_type || null
   let serviceMetadata = values.service_metadata ?? currentContract?.service_metadata ?? null
+  let serviceAmount = null
 
   if (serviceType?.value === 'WEBSITE_DEVELOPMENT') {
     try {
       serviceMetadata = serializeWebsiteContractMetadata(serviceMetadata)
+    } catch (error) {
+      return { success: false, error: error.message }
+    }
+  }
+
+  if (serviceType?.value === 'HOSTING_DOMAIN') {
+    try {
+      serviceMetadata = serializeHostingContractMetadata(serviceMetadata)
+
+      const planIds = [...new Set(serviceMetadata.hostingItems.map(item => item.planId))]
+      const tlds = [...new Set(serviceMetadata.domainItems.map(item => item.tld))]
+
+      const [planCount, tldCount] = await Promise.all([
+        planIds.length
+          ? prisma.option.count({ where: { id: { in: planIds }, category: 'HOSTING_PLAN', is_active: true } })
+          : 0,
+        tlds.length
+          ? prisma.option.count({ where: { value: { in: tlds }, category: 'DOMAIN_TLD', is_active: true } })
+          : 0
+      ])
+
+      if (planCount !== planIds.length || tldCount !== tlds.length) {
+        return { success: false, error: translations.validation.invalidOption }
+      }
+
+      serviceAmount = [...serviceMetadata.hostingItems, ...serviceMetadata.domainItems].reduce(
+        (total, item) => total + item.quantity * item.unitPrice,
+        0
+      )
     } catch (error) {
       return { success: false, error: error.message }
     }
@@ -412,7 +443,7 @@ const prepareContractData = async (values, translations, currentContract = null)
   const calculatedEndDate = relations.duration ? calculateContractEndDate(startDate, relations.duration) : null
   const endDate = manualEndDate ? toUtcDateOnly(values.end_date) : calculatedEndDate || toUtcDateOnly(values.end_date)
 
-  const amount = toFiniteNumber(values.total_amount)
+  const amount = serviceAmount ?? toFiniteNumber(values.total_amount)
   const exchangeRate = toFiniteNumber(values.exchange_rate)
 
   if (!startDate || !endDate || endDate < startDate) {
@@ -705,7 +736,9 @@ export const getContractFormOptions = async (payload = {}) => {
                 'CONTRACT_COUNTRY',
                 'COUNTRY',
                 'CONTRACT_LANGUAGE',
-                'CONTRACT_LEVEL'
+                'CONTRACT_LEVEL',
+                'HOSTING_PLAN',
+                'DOMAIN_TLD'
               ]
             },
             is_active: true
@@ -749,7 +782,16 @@ export const getContractFormOptions = async (payload = {}) => {
         leads,
         staff: staff.map(person => ({ ...person, full_name: `${person.first_name} ${person.last_name}`.trim() })),
         options: Object.fromEntries(
-          ['CONTRACT_TYPE', 'CONTRACT_DURATION', 'CONTRACT_COUNTRY', 'COUNTRY', 'CONTRACT_LANGUAGE', 'CONTRACT_LEVEL']
+          [
+            'CONTRACT_TYPE',
+            'CONTRACT_DURATION',
+            'CONTRACT_COUNTRY',
+            'COUNTRY',
+            'CONTRACT_LANGUAGE',
+            'CONTRACT_LEVEL',
+            'HOSTING_PLAN',
+            'DOMAIN_TLD'
+          ]
             .map(category => [category, options.filter(option => option.category === category)])
             .concat([
               ['CONTRACT_STATUS', statuses],

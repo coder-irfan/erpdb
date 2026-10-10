@@ -216,6 +216,18 @@ const contractServiceTypes = [
   { label: 'Other', value: 'OTHER', sort_order: 5 }
 ]
 
+const hostingDomainOptions = [
+  { category: 'HOSTING_PLAN', label: 'Shared Hosting', value: 'SHARED_HOSTING', sort_order: 1 },
+  { category: 'HOSTING_PLAN', label: 'Standard VPS', value: 'STANDARD_VPS', sort_order: 2 },
+  { category: 'HOSTING_PLAN', label: 'Dedicated Server', value: 'DEDICATED_SERVER', sort_order: 3 },
+  { category: 'HOSTING_PLAN', label: 'Reseller', value: 'RESELLER', sort_order: 4 },
+  { category: 'DOMAIN_TLD', label: '.af', value: '.af', sort_order: 1 },
+  { category: 'DOMAIN_TLD', label: '.com', value: '.com', sort_order: 2 },
+  { category: 'DOMAIN_TLD', label: '.net', value: '.net', sort_order: 3 },
+  { category: 'DOMAIN_TLD', label: '.org', value: '.org', sort_order: 4 },
+  { category: 'DOMAIN_TLD', label: '.edu.af', value: '.edu.af', sort_order: 5 }
+]
+
 const contractDurations = [
   { label: '3 Months', value: '3_MONTHS', sort_order: 1 },
   { label: '6 Months', value: '6_MONTHS', sort_order: 2 },
@@ -411,6 +423,14 @@ const main = async () => {
           where: { category_value: { category: 'CONTRACT_SERVICE_TYPE', value: serviceType.value } },
           update: { ...serviceType, is_active: true },
           create: { category: 'CONTRACT_SERVICE_TYPE', ...serviceType, is_active: true }
+        })
+      }
+
+      for (const option of hostingDomainOptions) {
+        await transaction.option.upsert({
+          where: { category_value: { category: option.category, value: option.value } },
+          update: { ...option, is_active: true },
+          create: { ...option, is_active: true }
         })
       }
 

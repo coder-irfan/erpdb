@@ -114,6 +114,7 @@
     "contractManagement": "د قرارداد اداره",
     "financeManagement": "مالي مدیریت",
     "contractOptions": "شرطونه او مادې",
+    "hostingDomainOptions": "کوربه‌توب او ډومېن",
     "contractCountries": "هېوادونه او ژبې",
     "contractList": "قراردادونه",
     "contractInvoices": "صورتحسابونه",
@@ -3312,6 +3313,18 @@
     "daysLeft": "{days} ورځې پاتې",
     "emptyTitle": "د وېب قرارداد نشته",
     "emptyDescription": "د وېب‌سایټ پراختیا لومړی قرارداد جوړ کړئ."
+  },
+  "hostingContracts": {
+    "add": "د کوربه‌توب/ډومېن تړون زیاتول", "newTitle": "نوی د کوربه‌توب او ډومېن تړون", "editTitle": "د کوربه‌توب او ډومېن تړون سمول", "description": "د کوربه‌توب ګډونونه، د ډومېن ثبت او سوداګریز شرایط.",
+    "clientAgreement": "پېرودونکی او تړون", "serviceScope": "د کوربه‌توب او ډومېن ساحه", "termFinancials": "موده او مالي چارې", "notes": "یادښتونه", "selectClient": "پېرودونکی وټاکئ", "contractTitle": "د تړون سرلیک", "agreementType": "د تړون ډول", "template": "د تړون نمونه", "clauses": "حقوقي مادې",
+    "includeHosting": "د کوربه‌توب پلان شامل کړئ", "includeDomain": "د ډومېن ثبت شامل کړئ", "hostingPlan": "د کوربه‌توب پلان", "storageGb": "زېرمه (GB)", "emailAccounts": "برېښنالیک حسابونه", "domainName": "د ډومېن نوم", "tld": "د ډومېن پسوند", "quantity": "شمېر", "unitPrice": "د واحد بیه", "lineTotal": "د کرښې ټول", "addHosting": "د کوربه‌توب پلان زیاتول", "addDomain": "ډومېن زیاتول", "hostingTotal": "د کوربه‌توب ټول", "domainTotal": "د ډومېن ټول", "contractTotal": "د تړون ټول",
+    "startDate": "د پیل نېټه", "renewalTerm": "د نوي کولو موده", "endDate": "د پای نېټه", "amount": "اندازه", "currency": "اسعار", "exchangeRate": "د تبادلې نرخ", "extendFee": "د تمدید فیس", "status": "حالت", "note": "یادښت", "selectTerm": "موده وټاکئ", "manualOverride": "لاسي ټاکنه", "calculatedEndDate": "د نوي کولو له مودې حساب شوی", "serviceTypeMissing": "د کوربه‌توب او ډومېن خدمت ډول نه دی تنظیم شوی.", "save": "تړون خوندي کړئ", "saving": "خوندي کېږي…", "cancel": "لغوه", "searchPlaceholder": "د کوربه‌توب او ډومېن تړونونه ولټوئ…",
+    "activeContracts": "فعال کوربه‌توب او ډومېنونه", "revenue": "د کوربه‌توب/ډومېن عاید", "expiringSoon": "ژر پای ته رسېږي (۳۰ ورځې)", "activeSubscriptions": "فعال ګډونونه", "contractTitleColumn": "تړون او سرلیک", "client": "پېرودونکی", "scope": "ساحه", "financials": "مالي چارې", "statusExpiration": "حالت او پای", "term": "موده", "daysExpired": "{days} ورځې تېرې", "daysLeft": "{days} ورځې پاتې", "emptyTitle": "د کوربه‌توب/ډومېن تړون نشته", "emptyDescription": "لومړی د کوربه‌توب یا ډومېن تړون جوړ کړئ.",
+    "documentTitle": "د کوربه‌توب او ډومېن تړون", "hostingItems": "د کوربه‌توب ځانګړنې", "domainItems": "د ډومېن ثبتونه", "legalTerms": "تړون او حقوقي مادې", "page": "پاڼه", "preparingPdf": "PDF چمتو کېږي…"
+  },
+  "hostingDomainOptions": {
+    "hostingPlans": { "title": "د کوربه‌توب پلانونه", "sectionTitle": "د کوربه‌توب پلانونه", "description": "په تړونونو کې شته د کوربه‌توب پلانونه اداره کړئ.", "add": "پلان زیاتول", "addTitle": "د کوربه‌توب پلان جوړول", "editTitle": "د کوربه‌توب پلان سمول", "searchPlaceholder": "پلانونه ولټوئ", "emptyTitle": "پلان نشته", "emptyDescription": "لومړی د کوربه‌توب پلان زیات کړئ.", "deleteTitle": "پلان ړنګول", "deleteDescription": "دا پلان ړنګ شي؟", "fields": { "name": "د پلان نوم", "description": "تشریح" } },
+    "domainTlds": { "title": "د ډومېن پسوندونه", "sectionTitle": "د ډومېن پسوندونه", "description": "د ثبت لپاره شته د ډومېن پسوندونه اداره کړئ.", "add": "پسوند زیاتول", "addTitle": "پسوند جوړول", "editTitle": "پسوند سمول", "searchPlaceholder": "پسوندونه ولټوئ", "emptyTitle": "پسوند نشته", "emptyDescription": "لومړی د ډومېن پسوند زیات کړئ.", "deleteTitle": "پسوند ړنګول", "deleteDescription": "دا پسوند ړنګ شي؟", "fields": { "name": "د ډومېن پسوند", "description": "تشریح" } }
   },
   "contractOptions": {
     "hrmTypes": {

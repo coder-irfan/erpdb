@@ -14,6 +14,7 @@ import ContractServicePlaceholder from './ContractServicePlaceholder'
 import ContractsOverview from './ContractsOverview'
 import ContractsView from './ContractsView'
 import WebsiteContractsView from './WebsiteContractsView'
+import HostingContractsView from './HostingContractsView'
 
 const TAB_STYLES = [
   ['tabler-layout-dashboard', 'var(--mui-palette-primary-main)', 'var(--mui-palette-primary-contrastText)'],
@@ -38,7 +39,7 @@ const AGENCY_TABS = [
 ]
 
 const GENERIC_TABS = ['overview', 'clients', 'others', 'expiring', 'invoices']
-const SERVICE_TABS = new Set(['graphic-design', 'hosting-domain', 'database'])
+const SERVICE_TABS = new Set(['graphic-design', 'database'])
 
 const ContractsWorkspace = ({ locale, mode, dictionaries, setup, permissions }) => {
   const router = useRouter()
@@ -130,6 +131,9 @@ const ContractsWorkspace = ({ locale, mode, dictionaries, setup, permissions }) 
       {activeTab === 'expiring' && <ContractsView {...customerProps} initialStatusFilter='EXPIRING' />}
       {activeTab === 'website-development' && mode === 'AGENCY' && (
         <WebsiteContractsView {...customerProps} websiteDictionary={dictionaries.website} />
+      )}
+      {activeTab === 'hosting-domain' && mode === 'AGENCY' && (
+        <HostingContractsView {...customerProps} hostingDictionary={dictionaries.hosting} />
       )}
       {SERVICE_TABS.has(activeTab) && (
         <ContractServicePlaceholder title={labels[activeTab]} description={labels.servicePlaceholder} />

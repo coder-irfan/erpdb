@@ -174,6 +174,11 @@ const horizontalMenuData = dictionary => {
               permission: 'options_contract_countries:read'
             },
             {
+              label: dictionary.navigation.hostingDomainOptions,
+              href: '/options/contract-management/hosting-domain',
+              permission: 'options_hosting_domain:read'
+            },
+            {
               label: dictionary.navigation.invoiceOptions,
               href: '/options/contract-management/invoices',
               permission: 'options_invoices:read'

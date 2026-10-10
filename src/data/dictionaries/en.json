@@ -114,6 +114,7 @@
     "contractManagement": "Contract Management",
     "financeManagement": "Finance Management",
     "contractOptions": "Terms & Clauses",
+    "hostingDomainOptions": "Hosting & Domain",
     "contractCountries": "Countries & Languages",
     "contractList": "Clients",
     "otherContracts": "Others",
@@ -3328,6 +3329,18 @@
     "daysLeft": "{days} days left",
     "emptyTitle": "No website contracts",
     "emptyDescription": "Create the first Website Development contract."
+  },
+  "hostingContracts": {
+    "add": "Add Hosting/Domain Contract", "newTitle": "New Hosting & Domain Contract", "editTitle": "Edit Hosting & Domain Contract", "description": "Hosting subscriptions, domain registrations, commercial terms, and agreement details.",
+    "clientAgreement": "Client & agreement", "serviceScope": "Hosting & domain scope", "termFinancials": "Term & financials", "notes": "Notes", "selectClient": "Select Client", "contractTitle": "Contract Title", "agreementType": "Agreement Type", "template": "Agreement Template", "clauses": "Legal Clauses",
+    "includeHosting": "Include Hosting Plan", "includeDomain": "Include Domain Registration", "hostingPlan": "Hosting Plan", "storageGb": "Storage (GB)", "emailAccounts": "Email Accounts", "domainName": "Domain Name", "tld": "TLD", "quantity": "Quantity", "unitPrice": "Unit Price", "lineTotal": "Line Total", "addHosting": "Add Hosting Plan", "addDomain": "Add Domain", "hostingTotal": "Hosting Total", "domainTotal": "Domain Total", "contractTotal": "Contract Total",
+    "startDate": "Start Date", "renewalTerm": "Renewal Term", "endDate": "End Date", "amount": "Amount", "currency": "Currency", "exchangeRate": "Exchange Rate", "extendFee": "Extend Fee", "status": "Status", "note": "Note", "selectTerm": "Select term", "manualOverride": "Manual override", "calculatedEndDate": "Calculated from the renewal term", "serviceTypeMissing": "Hosting & Domain service type is not configured.", "save": "Save Contract", "saving": "Saving…", "cancel": "Cancel", "searchPlaceholder": "Search hosting and domain contracts…",
+    "activeContracts": "Active Hosting & Domains", "revenue": "Hosting/Domain Revenue", "expiringSoon": "Expiring Soon (30 Days)", "activeSubscriptions": "Active Subscriptions", "contractTitleColumn": "Contract & Title", "client": "Client", "scope": "Scope", "financials": "Financials", "statusExpiration": "Status & Expiration", "term": "Term", "daysExpired": "{days} days expired", "daysLeft": "{days} days left", "emptyTitle": "No hosting/domain contracts", "emptyDescription": "Create the first hosting or domain contract.",
+    "documentTitle": "Hosting & Domain Agreement", "hostingItems": "Hosting Specifications", "domainItems": "Domain Registrations", "legalTerms": "Agreement & Legal Clauses", "page": "Page", "preparingPdf": "Preparing PDF…"
+  },
+  "hostingDomainOptions": {
+    "hostingPlans": { "title": "Hosting Plans", "sectionTitle": "Hosting Plans", "description": "Maintain the hosting plans available in contracts.", "add": "Add Hosting Plan", "addTitle": "Create Hosting Plan", "editTitle": "Edit Hosting Plan", "searchPlaceholder": "Search hosting plans", "emptyTitle": "No Hosting Plans", "emptyDescription": "Add the first hosting plan.", "deleteTitle": "Delete Hosting Plan", "deleteDescription": "Delete this hosting plan?", "fields": { "name": "Plan Name", "description": "Description" } },
+    "domainTlds": { "title": "Domain TLDs", "sectionTitle": "Domain TLDs", "description": "Maintain domain extensions available for registration.", "add": "Add TLD", "addTitle": "Create TLD", "editTitle": "Edit TLD", "searchPlaceholder": "Search TLDs", "emptyTitle": "No Domain TLDs", "emptyDescription": "Add the first domain TLD.", "deleteTitle": "Delete TLD", "deleteDescription": "Delete this domain TLD?", "fields": { "name": "TLD", "description": "Description" } }
   },
   "contractOptions": {
     "hrmTypes": {
