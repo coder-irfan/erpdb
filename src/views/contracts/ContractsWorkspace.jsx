@@ -13,6 +13,7 @@ import InvoicesView from '@/views/invoices/InvoicesView'
 import ContractsOverview from './ContractsOverview'
 import ContractsView from './ContractsView'
 import DatabaseContractsView from './DatabaseContractsView'
+import ExpiringContractsView from './ExpiringContractsView'
 import GraphicDesignContractsView from './GraphicDesignContractsView'
 import WebsiteContractsView from './WebsiteContractsView'
 import HostingContractsView from './HostingContractsView'
@@ -128,7 +129,18 @@ const ContractsWorkspace = ({ locale, mode, dictionaries, setup, permissions }) 
 
       {activeTab === 'overview' && <ContractsOverview {...customerProps} />}
       {activeTab === 'clients' && <ContractsView {...customerProps} />}
-      {activeTab === 'expiring' && <ContractsView {...customerProps} initialStatusFilter='EXPIRING' />}
+      {activeTab === 'expiring' && (
+        <ExpiringContractsView
+          {...customerProps}
+          expiringDictionary={dictionaries.expiring}
+          serviceDictionaries={{
+            website: dictionaries.website,
+            hosting: dictionaries.hosting,
+            database: dictionaries.database,
+            graphic: dictionaries.graphic
+          }}
+        />
+      )}
       {activeTab === 'website-development' && mode === 'AGENCY' && (
         <WebsiteContractsView {...customerProps} websiteDictionary={dictionaries.website} />
       )}

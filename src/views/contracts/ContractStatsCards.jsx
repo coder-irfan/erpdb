@@ -16,7 +16,8 @@ const ContractStatsCards = ({
   websiteDictionary = {},
   hostingDictionary = {},
   databaseDictionary = {},
-  graphicDictionary = {}
+  graphicDictionary = {},
+  expiringDictionary = {}
 }) => {
   const { formatCurrency } = useCurrency()
 
@@ -24,7 +25,8 @@ const ContractStatsCards = ({
     success: 'bg-successLighter text-success',
     warning: 'bg-secondaryLighter text-secondary',
     primary: 'bg-primaryLighter text-primary',
-    info: 'bg-infoLighter text-info'
+    info: 'bg-infoLighter text-info',
+    error: 'bg-errorLighter text-error'
   }
 
   const standardCards = [
@@ -151,6 +153,13 @@ const ContractStatsCards = ({
     { label: graphicDictionary.retainerValue, value: formatCurrency(toFiniteNumber(summary.activeValue), locale, currency), icon: 'tabler-repeat', tone: 'warning' }
   ]
 
+  const expiringCards = [
+    { label: expiringDictionary.totalExpiring, value: summary.totalExpiring || 0, icon: 'tabler-calendar-time', tone: 'warning' },
+    { label: expiringDictionary.hostingExpiring, value: summary.hostingExpiring || 0, icon: 'tabler-server', tone: 'info' },
+    { label: expiringDictionary.overdueExpired, value: summary.overdueCount || 0, icon: 'tabler-alert-triangle', tone: 'error' },
+    { label: expiringDictionary.expiringValue, value: formatCurrency(toFiniteNumber(summary.expiringValue), locale, currency), icon: 'tabler-cash', tone: 'primary' }
+  ]
+
   const cards =
     variant === 'others'
       ? otherCards
@@ -164,7 +173,9 @@ const ContractStatsCards = ({
               ? databaseCards
               : variant === 'graphic'
                 ? graphicCards
-                : standardCards
+                : variant === 'expiring'
+                  ? expiringCards
+                  : standardCards
 
   return (
     <div

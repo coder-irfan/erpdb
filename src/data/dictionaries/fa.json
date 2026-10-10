@@ -3315,6 +3315,12 @@
     "emptyTitle": "قرارداد وبی موجود نیست",
     "emptyDescription": "اولین قرارداد توسعه وب‌سایت را ایجاد کنید."
   },
+  "expiringContracts": {
+    "searchPlaceholder": "جستجوی عنوان، شماره مرجع یا مشتری…", "serviceType": "نوع خدمت", "allServices": "همه خدمات", "statusFilter": "وضعیت انقضا", "allStatuses": "همه وضعیت‌ها", "active": "فعال", "expiringSoon": "در حال انقضا", "expired": "منقضی‌شده",
+    "totalExpiring": "مجموع در حال انقضا (۳۰ روز)", "hostingExpiring": "میزبانی و دامنه‌های در حال انقضا", "overdueExpired": "عقب‌افتاده / منقضی‌شده", "expiringValue": "ارزش در معرض خطر",
+    "contractTitle": "قرارداد و عنوان", "client": "مشتری", "financials": "امور مالی", "expirationDays": "انقضا و روزهای باقی‌مانده", "expiration": "انقضا", "renewalTerms": "شرایط تمدید", "status": "وضعیت", "changeStatusRenew": "تغییر وضعیت / تمدید", "otherService": "سایر", "daysLeft": "{days} روز باقی", "expiresToday": "امروز منقضی می‌شود", "autoRenew": "تمدید خودکار", "manualRenewal": "تمدید دستی", "notAvailable": "موجود نیست", "emptyTitle": "قرارداد در حال انقضا موجود نیست", "emptyDescription": "هیچ قراردادی تا ۳۱ روز آینده سررسید یا عقب‌افتاده نیست.",
+    "pages": "{count} صفحه", "views": "{count} نما", "hostingDomainsSummary": "{hosting} میزبانی · {domains} دامنه", "deliverablesSummary": "{count} تحویلی"
+  },
   "graphicDesignContracts": {
     "add": "افزودن قرارداد طراحی", "newTitle": "قرارداد جدید طراحی گرافیک", "editTitle": "ویرایش قرارداد طراحی گرافیک", "documentTitle": "قرارداد طراحی گرافیک", "description": "تحویلی‌های طراحی، ابزارهای تولید، شرایط مالی و جزئیات قرارداد.",
     "clientAgreement": "مشتری و قرارداد", "deliverablesSection": "تحویلی‌های تفکیک‌شده", "toolsSection": "نرم‌افزار و ابزارهای طراحی", "termFinancials": "زمان‌بندی و امور مالی", "notes": "یادداشت‌ها", "selectClient": "انتخاب مشتری", "contractTitle": "عنوان قرارداد", "agreementType": "نوع قرارداد", "template": "قالب قرارداد", "clauses": "بندهای حقوقی",

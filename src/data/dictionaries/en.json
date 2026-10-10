@@ -3331,6 +3331,12 @@
     "emptyTitle": "No website contracts",
     "emptyDescription": "Create the first Website Development contract."
   },
+  "expiringContracts": {
+    "searchPlaceholder": "Search title, reference code, or client…", "serviceType": "Service Type", "allServices": "All Services", "statusFilter": "Expiration Status", "allStatuses": "All Statuses", "active": "Active", "expiringSoon": "Expiring Soon", "expired": "Expired",
+    "totalExpiring": "Total Expiring (30 Days)", "hostingExpiring": "Expiring Hosting & Domains", "overdueExpired": "Overdue / Expired", "expiringValue": "Expiring Value (Revenue at Risk)",
+    "contractTitle": "Contract & Title", "client": "Client", "financials": "Financials", "expirationDays": "Expiration & Days Remaining", "expiration": "Expiration", "renewalTerms": "Renewal Terms", "status": "Status", "changeStatusRenew": "Change Status / Renew", "otherService": "Other", "daysLeft": "{days} days left", "expiresToday": "Expires today", "autoRenew": "Automatic renewal", "manualRenewal": "Manual renewal", "notAvailable": "Not available", "emptyTitle": "No expiring contracts", "emptyDescription": "No contracts are due or overdue within the next 31 days.",
+    "pages": "{count} pages", "views": "{count} views", "hostingDomainsSummary": "{hosting} hosting · {domains} domains", "deliverablesSummary": "{count} deliverables"
+  },
   "graphicDesignContracts": {
     "add": "Add Design Contract", "newTitle": "New Graphic Design Contract", "editTitle": "Edit Graphic Design Contract", "documentTitle": "Graphic Design Agreement", "description": "Design deliverables, production tools, commercial terms, and agreement details.",
     "clientAgreement": "Client & agreement", "deliverablesSection": "Itemized Deliverables", "toolsSection": "Design Software & Tools", "termFinancials": "Timeline & financials", "notes": "Notes", "selectClient": "Select Client", "contractTitle": "Contract Title", "agreementType": "Agreement Type", "template": "Contract Template", "clauses": "Legal Clauses",

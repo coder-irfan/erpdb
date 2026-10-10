@@ -717,6 +717,115 @@ export const getContracts = async (payload = {}) => {
   }
 }
 
+export const getExpiringContracts = async (payload = {}) => {
+  const context = await getContext(payload, ['contracts:read'])
+
+  if (!context.authorized) return { success: false, code: context.code, error: context.error }
+
+  const requestedPage = Number.parseInt(payload.page, 10)
+  const requestedLimit = Number.parseInt(payload.limit, 10)
+  const page = Number.isFinite(requestedPage) && requestedPage > 0 ? requestedPage : 1
+
+  const limit =
+    Number.isFinite(requestedLimit) && requestedLimit > 0 ? Math.min(requestedLimit, MAX_PAGE_SIZE) : DEFAULT_PAGE_SIZE
+
+  const search = typeof payload.search === 'string' ? payload.search.trim() : ''
+  const serviceTypeId = normalizeId(payload.serviceTypeId)
+  const statusFilter = typeof payload.statusFilter === 'string' ? payload.statusFilter : 'ALL'
+  const today = toUtcDateOnly(new Date())
+  const threshold = new Date(today)
+
+  threshold.setUTCDate(threshold.getUTCDate() + 31)
+
+  const baseWhere = {
+    AND: [
+      getContractScopeWhere('CUSTOMER'),
+      { end_date: { lte: threshold } },
+      { status: { is: { value: { not: 'CANCELLED' } } } }
+    ]
+  }
+
+  const statusWhere =
+    statusFilter === 'ACTIVE'
+      ? { status: { is: { value: 'ACTIVE' } } }
+      : statusFilter === 'EXPIRING'
+        ? { end_date: { gte: today, lte: threshold }, status: { is: { value: { not: 'EXPIRED' } } } }
+        : statusFilter === 'EXPIRED'
+          ? { OR: [{ end_date: { lt: today } }, { status: { is: { value: 'EXPIRED' } } }] }
+          : {}
+
+  const where = {
+    AND: [
+      baseWhere,
+      statusWhere,
+      serviceTypeId ? { service_type_id: serviceTypeId } : {},
+      search
+        ? {
+            OR: [
+              { contract_number: { contains: search } },
+              { title: { contains: search } },
+              { client: { is: { company_name: { contains: search } } } },
+              { client: { is: { primary_contact_name: { contains: search } } } }
+            ]
+          }
+        : {}
+    ]
+  }
+
+  const overdueWhere = { AND: [baseWhere, { end_date: { lt: today } }] }
+
+  const hostingWhere = {
+    AND: [baseWhere, { service_type: { is: { value: 'HOSTING_DOMAIN' } } }]
+  }
+
+  try {
+    const statuses = await getContractStatusOptions()
+
+    const [totalCount, contracts, allCount, hostingCount, overdueCount, risk, serviceTypes] = await prisma.$transaction([
+      prisma.contract.count({ where }),
+      prisma.contract.findMany({
+        where,
+        select: contractSelect,
+        orderBy: [{ end_date: 'asc' }, { created_at: 'asc' }],
+        skip: (page - 1) * limit,
+        take: limit
+      }),
+      prisma.contract.count({ where: baseWhere }),
+      prisma.contract.count({ where: hostingWhere }),
+      prisma.contract.count({ where: overdueWhere }),
+      prisma.contract.aggregate({ where: baseWhere, _sum: { amount_base: true } }),
+      prisma.option.findMany({
+        where: { category: 'CONTRACT_SERVICE_TYPE', is_active: true },
+        select: { id: true, label: true, value: true },
+        orderBy: [{ sort_order: 'asc' }, { label: 'asc' }]
+      })
+    ])
+
+    const durationMap = await getDurationMap(contracts)
+
+    return {
+      success: true,
+      data: {
+        contracts: contracts.map(contract => normalizeContract(contract, durationMap)),
+        totalCount,
+        page,
+        totalPages: Math.max(1, Math.ceil(totalCount / limit)),
+        baseCurrency: SYSTEM_BASE_CURRENCY,
+        statuses,
+        serviceTypes,
+        summary: {
+          totalExpiring: allCount,
+          hostingExpiring: hostingCount,
+          overdueCount,
+          expiringValue: toFiniteNumber(risk._sum.amount_base)
+        }
+      }
+    }
+  } catch {
+    return { success: false, code: 'EXPIRING_CONTRACTS_LOAD_FAILED', error: context.translations.messages.loadFailed }
+  }
+}
+
 export const getContractFormOptions = async (payload = {}) => {
   const context = await getContext(payload, FORM_PERMISSIONS)
 

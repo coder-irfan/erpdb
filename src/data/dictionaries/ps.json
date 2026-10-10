@@ -3315,6 +3315,12 @@
     "emptyTitle": "د وېب قرارداد نشته",
     "emptyDescription": "د وېب‌سایټ پراختیا لومړی قرارداد جوړ کړئ."
   },
+  "expiringContracts": {
+    "searchPlaceholder": "سرلیک، حواله شمېره یا پېرودونکی ولټوئ…", "serviceType": "د خدمت ډول", "allServices": "ټول خدمتونه", "statusFilter": "د پای حالت", "allStatuses": "ټول حالتونه", "active": "فعال", "expiringSoon": "ژر پای ته رسېږي", "expired": "پای ته رسېدلی",
+    "totalExpiring": "ټول پای ته رسېدونکي (۳۰ ورځې)", "hostingExpiring": "پای ته رسېدونکی کوربه‌توب او ډومېن", "overdueExpired": "ځنډېدلي / پای ته رسېدلي", "expiringValue": "له خطر سره مخ ارزښت",
+    "contractTitle": "تړون او سرلیک", "client": "پېرودونکی", "financials": "مالي چارې", "expirationDays": "پای او پاتې ورځې", "expiration": "د پای نېټه", "renewalTerms": "د نوي کولو شرایط", "status": "حالت", "changeStatusRenew": "حالت بدلول / نوي کول", "otherService": "نور", "daysLeft": "{days} ورځې پاتې", "expiresToday": "نن پای ته رسېږي", "autoRenew": "اتومات نوی کول", "manualRenewal": "لاسي نوی کول", "notAvailable": "نشته", "emptyTitle": "پای ته رسېدونکی تړون نشته", "emptyDescription": "په راتلونکو ۳۱ ورځو کې هېڅ تړون نه پای ته رسېږي او نه ځنډېدلی دی.",
+    "pages": "{count} پاڼې", "views": "{count} لیدونه", "hostingDomainsSummary": "{hosting} کوربه‌توب · {domains} ډومېنونه", "deliverablesSummary": "{count} سپارنې"
+  },
   "graphicDesignContracts": {
     "add": "د ډیزاین تړون زیاتول", "newTitle": "نوی د ګرافیک ډیزاین تړون", "editTitle": "د ګرافیک ډیزاین تړون سمول", "documentTitle": "د ګرافیک ډیزاین تړون", "description": "د ډیزاین سپارنې، د تولید وسایل، مالي شرایط او د تړون جزئیات.",
     "clientAgreement": "پېرودونکی او تړون", "deliverablesSection": "توکي شوي سپارنې", "toolsSection": "د ډیزاین سافټویر او وسایل", "termFinancials": "مهالوېش او مالي چارې", "notes": "یادښتونه", "selectClient": "پېرودونکی وټاکئ", "contractTitle": "د تړون سرلیک", "agreementType": "د تړون ډول", "template": "د تړون نمونه", "clauses": "حقوقي مادې",
