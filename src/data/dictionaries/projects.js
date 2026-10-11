@@ -1,5 +1,15 @@
 const translations = {
   en: {
+    optionLabels: {
+      status: {
+        PLANNING: 'Planning',
+        IN_PROGRESS: 'In Progress',
+        ON_HOLD: 'On Hold',
+        COMPLETED: 'Completed',
+        CANCELLED: 'Cancelled'
+      },
+      priority: { LOW: 'Low', MEDIUM: 'Medium', HIGH: 'High', URGENT: 'Urgent' }
+    },
     metrics: {
       active: 'Active Projects',
       budget: 'Total Budget',
@@ -164,6 +174,16 @@ const translations = {
 }
 
 const fa = {
+  optionLabels: {
+    status: {
+      PLANNING: 'برنامه‌ریزی',
+      IN_PROGRESS: 'در حال اجرا',
+      ON_HOLD: 'در انتظار',
+      COMPLETED: 'تکمیل‌شده',
+      CANCELLED: 'لغو‌شده'
+    },
+    priority: { LOW: 'پایین', MEDIUM: 'متوسط', HIGH: 'بالا', URGENT: 'فوری' }
+  },
   metrics: {
     active: 'پروژه‌های فعال',
     budget: 'بودجه مجموعی',
@@ -327,6 +347,16 @@ const fa = {
 }
 
 const ps = {
+  optionLabels: {
+    status: {
+      PLANNING: 'پلان جوړونه',
+      IN_PROGRESS: 'د ترسره کېدو په حال کې',
+      ON_HOLD: 'ځنډول شوی',
+      COMPLETED: 'بشپړ شوی',
+      CANCELLED: 'لغوه شوی'
+    },
+    priority: { LOW: 'ټیټ', MEDIUM: 'منځنی', HIGH: 'لوړ', URGENT: 'عاجل' }
+  },
   metrics: {
     active: 'فعالې پروژې',
     budget: 'ټوله بودیجه',

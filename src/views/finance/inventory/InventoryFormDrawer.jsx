@@ -20,7 +20,6 @@ import { convertToBaseCurrency, formatCurrency, toFiniteNumber } from '@/utils/f
 
 const defaults = (options, item) => ({
   name: item?.name || '',
-  sku_code: item?.sku_code || '',
   category_id:
     item?.category_id || options.categories.find(option => option.is_default)?.id || options.categories[0]?.id || '',
   quantity_in_stock: String(item?.quantity_in_stock ?? 0),
@@ -119,12 +118,6 @@ const InventoryFormDrawer = ({ open, item, options, locale, dictionary, onClose,
         >
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             {field('name', dictionary.fields.name)}
-            {field('sku_code', dictionary.fields.sku, {
-              disabled: true,
-              placeholder: dictionary.placeholders.autoSkuExample
-            })}
-          </div>
-          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             <Controller
               name='category_id'
               control={control}
@@ -141,6 +134,8 @@ const InventoryFormDrawer = ({ open, item, options, locale, dictionary, onClose,
                 />
               )}
             />
+          </div>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             {field('quantity_in_stock', dictionary.fields.quantity, {
               type: 'number',
               disabled: Boolean(item),

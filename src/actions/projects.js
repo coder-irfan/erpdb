@@ -106,7 +106,9 @@ const projectSelect = {
 
 const withFullName = staff => staff ? { ...staff, full_name: `${staff.first_name} ${staff.last_name}`.trim() } : null
 
-const normalizeProject = (project, approvedHours = project.actual_hours) => ({
+const localizeOption = (option, labels) => option ? { ...option, label: labels?.[option.value] || option.label } : option
+
+const normalizeProject = (project, approvedHours = project.actual_hours, optionLabels = {}) => ({
   ...project,
   estimated_hours: numberString(project.estimated_hours),
   actual_hours: numberString(approvedHours),
@@ -120,6 +122,8 @@ const normalizeProject = (project, approvedHours = project.actual_hours) => ({
   created_at: iso(project.created_at),
   updated_at: iso(project.updated_at),
   project_manager: withFullName(project.project_manager),
+  status: localizeOption(project.status, optionLabels.status),
+  priority: localizeOption(project.priority, optionLabels.priority),
   members: project.members?.map(member => ({ ...member, assigned_at: iso(member.assigned_at), staff: withFullName(member.staff) })) || [],
   contract: project.contract ? {
     ...project.contract,
@@ -252,7 +256,9 @@ export const getProjects = async (payload = {}) => {
 
     const hoursByProject = new Map(approvedHours.map(row => [row.project_id, toFiniteNumber(row._sum.hours_worked)]))
 
-    return { success: true, data: { projects: projects.map(project => normalizeProject(project, hoursByProject.get(project.id) || 0)), totalCount, page, baseCurrency: SYSTEM_BASE_CURRENCY, statuses, priorities, summary: { activeCount: active, budget: toFiniteNumber(totals._sum.budget), amountBase: toFiniteNumber(totals._sum.amount_base), actualHours: toFiniteNumber(activeApprovedHours._sum.hours_worked), estimatedHours: toFiniteNumber(estimatedHours._sum.estimated_hours), overdueCount } } }
+    const optionLabels = context.translations.optionLabels
+
+    return { success: true, data: { projects: projects.map(project => normalizeProject(project, hoursByProject.get(project.id) || 0, optionLabels)), totalCount, page, baseCurrency: SYSTEM_BASE_CURRENCY, statuses: statuses.map(option => localizeOption(option, optionLabels.status)), priorities: priorities.map(option => localizeOption(option, optionLabels.priority)), summary: { activeCount: active, budget: toFiniteNumber(totals._sum.budget), amountBase: toFiniteNumber(totals._sum.amount_base), actualHours: toFiniteNumber(activeApprovedHours._sum.hours_worked), estimatedHours: toFiniteNumber(estimatedHours._sum.estimated_hours), overdueCount } } }
   } catch {
     return { success: false, code: 'PROJECTS_LOAD_FAILED', error: context.translations.messages.loadFailed }
   }
@@ -272,7 +278,9 @@ export const getProjectFormOptions = async (payload = {}) => {
       getCompanySetupRecord()
     ])
 
-    return { success: true, data: { clients, staff: staff.map(withFullName), contracts: contracts.map(contract => ({ ...contract, total_amount: numberString(contract.total_amount), exchange_rate: numberString(contract.exchange_rate, 4), amount_base: numberString(contract.amount_base) })), statuses: options.filter(option => option.category === 'PROJECT_STATUS'), priorities: options.filter(option => option.category === 'PROJECT_PRIORITY'), countries: options.filter(option => option.category === 'COUNTRY'), baseCurrency: SYSTEM_BASE_CURRENCY, exchangeRate: setup.usd_afn_exchange_rate || '65.0000' } }
+    const optionLabels = context.translations.optionLabels
+
+    return { success: true, data: { clients, staff: staff.map(withFullName), contracts: contracts.map(contract => ({ ...contract, total_amount: numberString(contract.total_amount), exchange_rate: numberString(contract.exchange_rate, 4), amount_base: numberString(contract.amount_base) })), statuses: options.filter(option => option.category === 'PROJECT_STATUS').map(option => localizeOption(option, optionLabels.status)), priorities: options.filter(option => option.category === 'PROJECT_PRIORITY').map(option => localizeOption(option, optionLabels.priority)), countries: options.filter(option => option.category === 'COUNTRY'), baseCurrency: SYSTEM_BASE_CURRENCY, exchangeRate: setup.usd_afn_exchange_rate || '65.0000' } }
   } catch {
     return { success: false, code: 'OPTIONS_LOAD_FAILED', error: context.translations.messages.optionsLoadFailed }
   }
@@ -298,7 +306,7 @@ export const getProjectDetail = async (id, payload = {}) => {
 
     if (!project) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
     const loggedHours = project.timesheets.reduce((sum, row) => sum + toFiniteNumber(row.hours_worked), 0)
-    const normalized = normalizeProject(project, loggedHours)
+    const normalized = normalizeProject(project, loggedHours, context.translations.optionLabels)
     const canViewMembers = hasPermission(context.session, 'projects_members:read')
     const canViewTasks = hasPermission(context.session, 'projects_tasks:read')
     const canViewContract = hasPermission(context.session, 'projects_contracts:read')
@@ -476,7 +484,7 @@ export const updateProjectStatus = async (id, statusId, payload = {}) => {
 
     revalidateProjects()
 
-    return { success: true, data: normalizeProject(updated.result, updated.loggedHours), message: context.translations.messages.statusUpdated }
+    return { success: true, data: normalizeProject(updated.result, updated.loggedHours, context.translations.optionLabels), message: context.translations.messages.statusUpdated }
   } catch {
     return { success: false, code: 'STATUS_UPDATE_FAILED', error: context.translations.messages.operationFailed }
   }

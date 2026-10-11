@@ -4,6 +4,8 @@ import { Document, Font, Page, PDFDownloadLink, PDFViewer, StyleSheet, Text, Vie
 
 import { formatCurrency, normalizeCurrency } from '@/utils/formatCurrency'
 
+import FinanceReportPdfHeader from './FinanceReportPdfHeader'
+
 const RTL_LOCALES = new Set(['fa', 'ps'])
 const DATE_LOCALES = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
 const EMPTY = '—'
@@ -85,6 +87,7 @@ const date = (value, locale) => {
 const IncomeReportPdf = ({
   rows = [],
   summary = {},
+  setup = {},
   locale = 'en',
   dictionary = {},
   startDate,
@@ -125,11 +128,17 @@ const IncomeReportPdf = ({
   return (
     <Document title={`${report.tabs?.income?.label || 'Income'} ${startDate || ''}-${endDate || ''}`} language={locale}>
       <Page size='A4' orientation='landscape' style={[styles.page, textStyle]}>
-        <View style={[styles.header, { borderBottomColor: '#334155' }]} wrap={false}>
+        <FinanceReportPdfHeader
+          setup={setup}
+          title={report.tabs?.income?.tableTitle || 'Income Transactions'}
+          subtitle={`${date(startDate, locale)} â€” ${date(endDate, locale)}`}
+          isRtl={isRtl}
+        />
+        <View style={[styles.header, { borderBottomColor: '#334155', display: 'none' }]} wrap={false}>
           <Text style={styles.title}>{report.tabs?.income?.tableTitle || 'Income Transactions'}</Text>
           <Text style={styles.subtitle}>{`${date(startDate, locale)} — ${date(endDate, locale)}`}</Text>
         </View>
-        <View style={[styles.metadata, rowStyle]} wrap={false}>
+        <View style={[styles.metadata, rowStyle, { display: 'none' }]} wrap={false}>
           {[
             [print.reportPeriod, `${date(startDate, locale)} — ${date(endDate, locale)}`],
             [print.displayCurrency, currency],
@@ -192,7 +201,7 @@ const IncomeReportPdf = ({
           )}
         </View>
         <View style={[styles.footer, rowStyle]} fixed>
-          <Text>
+          <Text style={{ display: 'none' }}>
             {print.generated || 'Generated'}: {date(generatedAt, locale)}
           </Text>
           <Text

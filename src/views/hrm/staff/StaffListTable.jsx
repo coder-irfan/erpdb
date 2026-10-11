@@ -24,7 +24,6 @@ import { formatCurrency } from '@/utils/formatCurrency'
 import { formatStatusLabel } from '@/utils/formatStatusLabel'
 import {
   deleteStaffAction,
-  getAvailableStaffUsers,
   getStaffList,
   getStaffStats,
   updateStaffStatus
@@ -42,7 +41,6 @@ const STATUS_COLORS = { ACTIVE: 'success', INACTIVE: 'secondary', TERMINATED: 'e
 const StaffListTable = ({
   initialResult,
   initialStats,
-  initialUsers,
   initialError,
   canCreate,
   canUpdate,
@@ -59,7 +57,6 @@ const StaffListTable = ({
 }) => {
   const [staff, setStaff] = useState(initialResult.staff)
   const [stats, setStats] = useState(initialStats)
-  const [users, setUsers] = useState(initialUsers)
   const [positions, setPositions] = useState(initialResult.positions || [])
   const [totalCount, setTotalCount] = useState(initialResult.totalCount)
   const [page, setPage] = useState(Math.max(0, initialResult.page - 1))
@@ -132,10 +129,9 @@ const StaffListTable = ({
     setLoading(true)
 
     try {
-      const [listResult, statsResult, usersResult] = await Promise.all([
+      const [listResult, statsResult] = await Promise.all([
         getStaffList({ page: page + 1, limit: rowsPerPage, search, status, position, locale }),
-        getStaffStats({ locale }),
-        canCreate || canUpdate ? getAvailableStaffUsers({ locale }) : Promise.resolve({ success: true, data: users })
+        getStaffStats({ locale })
       ])
 
       if (listResult.success) {
@@ -147,23 +143,19 @@ const StaffListTable = ({
       }
 
       if (statsResult.success) setStats(statsResult.data)
-      if (usersResult.success) setUsers(usersResult.data)
     } catch {
       toast.error(dictionary.messages.operationFailed)
     } finally {
       setLoading(false)
     }
   }, [
-    canCreate,
-    canUpdate,
     dictionary.messages.operationFailed,
     locale,
     page,
     position,
     rowsPerPage,
     search,
-    status,
-    users
+    status
   ])
 
   const openCreateDrawer = () => {
@@ -480,7 +472,6 @@ const StaffListTable = ({
       <StaffDrawer
         open={drawerOpen}
         staff={editingStaff}
-        users={users}
         locale={locale}
         dictionary={dictionary}
         baseCurrency={baseCurrency}

@@ -212,7 +212,7 @@ const StaffLeaveDrawer = ({
         noValidate
       >
         <FormSectionCards labels={[dictionary.tabs.general, dictionary.tabs.approval]}>
-          <div className='form-field-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+          <div className={`form-field-full grid grid-cols-12 gap-4 [&>*]:col-span-12 ${!leave && canManage ? 'md:[&>*]:col-span-4' : 'md:[&>*]:col-span-6'}`}>
             <Controller
               name='staff_id'
               control={control}
@@ -247,6 +247,30 @@ const StaffLeaveDrawer = ({
                 />
               )}
             />
+            {!leave && canManage && (
+              <Controller
+                name='status_id'
+                control={control}
+                render={({ field }) => (
+                  <CustomTextField
+                    {...field}
+                    select
+                    fullWidth
+                    label={dictionary.fields.initialStatus}
+                    value={field.value || ''}
+                    disabled={isSubmitting}
+                  >
+                    {options.statuses
+                      .filter(status => ['PENDING', 'APPROVED'].includes(status.value))
+                      .map(status => (
+                        <MenuItem key={status.id} value={status.id}>
+                          {formatStatusLabel(status.value, dictionary.status[status.value] || status.label)}
+                        </MenuItem>
+                      ))}
+                  </CustomTextField>
+                )}
+              />
+            )}
           </div>
           <div className='grid grid-cols-1 md:!grid-cols-3 items-end gap-5 [&>*]:col-span-1 md:[&>*]:!col-span-1'>
             <Controller
@@ -387,31 +411,6 @@ const StaffLeaveDrawer = ({
               />
             )}
           />
-          {!leave && canManage && (
-            <Controller
-              name='status_id'
-              control={control}
-              render={({ field }) => (
-                <CustomTextField
-                  {...field}
-                  select
-                  fullWidth
-                  className='form-field-full'
-                  label={dictionary.fields.initialStatus}
-                  value={field.value || ''}
-                  disabled={isSubmitting}
-                >
-                  {options.statuses
-                    .filter(status => ['PENDING', 'APPROVED'].includes(status.value))
-                    .map(status => (
-                      <MenuItem key={status.id} value={status.id}>
-                        {formatStatusLabel(status.value, dictionary.status[status.value] || status.label)}
-                      </MenuItem>
-                    ))}
-                </CustomTextField>
-              )}
-            />
-          )}
           <CustomTextField
             fullWidth
             multiline

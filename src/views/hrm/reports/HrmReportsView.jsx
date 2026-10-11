@@ -1016,28 +1016,32 @@ const HrmReportsView = ({
                 <MenuItem value='year_to_date'>{dictionary.datePresets.yearToDate}</MenuItem>
                 <MenuItem value='custom'>{dictionary.datePresets.custom}</MenuItem>
               </CustomTextField>
-              <NativeDateTimeInput
-                locale={locale}
-                label={dictionary.filters.startDate}
-                value={startDate}
-                onChange={event => {
-                  setStartDate(event.target.value)
-                  setDatePreset('custom')
-                  setPage(0)
-                }}
-                className='is-full'
-              />
-              <NativeDateTimeInput
-                locale={locale}
-                label={dictionary.filters.endDate}
-                value={endDate}
-                onChange={event => {
-                  setEndDate(event.target.value)
-                  setDatePreset('custom')
-                  setPage(0)
-                }}
-                className='is-full'
-              />
+              <div className='grid grid-cols-2 gap-3'>
+                <NativeDateTimeInput
+                  locale={locale}
+                  label={dictionary.filters.startDate}
+                  value={startDate}
+                  required
+                  onChange={event => {
+                    setStartDate(event.target.value)
+                    setDatePreset('custom')
+                    setPage(0)
+                  }}
+                  className='is-full min-is-0'
+                />
+                <NativeDateTimeInput
+                  locale={locale}
+                  label={dictionary.filters.endDate}
+                  value={endDate}
+                  required
+                  onChange={event => {
+                    setEndDate(event.target.value)
+                    setDatePreset('custom')
+                    setPage(0)
+                  }}
+                  className='is-full min-is-0'
+                />
+              </div>
               <CustomTextField
                 select
                 label={dictionary.filters.staff}

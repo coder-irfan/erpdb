@@ -33,7 +33,7 @@ const emptyValues = (options, defaultProjectId = '') => ({
   priority_id: defaultOption(options.priorities),
   estimated_hours: '0',
   actual_hours: '0',
-  due_date: ''
+  due_date: toDateInputValue(new Date())
 })
 
 const TaskFormDrawer = ({

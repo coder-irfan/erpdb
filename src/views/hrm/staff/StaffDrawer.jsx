@@ -2,8 +2,6 @@
 
 import { useEffect, useMemo, useState } from 'react'
 
-import Link from 'next/link'
-
 import Button from '@mui/material/Button'
 import Divider from '@mui/material/Divider'
 import IconButton from '@mui/material/IconButton'
@@ -22,6 +20,7 @@ import SearchableSelect from '@/components/ui/SearchableSelect'
 import { createStaff, updateStaff } from '@/actions/hrm/staff'
 import { getOptionsByCategory } from '@/actions/options'
 import { createStaffSchema, STAFF_STATUSES } from '@/schemas/hrm/staff'
+import { toDateInputValue } from '@/utils/contractDuration'
 
 const DEFAULT_VALUES = {
   first_name: '',
@@ -34,8 +33,7 @@ const DEFAULT_VALUES = {
   position: '',
   salary: '',
   salary_currency: 'AFN',
-  join_date: '',
-  user_id: '',
+  join_date: toDateInputValue(new Date()),
   status: 'ACTIVE',
   guarantor_name: '',
   guarantor_phone: '',
@@ -58,7 +56,6 @@ const getFormValues = (staff, baseCurrency) => {
     salary: staff.salary || '',
     salary_currency: staff.salary_currency || baseCurrency,
     join_date: staff.join_date?.slice(0, 10) || '',
-    user_id: staff.user_id || '',
     status: staff.status || 'ACTIVE',
     guarantor_name: staff.guarantor_name || '',
     guarantor_phone: staff.guarantor_phone || '',
@@ -70,15 +67,9 @@ const getFormValues = (staff, baseCurrency) => {
 // FormSectionCards renders the heading; this component only marks section boundaries.
 const SectionTitle = ({ children }) => children
 
-const StaffDrawer = ({ open, staff, users, locale, dictionary, baseCurrency, onClose, onSaved }) => {
+const StaffDrawer = ({ open, staff, locale, dictionary, baseCurrency, onClose, onSaved }) => {
   const [positionOptions, setPositionOptions] = useState([])
   const [positionsLoading, setPositionsLoading] = useState(false)
-
-  const availableUsers = useMemo(() => {
-    if (!staff?.user || users.some(user => user.id === staff.user.id)) return users
-
-    return [staff.user, ...users]
-  }, [staff, users])
 
   const availablePositions = useMemo(() => {
     const names = positionOptions.map(option => option.name)
@@ -93,9 +84,6 @@ const StaffDrawer = ({ open, staff, users, locale, dictionary, baseCurrency, onC
     register,
     handleSubmit,
     reset,
-    getFieldState,
-    getValues,
-    setValue,
     formState: { errors, isSubmitting }
   } = useForm({
     resolver: valibotResolver(createStaffSchema(dictionary.validation)),
@@ -135,41 +123,13 @@ const StaffDrawer = ({ open, staff, users, locale, dictionary, baseCurrency, onC
     }
   }, [dictionary.messages.positionsLoadFailed, locale, open])
 
-  const handleSystemUserChange = userId => {
-    setValue('user_id', userId, { shouldDirty: true, shouldValidate: true })
-
-    const user = availableUsers.find(option => option.id === userId)
-
-    if (!user) {
-      setValue('first_name', '', { shouldDirty: true, shouldValidate: true })
-      setValue('last_name', '', { shouldDirty: true, shouldValidate: true })
-      setValue('email', '', { shouldDirty: true, shouldValidate: true })
-
-      return
-    }
-
-    const [firstName = '', ...lastNameParts] = (user.name || '').trim().split(/\s+/)
-
-    const identityValues = {
-      first_name: firstName,
-      last_name: lastNameParts.join(' '),
-      email: user.email || ''
-    }
-
-    Object.entries(identityValues).forEach(([fieldName, value]) => {
-      if (value && (!getValues(fieldName) || !getFieldState(fieldName).isDirty)) {
-        setValue(fieldName, value, { shouldDirty: true, shouldValidate: true })
-      }
-    })
-  }
-
   const handleClose = () => {
     if (!isSubmitting) onClose()
   }
 
   const submitForm = async values => {
     try {
-      const payload = { ...values, user_id: values.user_id || null, locale }
+      const payload = { ...values, locale }
       const result = staff ? await updateStaff(staff.id, payload) : await createStaff(payload)
 
       if (!result.success) {
@@ -210,22 +170,6 @@ const StaffDrawer = ({ open, staff, users, locale, dictionary, baseCurrency, onC
           <FormSectionCards
             labels={[dictionary.sections.personal, dictionary.sections.employment, dictionary.sections.guarantor]}
           >
-            <Controller
-              name='user_id'
-              control={control}
-              render={({ field }) => (
-                <SearchableSelect
-                  className='form-field-full'
-                  disabled={isSubmitting}
-                  getOptionLabel={user => user.name || user.email}
-                  label={dictionary.fields.systemUser}
-                  options={availableUsers}
-                  value={field.value || ''}
-                  onChange={handleSystemUserChange}
-                />
-              )}
-            />
-
             <div className='grid grid-cols-12 gap-5'>
               <CustomTextField
                 className='col-span-12 md:col-span-4'
@@ -281,7 +225,7 @@ const StaffDrawer = ({ open, staff, users, locale, dictionary, baseCurrency, onC
             </div>
 
             <div className='grid grid-cols-12 gap-5'>
-              <div className='col-span-12 md:col-span-6'>
+              <div className='col-span-12 md:col-span-4'>
                 <Controller
                   name='position'
                   control={control}
@@ -303,7 +247,11 @@ const StaffDrawer = ({ open, staff, users, locale, dictionary, baseCurrency, onC
                 />
               </div>
 
-              <div className='col-span-12 md:col-span-6'>
+              <div className='col-span-12 md:col-span-4'>
+                <CustomTextField fullWidth label={dictionary.fields.educations} {...fieldProps('educations')} />
+              </div>
+
+              <div className='col-span-12 md:col-span-4'>
                 <Controller
                   name='status'
                   control={control}
@@ -370,14 +318,6 @@ const StaffDrawer = ({ open, staff, users, locale, dictionary, baseCurrency, onC
                 />
               </div>
             </div>
-
-            <CustomTextField
-              fullWidth
-              multiline
-              minRows={3}
-              label={dictionary.fields.educations}
-              {...fieldProps('educations')}
-            />
 
             <div className='grid grid-cols-12 gap-5 [&>*]:col-span-12 md:[&>*]:col-span-4'>
               <CustomTextField fullWidth label={dictionary.fields.guarantorName} {...fieldProps('guarantor_name')} />

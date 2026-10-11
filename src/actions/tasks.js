@@ -175,7 +175,9 @@ const taskDetailSelect = {
 
 const withFullName = staff => (staff ? { ...staff, full_name: `${staff.first_name} ${staff.last_name}`.trim() } : null)
 
-const normalizeTask = task => {
+const localizeOption = (option, labels) => option ? { ...option, label: labels?.[option.value] || option.label } : option
+
+const normalizeTask = (task, optionLabels = {}) => {
   const normalizedAssignees = task.assignees.map(assignee => ({
     ...assignee,
     assigned_at: iso(assignee.assigned_at),
@@ -196,6 +198,8 @@ const normalizeTask = task => {
     created_at: iso(task.created_at),
     updated_at: iso(task.updated_at),
     created_by: withFullName(task.created_by),
+    status: localizeOption(task.status, optionLabels.status),
+    priority: localizeOption(task.priority, optionLabels.priority),
     project: task.project
       ? { ...task.project, members: task.project.members?.map(member => ({ staff: withFullName(member.staff) })) || [] }
       : null,
@@ -379,10 +383,10 @@ export const getTasks = async (payload = {}) => {
     return {
       success: true,
       data: {
-        tasks: tasks.map(normalizeTask),
+        tasks: tasks.map(task => normalizeTask(task, context.translations.optionLabels)),
         totalCount,
-        statuses,
-        priorities,
+        statuses: statuses.map(option => localizeOption(option, context.translations.optionLabels.status)),
+        priorities: priorities.map(option => localizeOption(option, context.translations.optionLabels.priority)),
         page,
         scope: context.globalRead ? 'GLOBAL' : 'ASSIGNED',
         currentStaffId: context.staffId,
@@ -463,8 +467,8 @@ export const getTaskFormOptions = async (payload = {}) => {
       data: {
         projects,
         staff,
-        statuses: options.filter(option => option.category === 'TASK_STATUS'),
-        priorities: options.filter(option => option.category === 'TASK_PRIORITY')
+        statuses: options.filter(option => option.category === 'TASK_STATUS').map(option => localizeOption(option, context.translations.optionLabels.status)),
+        priorities: options.filter(option => option.category === 'TASK_PRIORITY').map(option => localizeOption(option, context.translations.optionLabels.priority))
       }
     }
   } catch {
@@ -485,7 +489,7 @@ export const getTaskDetail = async (id, payload = {}) => {
 
     if (!task) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
 
-    const normalizedTask = normalizeTask(task)
+    const normalizedTask = normalizeTask(task, context.translations.optionLabels)
 
     if (!hasPermission(context.session, 'tasks_subtasks:read')) normalizedTask.subtasks = []
     if (!hasPermission(context.session, 'tasks_attachments:read')) normalizedTask.attachments = []

@@ -3,11 +3,9 @@ import {
   email,
   finite,
   isoDate,
-  literal,
   maxLength,
   minValue,
   nonEmpty,
-  nullable,
   number,
   object,
   optional,
@@ -32,8 +30,7 @@ const defaultMessages = {
   salaryInvalid: 'Enter a valid salary.',
   salaryPositive: 'Salary must be greater than zero.',
   joinDateInvalid: 'Enter a valid joining date.',
-  statusInvalid: 'Select a valid staff status.',
-  userInvalid: 'Select a valid system user.'
+  statusInvalid: 'Select a valid staff status.'
 }
 
 const requiredText = (messages, maxLengthValue = 191) =>
@@ -101,10 +98,6 @@ export const createStaffSchema = customMessages => {
     guarantor_phone: optionalText(messages, 50),
     guarantor_license: optionalText(messages, 150),
     join_date: joinDateValue(messages),
-    user_id: optional(
-      nullable(union([literal(''), pipe(string(messages.userInvalid), trim(), nonEmpty(messages.userInvalid))])),
-      null
-    ),
     status: optional(picklist(STAFF_STATUSES, messages.statusInvalid), 'ACTIVE')
   })
 }

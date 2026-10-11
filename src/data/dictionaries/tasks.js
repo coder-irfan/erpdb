@@ -1,5 +1,9 @@
 const translations = {
   en: {
+    optionLabels: {
+      status: { TO_DO: 'To Do', IN_PROGRESS: 'In Progress', REVIEW: 'Review', COMPLETED: 'Done' },
+      priority: { LOW: 'Low', MEDIUM: 'Medium', HIGH: 'High', URGENT: 'Urgent' }
+    },
     metrics: {
       total: 'Total Tasks',
       progress: 'In Progress',
@@ -208,6 +212,10 @@ const translations = {
 }
 
 const fa = {
+  optionLabels: {
+    status: { TO_DO: 'برای انجام', IN_PROGRESS: 'در حال انجام', REVIEW: 'برای بررسی', COMPLETED: 'تکمیل‌شده' },
+    priority: { LOW: 'پایین', MEDIUM: 'متوسط', HIGH: 'بالا', URGENT: 'فوری' }
+  },
   metrics: {
     total: 'مجموع وظایف',
     totalHint: 'وظایف قابل مشاهده برای شما',
@@ -419,6 +427,10 @@ const fa = {
 }
 
 const ps = {
+  optionLabels: {
+    status: { TO_DO: 'د ترسره کولو لپاره', IN_PROGRESS: 'د ترسره کېدو په حال کې', REVIEW: 'د بیاکتنې لپاره', COMPLETED: 'بشپړ شوی' },
+    priority: { LOW: 'ټیټ', MEDIUM: 'منځنی', HIGH: 'لوړ', URGENT: 'عاجل' }
+  },
   metrics: {
     total: 'ټولې دندې',
     totalHint: 'هغه دندې چې تاسو یې لیدلی شئ',

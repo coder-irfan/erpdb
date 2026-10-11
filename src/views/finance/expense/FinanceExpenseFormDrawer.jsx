@@ -6,7 +6,6 @@ import { valibotResolver } from '@hookform/resolvers/valibot'
 import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
-import Chip from '@mui/material/Chip'
 import IconButton from '@mui/material/IconButton'
 import MenuItem from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
@@ -193,22 +192,7 @@ const FinanceExpenseFormDrawer = ({ open, expense, options, locale, dictionary, 
         <FormSectionCards
           labels={[dictionary.tabs.general, dictionary.tabs.payment]}
         >
-          <div className='flex items-center justify-between gap-3 rounded border border-divider p-3'>
-            <div>
-              <Typography variant='caption' color='text.secondary'>
-                {dictionary.fields.approvalStatus}
-              </Typography>
-              <Typography variant='body2'>{dictionary.form.statusManagedHint}</Typography>
-            </div>
-            <Chip
-              size='small'
-              variant='tonal'
-              color={expense?.approval_status === 'REJECTED' ? 'error' : 'warning'}
-              label={dictionary.status[expense?.approval_status || 'PENDING_APPROVAL']}
-            />
-          </div>
-
-          {field('vendor_payee', dictionary.fields.vendorPayee, { className: 'form-field-full' })}
+          <SectionTitle>{dictionary.tabs.general}</SectionTitle>
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             <Controller
               name='expense_type_id'
@@ -243,7 +227,9 @@ const FinanceExpenseFormDrawer = ({ open, expense, options, locale, dictionary, 
             minRows: 3
           })}
 
+          <SectionTitle>{dictionary.tabs.payment}</SectionTitle>
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
+            {field('vendor_payee', dictionary.fields.vendorPayee)}
             {relationField(
               'spent_by_id',
               dictionary.fields.spentBy,
@@ -251,9 +237,9 @@ const FinanceExpenseFormDrawer = ({ open, expense, options, locale, dictionary, 
               item => `${item.full_name} · ${item.position}`
             )}
             {field('quantity', dictionary.fields.quantity, { type: 'number', inputProps: { min: 1, step: 1 } })}
-            {field('unit_price', dictionary.fields.unitPrice, { type: 'number', inputProps: { min: 0, step: '0.01' } })}
           </div>
-          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
+            {field('unit_price', dictionary.fields.unitPrice, { type: 'number', inputProps: { min: 0, step: '0.01' } })}
             <Controller
               name='currency'
               control={control}

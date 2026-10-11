@@ -18,7 +18,7 @@ import { createStaffContract, updateStaffContract } from '@/actions/hrm/contract
 import DateDurationHelper from '@/components/contracts/DateDurationHelper'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
 import FormModal from '@/components/dialogs/FormModal'
-import FormSectionCards from '@/components/forms/FormSectionCards'
+import FormSectionCards, { FormSectionTitle } from '@/components/forms/FormSectionCards'
 import useActiveCountries from '@/hooks/useActiveCountries'
 import NativeDateTimeInput from '@/components/inputs/NativeDateTimeInput'
 import SearchableSelect from '@/components/ui/SearchableSelect'
@@ -381,18 +381,22 @@ const ContractFormDrawer = ({
                   dictionary.form.termsSection,
                   dictionary.form.financialSection
                 ]
-              : [dictionary.form.generalSection, dictionary.form.termsSection, dictionary.form.financialSection]
+              : targetCategory === 'HRM'
+                ? [dictionary.form.generalSection, dictionary.form.termsSection]
+                : [dictionary.form.generalSection, dictionary.form.termsSection, dictionary.form.financialSection]
           }
         >
           {targetCategory === 'HRM' && [
             <div key='hrm-contract-information-fields' className='contents'>
-              <div className='col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+              <FormSectionTitle>{dictionary.form.generalSection}</FormSectionTitle>,
+              <div className='col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
                 {selectField(
                   'staff_id',
                   dictionary.fields.staffMember,
                   (formOptions.staff || []).map(person => ({ ...person, label: person.full_name }))
                 )}
                 {selectField('contract_type_id', dictionary.fields.contractType, typeOptions)}
+                {selectField('status_id', dictionary.fields.status, statusOptions)}
               </div>
               {selectedStaff && (
                 <div className='col-span-12 w-full grid grid-cols-12 gap-3 rounded border border-primary/20 bg-primaryLighter p-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
@@ -438,6 +442,7 @@ const ContractFormDrawer = ({
               </div>
             </div>,
             <div key='hrm-probation-terms-fields' className='contents'>
+              <FormSectionTitle>{dictionary.form.termsSection}</FormSectionTitle>,
               <div className='col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
                 {field('probation_days', dictionary.fields.probationDays, {
                   type: 'number',
@@ -671,12 +676,6 @@ const ContractFormDrawer = ({
                 </div>
               </div>
             </>
-          )}
-
-          {targetCategory === 'HRM' && (
-            <div className='form-field-full col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12'>
-              {selectField('status_id', dictionary.fields.status, statusOptions)}
-            </div>
           )}
 
           {selectedStatus?.value === 'TERMINATED' && (

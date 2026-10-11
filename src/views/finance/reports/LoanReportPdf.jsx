@@ -149,7 +149,7 @@ const LoanReportPdf = ({
           </View>
           <Image src={branding.logoUrl} style={styles.logo} />
         </View>
-        <View style={[styles.metadata, rowStyle, { borderColor: branding.primary }]} wrap={false}>
+        <View style={[styles.metadata, rowStyle, { borderColor: branding.primary, display: 'none' }]} wrap={false}>
           {[
             [print.reportPeriod, `${date(startDate, locale)} — ${date(endDate, locale)}`],
             [print.displayCurrency, currency],
@@ -214,7 +214,7 @@ const LoanReportPdf = ({
           )}
         </View>
         <View style={[styles.footer, rowStyle, { borderColor: branding.primary }]} fixed>
-          <Text>
+          <Text style={{ display: 'none' }}>
             {print.generated || 'Generated'}: {date(generatedAt, locale)}
           </Text>
           <Text

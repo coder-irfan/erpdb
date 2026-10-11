@@ -22,7 +22,6 @@ const STAFF_CREATE_PERMISSIONS = ['hrm_staff:create']
 const STAFF_UPDATE_PERMISSIONS = ['hrm_staff:update']
 const STAFF_STATUS_PERMISSIONS = ['hrm_staff:change_status']
 const STAFF_DELETE_PERMISSIONS = ['hrm_staff:delete']
-const STAFF_WRITE_PERMISSIONS = [...new Set([...STAFF_CREATE_PERMISSIONS, ...STAFF_UPDATE_PERMISSIONS])]
 const DEFAULT_PAGE_SIZE = 10
 const MAX_PAGE_SIZE = 100
 
@@ -148,7 +147,6 @@ const validateStaff = (payload, translations) =>
     guarantor_phone: payload?.guarantor_phone ?? '',
     guarantor_license: payload?.guarantor_license ?? '',
     join_date: payload?.join_date,
-    user_id: payload?.user_id || null,
     status: payload?.status || 'ACTIVE'
   })
 
@@ -172,20 +170,8 @@ const toStaffData = (values, exchangeRate, baseCurrency) => ({
   guarantor_phone: nullableText(values.guarantor_phone),
   guarantor_license: nullableText(values.guarantor_license),
   join_date: toUtcDateOnly(values.join_date),
-  user_id: values.user_id || null,
   status: values.status
 })
-
-const ensureUserAvailable = async (userId, staffId = null) => {
-  if (!userId) return true
-
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { id: true, staff: { select: { id: true } } }
-  })
-
-  return Boolean(user && (!user.staff || user.staff.id === staffId))
-}
 
 const revalidateStaffPage = () => revalidatePath('/[lang]/hrm/staff', 'page')
 
@@ -375,24 +361,6 @@ export const getStaffStats = async (payload = {}) => {
   }
 }
 
-export const getAvailableStaffUsers = async (payload = {}) => {
-  const context = await getActionContext(payload, STAFF_WRITE_PERMISSIONS)
-
-  if (!context.authorized) return { success: false, code: context.code, error: context.error }
-
-  try {
-    const users = await prisma.user.findMany({
-      where: { account_status: 'ACTIVE', staff: { is: null } },
-      select: { id: true, name: true, email: true, image: true },
-      orderBy: [{ name: 'asc' }, { email: 'asc' }]
-    })
-
-    return { success: true, data: users }
-  } catch {
-    return { success: false, code: 'USERS_LOAD_FAILED', error: context.translations.messages.usersLoadFailed }
-  }
-}
-
 export const createStaff = async payload => {
   const context = await getActionContext(payload, STAFF_CREATE_PERMISSIONS)
 
@@ -409,18 +377,13 @@ export const createStaff = async payload => {
   }
 
   try {
-    const [existingStaff, userAvailable, setup] = await Promise.all([
+    const [existingStaff, setup] = await Promise.all([
       prisma.hrmstaff.findUnique({ where: { email: validation.output.email }, select: { id: true } }),
-      ensureUserAvailable(validation.output.user_id),
       getCompanySetupRecord()
     ])
 
     if (existingStaff) {
       return { success: false, code: 'EMAIL_EXISTS', error: context.translations.messages.emailExists }
-    }
-
-    if (!userAvailable) {
-      return { success: false, code: 'USER_UNAVAILABLE', error: context.translations.messages.userUnavailable }
     }
 
     const createdStaff = await prisma.$transaction(async transaction => {
@@ -471,15 +434,7 @@ export const createStaff = async payload => {
     return { success: true, data: normalizeStaff(createdStaff), message: context.translations.messages.created }
   } catch (error) {
     if (error?.code === 'P2002') {
-      const field = Array.isArray(error.meta?.target) ? error.meta.target.join(',') : String(error.meta?.target || '')
-
-      return {
-        success: false,
-        code: field.includes('user_id') ? 'USER_UNAVAILABLE' : 'EMAIL_EXISTS',
-        error: field.includes('user_id')
-          ? context.translations.messages.userUnavailable
-          : context.translations.messages.emailExists
-      }
+      return { success: false, code: 'EMAIL_EXISTS', error: context.translations.messages.emailExists }
     }
 
     return { success: false, code: 'STAFF_CREATE_FAILED', error: context.translations.messages.operationFailed }
@@ -506,7 +461,7 @@ export const updateStaff = async (id, payload = {}) => {
   }
 
   try {
-    const [currentStaff, duplicateEmail, userAvailable, setup] = await Promise.all([
+    const [currentStaff, duplicateEmail, setup] = await Promise.all([
       prisma.hrmstaff.findUnique({
         where: { id: staffId },
         select: { id: true, salary_exchange_rate: true, user_id: true, status: true, termination_date: true }
@@ -515,7 +470,6 @@ export const updateStaff = async (id, payload = {}) => {
         where: { email: validation.output.email, NOT: { id: staffId } },
         select: { id: true }
       }),
-      ensureUserAvailable(validation.output.user_id, staffId),
       getCompanySetupRecord()
     ])
 
@@ -539,10 +493,6 @@ export const updateStaff = async (id, payload = {}) => {
 
     if (duplicateEmail) {
       return { success: false, code: 'EMAIL_EXISTS', error: context.translations.messages.emailExists }
-    }
-
-    if (!userAvailable) {
-      return { success: false, code: 'USER_UNAVAILABLE', error: context.translations.messages.userUnavailable }
     }
 
     const effectiveDate =
@@ -601,15 +551,7 @@ export const updateStaff = async (id, payload = {}) => {
     return { success: true, data: normalizeStaff(updatedStaff), message: context.translations.messages.updated }
   } catch (error) {
     if (error?.code === 'P2002') {
-      const field = Array.isArray(error.meta?.target) ? error.meta.target.join(',') : String(error.meta?.target || '')
-
-      return {
-        success: false,
-        code: field.includes('user_id') ? 'USER_UNAVAILABLE' : 'EMAIL_EXISTS',
-        error: field.includes('user_id')
-          ? context.translations.messages.userUnavailable
-          : context.translations.messages.emailExists
-      }
+      return { success: false, code: 'EMAIL_EXISTS', error: context.translations.messages.emailExists }
     }
 
     return { success: false, code: 'STAFF_UPDATE_FAILED', error: context.translations.messages.operationFailed }

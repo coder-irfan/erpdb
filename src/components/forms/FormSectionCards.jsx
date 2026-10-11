@@ -8,9 +8,12 @@ export function FormSectionTitle({ children }) {
 const splitIntoSections = (children, labels) => {
   const initialItems = Children.toArray(children)
 
-  const items = initialItems.length === 1 && initialItems[0]?.type === 'div'
-    ? Children.toArray(initialItems[0].props.children)
-    : initialItems
+  const items = initialItems.flatMap(item => {
+    const classNames = String(item?.props?.className || '').split(/\s+/)
+    const shouldUnwrap = item?.type === 'div' && (initialItems.length === 1 || classNames.includes('contents'))
+
+    return shouldUnwrap ? Children.toArray(item.props.children) : [item]
+  })
 
   const titledSections = []
   let currentSection = null

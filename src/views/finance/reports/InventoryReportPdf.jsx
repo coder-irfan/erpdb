@@ -4,6 +4,8 @@ import { Document, Font, Page, PDFDownloadLink, PDFViewer, StyleSheet, Text, Vie
 
 import { formatCurrency, normalizeCurrency } from '@/utils/formatCurrency'
 
+import FinanceReportPdfHeader from './FinanceReportPdfHeader'
+
 const RTL_LOCALES = new Set(['fa', 'ps'])
 const DATE_LOCALES = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
 const EMPTY = '—'
@@ -86,6 +88,7 @@ const date = (value, locale) => {
 const InventoryReportPdf = ({
   rows = [],
   summary = {},
+  setup = {},
   locale = 'en',
   dictionary = {},
   startDate,
@@ -128,11 +131,17 @@ const InventoryReportPdf = ({
   return (
     <Document title={`${report.tabs?.inventory?.label || 'Inventory'} ${endDate || ''}`} language={locale}>
       <Page size='A4' orientation='landscape' style={[styles.page, textStyle]}>
-        <View style={styles.header} wrap={false}>
+        <FinanceReportPdfHeader
+          setup={setup}
+          title={report.tabs?.inventory?.tableTitle || 'Inventory Valuation'}
+          subtitle={`${date(startDate, locale)} â€” ${date(endDate, locale)}`}
+          isRtl={isRtl}
+        />
+        <View style={[styles.header, { display: 'none' }]} wrap={false}>
           <Text style={styles.title}>{report.tabs?.inventory?.tableTitle || 'Inventory Valuation'}</Text>
           <Text style={styles.subtitle}>{`${date(startDate, locale)} — ${date(endDate, locale)}`}</Text>
         </View>
-        <View style={[styles.metadata, rowStyle]} wrap={false}>
+        <View style={[styles.metadata, rowStyle, { display: 'none' }]} wrap={false}>
           {[
             [print.reportPeriod, `${date(startDate, locale)} — ${date(endDate, locale)}`],
             [print.displayCurrency, currency],
@@ -212,7 +221,7 @@ const InventoryReportPdf = ({
           )}
         </View>
         <View style={[styles.footer, rowStyle]} fixed>
-          <Text>
+          <Text style={{ display: 'none' }}>
             {print.generated || 'Generated'}: {date(generatedAt, locale)}
           </Text>
           <Text

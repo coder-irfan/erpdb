@@ -10,6 +10,7 @@ const InventoryReportPdfModal = ({
   open,
   rows,
   summary,
+  setup,
   locale,
   dictionary,
   startDate,
@@ -18,7 +19,7 @@ const InventoryReportPdfModal = ({
   generatedAt,
   onClose
 }) => {
-  const pdfProps = { rows, summary, locale, dictionary, startDate, endDate, displayCurrency, generatedAt }
+  const pdfProps = { rows, summary, setup, locale, dictionary, startDate, endDate, displayCurrency, generatedAt }
   const print = dictionary.print || {}
   const fileName = `inventory-report-${endDate || 'report'}.pdf`.replace(/[<>:"/\\|?*]+/g, '-')
 

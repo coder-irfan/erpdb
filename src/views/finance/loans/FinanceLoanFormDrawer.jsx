@@ -173,14 +173,6 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
         <FormSectionCards
           labels={[dictionary.tabs.general, dictionary.tabs.terms, dictionary.tabs.schedule]}
         >
-          <div className='rounded border border-primary/30 bg-primaryLighter p-4'>
-            <Typography variant='h6'>
-              {loanType === 'STAFF' ? dictionary.form.staffTitle : dictionary.form.corporateTitle}
-            </Typography>
-            <Typography variant='body2' color='text.secondary'>
-              {loanType === 'STAFF' ? dictionary.form.staffFlow : dictionary.form.corporateFlow}
-            </Typography>
-          </div>
           {loanType === 'STAFF' ? (
             <Controller
               name='staff_id'

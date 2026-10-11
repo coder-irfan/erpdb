@@ -263,7 +263,7 @@ export default function PayrollReportPdf({
     <Document title='Payroll & Financials Report' language={locale}>
       <Page size='A4' orientation='landscape' style={styles.page} layout={reportLayout}>
         <View style={styles.body}>
-          <View style={[styles.metadata, { flexDirection: direction, borderColor: branding.primary }]} wrap={false}>
+          <View style={[styles.metadata, { flexDirection: direction, borderColor: branding.primary, display: 'none' }]} wrap={false}>
             {metadata.map(([label, value], index) => (
               <View
                 key={label}

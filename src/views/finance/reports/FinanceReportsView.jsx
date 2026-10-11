@@ -30,8 +30,6 @@ import SalaryReportPdfModal from './SalaryReportPdfModal'
 
 const REPORT_TYPES = ['income', 'expenses', 'salary', 'inventory', 'loans']
 const EMPTY_REPORT = { summary: {}, rows: [], charts: {}, display_currency: 'AFN', report_exchange_rate: 65 }
-const localeMap = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
-
 const toInputDate = date => date.toISOString().slice(0, 10)
 
 const getPresetRange = preset => {
@@ -133,25 +131,6 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
 
     return () => controller.abort()
   }, [dictionary.messages.loadFailed, displayCurrency, endDate, reportRate, reportType, startDate])
-
-  const formatDate = useCallback(
-    value =>
-      value
-        ? new Intl.DateTimeFormat(localeMap[locale] || localeMap.en, { dateStyle: 'medium', timeZone: 'UTC' }).format(
-            new Date(value)
-          )
-        : dictionary.common.notAvailable,
-    [dictionary.common.notAvailable, locale]
-  )
-
-  const formatDateTime = useCallback(
-    value =>
-      new Intl.DateTimeFormat(localeMap[locale] || localeMap.en, {
-        dateStyle: 'medium',
-        timeStyle: 'short'
-      }).format(new Date(value)),
-    [locale]
-  )
 
   const activeData =
     reportType === 'loans'
@@ -469,28 +448,32 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
                 <MenuItem value='this_year'>{dictionary.datePresets.thisYear}</MenuItem>
                 <MenuItem value='custom'>{dictionary.datePresets.custom}</MenuItem>
               </CustomTextField>
-              <NativeDateTimeInput
-                locale={locale}
-                label={dictionary.filters.startDate}
-                value={startDate}
-                onChange={event => {
-                  setStartDate(event.target.value)
-                  setDatePreset('custom')
-                  setPage(0)
-                }}
-                className='is-full'
-              />
-              <NativeDateTimeInput
-                locale={locale}
-                label={dictionary.filters.endDate}
-                value={endDate}
-                onChange={event => {
-                  setEndDate(event.target.value)
-                  setDatePreset('custom')
-                  setPage(0)
-                }}
-                className='is-full'
-              />
+              <div className='grid grid-cols-2 gap-3'>
+                <NativeDateTimeInput
+                  locale={locale}
+                  label={dictionary.filters.startDate}
+                  value={startDate}
+                  required
+                  onChange={event => {
+                    setStartDate(event.target.value)
+                    setDatePreset('custom')
+                    setPage(0)
+                  }}
+                  className='is-full min-is-0'
+                />
+                <NativeDateTimeInput
+                  locale={locale}
+                  label={dictionary.filters.endDate}
+                  value={endDate}
+                  required
+                  onChange={event => {
+                    setEndDate(event.target.value)
+                    setDatePreset('custom')
+                    setPage(0)
+                  }}
+                  className='is-full min-is-0'
+                />
+              </div>
               <CustomTextField
                 select
                 label={dictionary.filters.category}
@@ -597,16 +580,6 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
         <div className='mt-6 text-center'>
           <Typography component='h1' className='text-2xl font-bold text-black'>
             {activeReport.label}
-          </Typography>
-          <Typography className='text-black'>
-            {formatDate(`${startDate}T00:00:00.000Z`)} <>&mdash;</> {formatDate(`${endDate}T00:00:00.000Z`)}
-          </Typography>
-          <Typography className='text-sm text-black'>
-            {dictionary.filters.currency}: {displayCurrency} <>&middot;</> {dictionary.filters.exchangeRate}:{' '}
-            {reportRate}
-          </Typography>
-          <Typography className='text-xs text-black'>
-            {dictionary.print.generated}: {formatDateTime(generatedAt)}
           </Typography>
         </div>
       </div>
@@ -723,6 +696,7 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
         open={salaryPdfOpen}
         rows={rows}
         summary={activeData.summary}
+        setup={setup}
         locale={locale}
         dictionary={dictionary}
         startDate={startDate}
@@ -736,6 +710,7 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
         open={incomePdfOpen}
         rows={rows}
         summary={activeData.summary}
+        setup={setup}
         locale={locale}
         dictionary={dictionary}
         startDate={startDate}
@@ -749,6 +724,7 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
         open={expensePdfOpen}
         rows={rows}
         summary={activeData.summary}
+        setup={setup}
         locale={locale}
         dictionary={dictionary}
         startDate={startDate}
@@ -762,6 +738,7 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
         open={inventoryPdfOpen}
         rows={rows}
         summary={activeData.summary}
+        setup={setup}
         locale={locale}
         dictionary={dictionary}
         startDate={startDate}

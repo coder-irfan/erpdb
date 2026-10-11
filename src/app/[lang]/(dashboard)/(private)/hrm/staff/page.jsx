@@ -1,6 +1,6 @@
 import { getServerSession } from 'next-auth'
 
-import { getAvailableStaffUsers, getStaffList, getStaffStats } from '@/actions/hrm/staff'
+import { getStaffList, getStaffStats } from '@/actions/hrm/staff'
 import { getContractFormOptions } from '@/actions/hrm/contracts'
 import { authOptions } from '@/libs/auth'
 import { getCompanySetupRecord } from '@/libs/companySetup'
@@ -35,23 +35,21 @@ const StaffPage = async props => {
   const canAssignContract = hasAnyPermission(session, ['hrm_contract:create'])
   const requestContext = { locale: lang }
 
-  const [listResult, statsResult, usersResult, contractOptionsResult, setup] = await Promise.all([
+  const [listResult, statsResult, contractOptionsResult, setup] = await Promise.all([
     getStaffList(requestContext),
     getStaffStats(requestContext),
-    canCreate || canUpdate ? getAvailableStaffUsers(requestContext) : Promise.resolve({ success: true, data: [] }),
     canAssignContract
       ? getContractFormOptions(requestContext)
       : Promise.resolve({ success: true, data: EMPTY_CONTRACT_OPTIONS }),
     getCompanySetupRecord()
   ])
 
-  const failedResult = [listResult, statsResult, usersResult].find(result => !result.success)
+  const failedResult = [listResult, statsResult].find(result => !result.success)
 
   return (
     <StaffListTable
       initialResult={listResult.success ? listResult.data : EMPTY_RESULT}
       initialStats={statsResult.success ? statsResult.data : EMPTY_STATS}
-      initialUsers={usersResult.success ? usersResult.data : []}
       initialError={failedResult?.error || null}
       canCreate={canCreate}
       canUpdate={canUpdate}
