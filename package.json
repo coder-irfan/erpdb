@@ -6,6 +6,7 @@
     "scripts": {
         "dev": "cross-env NODE_OPTIONS='--max-old-space-size=4096' next dev --turbo -p 3005",
         "build": "prisma generate && cross-env NODE_OPTIONS='--max-old-space-size=2048' next build --webpack",
+        "start": "next start",
         "db:generate": "prisma generate --schema src/prisma/schema.prisma",
         "db:migrate:create": "prisma migrate dev --create-only --schema src/prisma/schema.prisma",
         "db:migrate:dev": "prisma migrate dev --schema src/prisma/schema.prisma",
