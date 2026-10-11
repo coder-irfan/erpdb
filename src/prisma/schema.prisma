@@ -804,7 +804,6 @@ model option {
   sort_order               Int                @default(0)
   is_active                Boolean            @default(true)
   is_default               Boolean            @default(false)
-  requires_invoice         Boolean            @default(false)
   allowed_days_per_year    Decimal            @default(18.0) @db.Decimal(5, 1)
   created_at               DateTime           @default(now())
   updated_at               DateTime           @updatedAt

@@ -47,7 +47,6 @@ export const createOptionSchema = customMessages => {
     category: pipe(string(messages.categoryInvalid), trim(), regex(OPTION_CATEGORY_PATTERN, messages.categoryInvalid)),
     description: optional(pipe(string(), trim(), maxLength(65000, messages.descriptionTooLong)), ''),
     is_active: optional(boolean(messages.statusInvalid), true),
-    requires_invoice: optional(boolean(), false),
     allowed_days_per_year: optional(
       pipe(string(), trim(), regex(LEAVE_ALLOWANCE_PATTERN, 'Enter yearly days in whole-day or half-day increments.')),
       '0'

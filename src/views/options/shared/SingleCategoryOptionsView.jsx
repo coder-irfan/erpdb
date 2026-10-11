@@ -51,7 +51,6 @@ const SingleCategoryOptionsView = ({
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [isActive, setIsActive] = useState(true)
-  const [requiresInvoice, setRequiresInvoice] = useState(false)
   const [nameError, setNameError] = useState('')
   const [saving, setSaving] = useState(false)
   const [busyId, setBusyId] = useState(null)
@@ -78,7 +77,6 @@ const SingleCategoryOptionsView = ({
     setName(option?.name || '')
     setDescription(option?.description || '')
     setIsActive(option?.is_active ?? true)
-    setRequiresInvoice(Boolean(option?.requires_invoice))
     setNameError('')
     setFormOpen(true)
   }
@@ -100,7 +98,6 @@ const SingleCategoryOptionsView = ({
         name,
         description,
         is_active: isActive,
-        requires_invoice: category === 'INCOME_TYPE' && requiresInvoice,
         locale
       }
 
@@ -326,18 +323,6 @@ const SingleCategoryOptionsView = ({
             helperText={nameError}
             disabled={saving}
           />
-          {category === 'INCOME_TYPE' && (
-            <FormControlLabel
-              control={
-                <Switch
-                  checked={requiresInvoice}
-                  onChange={event => setRequiresInvoice(event.target.checked)}
-                  disabled={saving}
-                />
-              }
-              label={dictionary.fields.requiresInvoice}
-            />
-          )}
           <CustomTextField
             fullWidth
             multiline

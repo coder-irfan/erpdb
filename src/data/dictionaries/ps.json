@@ -2394,8 +2394,7 @@
       "deleteDescription": "دا د عاید کټګوري ړنګه شي؟ له عاید ریکارډونو سره تړلې کټګورۍ نه شي ړنګېدای.",
       "fields": {
         "name": "سرلیک / نوم",
-        "description": "تشریح",
-        "requiresInvoice": "بل، پېرودونکی، قرارداد او پروژه اړین کړئ"
+        "description": "تشریح"
       }
     },
     "expenseCategories": {

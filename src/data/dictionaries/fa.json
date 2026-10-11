@@ -2394,8 +2394,7 @@
       "deleteDescription": "این دسته‌بندی درآمد حذف شود؟ دسته‌بندی‌های مرتبط با سوابق درآمد قابل حذف نیستند.",
       "fields": {
         "name": "عنوان / نام",
-        "description": "توضیحات",
-        "requiresInvoice": "فاکتور، مشتری، قرارداد و پروژه الزامی باشد"
+        "description": "توضیحات"
       }
     },
     "expenseCategories": {

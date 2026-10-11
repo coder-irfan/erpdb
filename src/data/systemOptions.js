@@ -19,6 +19,5 @@ export const SYSTEM_CONTRACT_PAYMENT_INCOME_OPTION = Object.freeze({
   value: 'CONTRACT_PAYMENT',
   color_code: 'success',
   sort_order: 1,
-  is_default: true,
-  requires_invoice: true
+  is_default: true
 })

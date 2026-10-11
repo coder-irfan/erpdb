@@ -46,8 +46,7 @@ const optionSelect = {
   label: true,
   value: true,
   color_code: true,
-  is_default: true,
-  requires_invoice: true
+  is_default: true
 }
 
 const staffSelect = {
@@ -145,8 +144,7 @@ const missingIncomeType = incomeTypeId => ({
   label: 'Uncategorized',
   value: 'UNCATEGORIZED',
   color_code: 'secondary',
-  is_default: false,
-  requires_invoice: false
+  is_default: false
 })
 
 const normalizeIncome = (income, incomeTypesById = new Map()) =>
@@ -294,7 +292,7 @@ const prepareIncomeData = async (values, translations, actorUserId, currentIncom
     }),
     prisma.option.findFirst({
       where: { id: ids.incomeType, category: 'INCOME_TYPE' },
-      select: { id: true, is_active: true, requires_invoice: true }
+      select: { id: true, is_active: true }
     }),
     getCompanySetupRecord()
   ])

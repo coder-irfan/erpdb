@@ -2418,8 +2418,7 @@
       "deleteDescription": "Delete this income category? Categories linked to income records cannot be deleted.",
       "fields": {
         "name": "Title / Name",
-        "description": "Description",
-        "requiresInvoice": "Require invoice, client, contract, and project"
+        "description": "Description"
       }
     },
     "expenseCategories": {
