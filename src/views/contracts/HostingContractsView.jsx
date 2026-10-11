@@ -26,6 +26,7 @@ const EMPTY_OPTIONS = { clients: [], templates: [], clauses: [], serviceTypes: [
 
 const HostingContractsView = ({ locale, dictionary, hostingDictionary, setup, canCreate, canUpdate, canChangeStatus, canDelete, canPrint }) => {
   const [options, setOptions] = useState(EMPTY_OPTIONS)
+  const [optionsLoading, setOptionsLoading] = useState(true)
   const [data, setData] = useState(EMPTY_DATA)
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
@@ -54,9 +55,9 @@ const HostingContractsView = ({ locale, dictionary, hostingDictionary, setup, ca
 
 return () => clearTimeout(timer) }, [searchInput])
 
-  const loadOptions = useCallback(async () => { const result = await getContractFormOptions({ locale });
+  const loadOptions = useCallback(async () => { setOptionsLoading(true); const result = await getContractFormOptions({ locale });
 
- if (result.success) setOptions(result.data); else toast.error(result.error || dictionary.messages.optionsLoadFailed) }, [dictionary.messages.optionsLoadFailed, locale])
+ if (result.success) setOptions(result.data); else toast.error(result.error || dictionary.messages.optionsLoadFailed); setOptionsLoading(false) }, [dictionary.messages.optionsLoadFailed, locale])
 
   const loadData = useCallback(async () => {
     if (!serviceTypeId) { setLoading(false); 
@@ -108,7 +109,7 @@ return }
           {canCreate && <Button variant='contained' startIcon={<i className='tabler-plus' />} onClick={openCreate}>{hostingDictionary.add}</Button>}
         </div>
       </CardContent>
-      {!serviceTypeId && !loading ? <CardContent className='text-error'>{hostingDictionary.serviceTypeMissing}</CardContent> : <HostingContractsTable data={data} loading={loading} statusUpdating={statusUpdating} page={page} rowsPerPage={rowsPerPage} locale={locale} dictionary={dictionary} hostingDictionary={hostingDictionary} planLabels={planLabels} canCreate={canCreate} canUpdate={canUpdate} canChangeStatus={canChangeStatus} canDelete={canDelete} canPrint={canPrint} onPageChange={(_, value) => setPage(value)} onRowsPerPageChange={event => { setRowsPerPage(Number(event.target.value)); setPage(0) }} onView={row => setDetailId(row.id)} onPrint={row => setPrintId(row.id)} onEdit={row => { setEditing(row); setFormOpen(true) }} onDelete={setDeleteTarget} onStatusChange={changeStatus} onAdd={openCreate} />}
+      {!serviceTypeId && !loading && !optionsLoading ? <CardContent className='text-error'>{hostingDictionary.serviceTypeMissing}</CardContent> : <HostingContractsTable data={data} loading={loading || optionsLoading} statusUpdating={statusUpdating} page={page} rowsPerPage={rowsPerPage} locale={locale} dictionary={dictionary} hostingDictionary={hostingDictionary} planLabels={planLabels} canCreate={canCreate} canUpdate={canUpdate} canChangeStatus={canChangeStatus} canDelete={canDelete} canPrint={canPrint} onPageChange={(_, value) => setPage(value)} onRowsPerPageChange={event => { setRowsPerPage(Number(event.target.value)); setPage(0) }} onView={row => setDetailId(row.id)} onPrint={row => setPrintId(row.id)} onEdit={row => { setEditing(row); setFormOpen(true) }} onDelete={setDeleteTarget} onStatusChange={changeStatus} onAdd={openCreate} />}
     </Card>
     <HostingContractDrawer open={formOpen} contract={editing} formOptions={options} locale={locale} dictionary={dictionary} hostingDictionary={hostingDictionary} onClose={() => setFormOpen(false)} onSaved={refresh} />
     <ContractDetailModal open={Boolean(detailId)} contractId={detailId} locale={locale} baseCurrency={data.baseCurrency} dictionary={dictionary} canUpdate={canUpdate} refreshKey={detailRefresh} contractContext='CUSTOMER' onClose={() => setDetailId(null)} onEdit={row => { setEditing(row); setFormOpen(true) }} />

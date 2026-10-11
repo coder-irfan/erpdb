@@ -65,6 +65,7 @@ const WebsiteContractsView = ({
 }) => {
   const labels = technicalDictionary || websiteDictionary
   const [options, setOptions] = useState(EMPTY_OPTIONS)
+  const [optionsLoading, setOptionsLoading] = useState(true)
   const [data, setData] = useState(EMPTY_DATA)
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
@@ -104,10 +105,12 @@ const WebsiteContractsView = ({
   }, [searchInput])
 
   const loadOptions = useCallback(async () => {
+    setOptionsLoading(true)
     const result = await getContractFormOptions({ locale })
 
     if (result.success) setOptions(result.data)
     else toast.error(result.error || dictionary.messages.optionsLoadFailed)
+    setOptionsLoading(false)
   }, [dictionary.messages.optionsLoadFailed, locale])
 
   const loadData = useCallback(async () => {
@@ -298,14 +301,14 @@ const WebsiteContractsView = ({
             )}
           </div>
         </CardContent>
-        {!serviceTypeId && !loading ? (
+        {!serviceTypeId && !loading && !optionsLoading ? (
           <CardContent className='text-error'>
             {labels.serviceTypeMissing || 'The contract service type is not configured.'}
           </CardContent>
         ) : (
           <TableComponent
             data={data}
-            loading={loading}
+            loading={loading || optionsLoading}
             statusUpdating={statusUpdating}
             page={page}
             rowsPerPage={rowsPerPage}

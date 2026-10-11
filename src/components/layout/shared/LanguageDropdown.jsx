@@ -4,7 +4,7 @@
 import { useRef, useState } from 'react'
 
 // Next Imports
-import { usePathname, useParams } from 'next/navigation'
+import { usePathname, useParams, useSearchParams } from 'next/navigation'
 
 import { useRouter } from 'nextjs-toploader/app'
 
@@ -62,6 +62,7 @@ const LanguageDropdown = () => {
 
   // Hooks
   const pathName = usePathname()
+  const searchParams = useSearchParams()
   const router = useRouter()
   const { settings } = useSettings()
   const { lang } = useParams()
@@ -77,7 +78,9 @@ const LanguageDropdown = () => {
   }
 
   const handleLanguageChange = locale => {
-    router.push(getLocalePath(pathName, locale))
+    const query = searchParams.toString()
+
+    router.push(`${getLocalePath(pathName, locale)}${query ? `?${query}` : ''}`)
     handleClose()
   }
 

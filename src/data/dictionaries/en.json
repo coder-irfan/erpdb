@@ -1501,6 +1501,13 @@
       "status": "Select pipeline status...",
       "unassigned": "Unassigned"
     },
+    "statuses": {
+      "NEW": "New",
+      "CONTACTED": "Contacted",
+      "PROPOSAL_SENT": "Proposal Sent",
+      "WON": "Won",
+      "LOST": "Lost"
+    },
     "drawer": {
       "addTitle": "Create New Lead",
       "editTitle": "Edit Lead",

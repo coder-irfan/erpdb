@@ -161,7 +161,7 @@ const LeadDrawer = ({ open, lead, options, baseCurrency, locale, dictionary, onC
               )}
             />
           </div>
-          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             <Controller
               name='estimated_value'
               control={control}
@@ -229,7 +229,7 @@ const LeadDrawer = ({ open, lead, options, baseCurrency, locale, dictionary, onC
                 >
                   {options.statuses.map(item => (
                     <MenuItem key={item.id} value={item.id}>
-                      {item.label}
+                      {dictionary.statuses?.[item.value] || item.label}
                     </MenuItem>
                   ))}
                 </CustomTextField>

@@ -348,8 +348,8 @@ const CrmClientsView = ({
                   <CustomDatePicker
                     label={dictionary.filters.fromDate}
                     value={fromDate}
-                    onChange={event => {
-                      setFromDate(event.target.value)
+                    onChange={value => {
+                      setFromDate(value)
                       setPage(0)
                     }}
                     className='is-full'
@@ -357,8 +357,8 @@ const CrmClientsView = ({
                   <CustomDatePicker
                     label={dictionary.filters.toDate}
                     value={toDate}
-                    onChange={event => {
-                      setToDate(event.target.value)
+                    onChange={value => {
+                      setToDate(value)
                       setPage(0)
                     }}
                     className='is-full'

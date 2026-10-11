@@ -1,7 +1,124 @@
 'use client'
 
-import ContractsView from './ContractsView'
+import { useCallback, useEffect, useState } from 'react'
 
-const ContractsOverview = props => <ContractsView {...props} statsVariant='overview' enableReport showStats />
+import Card from '@mui/material/Card'
+import CardContent from '@mui/material/CardContent'
+import Chip from '@mui/material/Chip'
+import Typography from '@mui/material/Typography'
+import { toast } from 'sonner'
+
+import { getContracts } from '@/actions/contracts'
+import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
+import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
+import TableSkeletonRows from '@/components/table/TableSkeletonRows'
+import { formatDisplayDate } from '@/utils/afghanDate'
+
+import tableStyles from '@core/styles/table.module.css'
+
+const STATUS_COLORS = { ACTIVE: 'success', DRAFT: 'secondary', PENDING: 'warning', PENDING_APPROVAL: 'warning', PENDING_SIGNATURE: 'info', EXPIRED: 'error', TERMINATED: 'error' }
+
+const ContractsOverview = ({ locale, dictionary, permissions }) => {
+  const [rows, setRows] = useState([])
+  const [loading, setLoading] = useState(true)
+
+  const load = useCallback(async () => {
+    setLoading(true)
+
+    const loadScope = async scope => {
+      const first = await getContracts({ page: 1, limit: 100, scope, locale })
+
+      if (!first.success || first.data.totalPages <= 1) return first
+
+      const remaining = await Promise.all(
+        Array.from({ length: first.data.totalPages - 1 }, (_, index) =>
+          getContracts({ page: index + 2, limit: 100, scope, locale })
+        )
+      )
+
+      const failedPage = remaining.find(result => !result.success)
+
+      if (failedPage) return failedPage
+
+      return {
+        ...first,
+        data: {
+          ...first.data,
+          contracts: [first, ...remaining].flatMap(result => result.data.contracts)
+        }
+      }
+    }
+
+    const requests = []
+
+    if (permissions.customer.read) requests.push(loadScope('CUSTOMER'))
+    if (permissions.others.read) requests.push(loadScope('OTHERS'))
+
+    const results = await Promise.all(requests)
+    const failed = results.find(result => !result.success)
+
+    if (failed) toast.error(failed.error || dictionary.messages.loadFailed)
+
+    setRows(
+      results
+        .filter(result => result.success)
+        .flatMap(result => result.data.contracts)
+        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+    )
+    setLoading(false)
+  }, [dictionary.messages.loadFailed, locale, permissions.customer.read, permissions.others.read])
+
+  useEffect(() => {
+    load()
+  }, [load])
+
+  return (
+    <Card className='border border-divider/70 shadow-sm'>
+      <CardContent className='border-be border-divider'>
+        <Typography variant='h5'>{dictionary.tabs.overview}</Typography>
+        <Typography variant='body2' color='text.secondary'>
+          {dictionary.empty.overviewDescription || dictionary.empty.description}
+        </Typography>
+      </CardContent>
+      <div className='no-scrollbar overflow-x-auto'>
+        <table className={tableStyles.table}>
+          <thead>
+            <tr>
+              <th>{dictionary.table.contract}</th>
+              <th>{dictionary.table.client}</th>
+              <th>{dictionary.filters.serviceType}</th>
+              <th>{dictionary.table.serviceDuration}</th>
+              <th className='text-end'>{dictionary.table.amount}</th>
+              <th>{dictionary.table.status}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {loading ? (
+              <TableSkeletonRows columns={6} />
+            ) : rows.length === 0 ? (
+              <TableEmptyStateRow colSpan={6} icon='tabler-file-off' title={dictionary.empty.title} description={dictionary.empty.description} />
+            ) : (
+              rows.map(contract => (
+                <tr key={contract.id}>
+                  <td>
+                    <Typography variant='body2' className='whitespace-nowrap font-semibold'>{contract.contract_number}</Typography>
+                    <Typography variant='caption' color='text.secondary' className='block max-is-[220px] truncate'>{contract.title}</Typography>
+                  </td>
+                  <td className='whitespace-nowrap'>{contract.client?.company_name || contract.vendor?.company_name || '—'}</td>
+                  <td className='whitespace-nowrap'>{contract.service_type?.label || contract.contract_type?.label || '—'}</td>
+                  <td className='whitespace-nowrap'>{formatDisplayDate(contract.start_date, locale)} — {formatDisplayDate(contract.end_date, locale)}</td>
+                  <td className='text-end'>
+                    <DualCurrencyAmount amount={contract.total_amount} amountBase={contract.amount_base} currency={contract.currency} exchangeRate={contract.exchange_rate} locale={locale} />
+                  </td>
+                  <td><Chip size='small' variant='tonal' color={STATUS_COLORS[contract.status?.value] || 'default'} label={contract.status?.label || '—'} /></td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+    </Card>
+  )
+}
 
 export default ContractsOverview

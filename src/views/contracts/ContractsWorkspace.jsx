@@ -134,7 +134,9 @@ const ContractsWorkspace = ({ locale, mode, dictionaries, setup, permissions }) 
     <div className='flex flex-col gap-5'>
       {tabsTarget ? createPortal(tabNavigation, tabsTarget) : tabNavigation}
 
-      {activeTab === 'overview' && <ContractsOverview {...customerProps} />}
+      {activeTab === 'overview' && (
+        <ContractsOverview locale={locale} dictionary={dictionaries.contracts} permissions={permissions} />
+      )}
       {activeTab === 'clients' && <ContractsView {...customerProps} showStats={false} />}
       {activeTab === 'expiring' && (
         <ExpiringContractsView

@@ -124,16 +124,14 @@ const ClientFormDrawer = ({ open, client, staff, countries = [], locale, diction
       </div>
       <form onSubmit={handleSubmit(submit)} className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' noValidate>
         <FormSectionCards labels={[dictionary.tabs.overview, dictionary.tabs.relationships]}>
-          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             {field('company_name', dictionary.fields.company)}
             {field('primary_contact_name', dictionary.fields.contact)}
-          </div>
-          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             {field('email', dictionary.fields.email, { type: 'email' })}
             {field('phone', dictionary.fields.phone)}
             {field('tax_number', dictionary.fields.tax)}
+            {field('address', dictionary.fields.address)}
           </div>
-          {field('address', dictionary.fields.address, { multiline: true, minRows: 3 })}
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             <Controller
               name='account_manager_id'

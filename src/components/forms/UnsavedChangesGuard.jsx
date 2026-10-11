@@ -38,7 +38,16 @@ const isCloseButton = (target, closeLabels) => {
 
   if (!button) return false
   if (button.hasAttribute('data-unsaved-close')) return true
-  if (button.querySelector('i.tabler-x, i[class~="tabler-x"]')) return true
+
+  // Clear buttons in selects, date pickers and other inputs commonly use the
+  // same X icon as a dialog close button. Only regard an icon-only X as a
+  // close action when it lives in the overlay header, outside a form field.
+  if (
+    button.querySelector('i.tabler-x, i[class~="tabler-x"]') &&
+    !button.closest('.MuiInputBase-root, .MuiFormControl-root, [role="combobox"]') &&
+    Boolean(button.closest('.form-surface-header, .MuiDialogTitle-root, .MuiDrawer-paper'))
+  )
+    return true
 
   const label = (button.getAttribute('aria-label') || button.textContent || '').trim()
 
@@ -126,10 +135,10 @@ const UnsavedChangesGuard = ({ children }) => {
         return false
       }
 
-      const baseline = overlay ? overlayBaselinesRef.current.get(overlay) : null
-      const valuesChanged = baseline != null && baseline !== serializeOverlayFields(overlay)
-
-      if (!overlay || (!dirtyOverlays.has(overlay) && !valuesChanged)) return false
+      // Only user input/change events make an overlay dirty. Comparing the DOM
+      // again here also catches delayed form initialization and async option
+      // hydration, which produces a false warning in untouched forms.
+      if (!overlay || !dirtyOverlays.has(overlay)) return false
 
       blockEvent(event)
       confirmationOpenRef.current = true

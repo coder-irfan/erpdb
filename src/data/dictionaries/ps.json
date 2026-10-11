@@ -1485,6 +1485,13 @@
       "status": "حالت وټاکئ...",
       "unassigned": "نه دی سپارل شوی"
     },
+    "statuses": {
+      "NEW": "نوی",
+      "CONTACTED": "اړیکه نیول شوې",
+      "PROPOSAL_SENT": "وړاندیز لېږل شوی",
+      "WON": "بریالی",
+      "LOST": "له لاسه وتلی"
+    },
     "drawer": {
       "addTitle": "نوی فرصت جوړول",
       "editTitle": "فرصت سمول",
