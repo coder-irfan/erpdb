@@ -196,13 +196,8 @@ const contractSelect = {
       first_name: true,
       last_name: true,
       father_name: true,
-      email: true,
       phone: true,
-      address: true,
-      join_date: true,
       tazkira_no: true,
-      guarantor_name: true,
-      guarantor_phone: true,
       position: true,
       salary: true,
       salary_currency: true,
@@ -940,8 +935,8 @@ export const createStaffContract = async (payload = {}) => {
           }
 
           const contractNumber = await nextSequentialNumber(transaction, 'staffContract', {
-            prefix: `CTR-${new Date().getUTCFullYear()}-`,
-            digits: 4
+            prefix: `CTR-${String(new Date().getUTCFullYear()).slice(-2)}-`,
+            digits: 3
           })
 
           const contentHtml = compileTemplate({

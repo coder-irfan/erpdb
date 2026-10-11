@@ -1,3 +1,5 @@
+import { getDateRangeDuration } from '@/utils/contractDuration'
+
 const DATE_LOCALES = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
 const EMPTY_VALUE = '—'
 const DEFAULT_LETTERHEAD_PATH = '/images/letterhead.png'
@@ -10,6 +12,27 @@ const formatDate = (value, locale) => {
   return Number.isNaN(date.getTime())
     ? EMPTY_VALUE
     : new Intl.DateTimeFormat(DATE_LOCALES[locale] || DATE_LOCALES.en, { dateStyle: 'long' }).format(date)
+}
+
+const formatDuration = (startDate, endDate, locale, labels = {}) => {
+  if (!startDate || !endDate) return labels.openEnded || EMPTY_VALUE
+
+  const duration = getDateRangeDuration(startDate, endDate)
+
+  if (!duration?.isValid) return EMPTY_VALUE
+
+  const years = Math.floor(duration.months / 12)
+  const months = duration.months % 12
+  const { days } = duration
+  const number = value => new Intl.NumberFormat(DATE_LOCALES[locale] || DATE_LOCALES.en).format(value)
+  const unit = (value, singular, plural) => `${number(value)} ${value === 1 ? singular : plural}`
+  const parts = []
+
+  if (years) parts.push(unit(years, labels.year || 'Year', labels.years || 'Years'))
+  if (months) parts.push(unit(months, labels.month || 'Month', labels.months || 'Months'))
+  if (days || parts.length === 0) parts.push(unit(days, labels.day || 'Day', labels.days || 'Days'))
+
+  return parts.join(labels.separator || ', ')
 }
 
 const textValue = value => (value === null || value === undefined || value === '' ? EMPTY_VALUE : String(value))
@@ -82,17 +105,6 @@ const splitContractContent = contentHtml => {
   }
 }
 
-const formatGuarantor = staff => {
-  const name = staff?.guarantor_name?.trim()
-  const phone = staff?.guarantor_phone?.trim()
-
-  if (name && phone) return `${name} (${phone})`
-  if (name) return name
-  if (phone) return `(${phone})`
-
-  return EMPTY_VALUE
-}
-
 const formatSalary = (staff, locale) => {
   const currency = (staff?.salary_currency || 'AFN').toUpperCase()
   const amount = Number(staff?.salary)
@@ -116,14 +128,13 @@ const buildLegalClauses = contract => {
   return uniqueTerms([...splitContractContent(contract.content_html).clauses, ...operationalClauses])
 }
 
-export const buildStaffContractPdfProps = ({ contract, setup = {}, locale = 'en' }) => {
+export const buildStaffContractPdfProps = ({ contract, setup = {}, locale = 'en', dictionary = {} }) => {
   const staff = contract.staff || {}
-  const representativeName = setup.signatory_name || setup.company_name
-  const representativeTitle = setup.signatory_title || EMPTY_VALUE
+  const print = dictionary.print || {}
   const contractContent = splitContractContent(contract.content_html)
 
   return {
-    documentTitle: 'STAFF EMPLOYMENT CONTRACT',
+    documentTitle: print.title || 'STAFF EMPLOYMENT CONTRACT',
     contractCode: contract.contract_number,
     issueDate: formatDate(contract.created_at, locale),
     description: htmlToTextLines(contract.template?.description).join('\n'),
@@ -134,45 +145,28 @@ export const buildStaffContractPdfProps = ({ contract, setup = {}, locale = 'en'
       // getCompanySetupRecord supplies company_logo; branding remains a resilient fallback for legacy setup records.
       logoUrl: resolveLogoUrl(setup.company_logo || setup.lightLogoUrl || setup.logoUrl || null),
       name: setup.company_name,
-      address: setup.company_address,
-      phone: setup.company_phone,
-      email: setup.company_email,
-      website: setup.company_website,
       primaryColor: setup.primaryColorLight,
       secondaryColor: setup.secondaryColorLight
     },
-    partyA: {
-      title: 'Employer',
-      name: textValue(setup.company_name),
-      details: [
-        { label: 'Representative Name', value: textValue(representativeName) },
-        { label: 'Representative Title', value: textValue(representativeTitle) }
-      ]
-    },
     partyB: {
-      title: 'Employee Details',
+      title: print.employee || 'Employee Details',
       name: textValue(staff.full_name),
       details: [
-        { label: "Father's Name", value: textValue(staff.father_name) },
-        { label: 'Tazkira Number', value: textValue(staff.tazkira_no) },
-        { label: 'Position / Role', value: textValue(staff.position) },
-        { label: 'Phone', value: textValue(staff.phone) },
-        { label: 'Email', value: textValue(staff.email) },
-        { label: 'Address', value: textValue(staff.address) },
-        { label: 'Guarantor', value: formatGuarantor(staff) }
+        { label: print.fatherName || "Father's Name", value: textValue(staff.father_name) },
+        { label: print.tazkiraNo || 'Tazkira Number', value: textValue(staff.tazkira_no) },
+        { label: print.position || 'Position', value: textValue(staff.position) },
+        { label: print.phone || 'Phone', value: textValue(staff.phone) }
       ]
     },
     metadataGrid: [
-      { label: 'Contract Type', value: textValue(contract.contract_type?.label) },
-      { label: 'Job Position', value: textValue(staff.position) },
-      { label: 'Start Date', value: formatDate(contract.start_date, locale) },
-      { label: 'End Date', value: formatDate(contract.end_date, locale) },
-      { label: 'Agreed Salary', value: formatSalary(staff, locale) }
+      { label: print.contractType || 'Contract Type', value: textValue(contract.contract_type?.label) },
+      { label: print.duration || 'Duration', value: formatDuration(contract.start_date, contract.end_date, locale, print) },
+      { label: print.agreedSalary || 'Agreed Salary', value: formatSalary(staff, locale) }
     ],
     terms: contractContent.terms,
     clauses: buildLegalClauses(contract),
     signatures: {
-      partyALabel: `${textValue(representativeName)} — ${textValue(representativeTitle)}`,
+      partyALabel: textValue(setup.company_name),
       partyBLabel: textValue(staff.full_name),
       showSealBox: true
     }

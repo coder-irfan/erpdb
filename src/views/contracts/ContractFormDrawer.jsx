@@ -388,7 +388,7 @@ const ContractFormDrawer = ({
         >
           {targetCategory === 'HRM' && [
             <div key='hrm-contract-information-fields' className='contents'>
-              <FormSectionTitle>{dictionary.form.generalSection}</FormSectionTitle>,
+              <FormSectionTitle>{dictionary.form.generalSection}</FormSectionTitle>
               <div className='col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
                 {selectField(
                   'staff_id',
@@ -442,7 +442,7 @@ const ContractFormDrawer = ({
               </div>
             </div>,
             <div key='hrm-probation-terms-fields' className='contents'>
-              <FormSectionTitle>{dictionary.form.termsSection}</FormSectionTitle>,
+              <FormSectionTitle>{dictionary.form.termsSection}</FormSectionTitle>
               <div className='col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
                 {field('probation_days', dictionary.fields.probationDays, {
                   type: 'number',

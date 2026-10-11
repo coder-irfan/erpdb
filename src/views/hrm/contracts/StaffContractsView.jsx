@@ -12,6 +12,7 @@ import DialogActions from '@mui/material/DialogActions'
 import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
 import MenuItem from '@mui/material/MenuItem'
+import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 import { toast } from 'sonner'
 
@@ -49,6 +50,22 @@ const STATUS_COLORS = {
 
 const formatDate = (value, locale) => (value ? formatDisplayDate(value, locale) : EMPTY_TABLE_CELL)
 
+const getPeriodTooltip = (contract, labels) => {
+  const duration = contract.duration_label || labels.openEnded
+
+  if (contract.remaining_days === null || contract.remaining_days === undefined)
+    return `${labels.durationLabel}: ${duration}`
+
+  const remaining =
+    contract.remaining_days < 0
+      ? labels.daysExpired.replace('{count}', Math.abs(contract.remaining_days))
+      : contract.remaining_days === 0
+        ? labels.dueToday
+        : labels.daysRemaining.replace('{count}', contract.remaining_days)
+
+  return `${labels.durationLabel}: ${duration} · ${remaining}`
+}
+
 const StaffContractsView = ({
   initialResult,
   initialError,
@@ -83,6 +100,17 @@ const StaffContractsView = ({
 
   const currencyCode = formOptions.setup.currency_code || 'AFN'
   const filterContractTypes = useMemo(() => formOptions.contractTypes || [], [formOptions.contractTypes])
+
+  const renderContractPeriod = contract => (
+    <Tooltip title={getPeriodTooltip(contract, dictionary.table)} arrow placement='top'>
+      <div className='inline-flex cursor-help flex-col'>
+        <Typography variant='body2'>{formatDate(contract.start_date, locale)}</Typography>
+        <Typography variant='body2' color='text.secondary'>
+          {formatDate(contract.end_date, locale)}
+        </Typography>
+      </div>
+    </Tooltip>
+  )
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -372,11 +400,7 @@ const StaffContractsView = ({
             {
               id: 'period',
               label: dictionary.table.period,
-              render: contract => (
-                <>
-                  {formatDate(contract.start_date, locale)} <>&mdash;</> {formatDate(contract.end_date, locale)}
-                </>
-              )
+              render: renderContractPeriod
             }
           ]}
           emptyState={{
@@ -444,10 +468,7 @@ const StaffContractsView = ({
                         />
                       </td>
                       <td className='whitespace-nowrap'>
-                        <Typography variant='body2'>{formatDate(contract.start_date, locale)}</Typography>
-                        <Typography variant='body2' color='text.secondary'>
-                          {formatDate(contract.end_date, locale)}
-                        </Typography>
+                        {renderContractPeriod(contract)}
                       </td>
                       <td>
                         <Chip

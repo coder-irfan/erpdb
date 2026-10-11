@@ -10,7 +10,7 @@ import { buildStaffContractPdfProps } from './staffContractPdfProps'
 const ContractPrintModal = ({ open, contract, setup, locale, dictionary, onClose }) => {
   if (!contract) return null
 
-  const pdfProps = buildStaffContractPdfProps({ contract, setup, locale })
+  const pdfProps = buildStaffContractPdfProps({ contract, setup, locale, dictionary })
   const fileName = `${contract.contract_number || 'staff-contract'}.pdf`
 
   return (

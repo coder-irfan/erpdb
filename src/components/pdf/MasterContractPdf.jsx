@@ -413,7 +413,18 @@ export default function MasterContractPdf({
         ) : null}
 
         <View style={styles.body}>
-          <View style={[styles.titleBand, directionStyle, { marginBottom: density.sectionMargin + 4 }]} wrap={false}>
+          <View
+            style={[
+              styles.titleBand,
+              directionStyle,
+              {
+                marginBottom: density.sectionMargin + 4,
+                marginLeft: -(density.paddingHorizontal - 10),
+                marginRight: -(density.paddingHorizontal - 10)
+              }
+            ]}
+            wrap={false}
+          >
             <View style={[styles.titleIdentity, rowDirectionStyle]}>
               <Image src={branding.logoUrl} style={styles.titleLogo} />
               <Text style={[styles.documentTitle, { fontSize: 12 * density.fontScale, color: branding.primary }]}>

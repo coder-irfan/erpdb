@@ -26,7 +26,8 @@ const StaffContractPrintPage = async props => {
   const pdfProps = buildStaffContractPdfProps({
     contract: result.data.contract,
     setup: result.data.setup,
-    locale: lang
+    locale: lang,
+    dictionary: dictionary.hrmContracts
   })
 
   const fileName = `${result.data.contract.contract_number || 'staff-contract'}.pdf`
