@@ -215,7 +215,12 @@ const InventoryCategoriesView = ({ locale, dictionary, canWrite, canDelete }) =>
           slotProps={{ input: { startAdornment: <i className='tabler-search' /> } }}
         />
         {canWrite && (
-          <Button variant='contained' startIcon={<i className='tabler-plus' />} onClick={() => openForm(null)}>
+          <Button
+            variant='contained'
+            startIcon={<i className='tabler-plus' />}
+            onClick={() => openForm(null)}
+            className='options-primary-action'
+          >
             {dictionary.categoryActions.add}
           </Button>
         )}
@@ -309,7 +314,7 @@ const InventoryCategoriesView = ({ locale, dictionary, canWrite, canDelete }) =>
         open={formOpen}
         onClose={closeForm}
         fullWidth
-        maxWidth='xs'
+        maxWidth='sm'
         PaperProps={{ className: 'form-dialog-paper options-compact-form' }}
       >
         <DialogTitle>{editing ? dictionary.categoryForm.editTitle : dictionary.categoryForm.addTitle}</DialogTitle>

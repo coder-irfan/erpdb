@@ -172,8 +172,31 @@ const AuditLogsView = ({ initialResult, initialError, locale, dictionary }) => {
             className='is-full sm:is-[360px]'
             slotProps={{ input: { startAdornment: <i className='tabler-search text-textSecondary' /> } }}
           />
+          {canDelete && (
+            <div className='flex w-full items-center justify-between gap-3 lg:hidden'>
+              <Button
+                variant='tonal'
+                color='secondary'
+                startIcon={<i className={allPageSelected ? 'tabler-square-check' : 'tabler-square'} />}
+                onClick={toggleAll}
+              >
+                {dictionary.selectAll}
+              </Button>
+              {selectedIds.size > 0 && (
+                <Button
+                  color='error'
+                  variant='tonal'
+                  startIcon={<i className='tabler-trash' />}
+                  onClick={() => setDeleteTarget({ ids: [...selectedIds], action: `${selectedIds.size} audit logs` })}
+                >
+                  {dictionary.deleteSelected || `Delete selected (${selectedIds.size})`}
+                </Button>
+              )}
+            </div>
+          )}
           {canDelete && selectedIds.size > 0 && (
             <Button
+              className='hidden lg:inline-flex'
               color='error'
               variant='tonal'
               startIcon={<i className='tabler-trash' />}

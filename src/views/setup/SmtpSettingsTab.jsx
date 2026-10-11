@@ -259,18 +259,18 @@ const SmtpSettingsTab = ({ dictionary, locale, canUpdate, canTest }) => {
               <Skeleton width='min(100%, 520px)' height={20} animation='wave' />
             </div>
           </div>
-          {Array.from({ length: 3 }, (_, sectionIndex) => (
+          {Array.from({ length: 2 }, (_, sectionIndex) => (
             <div key={sectionIndex} className='rounded-lg bg-actionHover p-4 sm:p-5'>
               <Skeleton width={150} height={24} animation='wave' className='mb-4' />
-              <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-                {Array.from({ length: sectionIndex === 0 ? 4 : 2 }, (_, index) => (
+              <div className={`grid grid-cols-1 gap-4 ${sectionIndex === 0 ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
+                {Array.from({ length: sectionIndex === 0 ? 6 : 2 }, (_, index) => (
                   <Skeleton key={index} variant='rounded' width='100%' height={56} animation='wave' />
                 ))}
               </div>
             </div>
           ))}
           <div className='rounded-lg border border-divider p-4 sm:p-5'>
-            <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
               <Skeleton variant='rounded' width='100%' height={56} animation='wave' />
               <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
                 <Skeleton variant='rounded' width='100%' height={38} animation='wave' />
@@ -329,7 +329,7 @@ const SmtpSettingsTab = ({ dictionary, locale, canUpdate, canTest }) => {
                 {dictionary.sections.connectionDescription}
               </Typography>
             </div>
-            <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+            <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
               <CustomTextField
                 fullWidth
                 required
@@ -377,19 +377,6 @@ const SmtpSettingsTab = ({ dictionary, locale, canUpdate, canTest }) => {
                 helperText={dictionary.hints.password}
                 autoComplete='new-password'
               />
-            </div>
-          </section>
-
-          <section className='rounded-lg bg-actionHover p-4 sm:p-5'>
-            <div className='mb-4'>
-              <Typography variant='subtitle1' className='font-semibold'>
-                {dictionary.sections.sender}
-              </Typography>
-              <Typography variant='body2' color='text.secondary'>
-                {dictionary.sections.senderDescription}
-              </Typography>
-            </div>
-            <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
               <CustomTextField
                 fullWidth
                 required

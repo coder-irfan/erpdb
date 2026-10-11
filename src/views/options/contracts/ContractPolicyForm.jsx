@@ -273,7 +273,7 @@ const ContractPolicyForm = ({ open, option, locale, dictionary, onClose, onSaved
       onClose={closeForm}
       fullWidth
       maxWidth='3xl'
-      PaperProps={{ className: 'form-dialog-paper options-contract-template-form' }}
+      PaperProps={{ className: 'form-dialog-paper options-contract-template-form options-form-surface' }}
     >
       <form onSubmit={handleSubmit(submitForm)} noValidate>
         <input type='hidden' {...register('category')} />

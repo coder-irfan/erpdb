@@ -222,7 +222,7 @@ const CrmLeadOptionsView = ({ initialData, canWrite, canDelete, locale, dictiona
             {canWrite && (
               <Button
                 variant='contained'
-                size='small'
+                className='options-primary-action'
                 startIcon={<i className='tabler-plus' />}
                 onClick={() => openCreate(section.category)}
               >
@@ -325,7 +325,7 @@ const CrmLeadOptionsView = ({ initialData, canWrite, canDelete, locale, dictiona
         open={Boolean(category)}
         onClose={closeForm}
         fullWidth
-        maxWidth='xs'
+        maxWidth='sm'
         PaperProps={{ className: 'form-dialog-paper options-compact-form' }}
       >
         <DialogTitle>{editingOption ? managementDictionary.common.edit : dictionary.common.add}</DialogTitle>

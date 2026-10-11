@@ -54,7 +54,7 @@ const InviteUserDialog = ({ open, roles, staff, onClose, onSubmit, translations 
       open={open}
       onClose={handleClose}
       fullWidth
-      maxWidth='xs'
+      maxWidth='sm'
       PaperProps={{ className: 'form-dialog-paper options-compact-form' }}
     >
       <DialogTitle className='flex items-start justify-between gap-4'>

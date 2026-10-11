@@ -1150,15 +1150,31 @@ table td {
   }
 }
 
-/* Option-management forms are intentionally compact and single-column. */
+/* Option-management forms use the standard small dialog canvas and a distinct form surface. */
 .MuiDialog-paper.options-compact-form {
-  inline-size: min(300px, calc(100% - 32px)) !important;
-  max-inline-size: 300px !important;
+  inline-size: min(600px, calc(100% - 32px)) !important;
+  max-inline-size: 600px !important;
+}
+
+.MuiDialog-paper.options-compact-form > .MuiDialogContent-root,
+.MuiDialog-paper.options-compact-form > form > .MuiDialogContent-root {
+  background-color: var(--mui-palette-action-hover);
+}
+
+.MuiDialog-paper.options-form-surface > .MuiDialogContent-root,
+.MuiDialog-paper.options-form-surface > form > .MuiDialogContent-root {
+  background-color: var(--mui-palette-action-hover);
 }
 
 .MuiDialog-paper.options-compact-form > .MuiDialogContent-root > *,
 .MuiDialog-paper.options-compact-form > form > .MuiDialogContent-root > * {
   grid-column: span 12 / span 12 !important;
+}
+
+.options-primary-action {
+  min-block-size: 40px !important;
+  padding-inline: 1rem !important;
+  white-space: nowrap;
 }
 
 /* Contract templates need a wider canvas for the rich-text editor. */

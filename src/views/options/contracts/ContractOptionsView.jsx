@@ -338,7 +338,7 @@ const ContractOptionsView = ({
             {canWrite && (
               <Button
                 variant='contained'
-                size='small'
+                className='options-primary-action'
                 startIcon={<i className='tabler-plus' />}
                 onClick={() => openCreate(section.category)}
               >
@@ -435,8 +435,13 @@ const ContractOptionsView = ({
         open={Boolean(formCategory)}
         onClose={loading ? undefined : resetForm}
         fullWidth
-        maxWidth='xs'
-        PaperProps={{ className: 'form-dialog-paper options-compact-form' }}
+        maxWidth={formCategory === 'CONTRACT_CLAUSE' ? 'md' : 'sm'}
+        PaperProps={{
+          className:
+            formCategory === 'CONTRACT_CLAUSE'
+              ? 'form-dialog-paper options-form-surface'
+              : 'form-dialog-paper options-compact-form'
+        }}
       >
         <DialogTitle className='flex items-center justify-between gap-4'>
           <span>{editingOption ? dictionary.common.edit : dictionary.common.add}</span>

@@ -1,6 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+
+import { createPortal } from 'react-dom'
 
 import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
@@ -49,8 +51,13 @@ const RolesPermissionsView = ({
   const [busyRoleId, setBusyRoleId] = useState(null)
   const [roleToDelete, setRoleToDelete] = useState(null)
   const [isDeletingRole, setIsDeletingRole] = useState(false)
+  const [headerActionTarget, setHeaderActionTarget] = useState(null)
 
   const activeRoles = roles.filter(role => role.isActive)
+
+  useEffect(() => {
+    setHeaderActionTarget(document.getElementById('roles-page-action'))
+  }, [])
 
   const runAction = async (action, fallbackError) => {
     try {
@@ -224,8 +231,9 @@ const RolesPermissionsView = ({
     <div className='flex flex-col md:gap-4 gap-2'>
       {initialError && <Alert severity='error'>{initialError}</Alert>}
 
-      {capabilities.rolesCreate && (
-        <div className='flex justify-end'>
+      {capabilities.rolesCreate &&
+        headerActionTarget &&
+        createPortal(
           <Button
             data-tour='primary-action-btn'
             variant='contained'
@@ -233,9 +241,9 @@ const RolesPermissionsView = ({
             onClick={() => setCreateRoleOpen(true)}
           >
             {dictionary.createRole}
-          </Button>
-        </div>
-      )}
+          </Button>,
+          headerActionTarget
+        )}
 
       <div data-tour='role-management' className='grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3'>
         {roles.map(role => {

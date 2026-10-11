@@ -62,11 +62,12 @@ const Breadcrumbs = () => {
 
   const isCrmWorkspace = segments.length === 1 && segments[0] === 'crm'
   const isContractsWorkspace = segments.length === 1 && segments[0] === 'contracts'
-  const isTabbedWorkspace = isCrmWorkspace || isContractsWorkspace
+  const isRolesPage = segments.length === 2 && segments[0] === 'setup' && segments[1] === 'roles'
+  const hasHeaderAction = isCrmWorkspace || isContractsWorkspace || isRolesPage
 
   return (
     <div
-      className={`mb-4 ${isTabbedWorkspace ? 'flex flex-col items-start justify-between gap-3 sm:flex-row' : ''}`}
+      className={`mb-4 ${hasHeaderAction ? 'flex flex-col items-start justify-between gap-3 sm:flex-row' : ''}`}
     >
       <MuiBreadcrumbs
         data-tour='page-header'
@@ -97,6 +98,7 @@ const Breadcrumbs = () => {
       </MuiBreadcrumbs>
       {isCrmWorkspace && <div id='crm-workspace-tabs' className='max-is-full shrink-0' />}
       {isContractsWorkspace && <div id='contracts-workspace-tabs' className='max-is-full shrink-0' />}
+      {isRolesPage && <div id='roles-page-action' className='shrink-0' />}
     </div>
   )
 }

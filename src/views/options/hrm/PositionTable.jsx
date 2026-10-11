@@ -193,7 +193,7 @@ const PositionTable = ({ initialResult, initialError, canCreate, canUpdate, canD
                 variant='contained'
                 startIcon={<i className='tabler-plus' />}
                 onClick={openCreateForm}
-                className='is-full sm:is-auto'
+                className='options-primary-action is-full sm:is-auto'
               >
                 {dictionary.positions.add}
               </Button>

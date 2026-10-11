@@ -79,7 +79,7 @@ const normalizeHex = value => {
 
 const isValidColor = value => Boolean(normalizeHex(value))
 
-const ThemeColorControl = ({ name, label, description, value, fallback, onChange, dictionary }) => {
+const ThemeColorControl = ({ name, label, value, fallback, onChange, dictionary }) => {
   const valid = isValidColor(value)
   const pickerValue = normalizeHex(value) || fallback
 
@@ -91,12 +91,7 @@ const ThemeColorControl = ({ name, label, description, value, fallback, onChange
           style={{ backgroundColor: valid ? value : 'transparent' }}
           aria-label={`${label} ${dictionary.livePreview}`}
         />
-        <div>
-          <Typography className='font-semibold'>{label}</Typography>
-          <Typography variant='body2' color='text.secondary'>
-            {description}
-          </Typography>
-        </div>
+        <Typography className='font-semibold'>{label}</Typography>
       </div>
       <div className='flex items-start gap-3'>
         <ColorPickerField
@@ -118,7 +113,7 @@ const ThemeColorControl = ({ name, label, description, value, fallback, onChange
             if (normalized) onChange({ target: { name, value: normalized } })
           }}
           error={!valid}
-          helperText={!valid ? dictionary.invalidHexColor : dictionary.hexColorFormats}
+          helperText={!valid ? dictionary.invalidHexColor : undefined}
         />
       </div>
     </div>
@@ -515,17 +510,11 @@ const SetupView = ({ dictionary, initialSettings, locale, canUpdate }) => {
                     <span className='flex size-10 items-center justify-center rounded bg-primaryLighter text-primary'>
                       <i className='tabler-sun text-xl' />
                     </span>
-                    <div>
-                      <Typography variant='h6'>{dictionary.theme.lightThemeTitle}</Typography>
-                      <Typography variant='body2' color='text.secondary'>
-                        {dictionary.theme.lightThemeDescription}
-                      </Typography>
-                    </div>
+                    <Typography variant='h6'>{dictionary.theme.lightThemeTitle}</Typography>
                   </div>
                   <ThemeColorControl
                     name='primary_color_light'
                     label={dictionary.fields.primaryColorLight}
-                    description={dictionary.theme.primaryDescription}
                     value={form.primary_color_light}
                     fallback={themeConfig.primaryColorLight}
                     onChange={updateField}
@@ -534,7 +523,6 @@ const SetupView = ({ dictionary, initialSettings, locale, canUpdate }) => {
                   <ThemeColorControl
                     name='secondary_color_light'
                     label={dictionary.fields.secondaryColorLight}
-                    description={dictionary.theme.secondaryDescription}
                     value={form.secondary_color_light}
                     fallback={themeConfig.secondaryColorLight}
                     onChange={updateField}
@@ -556,17 +544,11 @@ const SetupView = ({ dictionary, initialSettings, locale, canUpdate }) => {
                     <span className='flex size-10 items-center justify-center rounded bg-actionSelected text-textPrimary'>
                       <i className='tabler-moon-stars text-xl' />
                     </span>
-                    <div>
-                      <Typography variant='h6'>{dictionary.theme.darkThemeTitle}</Typography>
-                      <Typography variant='body2' color='text.secondary'>
-                        {dictionary.theme.darkThemeDescription}
-                      </Typography>
-                    </div>
+                    <Typography variant='h6'>{dictionary.theme.darkThemeTitle}</Typography>
                   </div>
                   <ThemeColorControl
                     name='primary_color_dark'
                     label={dictionary.fields.primaryColorDark}
-                    description={dictionary.theme.primaryDescription}
                     value={form.primary_color_dark}
                     fallback={themeConfig.primaryColorDark}
                     onChange={updateField}
@@ -575,7 +557,6 @@ const SetupView = ({ dictionary, initialSettings, locale, canUpdate }) => {
                   <ThemeColorControl
                     name='secondary_color_dark'
                     label={dictionary.fields.secondaryColorDark}
-                    description={dictionary.theme.secondaryDescription}
                     value={form.secondary_color_dark}
                     fallback={themeConfig.secondaryColorDark}
                     onChange={updateField}

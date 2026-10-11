@@ -202,7 +202,12 @@ const SingleCategoryOptionsView = ({
           slotProps={{ input: { startAdornment: <i className='tabler-search text-textSecondary' /> } }}
         />
         {canWrite && (
-          <Button variant='contained' startIcon={<i className='tabler-plus' />} onClick={() => openForm(null)}>
+          <Button
+            variant='contained'
+            startIcon={<i className='tabler-plus' />}
+            onClick={() => openForm(null)}
+            className='options-primary-action'
+          >
             {dictionary.add}
           </Button>
         )}
@@ -303,7 +308,7 @@ const SingleCategoryOptionsView = ({
         open={formOpen}
         onClose={closeForm}
         fullWidth
-        maxWidth='xs'
+        maxWidth='sm'
         PaperProps={{ className: 'form-dialog-paper options-compact-form' }}
       >
         <DialogTitle>{editingOption ? dictionary.editTitle : dictionary.addTitle}</DialogTitle>

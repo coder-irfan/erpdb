@@ -185,7 +185,7 @@ const LeaveTypeTable = ({ initialResult, initialError, canCreate, canUpdate, can
                 variant='contained'
                 startIcon={<i className='tabler-plus' />}
                 onClick={openCreate}
-                className='is-full sm:is-auto'
+                className='options-primary-action is-full sm:is-auto'
               >
                 {dictionary.leaveTypes.add}
               </Button>

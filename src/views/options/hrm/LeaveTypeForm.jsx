@@ -79,7 +79,7 @@ const LeaveTypeForm = ({ open, option, locale, dictionary, onClose, onSaved }) =
       open={open}
       onClose={closeForm}
       fullWidth
-      maxWidth='xs'
+      maxWidth='sm'
       PaperProps={{ className: 'form-dialog-paper options-compact-form' }}
     >
       <form onSubmit={handleSubmit(submitForm)} noValidate>
