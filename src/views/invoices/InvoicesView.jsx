@@ -93,6 +93,7 @@ const InvoicesView = ({ locale, dictionary, setup, canCreate, canUpdate, canChan
       invoiceType,
       fromDate,
       toDate,
+      includeSummary: showStats,
       locale
     })
 
@@ -109,6 +110,7 @@ const InvoicesView = ({ locale, dictionary, setup, canCreate, canUpdate, canChan
     page,
     rowsPerPage,
     search,
+    showStats,
     statusId,
     toDate
   ])

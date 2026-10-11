@@ -70,6 +70,7 @@ const ExpiringContractsView = ({
       search,
       serviceTypeId,
       statusFilter,
+      includeSummary: false,
       locale
     })
 

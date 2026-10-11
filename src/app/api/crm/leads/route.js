@@ -53,6 +53,7 @@ export async function GET(request) {
   const assignedToId = params.get('assigned_to_id') || ''
   const dateRange = getCrmDateRange(params.get('date_range') || 'ALL', params.get('start_date') || '', params.get('end_date') || '')
   const reportMode = params.get('report') === 'true'
+  const includeSummary = params.get('include_summary') === 'true'
   const page = Math.max(1, Number.parseInt(params.get('page') || '1', 10) || 1)
   const requestedLimit = Number.parseInt(params.get('limit') || '10', 10) || 10
   const limit = view === 'kanban' ? MAX_PAGE_SIZE : Math.min(MAX_PAGE_SIZE, Math.max(1, requestedLimit))
@@ -82,7 +83,7 @@ export async function GET(request) {
         ...(reportMode ? {} : { skip: view === 'kanban' ? 0 : (page - 1) * limit, take: limit })
       }),
       prisma.crmlead.count({ where }),
-      prisma.crmlead.findMany({
+      includeSummary ? prisma.crmlead.findMany({
         where,
         select: {
           amount_base: true,
@@ -90,7 +91,7 @@ export async function GET(request) {
           converted_client: { select: { id: true } },
           status: { select: { value: true } }
         }
-      }),
+      }) : Promise.resolve(null),
       prisma.option.findMany({ where: { category: 'LEAD_STATUS', value: { in: LEAD_STATUS_VALUES }, is_active: true }, select: { id: true, label: true, value: true, color_code: true }, orderBy: { sort_order: 'asc' } }),
       prisma.option.findMany({ where: { category: 'LEAD_SOURCE', is_active: true }, select: { id: true, label: true, value: true, color_code: true }, orderBy: { sort_order: 'asc' } }),
       prisma.hrmstaff.findMany({ where: { status: 'ACTIVE' }, select: { id: true, first_name: true, last_name: true, position: true }, orderBy: [{ first_name: 'asc' }, { last_name: 'asc' }] }),
@@ -100,8 +101,8 @@ export async function GET(request) {
     const today = new Date()
     const startOfToday = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()))
     const endOfToday = new Date(startOfToday.getTime() + 86_400_000 - 1)
-    const activeLeads = summaryLeads.filter(lead => !['WON', 'LOST'].includes(lead.status.value))
-    const convertedCount = summaryLeads.filter(lead => lead.converted_client).length
+    const activeLeads = summaryLeads?.filter(lead => !['WON', 'LOST'].includes(lead.status.value)) || []
+    const convertedCount = summaryLeads?.filter(lead => lead.converted_client).length || 0
 
     return Response.json({
       success: true,
@@ -116,13 +117,15 @@ export async function GET(request) {
         totalCount,
         page,
         totalPages: Math.max(1, Math.ceil(totalCount / limit)),
-        summary: {
-          totalActive: activeLeads.length,
-          pipelineValue: activeLeads.reduce((total, lead) => total + toFiniteNumber(lead.amount_base), 0).toFixed(2),
-          followUpsToday: activeLeads.filter(lead => lead.next_follow_up_date && lead.next_follow_up_date >= startOfToday && lead.next_follow_up_date <= endOfToday).length,
-          wonDeals: summaryLeads.filter(lead => lead.status.value === 'WON').length,
-          conversionRate: summaryLeads.length ? Number(((convertedCount / summaryLeads.length) * 100).toFixed(2)) : 0
-        },
+        ...(includeSummary && {
+          summary: {
+            totalActive: activeLeads.length,
+            pipelineValue: activeLeads.reduce((total, lead) => total + toFiniteNumber(lead.amount_base), 0).toFixed(2),
+            followUpsToday: activeLeads.filter(lead => lead.next_follow_up_date && lead.next_follow_up_date >= startOfToday && lead.next_follow_up_date <= endOfToday).length,
+            wonDeals: summaryLeads.filter(lead => lead.status.value === 'WON').length,
+            conversionRate: summaryLeads.length ? Number(((convertedCount / summaryLeads.length) * 100).toFixed(2)) : 0
+          }
+        }),
         options: {
           statuses,
           sources,

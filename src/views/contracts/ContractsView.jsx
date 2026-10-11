@@ -131,6 +131,7 @@ const ContractsView = ({
       fromDate,
       toDate,
       scope,
+      includeSummary: showStats,
       locale
     })
 
@@ -148,6 +149,7 @@ const ContractsView = ({
     search,
     serviceTypeId,
     statusFilter,
+    showStats,
     toDate
   ])
 

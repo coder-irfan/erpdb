@@ -35,6 +35,7 @@ export async function GET(request) {
   const status = ['ACTIVE', 'INACTIVE'].includes(params.get('status')) ? params.get('status') : ''
   const dateRange = getCrmDateRange(params.get('date_range') || 'ALL', params.get('start_date') || '', params.get('end_date') || '')
   const reportMode = params.get('report') === 'true'
+  const includeSummary = params.get('include_summary') === 'true'
   const page = Math.max(1, Number.parseInt(params.get('page') || '1', 10) || 1)
   const limit = Math.min(MAX_PAGE_SIZE, Math.max(1, Number.parseInt(params.get('limit') || '10', 10) || 10))
 
@@ -68,12 +69,14 @@ export async function GET(request) {
         ...(reportMode ? {} : { skip: (page - 1) * limit, take: limit })
       }),
       prisma.crmclient.count({ where }),
-      prisma.crmclient.findMany({ where, select: { status: true, projects: { select: { status: { select: { value: true } } } }, invoices: { select: { amount_base: true, status: { select: { value: true } } } } } }),
+      includeSummary
+        ? prisma.crmclient.findMany({ where, select: { status: true, projects: { select: { status: { select: { value: true } } } }, invoices: { select: { amount_base: true, status: { select: { value: true } } } } } })
+        : Promise.resolve(null),
       prisma.hrmstaff.findMany({ where: { status: 'ACTIVE' }, select: { id: true, first_name: true, last_name: true, position: true }, orderBy: [{ first_name: 'asc' }, { last_name: 'asc' }] }),
       prisma.option.findMany({ where: { category: 'COUNTRY', is_active: true }, select: { id: true, label: true, value: true }, orderBy: [{ sort_order: 'asc' }, { label: 'asc' }] })
     ])
 
-    const allInvoices = summaryClients.flatMap(client => client.invoices)
+    const allInvoices = summaryClients?.flatMap(client => client.invoices) || []
     const paidInvoices = allInvoices.filter(invoice => invoice.status.value === 'PAID')
     const pendingInvoices = allInvoices.filter(invoice => invoice.status.value !== 'PAID')
 
@@ -84,12 +87,14 @@ export async function GET(request) {
         totalCount,
         page,
         totalPages: Math.max(1, Math.ceil(totalCount / limit)),
-        summary: {
-          totalActive: summaryClients.filter(client => client.status === 'ACTIVE').length,
-          lifetimeRevenue: paidInvoices.reduce((total, invoice) => total + toFiniteNumber(invoice.amount_base), 0).toFixed(2),
-          activeProjects: summaryClients.reduce((total, client) => total + client.projects.filter(project => project.status.value === 'ACTIVE').length, 0),
-          pendingBalance: pendingInvoices.reduce((total, invoice) => total + toFiniteNumber(invoice.amount_base), 0).toFixed(2)
-        },
+        ...(includeSummary && {
+          summary: {
+            totalActive: summaryClients.filter(client => client.status === 'ACTIVE').length,
+            lifetimeRevenue: paidInvoices.reduce((total, invoice) => total + toFiniteNumber(invoice.amount_base), 0).toFixed(2),
+            activeProjects: summaryClients.reduce((total, client) => total + client.projects.filter(project => project.status.value === 'ACTIVE').length, 0),
+            pendingBalance: pendingInvoices.reduce((total, invoice) => total + toFiniteNumber(invoice.amount_base), 0).toFixed(2)
+          }
+        }),
         options: { staff: staff.map(item => ({ ...item, full_name: `${item.first_name} ${item.last_name}`.trim() })), countries }
       }
     })

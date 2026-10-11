@@ -614,6 +614,7 @@ export const getContracts = async (payload = {}) => {
   const serviceTypeId = normalizeId(payload.serviceTypeId)
   const contractTypeId = normalizeId(payload.contractTypeId)
   const clientId = normalizeId(payload.clientId)
+  const includeSummary = payload.includeSummary === true
   const fromDate = payload.fromDate ? toUtcDateOnly(payload.fromDate) : null
   const toDate = payload.toDate ? toUtcDateOnly(payload.toDate) : null
   const today = toUtcDateOnly(new Date())
@@ -670,8 +671,7 @@ export const getContracts = async (payload = {}) => {
   try {
     const statuses = await getContractStatusOptions()
 
-    const [totalCount, contracts, active, expiring, monthly, drafts, scopeTotalCount, totalValue, setup] =
-      await prisma.$transaction([
+    const [totalCount, contracts] = await prisma.$transaction([
         prisma.contract.count({ where }),
         prisma.contract.findMany({
           where,
@@ -679,17 +679,33 @@ export const getContracts = async (payload = {}) => {
           orderBy: { created_at: 'desc' },
           skip: (page - 1) * limit,
           take: limit
-        }),
+        })
+      ])
+
+    const durationMap = await getDurationMap(contracts)
+    let summary
+
+    if (includeSummary) {
+      const [active, expiring, monthly, drafts, scopeTotalCount, totalValue] = await prisma.$transaction([
         prisma.contract.aggregate({ where: activeWhere, _count: { _all: true }, _sum: { amount_base: true } }),
         prisma.contract.aggregate({ where: expiringWhere, _count: { _all: true }, _sum: { amount_base: true } }),
         prisma.contract.aggregate({ where: activeWhere, _sum: { amount_base: true } }),
         prisma.contract.count({ where: draftWhere }),
         prisma.contract.count({ where: summaryScopeWhere }),
-        prisma.contract.aggregate({ where: summaryScopeWhere, _sum: { amount_base: true } }),
-        prisma.setup.findUnique({ where: { scope: 'GLOBAL' }, select: { currency_code: true } })
+        prisma.contract.aggregate({ where: summaryScopeWhere, _sum: { amount_base: true } })
       ])
 
-    const durationMap = await getDurationMap(contracts)
+      summary = {
+        activeCount: active._count._all,
+        activeValue: toFiniteNumber(active._sum.amount_base),
+        expiringCount: expiring._count._all,
+        expiringValue: toFiniteNumber(expiring._sum.amount_base),
+        monthlyActiveRevenue: toFiniteNumber(monthly._sum.amount_base),
+        draftCount: drafts,
+        totalCount: scopeTotalCount,
+        totalValue: toFiniteNumber(totalValue._sum.amount_base)
+      }
+    }
 
     return {
       success: true,
@@ -700,16 +716,7 @@ export const getContracts = async (payload = {}) => {
         totalPages: Math.max(1, Math.ceil(totalCount / limit)),
         baseCurrency: SYSTEM_BASE_CURRENCY,
         statuses,
-        summary: {
-          activeCount: active._count._all,
-          activeValue: toFiniteNumber(active._sum.amount_base),
-          expiringCount: expiring._count._all,
-          expiringValue: toFiniteNumber(expiring._sum.amount_base),
-          monthlyActiveRevenue: toFiniteNumber(monthly._sum.amount_base),
-          draftCount: drafts,
-          totalCount: scopeTotalCount,
-          totalValue: toFiniteNumber(totalValue._sum.amount_base)
-        }
+        ...(summary && { summary })
       }
     }
   } catch {
@@ -731,6 +738,7 @@ export const getExpiringContracts = async (payload = {}) => {
 
   const search = typeof payload.search === 'string' ? payload.search.trim() : ''
   const serviceTypeId = normalizeId(payload.serviceTypeId)
+  const includeSummary = payload.includeSummary === true
   const statusFilter = typeof payload.statusFilter === 'string' ? payload.statusFilter : 'ALL'
   const today = toUtcDateOnly(new Date())
   const threshold = new Date(today)
@@ -781,7 +789,7 @@ export const getExpiringContracts = async (payload = {}) => {
   try {
     const statuses = await getContractStatusOptions()
 
-    const [totalCount, contracts, allCount, hostingCount, overdueCount, risk, serviceTypes] = await prisma.$transaction([
+    const [totalCount, contracts, serviceTypes] = await prisma.$transaction([
       prisma.contract.count({ where }),
       prisma.contract.findMany({
         where,
@@ -790,10 +798,6 @@ export const getExpiringContracts = async (payload = {}) => {
         skip: (page - 1) * limit,
         take: limit
       }),
-      prisma.contract.count({ where: baseWhere }),
-      prisma.contract.count({ where: hostingWhere }),
-      prisma.contract.count({ where: overdueWhere }),
-      prisma.contract.aggregate({ where: baseWhere, _sum: { amount_base: true } }),
       prisma.option.findMany({
         where: { category: 'CONTRACT_SERVICE_TYPE', is_active: true },
         select: { id: true, label: true, value: true },
@@ -802,6 +806,23 @@ export const getExpiringContracts = async (payload = {}) => {
     ])
 
     const durationMap = await getDurationMap(contracts)
+    let summary
+
+    if (includeSummary) {
+      const [allCount, hostingCount, overdueCount, risk] = await prisma.$transaction([
+        prisma.contract.count({ where: baseWhere }),
+        prisma.contract.count({ where: hostingWhere }),
+        prisma.contract.count({ where: overdueWhere }),
+        prisma.contract.aggregate({ where: baseWhere, _sum: { amount_base: true } })
+      ])
+
+      summary = {
+        totalExpiring: allCount,
+        hostingExpiring: hostingCount,
+        overdueCount,
+        expiringValue: toFiniteNumber(risk._sum.amount_base)
+      }
+    }
 
     return {
       success: true,
@@ -813,12 +834,7 @@ export const getExpiringContracts = async (payload = {}) => {
         baseCurrency: SYSTEM_BASE_CURRENCY,
         statuses,
         serviceTypes,
-        summary: {
-          totalExpiring: allCount,
-          hostingExpiring: hostingCount,
-          overdueCount,
-          expiringValue: toFiniteNumber(risk._sum.amount_base)
-        }
+        ...(summary && { summary })
       }
     }
   } catch {

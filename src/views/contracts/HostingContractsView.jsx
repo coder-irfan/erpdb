@@ -64,7 +64,7 @@ return () => clearTimeout(timer) }, [searchInput])
 return }
 
     setLoading(true)
-    const result = await getContracts({ page: page + 1, limit: rowsPerPage, search, statusFilter, serviceTypeId, clientId, fromDate, toDate, scope: 'CUSTOMER', locale })
+    const result = await getContracts({ page: page + 1, limit: rowsPerPage, search, statusFilter, serviceTypeId, clientId, fromDate, toDate, scope: 'CUSTOMER', includeSummary: false, locale })
 
     if (result.success) setData(result.data); else toast.error(result.error || dictionary.messages.loadFailed)
     setLoading(false)

@@ -493,6 +493,7 @@ export const getInvoices = async (payload = {}) => {
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
   const requestedPage = Number.parseInt(payload.page, 10)
+  const includeSummary = payload.includeSummary === true
   const requestedLimit = Number.parseInt(payload.limit, 10)
   const page = Number.isFinite(requestedPage) && requestedPage > 0 ? requestedPage : 1
 
@@ -546,7 +547,7 @@ export const getInvoices = async (payload = {}) => {
   }
 
   try {
-    const [totalCount, invoices, totalInvoiced, paid, overdue, outstanding, setup, statuses] =
+    const [totalCount, invoices, statuses] =
       await prisma.$transaction([
         prisma.contractinvoice.count({ where }),
         prisma.contractinvoice.findMany({
@@ -556,6 +557,25 @@ export const getInvoices = async (payload = {}) => {
           skip: (page - 1) * limit,
           take: limit
         }),
+        prisma.option.findMany({
+          where: { category: 'INVOICE_STATUS', value: { in: INVOICE_STATUS_VALUES }, is_active: true },
+          select: { id: true, label: true, value: true, color_code: true },
+          orderBy: [{ sort_order: 'asc' }, { label: 'asc' }]
+        })
+      ])
+
+    const baseCurrency = SYSTEM_BASE_CURRENCY
+
+    const sumRemainingBase = rows =>
+      rows.reduce(
+        (sum, row) => sum + convertToBaseCurrency(row.remaining_balance, row.currency, row.exchange_rate, baseCurrency),
+        0
+      )
+
+    let summary
+
+    if (includeSummary) {
+      const [totalInvoiced, paid, overdue, outstanding] = await prisma.$transaction([
         prisma.contractinvoice.aggregate({
           where: { ...summaryTypeWhere, status: { is: { value: { not: 'CANCELLED' } } } },
           _sum: { amount_base: true }
@@ -580,22 +600,17 @@ export const getInvoices = async (payload = {}) => {
         prisma.contractinvoice.findMany({
           where: outstandingWhere,
           select: { remaining_balance: true, currency: true, exchange_rate: true }
-        }),
-        prisma.setup.findUnique({ where: { scope: 'GLOBAL' }, select: { currency_code: true } }),
-        prisma.option.findMany({
-          where: { category: 'INVOICE_STATUS', value: { in: INVOICE_STATUS_VALUES }, is_active: true },
-          select: { id: true, label: true, value: true, color_code: true },
-          orderBy: [{ sort_order: 'asc' }, { label: 'asc' }]
         })
       ])
 
-    const baseCurrency = SYSTEM_BASE_CURRENCY
-
-    const sumRemainingBase = rows =>
-      rows.reduce(
-        (sum, row) => sum + convertToBaseCurrency(row.remaining_balance, row.currency, row.exchange_rate, baseCurrency),
-        0
-      )
+      summary = {
+        totalInvoiced: roundMoney(totalInvoiced._sum.amount_base),
+        paidRevenue: roundMoney(paid._sum.amount_base),
+        overdueCount: overdue.length,
+        overdueAmount: roundMoney(sumRemainingBase(overdue)),
+        outstandingBalance: roundMoney(sumRemainingBase(outstanding))
+      }
+    }
 
     return {
       success: true,
@@ -606,13 +621,7 @@ export const getInvoices = async (payload = {}) => {
         totalPages: Math.max(1, Math.ceil(totalCount / limit)),
         baseCurrency: SYSTEM_BASE_CURRENCY,
         statuses,
-        summary: {
-          totalInvoiced: roundMoney(totalInvoiced._sum.amount_base),
-          paidRevenue: roundMoney(paid._sum.amount_base),
-          overdueCount: overdue.length,
-          overdueAmount: roundMoney(sumRemainingBase(overdue)),
-          outstandingBalance: roundMoney(sumRemainingBase(outstanding))
-        }
+        ...(summary && { summary })
       }
     }
   } catch {

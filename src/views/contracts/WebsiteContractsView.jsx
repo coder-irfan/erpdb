@@ -129,6 +129,7 @@ const WebsiteContractsView = ({
       fromDate,
       toDate,
       scope: 'CUSTOMER',
+      includeSummary: false,
       locale
     })
 
