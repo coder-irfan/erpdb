@@ -28,6 +28,7 @@ const MAX_PAGE_SIZE = 100
 const normalizeLocale = locale => (i18n.locales.includes(locale) ? locale : i18n.defaultLocale)
 const nullableText = value => value || null
 const normalizeId = value => (typeof value === 'string' ? value.trim() : '')
+const isProfileImageUpload = value => !value || /^\/uploads\/profiles\/[a-zA-Z0-9._-]+$/.test(value)
 
 const normalizeStaff = staff => ({
   id: staff.id,
@@ -37,6 +38,7 @@ const normalizeStaff = staff => ({
   father_name: staff.father_name,
   phone: staff.phone,
   email: staff.email,
+  profile_image: staff.profile_image,
   address: staff.address,
   educations: staff.educations,
   tazkira_no: staff.tazkira_no,
@@ -92,6 +94,7 @@ const staffListSelect = {
   father_name: true,
   phone: true,
   email: true,
+  profile_image: true,
   address: true,
   educations: true,
   tazkira_no: true,
@@ -137,6 +140,7 @@ const validateStaff = (payload, translations) =>
     father_name: payload?.father_name ?? '',
     phone: payload?.phone,
     email: payload?.email,
+    profile_image: payload?.profile_image ?? '',
     address: payload?.address ?? '',
     educations: payload?.educations ?? '',
     tazkira_no: payload?.tazkira_no ?? '',
@@ -156,6 +160,7 @@ const toStaffData = (values, exchangeRate, baseCurrency) => ({
   father_name: nullableText(values.father_name),
   phone: values.phone,
   email: values.email,
+  profile_image: isProfileImageUpload(values.profile_image) ? nullableText(values.profile_image) : null,
   address: nullableText(values.address),
   educations: nullableText(values.educations),
   tazkira_no: nullableText(values.tazkira_no),

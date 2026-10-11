@@ -195,6 +195,7 @@ const contractSelect = {
       id: true,
       first_name: true,
       last_name: true,
+      profile_image: true,
       father_name: true,
       phone: true,
       tazkira_no: true,

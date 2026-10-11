@@ -485,7 +485,14 @@ export const getDashboardData = async (payload = {}) => {
       getCompanySetupRecord(),
       prisma.hrmstaff.findUnique({
         where: { user_id: session.user.id },
-        select: { id: true, first_name: true, last_name: true, position: true, user: { select: { image: true } } }
+        select: {
+          id: true,
+          first_name: true,
+          last_name: true,
+          profile_image: true,
+          position: true,
+          user: { select: { image: true } }
+        }
       })
     ])
 
@@ -531,6 +538,7 @@ export const getDashboardData = async (payload = {}) => {
         user: {
           id: session.user.id,
           name: session.user.name || fullName(staff) || session.user.email,
+          profile_image: staff?.profile_image || null,
           image: session.user.image || staff?.user?.image || null,
           position: staff?.position || null,
           staffId: staff?.id || null

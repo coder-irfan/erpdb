@@ -88,6 +88,7 @@ export const createStaffSchema = customMessages => {
       maxLength(191, messages.emailTooLong),
       toLowerCase()
     ),
+    profile_image: optionalText(messages, 500),
     address: optionalText(messages, 2000),
     educations: optionalText(messages, 2000),
     tazkira_no: optionalText(messages, 100),

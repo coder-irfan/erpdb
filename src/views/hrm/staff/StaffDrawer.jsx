@@ -13,6 +13,7 @@ import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
+import FileUpload from '@/components/common/FileUpload'
 import FormModal from '@/components/dialogs/FormModal'
 import FormSectionCards from '@/components/forms/FormSectionCards'
 import NativeDateTimeInput from '@/components/inputs/NativeDateTimeInput'
@@ -22,12 +23,15 @@ import { getOptionsByCategory } from '@/actions/options'
 import { createStaffSchema, STAFF_STATUSES } from '@/schemas/hrm/staff'
 import { toDateInputValue } from '@/utils/contractDuration'
 
+const PROFILE_IMAGE_ACCEPT = 'image/avif,image/bmp,image/gif,image/jpeg,image/jpg,image/png,image/webp,image/svg+xml'
+
 const DEFAULT_VALUES = {
   first_name: '',
   last_name: '',
   father_name: '',
   email: '',
   phone: '',
+  profile_image: '',
   address: '',
   tazkira_no: '',
   position: '',
@@ -50,6 +54,7 @@ const getFormValues = (staff, baseCurrency) => {
     father_name: staff.father_name || '',
     email: staff.email || '',
     phone: staff.phone || '',
+    profile_image: staff.profile_image || '',
     address: staff.address || '',
     tazkira_no: staff.tazkira_no || '',
     position: staff.position || '',
@@ -168,8 +173,14 @@ const StaffDrawer = ({ open, staff, locale, dictionary, baseCurrency, onClose, o
       <form onSubmit={handleSubmit(submitForm)} noValidate className='flex min-bs-0 flex-1 flex-col'>
         <div className='form-surface-scroll flex flex-1 flex-col gap-6 p-6'>
           <FormSectionCards
-            labels={[dictionary.sections.personal, dictionary.sections.employment, dictionary.sections.guarantor]}
+            labels={[
+              dictionary.sections.personal,
+              dictionary.sections.employment,
+              dictionary.sections.guarantor,
+              dictionary.sections.profileImage
+            ]}
           >
+            <SectionTitle>{dictionary.sections.personal}</SectionTitle>
             <div className='grid grid-cols-12 gap-5'>
               <CustomTextField
                 className='col-span-12 md:col-span-4'
@@ -224,6 +235,7 @@ const StaffDrawer = ({ open, staff, locale, dictionary, baseCurrency, onClose, o
               />
             </div>
 
+            <SectionTitle>{dictionary.sections.employment}</SectionTitle>
             <div className='grid grid-cols-12 gap-5'>
               <div className='col-span-12 md:col-span-4'>
                 <Controller
@@ -331,6 +343,7 @@ const StaffDrawer = ({ open, staff, locale, dictionary, baseCurrency, onClose, o
               </div>
             </div>
 
+            <SectionTitle>{dictionary.sections.guarantor}</SectionTitle>
             <div className='grid grid-cols-12 gap-5 [&>*]:col-span-12 md:[&>*]:col-span-4'>
               <CustomTextField fullWidth label={dictionary.fields.guarantorName} {...fieldProps('guarantor_name')} />
               <CustomTextField fullWidth label={dictionary.fields.guarantorPhone} {...fieldProps('guarantor_phone')} />
@@ -340,6 +353,27 @@ const StaffDrawer = ({ open, staff, locale, dictionary, baseCurrency, onClose, o
                 {...fieldProps('guarantor_license')}
               />
             </div>
+
+            <SectionTitle>{dictionary.sections.profileImage}</SectionTitle>
+            <Controller
+              name='profile_image'
+              control={control}
+              render={({ field }) => (
+                <div className='max-is-[560px] rounded-xl border border-divider/70 bg-actionHover/40 p-3 sm:p-4'>
+                  <FileUpload
+                    compact
+                    accept={PROFILE_IMAGE_ACCEPT}
+                    disabled={isSubmitting}
+                    label={dictionary.fields.profileImage}
+                    maxSizeMB={4}
+                    translations={dictionary.upload}
+                    uploadType='profile'
+                    value={field.value || ''}
+                    onChange={value => field.onChange(value || '')}
+                  />
+                </div>
+              )}
+            />
           </FormSectionCards>
         </div>
 

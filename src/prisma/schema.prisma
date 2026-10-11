@@ -570,6 +570,7 @@ model hrmstaff {
   father_name              String?
   phone                    String
   email                    String                     @unique(map: "HrmStaff_email_key")
+  profile_image            String?                    @db.Text
   address                  String?                    @db.Text
   educations               String?                    @db.Text
   tazkira_no               String?

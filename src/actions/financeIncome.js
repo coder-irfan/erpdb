@@ -53,6 +53,7 @@ const staffSelect = {
   id: true,
   first_name: true,
   last_name: true,
+  profile_image: true,
   email: true,
   position: true,
   user: { select: { image: true } }

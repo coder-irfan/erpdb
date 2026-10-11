@@ -29,7 +29,7 @@ const attendanceSelect = {
   notes: true,
   created_at: true,
   updated_at: true,
-  staff: { select: { id: true, first_name: true, last_name: true, position: true, email: true } },
+  staff: { select: { id: true, first_name: true, last_name: true, profile_image: true, position: true, email: true } },
   project: { select: { id: true, title: true, status: { select: { value: true } } } },
   task: { select: { id: true, title: true } }
 }
@@ -243,7 +243,7 @@ export const getAttendanceDashboard = async ({
         contracts: activeStaffContractRelation({ startDate: dayStart }),
         ...(scopeStaffId && { id: scopeStaffId })
       },
-      select: { id: true, first_name: true, last_name: true, position: true },
+      select: { id: true, first_name: true, last_name: true, profile_image: true, position: true },
       orderBy: [{ first_name: 'asc' }, { last_name: 'asc' }]
     }),
     getAttendanceDateGuard(selectedDate)

@@ -449,6 +449,15 @@ table td {
   display: block;
 }
 
+/* Color-scheme is available directly on the logo before the page-level theme attribute updates. */
+.brand-logo-container[data-active-mode='dark'] .brand-logo-light {
+  display: none;
+}
+
+.brand-logo-container[data-active-mode='dark'] .brand-logo-dark {
+  display: block;
+}
+
 @media print {
   body:has(.payslip-print-container) > *:not(.MuiDialog-root),
   body:has(.payslip-print-container) .MuiBackdrop-root,
@@ -1020,9 +1029,15 @@ table td {
 .auth-page-surface input:-webkit-autofill:hover,
 .auth-page-surface input:-webkit-autofill:focus {
   -webkit-text-fill-color: var(--mui-palette-text-primary);
-  -webkit-box-shadow: 0 0 0 1000px var(--mui-palette-background-paper) inset;
-  box-shadow: 0 0 0 1000px var(--mui-palette-background-paper) inset;
+  -webkit-box-shadow: 0 0 0 1000px var(--mui-palette-background-paper) inset !important;
+  box-shadow: 0 0 0 1000px var(--mui-palette-background-paper) inset !important;
   caret-color: var(--mui-palette-text-primary);
+}
+
+/* Auth pages use a larger, resilient brand mark than the compact application header. */
+.auth-page-surface .brand-logo {
+  block-size: 42px;
+  max-inline-size: 210px;
 }
 
 .MuiDrawer-paper:has(form) form > div:last-child:has(button[type='submit']) {

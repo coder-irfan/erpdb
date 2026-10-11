@@ -6,6 +6,9 @@ import { useColorScheme } from '@mui/material/styles'
 // Context Imports
 import { useBranding } from '@/contexts/BrandingProvider'
 
+const FALLBACK_LIGHT_LOGO = '/images/asantech-logo.png'
+const FALLBACK_DARK_LOGO = '/images/asantech-logo-white.svg'
+
 const Logo = () => {
   const { mode } = useColorScheme()
   const { lightLogoUrl, darkLogoUrl } = useBranding()
@@ -17,12 +20,26 @@ const Logo = () => {
       data-active-mode={isDarkMode ? 'dark' : 'light'}
       suppressHydrationWarning
     >
-      {lightLogoUrl && (
-        <img className='brand-logo brand-logo-light' src={lightLogoUrl} alt='Company logo' draggable={false} />
-      )}
-      {darkLogoUrl && (
-        <img className='brand-logo brand-logo-dark' src={darkLogoUrl} alt='Company logo' draggable={false} />
-      )}
+      <img
+        className='brand-logo brand-logo-light'
+        src={lightLogoUrl || FALLBACK_LIGHT_LOGO}
+        alt='Company logo'
+        draggable={false}
+        onError={event => {
+          event.currentTarget.onerror = null
+          event.currentTarget.src = FALLBACK_LIGHT_LOGO
+        }}
+      />
+      <img
+        className='brand-logo brand-logo-dark'
+        src={darkLogoUrl || FALLBACK_DARK_LOGO}
+        alt='Company logo'
+        draggable={false}
+        onError={event => {
+          event.currentTarget.onerror = null
+          event.currentTarget.src = FALLBACK_DARK_LOGO
+        }}
+      />
     </span>
   )
 }

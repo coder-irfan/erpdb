@@ -80,7 +80,7 @@ export const leaveSelect = {
   reason: true,
   created_at: true,
   updated_at: true,
-  staff: { select: { id: true, first_name: true, last_name: true, position: true, email: true } },
+  staff: { select: { id: true, first_name: true, last_name: true, profile_image: true, position: true, email: true } },
   leave_type: { select: { id: true, label: true, value: true, is_active: true, allowed_days_per_year: true } },
   status: { select: { id: true, label: true, value: true, is_active: true } },
   approved_by: { select: { id: true, first_name: true, last_name: true, position: true } },

@@ -1061,7 +1061,8 @@
       "personal": "Personal Information",
       "employment": "Employment Details",
       "guarantor": "Guarantor Details",
-      "education": "Education"
+      "education": "Education",
+      "profileImage": "Profile Image Upload"
     },
     "fields": {
       "firstName": "First Name",
@@ -1082,7 +1083,8 @@
       "guarantorName": "Guarantor Name",
       "guarantorPhone": "Guarantor Phone",
       "guarantorLicense": "Guarantor License / ID",
-      "educations": "Highest Degree / Education History"
+      "educations": "Highest Degree / Education History",
+      "profileImage": "Profile Image"
     },
     "filters": {
       "search": "Search Staff",
@@ -1132,6 +1134,23 @@
       "addTitle": "Add New Staff",
       "editTitle": "Edit Staff",
       "description": "Enter the staff details in English."
+    },
+    "upload": {
+      "browse": "Browse Image",
+      "upload": "Upload Image",
+      "drop": "Drag and drop a profile image here, or browse files.",
+      "fileHint": "PNG, JPEG, WebP, GIF, or SVG up to {maxSizeMB} MB",
+      "forbidden": "You do not have permission to upload this image.",
+      "invalidFile": "Select a valid profile image.",
+      "previewAlt": "Staff profile image preview",
+      "remove": "Remove Image",
+      "replace": "Replace Image",
+      "tooLarge": "The image must not exceed {maxSizeMB} MB.",
+      "unauthenticated": "Sign in before uploading an image.",
+      "unsafeFile": "The selected image did not pass the security check.",
+      "unsupportedType": "Only supported image files can be uploaded.",
+      "uploadFailed": "The image could not be uploaded. Please try again.",
+      "uploading": "Uploading..."
     },
     "delete": {
       "title": "Delete Staff Member",
