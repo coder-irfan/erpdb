@@ -188,7 +188,8 @@ const contractStatuses = [
   { label: 'Draft', value: 'DRAFT', color_code: 'secondary', sort_order: 1 },
   { label: 'Active', value: 'ACTIVE', color_code: 'success', sort_order: 2 },
   { label: 'Expired', value: 'EXPIRED', color_code: 'warning', sort_order: 3 },
-  { label: 'Terminated', value: 'TERMINATED', color_code: 'error', sort_order: 4 }
+  { label: 'Terminated', value: 'TERMINATED', color_code: 'error', sort_order: 4 },
+  { label: 'Cancelled', value: 'CANCELLED', color_code: 'secondary', sort_order: 5 }
 ]
 
 const contractTypes = [

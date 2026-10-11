@@ -932,7 +932,8 @@
       "DRAFT": "پیش‌نویس",
       "ACTIVE": "فعال",
       "EXPIRED": "منقضی",
-      "TERMINATED": "خاتمه‌یافته"
+      "TERMINATED": "خاتمه‌یافته",
+      "CANCELLED": "لغوشده"
     },
     "drawer": {
       "addTitle": "ایجاد قرارداد کارمند",
@@ -1029,7 +1030,8 @@
       "salaryPositive": "معاش باید بیشتر از صفر باشد.",
       "dateInvalid": "تاریخ معتبر وارد کنید.",
       "endDateBeforeStart": "تاریخ پایان نمی‌تواند پیش از تاریخ شروع باشد.",
-      "statusInvalid": "وضعیت معتبر قرارداد را انتخاب کنید."
+      "statusInvalid": "وضعیت معتبر قرارداد را انتخاب کنید.",
+      "statusTransitionInvalid": "تغییر این وضعیت قرارداد مجاز نیست."
     }
   },
   "hrmStaff": {

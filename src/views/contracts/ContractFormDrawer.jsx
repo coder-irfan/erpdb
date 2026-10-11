@@ -22,6 +22,7 @@ import FormSectionCards, { FormSectionTitle } from '@/components/forms/FormSecti
 import useActiveCountries from '@/hooks/useActiveCountries'
 import NativeDateTimeInput from '@/components/inputs/NativeDateTimeInput'
 import SearchableSelect from '@/components/ui/SearchableSelect'
+import { canTransitionStaffContractStatus } from '@/data/contracts'
 import { CONTRACT_TYPE_DOMAINS } from '@/data/contractTypes'
 import { createContractSchema } from '@/schemas/contracts'
 import { createStaffContractSchema } from '@/schemas/hrm/contracts'
@@ -96,10 +97,17 @@ const ContractFormDrawer = ({
   const statusOptions = useMemo(() => {
     const configured = formOptions.options.CONTRACT_STATUS || []
 
-    if (!contract?.status || configured.some(option => option.id === contract.status.id)) return configured
+    const availableStatuses =
+      contractContext === 'HRM'
+        ? configured.filter(option =>
+            contract ? canTransitionStaffContractStatus(contract.status?.value, option.value) : option.value !== 'CANCELLED'
+          )
+        : configured
 
-    return [...configured, contract.status]
-  }, [contract?.status, formOptions.options.CONTRACT_STATUS])
+    if (!contract?.status || availableStatuses.some(option => option.id === contract.status.id)) return availableStatuses
+
+    return [...availableStatuses, contract.status]
+  }, [contract, contractContext, formOptions.options.CONTRACT_STATUS])
 
   const resolver = useMemo(
     () => async (values, context, options) => {

@@ -1,5 +1,5 @@
 export const SYSTEM_STATUS_VALUES = Object.freeze({
-  CONTRACT_STATUS: Object.freeze(['DRAFT', 'ACTIVE', 'EXPIRED', 'TERMINATED']),
+  CONTRACT_STATUS: Object.freeze(['DRAFT', 'ACTIVE', 'EXPIRED', 'TERMINATED', 'CANCELLED']),
   INVOICE_STATUS: Object.freeze(['UNPAID', 'PARTIALLY_PAID', 'PAID', 'CANCELLED']),
   LEAVE_STATUS: Object.freeze(['PENDING', 'APPROVED', 'REJECTED']),
   PAYROLL_STATUS: Object.freeze(['DRAFT', 'PENDING', 'PAID']),

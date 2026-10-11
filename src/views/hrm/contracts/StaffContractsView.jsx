@@ -31,6 +31,7 @@ import { formatDisplayDate } from '@/utils/afghanDate'
 import { formatCurrency } from '@/utils/formatCurrency'
 import { formatStatusLabel } from '@/utils/formatStatusLabel'
 import { EMPTY_TABLE_CELL, formatTableCellValue } from '@/libs/tableCell'
+import { canTransitionStaffContractStatus } from '@/data/contracts'
 
 import StaffContractDetailDialog from './StaffContractDetailDialog'
 import ContractPrintModal from './ContractPrintModal'
@@ -45,7 +46,8 @@ const STATUS_COLORS = {
   ACTIVE: 'success',
   DRAFT: 'secondary',
   EXPIRED: 'warning',
-  TERMINATED: 'error'
+  TERMINATED: 'error',
+  CANCELLED: 'secondary'
 }
 
 const formatDate = (value, locale) => (value ? formatDisplayDate(value, locale) : EMPTY_TABLE_CELL)
@@ -237,7 +239,7 @@ const StaffContractsView = ({
       ]}
       statusOptions={
         canWrite
-          ? formOptions.statuses.map(status => ({
+          ? formOptions.statuses.filter(status => canTransitionStaffContractStatus(contract.status.value, status.value)).map(status => ({
               ...status,
               skipConfirmation: status.value === 'TERMINATED',
               label: dictionary.status[status.value] || status.label

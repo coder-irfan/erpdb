@@ -7,7 +7,7 @@ import sanitizeHtml from 'sanitize-html'
 import { safeParse } from 'valibot'
 
 import { i18n } from '@/configs/i18n'
-import { CONTRACT_STATUS_VALUES } from '@/data/contracts'
+import { canTransitionStaffContractStatus, CONTRACT_STATUS_VALUES } from '@/data/contracts'
 import { CONTRACT_TYPE_DOMAINS } from '@/data/contractTypes'
 import { authorizeAction } from '@/libs/actionAuthorization'
 import { getCompanySetupRecord } from '@/libs/companySetup'
@@ -1090,6 +1090,14 @@ export const updateStaffContract = async (id, payload = {}) => {
     if (!relations.status)
       return { success: false, code: 'STATUS_NOT_FOUND', error: context.translations.messages.statusNotFound }
 
+    if (!canTransitionStaffContractStatus(existing.status.value, relations.status.value)) {
+      return {
+        success: false,
+        code: 'INVALID_STATUS_TRANSITION',
+        error: context.translations.validation.statusTransitionInvalid
+      }
+    }
+
     const values = {
       ...validation.output,
       end_date:
@@ -1242,19 +1250,11 @@ export const updateStaffContractStatus = async (id, statusId, payload = {}) => {
       return { success: false, code: 'STATUS_NOT_FOUND', error: context.translations.messages.statusNotFound }
     if (!existing) return { success: false, code: 'CONTRACT_NOT_FOUND', error: context.translations.messages.notFound }
 
-    const transitions = {
-      DRAFT: ['ACTIVE', 'TERMINATED'],
-      PENDING: ['DRAFT', 'ACTIVE', 'TERMINATED'],
-      ACTIVE: ['DRAFT', 'EXPIRED', 'TERMINATED'],
-      EXPIRED: ['ACTIVE', 'TERMINATED'],
-      TERMINATED: []
-    }
-
-    if (status.value !== existing.status.value && !transitions[existing.status.value]?.includes(status.value)) {
+    if (!canTransitionStaffContractStatus(existing.status.value, status.value)) {
       return {
         success: false,
         code: 'INVALID_STATUS_TRANSITION',
-        error: 'This contract status transition is not allowed.'
+        error: context.translations.validation.statusTransitionInvalid
       }
     }
 

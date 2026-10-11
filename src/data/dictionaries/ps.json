@@ -932,7 +932,8 @@
       "DRAFT": "مسوده",
       "ACTIVE": "فعال",
       "EXPIRED": "پای ته رسېدلی",
-      "TERMINATED": "ختم شوی"
+      "TERMINATED": "ختم شوی",
+      "CANCELLED": "لغوه شوی"
     },
     "drawer": {
       "addTitle": "د کارکوونکي قرارداد جوړول",
@@ -1029,7 +1030,8 @@
       "salaryPositive": "معاش باید له صفر څخه زیات وي.",
       "dateInvalid": "سمه نېټه ولیکئ.",
       "endDateBeforeStart": "د پای نېټه د پیل له نېټې مخکې نه شي کېدای.",
-      "statusInvalid": "د قرارداد سم حالت وټاکئ."
+      "statusInvalid": "د قرارداد سم حالت وټاکئ.",
+      "statusTransitionInvalid": "د قرارداد د حالت دا بدلون اجازه نه لري."
     }
   },
   "hrmStaff": {

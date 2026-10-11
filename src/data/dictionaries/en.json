@@ -940,7 +940,8 @@
       "DRAFT": "Draft",
       "ACTIVE": "Active",
       "EXPIRED": "Expired",
-      "TERMINATED": "Terminated"
+      "TERMINATED": "Terminated",
+      "CANCELLED": "Cancelled"
     },
     "drawer": {
       "addTitle": "Create Staff Contract",
@@ -1037,7 +1038,8 @@
       "salaryPositive": "Salary must be greater than zero.",
       "dateInvalid": "Enter a valid date.",
       "endDateBeforeStart": "End date cannot be earlier than start date.",
-      "statusInvalid": "Select a valid contract status."
+      "statusInvalid": "Select a valid contract status.",
+      "statusTransitionInvalid": "This contract status change is not allowed."
     }
   },
   "hrmStaff": {
