@@ -7,6 +7,7 @@ import { NextAuthProvider } from '@/contexts/nextAuthProvider'
 import { NotificationProvider } from '@/contexts/NotificationProvider'
 import { CurrencyProvider } from '@/contexts/CurrencyContext'
 import RoleNotificationStack from '@/components/ui/RoleNotificationCard'
+import FormEnterSubmit from '@/components/forms/FormEnterSubmit'
 import UnsavedChangesGuard from '@/components/forms/UnsavedChangesGuard'
 import RouteTelemetry from '@/components/system/RouteTelemetry'
 import { VerticalNavProvider } from '@menu/contexts/verticalNavContext'
@@ -47,6 +48,7 @@ const Providers = async props => {
               <NotificationProvider>
                 <ReduxProvider>
                   <RouteTelemetry />
+                  <FormEnterSubmit />
                   <UnsavedChangesGuard>{children}</UnsavedChangesGuard>
                 </ReduxProvider>
                 <RoleNotificationStack />
