@@ -85,9 +85,16 @@ const ResponsiveDataTable = ({
   const cardRows = table ? tanstackRows : mobileRows || []
 
   const triggerPrimaryClick = (event, row) => {
+    const interactiveTarget = event.target.closest(
+      'button, a, input, select, textarea, [role="button"], [data-row-action]'
+    )
+
     if (
       !onPrimaryClick ||
-      event.target.closest('button, a, input, select, textarea, [role="button"], [data-row-action]')
+
+      // The primary-cell wrapper itself has role="button" for accessibility.
+      // It should remain clickable; only nested interactive controls should opt out.
+      (interactiveTarget && interactiveTarget !== event.currentTarget)
     )
       return
 

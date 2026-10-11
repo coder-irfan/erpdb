@@ -55,7 +55,7 @@ const getFormValues = (staff, baseCurrency) => {
     position: staff.position || '',
     salary: staff.salary || '',
     salary_currency: staff.salary_currency || baseCurrency,
-    join_date: staff.join_date?.slice(0, 10) || '',
+    join_date: staff.join_date ? toDateInputValue(staff.join_date) : toDateInputValue(new Date()),
     status: staff.status || 'ACTIVE',
     guarantor_name: staff.guarantor_name || '',
     guarantor_phone: staff.guarantor_phone || '',
@@ -309,12 +309,24 @@ const StaffDrawer = ({ open, staff, locale, dictionary, baseCurrency, onClose, o
               </div>
 
               <div className='col-span-12 md:col-span-4'>
-                <NativeDateTimeInput
-                  fullWidth
-                  locale={locale}
-                  required
-                  label={dictionary.fields.joinDate}
-                  {...fieldProps('join_date')}
+                <Controller
+                  name='join_date'
+                  control={control}
+                  render={({ field }) => (
+                    <NativeDateTimeInput
+                      fullWidth
+                      locale={locale}
+                      required
+                      label={dictionary.fields.joinDate}
+                      name={field.name}
+                      value={field.value || toDateInputValue(new Date())}
+                      onBlur={field.onBlur}
+                      onChange={event => field.onChange(event?.target?.value || '')}
+                      disabled={isSubmitting}
+                      error={Boolean(errors.join_date)}
+                      helperText={errors.join_date?.message}
+                    />
+                  )}
                 />
               </div>
             </div>

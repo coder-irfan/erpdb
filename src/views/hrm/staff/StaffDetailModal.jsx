@@ -42,11 +42,11 @@ const formatDate = (value, locale) => {
 }
 
 const DetailItem = ({ label, value }) => (
-  <div>
-    <Typography variant='caption' color='text.secondary'>
+  <div className='min-is-0 rounded-xl border border-divider/70 bg-backgroundPaper px-3 py-2.5 sm:px-3.5 sm:py-3'>
+    <Typography variant='caption' color='text.secondary' className='block text-[11px] font-semibold uppercase tracking-wide'>
       {label}
     </Typography>
-    <Typography color='text.primary' className='mt-1 break-words'>
+    <Typography color='text.primary' className='mt-1 break-words text-sm font-medium leading-6 sm:text-[0.9375rem]'>
       {value || '—'}
     </Typography>
   </div>
@@ -122,28 +122,45 @@ const StaffDetailModal = ({
   }
 
   return (
-    <Dialog open={open} onClose={closeModal} fullWidth maxWidth='md' slotProps={{ transition: { onExited } }}>
-      <DialogTitle className='flex items-start justify-between gap-4'>
-        <div>
-          <Typography variant='h5'>{dictionary.details.title}</Typography>
-          <Typography color='text.secondary'>{dictionary.details.description}</Typography>
+    <Dialog
+      open={open}
+      onClose={closeModal}
+      fullWidth
+      maxWidth='lg'
+      slotProps={{
+        transition: { onExited },
+        paper: { className: 'max-h-[calc(100dvh-1.5rem)] rounded-2xl sm:max-h-[calc(100dvh-3rem)]' }
+      }}
+    >
+      <DialogTitle className='flex items-start justify-between gap-3 px-4 py-4 sm:px-6 sm:py-5'>
+        <div className='min-is-0'>
+          <Typography variant='h6' className='font-semibold'>
+            {dictionary.details.title}
+          </Typography>
+          <Typography variant='body2' color='text.secondary' className='mt-0.5'>
+            {dictionary.details.description}
+          </Typography>
         </div>
         <IconButton onClick={closeModal} aria-label={dictionary.actions.close}>
           <i className='tabler-x' />
         </IconButton>
       </DialogTitle>
-      <DialogContent dividers>
+      <DialogContent dividers className='bg-backgroundDefault/40 px-3 py-4 sm:px-6 sm:py-5'>
         {loading ? (
           <DetailSkeleton />
         ) : error ? (
           <Alert severity='error'>{error}</Alert>
         ) : staff ? (
-          <div className='flex flex-col md:gap-4 gap-2'>
-            <div className='flex flex-col items-start gap-4 sm:flex-row sm:items-center'>
+          <div className='flex flex-col gap-4 sm:gap-5'>
+            <div className='flex flex-col items-start gap-3 rounded-2xl border border-divider/70 bg-backgroundPaper p-4 shadow-sm sm:flex-row sm:items-center sm:p-5'>
               <UserAvatar user={{ ...staff, image: staff.user?.image }} size={72} />
-              <div className='flex-1'>
-                <Typography variant='h4'>{staff.full_name}</Typography>
-                <Typography color='text.secondary'>{staff.position}</Typography>
+              <div className='min-is-0 flex-1'>
+                <Typography variant='h5' className='truncate font-semibold sm:text-2xl'>
+                  {staff.full_name}
+                </Typography>
+                <Typography variant='body2' color='text.secondary' className='mt-0.5'>
+                  {staff.position}
+                </Typography>
                 <div className='mt-2 flex flex-wrap gap-2'>
                   <Chip
                     size='small'
@@ -168,7 +185,14 @@ const StaffDetailModal = ({
               )}
             </div>
 
-            <Tabs value={activeTab} onChange={(_, value) => setActiveTab(value)} variant='scrollable'>
+            <Tabs
+              value={activeTab}
+              onChange={(_, value) => setActiveTab(value)}
+              variant='scrollable'
+              allowScrollButtonsMobile
+              className='rounded-xl border border-divider/70 bg-backgroundPaper px-1'
+              sx={{ minHeight: 48, '& .MuiTab-root': { minHeight: 48, minWidth: 'auto', px: { xs: 1.25, sm: 2 } } }}
+            >
               <Tab
                 value='profile'
                 icon={<i className='tabler-user' />}
@@ -194,12 +218,12 @@ const StaffDetailModal = ({
             </Tabs>
 
             {activeTab === 'profile' ? (
-              <div className='flex flex-col gap-4'>
-                <section className='rounded-lg bg-actionHover p-4 sm:p-5'>
-                  <Typography variant='h6' className='mb-4'>
+              <div className='flex flex-col gap-3 sm:gap-4'>
+                <section className='rounded-2xl border border-divider/70 bg-backgroundPaper p-3.5 shadow-sm sm:p-5'>
+                  <Typography variant='subtitle1' className='mb-3 font-semibold sm:mb-4'>
                     {dictionary.sections.personal}
                   </Typography>
-                  <div className='grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3'>
+                  <div className='grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3'>
                     <DetailItem label={dictionary.fields.fatherName} value={staff.father_name} />
                     <DetailItem
                       label={dictionary.fields.email}
@@ -214,11 +238,11 @@ const StaffDetailModal = ({
                     <DetailItem label={dictionary.fields.educations} value={staff.educations} />
                   </div>
                 </section>
-                <section className='rounded-lg bg-actionHover p-4 sm:p-5'>
-                  <Typography variant='h6' className='mb-4'>
+                <section className='rounded-2xl border border-divider/70 bg-backgroundPaper p-3.5 shadow-sm sm:p-5'>
+                  <Typography variant='subtitle1' className='mb-3 font-semibold sm:mb-4'>
                     {dictionary.sections.employment}
                   </Typography>
-                  <div className='grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3'>
+                  <div className='grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3'>
                     <DetailItem label={dictionary.fields.position} value={staff.position} />
                     {detailPermissions.salary && (
                       <DetailItem
@@ -240,11 +264,11 @@ const StaffDetailModal = ({
                     <DetailItem label={dictionary.details.createdAt} value={formatDate(staff.created_at, locale)} />
                   </div>
                 </section>
-                <section className='rounded-lg bg-actionHover p-4 sm:p-5'>
-                  <Typography variant='h6' className='mb-4'>
+                <section className='rounded-2xl border border-divider/70 bg-backgroundPaper p-3.5 shadow-sm sm:p-5'>
+                  <Typography variant='subtitle1' className='mb-3 font-semibold sm:mb-4'>
                     {dictionary.sections.guarantor}
                   </Typography>
-                  <div className='grid grid-cols-1 gap-5 sm:grid-cols-3'>
+                  <div className='grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3'>
                     <DetailItem label={dictionary.fields.guarantorName} value={staff.guarantor_name} />
                     <DetailItem
                       label={dictionary.fields.guarantorPhone}
@@ -255,7 +279,7 @@ const StaffDetailModal = ({
                 </section>
               </div>
             ) : activeTab === 'contracts' && detailPermissions.contracts && staff.contracts.length === 0 ? (
-              <div className='overflow-hidden rounded border border-divider'>
+              <div className='overflow-hidden rounded-2xl border border-divider bg-backgroundPaper shadow-sm'>
                 <table className={tableStyles.table}>
                   <tbody>
                     <TableEmptyStateRow
@@ -270,16 +294,16 @@ const StaffDetailModal = ({
                 </table>
               </div>
             ) : activeTab === 'contracts' && detailPermissions.contracts ? (
-              <div className='flex flex-col gap-4'>
+              <div className='flex flex-col gap-3 sm:gap-4'>
                 {staff.contracts.map(contract => (
-                  <Card key={contract.id} variant='outlined' className='w-full'>
-                    <CardContent className='flex flex-col gap-5 p-4 sm:p-5'>
+                  <Card key={contract.id} variant='outlined' className='w-full rounded-2xl border-divider/70 shadow-sm'>
+                    <CardContent className='flex flex-col gap-4 p-3.5 sm:gap-5 sm:p-5'>
                       <div className='flex items-start justify-between gap-3'>
-                        <div>
-                          <Typography variant='caption' color='text.secondary'>
+                        <div className='min-is-0'>
+                          <Typography variant='caption' color='text.secondary' className='font-semibold uppercase tracking-wide'>
                             {dictionary.details.contractId || 'Contract ID'}
                           </Typography>
-                          <Typography variant='h6' className='mt-1'>
+                          <Typography variant='subtitle1' className='mt-1 break-words font-semibold'>
                             {contract.contract_number}
                           </Typography>
                         </div>
@@ -290,7 +314,7 @@ const StaffDetailModal = ({
                           label={contract.status?.label}
                         />
                       </div>
-                      <div className='grid grid-cols-1 gap-4 border-y border-divider py-4 sm:grid-cols-2 xl:grid-cols-4'>
+                      <div className='grid grid-cols-1 gap-2.5 border-y border-divider py-3.5 sm:grid-cols-2 sm:gap-3 sm:py-4 xl:grid-cols-4'>
                         <DetailItem label={dictionary.fields.position} value={contract.position || staff.position} />
                         <DetailItem
                           label={contractDictionary.fields.startDate}

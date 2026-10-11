@@ -68,20 +68,45 @@ const StaffAttendanceHistory = ({ active, staffId, locale, dictionary }) => {
   )
 
   return (
-    <div className='flex flex-col gap-5'>
-      <div className='flex justify-end'>
-        <CustomTextField type='month' label={attendanceDictionary.month} value={month} slotProps={{ inputLabel: { shrink: true } }} onChange={event => setMonth(event.target.value)} />
+    <div className='flex flex-col gap-3 sm:gap-4'>
+      <div className='flex justify-end rounded-2xl border border-divider/70 bg-backgroundPaper p-3 shadow-sm'>
+        <CustomTextField
+          type='month'
+          label={attendanceDictionary.month}
+          value={month}
+          slotProps={{ inputLabel: { shrink: true } }}
+          onChange={event => setMonth(event.target.value)}
+          className='is-full sm:is-[210px]'
+        />
       </div>
       <div className='grid grid-cols-2 gap-3 sm:grid-cols-4'>
         {['PRESENT', 'ABSENT', 'LEAVE'].map(status => (
-          <Card key={status} variant='outlined'><CardContent><Typography variant='body2' color='text.secondary'>{attendanceDictionary.status?.[status] || status}</Typography><Typography variant='h5'>{summary[status]}</Typography></CardContent></Card>
+          <Card key={status} variant='outlined' className='rounded-xl border-divider/70 shadow-sm'>
+            <CardContent className='p-3 sm:p-4'>
+              <Typography variant='caption' color='text.secondary' className='font-semibold uppercase tracking-wide'>
+                {attendanceDictionary.status?.[status] || status}
+              </Typography>
+              <Typography variant='h6' className='mt-1 font-semibold'>
+                {summary[status]}
+              </Typography>
+            </CardContent>
+          </Card>
         ))}
-        <Card variant='outlined'><CardContent><Typography variant='body2' color='text.secondary'>{attendanceDictionary.totalHours}</Typography><Typography variant='h5'>{summary.hours}</Typography></CardContent></Card>
+        <Card variant='outlined' className='rounded-xl border-divider/70 shadow-sm'>
+          <CardContent className='p-3 sm:p-4'>
+            <Typography variant='caption' color='text.secondary' className='font-semibold uppercase tracking-wide'>
+              {attendanceDictionary.totalHours}
+            </Typography>
+            <Typography variant='h6' className='mt-1 font-semibold'>
+              {summary.hours}
+            </Typography>
+          </CardContent>
+        </Card>
       </div>
       {loading ? (
         <DetailSkeleton rows={2} />
       ) : error ? <Alert severity='error'>{error}</Alert> : (
-        <div className='no-scrollbar overflow-x-auto scroll-smooth rounded'>
+        <div className='no-scrollbar overflow-x-auto scroll-smooth rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
           <table className={tableStyles.table}>
             <thead><tr><th>{attendanceDictionary.date}</th><th>{attendanceDictionary.statusLabel}</th><th>{attendanceDictionary.checkIn}</th><th>{attendanceDictionary.checkOut}</th><th>{attendanceDictionary.hours}</th></tr></thead>
             <tbody>
