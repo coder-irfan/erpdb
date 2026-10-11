@@ -362,7 +362,7 @@ const CrmLeadsView = ({
                 <MenuItem value=''>{dictionary.filters.allStatuses}</MenuItem>
                 {data.options.statuses.map(item => (
                   <MenuItem key={item.id} value={item.id}>
-                    {item.label}
+                    {dictionary.statuses?.[item.value] || item.label}
                   </MenuItem>
                 ))}
               </CustomTextField>

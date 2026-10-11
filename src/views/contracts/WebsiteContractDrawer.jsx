@@ -261,12 +261,12 @@ const WebsiteContractDrawer = ({
                 />
               )}
             />
-            {text('title', w.contractTitle || 'Contract Title', { required: true, className: 'md:!col-span-6' })}
+            {text('title', w.contractTitle || 'Contract Title', { required: true, className: 'md:!col-span-4' })}
             {select(
               'contract_type_id',
               w.agreementType || 'Agreement Type',
               formOptions.options.CONTRACT_TYPE_CUSTOMER || formOptions.options.CONTRACT_TYPES || [],
-              { className: 'md:!col-span-6' }
+              { className: 'md:!col-span-4' }
             )}
             {select('template_id', w.template || 'Agreement Template', formOptions.templates || [], {
               className: 'md:!col-span-6'

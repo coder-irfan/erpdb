@@ -107,7 +107,7 @@ const LeadTableView = ({
             size='small'
             variant='tonal'
             color={COLOR_MAP[lead.status.color_code] || 'secondary'}
-            label={lead.status.label}
+            label={dictionary.statuses?.[lead.status.value] || lead.status.label}
           />
         )}
         renderMobileActions={renderActions}
@@ -216,7 +216,7 @@ const LeadTableView = ({
                           size='small'
                           variant='tonal'
                           color={COLOR_MAP[lead.status.color_code] || 'secondary'}
-                          label={lead.status.label}
+                          label={dictionary.statuses?.[lead.status.value] || lead.status.label}
                         />
                       </td>
                       <td className='text-end'>

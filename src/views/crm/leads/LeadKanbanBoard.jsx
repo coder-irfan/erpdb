@@ -87,7 +87,7 @@ const LeadKanbanBoard = ({
               <div className='sticky top-0 z-10 mb-3 flex shrink-0 items-center justify-between bg-transparent'>
                 <div className='flex items-center gap-2'>
                   <span className={`size-2.5 rounded-full ${DOT_CLASSES[color]}`} />
-                  <Typography className='font-semibold'>{status.label}</Typography>
+                  <Typography className='font-semibold'>{dictionary.statuses?.[status.value] || status.label}</Typography>
                 </div>
                 <Chip size='small' variant='tonal' color={color} label={columnLeads.length} />
               </div>
@@ -182,7 +182,7 @@ const LeadKanbanBoard = ({
                             >
                               {statuses.map(item => (
                                 <MenuItem key={item.id} value={item.id}>
-                                  {item.label}
+                                  {dictionary.statuses?.[item.value] || item.label}
                                 </MenuItem>
                               ))}
                             </CustomTextField>

@@ -16,23 +16,37 @@ import { formatDisplayDate } from '@/utils/afghanDate'
 
 import tableStyles from '@core/styles/table.module.css'
 
+import ContractStatsCards from './ContractStatsCards'
+
 const STATUS_COLORS = { ACTIVE: 'success', DRAFT: 'secondary', PENDING: 'warning', PENDING_APPROVAL: 'warning', PENDING_SIGNATURE: 'info', EXPIRED: 'error', TERMINATED: 'error' }
+
+const EMPTY_SUMMARY = {
+  activeCount: 0,
+  activeValue: 0,
+  expiringCount: 0,
+  expiringValue: 0,
+  monthlyActiveRevenue: 0,
+  draftCount: 0,
+  totalCount: 0,
+  totalValue: 0
+}
 
 const ContractsOverview = ({ locale, dictionary, permissions }) => {
   const [rows, setRows] = useState([])
+  const [summary, setSummary] = useState(EMPTY_SUMMARY)
   const [loading, setLoading] = useState(true)
 
   const load = useCallback(async () => {
     setLoading(true)
 
     const loadScope = async scope => {
-      const first = await getContracts({ page: 1, limit: 100, scope, locale })
+      const first = await getContracts({ page: 1, limit: 100, scope, includeSummary: true, locale })
 
       if (!first.success || first.data.totalPages <= 1) return first
 
       const remaining = await Promise.all(
         Array.from({ length: first.data.totalPages - 1 }, (_, index) =>
-          getContracts({ page: index + 2, limit: 100, scope, locale })
+          getContracts({ page: index + 2, limit: 100, scope, includeSummary: false, locale })
         )
       )
 
@@ -59,11 +73,20 @@ const ContractsOverview = ({ locale, dictionary, permissions }) => {
 
     if (failed) toast.error(failed.error || dictionary.messages.loadFailed)
 
-    setRows(
-      results
-        .filter(result => result.success)
-        .flatMap(result => result.data.contracts)
-        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+    const successfulResults = results.filter(result => result.success)
+
+    setRows(successfulResults.flatMap(result => result.data.contracts).sort((a, b) => new Date(b.created_at) - new Date(a.created_at)))
+    setSummary(
+      successfulResults.reduce(
+        (total, result) => {
+          const scopeSummary = result.data.summary || EMPTY_SUMMARY
+
+          return Object.fromEntries(
+            Object.keys(EMPTY_SUMMARY).map(key => [key, total[key] + Number(scopeSummary[key] || 0)])
+          )
+        },
+        { ...EMPTY_SUMMARY }
+      )
     )
     setLoading(false)
   }, [dictionary.messages.loadFailed, locale, permissions.customer.read, permissions.others.read])
@@ -73,7 +96,15 @@ const ContractsOverview = ({ locale, dictionary, permissions }) => {
   }, [load])
 
   return (
-    <Card className='border border-divider/70 shadow-sm'>
+    <div className='flex flex-col gap-4'>
+      <ContractStatsCards
+        summary={summary}
+        locale={locale}
+        currency='AFN'
+        dictionary={dictionary}
+        variant='overview'
+      />
+      <Card className='border border-divider/70 shadow-sm'>
       <CardContent className='border-be border-divider'>
         <Typography variant='h5'>{dictionary.tabs.overview}</Typography>
         <Typography variant='body2' color='text.secondary'>
@@ -117,7 +148,8 @@ const ContractsOverview = ({ locale, dictionary, permissions }) => {
           </tbody>
         </table>
       </div>
-    </Card>
+      </Card>
+    </div>
   )
 }
 
