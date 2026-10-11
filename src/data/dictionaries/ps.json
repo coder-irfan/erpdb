@@ -3023,6 +3023,12 @@
       "draft": "مسوده / منتظر",
       "expired": "پای ته رسېدلي"
     },
+    "statusLabels": {
+      "DRAFT": "مسوده",
+      "ACTIVE": "فعال",
+      "EXPIRED": "پای ته رسېدلی",
+      "TERMINATED": "ختم شوی"
+    },
     "filters": {
       "search": "لټون",
       "searchPlaceholder": "شمېره، پېرودونکی یا سرلیک ولټوئ",

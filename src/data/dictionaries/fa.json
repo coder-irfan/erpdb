@@ -3023,6 +3023,12 @@
       "draft": "پیش‌نویس / در انتظار",
       "expired": "منقضی"
     },
+    "statusLabels": {
+      "DRAFT": "پیش‌نویس",
+      "ACTIVE": "فعال",
+      "EXPIRED": "منقضی",
+      "TERMINATED": "خاتمه‌یافته"
+    },
     "filters": {
       "search": "جستجو",
       "searchPlaceholder": "شماره، مشتری یا عنوان را جستجو کنید",

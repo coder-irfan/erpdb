@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo } from 'react'
 
 import { Icon } from '@iconify/react'
 import { valibotResolver } from '@hookform/resolvers/valibot'
@@ -45,7 +45,6 @@ const emptyValues = options => ({
   contract_duration: '',
   start_date: toDateInputValue(new Date()),
   end_date: '',
-  total_amount: '',
   currency: options.baseCurrency || 'AFN',
   exchange_rate: String(options.exchangeRate || '65'),
   status_id: firstOption(options.options.CONTRACT_STATUS || []),
@@ -73,8 +72,6 @@ const GraphicDesignContractDrawer = ({
   onClose,
   onSaved
 }) => {
-  const [amountOverridden, setAmountOverridden] = useState(false)
-
   const baseResolver = useMemo(
     () => valibotResolver(createContractSchema(dictionary.validation)),
     [dictionary.validation]
@@ -120,10 +117,9 @@ const GraphicDesignContractDrawer = ({
 
   useEffect(() => {
     if (!open) return
-    const metadata = parseGraphicDesignContractMetadata(contract?.service_metadata)
-    const lineTotal = metadata.designItems.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0)
 
-    setAmountOverridden(Boolean(contract && Math.abs(Number(contract.total_amount) - lineTotal) > 0.005))
+    const metadata = parseGraphicDesignContractMetadata(contract?.service_metadata)
+
     reset(
       contract
         ? {
@@ -136,7 +132,6 @@ const GraphicDesignContractDrawer = ({
             contract_duration: contract.contract_duration || '',
             start_date: toDateInputValue(contract.start_date),
             end_date: toDateInputValue(contract.end_date),
-            total_amount: String(contract.total_amount || ''),
             currency: contract.currency || 'AFN',
             exchange_rate: String(contract.exchange_rate || formOptions.exchangeRate || '65'),
             status_id: contract.status_id || '',
@@ -149,10 +144,6 @@ const GraphicDesignContractDrawer = ({
         : emptyValues(formOptions)
     )
   }, [contract, formOptions, open, reset])
-
-  useEffect(() => {
-    if (!amountOverridden) setValue('total_amount', itemsTotal > 0 ? itemsTotal.toFixed(2) : '', { shouldValidate: true })
-  }, [amountOverridden, itemsTotal, setValue])
 
   useEffect(() => {
     if (endDateMode !== 'AUTO' || !startDate || !durationId) return
@@ -179,7 +170,9 @@ const GraphicDesignContractDrawer = ({
 
     const payload = { ...values, service_type_id: serviceType.id, service_metadata: metadata, locale }
 
-    ;['design_items', 'design_tools', 'extend_fee', 'note', 'end_date_mode'].forEach(key => delete payload[key])
+    ;['design_items', 'design_tools', 'extend_fee', 'note', 'end_date_mode', 'total_amount'].forEach(
+      key => delete payload[key]
+    )
 
     const result = contract
       ? await updateContract(contract.id, payload, 'CUSTOMER')
@@ -235,17 +228,19 @@ const GraphicDesignContractDrawer = ({
       </div>
       <form className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' onSubmit={handleSubmit(submit)} noValidate>
         <Section title={g.clientAgreement}>
-          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             <Controller name='client_id' control={control} render={({ field }) => <SearchableSelect required label={g.selectClient} options={formOptions.clients} value={field.value || ''} onChange={field.onChange} getOptionLabel={item => item.company_name} error={Boolean(errors.client_id)} helperText={errors.client_id?.message} />} />
             {text('title', g.contractTitle, { required: true })}
             {select('contract_type_id', g.agreementType, formOptions.options.CONTRACT_TYPE_CUSTOMER || formOptions.options.CONTRACT_TYPES || [])}
             {select('template_id', g.template, formOptions.templates || [])}
             <Controller name='legal_clause_ids' control={control} render={({ field }) => <SearchableSelect multiple label={g.clauses} options={formOptions.clauses || []} value={field.value || []} onChange={field.onChange} getOptionLabel={item => item.label} />} />
+            {select('status_id', g.status, formOptions.options.CONTRACT_STATUS || [])}
           </div>
         </Section>
         <Section title={g.deliverablesSection}>
-          <div className='overflow-x-auto rounded border border-divider'>
-            <table className='w-full min-w-[760px]'>
+          <div className='rounded border border-divider'>
+            <table className='hidden w-full table-fixed md:table'>
+              <colgroup><col className='w-[46%]' /><col className='w-[12%]' /><col className='w-[16%]' /><col className='w-[18%]' /><col className='w-[8%]' /></colgroup>
               <thead className='bg-actionHover text-start text-sm'><tr><th className='p-3'>{g.deliverable}</th><th className='p-3'>{g.quantity}</th><th className='p-3'>{g.unitPrice}</th><th className='p-3 text-end'>{g.subtotal}</th><th /></tr></thead>
               <tbody>{itemsArray.fields.map((item, index) => <tr key={item.id} className='border-bs border-divider'>
                 <td className='p-2'>{select(`design_items.${index}.deliverableId`, g.deliverable, deliverables)}</td>
@@ -255,6 +250,14 @@ const GraphicDesignContractDrawer = ({
                 <td><IconButton color='error' onClick={() => itemsArray.remove(index)} aria-label={g.removeDeliverable}><i className='tabler-trash' /></IconButton></td>
               </tr>)}</tbody>
             </table>
+            <div className='flex flex-col gap-3 p-3 md:hidden'>{itemsArray.fields.map((item, index) => <div key={item.id} className='rounded border border-divider p-3'>
+              <div className='grid grid-cols-2 gap-3'>
+                <div className='col-span-2'>{select(`design_items.${index}.deliverableId`, g.deliverable, deliverables)}</div>
+                {text(`design_items.${index}.quantity`, g.quantity, { type: 'number', inputProps: { min: 1, step: 1 } })}
+                {text(`design_items.${index}.unitPrice`, g.unitPrice, { type: 'number', inputProps: { min: 0, step: '0.01' } })}
+              </div>
+              <div className='mt-3 flex items-center justify-between'><Typography variant='body2'>{g.subtotal}: <strong>{(Number(designItems[index]?.quantity || 0) * Number(designItems[index]?.unitPrice || 0)).toFixed(2)}</strong></Typography><IconButton color='error' onClick={() => itemsArray.remove(index)} aria-label={g.removeDeliverable}><i className='tabler-trash' /></IconButton></div>
+            </div>)}</div>
             <div className='flex items-center justify-between p-3'><Button size='small' startIcon={<i className='tabler-plus' />} onClick={() => itemsArray.append(newDesignItem())}>{g.addDeliverable}</Button><Typography className='font-semibold'>{g.itemsTotal}: {itemsTotal.toFixed(2)}</Typography></div>
           </div>
         </Section>
@@ -266,15 +269,12 @@ const GraphicDesignContractDrawer = ({
             <Controller name='start_date' control={control} render={({ field }) => <CustomDatePicker required locale={locale} label={g.startDate} {...field} error={Boolean(errors.start_date)} helperText={errors.start_date?.message} />} />
             <Controller name='contract_duration' control={control} render={({ field }) => <CustomTextField select required label={g.renewalTerm} {...field} onChange={event => { field.onChange(event); setValue('end_date_mode', 'AUTO') }}><MenuItem value=''>{g.selectTerm}</MenuItem>{durations.map(item => <MenuItem key={item.id} value={item.id}>{item.label}</MenuItem>)}</CustomTextField>} />
             <Controller name='end_date' control={control} render={({ field }) => <CustomDatePicker required locale={locale} label={g.endDate} {...field} minDate={startDate} onChange={value => { field.onChange(value); setValue('end_date_mode', 'MANUAL') }} error={Boolean(errors.end_date)} helperText={endDateMode === 'MANUAL' ? g.manualOverride : errors.end_date?.message || g.calculatedEndDate} />} />
-            <Controller name='total_amount' control={control} render={({ field }) => <CustomTextField {...field} required type='number' label={g.totalAmount} value={field.value ?? ''} onChange={event => { field.onChange(event); setAmountOverridden(true) }} error={Boolean(errors.total_amount)} helperText={amountOverridden ? g.amountOverrideHelp : g.autoCalculatedHelp} inputProps={{ min: 0, step: '0.01' }} />} />
-            <Button variant='text' size='small' onClick={() => { setAmountOverridden(false); setValue('total_amount', itemsTotal.toFixed(2), { shouldValidate: true }) }}>{g.useItemsTotal}</Button>
             <Controller name='currency' control={control} render={({ field }) => <CustomTextField select required label={g.currency} {...field}>{['AFN', 'USD'].map(item => <MenuItem key={item} value={item}>{item}</MenuItem>)}</CustomTextField>} />
             {text('exchange_rate', g.exchangeRate, { required: true, type: 'number', inputProps: { min: 0, step: '0.0001' } })}
             {text('extend_fee', g.extendFee, { type: 'number', inputProps: { min: 0, step: '0.01' } })}
-            {select('status_id', g.status, formOptions.options.CONTRACT_STATUS || [])}
+            {text('note', g.note, { multiline: true, minRows: 3, className: 'md:!col-span-12' })}
           </div>
         </Section>
-        <Section title={g.notes}>{text('note', g.note, { multiline: true, minRows: 3, className: 'is-full' })}</Section>
         <div className='form-surface-actions -mx-5 -mb-5 mt-auto flex justify-end gap-3 px-5 pt-5'><Button variant='tonal' color='secondary' onClick={onClose} disabled={isSubmitting}>{g.cancel}</Button><Button type='submit' variant='contained' disabled={isSubmitting || !serviceType || itemsTotal <= 0}><LoadingButtonContent loading={isSubmitting} loadingLabel={g.saving}>{g.save}</LoadingButtonContent></Button></div>
       </form>
     </FormModal>

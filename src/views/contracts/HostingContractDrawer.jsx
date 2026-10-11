@@ -35,7 +35,6 @@ const emptyValues = options => ({
   contract_duration: '',
   start_date: toDateInputValue(new Date()),
   end_date: '',
-  total_amount: '',
   currency: options.baseCurrency || 'AFN',
   exchange_rate: String(options.exchangeRate || '65'),
   status_id: firstOption(options.options.CONTRACT_STATUS || []),
@@ -134,7 +133,6 @@ const HostingContractDrawer = ({
             contract_duration: contract.contract_duration || '',
             start_date: toDateInputValue(contract.start_date),
             end_date: toDateInputValue(contract.end_date),
-            total_amount: String(contract.total_amount || ''),
             currency: contract.currency || 'AFN',
             exchange_rate: String(contract.exchange_rate || formOptions.exchangeRate || '65'),
             status_id: contract.status_id || '',
@@ -149,10 +147,6 @@ const HostingContractDrawer = ({
         : emptyValues(formOptions)
     )
   }, [contract, formOptions, open, reset])
-
-  useEffect(() => {
-    setValue('total_amount', grandTotal > 0 ? grandTotal.toFixed(2) : '', { shouldValidate: true })
-  }, [grandTotal, setValue])
 
   useEffect(() => {
     if (endDateMode !== 'AUTO' || !startDate || !durationId) return
@@ -189,7 +183,8 @@ const HostingContractDrawer = ({
       'domain_items',
       'extend_fee',
       'note',
-      'end_date_mode'
+      'end_date_mode',
+      'total_amount'
     ].forEach(key => delete payload[key])
 
     const result = contract
@@ -249,7 +244,7 @@ const HostingContractDrawer = ({
       </div>
       <form className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' onSubmit={handleSubmit(submit)} noValidate>
         <Section title={h.clientAgreement}>
-          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             <Controller
               name='client_id'
               control={control}
@@ -276,6 +271,7 @@ const HostingContractDrawer = ({
                 <SearchableSelect multiple label={h.clauses} options={formOptions.clauses || []} value={field.value || []} onChange={field.onChange} getOptionLabel={item => item.label} />
               )}
             />
+            {select('status_id', h.status, formOptions.options.CONTRACT_STATUS || [])}
           </div>
         </Section>
 
@@ -292,8 +288,10 @@ const HostingContractDrawer = ({
               )}
             />
             {includeHosting && (
-              <div className='overflow-x-auto rounded border border-divider'>
-                <table className='w-full min-w-[850px]'>
+              <>
+                <div className='hidden overflow-x-auto rounded border border-divider md:block'>
+                <table className='w-full min-w-[920px] table-fixed'>
+                  <colgroup><col className='w-[30%]' /><col className='w-[12%]' /><col className='w-[14%]' /><col className='w-[10%]' /><col className='w-[14%]' /><col className='w-[14%]' /><col className='w-[6%]' /></colgroup>
                   <thead className='bg-actionHover text-start text-sm'><tr><th className='p-3'>{h.hostingPlan}</th><th className='p-3'>{h.storageGb}</th><th className='p-3'>{h.emailAccounts}</th><th className='p-3'>{h.quantity}</th><th className='p-3'>{h.unitPrice}</th><th className='p-3 text-end'>{h.lineTotal}</th><th /></tr></thead>
                   <tbody>{hostingArray.fields.map((item, index) => <tr key={item.id} className='border-bs border-divider'>
                     <td className='p-2'>{select(`hosting_items.${index}.planId`, h.hostingPlan, hostingPlans)}</td>
@@ -307,6 +305,20 @@ const HostingContractDrawer = ({
                 </table>
                 <div className='flex items-center justify-between p-3'><Button size='small' startIcon={<i className='tabler-plus' />} onClick={() => hostingArray.append(newHostingItem())}>{h.addHosting}</Button><Typography className='font-semibold'>{h.hostingTotal}: {hostingTotal.toFixed(2)}</Typography></div>
               </div>
+              <div className='rounded border border-divider p-3 md:hidden'>
+                <div className='flex flex-col gap-3'>{hostingArray.fields.map((item, index) => <div key={item.id} className='rounded border border-divider p-3'>
+                  <div className='grid grid-cols-2 gap-3'>
+                    <div className='col-span-2'>{select(`hosting_items.${index}.planId`, h.hostingPlan, hostingPlans)}</div>
+                    {text(`hosting_items.${index}.storageGb`, h.storageGb, { type: 'number', inputProps: { min: 0 } })}
+                    {text(`hosting_items.${index}.emailAccounts`, h.emailAccounts, { type: 'number', inputProps: { min: 0 } })}
+                    {text(`hosting_items.${index}.quantity`, h.quantity, { type: 'number', inputProps: { min: 1 } })}
+                    {text(`hosting_items.${index}.unitPrice`, h.unitPrice, { type: 'number', inputProps: { min: 0, step: '0.01' } })}
+                  </div>
+                  <div className='mt-3 flex items-center justify-between'><Typography variant='body2'>{h.lineTotal}: <strong>{(Number(hostingItems[index]?.quantity || 0) * Number(hostingItems[index]?.unitPrice || 0)).toFixed(2)}</strong></Typography><IconButton color='error' onClick={() => hostingArray.remove(index)}><i className='tabler-trash' /></IconButton></div>
+                </div>)}</div>
+                <div className='mt-3 flex items-center justify-between'><Button size='small' startIcon={<i className='tabler-plus' />} onClick={() => hostingArray.append(newHostingItem())}>{h.addHosting}</Button><Typography className='font-semibold'>{h.hostingTotal}: {hostingTotal.toFixed(2)}</Typography></div>
+                </div>
+              </>
             )}
             <Controller
               name='include_domain'
@@ -319,8 +331,10 @@ const HostingContractDrawer = ({
               )}
             />
             {includeDomain && (
-              <div className='overflow-x-auto rounded border border-divider'>
-                <table className='w-full min-w-[720px]'>
+              <>
+                <div className='hidden overflow-x-auto rounded border border-divider md:block'>
+                <table className='w-full min-w-[800px] table-fixed'>
+                  <colgroup><col className='w-[32%]' /><col className='w-[16%]' /><col className='w-[14%]' /><col className='w-[18%]' /><col className='w-[14%]' /><col className='w-[6%]' /></colgroup>
                   <thead className='bg-actionHover text-start text-sm'><tr><th className='p-3'>{h.domainName}</th><th className='p-3'>{h.tld}</th><th className='p-3'>{h.quantity}</th><th className='p-3'>{h.unitPrice}</th><th className='p-3 text-end'>{h.lineTotal}</th><th /></tr></thead>
                   <tbody>{domainArray.fields.map((item, index) => <tr key={item.id} className='border-bs border-divider'>
                     <td className='p-2'>{text(`domain_items.${index}.domainName`, h.domainName)}</td>
@@ -333,6 +347,19 @@ const HostingContractDrawer = ({
                 </table>
                 <div className='flex items-center justify-between p-3'><Button size='small' startIcon={<i className='tabler-plus' />} onClick={() => domainArray.append(newDomainItem())}>{h.addDomain}</Button><Typography className='font-semibold'>{h.domainTotal}: {domainTotal.toFixed(2)}</Typography></div>
               </div>
+              <div className='rounded border border-divider p-3 md:hidden'>
+                <div className='flex flex-col gap-3'>{domainArray.fields.map((item, index) => <div key={item.id} className='rounded border border-divider p-3'>
+                  <div className='grid grid-cols-2 gap-3'>
+                    <div className='col-span-2'>{text(`domain_items.${index}.domainName`, h.domainName)}</div>
+                    {select(`domain_items.${index}.tld`, h.tld, domainTlds, { getOptionValue: item => item.value })}
+                    {text(`domain_items.${index}.quantity`, h.quantity, { type: 'number', inputProps: { min: 1 } })}
+                    <div className='col-span-2'>{text(`domain_items.${index}.unitPrice`, h.unitPrice, { type: 'number', inputProps: { min: 0, step: '0.01' } })}</div>
+                  </div>
+                  <div className='mt-3 flex items-center justify-between'><Typography variant='body2'>{h.lineTotal}: <strong>{(Number(domainItems[index]?.quantity || 0) * Number(domainItems[index]?.unitPrice || 0)).toFixed(2)}</strong></Typography><IconButton color='error' onClick={() => domainArray.remove(index)}><i className='tabler-trash' /></IconButton></div>
+                </div>)}</div>
+                <div className='mt-3 flex items-center justify-between'><Button size='small' startIcon={<i className='tabler-plus' />} onClick={() => domainArray.append(newDomainItem())}>{h.addDomain}</Button><Typography className='font-semibold'>{h.domainTotal}: {domainTotal.toFixed(2)}</Typography></div>
+                </div>
+              </>
             )}
             <div className='self-end rounded border border-primary/30 bg-primaryLighter p-4 text-end'>
               <Typography color='text.secondary'>{h.contractTotal}</Typography>
@@ -346,14 +373,12 @@ const HostingContractDrawer = ({
             <Controller name='start_date' control={control} render={({ field }) => <CustomDatePicker required locale={locale} label={h.startDate} {...field} error={Boolean(errors.start_date)} helperText={errors.start_date?.message} />} />
             <Controller name='contract_duration' control={control} render={({ field }) => <CustomTextField select required label={h.renewalTerm} {...field} onChange={event => { field.onChange(event); setValue('end_date_mode', 'AUTO') }}><MenuItem value=''>{h.selectTerm}</MenuItem>{durations.map(item => <MenuItem key={item.id} value={item.id}>{item.label}</MenuItem>)}</CustomTextField>} />
             <Controller name='end_date' control={control} render={({ field }) => <CustomDatePicker required locale={locale} label={h.endDate} {...field} minDate={startDate} onChange={value => { field.onChange(value); setValue('end_date_mode', 'MANUAL') }} error={Boolean(errors.end_date)} helperText={endDateMode === 'MANUAL' ? h.manualOverride : errors.end_date?.message || h.calculatedEndDate} />} />
-            {text('total_amount', h.amount, { required: true, type: 'number', disabled: true })}
             <Controller name='currency' control={control} render={({ field }) => <CustomTextField select required label={h.currency} {...field}>{['AFN', 'USD'].map(item => <MenuItem key={item} value={item}>{item}</MenuItem>)}</CustomTextField>} />
             {text('exchange_rate', h.exchangeRate, { required: true, type: 'number', inputProps: { min: 0, step: '0.0001' } })}
             {text('extend_fee', h.extendFee, { type: 'number', inputProps: { min: 0, step: '0.01' } })}
-            {select('status_id', h.status, formOptions.options.CONTRACT_STATUS || [])}
+            {text('note', h.note, { multiline: true, minRows: 3, className: 'md:!col-span-12' })}
           </div>
         </Section>
-        <Section title={h.notes}>{text('note', h.note, { multiline: true, minRows: 3, className: 'is-full' })}</Section>
         <div className='form-surface-actions -mx-5 -mb-5 mt-auto flex justify-end gap-3 px-5 pt-5'>
           <Button variant='tonal' color='secondary' onClick={onClose} disabled={isSubmitting}>{h.cancel}</Button>
           <Button type='submit' variant='contained' disabled={isSubmitting || !serviceType || grandTotal <= 0}><LoadingButtonContent loading={isSubmitting} loadingLabel={h.saving}>{h.save}</LoadingButtonContent></Button>

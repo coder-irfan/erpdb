@@ -48,7 +48,14 @@ export const createContractSchema = customMessages => {
     template_id: pipe(string(messages.required), trim(), nonEmpty(messages.required)),
     contract_duration: optional(pipe(string(), trim()), ''),
     legal_clause_ids: optional(array(pipe(string(), trim(), nonEmpty(messages.required))), []),
-    total_amount: pipe(string(messages.amountInvalid), trim(), regex(POSITIVE_NUMBER_PATTERN, messages.amountInvalid)),
+
+    // Service contracts with itemized pricing calculate this server-side.
+    // Other contract forms still receive the same amount validation in their
+    // preparation step before they can be saved.
+    total_amount: optional(
+      union([literal(''), pipe(string(messages.amountInvalid), trim(), regex(POSITIVE_NUMBER_PATTERN, messages.amountInvalid))]),
+      ''
+    ),
     currency: picklist(['AFN', 'USD'], messages.required),
     exchange_rate: pipe(
       string(messages.exchangeRateInvalid),

@@ -123,7 +123,7 @@ const ClientFormDrawer = ({ open, client, staff, countries = [], locale, diction
         </IconButton>
       </div>
       <form onSubmit={handleSubmit(submit)} className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' noValidate>
-        <FormSectionCards labels={[dictionary.tabs.overview, dictionary.tabs.relationships]}>
+        <FormSectionCards labels={[dictionary.tabs.overview]}>
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             {field('company_name', dictionary.fields.company)}
             {field('primary_contact_name', dictionary.fields.contact)}
@@ -185,8 +185,8 @@ const ClientFormDrawer = ({ open, client, staff, countries = [], locale, diction
                 />
               )}
             />
+            {field('notes', dictionary.fields.notes, { multiline: true, minRows: 3, className: 'md:!col-span-12' })}
           </div>
-          {field('notes', dictionary.fields.notes, { multiline: true, minRows: 3 })}
         </FormSectionCards>
         <div className='form-surface-actions -mx-5 -mb-5 mt-auto flex justify-end gap-3 px-5 pt-5'>
           <Button variant='tonal' color='secondary' onClick={onClose} disabled={isSubmitting}>

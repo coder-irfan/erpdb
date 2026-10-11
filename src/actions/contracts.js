@@ -187,6 +187,13 @@ const normalizeContract = (contract, durationOptions = new Map()) => ({
     : null
 })
 
+const localizeContractStatus = (contract, statusLabels = {}) => ({
+  ...contract,
+  status: contract.status
+    ? { ...contract.status, label: statusLabels[contract.status.value] || contract.status.label }
+    : contract.status
+})
+
 const getDurationMap = async contracts => {
   const ids = [...new Set(contracts.map(contract => contract.contract_duration).filter(Boolean))]
 
@@ -409,6 +416,11 @@ const prepareContractData = async (values, translations, currentContract = null)
       if (deliverableCount !== deliverableIds.length) {
         return { success: false, error: translations.validation.invalidOption }
       }
+
+      serviceAmount = serviceMetadata.designItems.reduce(
+        (total, item) => total + item.quantity * item.unitPrice,
+        0
+      )
     } catch (error) {
       return { success: false, error: error.message }
     }
@@ -669,7 +681,7 @@ export const getContracts = async (payload = {}) => {
   const draftWhere = { AND: [summaryScopeWhere, { status: { is: { value: { in: DRAFT_VALUES } } } }] }
 
   try {
-    const statuses = await getContractStatusOptions()
+    const statuses = await getContractStatusOptions(context.translations.statusLabels)
 
     const [totalCount, contracts] = await prisma.$transaction([
         prisma.contract.count({ where }),
@@ -710,7 +722,9 @@ export const getContracts = async (payload = {}) => {
     return {
       success: true,
       data: {
-        contracts: contracts.map(contract => normalizeContract(contract, durationMap)),
+        contracts: contracts.map(contract =>
+          localizeContractStatus(normalizeContract(contract, durationMap), context.translations.statusLabels)
+        ),
         totalCount,
         page,
         totalPages: Math.max(1, Math.ceil(totalCount / limit)),
@@ -787,7 +801,7 @@ export const getExpiringContracts = async (payload = {}) => {
   }
 
   try {
-    const statuses = await getContractStatusOptions()
+    const statuses = await getContractStatusOptions(context.translations.statusLabels)
 
     const [totalCount, contracts, serviceTypes] = await prisma.$transaction([
       prisma.contract.count({ where }),
@@ -827,7 +841,9 @@ export const getExpiringContracts = async (payload = {}) => {
     return {
       success: true,
       data: {
-        contracts: contracts.map(contract => normalizeContract(contract, durationMap)),
+        contracts: contracts.map(contract =>
+          localizeContractStatus(normalizeContract(contract, durationMap), context.translations.statusLabels)
+        ),
         totalCount,
         page,
         totalPages: Math.max(1, Math.ceil(totalCount / limit)),
@@ -923,7 +939,7 @@ export const getContractFormOptions = async (payload = {}) => {
           select: { id: true, label: true, value: true, description: true, is_default: true, sort_order: true },
           orderBy: [{ sort_order: 'asc' }, { label: 'asc' }]
         }),
-        getContractStatusOptions(),
+        getContractStatusOptions(context.translations.statusLabels),
         getCompanySetupRecord()
       ])
 
@@ -993,7 +1009,11 @@ export const getContractDetail = async (id, payload = {}) => {
     if (!contract) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
 
     const durationMap = await getDurationMap([contract])
-    const normalized = normalizeContract(contract, durationMap)
+
+    const normalized = localizeContractStatus(
+      normalizeContract(contract, durationMap),
+      context.translations.statusLabels
+    )
 
     return {
       success: true,

@@ -3039,6 +3039,12 @@
       "draft": "Draft / Pending",
       "expired": "Expired"
     },
+    "statusLabels": {
+      "DRAFT": "Draft",
+      "ACTIVE": "Active",
+      "EXPIRED": "Expired",
+      "TERMINATED": "Terminated"
+    },
     "filters": {
       "search": "Search",
       "searchPlaceholder": "Search number, client, or title",
