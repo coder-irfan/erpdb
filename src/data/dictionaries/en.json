@@ -723,13 +723,21 @@
       "checkOut": "Check-Out",
       "hours": "Hours Worked",
       "project": "Linked Project",
+      "late": "Late",
       "notes": "Notes",
       "email": "Email"
     },
     "status": {
       "PRESENT": "Present",
       "ABSENT": "Absent",
-      "LEAVE": "Leave"
+      "LEAVE": "Leave",
+      "LEAVE_PAID": "Paid Leave",
+      "LEAVE_UNPAID": "Unpaid Leave"
+    },
+    "lateness": {
+      "onTime": "On time",
+      "minutes": "{count} min late",
+      "hoursMinutes": "{hours} hr {minutes} min late"
     },
     "filters": {
       "search": "Search Staff",

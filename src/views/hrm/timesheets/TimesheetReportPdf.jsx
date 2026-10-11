@@ -3,6 +3,7 @@
 import { Document, Font, Image, Page, PDFDownloadLink, PDFViewer, StyleSheet, Text, View } from '@react-pdf/renderer'
 
 import { getPdfBranding } from '@/utils/pdfBranding'
+import { formatStatusLabel } from '@/utils/formatStatusLabel'
 
 const RTL_LOCALES = new Set(['fa', 'ps'])
 const DATE_LOCALES = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
@@ -169,7 +170,7 @@ export default function TimesheetReportPdf({
     {
       width: '15%',
       label: dictionary.fields.status,
-      value: record => dictionary.status[record.status] || record.status
+      value: record => formatStatusLabel(record.status, dictionary.status[record.status])
     },
     {
       width: '15%',

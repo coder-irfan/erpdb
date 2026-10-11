@@ -160,6 +160,7 @@ const TextFieldStyled = styled(TextField)(({ theme }) => ({
     // lineHeight: 1.5,
     minHeight: 'unset !important',
     lineHeight: '1.4375em',
+    fontSize: '0.875rem',
     '&.MuiInputBase-input': {
       paddingInlineEnd: '32px !important',
       color: 'rgb(var(--mui-palette-text-primaryChannel) / 0.78)'
@@ -196,7 +197,8 @@ const TextFieldStyled = styled(TextField)(({ theme }) => ({
     paddingBlock: '5.55px',
     '& .MuiAutocomplete-input': {
       paddingInline: '8px !important',
-      paddingBlock: '5.25px !important'
+      paddingBlock: '5.25px !important',
+      fontSize: '0.875rem'
     },
     '& .MuiAutocomplete-endAdornment': {
       top: 'calc(50% - 12px)'
@@ -206,7 +208,8 @@ const TextFieldStyled = styled(TextField)(({ theme }) => ({
     paddingBlock: '4.75px !important',
     paddingInlineStart: '10px',
     '& .MuiAutocomplete-input': {
-      paddingInline: '3px !important'
+      paddingInline: '3px !important',
+      fontSize: '0.875rem'
     }
   },
   '& .MuiAutocomplete-inputRoot': {

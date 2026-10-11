@@ -74,6 +74,7 @@ const TimePickerInput = forwardRef(function TimePickerInput(
     inputProps,
     slotProps,
     placeholder = 'HH:MM',
+    minuteStep = 1,
     locale: _locale,
     size: _size,
     sx: _sx,
@@ -158,6 +159,7 @@ const TimePickerInput = forwardRef(function TimePickerInput(
   }
 
   const nativeProps = { ...slotProps?.htmlInput, ...inputProps }
+  const nativeStep = Number.isFinite(Number(minuteStep)) && Number(minuteStep) > 0 ? Number(minuteStep) * 60 : 60
 
   return (
     <div className={`block min-w-0 ${className}`}>
@@ -216,7 +218,7 @@ const TimePickerInput = forwardRef(function TimePickerInput(
           tabIndex={-1}
           value={normalizeTime(value)}
           disabled={disabled}
-          step={nativeProps.step || 60}
+          step={nativeProps.step || nativeStep}
           onChange={event => {
             if (!event?.target) return
 

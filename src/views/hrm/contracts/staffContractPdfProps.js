@@ -1,4 +1,5 @@
 import { getDateRangeDuration } from '@/utils/contractDuration'
+import { utcDateKey } from '@/utils/utcDate'
 
 const DATE_LOCALES = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
 const EMPTY_VALUE = '—'
@@ -17,7 +18,7 @@ const formatDate = (value, locale) => {
 const formatDuration = (startDate, endDate, locale, labels = {}) => {
   if (!startDate || !endDate) return labels.openEnded || EMPTY_VALUE
 
-  const duration = getDateRangeDuration(startDate, endDate)
+  const duration = getDateRangeDuration(utcDateKey(startDate), utcDateKey(endDate))
 
   if (!duration?.isValid) return EMPTY_VALUE
 
@@ -142,8 +143,6 @@ export const buildStaffContractPdfProps = ({ contract, setup = {}, locale = 'en'
     letterheadUrl: resolveLetterheadUrl(setup),
     pageSize: normalizePageSize(setup.document_page_size || setup.page_size || setup.pageSize),
     companyInfo: {
-      // getCompanySetupRecord supplies company_logo; branding remains a resilient fallback for legacy setup records.
-      logoUrl: resolveLogoUrl(setup.company_logo || setup.lightLogoUrl || setup.logoUrl || null),
       name: setup.company_name,
       primaryColor: setup.primaryColorLight,
       secondaryColor: setup.secondaryColorLight
@@ -158,6 +157,7 @@ export const buildStaffContractPdfProps = ({ contract, setup = {}, locale = 'en'
         { label: print.phone || 'Phone', value: textValue(staff.phone) }
       ]
     },
+    showTitleLogo: false,
     metadataGrid: [
       { label: print.contractType || 'Contract Type', value: textValue(contract.contract_type?.label) },
       { label: print.duration || 'Duration', value: formatDuration(contract.start_date, contract.end_date, locale, print) },

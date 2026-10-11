@@ -1237,6 +1237,11 @@ table td {
     font-size: 16px !important;
   }
 
+  /* Selects are not editable on iOS, so they can remain compact without reintroducing focus zoom. */
+  .MuiSelect-select {
+    font-size: 14px !important;
+  }
+
   /* Keep form fields compact on phones everywhere, not only inside a drawer. */
   .MuiInputBase-root:not(.MuiInputBase-multiline),
   .MuiPickersInputBase-root {

@@ -723,13 +723,21 @@
       "checkOut": "خروج",
       "hours": "ساعات کاری",
       "project": "پروژه مرتبط",
+      "late": "تأخیر",
       "notes": "یادداشت",
       "email": "ایمیل"
     },
     "status": {
       "PRESENT": "حاضر",
       "ABSENT": "غایب",
-      "LEAVE": "رخصتی"
+      "LEAVE": "رخصتی",
+      "LEAVE_PAID": "رخصتی با معاش",
+      "LEAVE_UNPAID": "رخصتی بدون معاش"
+    },
+    "lateness": {
+      "onTime": "به‌موقع",
+      "minutes": "{count} دقیقه تأخیر",
+      "hoursMinutes": "{hours} ساعت و {minutes} دقیقه تأخیر"
     },
     "filters": {
       "search": "جستجوی کارمند",

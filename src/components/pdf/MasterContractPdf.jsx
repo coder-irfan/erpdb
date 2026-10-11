@@ -342,6 +342,7 @@ const termText = term => (typeof term === 'string' ? term : asText(term?.text))
 
 export default function MasterContractPdf({
   documentTitle = 'Contract',
+  showTitleLogo = true,
   contractCode,
   issueDate,
   description,
@@ -426,7 +427,7 @@ export default function MasterContractPdf({
             wrap={false}
           >
             <View style={[styles.titleIdentity, rowDirectionStyle]}>
-              <Image src={branding.logoUrl} style={styles.titleLogo} />
+              {showTitleLogo && branding.logoUrl ? <Image src={branding.logoUrl} style={styles.titleLogo} /> : null}
               <Text style={[styles.documentTitle, { fontSize: 12 * density.fontScale, color: branding.primary }]}>
                 {documentTitle}
               </Text>

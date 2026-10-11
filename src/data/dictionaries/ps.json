@@ -723,13 +723,21 @@
       "checkOut": "وتل",
       "hours": "کاري ساعتونه",
       "project": "تړلې پروژه",
+      "late": "ناوخته",
       "notes": "یادښتونه",
       "email": "برېښنالیک"
     },
     "status": {
       "PRESENT": "حاضر",
       "ABSENT": "غیر حاضر",
-      "LEAVE": "رخصتي"
+      "LEAVE": "رخصتي",
+      "LEAVE_PAID": "له معاش سره رخصتي",
+      "LEAVE_UNPAID": "بې معاشه رخصتي"
+    },
+    "lateness": {
+      "onTime": "پر وخت",
+      "minutes": "{count} دقیقې ناوخته",
+      "hoursMinutes": "{hours} ساعت او {minutes} دقیقې ناوخته"
     },
     "filters": {
       "search": "د کارکوونکي لټون",

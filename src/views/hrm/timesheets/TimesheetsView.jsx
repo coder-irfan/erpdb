@@ -24,6 +24,7 @@ import NativeDateTimeInput from '@/components/inputs/NativeDateTimeInput'
 import TableSkeletonRows from '@/components/table/TableSkeletonRows'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
 import { formatStatusLabel } from '@/utils/formatStatusLabel'
+import { formatAttendanceLateness } from '@/utils/attendanceLateness'
 import { EMPTY_TABLE_CELL, formatTableCellValue } from '@/libs/tableCell'
 
 import AttendanceDrawer from './AttendanceDrawer'
@@ -161,6 +162,18 @@ const TimesheetsView = ({
   }
 
   const attendanceBlocked = loading || effectiveGuard.blocked
+
+  const renderCheckIn = record => {
+    const value = formatTableCellValue(record.check_in_time)
+
+    if (!record.check_in_time) return value
+
+    return (
+      <Tooltip title={`${dictionary.fields.late}: ${formatAttendanceLateness(record.check_in_time, defaultWorkHours.start, dictionary.lateness)}`} arrow>
+        <span className='cursor-help'>{value}</span>
+      </Tooltip>
+    )
+  }
 
   const attendanceBlockedMessage = data.guard?.isFuture
     ? dictionary.messages.futureDateBlocked
@@ -366,26 +379,30 @@ const TimesheetsView = ({
                 changeDate(initialDate)
               }}
             >
-              <div className='flex items-end gap-2'>
+              <div className='flex min-is-0 items-end gap-1.5'>
                 <Tooltip title={dictionary.date.previous}>
                   <IconButton
+                    className='shrink-0'
                     aria-label={dictionary.date.previous}
                     onClick={() => changeDate(shiftDate(selectedDate, -1))}
                   >
                     <i className='tabler-chevron-left' />
                   </IconButton>
                 </Tooltip>
-                <NativeDateTimeInput
-                  locale={locale}
-                  label={dictionary.date.date}
-                  value={selectedDate}
-                  className='is-full'
-                  inputProps={{ max: initialDate }}
-                  slotProps={{ htmlInput: { max: initialDate }, inputLabel: { shrink: true } }}
-                  onChange={event => changeDate(event.target.value)}
-                />
+                <div className='min-is-0 flex-1'>
+                  <NativeDateTimeInput
+                    locale={locale}
+                    label={dictionary.date.date}
+                    value={selectedDate}
+                    className='is-full'
+                    inputProps={{ max: initialDate }}
+                    slotProps={{ htmlInput: { max: initialDate }, inputLabel: { shrink: true } }}
+                    onChange={event => changeDate(event.target.value)}
+                  />
+                </div>
                 <Tooltip title={dictionary.date.next}>
                   <IconButton
+                    className='shrink-0'
                     aria-label={dictionary.date.next}
                     disabled={selectedDate >= initialDate}
                     onClick={() => changeDate(shiftDate(selectedDate, 1))}
@@ -511,7 +528,7 @@ const TimesheetsView = ({
             {
               id: 'check-in',
               label: dictionary.fields.checkIn,
-              render: record => formatTableCellValue(record.check_in_time)
+              render: renderCheckIn
             },
             {
               id: 'check-out',
@@ -544,10 +561,10 @@ const TimesheetsView = ({
               <thead>
                 <tr>
                   <th>{dictionary.fields.staff}</th>
-                  <th>{dictionary.fields.status}</th>
                   <th>{dictionary.fields.checkIn}</th>
                   <th>{dictionary.fields.checkOut}</th>
                   <th>{dictionary.fields.hours}</th>
+                  <th>{dictionary.fields.status}</th>
                   <th className='no-print text-end'>{dictionary.table.actions}</th>
                 </tr>
               </thead>
@@ -585,6 +602,13 @@ const TimesheetsView = ({
                           </div>
                         </div>
                       </td>
+                      <td>{renderCheckIn(record)}</td>
+                      <td>{formatTableCellValue(record.check_out_time)}</td>
+                      <td>
+                        {record.hours_worked
+                          ? `${Number(record.hours_worked).toFixed(2)} ${dictionary.hoursShort}`
+                          : EMPTY_TABLE_CELL}
+                      </td>
                       <td>
                         <Chip
                           size='small'
@@ -592,13 +616,6 @@ const TimesheetsView = ({
                           color={getStatusBadgeColor(record.status)}
                           label={formatStatusLabel(record.status, dictionary.status[record.status])}
                         />
-                      </td>
-                      <td>{formatTableCellValue(record.check_in_time)}</td>
-                      <td>{formatTableCellValue(record.check_out_time)}</td>
-                      <td>
-                        {record.hours_worked
-                          ? `${Number(record.hours_worked).toFixed(2)} ${dictionary.hoursShort}`
-                          : EMPTY_TABLE_CELL}
                       </td>
                       <td className='no-print text-end'>{renderRecordActions(record)}</td>
                     </tr>
@@ -641,6 +658,7 @@ const TimesheetsView = ({
         open={Boolean(viewingRecord)}
         record={viewingRecord}
         dictionary={dictionary}
+        workStartTime={defaultWorkHours.start}
         onClose={() => setViewingRecord(null)}
       />
       <ConfirmationDeleteModal

@@ -38,6 +38,7 @@ const menu = skin => ({
         paddingBlock: theme.spacing(1.5),
         gap: theme.spacing(2),
         color: 'var(--mui-palette-text-primary)',
+        fontSize: '0.875rem',
         marginInline: theme.spacing(2),
         borderRadius: 'var(--mui-shape-borderRadius)',
         '& i, & svg': {

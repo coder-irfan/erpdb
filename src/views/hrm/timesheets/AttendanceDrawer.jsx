@@ -16,7 +16,7 @@ import { toast } from 'sonner'
 import CustomTextField from '@core/components/mui/TextField'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
 import FormModal from '@/components/dialogs/FormModal'
-import TimePickerInput from '@/components/inputs/TimePickerInput'
+import NativeDateTimeInput from '@/components/inputs/NativeDateTimeInput'
 import { EMPTY_TABLE_CELL } from '@/libs/tableCell'
 
 const getEntries = (attendanceStaff, defaultWorkHours) =>
@@ -24,6 +24,7 @@ const getEntries = (attendanceStaff, defaultWorkHours) =>
     staff_id: staff.id,
     full_name: staff.full_name,
     position: staff.position,
+    has_record: Boolean(staff.record),
     locked: Boolean(staff.record?.leave_request_id || staff.record?.leave_id),
     status: staff.record?.status || (staff.record?.leave_request_id || staff.record?.leave_id ? 'LEAVE' : 'PRESENT'),
     check_in_time: staff.record?.check_in_time || defaultWorkHours.start,
@@ -103,6 +104,7 @@ const AttendanceDrawer = ({
 
   const editableEntries = entries.filter(entry => !entry.locked)
   const controlsDisabled = saving || guard.blocked
+  const attendanceComplete = entries.length > 0 && entries.every(entry => entry.has_record)
 
   const statusSummary = useMemo(
     () =>
@@ -197,6 +199,11 @@ const AttendanceDrawer = ({
         <div className='flex flex-col gap-6 px-4 pb-4 sm:px-6'>
           <div className='space-y-4 pt-5 sm:px-0'>
             {blockedMessage && <Alert severity='warning'>{blockedMessage}</Alert>}
+            {attendanceComplete && (
+              <Alert severity='success' icon={<i className='tabler-circle-check' />}>
+                <strong>{dictionary.drawer.completeTitle}.</strong> {dictionary.drawer.completeDescription}
+              </Alert>
+            )}
             <CustomTextField
               fullWidth
               size='small'
@@ -273,22 +280,26 @@ const AttendanceDrawer = ({
 
                   <div className='mt-4 border-bs border-divider pt-4'>
                     {showTimes ? (
-                      <div className='grid min-is-0 grid-cols-12 gap-3 [&>*]:col-span-12 md:[&>*]:col-span-6'>
-                        <TimePickerInput
+                      <div className='grid min-is-0 grid-cols-2 items-end gap-3 [&>*]:min-is-0'>
+                        <NativeDateTimeInput
+                          mode='time'
                           locale={locale}
                           size='small'
                           label={dictionary.fields.checkIn}
-                          className='[&>div]:h-10'
+                          className='min-is-0 [&>div]:h-10'
+                          minuteStep={1}
                           value={entry.check_in_time}
                           disabled={rowDisabled}
                           slotProps={{ inputLabel: { shrink: true } }}
                           onChange={event => updateEntry(entry.staff_id, { check_in_time: event.target.value })}
                         />
-                        <TimePickerInput
+                        <NativeDateTimeInput
+                          mode='time'
                           locale={locale}
                           size='small'
                           label={dictionary.fields.checkOut}
-                          className='[&>div]:h-10'
+                          className='min-is-0 [&>div]:h-10'
+                          minuteStep={1}
                           value={entry.check_out_time}
                           disabled={rowDisabled}
                           slotProps={{ inputLabel: { shrink: true } }}
