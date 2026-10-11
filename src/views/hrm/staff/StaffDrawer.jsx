@@ -69,9 +69,6 @@ const getFormValues = (staff, baseCurrency) => {
   }
 }
 
-// FormSectionCards renders the heading; this component only marks section boundaries.
-const SectionTitle = ({ children }) => children
-
 const StaffDrawer = ({ open, staff, locale, dictionary, baseCurrency, onClose, onSaved }) => {
   const [positionOptions, setPositionOptions] = useState([])
   const [positionsLoading, setPositionsLoading] = useState(false)
@@ -180,7 +177,6 @@ const StaffDrawer = ({ open, staff, locale, dictionary, baseCurrency, onClose, o
               dictionary.sections.profileImage
             ]}
           >
-            <SectionTitle>{dictionary.sections.personal}</SectionTitle>
             <div className='grid grid-cols-12 gap-5'>
               <CustomTextField
                 className='col-span-12 md:col-span-4'
@@ -235,7 +231,6 @@ const StaffDrawer = ({ open, staff, locale, dictionary, baseCurrency, onClose, o
               />
             </div>
 
-            <SectionTitle>{dictionary.sections.employment}</SectionTitle>
             <div className='grid grid-cols-12 gap-5'>
               <div className='col-span-12 md:col-span-4'>
                 <Controller
@@ -343,7 +338,6 @@ const StaffDrawer = ({ open, staff, locale, dictionary, baseCurrency, onClose, o
               </div>
             </div>
 
-            <SectionTitle>{dictionary.sections.guarantor}</SectionTitle>
             <div className='grid grid-cols-12 gap-5 [&>*]:col-span-12 md:[&>*]:col-span-4'>
               <CustomTextField fullWidth label={dictionary.fields.guarantorName} {...fieldProps('guarantor_name')} />
               <CustomTextField fullWidth label={dictionary.fields.guarantorPhone} {...fieldProps('guarantor_phone')} />
@@ -354,12 +348,11 @@ const StaffDrawer = ({ open, staff, locale, dictionary, baseCurrency, onClose, o
               />
             </div>
 
-            <SectionTitle>{dictionary.sections.profileImage}</SectionTitle>
             <Controller
               name='profile_image'
               control={control}
               render={({ field }) => (
-                <div className='max-is-[560px] rounded-xl border border-divider/70 bg-actionHover/40 p-3 sm:p-4'>
+                <div className='w-full rounded-xl border border-divider/70 bg-actionHover/40 p-3 sm:p-4'>
                   <FileUpload
                     compact
                     accept={PROFILE_IMAGE_ACCEPT}
