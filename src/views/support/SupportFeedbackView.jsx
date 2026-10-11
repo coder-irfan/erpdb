@@ -137,7 +137,7 @@ const QuickContactCard = ({ dictionary }) => {
           <img
             src={mode === 'dark' ? '/images/asantech-logo-white.svg' : '/images/asantech-logo.svg'}
             alt='Asantech'
-            className='w-20 h-auto shrink-0 object-contain'
+            className='w-24 h-auto shrink-0 object-contain md:w-28'
           />
         </div>
 

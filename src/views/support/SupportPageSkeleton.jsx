@@ -56,7 +56,7 @@ const SupportPageSkeleton = ({ label = 'Loading support form...' }) => (
                 <Skeleton width={150} height={28} animation='wave' />
                 <Skeleton width={120} height={20} animation='wave' />
               </div>
-              <Skeleton variant='rounded' width={64} height={64} animation='wave' className='shrink-0' />
+              <Skeleton variant='rounded' width={112} height={48} animation='wave' className='shrink-0' />
             </div>
 
             <div className='flex flex-col gap-3'>
