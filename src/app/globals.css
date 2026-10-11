@@ -1268,6 +1268,19 @@ table td {
     padding-block: 7px !important;
   }
 
+  /* MUI Select applies its own vertical padding, so compact it explicitly on phones. */
+  .MuiSelect-select.MuiInputBase-input,
+  .MuiNativeSelect-select.MuiInputBase-input {
+    min-block-size: 0 !important;
+    padding-block: 5px !important;
+    line-height: 1.25rem !important;
+  }
+
+  .MuiInputBase-root:has(.MuiSelect-select),
+  .MuiInputBase-root:has(.MuiNativeSelect-select) {
+    min-block-size: 36px;
+  }
+
   .MuiDrawer-paper .MuiButton-root,
   .MuiDialog-paper .MuiButton-root {
     min-block-size: 44px;

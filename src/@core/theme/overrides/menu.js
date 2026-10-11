@@ -65,11 +65,12 @@ const menu = skin => ({
           opacity: 0.45
         },
         [theme.breakpoints.down('md')]: {
-          minHeight: 36,
-          paddingBlock: theme.spacing(0.75),
-          paddingInline: theme.spacing(2),
+          minHeight: 32,
+          paddingBlock: theme.spacing(0.5),
+          paddingInline: theme.spacing(1.5),
           gap: theme.spacing(1),
-          '&:not(:last-of-type)': { marginBlockEnd: theme.spacing(0.25) },
+          marginInline: theme.spacing(1),
+          '&:not(:last-of-type)': { marginBlockEnd: theme.spacing(0.125) },
           fontSize: theme.typography.caption.fontSize,
           '& i, & svg': { fontSize: '1rem' }
         }

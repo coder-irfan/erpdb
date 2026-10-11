@@ -71,6 +71,15 @@ const autocomplete = skin => ({
         },
         '& .MuiAutocomplete-option.Mui-focusVisible': {
           backgroundColor: 'var(--mui-palette-action-hover)'
+        },
+        [theme.breakpoints.down('md')]: {
+          '& .MuiAutocomplete-option': {
+            minHeight: 32,
+            paddingBlock: theme.spacing(0.5),
+            marginInline: theme.spacing(1),
+            marginBlock: theme.spacing(0.125),
+            fontSize: theme.typography.caption.fontSize
+          }
         }
       })
     }

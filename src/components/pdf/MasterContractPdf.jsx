@@ -419,9 +419,7 @@ export default function MasterContractPdf({
               styles.titleBand,
               directionStyle,
               {
-                marginBottom: density.sectionMargin + 4,
-                marginLeft: -(density.paddingHorizontal - 10),
-                marginRight: -(density.paddingHorizontal - 10)
+                marginBottom: density.sectionMargin + 4
               }
             ]}
             wrap={false}
@@ -433,7 +431,7 @@ export default function MasterContractPdf({
               </Text>
             </View>
             {(contractCode || issueDate) && (
-              <Text style={styles.documentMeta}>
+              <Text style={[styles.documentMeta, { fontSize: 8 * density.fontScale }]}>
                 {[contractCode && `${copy.code}: ${contractCode}`, issueDate && `${copy.issued}: ${issueDate}`]
                   .filter(Boolean)
                   .join('  |  ')}
