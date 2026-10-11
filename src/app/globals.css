@@ -1150,20 +1150,31 @@ table td {
   }
 }
 
-/* Option-management forms use the standard small dialog canvas and a distinct form surface. */
-.MuiDialog-paper.options-compact-form {
-  inline-size: min(600px, calc(100% - 32px)) !important;
-  max-inline-size: 600px !important;
+/* Option-management forms use an inset surface rather than attaching their field area to the dialog edges. */
+.MuiDialog-paper:is(.options-compact-form, .options-form-surface):is(.form-dialog-paper, :has(form)):not(
+    .confirmation-dialog
+  ):not(.form-modal-paper)
+  > .MuiDialogContent-root,
+.MuiDialog-paper:is(.options-compact-form, .options-form-surface):is(.form-dialog-paper, :has(form)):not(
+    .confirmation-dialog
+  ):not(.form-modal-paper)
+  > form
+  > .MuiDialogContent-root {
+  background-color: var(--mui-palette-action-hover);
+  margin: 1rem 1.25rem;
+  padding: 1.25rem !important;
+  border: 0 !important;
+  border-radius: 0.75rem;
 }
 
-.MuiDialog-paper.options-compact-form > .MuiDialogContent-root,
-.MuiDialog-paper.options-compact-form > form > .MuiDialogContent-root {
-  background-color: var(--mui-palette-action-hover);
-}
-
-.MuiDialog-paper.options-form-surface > .MuiDialogContent-root,
-.MuiDialog-paper.options-form-surface > form > .MuiDialogContent-root {
-  background-color: var(--mui-palette-action-hover);
+@media (min-width: 768px) {
+  /* This repeats the native-dialog selector so it wins over the shared 896px canvas rule. */
+  .MuiDialog-paper.options-compact-form:is(.form-dialog-paper, :has(form)):not(.confirmation-dialog):not(
+      .form-modal-paper
+    ) {
+    inline-size: min(600px, calc(100% - 32px)) !important;
+    max-inline-size: 600px !important;
+  }
 }
 
 .MuiDialog-paper.options-compact-form > .MuiDialogContent-root > *,
