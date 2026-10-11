@@ -491,7 +491,9 @@ const GraphicDesignContractDrawer = ({
               inputProps: { min: 0, step: '0.0001' }
             })}
             {text('extend_fee', g.extendFee, { type: 'number', inputProps: { min: 0, step: '0.01' } })}
-            {text('note', g.note, { multiline: true, minRows: 3, className: 'md:!col-span-12' })}
+            <div className='md:!col-span-12'>
+              {text('note', g.note, { multiline: true, minRows: 3 })}
+            </div>
           </div>
         </Section>
         <div className='form-surface-actions -mx-5 -mb-5 mt-auto flex justify-end gap-3 px-5 pt-5'>

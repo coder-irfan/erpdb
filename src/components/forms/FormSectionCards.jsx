@@ -1,5 +1,10 @@
 import { Children } from 'react'
 
+// A stable marker component lets callers explicitly split one form into cards.
+export function FormSectionTitle({ children }) {
+  return children
+}
+
 const splitIntoSections = (children, labels) => {
   const initialItems = Children.toArray(children)
 
@@ -11,7 +16,7 @@ const splitIntoSections = (children, labels) => {
   let currentSection = null
 
   items.forEach(item => {
-    if (item?.type?.name === 'SectionTitle') {
+    if (item?.type === FormSectionTitle || item?.type?.name === 'SectionTitle') {
       if (currentSection) titledSections.push(currentSection)
       currentSection = { label: item.props.children, items: [] }
 
