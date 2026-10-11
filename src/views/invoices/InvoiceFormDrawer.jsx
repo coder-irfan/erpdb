@@ -25,6 +25,7 @@ import { convertToBaseCurrency, formatCurrency, toFiniteNumber } from '@/utils/f
 
 const REQUIRED_FIELDS = new Set(['amount', 'exchange_rate', 'issued_date', 'due_date'])
 const EMPTY_ITEM = { description: '', quantity: '1', unit_price: '' }
+const SectionTitle = ({ children }) => children
 
 const EMPTY_CLIENT = {
   company_name: '',
@@ -293,6 +294,30 @@ const InvoiceFormDrawer = ({
 
   const submitDisabled = isSubmitting || (isDirect ? !selectedClientId && !quickAddClient : !selectedClientId)
 
+  const statusField = className => (
+    <Controller
+      name='status_id'
+      control={control}
+      render={({ field: statusField }) => (
+        <CustomTextField
+          {...statusField}
+          select
+          required
+          className={className}
+          disabled={hasPayments}
+          value={statusField.value || defaultStatus(options.statuses)}
+          label={dictionary.fields.status}
+          error={Boolean(errors.status_id)}
+          helperText={errors.status_id?.message}
+        >
+          {options.statuses
+            .filter(status => !['PAID', 'PARTIALLY_PAID'].includes(status.value) || status.id === invoice?.status_id)
+            .map(status => <MenuItem key={status.id} value={status.id}>{dictionary.statusLabels?.[status.value] || status.label}</MenuItem>)}
+        </CustomTextField>
+      )}
+    />
+  )
+
   return (
     <FormModal size='4xl' open={open} onClose={isSubmitting ? undefined : onClose}>
       <div className='form-surface-header flex items-start justify-between gap-4 border-be border-divider p-5'>
@@ -316,11 +341,9 @@ const InvoiceFormDrawer = ({
       </div>
       <form onSubmit={handleSubmit(submit)} className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' noValidate>
         <FormSectionCards
-          labels={[
-            dictionary.tabs?.general || 'Invoice information',
-            dictionary.tabs?.financial || 'Amounts and status'
-          ]}
+          labels={[dictionary.tabs?.general || 'Invoice information']}
         >
+          <SectionTitle>{dictionary.tabs?.general || 'Invoice information'}</SectionTitle>
           {isDirect ? (
             <div className='col-span-12 flex flex-col gap-3'>
               <Controller
@@ -429,7 +452,7 @@ const InvoiceFormDrawer = ({
               )}
             </div>
           ) : (
-            <div className='col-span-12 grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+            <div className='col-span-12 grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
               <Controller
                 name='contract_id'
                 control={control}
@@ -464,9 +487,19 @@ const InvoiceFormDrawer = ({
                 value={client?.company_name || ''}
                 disabled
               />
+              {statusField()}
             </div>
           )}
 
+          {isDirect && (
+            <div className='col-span-12 grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
+              <Controller name='currency' control={control} render={({ field: currencyField }) => <CustomTextField {...currencyField} select required disabled={hasPayments} value={currencyField.value || options.baseCurrency || 'AFN'} label={dictionary.fields.currency} error={Boolean(errors.currency)} helperText={errors.currency?.message}><MenuItem value='AFN'>AFN</MenuItem><MenuItem value='USD'>USD</MenuItem></CustomTextField>} />
+              {field('exchange_rate', dictionary.fields.exchangeRate, { type: 'number', disabled: hasPayments, inputProps: { min: 0, step: '0.0001' } })}
+              {statusField()}
+            </div>
+          )}
+
+          {isDirect && <SectionTitle>{dictionary.tabs?.services || dictionary.direct.services}</SectionTitle>}
           {isDirect && (
             <div className='col-span-12 flex flex-col gap-3'>
               <div className='flex flex-wrap items-center justify-between gap-2'>
@@ -484,7 +517,25 @@ const InvoiceFormDrawer = ({
                   </Button>
                 )}
               </div>
-              <div className='flex flex-col gap-3'>
+              <div className='hidden overflow-x-auto rounded border border-divider md:block'>
+                <table className='w-full table-fixed'>
+                  <colgroup><col className='w-[44%]' /><col className='w-[14%]' /><col className='w-[18%]' /><col className='w-[18%]' /><col className='w-[6%]' /></colgroup>
+                  <thead className='bg-actionHover text-start text-sm'><tr><th className='p-3'>{dictionary.direct.serviceName}</th><th className='p-3'>{dictionary.direct.quantity}</th><th className='p-3'>{dictionary.direct.unitPrice}</th><th className='p-3 text-end'>{dictionary.direct.rowTotal}</th><th /></tr></thead>
+                  <tbody>{itemFields.map((item, index) => {
+                    const row = watchedItems[index] || EMPTY_ITEM
+                    const rowTotal = toFiniteNumber(row.quantity) * toFiniteNumber(row.unit_price)
+
+                    return <tr key={item.id} className='border-bs border-divider'>
+                      <td className='p-2'><Controller name={`items.${index}.description`} control={control} render={({ field: itemField }) => <CustomTextField {...itemField} required disabled={hasPayments} value={itemField.value || ''} label={dictionary.direct.serviceName} error={Boolean(errors.items?.[index]?.description)} helperText={errors.items?.[index]?.description?.message} />} /></td>
+                      <td className='p-2'><Controller name={`items.${index}.quantity`} control={control} render={({ field: itemField }) => <CustomTextField {...itemField} required disabled={hasPayments} type='number' value={itemField.value || ''} label={dictionary.direct.quantity} inputProps={{ min: 0.01, step: '0.01' }} error={Boolean(errors.items?.[index]?.quantity)} helperText={errors.items?.[index]?.quantity?.message} />} /></td>
+                      <td className='p-2'><Controller name={`items.${index}.unit_price`} control={control} render={({ field: itemField }) => <CustomTextField {...itemField} required disabled={hasPayments} type='number' value={itemField.value || ''} label={dictionary.direct.unitPrice} inputProps={{ min: 0.01, step: '0.01' }} error={Boolean(errors.items?.[index]?.unit_price)} helperText={errors.items?.[index]?.unit_price?.message} />} /></td>
+                      <td className='p-3 text-end font-semibold'>{formatCurrency(rowTotal, locale, currency)}</td>
+                      <td><IconButton color='error' disabled={hasPayments || itemFields.length === 1} aria-label={dictionary.direct.removeService} onClick={() => remove(index)}><i className='tabler-trash' /></IconButton></td>
+                    </tr>
+                  })}</tbody>
+                </table>
+              </div>
+              <div className='flex flex-col gap-3 md:hidden'>
                 {itemFields.map((item, index) => {
                   const row = watchedItems[index] || EMPTY_ITEM
                   const rowTotal = toFiniteNumber(row.quantity) * toFiniteNumber(row.unit_price)
@@ -575,10 +626,18 @@ const InvoiceFormDrawer = ({
               )}
             </div>
           )}
+          {isDirect && (
+            <div className='col-span-12 w-full rounded border border-primary/20 bg-primaryLighter p-4'>
+              <div className='flex justify-between gap-4 py-1'><Typography color='text.secondary'>{dictionary.direct.subtotal}</Typography><Typography className='font-medium'>{formatCurrency(subtotal, locale, currency)}</Typography></div>
+              <div className='mt-2 flex justify-between gap-4 border-bs border-primary/20 pt-3'><Typography variant='subtitle1'>{dictionary.direct.grandTotal}</Typography><Typography variant='h6' color='primary'>{formatCurrency(grandTotal, locale, currency)}</Typography></div>
+              <div className='mt-2 flex justify-between gap-4'><Typography variant='caption' color='text.secondary'>{dictionary.form.baseAmount.replace('{currency}', options.baseCurrency)}</Typography><Typography variant='caption' className='font-semibold'>{formatCurrency(amountBase, locale, options.baseCurrency)}</Typography></div>
+            </div>
+          )}
 
+          <SectionTitle>{isDirect ? dictionary.tabs?.paymentDates : dictionary.tabs?.financial}</SectionTitle>
+          {!isDirect && (
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 sm:[&>*]:col-span-6 md:[&>*]:col-span-4'>
-            {!isDirect &&
-              field('amount', dictionary.fields.amount, {
+            {field('amount', dictionary.fields.amount, {
                 type: 'number',
                 disabled: true,
                 inputProps: { min: 0, step: '0.01' }
@@ -591,7 +650,7 @@ const InvoiceFormDrawer = ({
                   {...currencyField}
                   select
                   required
-                  disabled={hasPayments || !isDirect}
+                  disabled={hasPayments}
                   value={currencyField.value || options.baseCurrency || 'AFN'}
                   label={dictionary.fields.currency}
                   error={Boolean(errors.currency)}
@@ -604,33 +663,13 @@ const InvoiceFormDrawer = ({
             />
             {field('exchange_rate', dictionary.fields.exchangeRate, {
               type: 'number',
-              disabled: hasPayments || !isDirect,
+              disabled: hasPayments,
               inputProps: { min: 0, step: '0.0001' }
             })}
           </div>
+          )}
 
-          {isDirect ? (
-            <div className='col-span-12 w-full rounded border border-primary/20 bg-primaryLighter p-4'>
-              <div className='flex justify-between gap-4 py-1'>
-                <Typography color='text.secondary'>{dictionary.direct.subtotal}</Typography>
-                <Typography className='font-medium'>{formatCurrency(subtotal, locale, currency)}</Typography>
-              </div>
-              <div className='mt-2 flex justify-between gap-4 border-bs border-primary/20 pt-3'>
-                <Typography variant='subtitle1'>{dictionary.direct.grandTotal}</Typography>
-                <Typography variant='h6' color='primary'>
-                  {formatCurrency(grandTotal, locale, currency)}
-                </Typography>
-              </div>
-              <div className='mt-2 flex justify-between gap-4'>
-                <Typography variant='caption' color='text.secondary'>
-                  {dictionary.form.baseAmount.replace('{currency}', options.baseCurrency)}
-                </Typography>
-                <Typography variant='caption' className='font-semibold'>
-                  {formatCurrency(amountBase, locale, options.baseCurrency)}
-                </Typography>
-              </div>
-            </div>
-          ) : (
+          {!isDirect && (
             <div className='rounded border border-primary/20 bg-primaryLighter p-4'>
               <Typography variant='caption' color='text.secondary'>
                 {dictionary.form.baseAmount.replace('{currency}', options.baseCurrency)}
@@ -659,33 +698,6 @@ const InvoiceFormDrawer = ({
               slotProps: { inputLabel: { shrink: true } }
             })}
           </div>
-          <Controller
-            name='status_id'
-            control={control}
-            render={({ field: statusField }) => (
-              <CustomTextField
-                {...statusField}
-                select
-                required
-                className='form-field-full'
-                disabled={hasPayments}
-                value={statusField.value || defaultStatus(options.statuses)}
-                label={dictionary.fields.status}
-                error={Boolean(errors.status_id)}
-                helperText={errors.status_id?.message}
-              >
-                {options.statuses
-                  .filter(
-                    status => !['PAID', 'PARTIALLY_PAID'].includes(status.value) || status.id === invoice?.status_id
-                  )
-                  .map(status => (
-                    <MenuItem key={status.id} value={status.id}>
-                      {status.label}
-                    </MenuItem>
-                  ))}
-              </CustomTextField>
-            )}
-          />
         </FormSectionCards>
         <div className='form-surface-actions -mx-5 -mb-5 mt-auto flex justify-end gap-3 px-5 pt-5'>
           <Button variant='tonal' color='secondary' onClick={onClose} disabled={isSubmitting}>

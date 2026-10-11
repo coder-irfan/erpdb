@@ -3140,18 +3140,18 @@
       "legalClauses": "Additional Clauses (Optional)",
       "linkedLead": "Linked Lead (Optional)",
       "agreementTemplate": "Agreement Template",
-      "existingVendor": "Select Existing Vendor (Optional)",
-      "vendorName": "Third-Party Company / Vendor Name",
-      "vendorRepresentative": "Vendor Representative / Contact Person",
-      "vendorEmail": "Vendor Contact Email",
-      "vendorPhone": "Vendor Contact Phone",
-      "vendorAddress": "Vendor Address",
-      "agreementTitle": "Agreement Title / Subject",
-      "countryJurisdiction": "Country / Jurisdiction",
-      "internalOwner": "Internal Owner / Responsible Lead",
-      "internalOwnerPosition": "Internal Owner Position",
-      "internalOwnerContact": "Internal Owner Contact",
-      "contractAmount": "Contract Amount",
+      "existingVendor": "Existing Vendor",
+      "vendorName": "Vendor",
+      "vendorRepresentative": "Contact",
+      "vendorEmail": "Email",
+      "vendorPhone": "Phone",
+      "vendorAddress": "Address",
+      "agreementTitle": "Title",
+      "countryJurisdiction": "Country",
+      "internalOwner": "Owner",
+      "internalOwnerPosition": "Owner Position",
+      "internalOwnerContact": "Owner Contact",
+      "contractAmount": "Amount",
       "terminationDate": "Termination Date",
       "terminationReason": "Termination Reason"
     },
@@ -3346,6 +3346,7 @@
   },
   "expiringContracts": {
     "searchPlaceholder": "Search title, reference code, or client…", "serviceType": "Service Type", "allServices": "All Services", "statusFilter": "Expiration Status", "allStatuses": "All Statuses", "active": "Active", "expiringSoon": "Expiring Soon", "expired": "Expired",
+    "serviceTypeLabels": { "WEBSITE_DEVELOPMENT": "Website Development", "GRAPHIC_DESIGN": "Graphic Design", "HOSTING_DOMAIN": "Hosting & Domain", "DATABASE": "Database", "OTHER": "Other" },
     "totalExpiring": "Total Expiring (30 Days)", "hostingExpiring": "Expiring Hosting & Domains", "overdueExpired": "Overdue / Expired", "expiringValue": "Expiring Value (Revenue at Risk)",
     "contractTitle": "Contract & Title", "client": "Client", "financials": "Financials", "expirationDays": "Expiration & Days Remaining", "expiration": "Expiration", "renewalTerms": "Renewal Terms", "status": "Status", "changeStatusRenew": "Change Status / Renew", "otherService": "Other", "daysLeft": "{days} days left", "expiresToday": "Expires today", "autoRenew": "Automatic renewal", "manualRenewal": "Manual renewal", "notAvailable": "Not available", "emptyTitle": "No expiring contracts", "emptyDescription": "No contracts are due or overdue within the next 31 days.",
     "pages": "{count} pages", "views": "{count} views", "hostingDomainsSummary": "{hosting} hosting · {domains} domains", "deliverablesSummary": "{count} deliverables"
@@ -3465,7 +3466,8 @@
     "tabs": {
       "general": "Invoice & Client",
       "services": "Services & Items",
-      "financial": "Amounts & Status"
+      "financial": "Amounts",
+      "paymentDates": "Payment Dates"
     },
     "direct": {
       "invoiceDescription": "Create an itemized invoice without a contract.",
@@ -3522,6 +3524,7 @@
     "status": {
       "OVERDUE": "Overdue"
     },
+    "statusLabels": { "UNPAID": "Unpaid", "PARTIALLY_PAID": "Partially Paid", "PAID": "Paid", "CANCELLED": "Cancelled" },
     "actions": {
       "create": "Create Invoice",
       "save": "Save Changes",

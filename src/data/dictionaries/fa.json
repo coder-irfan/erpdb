@@ -3124,18 +3124,18 @@
       "legalClauses": "بندهای اضافی (اختیاری)",
       "linkedLead": "سرنخ مرتبط (اختیاری)",
       "agreementTemplate": "قالب توافق‌نامه",
-      "existingVendor": "فروشنده موجود را انتخاب کنید (اختیاری)",
-      "vendorName": "نام شرکت طرف سوم / فروشنده",
-      "vendorRepresentative": "نماینده فروشنده / شخص تماس",
-      "vendorEmail": "ایمیل تماس فروشنده",
-      "vendorPhone": "تلفن تماس فروشنده",
-      "vendorAddress": "آدرس فروشنده",
-      "agreementTitle": "عنوان / موضوع توافق‌نامه",
-      "countryJurisdiction": "کشور / حوزه قضایی",
-      "internalOwner": "مسئول داخلی / سرپرست پاسخگو",
-      "internalOwnerPosition": "بست مسئول داخلی",
-      "internalOwnerContact": "راه تماس مسئول داخلی",
-      "contractAmount": "مبلغ قرارداد",
+      "existingVendor": "فروشنده موجود",
+      "vendorName": "فروشنده",
+      "vendorRepresentative": "شخص تماس",
+      "vendorEmail": "ایمیل",
+      "vendorPhone": "تلفن",
+      "vendorAddress": "آدرس",
+      "agreementTitle": "عنوان",
+      "countryJurisdiction": "کشور",
+      "internalOwner": "مسئول",
+      "internalOwnerPosition": "بست مسئول",
+      "internalOwnerContact": "تماس مسئول",
+      "contractAmount": "مبلغ",
       "terminationDate": "تاریخ فسخ",
       "terminationReason": "دلیل فسخ"
     },
@@ -3330,6 +3330,7 @@
   },
   "expiringContracts": {
     "searchPlaceholder": "جستجوی عنوان، شماره مرجع یا مشتری…", "serviceType": "نوع خدمت", "allServices": "همه خدمات", "statusFilter": "وضعیت انقضا", "allStatuses": "همه وضعیت‌ها", "active": "فعال", "expiringSoon": "در حال انقضا", "expired": "منقضی‌شده",
+    "serviceTypeLabels": { "WEBSITE_DEVELOPMENT": "توسعه وب‌سایت", "GRAPHIC_DESIGN": "طراحی گرافیک", "HOSTING_DOMAIN": "میزبانی و دامنه", "DATABASE": "دیتابیس", "OTHER": "سایر" },
     "totalExpiring": "مجموع در حال انقضا (۳۰ روز)", "hostingExpiring": "میزبانی و دامنه‌های در حال انقضا", "overdueExpired": "عقب‌افتاده / منقضی‌شده", "expiringValue": "ارزش در معرض خطر",
     "contractTitle": "قرارداد و عنوان", "client": "مشتری", "financials": "امور مالی", "expirationDays": "انقضا و روزهای باقی‌مانده", "expiration": "انقضا", "renewalTerms": "شرایط تمدید", "status": "وضعیت", "changeStatusRenew": "تغییر وضعیت / تمدید", "otherService": "سایر", "daysLeft": "{days} روز باقی", "expiresToday": "امروز منقضی می‌شود", "autoRenew": "تمدید خودکار", "manualRenewal": "تمدید دستی", "notAvailable": "موجود نیست", "emptyTitle": "قرارداد در حال انقضا موجود نیست", "emptyDescription": "هیچ قراردادی تا ۳۱ روز آینده سررسید یا عقب‌افتاده نیست.",
     "pages": "{count} صفحه", "views": "{count} نما", "hostingDomainsSummary": "{hosting} میزبانی · {domains} دامنه", "deliverablesSummary": "{count} تحویلی"
@@ -3449,7 +3450,8 @@
     "tabs": {
       "general": "فاکتور و مشتری",
       "services": "خدمات و اقلام",
-      "financial": "مبالغ و وضعیت"
+      "financial": "مبالغ",
+      "paymentDates": "تاریخ‌های پرداخت"
     },
     "direct": {
       "invoiceDescription": "فاکتور اقلام را بدون قرارداد ایجاد کنید.",
@@ -3506,6 +3508,7 @@
     "status": {
       "OVERDUE": "تأخیری"
     },
+    "statusLabels": { "UNPAID": "پرداخت‌نشده", "PARTIALLY_PAID": "بخشی پرداخت شده", "PAID": "پرداخت شده", "CANCELLED": "لغو شده" },
     "actions": {
       "create": "ایجاد صورتحساب",
       "save": "ذخیره تغییرات",

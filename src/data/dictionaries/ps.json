@@ -3124,18 +3124,18 @@
       "legalClauses": "اضافي مادې (اختیاري)",
       "linkedLead": "اړوند لیډ (اختیاري)",
       "agreementTemplate": "د هوکړې قالب",
-      "existingVendor": "شته پلورونکی وټاکئ (اختیاري)",
-      "vendorName": "د درېیم اړخ شرکت / پلورونکي نوم",
-      "vendorRepresentative": "د پلورونکي استازی / د اړیکې کس",
-      "vendorEmail": "د پلورونکي برېښنالیک",
-      "vendorPhone": "د پلورونکي ټیلیفون",
-      "vendorAddress": "د پلورونکي پته",
-      "agreementTitle": "د هوکړې سرلیک / موضوع",
-      "countryJurisdiction": "هېواد / قضايي حوزه",
-      "internalOwner": "داخلي مسئول / ځواب ویونکی مشر",
-      "internalOwnerPosition": "د داخلي مسئول دنده",
-      "internalOwnerContact": "د داخلي مسئول اړیکه",
-      "contractAmount": "د قرارداد اندازه",
+      "existingVendor": "شته پلورونکی",
+      "vendorName": "پلورونکی",
+      "vendorRepresentative": "د اړیکې کس",
+      "vendorEmail": "برېښنالیک",
+      "vendorPhone": "ټیلیفون",
+      "vendorAddress": "پته",
+      "agreementTitle": "سرلیک",
+      "countryJurisdiction": "هېواد",
+      "internalOwner": "مسئول",
+      "internalOwnerPosition": "د مسئول دنده",
+      "internalOwnerContact": "د مسئول اړیکه",
+      "contractAmount": "اندازه",
       "terminationDate": "د فسخ نېټه",
       "terminationReason": "د فسخ دلیل"
     },
@@ -3330,6 +3330,7 @@
   },
   "expiringContracts": {
     "searchPlaceholder": "سرلیک، حواله شمېره یا پېرودونکی ولټوئ…", "serviceType": "د خدمت ډول", "allServices": "ټول خدمتونه", "statusFilter": "د پای حالت", "allStatuses": "ټول حالتونه", "active": "فعال", "expiringSoon": "ژر پای ته رسېږي", "expired": "پای ته رسېدلی",
+    "serviceTypeLabels": { "WEBSITE_DEVELOPMENT": "وېب‌سایټ جوړونه", "GRAPHIC_DESIGN": "ګرافیک ډیزاین", "HOSTING_DOMAIN": "کوربه‌توب او ډومېن", "DATABASE": "ډیټابېس", "OTHER": "نور" },
     "totalExpiring": "ټول پای ته رسېدونکي (۳۰ ورځې)", "hostingExpiring": "پای ته رسېدونکی کوربه‌توب او ډومېن", "overdueExpired": "ځنډېدلي / پای ته رسېدلي", "expiringValue": "له خطر سره مخ ارزښت",
     "contractTitle": "تړون او سرلیک", "client": "پېرودونکی", "financials": "مالي چارې", "expirationDays": "پای او پاتې ورځې", "expiration": "د پای نېټه", "renewalTerms": "د نوي کولو شرایط", "status": "حالت", "changeStatusRenew": "حالت بدلول / نوي کول", "otherService": "نور", "daysLeft": "{days} ورځې پاتې", "expiresToday": "نن پای ته رسېږي", "autoRenew": "اتومات نوی کول", "manualRenewal": "لاسي نوی کول", "notAvailable": "نشته", "emptyTitle": "پای ته رسېدونکی تړون نشته", "emptyDescription": "په راتلونکو ۳۱ ورځو کې هېڅ تړون نه پای ته رسېږي او نه ځنډېدلی دی.",
     "pages": "{count} پاڼې", "views": "{count} لیدونه", "hostingDomainsSummary": "{hosting} کوربه‌توب · {domains} ډومېنونه", "deliverablesSummary": "{count} سپارنې"
@@ -3449,7 +3450,8 @@
     "tabs": {
       "general": "صورتحساب او پېرودونکی",
       "services": "خدمتونه او توکي",
-      "financial": "مبلغونه او حالت"
+      "financial": "مبلغونه",
+      "paymentDates": "د پیسو نېټې"
     },
     "direct": {
       "invoiceDescription": "له قرارداد پرته د توکو صورتحساب جوړ کړئ.",
@@ -3506,6 +3508,7 @@
     "status": {
       "OVERDUE": "ناوخته"
     },
+    "statusLabels": { "UNPAID": "ناپرداخت", "PARTIALLY_PAID": "یوه برخه ورکړل شوې", "PAID": "ورکړل شوی", "CANCELLED": "لغوه شوی" },
     "actions": {
       "create": "بل جوړ کړئ",
       "save": "بدلونونه وساتئ",
