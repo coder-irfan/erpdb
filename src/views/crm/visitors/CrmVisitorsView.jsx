@@ -19,7 +19,6 @@ import VisitorEmailDialog from './VisitorEmailDialog'
 import VisitorFormDrawer from './VisitorFormDrawer'
 import VisitorDetailDialog from './VisitorDetailDialog'
 import VisitorReportPrintModal from './VisitorReportPrintModal'
-import VisitorStatsCards from './VisitorStatsCards'
 import VisitorTableView from './VisitorTableView'
 
 const EMPTY = {
@@ -258,7 +257,6 @@ const CrmVisitorsView = ({ locale, dictionary, setup, canCreate, canUpdate, canC
 
   return (
     <div className='flex flex-col md:gap-4 gap-2'>
-      <VisitorStatsCards summary={data.summary} dictionary={dictionary} />
       <Card className='border border-divider/70 shadow-sm'>
         <CardContent className='flex flex-wrap items-center justify-between gap-4'>
           <CustomTextField

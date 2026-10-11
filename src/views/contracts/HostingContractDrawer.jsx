@@ -94,12 +94,10 @@ const HostingContractDrawer = ({
   const startDate = useWatch({ control, name: 'start_date' })
   const durationId = useWatch({ control, name: 'contract_duration' })
   const endDateMode = useWatch({ control, name: 'end_date_mode' })
-  const clientId = useWatch({ control, name: 'client_id' })
   const includeHosting = useWatch({ control, name: 'include_hosting' })
   const includeDomain = useWatch({ control, name: 'include_domain' })
   const hostingItems = useWatch({ control, name: 'hosting_items' }) || []
   const domainItems = useWatch({ control, name: 'domain_items' }) || []
-  const selectedClient = formOptions.clients.find(client => client.id === clientId)
 
   const durations = useMemo(
     () => formOptions.options.CONTRACT_DURATION || [],
@@ -269,15 +267,6 @@ const HostingContractDrawer = ({
               )}
             />
             {text('title', h.contractTitle, { required: true })}
-            {selectedClient && (
-              <div className='md:!col-span-12 rounded border border-primary/20 bg-primaryLighter p-3'>
-                <Typography className='font-semibold'>{selectedClient.company_name}</Typography>
-                <Typography variant='body2'>
-                  {[selectedClient.primary_contact_name, selectedClient.email, selectedClient.phone].filter(Boolean).join(' · ')}
-                </Typography>
-                {selectedClient.address && <Typography variant='caption'>{selectedClient.address}</Typography>}
-              </div>
-            )}
             {select('contract_type_id', h.agreementType, formOptions.options.CONTRACT_TYPE_CUSTOMER || formOptions.options.CONTRACT_TYPES || [])}
             {select('template_id', h.template, formOptions.templates || [])}
             <Controller

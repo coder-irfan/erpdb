@@ -104,8 +104,6 @@ const GraphicDesignContractDrawer = ({
   const startDate = useWatch({ control, name: 'start_date' })
   const durationId = useWatch({ control, name: 'contract_duration' })
   const endDateMode = useWatch({ control, name: 'end_date_mode' })
-  const clientId = useWatch({ control, name: 'client_id' })
-  const selectedClient = formOptions.clients.find(client => client.id === clientId)
 
   const durations = useMemo(
     () => formOptions.options.CONTRACT_DURATION || [],
@@ -240,7 +238,6 @@ const GraphicDesignContractDrawer = ({
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             <Controller name='client_id' control={control} render={({ field }) => <SearchableSelect required label={g.selectClient} options={formOptions.clients} value={field.value || ''} onChange={field.onChange} getOptionLabel={item => item.company_name} error={Boolean(errors.client_id)} helperText={errors.client_id?.message} />} />
             {text('title', g.contractTitle, { required: true })}
-            {selectedClient && <div className='md:!col-span-12 rounded border border-primary/20 bg-primaryLighter p-3'><Typography className='font-semibold'>{selectedClient.company_name}</Typography><Typography variant='body2'>{[selectedClient.primary_contact_name, selectedClient.email, selectedClient.phone].filter(Boolean).join(' · ')}</Typography>{selectedClient.address && <Typography variant='caption'>{selectedClient.address}</Typography>}</div>}
             {select('contract_type_id', g.agreementType, formOptions.options.CONTRACT_TYPE_CUSTOMER || formOptions.options.CONTRACT_TYPES || [])}
             {select('template_id', g.template, formOptions.templates || [])}
             <Controller name='legal_clause_ids' control={control} render={({ field }) => <SearchableSelect multiple label={g.clauses} options={formOptions.clauses || []} value={field.value || []} onChange={field.onChange} getOptionLabel={item => item.label} />} />

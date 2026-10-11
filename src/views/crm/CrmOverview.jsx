@@ -56,7 +56,7 @@ const MiniSummaryTable = ({ title, columns, rows, loading, emptyLabel, emptyIcon
         {viewAllLabel}
       </Button>
     </CardContent>
-    <div className='overflow-x-auto'>
+    <div className='hidden overflow-x-auto md:block'>
       <Table size='small'>
         <TableHead>
           <TableRow>
@@ -98,6 +98,38 @@ const MiniSummaryTable = ({ title, columns, rows, loading, emptyLabel, emptyIcon
           )}
         </TableBody>
       </Table>
+    </div>
+    <div className='flex flex-col gap-3 p-3 md:hidden'>
+      {loading ? (
+        Array.from({ length: 5 }, (_, rowIndex) => (
+          <div key={rowIndex} className='rounded border border-divider p-3'>
+            {columns.map((column, index) => (
+              <div key={column} className='flex items-center justify-between gap-3 py-1.5'>
+                <Skeleton width='35%' height={18} animation='wave' />
+                <Skeleton variant={index === columns.length - 1 ? 'rounded' : 'text'} width='45%' height={20} animation='wave' />
+              </div>
+            ))}
+          </div>
+        ))
+      ) : rows.length ? (
+        rows.map(row => (
+          <div key={row.id} className='rounded border border-divider bg-backgroundPaper p-3 shadow-xs'>
+            {columns.map((column, index) => (
+              <div key={`${row.id}-${column}`} className='flex items-start justify-between gap-3 border-be border-divider/60 py-2 last:border-0'>
+                <Typography variant='caption' color='text.secondary' className='shrink-0 font-semibold'>
+                  {column}
+                </Typography>
+                <div className='min-is-0 break-words text-end text-sm'>{row.cells[index]}</div>
+              </div>
+            ))}
+          </div>
+        ))
+      ) : (
+        <div className='flex flex-col items-center gap-2 py-8 text-center text-textSecondary'>
+          <i className={`${emptyIcon} text-3xl`} />
+          <Typography variant='body2'>{emptyLabel}</Typography>
+        </div>
+      )}
     </div>
   </Card>
 )

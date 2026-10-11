@@ -80,7 +80,8 @@ const ContractsView = ({
   statsVariant,
   initialStatusFilter = 'ALL',
   reportAction = null,
-  enableReport = false
+  enableReport = false,
+  showStats = true
 }) => {
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
@@ -305,13 +306,13 @@ const ContractsView = ({
 
   return (
     <div className='flex flex-col gap-4'>
-      <ContractStatsCards
+      {showStats && <ContractStatsCards
         summary={data.summary}
         locale={locale}
         currency={data.baseCurrency}
         dictionary={dictionary}
         variant={statsVariant || (scope === 'OTHERS' ? 'others' : 'default')}
-      />
+      />}
       <Card className='border border-divider/70 shadow-sm'>
         <CardContent className='flex flex-wrap items-center justify-between gap-4'>
           <CustomTextField

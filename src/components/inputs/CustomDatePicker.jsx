@@ -116,6 +116,7 @@ const CustomDatePicker = forwardRef(function CustomDatePicker(
           minDate={isoToPickerValue(resolvedMinDate, language)}
           maxDate={isoToPickerValue(resolvedMaxDate, language)}
           format={isDateTime ? 'yyyy/MM/dd HH:mm' : 'yyyy/MM/dd'}
+          {...(!isDateTime ? { views: ['year', 'month', 'day'], openTo: 'day', yearsPerRow: 3, monthsPerRow: 3 } : {})}
           desktopModeMediaQuery='@media (min-width: 768px) and (pointer: fine)'
           sx={{
             '& .MuiPickersInputBase-root': {
@@ -140,15 +141,25 @@ const CustomDatePicker = forwardRef(function CustomDatePicker(
             },
             dialog: {
               ...pickerSlotProps.dialog,
-              fullWidth: true,
-              maxWidth: 'xs'
+              fullWidth: false,
+              maxWidth: false,
+              sx: {
+                '& .MuiDialog-container': { alignItems: 'center', padding: 1.5 },
+                '& .MuiDialog-paper': { margin: 0, maxHeight: 'calc(100dvh - 24px)' },
+                ...pickerSlotProps.dialog?.sx
+              }
             },
             mobilePaper: {
               ...pickerSlotProps.mobilePaper,
               sx: {
                 width: 'calc(100vw - 24px)',
                 maxWidth: 380,
-                margin: 1.5,
+                maxHeight: 'calc(100dvh - 24px)',
+                margin: 0,
+                overflow: 'auto',
+                '& .MuiPickersLayout-root': { minWidth: 0, width: '100%' },
+                '& .MuiDateCalendar-root': { width: '100%', maxWidth: 360, maxHeight: 'min(336px, calc(100dvh - 112px))' },
+                '& .MuiPickersSlideTransition-root': { minHeight: 230 },
                 '& .MuiPickersDay-root, & .MuiPickersCalendarHeader-switchViewButton, & .MuiPickersArrowSwitcher-button':
                   {
                     minWidth: 40,

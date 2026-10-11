@@ -45,7 +45,7 @@ const EMPTY_OPTIONS = {
   exchangeRate: '65.0000'
 }
 
-const InvoicesView = ({ locale, dictionary, setup, canCreate, canUpdate, canChangeStatus, canRecordPayment, canDelete, canPrint, canQuickAddClient }) => {
+const InvoicesView = ({ locale, dictionary, setup, canCreate, canUpdate, canChangeStatus, canRecordPayment, canDelete, canPrint, canQuickAddClient, showStats = true }) => {
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const [statusId, setStatusId] = useState('')
@@ -200,7 +200,7 @@ const InvoicesView = ({ locale, dictionary, setup, canCreate, canUpdate, canChan
 
   return (
     <div className='flex flex-col gap-4'>
-      <InvoiceStatsCards summary={data.summary} locale={locale} currency={data.baseCurrency} dictionary={dictionary} />
+      {showStats && <InvoiceStatsCards summary={data.summary} locale={locale} currency={data.baseCurrency} dictionary={dictionary} />}
       <Card className='border border-divider/70 shadow-sm'>
         <Tabs
           value={invoiceType}

@@ -1,8 +1,10 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+
+import { createPortal } from 'react-dom'
 
 import { useTopLoader } from 'nextjs-toploader'
 import Button from '@mui/material/Button'
@@ -40,6 +42,7 @@ const TAB_CONFIG = [
 ]
 
 const CrmWorkspace = ({ locale, currencyCode, dictionary, moduleDictionaries, permissions, setup }) => {
+  const [tabsTarget, setTabsTarget] = useState(null)
   const router = useRouter()
   const topLoader = useTopLoader()
   const pathname = usePathname()
@@ -62,6 +65,10 @@ const CrmWorkspace = ({ locale, currencyCode, dictionary, moduleDictionaries, pe
     topLoader.start()
     router.push(query ? `${pathname}?${query}` : pathname, { scroll: false })
   }
+
+  useEffect(() => {
+    setTabsTarget(document.getElementById('crm-workspace-tabs'))
+  }, [])
 
   useEffect(() => {
     if (requestedTab === activeTab) return
@@ -107,7 +114,7 @@ const CrmWorkspace = ({ locale, currencyCode, dictionary, moduleDictionaries, pe
 
   return (
     <div className='flex flex-col gap-5'>
-      {tabNavigation}
+      {tabsTarget ? createPortal(tabNavigation, tabsTarget) : tabNavigation}
 
       {activeTab === 'overview' && (
         <CrmOverview

@@ -5,7 +5,7 @@
     "private": true,
     "scripts": {
         "dev": "cross-env NODE_OPTIONS='--max-old-space-size=4096' next dev --turbo -p 3005",
-        "build": "prisma generate && prisma db push --accept-data-loss && cross-env NODE_OPTIONS='--max-old-space-size=2048' next build --webpack",
+        "build": "prisma generate && prisma db push && cross-env NODE_OPTIONS='--max-old-space-size=2048' next build --webpack",
         "lint": "eslint . --ext .js,.jsx,.ts,.tsx",
         "lint:fix": "eslint . --ext .js,.jsx,.ts,.tsx --fix",
         "permissions:verify": "tsx scripts/verify-permissions.js",

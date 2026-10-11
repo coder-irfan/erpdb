@@ -18,7 +18,6 @@ import ClientActivityDialog from './ClientActivityDialog'
 import ClientFormDrawer from './ClientFormDrawer'
 import ClientProfileModal from './ClientProfileModal'
 import ClientReportPrintModal from './ClientReportPrintModal'
-import ClientStatsCards from './ClientStatsCards'
 import ClientTableView from './ClientTableView'
 
 const EMPTY = {
@@ -254,7 +253,6 @@ const CrmClientsView = ({
 
   return (
     <div className='flex flex-col md:gap-4 gap-2'>
-      <ClientStatsCards summary={data.summary} locale={locale} currencyCode={currencyCode} dictionary={dictionary} />
       <Card className='border border-divider/70 shadow-sm'>
         <CardContent className='flex flex-wrap items-center justify-between gap-4'>
           <CustomTextField

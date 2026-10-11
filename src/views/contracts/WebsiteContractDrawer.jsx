@@ -98,8 +98,6 @@ const WebsiteContractDrawer = ({
   const startDate = useWatch({ control, name: 'start_date' })
   const durationId = useWatch({ control, name: 'contract_duration' })
   const endDateMode = useWatch({ control, name: 'end_date_mode' })
-  const clientId = useWatch({ control, name: 'client_id' })
-  const selectedClient = formOptions.clients.find(client => client.id === clientId)
   const durations = useMemo(() => formOptions.options.CONTRACT_DURATION || [], [formOptions.options.CONTRACT_DURATION])
 
   const languageOptions = useMemo(
@@ -264,21 +262,6 @@ const WebsiteContractDrawer = ({
               )}
             />
             {text('title', w.contractTitle || 'Contract Title', { required: true, className: 'md:!col-span-6' })}
-            {selectedClient && (
-              <div className='form-field-full md:!col-span-6 rounded border border-primary/20 bg-primaryLighter p-3'>
-                <Typography className='font-semibold'>{selectedClient.company_name}</Typography>
-                <Typography variant='body2'>
-                  {[selectedClient.primary_contact_name, selectedClient.email, selectedClient.phone]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </Typography>
-                {selectedClient.address && (
-                  <Typography variant='caption' color='text.secondary'>
-                    {selectedClient.address}
-                  </Typography>
-                )}
-              </div>
-            )}
             {select(
               'contract_type_id',
               w.agreementType || 'Agreement Type',

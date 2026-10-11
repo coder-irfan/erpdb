@@ -1,8 +1,10 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+
+import { createPortal } from 'react-dom'
 
 import { useTopLoader } from 'nextjs-toploader'
 
@@ -43,6 +45,7 @@ const AGENCY_TABS = [
 const GENERIC_TABS = ['overview', 'clients', 'others', 'expiring', 'invoices']
 
 const ContractsWorkspace = ({ locale, mode, dictionaries, setup, permissions }) => {
+  const [tabsTarget, setTabsTarget] = useState(null)
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
@@ -71,6 +74,10 @@ const ContractsWorkspace = ({ locale, mode, dictionaries, setup, permissions }) 
     topLoader.start()
     router.push(params.toString() ? `${pathname}?${params}` : pathname, { scroll: false })
   }
+
+  useEffect(() => {
+    setTabsTarget(document.getElementById('contracts-workspace-tabs'))
+  }, [])
 
   useEffect(() => {
     if (requestedTab === activeTab || (requestedTab === 'overview' && !searchParams.has('tab'))) return
@@ -125,10 +132,10 @@ const ContractsWorkspace = ({ locale, mode, dictionaries, setup, permissions }) 
 
   return (
     <div className='flex flex-col gap-5'>
-      {tabNavigation}
+      {tabsTarget ? createPortal(tabNavigation, tabsTarget) : tabNavigation}
 
       {activeTab === 'overview' && <ContractsOverview {...customerProps} />}
-      {activeTab === 'clients' && <ContractsView {...customerProps} />}
+      {activeTab === 'clients' && <ContractsView {...customerProps} showStats={false} />}
       {activeTab === 'expiring' && (
         <ExpiringContractsView
           {...customerProps}
@@ -161,10 +168,17 @@ const ContractsWorkspace = ({ locale, mode, dictionaries, setup, permissions }) 
           {...permissions.others}
           scope='OTHERS'
           contractContext='OTHERS'
+          showStats={false}
         />
       )}
       {activeTab === 'invoices' && (
-        <InvoicesView locale={locale} dictionary={dictionaries.invoices} setup={setup} {...permissions.invoices} />
+        <InvoicesView
+          locale={locale}
+          dictionary={dictionaries.invoices}
+          setup={setup}
+          {...permissions.invoices}
+          showStats={false}
+        />
       )}
     </div>
   )

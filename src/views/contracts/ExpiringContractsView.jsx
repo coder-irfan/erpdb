@@ -14,7 +14,6 @@ import TableFiltersPopover from '@/components/table/TableFiltersPopover'
 
 import ContractDetailModal from './ContractDetailModal'
 import ContractPrintModal from './ContractPrintModal'
-import ContractStatsCards from './ContractStatsCards'
 import ContractTerminationDialog from './ContractTerminationDialog'
 import GraphicDesignContractPrintModal from './GraphicDesignContractPrintModal'
 import HostingContractPrintModal from './HostingContractPrintModal'
@@ -134,7 +133,6 @@ const ExpiringContractsView = ({
 
   return (
     <div className='flex flex-col gap-4'>
-      <ContractStatsCards summary={data.summary} locale={locale} currency={data.baseCurrency} dictionary={dictionary} expiringDictionary={expiringDictionary} variant='expiring' />
       <Card className='border border-divider/70 shadow-sm'>
         <CardContent className='flex flex-wrap items-center justify-between gap-4'>
           <CustomTextField label={dictionary.filters.search} placeholder={expiringDictionary.searchPlaceholder} value={searchInput} onChange={event => setSearchInput(event.target.value)} className='is-full sm:is-[380px]' slotProps={{ input: { startAdornment: <i className='tabler-search' /> } }} />

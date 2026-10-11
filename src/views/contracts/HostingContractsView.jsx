@@ -16,7 +16,6 @@ import CustomDatePicker from '@/components/inputs/CustomDatePicker'
 import TableFiltersPopover from '@/components/table/TableFiltersPopover'
 
 import ContractDetailModal from './ContractDetailModal'
-import ContractStatsCards from './ContractStatsCards'
 import ContractTerminationDialog from './ContractTerminationDialog'
 import HostingContractDrawer from './HostingContractDrawer'
 import HostingContractPrintModal from './HostingContractPrintModal'
@@ -96,7 +95,6 @@ return }
   const activeFilterCount = Number(Boolean(searchInput.trim())) + Number(statusFilter !== 'ALL') + Number(Boolean(clientId)) + Number(Boolean(fromDate || toDate))
 
   return <div className='flex flex-col gap-4'>
-    <ContractStatsCards summary={data.summary} locale={locale} currency={data.baseCurrency} dictionary={dictionary} hostingDictionary={hostingDictionary} variant='hosting' />
     <Card className='border border-divider/70 shadow-sm'>
       <CardContent className='flex flex-wrap items-center justify-between gap-4'>
         <CustomTextField label={dictionary.filters.search} placeholder={hostingDictionary.searchPlaceholder} value={searchInput} onChange={event => setSearchInput(event.target.value)} className='is-full sm:is-[360px]' slotProps={{ input: { startAdornment: <i className='tabler-search' /> } }} />

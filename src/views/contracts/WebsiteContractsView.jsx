@@ -17,7 +17,6 @@ import TableFiltersPopover from '@/components/table/TableFiltersPopover'
 
 import ContractDetailModal from './ContractDetailModal'
 import ContractPrintModal from './ContractPrintModal'
-import ContractStatsCards from './ContractStatsCards'
 import ContractTerminationDialog from './ContractTerminationDialog'
 import WebsiteContractDrawer from './WebsiteContractDrawer'
 import WebsiteContractsTable from './WebsiteContractsTable'
@@ -215,16 +214,6 @@ const WebsiteContractsView = ({
 
   return (
     <div className='flex flex-col gap-4'>
-      <ContractStatsCards
-        summary={data.summary}
-        locale={locale}
-        currency={data.baseCurrency}
-        dictionary={dictionary}
-        websiteDictionary={websiteDictionary}
-        databaseDictionary={labels}
-        graphicDictionary={labels}
-        variant={statsVariant}
-      />
       <Card className='border border-divider/70 shadow-sm'>
         <CardContent className='flex flex-wrap items-center justify-between gap-4'>
           <CustomTextField
