@@ -813,7 +813,10 @@ const InvoiceFormDrawer = ({
             {field('due_date', dictionary.fields.dueDate, {
               type: 'date',
               helperText: durationHelperText,
-              slotProps: { inputLabel: { shrink: true } }
+              slotProps: {
+                inputLabel: { shrink: true },
+                textField: { sx: { '& .MuiFormHelperText-root': { mx: 0 } } }
+              }
             })}
           </div>
         </FormSectionCards>

@@ -413,87 +413,103 @@ const GraphicDesignContractDrawer = ({
           />
         </Section>
         <Section title={g.termFinancials}>
-          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
-            <Controller
-              name='start_date'
-              control={control}
-              render={({ field }) => (
-                <CustomDatePicker
-                  required
-                  locale={locale}
-                  label={g.startDate}
-                  {...field}
-                  error={Boolean(errors.start_date)}
-                  helperText={errors.start_date?.message}
-                />
-              )}
-            />
-            <Controller
-              name='contract_duration'
-              control={control}
-              render={({ field }) => (
-                <CustomTextField
-                  select
-                  required
-                  label={g.renewalTerm}
-                  {...field}
-                  onChange={event => {
-                    field.onChange(event)
-                    setValue('end_date_mode', 'AUTO')
-                  }}
-                >
-                  <MenuItem value=''>{g.selectTerm}</MenuItem>
-                  {durations.map(item => (
-                    <MenuItem key={item.id} value={item.id}>
-                      {item.label}
-                    </MenuItem>
-                  ))}
-                </CustomTextField>
-              )}
-            />
-            <Controller
-              name='end_date'
-              control={control}
-              render={({ field }) => (
-                <CustomDatePicker
-                  required
-                  locale={locale}
-                  label={g.endDate}
-                  {...field}
-                  minDate={startDate}
-                  onChange={value => {
-                    field.onChange(value)
-                    setValue('end_date_mode', 'MANUAL')
-                  }}
-                  error={Boolean(errors.end_date)}
-                  helperText={
-                    endDateMode === 'MANUAL' ? g.manualOverride : errors.end_date?.message || g.calculatedEndDate
-                  }
-                />
-              )}
-            />
-            <Controller
-              name='currency'
-              control={control}
-              render={({ field }) => (
-                <CustomTextField select required label={g.currency} {...field}>
-                  {['AFN', 'USD'].map(item => (
-                    <MenuItem key={item} value={item}>
-                      {item}
-                    </MenuItem>
-                  ))}
-                </CustomTextField>
-              )}
-            />
-            {text('exchange_rate', g.exchangeRate, {
-              required: true,
-              type: 'number',
-              inputProps: { min: 0, step: '0.0001' }
-            })}
-            {text('extend_fee', g.extendFee, { type: 'number', inputProps: { min: 0, step: '0.01' } })}
-            <div className='md:!col-span-12'>
-              {text('note', g.note, { multiline: true, minRows: 3 })}
+          <div className='grid grid-cols-12 gap-4'>
+            <div className='col-span-12 md:col-span-4'>
+              <Controller
+                name='start_date'
+                control={control}
+                render={({ field }) => (
+                  <CustomDatePicker
+                    required
+                    locale={locale}
+                    label={g.startDate}
+                    {...field}
+                    error={Boolean(errors.start_date)}
+                    helperText={errors.start_date?.message}
+                  />
+                )}
+              />
             </div>
+
+            <div className='col-span-12 md:col-span-4'>
+              <Controller
+                name='contract_duration'
+                control={control}
+                render={({ field }) => (
+                  <CustomTextField
+                    select
+                    required
+                    label={g.renewalTerm}
+                    {...field}
+                    onChange={event => {
+                      field.onChange(event)
+                      setValue('end_date_mode', 'AUTO')
+                    }}
+                  >
+                    <MenuItem value=''>{g.selectTerm}</MenuItem>
+                    {durations.map(item => (
+                      <MenuItem key={item.id} value={item.id}>
+                        {item.label}
+                      </MenuItem>
+                    ))}
+                  </CustomTextField>
+                )}
+              />
+            </div>
+
+            <div className='col-span-12 md:col-span-4'>
+              <Controller
+                name='end_date'
+                control={control}
+                render={({ field }) => (
+                  <CustomDatePicker
+                    required
+                    locale={locale}
+                    label={g.endDate}
+                    {...field}
+                    minDate={startDate}
+                    onChange={value => {
+                      field.onChange(value)
+                      setValue('end_date_mode', 'MANUAL')
+                    }}
+                    error={Boolean(errors.end_date)}
+                    helperText={
+                      endDateMode === 'MANUAL' ? g.manualOverride : errors.end_date?.message || g.calculatedEndDate
+                    }
+                  />
+                )}
+              />
+            </div>
+
+            <div className='col-span-12 md:col-span-4'>
+              <Controller
+                name='currency'
+                control={control}
+                render={({ field }) => (
+                  <CustomTextField select required label={g.currency} {...field}>
+                    {['AFN', 'USD'].map(item => (
+                      <MenuItem key={item} value={item}>
+                        {item}
+                      </MenuItem>
+                    ))}
+                  </CustomTextField>
+                )}
+              />
+            </div>
+
+            <div className='col-span-12 md:col-span-4'>
+              {text('exchange_rate', g.exchangeRate, {
+                required: true,
+                type: 'number',
+                inputProps: { min: 0, step: '0.0001' }
+              })}
+            </div>
+
+            <div className='col-span-12 md:col-span-4'>
+              {text('extend_fee', g.extendFee, { type: 'number', inputProps: { min: 0, step: '0.01' } })}
+            </div>
+
+            <div className='col-span-12'>{text('note', g.note, { multiline: true, minRows: 3 })}</div>
           </div>
         </Section>
         <div className='form-surface-actions -mx-5 -mb-5 mt-auto flex justify-end gap-3 px-5 pt-5'>

@@ -474,8 +474,8 @@ const HostingContractDrawer = ({
                       <col className='w-[16%]' />
                       <col className='w-[12%]' />
                       <col className='w-[18%]' />
-                      <col className='w-[12%]' />
-                      <col className='w-[6%]' />
+                      <col className='w-[10%]' />
+                      <col className='w-[4%]' />
                     </colgroup>
                     <thead className='bg-actionHover text-start text-sm'>
                       <tr>
@@ -596,7 +596,7 @@ const HostingContractDrawer = ({
         </Section>
 
         <Section title={h.termFinancials}>
-          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>:not(:last-child)]:col-span-4'>
             <Controller
               name='start_date'
               control={control}
@@ -674,9 +674,7 @@ const HostingContractDrawer = ({
               inputProps: { min: 0, step: '0.0001' }
             })}
             {text('extend_fee', h.extendFee, { type: 'number', inputProps: { min: 0, step: '0.01' } })}
-            <div className='md:!col-span-12'>
-              {text('note', h.note, { multiline: true, minRows: 3 })}
-            </div>
+            <div className='md:!col-span-12'>{text('note', h.note, { multiline: true, minRows: 3 })}</div>
           </div>
         </Section>
         <div className='form-surface-actions -mx-5 -mb-5 mt-auto flex justify-end gap-3 px-5 pt-5'>
