@@ -227,9 +227,9 @@ const CrmOverview = ({ locale, currencyCode, dictionary, moduleDictionaries, per
 
   return (
     <div className='flex flex-col gap-5'>
-      <div className='no-scrollbar flex w-full snap-x items-center gap-4 overflow-x-auto pb-3 md:pb-0 xl:grid xl:grid-cols-3 xl:overflow-visible'>
+      <div className='no-scrollbar flex w-full snap-x items-center gap-4 overflow-x-auto pb-3 md:grid md:grid-cols-3 md:overflow-visible md:pb-0'>
         {KPI_CONFIG.filter(item => permissions[item.key].read).map(item => (
-          <Card key={item.key} className='min-w-[265px] snap-start border border-divider/70 shadow-sm xl:min-w-0'>
+          <Card key={item.key} className='min-w-[265px] snap-start border border-divider/70 shadow-sm md:min-w-0'>
             <CardContent className='flex items-center justify-between gap-4'>
               <div>
                 <Typography color='text.secondary' className='truncate text-sm font-semibold'>
@@ -251,42 +251,48 @@ const CrmOverview = ({ locale, currencyCode, dictionary, moduleDictionaries, per
         ))}
       </div>
 
-      <div className='grid grid-cols-1 gap-4 xl:grid-cols-3'>
+      <div className='grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3'>
         {permissions.visitors.read && (
-          <MiniSummaryTable
-            title={dictionary.tabs.visitors}
-            columns={[tableColumns.name, tableColumns.company, tableColumns.phone, tableColumns.status]}
-            rows={visitorRows}
-            loading={loading}
-            emptyLabel={dictionary.noRecords}
-            emptyIcon='tabler-users-minus'
-            viewAllLabel={dictionary.viewAll}
-            onViewAll={() => onNavigate('visitors')}
-          />
+          <div className='h-full'>
+            <MiniSummaryTable
+              title={dictionary.tabs.visitors}
+              columns={[tableColumns.name, tableColumns.company, tableColumns.phone, tableColumns.status]}
+              rows={visitorRows}
+              loading={loading}
+              emptyLabel={dictionary.noRecords}
+              emptyIcon='tabler-users-minus'
+              viewAllLabel={dictionary.viewAll}
+              onViewAll={() => onNavigate('visitors')}
+            />
+          </div>
         )}
         {permissions.leads.read && (
-          <MiniSummaryTable
-            title={dictionary.tabs.leads}
-            columns={[tableColumns.name, tableColumns.estimatedValue, tableColumns.phone, tableColumns.status]}
-            rows={leadRows}
-            loading={loading}
-            emptyLabel={dictionary.noRecords}
-            emptyIcon='tabler-target-off'
-            viewAllLabel={dictionary.viewAll}
-            onViewAll={() => onNavigate('leads')}
-          />
+          <div className='h-full'>
+            <MiniSummaryTable
+              title={dictionary.tabs.leads}
+              columns={[tableColumns.name, tableColumns.estimatedValue, tableColumns.phone, tableColumns.status]}
+              rows={leadRows}
+              loading={loading}
+              emptyLabel={dictionary.noRecords}
+              emptyIcon='tabler-target-off'
+              viewAllLabel={dictionary.viewAll}
+              onViewAll={() => onNavigate('leads')}
+            />
+          </div>
         )}
         {permissions.clients.read && (
-          <MiniSummaryTable
-            title={dictionary.tabs.clients}
-            columns={[tableColumns.name, tableColumns.totalRevenue, tableColumns.phone, tableColumns.status]}
-            rows={clientRows}
-            loading={loading}
-            emptyLabel={dictionary.noRecords}
-            emptyIcon='tabler-building-off'
-            viewAllLabel={dictionary.viewAll}
-            onViewAll={() => onNavigate('clients')}
-          />
+          <div className='h-full lg:col-span-2 xl:col-span-1'>
+            <MiniSummaryTable
+              title={dictionary.tabs.clients}
+              columns={[tableColumns.name, tableColumns.totalRevenue, tableColumns.phone, tableColumns.status]}
+              rows={clientRows}
+              loading={loading}
+              emptyLabel={dictionary.noRecords}
+              emptyIcon='tabler-building-off'
+              viewAllLabel={dictionary.viewAll}
+              onViewAll={() => onNavigate('clients')}
+            />
+          </div>
         )}
       </div>
     </div>

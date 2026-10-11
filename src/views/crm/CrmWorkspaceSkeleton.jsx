@@ -32,9 +32,9 @@ const CrmWorkspaceSkeleton = () => {
     <div className='flex flex-col gap-5' aria-busy='true'>
       {headerActions && createPortal(tabSkeleton, headerActions)}
 
-      <div className='no-scrollbar flex w-full snap-x items-center gap-4 overflow-x-auto pb-3 md:pb-0 xl:grid xl:grid-cols-3 xl:overflow-visible'>
+      <div className='no-scrollbar flex w-full snap-x items-center gap-4 overflow-x-auto pb-3 md:grid md:grid-cols-3 md:overflow-visible md:pb-0'>
         {Array.from({ length: 3 }, (_, index) => (
-          <Card key={index} className='min-w-[265px] snap-start border border-divider/70 shadow-sm xl:min-w-0'>
+          <Card key={index} className='min-w-[265px] snap-start border border-divider/70 shadow-sm md:min-w-0'>
             <CardContent className='flex items-center justify-between gap-4'>
               <div className='flex-1'>
                 <Skeleton width={110} height={18} animation='wave' />
@@ -46,9 +46,12 @@ const CrmWorkspaceSkeleton = () => {
         ))}
       </div>
 
-      <div className='grid grid-cols-1 gap-4 xl:grid-cols-3'>
+      <div className='grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3'>
         {Array.from({ length: 3 }, (_, tableIndex) => (
-          <Card key={tableIndex} className='h-full border border-divider/70 shadow-sm'>
+          <Card
+            key={tableIndex}
+            className={`h-full border border-divider/70 shadow-sm ${tableIndex === 2 ? 'lg:col-span-2 xl:col-span-1' : ''}`}
+          >
             <CardContent className='flex items-center justify-between gap-3 border-be border-divider pb-3'>
               <Skeleton width={96} height={28} animation='wave' />
               <Skeleton variant='rounded' width={72} height={28} animation='wave' />
