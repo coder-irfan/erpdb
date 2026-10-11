@@ -12,6 +12,7 @@ import { getContracts } from '@/actions/contracts'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 import TableSkeletonRows from '@/components/table/TableSkeletonRows'
+import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
 import { formatDisplayDate } from '@/utils/afghanDate'
 
 import tableStyles from '@core/styles/table.module.css'
@@ -111,6 +112,64 @@ const ContractsOverview = ({ locale, dictionary, permissions }) => {
           {dictionary.empty.overviewDescription || dictionary.empty.description}
         </Typography>
       </CardContent>
+      <ResponsiveDataTable
+        mobileRows={rows}
+        loading={loading}
+        getMobileRowId={contract => contract.id}
+        renderMobilePrimary={contract => (
+          <div className='min-is-0'>
+            <Typography color='primary' className='font-semibold'>
+              {contract.contract_number}
+            </Typography>
+            <Typography variant='caption' color='text.secondary' className='block truncate'>
+              {contract.title}
+            </Typography>
+          </div>
+        )}
+        renderMobileStatus={contract => (
+          <Chip
+            size='small'
+            variant='tonal'
+            color={STATUS_COLORS[contract.status?.value] || 'default'}
+            label={contract.status?.label || '—'}
+          />
+        )}
+        mobileMetadata={[
+          {
+            id: 'client',
+            label: dictionary.table.client,
+            render: contract => contract.client?.company_name || contract.vendor?.company_name || '—'
+          },
+          {
+            id: 'service-type',
+            label: dictionary.filters.serviceType,
+            render: contract => contract.service_type?.label || contract.contract_type?.label || '—'
+          },
+          {
+            id: 'duration',
+            label: dictionary.table.serviceDuration,
+            render: contract => `${formatDisplayDate(contract.start_date, locale)} — ${formatDisplayDate(contract.end_date, locale)}`
+          },
+          {
+            id: 'amount',
+            label: dictionary.table.amount,
+            render: contract => (
+              <DualCurrencyAmount
+                amount={contract.total_amount}
+                amountBase={contract.amount_base}
+                currency={contract.currency}
+                exchangeRate={contract.exchange_rate}
+                locale={locale}
+              />
+            )
+          }
+        ]}
+        emptyState={{
+          icon: 'tabler-file-off',
+          title: dictionary.empty.title,
+          description: dictionary.empty.description
+        }}
+      >
       <div className='no-scrollbar overflow-x-auto'>
         <table className={tableStyles.table}>
           <thead>
@@ -148,6 +207,7 @@ const ContractsOverview = ({ locale, dictionary, permissions }) => {
           </tbody>
         </table>
       </div>
+      </ResponsiveDataTable>
       </Card>
     </div>
   )
