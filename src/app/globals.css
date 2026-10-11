@@ -1000,6 +1000,31 @@ table td {
   background: rgb(var(--mui-palette-background-paperChannel) / 0.94);
 }
 
+/* Keep auth inputs visually stable when the browser applies saved-password autofill. */
+.auth-page-surface .MuiInputBase-root {
+  position: relative;
+}
+
+.auth-page-surface .MuiInputAdornment-positionEnd {
+  position: absolute;
+  inset-inline-end: 0.5rem;
+  z-index: 1;
+  margin: 0;
+}
+
+.auth-page-surface .MuiInputBase-input {
+  padding-inline-end: 3rem !important;
+}
+
+.auth-page-surface input:-webkit-autofill,
+.auth-page-surface input:-webkit-autofill:hover,
+.auth-page-surface input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--mui-palette-text-primary);
+  -webkit-box-shadow: 0 0 0 1000px var(--mui-palette-background-paper) inset;
+  box-shadow: 0 0 0 1000px var(--mui-palette-background-paper) inset;
+  caret-color: var(--mui-palette-text-primary);
+}
+
 .MuiDrawer-paper:has(form) form > div:last-child:has(button[type='submit']) {
   position: sticky;
   inset-block-end: 0;
@@ -1203,9 +1228,24 @@ table td {
 }
 
 @media (max-width: 639px) {
-  .MuiDrawer-paper .MuiInputBase-root,
-  .MuiDialog-paper .MuiInputBase-root {
-    min-block-size: 40px;
+  /* A 16px editable font prevents Safari from zooming the viewport on focus. */
+  .MuiInputBase-input,
+  .MuiAutocomplete-input,
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* Keep form fields compact on phones everywhere, not only inside a drawer. */
+  .MuiInputBase-root:not(.MuiInputBase-multiline),
+  .MuiPickersInputBase-root {
+    min-block-size: 38px;
+  }
+
+  .MuiInputBase-input:not(textarea),
+  .MuiPickersSectionList-root {
+    padding-block: 7px !important;
   }
 
   .MuiDrawer-paper .MuiButton-root,
@@ -1229,6 +1269,35 @@ table td {
   .form-surface-actions > .MuiButton-root,
   .form-surface-actions > button {
     flex: 1 1 0;
+  }
+
+  .form-modal-paper .form-surface-header {
+    padding: 1rem !important;
+  }
+
+  .form-modal-paper .form-surface-scroll {
+    padding: 0.75rem !important;
+  }
+
+  .form-modal-paper .form-surface-actions {
+    padding-inline: 0.75rem !important;
+  }
+
+  .form-section-card {
+    padding: 0.875rem;
+  }
+
+  .form-section-grid,
+  .form-section-grid > .grid {
+    gap: 0.875rem;
+  }
+
+  .auth-page-surface {
+    padding: 1rem !important;
+  }
+
+  .auth-page-surface .MuiCardContent-root {
+    padding: 1.25rem !important;
   }
 }
 

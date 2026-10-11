@@ -220,7 +220,7 @@ const StaffLeaveDrawer = ({
                 <SearchableSelect
                   disabled={isSubmitting || !canManage}
                   error={Boolean(errors.staff_id)}
-                  getOptionLabel={staff => `${staff.full_name} — ${staff.position}`}
+                  getOptionLabel={staff => staff.full_name}
                   helperText={errors.staff_id?.message}
                   label={dictionary.fields.staff}
                   options={staffOptions}
@@ -296,30 +296,48 @@ const StaffLeaveDrawer = ({
             />
 
             <div className='self-end'>
-              <NativeDateTimeInput
-                fullWidth
-                required
-                locale={locale}
-                label={dictionary.fields.startDate}
-                disabled={isSubmitting}
-                error={Boolean(errors.start_date)}
-                helperText={errors.start_date?.message}
-                {...register('start_date')}
+              <Controller
+                name='start_date'
+                control={control}
+                render={({ field }) => (
+                  <NativeDateTimeInput
+                    fullWidth
+                    required
+                    locale={locale}
+                    label={dictionary.fields.startDate}
+                    name={field.name}
+                    value={field.value || today()}
+                    onBlur={field.onBlur}
+                    onChange={event => field.onChange(event?.target?.value || '')}
+                    disabled={isSubmitting}
+                    error={Boolean(errors.start_date)}
+                    helperText={errors.start_date?.message}
+                  />
+                )}
               />
             </div>
 
             {!isHalfDay && (
-              <NativeDateTimeInput
-                fullWidth
-                required
-                locale={locale}
-                label={dictionary.fields.endDate}
-                disabled={isSubmitting}
-                error={Boolean(errors.end_date) || calculatedDays < 0.5}
-                helperText={
-                  errors.end_date?.message || (calculatedDays < 0.5 ? dictionary.validation.dateRangeInvalid : '')
-                }
-                {...register('end_date')}
+              <Controller
+                name='end_date'
+                control={control}
+                render={({ field }) => (
+                  <NativeDateTimeInput
+                    fullWidth
+                    required
+                    locale={locale}
+                    label={dictionary.fields.endDate}
+                    name={field.name}
+                    value={field.value || today()}
+                    onBlur={field.onBlur}
+                    onChange={event => field.onChange(event?.target?.value || '')}
+                    disabled={isSubmitting}
+                    error={Boolean(errors.end_date) || calculatedDays < 0.5}
+                    helperText={
+                      errors.end_date?.message || (calculatedDays < 0.5 ? dictionary.validation.dateRangeInvalid : '')
+                    }
+                  />
+                )}
               />
             )}
 

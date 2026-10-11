@@ -1,2 +1,17 @@
-/hrm/leaves inside here do this:
-insdie form dialog when we select 
+Generally also reduce text-sizes of all dropdowns to 2px down so they dont look larger on both mobile and desktop too
+
+inside /hrm/timesheets dialog form:
+currently Check-In and Check-Out both fields are using normal html time / date input field
+change these to use our custom date/time picker compoenent, also see if times are only 5-10-15.... meaning if they are limited to 5 5 mins fix this so we can choose any number e.g 1 2 3 4 ... not limited to starting from 5 and comibinig with 5 more...
+
+on mobile for /hrm/timesheets place Check-In and Check-Out side by side like flex gap-4 items-center and maybe justify-between or something 
+in order to make them clean and simple.
+
+another issue is regarding of showing Linked Project in View Details in timesheets for staff i think this is unrelated instead remove this and add Late so it automatically see according to check in and out to see how much a person is late or even not late by showing number...
+and place it before Email not after it in view details only
+
+another is regarding of taking timesheet
+the thing is we can correclty take timesheet and attendence everyday but the thing is why currently once we fully take timesheet, and all are present or absent... then can we go back and again take their timesheet in same day?
+or it show a nice UI message saying like Today's attendence.... meaning a message saying today it is done?
+or it should keep logic as currently is?
+tell me this and fix it if any changes needed if not do not change anything 

@@ -258,6 +258,9 @@ const ContractFormDrawer = ({
           <FieldComponent
             {...controllerField}
             {...resolvedProps}
+            {...(props.type === 'date'
+              ? { onChange: event => controllerField.onChange(event?.target?.value || '') }
+              : {})}
             required={REQUIRED_FIELDS.has(name)}
             value={controllerField.value ?? ''}
             label={label}

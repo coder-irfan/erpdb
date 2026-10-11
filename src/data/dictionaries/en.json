@@ -3292,7 +3292,7 @@
       "activeEndDateRequired": "Extend the contract end date into the future before activating it.",
       "renewalSourceInvalid": "Select a valid active or expired contract to renew.",
       "renewalStartInvalid": "The renewed contract must start after the previous contract ends.",
-      "contractOverlap": "This staff member already has an active contract covering these dates.",
+      "contractOverlap": "This staff member already has an active contract.",
       "contractAlreadyRenewed": "This contract has already been renewed.",
       "terminationReasonRequired": "Enter a termination reason before terminating this contract."
     }

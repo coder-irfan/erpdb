@@ -118,15 +118,25 @@ const StaffContractDetailDialog = ({ contract, open, locale, dictionary, onClose
           <DetailItem label={dictionary.fields.exchangeRate} value={contract.staff.salary_currency === 'USD' ? contract.staff.salary_exchange_rate : '1.0000'} />
         </div>
         <Divider />
-        <div>
-          <Typography variant='h6' className='mb-4'>
-            {dictionary.details.documentSnapshot}
-          </Typography>
+        <section className='overflow-hidden rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
+          <div className='flex items-center gap-3 border-be border-divider/70 bg-actionHover px-4 py-3 sm:px-5 sm:py-4'>
+            <span className='flex size-9 shrink-0 items-center justify-center rounded-lg bg-primaryLighter text-primary'>
+              <i className='tabler-file-text text-xl' />
+            </span>
+            <div className='min-is-0'>
+              <Typography variant='subtitle1' className='font-semibold'>
+                {dictionary.details.documentSnapshot}
+              </Typography>
+              <Typography variant='caption' color='text.secondary'>
+                {contract.contract_number}
+              </Typography>
+            </div>
+          </div>
           <div
-            className='policy-document-preview rounded bg-actionHover p-6'
+            className='policy-document-preview max-h-[48dvh] overflow-y-auto bg-backgroundPaper p-4 text-sm leading-7 sm:max-h-[52dvh] sm:p-6'
             dangerouslySetInnerHTML={{ __html: contract.content_html || `<p>${dictionary.details.noContent}</p>` }}
           />
-        </div>
+        </section>
       </div>
       <DialogActions className='p-4 mt-2'>
         <Button variant='contained' startIcon={<i className='tabler-edit' />} onClick={() => onEdit(contract)}>
