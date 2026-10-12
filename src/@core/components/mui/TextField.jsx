@@ -205,11 +205,14 @@ const TextFieldStyled = styled(TextField)(({ theme }) => ({
     }
   },
   '& .MuiAutocomplete-inputRoot.MuiInputBase-sizeSmall': {
-    paddingBlock: '0 !important',
+    paddingBlock: '4.75px !important',
     paddingInlineStart: '10px',
     '& .MuiAutocomplete-input': {
       paddingInline: '3px !important',
       fontSize: '0.875rem'
+    },
+    [theme.breakpoints.down('sm')]: {
+      paddingBlock: '0 !important'
     }
   },
   '& .MuiAutocomplete-inputRoot': {
