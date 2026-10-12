@@ -50,7 +50,7 @@ const emptyValues = options => ({
 const Section = ({ title, children }) => (
   <section className='form-section-card'>
     <h4 className='form-section-heading'>{title}</h4>
-    <div className='p-4'>{children}</div>
+    <div>{children}</div>
   </section>
 )
 
@@ -316,12 +316,12 @@ const HostingContractDrawer = ({
                   <table className='w-full min-w-[920px] table-fixed'>
                     <colgroup>
                       <col className='w-[30%]' />
-                      <col className='w-[1%]' />
+                      <col className='w-[10%]' />
                       <col className='w-[14%]' />
                       <col className='w-[10%]' />
                       <col className='w-[14%]' />
                       <col className='w-[12%]' />
-                      <col className='w-[6%]' />
+                      <col className='w-[4%]' />
                     </colgroup>
                     <thead className='bg-actionHover text-start text-sm'>
                       <tr>
@@ -629,7 +629,8 @@ const HostingContractDrawer = ({
                       durations.find(item => item.id === event.target.value)
                     )
 
-                    if (endDate) setValue('end_date', toDateInputValue(endDate), { shouldDirty: true, shouldValidate: true })
+                    if (endDate)
+                      setValue('end_date', toDateInputValue(endDate), { shouldDirty: true, shouldValidate: true })
                   }}
                 >
                   <MenuItem value=''>{h.selectTerm}</MenuItem>
