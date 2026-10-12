@@ -62,6 +62,7 @@ const ContractDetailModal = ({
   baseCurrency,
   dictionary,
   canUpdate,
+  deliverableLabels = {},
   onClose,
   onEdit,
   refreshKey,
@@ -317,7 +318,7 @@ const ContractDetailModal = ({
                         <DetailItem
                           label='Deliverables'
                           value={graphicDesignMetadata.designItems
-                            .map(item => `${item.deliverableId} × ${item.quantity}`)
+                            .map(item => `${deliverableLabels[item.deliverableId] || item.deliverableId} × ${item.quantity}`)
                             .join(', ')}
                         />
                         <DetailItem label='Design tools' value={graphicDesignMetadata.designTools.join(', ')} />

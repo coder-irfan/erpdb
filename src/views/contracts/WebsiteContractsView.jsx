@@ -360,6 +360,7 @@ const WebsiteContractsView = ({
         baseCurrency={data.baseCurrency}
         dictionary={dictionary}
         canUpdate={canUpdate}
+        deliverableLabels={deliverableLabels}
         refreshKey={detailRefresh}
         contractContext='CUSTOMER'
         onClose={() => setDetailId(null)}

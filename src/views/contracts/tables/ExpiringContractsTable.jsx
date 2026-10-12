@@ -10,48 +10,10 @@ import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 import TableSkeletonRows from '@/components/table/TableSkeletonRows'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
 import { formatDisplayDate } from '@/utils/afghanDate'
-import { parseDatabaseContractMetadata } from '@/utils/databaseContractMetadata'
-import { parseGraphicDesignContractMetadata } from '@/utils/graphicDesignContractMetadata'
-import { parseHostingContractMetadata } from '@/utils/hostingContractMetadata'
-import { parseWebsiteContractMetadata } from '@/utils/websiteContractMetadata'
-
 import tableStyles from '@core/styles/table.module.css'
 
 const STATUS_COLORS = { ACTIVE: 'success', DRAFT: 'secondary', PENDING: 'warning', EXPIRED: 'error', TERMINATED: 'error' }
 const SERVICE_COLORS = { WEBSITE_DEVELOPMENT: 'info', HOSTING_DOMAIN: 'warning', DATABASE: 'success', GRAPHIC_DESIGN: 'secondary', OTHER: 'default' }
-
-const metadataSummary = (contract, labels) => {
-  const type = contract.service_type?.value
-
-  if (type === 'WEBSITE_DEVELOPMENT') {
-    const metadata = parseWebsiteContractMetadata(contract.service_metadata)
-
-    return metadata.pageCount ? labels.pages.replace('{count}', metadata.pageCount) : metadata.domain
-  }
-
-  if (type === 'DATABASE') {
-    const metadata = parseDatabaseContractMetadata(contract.service_metadata)
-
-    return metadata.pageCount ? labels.views.replace('{count}', metadata.pageCount) : metadata.technologies.slice(0, 2).join(', ')
-  }
-
-  if (type === 'HOSTING_DOMAIN') {
-    const metadata = parseHostingContractMetadata(contract.service_metadata)
-
-    return labels.hostingDomainsSummary
-      .replace('{hosting}', metadata.hostingItems.length)
-      .replace('{domains}', metadata.domainItems.length)
-  }
-
-  if (type === 'GRAPHIC_DESIGN') {
-    return labels.deliverablesSummary.replace(
-      '{count}',
-      parseGraphicDesignContractMetadata(contract.service_metadata).designItems.length
-    )
-  }
-
-  return ''
-}
 
 const ExpiringContractsTable = ({
   data,
@@ -75,7 +37,7 @@ const ExpiringContractsTable = ({
       ? { color: 'error', label: e.expired }
       : contract.remaining_days === 0
         ? { color: 'error', label: e.expiresToday }
-        : { color: contract.remaining_days <= 7 ? 'error' : 'warning', label: e.daysLeft.replace('{days}', contract.remaining_days) }
+        : { color: contract.remaining_days < 7 ? 'error' : 'warning', label: e.daysLeft.replace('{days}', contract.remaining_days) }
 
   const actions = contract => (
     <EntityActionsMenu
@@ -100,7 +62,7 @@ const ExpiringContractsTable = ({
         loading={loading}
         getMobileRowId={row => row.id}
         onPrimaryClick={onView}
-        renderMobilePrimary={contract => <div><Typography color='primary' className='font-semibold'>{contract.title}</Typography><Typography variant='caption'>{contract.contract_number}</Typography></div>}
+        renderMobilePrimary={contract => <div><Typography color='primary' className='font-semibold'>{contract.contract_number}</Typography><Typography variant='caption'>{contract.title}</Typography></div>}
         renderMobileStatus={contract => <Chip size='small' variant='tonal' color={urgency(contract).color} label={urgency(contract).label} />}
         renderMobileActions={actions}
         mobileMetadata={[
@@ -113,13 +75,14 @@ const ExpiringContractsTable = ({
       >
         <div className='no-scrollbar overflow-x-auto'>
           <table className={tableStyles.table}>
-            <thead><tr><th>{e.contractTitle}</th><th>{e.client}</th><th className='text-end'>{e.financials}</th><th>{e.expirationDays}</th><th>{e.renewalTerms}</th><th>{e.status}</th><th className='text-end'>{dictionary.table.actions}</th></tr></thead>
-            <tbody>{loading ? <TableSkeletonRows columns={7} /> : data.contracts.length === 0 ? <TableEmptyStateRow colSpan={7} icon='tabler-calendar-check' title={e.emptyTitle} description={e.emptyDescription} /> : data.contracts.map(contract => {
+            <thead><tr><th>{e.contractTitle}</th><th>{e.serviceType}</th><th>{e.client}</th><th className='text-end'>{e.financials}</th><th>{e.expirationDays}</th><th>{e.renewalTerms}</th><th>{e.status}</th><th className='text-end'>{dictionary.table.actions}</th></tr></thead>
+            <tbody>{loading ? <TableSkeletonRows columns={8} /> : data.contracts.length === 0 ? <TableEmptyStateRow colSpan={8} icon='tabler-calendar-check' title={e.emptyTitle} description={e.emptyDescription} /> : data.contracts.map(contract => {
               const urgencyBadge = urgency(contract)
 
               return <tr key={contract.id}>
-                <td className='cursor-pointer' onClick={() => onView(contract)}><Typography color='primary' className='font-semibold'>{contract.title}</Typography><Typography variant='caption' color='text.secondary'>{contract.contract_number}</Typography><div className='mt-1 flex items-center gap-1'><Chip size='small' variant='tonal' color={SERVICE_COLORS[contract.service_type?.value] || 'default'} label={contract.service_type?.label || e.otherService} />{metadataSummary(contract, e) && <Typography variant='caption' color='text.secondary'>{metadataSummary(contract, e)}</Typography>}</div></td>
-                <td><Typography variant='body2' className='font-medium'>{contract.client.company_name}</Typography><Typography variant='caption' color='text.secondary'>{contract.client.primary_contact_name || contract.client.email}</Typography></td>
+                <td className='cursor-pointer' onClick={() => onView(contract)}><div className='flex min-is-[180px] items-start gap-3'><span className='flex size-9 shrink-0 items-center justify-center rounded-lg bg-primaryLighter text-primary'><i className='tabler-file-certificate text-xl' /></span><div className='min-is-0'><Typography color='primary' className='truncate font-semibold'>{contract.contract_number}</Typography><Typography variant='caption' color='text.secondary' className='block truncate'>{contract.title}</Typography></div></div></td>
+                <td><Chip size='small' variant='tonal' color={SERVICE_COLORS[contract.service_type?.value] || 'default'} label={contract.service_type?.label || e.otherService} /></td>
+                <td><Typography variant='body2' className='font-medium'>{contract.client.company_name}</Typography></td>
                 <td className='text-end'><DualCurrencyAmount amount={contract.total_amount} amountBase={contract.amount_base} currency={contract.currency} exchangeRate={contract.exchange_rate} locale={locale} className='items-end' /></td>
                 <td><Typography variant='body2' className='whitespace-nowrap'>{formatDisplayDate(contract.end_date, locale)}</Typography><Chip className='mt-1' size='small' variant='tonal' color={urgencyBadge.color} icon={<i className={contract.remaining_days < 0 ? 'tabler-alert-triangle' : 'tabler-clock'} />} label={urgencyBadge.label} /></td>
                 <td><Typography variant='body2'>{contract.duration_option?.label || e.notAvailable}</Typography><Typography variant='caption' color='text.secondary'>{contract.auto_renew ? e.autoRenew : e.manualRenewal}</Typography></td>
