@@ -265,11 +265,6 @@ const WebsiteContractsTable = ({
                             locale={locale}
                             className='items-end'
                           />
-                        {metadata.extendFee && (
-                          <Typography variant='caption' color='text.secondary'>
-                            {w.extension || 'Extension'}: {metadata.extendFee} {contract.currency}
-                          </Typography>
-                          )}
                         </div>
                       </td>
                       <td>

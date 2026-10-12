@@ -222,7 +222,7 @@ const GraphicDesignContractDrawer = ({
   )
 
   const AgreementFields = () => (
-    <>
+    <div className='col-span-12 grid grid-cols-1 gap-4 md:grid-cols-3'>
       {select(
         'contract_type_id',
         g.agreementType,
@@ -243,7 +243,7 @@ const GraphicDesignContractDrawer = ({
           />
         )}
       />
-    </>
+    </div>
   )
 
   const CommercialFields = () => (
