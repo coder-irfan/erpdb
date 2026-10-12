@@ -14,13 +14,15 @@ const menu = skin => ({
     },
     styleOverrides: {
       list: ({ theme }) => ({
+        overflowX: 'auto',
         [theme.breakpoints.down('md')]: {
           paddingBlock: theme.spacing(0.5)
         }
       }),
       paper: ({ theme }) => ({
         maxHeight: 320,
-        overflowY: 'auto',
+        maxWidth: 'calc(100vw - 32px)',
+        overflow: 'auto',
         marginBlockStart: theme.spacing(0.5),
         backgroundColor: theme.palette.mode === 'dark' ? '#151515' : '#F5F4F7',
         border: '1px solid var(--mui-palette-divider)',
@@ -41,6 +43,7 @@ const menu = skin => ({
         fontSize: '0.875rem',
         marginInline: theme.spacing(2),
         borderRadius: 'var(--mui-shape-borderRadius)',
+        whiteSpace: 'nowrap',
         '& i, & svg': {
           fontSize: '1.375rem'
         },

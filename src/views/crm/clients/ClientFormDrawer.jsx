@@ -124,7 +124,7 @@ const ClientFormDrawer = ({ open, client, staff, countries = [], locale, diction
       </div>
       <form onSubmit={handleSubmit(submit)} className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' noValidate>
         <FormSectionCards labels={[dictionary.tabs.overview]}>
-          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12'>
             {field('company_name', dictionary.fields.company)}
             {field('primary_contact_name', dictionary.fields.contact)}
             {field('email', dictionary.fields.email, { type: 'email' })}
@@ -132,7 +132,8 @@ const ClientFormDrawer = ({ open, client, staff, countries = [], locale, diction
             {field('tax_number', dictionary.fields.tax)}
             {field('address', dictionary.fields.address)}
           </div>
-          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
+
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>:not(:last-child)]:col-span-4'>
             <Controller
               name='account_manager_id'
               control={control}
@@ -166,7 +167,6 @@ const ClientFormDrawer = ({ open, client, staff, countries = [], locale, diction
                 </CustomTextField>
               )}
             />
-
             <Controller
               name='country_id'
               control={control}
@@ -185,9 +185,8 @@ const ClientFormDrawer = ({ open, client, staff, countries = [], locale, diction
                 />
               )}
             />
-            <div className='md:!col-span-12'>
-              {field('notes', dictionary.fields.notes, { multiline: true, minRows: 3, className: 'is-full' })}
-            </div>
+
+            <div>{field('notes', dictionary.fields.notes, { multiline: true, minRows: 3, className: 'is-full' })}</div>
           </div>
         </FormSectionCards>
         <div className='form-surface-actions -mx-5 -mb-5 mt-auto flex justify-end gap-3 px-5 pt-5'>

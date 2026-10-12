@@ -282,7 +282,7 @@ const CrmLeadsView = ({
               slotProps={{ input: { startAdornment: <i className='tabler-search' /> } }}
             />
           </div>
-          <div className='grid is-full grid-cols-1 gap-2 sm:flex sm:is-auto sm:flex-wrap sm:gap-3 sm:justify-end'>
+          <div className='no-scrollbar flex is-full flex-nowrap items-center gap-2 overflow-x-auto pb-1 sm:is-auto sm:flex-wrap sm:justify-end sm:overflow-visible sm:pb-0'>
             <ToggleButtonGroup
               exclusive
               size='small'
@@ -293,6 +293,7 @@ const CrmLeadsView = ({
                   setPage(0)
                 }
               }}
+              className='shrink-0'
             >
               <ToggleButton value='table'>
                 <i className='tabler-table me-2' />
@@ -304,6 +305,7 @@ const CrmLeadsView = ({
               </ToggleButton>
             </ToggleButtonGroup>
             <Button
+              className='shrink-0'
               variant='outlined'
               startIcon={<i className='tabler-printer' />}
               onClick={openPrintPreview}
@@ -425,6 +427,7 @@ const CrmLeadsView = ({
             </TableFiltersPopover>
             {canCreate && (
               <Button
+                className='shrink-0'
                 data-tour='primary-action-btn'
                 variant='contained'
                 startIcon={<i className='tabler-plus' />}

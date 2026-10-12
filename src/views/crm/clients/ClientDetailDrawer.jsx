@@ -126,13 +126,13 @@ const ClientProfileModal = ({
       transitionDuration={300}
       slotProps={{ paper: { className: 'min-bs-[70vh] max-bs-[92vh]' } }}
     >
-      <div className='flex items-start justify-between gap-4 border-be border-divider p-5'>
+      <div className='flex items-start justify-between gap-3 border-be border-divider p-4 sm:p-5'>
         {client ? (
           <div className='flex min-w-0 items-center gap-3'>
             <UserAvatar user={{ name: client.company_name }} size={56} />
-            <div>
+            <div className='min-w-0'>
               <div className='flex flex-wrap items-center gap-2'>
-                <Typography variant='h5'>{client.company_name}</Typography>
+                <Typography variant='h5' className='truncate'>{client.company_name}</Typography>
                 <Chip
                   size='small'
                   variant='tonal'
@@ -140,7 +140,7 @@ const ClientProfileModal = ({
                   label={formatStatusLabel(client.status, dictionary.status[client.status])}
                 />
               </div>
-              <Typography color='text.secondary'>
+              <Typography color='text.secondary' className='truncate'>
                 {client.primary_contact_name} · {client.email}
               </Typography>
             </div>
@@ -148,7 +148,7 @@ const ClientProfileModal = ({
         ) : (
           <Typography variant='h5'>{dictionary.detail.title}</Typography>
         )}
-        <div className='flex gap-1'>
+        <div className='flex shrink-0 gap-1'>
           {client && (canUpdate || canLogActivity) && (
             <>
               {canLogActivity && (
@@ -190,10 +190,10 @@ const ClientProfileModal = ({
               {detailPermissions?.invoices && <Tab value='finance' icon={<i className='tabler-receipt' />} iconPosition='start' label={dictionary.tabs.finance} />}
               {detailPermissions?.activities && <Tab value='activity' icon={<i className='tabler-history' />} iconPosition='start' label={dictionary.tabs.activity} />}
             </Tabs>
-            <div className='flex-1 overflow-y-auto p-5'>
+            <div className='flex-1 overflow-y-auto p-4 sm:p-5'>
               {tab === 'overview' && (
-                <div className='flex flex-col md:gap-4 gap-2'>
-                  <div className='grid grid-cols-1 gap-5 rounded-lg bg-actionHover p-5 sm:grid-cols-2'>
+                <div className='flex flex-col gap-4'>
+                  <div className='grid grid-cols-1 gap-4 rounded-xl border border-divider/70 bg-actionHover p-4 sm:grid-cols-2 sm:p-5'>
                     <Info label={dictionary.fields.contact}>{client.primary_contact_name}</Info>
                     <Info label={dictionary.fields.email}>
                       <QuickContact email={client.email}>{client.email}</QuickContact>
@@ -205,7 +205,7 @@ const ClientProfileModal = ({
                     <Info label={dictionary.fields.address}>{client.address}</Info>
                     <Info label={dictionary.fields.created}>{formatDate(client.created_at, locale)}</Info>
                   </div>
-                  <div className='rounded-lg bg-actionHover p-5'>
+                  <div className='rounded-xl border border-divider/70 bg-actionHover p-4 sm:p-5'>
                     <Typography variant='h6' className='mb-4'>
                       {dictionary.detail.manager}
                     </Typography>
@@ -224,7 +224,7 @@ const ClientProfileModal = ({
                     )}
                   </div>
                   {client.lead && (
-                    <div className='rounded-lg bg-actionHover p-5'>
+                    <div className='rounded-xl border border-divider/70 bg-actionHover p-4 sm:p-5'>
                       <Typography variant='h6'>{dictionary.detail.leadOrigin}</Typography>
                       <Typography className='mt-2'>{client.lead.title}</Typography>
                       <Chip
@@ -237,7 +237,7 @@ const ClientProfileModal = ({
                     </div>
                   )}
                   {client.notes && (
-                    <div className='rounded-lg bg-actionHover p-5'>
+                    <div className='rounded-xl border border-divider/70 bg-actionHover p-4 sm:p-5'>
                       <Typography variant='h6'>{dictionary.fields.notes}</Typography>
                       <Typography className='mt-2 whitespace-pre-line' color='text.secondary'>
                         {client.notes}
@@ -431,7 +431,7 @@ const ClientProfileModal = ({
           </>
         )}
       </DialogContent>
-      <div className='border-bs border-divider p-4 text-end'>
+      <div className='border-bs border-divider p-3 text-end sm:p-4'>
         <Button variant='tonal' color='secondary' onClick={onClose}>
           {dictionary.actions.close}
         </Button>

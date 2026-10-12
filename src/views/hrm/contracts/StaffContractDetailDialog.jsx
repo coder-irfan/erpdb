@@ -43,8 +43,9 @@ const StaffContractDetailDialog = ({ contract, open, locale, dictionary, onClose
 
   return (
     <DetailDialog open={open} onClose={onClose} showHeader={false}>
-      <div className='flex flex-wrap items-center justify-between gap-3'>
-        <div className='flex items-center gap-3'>
+      <div className='rounded-xl border border-divider/70 bg-actionHover p-4 sm:p-5'>
+      <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
+        <div className='flex min-w-0 items-center gap-3'>
           <UserAvatar user={contract.staff} size={48} />
           <div>
             <Typography variant='h5'>{contract.staff.full_name}</Typography>
@@ -56,7 +57,7 @@ const StaffContractDetailDialog = ({ contract, open, locale, dictionary, onClose
             </div>
           </div>
         </div>
-        <div className='flex flex-wrap items-center gap-2'>
+        <div className='flex flex-wrap items-center gap-2 sm:justify-end'>
           {contract.remaining_days != null && (
             <Chip
               variant='tonal'
@@ -82,8 +83,9 @@ const StaffContractDetailDialog = ({ contract, open, locale, dictionary, onClose
           </Button>
         </div>
       </div>
+      </div>
       <div className='mt-5 flex flex-col gap-5 sm:mt-6 sm:gap-6'>
-        <div className='grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4'>
+        <div className='grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4'>
           <DetailItem
             label={dictionary.fields.staffMember}
             value={contract.staff.full_name}
@@ -138,7 +140,7 @@ const StaffContractDetailDialog = ({ contract, open, locale, dictionary, onClose
           />
         </section>
       </div>
-      <DialogActions className='p-4 mt-2'>
+      <DialogActions className='mt-2 border-bs border-divider px-0 pt-4 sm:px-1'>
         <Button variant='contained' startIcon={<i className='tabler-edit' />} onClick={() => onEdit(contract)}>
           {dictionary.actions.edit}
         </Button>
