@@ -37,12 +37,11 @@ const styles = StyleSheet.create({
   letterhead: { position: 'absolute', top: 0, left: 0, width: 595.28, height: 841.89, objectFit: 'fill' },
   body: { flex: 1 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 },
-  headerTitle: { flexDirection: 'row', alignItems: 'center' },
-  headerLogo: { width: 64, height: 32, objectFit: 'contain', marginRight: 7 },
   title: { color: '#0f172a', fontSize: 20, fontWeight: 700, letterSpacing: 1.2 },
   status: {
     borderRadius: 3,
     paddingHorizontal: 6,
+    paddingVertical: 3,
     backgroundColor: '#e0e7ff',
     color: '#3730a3',
     fontSize: 8,
@@ -158,10 +157,7 @@ const resolveAssetUrl = value => {
 
 export const InvoicePdfHeader = ({ title, status, rowStyle, branding }) => (
   <View style={[styles.header, rowStyle]} wrap={false}>
-    <View style={[styles.headerTitle, rowStyle]}>
-      <Image src={branding.logoUrl} style={styles.headerLogo} />
-      <Text style={[styles.title, { color: branding.primary }]}>{title}</Text>
-    </View>
+    <Text style={[styles.title, { color: branding.primary }]}>{title}</Text>
     <Text style={[styles.status, { backgroundColor: branding.secondary, color: '#ffffff' }]}>{display(status)}</Text>
   </View>
 )
@@ -222,7 +218,6 @@ const InvoicePdf = ({ invoice, setup = {}, locale = 'en', dictionary = {} }) => 
               [fields.invoiceNumber, invoice.invoice_number],
               [fields.issueDate, date(invoice.issued_date, locale)],
               [fields.dueDate, date(invoice.due_date, locale)],
-              [fields.status, status],
               ...(invoiceType === 'CONTRACT' ? [[labels.associatedContract, invoice.contract?.contract_number]] : [])
             ].map(([label, value]) => (
               <View

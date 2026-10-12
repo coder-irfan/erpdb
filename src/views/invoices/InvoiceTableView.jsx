@@ -46,6 +46,7 @@ const InvoiceTableView = ({
   onRowsPerPageChange,
   onView,
   onPrint,
+  onPrintReceipt,
   onPay,
   onEdit,
   onDelete,
@@ -64,6 +65,13 @@ const InvoiceTableView = ({
           onClick: () => onView(invoice.id)
         },
         canPrint && { label: dictionary.actions.viewPrint, icon: 'tabler-printer', onClick: () => onPrint(invoice) },
+        canPrint &&
+          invoice.status.value === 'PAID' &&
+          invoice.payment_incomes?.[0] && {
+            label: dictionary.receipt.printAction,
+            icon: 'tabler-receipt',
+            onClick: () => onPrintReceipt?.(invoice.payment_incomes[0].id)
+          },
         canRecordPayment &&
           Number(invoice.remaining_balance) > 0.005 &&
           !['PAID', 'CANCELLED'].includes(invoice.status.value) && {
@@ -168,14 +176,9 @@ const InvoiceTableView = ({
             }
           },
           {
-            id: 'issued',
-            label: dictionary.fields.issueDate,
-            render: invoice => formatDisplayDate(invoice.issued_date, locale)
-          },
-          {
-            id: 'due',
-            label: dictionary.fields.dueDate,
-            render: invoice => formatDisplayDate(invoice.due_date, locale)
+            id: 'issue-due',
+            label: dictionary.table.issueDue,
+            render: invoice => `${formatDisplayDate(invoice.issued_date, locale)} -> ${formatDisplayDate(invoice.due_date, locale)}`
           },
           {
             id: 'amount',
@@ -262,15 +265,9 @@ const InvoiceTableView = ({
                         </div>
                       </td>
                       <td>
-                        <div className='min-is-[155px]'>
-                          <Typography variant='body2' className='whitespace-nowrap'>
-                            {formatDisplayDate(invoice.issued_date, locale)}
-                          </Typography>
-                          <Typography
-                            variant='caption'
-                            className={`whitespace-nowrap ${invoice.is_overdue ? 'font-semibold text-error' : 'text-textSecondary'}`}
-                          >
-                            {formatDisplayDate(invoice.due_date, locale)}
+                        <div className='min-is-[240px]'>
+                          <Typography variant='body2' className={`whitespace-nowrap ${invoice.is_overdue ? 'font-semibold text-error' : ''}`}>
+                            {formatDisplayDate(invoice.issued_date, locale)} {' -> '} {formatDisplayDate(invoice.due_date, locale)}
                           </Typography>
                         </div>
                       </td>

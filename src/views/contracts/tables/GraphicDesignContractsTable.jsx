@@ -21,6 +21,13 @@ import tableStyles from '@core/styles/table.module.css'
 
 const colors = { ACTIVE: 'success', DRAFT: 'secondary', PENDING: 'warning', EXPIRED: 'error', TERMINATED: 'error' }
 
+const expirationTone = days => {
+  if (days <= 7) return 'error'
+  if (days <= 31) return 'warning'
+
+  return null
+}
+
 const GraphicDesignContractsTable = ({
   data,
   loading,
@@ -70,7 +77,7 @@ const GraphicDesignContractsTable = ({
         loading={loading}
         getMobileRowId={row => row.id}
         onPrimaryClick={onView}
-        renderMobilePrimary={contract => <div><Typography color='primary' className='font-semibold'>{contract.title}</Typography><Typography variant='caption'>{contract.contract_number}</Typography></div>}
+        renderMobilePrimary={contract => <div><Typography color='primary' className='font-bold'>{contract.contract_number}</Typography><Typography variant='caption' color='text.secondary'>{contract.title}</Typography></div>}
         renderMobileStatus={contract => <Chip size='small' variant='tonal' color={colors[contract.status.value] || 'default'} label={contract.status.label} />}
         renderMobileActions={actions}
         mobileMetadata={[
@@ -85,14 +92,16 @@ const GraphicDesignContractsTable = ({
             <thead><tr><th>{g.contractTitleColumn}</th><th>{g.client}</th><th>{g.scopeDeliverables}</th><th>{g.designTools}</th><th className='text-end'>{g.financials}</th><th>{g.expiration || 'Expiration'}</th><th>{dictionary.table.status || 'Status'}</th><th className='text-end'>{dictionary.table.actions}</th></tr></thead>
             <tbody>{loading ? <TableSkeletonRows columns={8} /> : data.contracts.length === 0 ? <TableEmptyStateRow colSpan={8} icon='tabler-palette' title={g.emptyTitle} description={g.emptyDescription} actionLabel={canCreate ? g.add : null} onAction={canCreate ? onAdd : null} /> : data.contracts.map(contract => {
               const metadata = parseGraphicDesignContractMetadata(contract.service_metadata)
+              const expirationColor = expirationTone(contract.remaining_days)
+              const expirationLabel = contract.remaining_days < 0 ? g.daysExpired.replace('{days}', Math.abs(contract.remaining_days)) : g.daysLeft.replace('{days}', contract.remaining_days)
 
               return <tr key={contract.id}>
-                <td className='cursor-pointer' onClick={() => onView(contract)}><div className='flex min-is-[180px] items-start gap-3'><span className='flex size-9 shrink-0 items-center justify-center rounded-lg bg-primaryLighter text-primary'><i className='tabler-file-certificate text-xl' /></span><div className='min-is-0'><Typography color='primary' className='truncate font-semibold'>{contract.contract_number}</Typography><Typography variant='caption' color='text.secondary' className='block truncate'>{contract.title}</Typography></div></div></td>
+                <td className='cursor-pointer' onClick={() => onView(contract)}><div className='flex min-is-[180px] items-start gap-3'><span className='flex size-9 shrink-0 items-center justify-center rounded-lg bg-primaryLighter text-primary'><i className='tabler-file-certificate text-xl' /></span><div className='min-is-0'><Typography color='primary' className='truncate font-bold'>{contract.contract_number}</Typography><Typography variant='caption' color='text.secondary' className='block truncate'>{contract.title}</Typography></div></div></td>
                 <td><Typography variant='body2' className='font-medium'>{contract.client.company_name}</Typography></td>
                 <td><div className='flex max-w-[220px] flex-wrap gap-1'>{metadata.designItems.slice(0, 1).map((item, index) => <Chip key={`${item.deliverableId}-${index}`} size='small' variant='tonal' color='secondary' label={`${item.quantity}× ${deliverableLabels[item.deliverableId] || g.deliverable}`} />)}{metadata.designItems.length > 1 && <Chip size='small' variant='tonal' label={`+${metadata.designItems.length - 1}`} />}</div></td>
                 <td><div className='flex flex-wrap gap-1'>{metadata.designTools.length ? metadata.designTools.slice(0, 3).map(tool => <Tooltip key={tool} title={tool}><span className='flex size-7 items-center justify-center rounded bg-actionHover'><Icon icon={DESIGN_TOOL_ICONS[tool] || 'tabler:palette'} className='text-lg' /></span></Tooltip>) : '—'}{metadata.designTools.length > 3 && <Tooltip title={metadata.designTools.slice(3).join(', ')}><span className='flex size-7 items-center justify-center rounded bg-primaryLighter text-xs font-semibold text-primary'>+{metadata.designTools.length - 3}</span></Tooltip>}</div></td>
                 <td className='text-end'><DualCurrencyAmount amount={contract.total_amount} amountBase={contract.amount_base} currency={contract.currency} exchangeRate={contract.exchange_rate} locale={locale} className='items-end' /></td>
-                <td><Tooltip title={contract.remaining_days < 0 ? g.daysExpired.replace('{days}', Math.abs(contract.remaining_days)) : g.daysLeft.replace('{days}', contract.remaining_days)}><div className='inline-flex flex-col gap-1'><Typography variant='caption' className='whitespace-nowrap font-medium text-textPrimary'>{formatDisplayDate(contract.start_date, locale)}</Typography>{contract.remaining_days >= 0 && contract.remaining_days <= 31 && <Chip size='small' variant='tonal' color='error' label={g.daysLeft.replace('{days}', contract.remaining_days)} />}<Typography variant='caption' className='whitespace-nowrap font-medium text-textPrimary'>{formatDisplayDate(contract.end_date, locale)}</Typography></div></Tooltip></td>
+                <td><Tooltip title={expirationLabel}><div className='inline-flex items-center gap-2'><Typography variant='caption' className='whitespace-nowrap font-medium text-textPrimary'>{formatDisplayDate(contract.start_date, locale)} {' -> '} {formatDisplayDate(contract.end_date, locale)}</Typography>{expirationColor && <Chip size='small' variant='tonal' color={expirationColor} label={expirationLabel} />}</div></Tooltip></td>
                 <td><Chip size='small' variant='tonal' color={colors[contract.status.value] || 'default'} label={contract.status.label} /></td>
                 <td className='text-end'>{actions(contract)}</td>
               </tr>

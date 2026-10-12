@@ -20,7 +20,6 @@ import DetailSkeleton from '@/components/dialogs/DetailSkeleton'
 import PhoneNumber from '@/components/common/PhoneNumber'
 import { formatDisplayDate } from '@/utils/afghanDate'
 
-import PaymentReceiptModal from './PaymentReceiptModal'
 
 const STATUS_COLORS = {
   PAID: 'success',
@@ -86,7 +85,6 @@ const InvoiceDetailModal = ({
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [activeTab, setActiveTab] = useState('overview')
-  const [receiptPaymentId, setReceiptPaymentId] = useState(null)
 
   useEffect(() => {
     if (!open || !invoiceId) return
@@ -141,8 +139,14 @@ const InvoiceDetailModal = ({
 
   return (
     <>
-      <Dialog open={open} onClose={onClose} fullWidth maxWidth='lg'>
-        <DialogTitle component='div' className='flex items-start justify-between gap-4 p-4 sm:p-6'>
+      <Dialog
+        open={open}
+        onClose={onClose}
+        fullWidth
+        maxWidth='lg'
+        slotProps={{ paper: { className: 'max-h-[calc(100dvh-1.5rem)] rounded-2xl sm:max-h-[calc(100dvh-3rem)]' } }}
+      >
+        <DialogTitle component='div' className='flex items-start justify-between gap-4 px-4 py-4 sm:px-6 sm:py-5'>
           <div className='min-is-0'>
             <div className='mb-2 flex flex-wrap items-center gap-2'>
               <Typography variant='h5' className='break-words text-xl font-semibold sm:text-2xl'>
@@ -180,7 +184,7 @@ const InvoiceDetailModal = ({
 
         <DialogContent
           dividers
-          className='min-h-0 max-h-[75vh] overflow-y-auto scroll-smooth overscroll-contain p-4 sm:p-6'
+          className='min-h-0 max-h-[75vh] overflow-y-auto scroll-smooth overscroll-contain bg-backgroundDefault/40 p-4 sm:p-6'
         >
           {loading && <DetailSkeleton />}
           {!loading && error && <Alert severity='error'>{error}</Alert>}
@@ -190,7 +194,7 @@ const InvoiceDetailModal = ({
                 value={activeTab}
                 onChange={(_, value) => setActiveTab(value)}
                 variant='scrollable'
-                className='border-be border-divider'
+                className='rounded-xl border border-divider/70 bg-backgroundPaper px-1'
               >
                 <Tab
                   value='overview'
@@ -373,9 +377,6 @@ const InvoiceDetailModal = ({
                               <th className='px-4 py-3 text-start font-semibold'>{dictionary.payment.method}</th>
                               <th className='px-4 py-3 text-end font-semibold'>{dictionary.payment.amount}</th>
                               <th className='px-4 py-3 text-start font-semibold'>{dictionary.payment.notes}</th>
-                              {canPrint && (
-                                <th className='px-4 py-3 text-end font-semibold'>{dictionary.table.actions}</th>
-                              )}
                             </tr>
                           </thead>
                           <tbody>
@@ -395,18 +396,6 @@ const InvoiceDetailModal = ({
                                   />
                                 </td>
                                 <td className='max-w-64 px-4 py-3 text-textSecondary'>{payment.notes || '—'}</td>
-                                {canPrint && (
-                                  <td className='px-4 py-3 text-end'>
-                                    <Button
-                                      size='small'
-                                      variant='tonal'
-                                      startIcon={<i className='tabler-printer' />}
-                                      onClick={() => setReceiptPaymentId(payment.id)}
-                                    >
-                                      {dictionary.receipt.printAction}
-                                    </Button>
-                                  </td>
-                                )}
                               </tr>
                             ))}
                           </tbody>
@@ -438,13 +427,6 @@ const InvoiceDetailModal = ({
           )}
         </DialogActions>
       </Dialog>
-      <PaymentReceiptModal
-        open={Boolean(receiptPaymentId)}
-        paymentId={receiptPaymentId}
-        locale={locale}
-        dictionary={dictionary}
-        onClose={() => setReceiptPaymentId(null)}
-      />
     </>
   )
 }

@@ -314,11 +314,11 @@ const ContractsOverview = ({ locale, dictionary, permissions }) => {
             },
             {
               id: 'duration',
-              label: dictionary.table.serviceDuration,
-              render: contract => (
-                <Tooltip title={remainingLabel(contract)}>
-                  <span>{formatDisplayDate(contract.start_date, locale)} - {formatDisplayDate(contract.end_date, locale)}</span>
-                </Tooltip>
+            label: dictionary.table.duration,
+            render: contract => (
+              <Tooltip title={remainingLabel(contract)}>
+                <span className='text-xs'>{formatDisplayDate(contract.start_date, locale)} {' -> '} {formatDisplayDate(contract.end_date, locale)}</span>
+              </Tooltip>
               )
             },
             {
@@ -348,7 +348,7 @@ const ContractsOverview = ({ locale, dictionary, permissions }) => {
                   <th>{dictionary.table.contract}</th>
                   <th>{dictionary.table.client}</th>
                   <th>{dictionary.filters.serviceType}</th>
-                  <th>{dictionary.table.serviceDuration}</th>
+                  <th>{dictionary.table.duration}</th>
                   <th className='text-end'>{dictionary.table.amount}</th>
                   <th>{dictionary.table.status}</th>
                 </tr>
@@ -390,7 +390,9 @@ const ContractsOverview = ({ locale, dictionary, permissions }) => {
                         <td><Chip size='small' variant='tonal' color={serviceColor(service)} label={service?.label || '-'} /></td>
                         <td className='whitespace-nowrap'>
                           <Tooltip title={remainingLabel(contract)}>
-                            <span>{formatDisplayDate(contract.start_date, locale)} - {formatDisplayDate(contract.end_date, locale)}</span>
+                            <Typography variant='body2' className='text-xs'>
+                              {formatDisplayDate(contract.start_date, locale)} {' -> '} {formatDisplayDate(contract.end_date, locale)}
+                            </Typography>
                           </Tooltip>
                         </td>
                         <td className='text-end'>

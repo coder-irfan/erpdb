@@ -18,6 +18,7 @@ const TableFiltersPopover = ({ activeCount = 0, children, locale = 'en', onReset
         data-tour='filter-controls'
         variant={activeCount > 0 ? 'tonal' : 'outlined'}
         startIcon={<i className='tabler-filter' />}
+        className='w-auto self-start sm:self-auto'
         aria-haspopup='dialog'
         aria-expanded={open}
         onClick={event => setAnchorElement(event.currentTarget)}

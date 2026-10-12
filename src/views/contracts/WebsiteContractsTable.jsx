@@ -28,6 +28,13 @@ const colors = {
 
 const domainHref = domain => (/^https?:\/\//i.test(domain) ? domain : `https://${domain}`)
 
+const expirationTone = days => {
+  if (days <= 7) return 'error'
+  if (days <= 31) return 'warning'
+
+  return null
+}
+
 const WebsiteContractsTable = ({
   data,
   loading,
@@ -93,7 +100,7 @@ const WebsiteContractsTable = ({
         onPrimaryClick={onView}
         renderMobilePrimary={contract => (
           <div>
-            <Typography color='primary' className='font-semibold'>
+            <Typography color='primary' className='font-bold'>
               {contract.contract_number}
             </Typography>
             <Typography variant='caption'>{contract.client.company_name}</Typography>
@@ -163,6 +170,12 @@ const WebsiteContractsTable = ({
               ) : (
                 data.contracts.map(contract => {
                   const metadata = parseMetadata(contract.service_metadata)
+                  const expirationColor = expirationTone(contract.remaining_days)
+
+                  const expirationLabel =
+                    contract.remaining_days < 0
+                      ? (w.daysExpired || '{days} days expired').replace('{days}', Math.abs(contract.remaining_days))
+                      : (w.daysLeft || '{days} days left').replace('{days}', contract.remaining_days)
 
                   return (
                     <tr key={contract.id}>
@@ -172,7 +185,7 @@ const WebsiteContractsTable = ({
                             <i className='tabler-file-certificate text-xl' />
                           </span>
                           <div className='min-is-0'>
-                            <Typography color='primary' className='truncate font-semibold'>{contract.contract_number}</Typography>
+                            <Typography color='primary' className='truncate font-bold'>{contract.contract_number}</Typography>
                             <Typography variant='caption' color='text.secondary' className='block truncate'>{contract.title}</Typography>
                           </div>
                         </div>
@@ -235,15 +248,14 @@ const WebsiteContractsTable = ({
                         </div>
                       </td>
                       <td>
-                        <Tooltip title={contract.remaining_days < 0 ? `${Math.abs(contract.remaining_days)} days expired` : `${contract.remaining_days} days left`}>
-                          <div className='inline-flex flex-col gap-1'>
-                            <Typography variant='caption' className='whitespace-nowrap font-medium text-textPrimary'>{formatDisplayDate(contract.start_date, locale)}</Typography>
-                            {contract.remaining_days >= 0 && contract.remaining_days <= 31 && (
-                              <Chip size='small' variant='tonal' color='error' label={`${contract.remaining_days} Days Left`} />
-                            )}
+                        <Tooltip title={expirationLabel}>
+                          <div className='inline-flex items-center gap-2'>
                             <Typography variant='caption' className='whitespace-nowrap font-medium text-textPrimary'>
-                              {formatDisplayDate(contract.end_date, locale)}
+                              {formatDisplayDate(contract.start_date, locale)} {' -> '} {formatDisplayDate(contract.end_date, locale)}
                             </Typography>
+                            {expirationColor && (
+                              <Chip size='small' variant='tonal' color={expirationColor} label={expirationLabel} />
+                            )}
                           </div>
                         </Tooltip>
                       </td>

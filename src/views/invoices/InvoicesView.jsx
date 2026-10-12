@@ -24,6 +24,7 @@ import InvoiceFormDrawer from './InvoiceFormDrawer'
 import InvoiceDetailModal from './InvoiceDetailModal'
 import InvoicePaymentDialog from './InvoicePaymentDialog'
 import InvoicePrintModal from './InvoicePrintModal'
+import PaymentReceiptModal from './PaymentReceiptModal'
 import InvoiceStatsCards from './InvoiceStatsCards'
 import InvoiceTableView from './InvoiceTableView'
 
@@ -66,6 +67,7 @@ const InvoicesView = ({ locale, dictionary, setup, canCreate, canUpdate, canChan
   const [detailInvoiceId, setDetailInvoiceId] = useState(null)
   const [detailRefreshKey, setDetailRefreshKey] = useState(0)
   const [printInvoice, setPrintInvoice] = useState(null)
+  const [receiptPaymentId, setReceiptPaymentId] = useState(null)
   const [paymentInvoice, setPaymentInvoice] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [deleting, setDeleting] = useState(false)
@@ -349,6 +351,7 @@ const InvoicesView = ({ locale, dictionary, setup, canCreate, canUpdate, canChan
           }}
           onView={setDetailInvoiceId}
           onPrint={setPrintInvoice}
+          onPrintReceipt={setReceiptPaymentId}
           onPay={setPaymentInvoice}
           onEdit={edit}
           onDelete={setDeleteTarget}
@@ -460,6 +463,13 @@ const InvoicesView = ({ locale, dictionary, setup, canCreate, canUpdate, canChan
         locale={locale}
         dictionary={dictionary}
         onClose={() => setPrintInvoice(null)}
+      />
+      <PaymentReceiptModal
+        open={Boolean(receiptPaymentId)}
+        paymentId={receiptPaymentId}
+        locale={locale}
+        dictionary={dictionary}
+        onClose={() => setReceiptPaymentId(null)}
       />
       <ConfirmationDeleteModal
         open={Boolean(deleteTarget)}
