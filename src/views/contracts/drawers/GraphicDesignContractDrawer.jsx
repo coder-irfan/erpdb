@@ -58,7 +58,7 @@ const emptyValues = options => ({
 const Section = ({ title, children }) => (
   <section className='form-section-card'>
     <h4 className='form-section-heading'>{title}</h4>
-    <div className='p-4'>{children}</div>
+    <div>{children}</div>
   </section>
 )
 
@@ -253,11 +253,19 @@ const GraphicDesignContractDrawer = ({
         control={control}
         render={({ field }) => (
           <CustomTextField select required label={g.currency} {...field}>
-            {['AFN', 'USD'].map(item => <MenuItem key={item} value={item}>{item}</MenuItem>)}
+            {['AFN', 'USD'].map(item => (
+              <MenuItem key={item} value={item}>
+                {item}
+              </MenuItem>
+            ))}
           </CustomTextField>
         )}
       />
-      {text('exchange_rate', g.exchangeRate, { required: true, type: 'number', inputProps: { min: 0, step: '0.0001' } })}
+      {text('exchange_rate', g.exchangeRate, {
+        required: true,
+        type: 'number',
+        inputProps: { min: 0, step: '0.0001' }
+      })}
       {text('extend_fee', g.extendFee, { type: 'number', inputProps: { min: 0, step: '0.01' } })}
     </>
   )
@@ -415,7 +423,10 @@ const GraphicDesignContractDrawer = ({
                 sx={compactMultiSelectSx}
                 renderOption={(props, item) => (
                   <li {...props} key={item}>
-                    <Icon icon={DESIGN_TOOL_ICONS[item] || 'tabler:palette'} className='me-2 size-5 shrink-0 object-contain' />
+                    <Icon
+                      icon={DESIGN_TOOL_ICONS[item] || 'tabler:palette'}
+                      className='me-2 size-5 shrink-0 object-contain'
+                    />
                     {item}
                   </li>
                 )}
@@ -424,7 +435,12 @@ const GraphicDesignContractDrawer = ({
                     <Chip
                       {...getTagProps({ index })}
                       key={item}
-                      icon={<Icon icon={DESIGN_TOOL_ICONS[item] || 'tabler:palette'} className='size-4 shrink-0 object-contain' />}
+                      icon={
+                        <Icon
+                          icon={DESIGN_TOOL_ICONS[item] || 'tabler:palette'}
+                          className='size-4 shrink-0 object-contain'
+                        />
+                      }
                       label={item}
                       size='small'
                     />
@@ -472,7 +488,8 @@ const GraphicDesignContractDrawer = ({
                         durations.find(item => item.id === event.target.value)
                       )
 
-                      if (endDate) setValue('end_date', toDateInputValue(endDate), { shouldDirty: true, shouldValidate: true })
+                      if (endDate)
+                        setValue('end_date', toDateInputValue(endDate), { shouldDirty: true, shouldValidate: true })
                     }}
                   >
                     <MenuItem value=''>{g.selectTerm}</MenuItem>
