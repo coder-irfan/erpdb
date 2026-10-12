@@ -30,7 +30,7 @@ const HostingContractPrintModal = ({ open, contractId, setup, locale, dictionary
   }, [contractId, dictionary.messages.loadFailed, locale, open])
 
   const fileName = `${contract?.contract_number || 'hosting-domain-contract'}.pdf`.replace(/[<>:"/\\|?*]+/g, '-')
-  const pdfProps = { contract, setup, labels: hostingDictionary, planLabels }
+  const pdfProps = { contract, setup, labels: hostingDictionary, planLabels, locale }
 
   return <PdfPreviewModal open={open} onClose={onClose} title={hostingDictionary.documentTitle} icon='tabler-server' loading={!contract && !error} error={error ? <Alert severity='error'>{error}</Alert> : null} closeLabel={dictionary.actions.close || dictionary.actions.cancel} pageSize='A4' orientation='portrait' previewKey={contract?.id || contractId} renderPreview={() => contract ? <HostingContractPdfPreview {...pdfProps} viewerProps={{ style: { backgroundColor: '#fff' } }} /> : null} actions={contract ? <HostingContractPdfDownloadLink {...pdfProps} fileName={fileName}>{({ loading }) => <Button component='span' variant='contained' disabled={loading} startIcon={<i className='tabler-download' />}>{loading ? hostingDictionary.preparingPdf : dictionary.actions.printSavePdf}</Button>}</HostingContractPdfDownloadLink> : null} />
 }
