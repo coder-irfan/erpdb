@@ -22,7 +22,6 @@ import FormSectionCards from '@/components/forms/FormSectionCards'
 import NativeDateTimeInput from '@/components/inputs/NativeDateTimeInput'
 import SearchableSelect from '@/components/ui/SearchableSelect'
 import { createStaffContractSchema } from '@/schemas/hrm/contracts'
-import { getContractDurationHelperText } from '@/utils/contractDuration'
 import { formatCurrency } from '@/utils/formatCurrency'
 import { formatStatusLabel } from '@/utils/formatStatusLabel'
 
@@ -91,7 +90,6 @@ const StaffContractDrawer = ({ open, contract, options, locale, dictionary, onCl
   const durationId = useWatch({ control, name: 'contract_duration' })
   const configuredDurations = options.options?.CONTRACT_DURATION
   const durationOptions = useMemo(() => configuredDurations || [], [configuredDurations])
-  const durationHelperText = getContractDurationHelperText(startDate, endDate)
   const selectedStaff = staffOptions.find(staff => staff.id === staffId) || null
 
   useEffect(() => {
@@ -226,7 +224,7 @@ const StaffContractDrawer = ({ open, contract, options, locale, dictionary, onCl
               label={dictionary.fields.endDate}
               slotProps={{ inputLabel: { shrink: true } }}
               error={Boolean(errors.end_date)}
-              helperText={errors.end_date?.message || durationHelperText}
+              helperText={errors.end_date?.message}
               {...register('end_date')}
             />
           </div>

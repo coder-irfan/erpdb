@@ -26,7 +26,7 @@ import { canTransitionStaffContractStatus } from '@/data/contracts'
 import { CONTRACT_TYPE_DOMAINS } from '@/data/contractTypes'
 import { createContractSchema } from '@/schemas/contracts'
 import { createStaffContractSchema } from '@/schemas/hrm/contracts'
-import { getContractDurationHelperText, toDateInputValue } from '@/utils/contractDuration'
+import { toDateInputValue } from '@/utils/contractDuration'
 import { formatCurrency } from '@/utils/formatCurrency'
 
 const REQUIRED_FIELDS = new Set(['title', 'total_amount', 'currency', 'exchange_rate', 'start_date', 'end_date'])
@@ -147,8 +147,6 @@ const ContractFormDrawer = ({
   )
 
   const durations = useMemo(() => configuredDurations || [], [configuredDurations])
-  const durationHelperText = getContractDurationHelperText(startDate, endDate)
-
   const selectedStatus = statusOptions.find(option => option.id === statusId)
 
   const selectedStaff = useMemo(
@@ -231,32 +229,41 @@ const ContractFormDrawer = ({
   }, [contract, formOptions, initialValues, open, reset, targetCategory])
 
   const submit = async values => {
-    const payload = {
-      ...values,
-      locale
+    try {
+      const payload = {
+        ...values,
+        locale
+      }
+
+      delete payload.target_category
+
+      const result =
+        targetCategory === 'HRM'
+          ? contract
+            ? await updateStaffContract(contract.id, payload)
+            : await createStaffContract(payload)
+          : contract
+            ? await updateContract(contract.id, payload, targetCategory)
+            : await createContract(payload, targetCategory)
+
+      if (!result?.success) return toast.error(result?.error || dictionary.messages.operationFailed)
+
+      toast.success(result.message)
+      onClose()
+      await onSaved(result.data)
+    } catch {
+      toast.error(dictionary.messages.operationFailed)
     }
-
-    delete payload.target_category
-
-    const result =
-      targetCategory === 'HRM'
-        ? contract
-          ? await updateStaffContract(contract.id, payload)
-          : await createStaffContract(payload)
-        : contract
-          ? await updateContract(contract.id, payload, targetCategory)
-          : await createContract(payload, targetCategory)
-
-    if (!result.success) return toast.error(result.error || dictionary.messages.operationFailed)
-
-    toast.success(result.message)
-    onClose()
-    await onSaved(result.data)
   }
+
+  const showInvalidFormMessage = () => toast.error(dictionary.validation.required || dictionary.messages.operationFailed)
 
   const field = (name, label, props = {}) => {
     const FieldComponent = props.type === 'date' ? NativeDateTimeInput : CustomTextField
     const resolvedProps = props.type === 'date' ? { ...props, type: undefined, locale } : props
+
+    const requiredForOther =
+      targetCategory === 'OTHERS' && ['vendor_name', 'vendor_contact_name', 'vendor_contact_email'].includes(name)
 
     return (
       <Controller
@@ -269,7 +276,7 @@ const ContractFormDrawer = ({
             {...(props.type === 'date'
               ? { onChange: event => controllerField.onChange(event?.target?.value || '') }
               : {})}
-            required={REQUIRED_FIELDS.has(name)}
+            required={REQUIRED_FIELDS.has(name) || requiredForOther}
             value={controllerField.value ?? ''}
             label={label}
             error={Boolean(errors[name])}
@@ -295,7 +302,10 @@ const ContractFormDrawer = ({
             label={label}
             noOptionsText={dictionary.form.noActiveOptions}
             options={options}
-            required={['contract_type_id', 'template_id'].includes(name)}
+            required={
+              ['contract_type_id', 'template_id'].includes(name) ||
+              (targetCategory === 'OTHERS' && ['country_id', 'account_manager_id'].includes(name))
+            }
             value={field.value || ''}
             onChange={field.onChange}
           />
@@ -305,7 +315,10 @@ const ContractFormDrawer = ({
             select
             value={field.value || ''}
             label={label}
-            required={['contract_type_id', 'template_id', 'status_id'].includes(name)}
+            required={
+              ['contract_type_id', 'template_id', 'status_id'].includes(name) ||
+              (targetCategory === 'OTHERS' && ['country_id', 'account_manager_id'].includes(name))
+            }
             error={Boolean(errors[name])}
             helperText={errors[name]?.message}
             slotProps={{
@@ -382,7 +395,7 @@ const ContractFormDrawer = ({
           <i className='tabler-x' />
         </IconButton>
       </div>
-      <form onSubmit={handleSubmit(submit)} className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' noValidate>
+      <form onSubmit={handleSubmit(submit, showInvalidFormMessage)} className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' noValidate>
         <FormSectionCards
           labels={
             targetCategory === 'OTHERS'
@@ -447,7 +460,6 @@ const ContractFormDrawer = ({
                 />
                 {field('end_date', dictionary.fields.endDate, {
                   type: 'date',
-                  helperText: durationHelperText,
                   slotProps: { inputLabel: { shrink: true } }
                 })}
               </div>
@@ -575,7 +587,6 @@ const ContractFormDrawer = ({
                 />
                 {field('end_date', dictionary.fields.endDate, {
                   type: 'date',
-                  helperText: durationHelperText,
                   slotProps: { inputLabel: { shrink: true } }
                 })}
               </div>
@@ -605,7 +616,6 @@ const ContractFormDrawer = ({
                 />
                 {field('end_date', dictionary.fields.endDate, {
                   type: 'date',
-                  helperText: durationHelperText,
                   slotProps: { inputLabel: { shrink: true } }
                 })}
                 {field('total_amount', dictionary.fields.amount, {
@@ -649,7 +659,7 @@ const ContractFormDrawer = ({
           {targetCategory === 'OTHERS' && (
             <>
               <div className='form-field-full col-span-12 w-full rounded border border-divider p-4'>
-                <div className='col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+                <div className='col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
                   {field('total_amount', dictionary.fields.contractAmount, {
                     type: 'number',
                     inputProps: { min: 0, step: '0.01' }
@@ -668,22 +678,24 @@ const ContractFormDrawer = ({
                     type: 'number',
                     inputProps: { min: 0, step: '0.0001' }
                   })}
-                  <Controller
-                    name='auto_renew'
-                    control={control}
-                    render={({ field }) => (
-                      <FormControlLabel
-                        className='m-0 min-bs-10 self-center'
-                        control={
-                          <Switch
-                            checked={Boolean(field.value)}
-                            onChange={event => field.onChange(event.target.checked)}
-                          />
-                        }
-                        label={dictionary.fields.autoRenew}
-                      />
-                    )}
-                  />
+                  <div className='md:!col-span-12'>
+                    <Controller
+                      name='auto_renew'
+                      control={control}
+                      render={({ field }) => (
+                        <FormControlLabel
+                          className='m-0 min-bs-10 self-center'
+                          control={
+                            <Switch
+                              checked={Boolean(field.value)}
+                              onChange={event => field.onChange(event.target.checked)}
+                            />
+                          }
+                          label={dictionary.fields.autoRenew}
+                        />
+                      )}
+                    />
+                  </div>
                 </div>
               </div>
             </>
