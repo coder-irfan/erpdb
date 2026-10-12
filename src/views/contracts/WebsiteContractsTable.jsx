@@ -275,11 +275,11 @@ const WebsiteContractsTable = ({
                       <td>
                         <Tooltip title={contract.remaining_days < 0 ? `${Math.abs(contract.remaining_days)} days expired` : `${contract.remaining_days} days left`}>
                           <div className='inline-flex flex-col gap-1'>
-                            <Typography variant='caption' className='whitespace-nowrap'>{formatDisplayDate(contract.start_date, locale)}</Typography>
+                            <Typography variant='caption' className='whitespace-nowrap font-medium text-textPrimary'>{formatDisplayDate(contract.start_date, locale)}</Typography>
                             {contract.remaining_days >= 0 && contract.remaining_days <= 31 && (
                               <Chip size='small' variant='tonal' color='error' label={`${contract.remaining_days} Days Left`} />
                             )}
-                            <Typography variant='caption' className='whitespace-nowrap'>
+                            <Typography variant='caption' className='whitespace-nowrap font-medium text-textPrimary'>
                               {formatDisplayDate(contract.end_date, locale)}
                             </Typography>
                           </div>

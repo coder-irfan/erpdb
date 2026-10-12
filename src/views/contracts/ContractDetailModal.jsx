@@ -35,11 +35,11 @@ const STATUS_COLORS = {
 }
 
 const DetailItem = ({ label, value, valueClassName = '' }) => (
-  <div>
-    <Typography variant='caption' color='text.secondary'>
+  <div className='min-is-0 rounded-xl border border-divider/70 bg-backgroundPaper px-3 py-2.5 sm:px-3.5 sm:py-3'>
+    <Typography variant='caption' color='text.secondary' className='block text-[11px] font-semibold uppercase tracking-wide'>
       {label}
     </Typography>
-    <Typography color='text.primary' className={`mt-1 break-words ${valueClassName}`}>
+    <Typography color='text.primary' className={`mt-1 break-words text-sm font-medium leading-6 sm:text-[0.9375rem] ${valueClassName}`}>
       {value || '—'}
     </Typography>
   </div>
@@ -99,8 +99,8 @@ const ContractDetailModal = ({
       : null
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth='md'>
-      <DialogTitle className='flex items-start justify-between gap-4'>
+    <Dialog open={open} onClose={onClose} fullWidth maxWidth='lg' slotProps={{ paper: { className: 'max-h-[calc(100dvh-1.5rem)] rounded-2xl sm:max-h-[calc(100dvh-3rem)]' } }}>
+      <DialogTitle className='flex items-start justify-between gap-3 px-4 py-4 sm:px-6 sm:py-5'>
         <div className='flex min-is-0 items-center gap-3'>
           {contract && <UserAvatar user={{ name: partyName || contract.title }} size={48} />}
           <div className='min-is-0'>
@@ -138,14 +138,26 @@ const ContractDetailModal = ({
           </IconButton>
         </div>
       </DialogTitle>
-      <DialogContent dividers className='min-bs-[520px]'>
+      <DialogContent dividers className='min-bs-[520px] bg-backgroundDefault/40 px-3 py-4 sm:px-6 sm:py-5'>
         {loading ? (
           <DetailSkeleton />
         ) : error ? (
           <Alert severity='error'>{error}</Alert>
         ) : contract ? (
-          <div className='flex flex-col gap-5'>
-            <Tabs value={activeTab} onChange={(_, value) => setActiveTab(value)} variant='scrollable'>
+          <div className='flex flex-col gap-4 sm:gap-5'>
+            <div className='flex flex-col items-start gap-3 rounded-2xl border border-divider/70 bg-backgroundPaper p-4 shadow-sm sm:flex-row sm:items-center sm:p-5'>
+              <UserAvatar user={{ name: partyName || contract.title }} size={64} />
+              <div className='min-is-0 flex-1'>
+                <Typography variant='h5' className='truncate font-semibold sm:text-2xl'>{contract.title}</Typography>
+                <Typography variant='body2' color='text.secondary' className='mt-0.5'>{contract.contract_number} · {partyName}</Typography>
+                <div className='mt-2 flex flex-wrap gap-2'>
+                  <Chip size='small' variant='tonal' color={STATUS_COLORS[contract.status.value] || 'default'} label={contract.status.label} />
+                  <Chip size='small' variant='tonal' color='primary' label={remainingText} />
+                </div>
+              </div>
+              {canUpdate && <Button size='small' variant='tonal' startIcon={<i className='tabler-edit' />} onClick={() => onEdit(contract)}>{dictionary.actions.edit}</Button>}
+            </div>
+            <Tabs value={activeTab} onChange={(_, value) => setActiveTab(value)} variant='scrollable' allowScrollButtonsMobile className='rounded-xl border border-divider/70 bg-backgroundPaper px-1' sx={{ minHeight: 48, '& .MuiTab-root': { minHeight: 48, minWidth: 'auto', px: { xs: 1.25, sm: 2 } } }}>
               <Tab
                 icon={<i className='tabler-file-description' />}
                 iconPosition='start'
@@ -164,15 +176,15 @@ const ContractDetailModal = ({
             </Tabs>
             {activeTab === 0 ? (
               <div className='flex flex-col gap-5'>
-                <Card className='bg-actionHover shadow-none'>
-                  <CardContent className='p-4'>
+                <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
+                  <CardContent className='p-3.5 sm:p-5'>
                     <div className='mb-4 flex items-center gap-3'>
                       <span className='flex size-10 items-center justify-center rounded bg-primaryLighter text-primary'>
                         <i className='tabler-cash text-xl' />
                       </span>
                       <Typography variant='h6'>{dictionary.detail.financial}</Typography>
                     </div>
-                    <div className='grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3'>
+                    <div className='grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3'>
                       <DetailItem
                         label={dictionary.detail.transactionAmount}
                         value={formatCurrency(contract.total_amount, locale, contract.currency)}
@@ -195,15 +207,15 @@ const ContractDetailModal = ({
                   </CardContent>
                 </Card>
                 {websiteMetadata && (
-                  <Card className='border border-divider/70 bg-actionHover shadow-none'>
-                    <CardContent className='p-4'>
+                  <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
+                    <CardContent className='p-3.5 sm:p-5'>
                       <div className='mb-4 flex items-center gap-3'>
                         <span className='flex size-10 items-center justify-center rounded bg-primaryLighter text-primary'>
                           <i className='tabler-world-code text-xl' />
                         </span>
                         <Typography variant='h6'>Website details</Typography>
                       </div>
-                      <div className='grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3'>
+                      <div className='grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3'>
                         <DetailItem label='Domain' value={websiteMetadata.domain} />
                         <DetailItem label='Host' value={websiteMetadata.host} />
                         <DetailItem label='Pages' value={websiteMetadata.pageCount} />
@@ -214,15 +226,15 @@ const ContractDetailModal = ({
                     </CardContent>
                   </Card>
                 )}
-                <Card className='bg-actionHover shadow-none'>
-                  <CardContent className='p-4'>
+                <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
+                  <CardContent className='p-3.5 sm:p-5'>
                     <div className='mb-4 flex items-center gap-3'>
                       <span className='flex size-10 items-center justify-center rounded bg-infoLighter text-info'>
                         <i className='tabler-users text-xl' />
                       </span>
                       <Typography variant='h6'>{dictionary.detail.contacts}</Typography>
                     </div>
-                    <div className='grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3'>
+                    <div className='grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3'>
                       <DetailItem label={isOther ? dictionary.fields.vendorName : dictionary.fields.client} value={isOther ? contract.vendor?.company_name : contract.client?.company_name} />
                       <DetailItem
                         label={isOther ? dictionary.fields.vendorRepresentative : dictionary.detail.clientContact}

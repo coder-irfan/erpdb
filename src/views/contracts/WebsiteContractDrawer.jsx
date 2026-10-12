@@ -286,6 +286,9 @@ const WebsiteContractDrawer = ({
                 />
               )}
             />
+            {select('status_id', w.status || 'Status', formOptions.options.CONTRACT_STATUS || [], {
+              className: 'md:!col-span-6'
+            })}
           </div>
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             <Controller
@@ -343,6 +346,11 @@ const WebsiteContractDrawer = ({
             />
             {text('host', w.host || 'Host / Provider', { className: 'md:!col-span-6' })}
             {text('domain', w.domain || 'Domain', { className: 'md:!col-span-6' })}
+            {text('extend_fee', w.extendFee || 'Extend Fee', {
+              type: 'number',
+              inputProps: { min: 0, step: '0.01' },
+              className: 'md:!col-span-6'
+            })}
           </div>
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             <Controller
@@ -434,14 +442,6 @@ const WebsiteContractDrawer = ({
               required: true,
               type: 'number',
               inputProps: { min: 0, step: '0.0001' }
-            })}
-            {text('extend_fee', w.extendFee || 'Extend Fee', {
-              type: 'number',
-              inputProps: { min: 0, step: '0.01' },
-              className: 'md:!col-span-6'
-            })}
-            {select('status_id', w.status || 'Status', formOptions.options.CONTRACT_STATUS || [], {
-              className: 'md:!col-span-6'
             })}
           </div>
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12'>
