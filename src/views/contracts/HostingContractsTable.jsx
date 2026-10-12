@@ -1,6 +1,7 @@
 'use client'
 
 import Chip from '@mui/material/Chip'
+import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
@@ -85,19 +86,21 @@ const HostingContractsTable = ({
       >
         <div className='no-scrollbar overflow-x-auto'>
           <table className={tableStyles.table}>
-            <thead><tr><th>{h.contractTitleColumn}</th><th>{h.client}</th><th>{h.scope}</th><th className='text-end'>{h.financials}</th><th>{h.statusExpiration}</th><th className='text-end'>{dictionary.table.actions}</th></tr></thead>
+            <thead><tr><th>{h.contractTitleColumn}</th><th>{h.client}</th><th>{h.scope}</th><th className='text-end'>{h.financials}</th><th>{h.expiration || 'Expiration'}</th><th>{dictionary.table.status || 'Status'}</th><th className='text-end'>{dictionary.table.actions}</th></tr></thead>
             <tbody>
-              {loading ? <TableSkeletonRows columns={6} /> : data.contracts.length === 0 ? (
-                <TableEmptyStateRow colSpan={6} icon='tabler-server' title={h.emptyTitle} description={h.emptyDescription} actionLabel={canCreate ? h.add : null} onAction={canCreate ? onAdd : null} />
+              {loading ? <TableSkeletonRows columns={7} /> : data.contracts.length === 0 ? (
+                <TableEmptyStateRow colSpan={7} icon='tabler-server' title={h.emptyTitle} description={h.emptyDescription} actionLabel={canCreate ? h.add : null} onAction={canCreate ? onAdd : null} />
               ) : data.contracts.map(contract => {
                 const contractScope = scope(contract)
+                const scopeItems = [...contractScope.hosting, ...contractScope.domains]
 
                 return <tr key={contract.id}>
-                  <td className='cursor-pointer' onClick={() => onView(contract)}><Typography color='primary' className='font-semibold'>{contract.title}</Typography><Typography variant='caption' color='text.secondary'>{contract.contract_number}</Typography></td>
-                  <td><Typography variant='body2' className='font-medium'>{contract.client.company_name}</Typography><Typography variant='caption' color='text.secondary'>{contract.client.primary_contact_name || contract.client.email}</Typography></td>
-                  <td><div className='flex max-w-[340px] flex-wrap gap-1'>{contractScope.hosting.map(value => <Chip key={value} size='small' color='info' variant='tonal' label={value} />)}{contractScope.domains.map(value => <Chip key={value} size='small' color='secondary' variant='tonal' label={value} />)}{!contractScope.hosting.length && !contractScope.domains.length && '—'}</div></td>
+                  <td className='cursor-pointer' onClick={() => onView(contract)}><div className='flex min-is-[180px] items-start gap-3'><span className='flex size-9 shrink-0 items-center justify-center rounded-lg bg-primaryLighter text-primary'><i className='tabler-server text-xl' /></span><div className='min-is-0'><Typography color='primary' className='truncate font-semibold'>{contract.contract_number}</Typography><Typography variant='caption' color='text.secondary' className='block truncate'>{contract.title}</Typography></div></div></td>
+                  <td><Typography variant='body2' className='font-medium'>{contract.client.company_name}</Typography></td>
+                  <td>{scopeItems.length ? <div className='flex max-w-[240px] flex-wrap gap-1'><Chip size='small' color='info' variant='tonal' label={scopeItems[0]} />{scopeItems.length > 1 && <Chip size='small' variant='tonal' label={`+${scopeItems.length - 1}`} />}</div> : '—'}</td>
                   <td className='text-end'><DualCurrencyAmount amount={contract.total_amount} amountBase={contract.amount_base} currency={contract.currency} exchangeRate={contract.exchange_rate} locale={locale} className='items-end' /></td>
-                  <td><Chip size='small' variant='tonal' color={colors[contract.status.value] || 'default'} label={contract.status.label} /><Typography variant='caption' className='mt-1 block whitespace-nowrap' color={contract.remaining_days <= 30 ? 'warning.main' : 'text.secondary'}>{formatDisplayDate(contract.end_date, locale)} · {contract.remaining_days < 0 ? h.daysExpired.replace('{days}', Math.abs(contract.remaining_days)) : h.daysLeft.replace('{days}', contract.remaining_days)}</Typography></td>
+                  <td><Tooltip title={contract.remaining_days < 0 ? h.daysExpired.replace('{days}', Math.abs(contract.remaining_days)) : h.daysLeft.replace('{days}', contract.remaining_days)}><div className='inline-flex flex-col gap-1'><Typography variant='caption' className='whitespace-nowrap font-medium text-textPrimary'>{formatDisplayDate(contract.start_date, locale)}</Typography>{contract.remaining_days >= 0 && contract.remaining_days <= 31 && <Chip size='small' variant='tonal' color='error' label={h.daysLeft.replace('{days}', contract.remaining_days)} />}<Typography variant='caption' className='whitespace-nowrap font-medium text-textPrimary'>{formatDisplayDate(contract.end_date, locale)}</Typography></div></Tooltip></td>
+                  <td><Chip size='small' variant='tonal' color={colors[contract.status.value] || 'default'} label={contract.status.label} /></td>
                   <td className='text-end'>{actions(contract)}</td>
                 </tr>
               })}

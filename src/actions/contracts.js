@@ -1067,12 +1067,13 @@ export const createContract = async (payload = {}, moduleContext = 'CUSTOMER') =
         async transaction => {
           const isWebsiteContract = prepared.relations.serviceType?.value === 'WEBSITE_DEVELOPMENT'
           const isGraphicDesignContract = prepared.relations.serviceType?.value === 'GRAPHIC_DESIGN'
+          const isHostingContract = prepared.relations.serviceType?.value === 'HOSTING_DOMAIN'
 
           const contractNumber = await nextSequentialNumber(transaction, 'contract', {
-            prefix: isWebsiteContract || isGraphicDesignContract
-              ? `${isWebsiteContract ? 'WD' : 'GD'}-${String(new Date().getUTCFullYear()).slice(-2)}-`
+            prefix: isWebsiteContract || isGraphicDesignContract || isHostingContract
+              ? `${isWebsiteContract ? 'WD' : isGraphicDesignContract ? 'GD' : 'HB'}-${String(new Date().getUTCFullYear()).slice(-2)}-`
               : `CON-${new Date().getUTCFullYear()}-`,
-            digits: isWebsiteContract || isGraphicDesignContract ? 3 : 4
+            digits: isWebsiteContract || isGraphicDesignContract || isHostingContract ? 3 : 4
           })
 
           const vendor =

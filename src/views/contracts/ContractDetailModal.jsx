@@ -23,6 +23,7 @@ import { formatAfghanDateTime, formatDisplayDate } from '@/utils/afghanDate'
 import { formatContractDuration } from '@/utils/contractDuration'
 import { formatCurrency } from '@/utils/formatCurrency'
 import { parseWebsiteContractMetadata } from '@/utils/websiteContractMetadata'
+import { parseHostingContractMetadata } from '@/utils/hostingContractMetadata'
 
 const STATUS_COLORS = {
   ACTIVE: 'success',
@@ -103,6 +104,11 @@ const ContractDetailModal = ({
   const websiteMetadata =
     contract?.service_type?.value === 'WEBSITE_DEVELOPMENT'
       ? parseWebsiteContractMetadata(contract.service_metadata)
+      : null
+
+  const hostingMetadata =
+    contract?.service_type?.value === 'HOSTING_DOMAIN'
+      ? parseHostingContractMetadata(contract.service_metadata)
       : null
 
   return (
@@ -261,6 +267,27 @@ const ContractDetailModal = ({
                           label='Extension fee'
                           value={websiteMetadata.extendFee ? `${websiteMetadata.extendFee} ${contract.currency}` : null}
                         />
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
+                {hostingMetadata && (
+                  <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
+                    <CardContent className='p-3.5 sm:p-5'>
+                      <div className='mb-4 flex items-center gap-3'>
+                        <span className='flex size-10 items-center justify-center rounded bg-primaryLighter text-primary'>
+                          <i className='tabler-server text-xl' />
+                        </span>
+                        <Typography variant='h6'>Hosting & domain details</Typography>
+                      </div>
+                      <div className='grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3'>
+                        <DetailItem label='Hosting included' value={hostingMetadata.includeHosting ? dictionary.common.yes : dictionary.common.no} />
+                        <DetailItem label='Domains included' value={hostingMetadata.includeDomain ? dictionary.common.yes : dictionary.common.no} />
+                        <DetailItem label='Extension fee' value={hostingMetadata.extendFee ? `${hostingMetadata.extendFee} ${contract.currency}` : null} />
+                        <DetailItem label='Hosting plans' value={hostingMetadata.hostingItems.map(item => `${item.planId} × ${item.quantity}`).join(', ')} />
+                        <DetailItem label='Storage / email' value={hostingMetadata.hostingItems.map(item => `${item.storageGb} GB / ${item.emailAccounts} emails`).join(', ')} />
+                        <DetailItem label='Domains' value={hostingMetadata.domainItems.map(item => `${item.domainName}${item.tld} × ${item.quantity}`).join(', ')} />
+                        {hostingMetadata.note && <DetailItem label='Notes' value={hostingMetadata.note} />}
                       </div>
                     </CardContent>
                   </Card>
