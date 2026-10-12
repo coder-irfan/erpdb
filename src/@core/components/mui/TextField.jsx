@@ -205,7 +205,7 @@ const TextFieldStyled = styled(TextField)(({ theme }) => ({
     }
   },
   '& .MuiAutocomplete-inputRoot.MuiInputBase-sizeSmall': {
-    paddingBlock: '4.75px !important',
+    paddingBlock: '0 !important',
     paddingInlineStart: '10px',
     '& .MuiAutocomplete-input': {
       paddingInline: '3px !important',

@@ -146,7 +146,20 @@ const CrmLeadsView = ({
     } finally {
       setLoading(false)
     }
-  }, [assignedId, dateRange, dictionary.messages.loadFailed, fromDate, locale, page, rowsPerPage, search, sourceId, statusId, toDate, view])
+  }, [
+    assignedId,
+    dateRange,
+    dictionary.messages.loadFailed,
+    fromDate,
+    locale,
+    page,
+    rowsPerPage,
+    search,
+    sourceId,
+    statusId,
+    toDate,
+    view
+  ])
 
   useEffect(() => {
     loadData()
@@ -282,7 +295,7 @@ const CrmLeadsView = ({
               slotProps={{ input: { startAdornment: <i className='tabler-search' /> } }}
             />
           </div>
-          <div className='no-scrollbar flex is-full flex-nowrap items-center gap-2 overflow-x-auto pb-1 sm:is-auto sm:flex-wrap sm:justify-end sm:overflow-visible sm:pb-0'>
+          <div className='flex is-full flex-col gap-2 sm:is-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-end'>
             <ToggleButtonGroup
               exclusive
               size='small'
@@ -293,7 +306,7 @@ const CrmLeadsView = ({
                   setPage(0)
                 }
               }}
-              className='shrink-0'
+              className='shrink-0 self-start'
             >
               <ToggleButton value='table'>
                 <i className='tabler-table me-2' />
@@ -304,144 +317,146 @@ const CrmLeadsView = ({
                 {dictionary.views.kanban}
               </ToggleButton>
             </ToggleButtonGroup>
-            <Button
-              className='shrink-0'
-              variant='outlined'
-              startIcon={<i className='tabler-printer' />}
-              onClick={openPrintPreview}
-              disabled={printLoading}
-            >
-              {dictionary.actions.print}
-            </Button>
-            <TableFiltersPopover
-              activeCount={
-                Number(Boolean(searchInput.trim())) +
-                Number(Boolean(sourceId)) +
-                Number(Boolean(statusId)) +
-                Number(Boolean(assignedId)) +
-                Number(dateRange !== 'ALL')
-              }
-              locale={locale}
-              onReset={() => {
-                setSearchInput('')
-                setSearch('')
-                setSourceId('')
-                setStatusId('')
-                setAssignedId('')
-                setDateRange('ALL')
-                setFromDate('')
-                setToDate('')
-                setPage(0)
-              }}
-            >
-              <CustomTextField
-                select
-                label={dictionary.filters.source}
-                value={sourceId || ''}
-                onChange={event => {
-                  setSourceId(event.target.value)
-                  setPage(0)
-                }}
-                className='is-full'
-              >
-                <MenuItem value=''>{dictionary.filters.allSources}</MenuItem>
-                {data.options.sources.map(item => (
-                  <MenuItem key={item.id} value={item.id}>
-                    {item.label}
-                  </MenuItem>
-                ))}
-              </CustomTextField>
-              <CustomTextField
-                select
-                label={dictionary.filters.status}
-                value={statusId || ''}
-                onChange={event => {
-                  setStatusId(event.target.value)
-                  setPage(0)
-                }}
-                className='is-full'
-              >
-                <MenuItem value=''>{dictionary.filters.allStatuses}</MenuItem>
-                {data.options.statuses.map(item => (
-                  <MenuItem key={item.id} value={item.id}>
-                    {dictionary.statuses?.[item.value] || item.label}
-                  </MenuItem>
-                ))}
-              </CustomTextField>
-              <CustomTextField
-                select
-                label={dictionary.filters.assigned}
-                value={assignedId || ''}
-                onChange={event => {
-                  setAssignedId(event.target.value)
-                  setPage(0)
-                }}
-                className='is-full'
-              >
-                <MenuItem value=''>{dictionary.filters.allStaff}</MenuItem>
-                {data.options.staff.map(item => (
-                  <MenuItem key={item.id} value={item.id}>
-                    {item.full_name}
-                  </MenuItem>
-                ))}
-              </CustomTextField>
-              <CustomTextField
-                select
-                label={dictionary.filters.dateRange}
-                value={dateRange}
-                onChange={event => {
-                  setDateRange(event.target.value)
-                  setPage(0)
-                }}
-                className='is-full'
-              >
-                <MenuItem value='TODAY'>{dictionary.ranges.TODAY}</MenuItem>
-                <MenuItem value='LAST_7_DAYS'>{dictionary.ranges.LAST_7_DAYS}</MenuItem>
-                <MenuItem value='LAST_30_DAYS'>{dictionary.ranges.LAST_30_DAYS}</MenuItem>
-                <MenuItem value='ALL'>{dictionary.ranges.ALL}</MenuItem>
-                <MenuItem value='CUSTOM'>{dictionary.ranges.CUSTOM}</MenuItem>
-              </CustomTextField>
-              {dateRange === 'CUSTOM' && (
-                <>
-                  <CustomDatePicker
-                    label={dictionary.filters.fromDate}
-                    value={fromDate}
-                    onChange={value => {
-                      setFromDate(value)
-                      setPage(0)
-                    }}
-                    className='is-full'
-                  />
-                  <CustomDatePicker
-                    label={dictionary.filters.toDate}
-                    value={toDate}
-                    onChange={value => {
-                      setToDate(value)
-                      setPage(0)
-                    }}
-                    className='is-full'
-                    minDate={fromDate || undefined}
-                  />
-                </>
-              )}
-            </TableFiltersPopover>
-            {canCreate && (
+            <div className='flex flex-nowrap items-center gap-2 sm:contents'>
               <Button
                 className='shrink-0'
-                data-tour='primary-action-btn'
-                variant='contained'
-                startIcon={<i className='tabler-plus' />}
-                aria-label={dictionary.actions.newLead}
-                title={dictionary.actions.newLead}
-                onClick={() => {
+                variant='outlined'
+                startIcon={<i className='tabler-printer' />}
+                onClick={openPrintPreview}
+                disabled={printLoading}
+              >
+                {dictionary.actions.print}
+              </Button>
+              <TableFiltersPopover
+                activeCount={
+                  Number(Boolean(searchInput.trim())) +
+                  Number(Boolean(sourceId)) +
+                  Number(Boolean(statusId)) +
+                  Number(Boolean(assignedId)) +
+                  Number(dateRange !== 'ALL')
+                }
+                locale={locale}
+                onReset={() => {
+                  setSearchInput('')
+                  setSearch('')
+                  setSourceId('')
+                  setStatusId('')
+                  setAssignedId('')
+                  setDateRange('ALL')
+                  setFromDate('')
+                  setToDate('')
                   setPage(0)
-                  setEditingLead(null)
-                  setDrawerOpen(true)
                 }}
               >
-                <span>{dictionary.actions.newLead}</span>
-              </Button>
-            )}
+                <CustomTextField
+                  select
+                  label={dictionary.filters.source}
+                  value={sourceId || ''}
+                  onChange={event => {
+                    setSourceId(event.target.value)
+                    setPage(0)
+                  }}
+                  className='is-full'
+                >
+                  <MenuItem value=''>{dictionary.filters.allSources}</MenuItem>
+                  {data.options.sources.map(item => (
+                    <MenuItem key={item.id} value={item.id}>
+                      {item.label}
+                    </MenuItem>
+                  ))}
+                </CustomTextField>
+                <CustomTextField
+                  select
+                  label={dictionary.filters.status}
+                  value={statusId || ''}
+                  onChange={event => {
+                    setStatusId(event.target.value)
+                    setPage(0)
+                  }}
+                  className='is-full'
+                >
+                  <MenuItem value=''>{dictionary.filters.allStatuses}</MenuItem>
+                  {data.options.statuses.map(item => (
+                    <MenuItem key={item.id} value={item.id}>
+                      {dictionary.statuses?.[item.value] || item.label}
+                    </MenuItem>
+                  ))}
+                </CustomTextField>
+                <CustomTextField
+                  select
+                  label={dictionary.filters.assigned}
+                  value={assignedId || ''}
+                  onChange={event => {
+                    setAssignedId(event.target.value)
+                    setPage(0)
+                  }}
+                  className='is-full'
+                >
+                  <MenuItem value=''>{dictionary.filters.allStaff}</MenuItem>
+                  {data.options.staff.map(item => (
+                    <MenuItem key={item.id} value={item.id}>
+                      {item.full_name}
+                    </MenuItem>
+                  ))}
+                </CustomTextField>
+                <CustomTextField
+                  select
+                  label={dictionary.filters.dateRange}
+                  value={dateRange}
+                  onChange={event => {
+                    setDateRange(event.target.value)
+                    setPage(0)
+                  }}
+                  className='is-full'
+                >
+                  <MenuItem value='TODAY'>{dictionary.ranges.TODAY}</MenuItem>
+                  <MenuItem value='LAST_7_DAYS'>{dictionary.ranges.LAST_7_DAYS}</MenuItem>
+                  <MenuItem value='LAST_30_DAYS'>{dictionary.ranges.LAST_30_DAYS}</MenuItem>
+                  <MenuItem value='ALL'>{dictionary.ranges.ALL}</MenuItem>
+                  <MenuItem value='CUSTOM'>{dictionary.ranges.CUSTOM}</MenuItem>
+                </CustomTextField>
+                {dateRange === 'CUSTOM' && (
+                  <>
+                    <CustomDatePicker
+                      label={dictionary.filters.fromDate}
+                      value={fromDate}
+                      onChange={value => {
+                        setFromDate(value)
+                        setPage(0)
+                      }}
+                      className='is-full'
+                    />
+                    <CustomDatePicker
+                      label={dictionary.filters.toDate}
+                      value={toDate}
+                      onChange={value => {
+                        setToDate(value)
+                        setPage(0)
+                      }}
+                      className='is-full'
+                      minDate={fromDate || undefined}
+                    />
+                  </>
+                )}
+              </TableFiltersPopover>
+              {canCreate && (
+                <Button
+                  className='shrink-0'
+                  data-tour='primary-action-btn'
+                  variant='contained'
+                  startIcon={<i className='tabler-plus' />}
+                  aria-label={dictionary.actions.newLead}
+                  title={dictionary.actions.newLead}
+                  onClick={() => {
+                    setPage(0)
+                    setEditingLead(null)
+                    setDrawerOpen(true)
+                  }}
+                >
+                  <span>{dictionary.actions.newLead}</span>
+                </Button>
+              )}
+            </div>
           </div>
         </CardContent>
         {view === 'table' ? (

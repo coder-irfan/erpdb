@@ -38,11 +38,11 @@ const EmptyPanel = ({ icon, title }) => (
 )
 
 const Info = ({ label, children }) => (
-  <div>
-    <Typography variant='caption' color='text.secondary'>
+  <div className='min-is-0 rounded-xl border border-divider/70 bg-backgroundPaper px-3 py-2.5 sm:px-3.5 sm:py-3'>
+    <Typography variant='caption' color='text.secondary' className='block text-[11px] font-semibold uppercase tracking-wide'>
       {label}
     </Typography>
-    <Typography className='mt-1 font-medium' color='text.primary'>
+    <Typography className='mt-1 break-words text-sm font-medium leading-6 sm:text-[0.9375rem]' color='text.primary'>
       {children || '—'}
     </Typography>
   </div>
@@ -124,9 +124,9 @@ const ClientProfileModal = ({
       maxWidth='lg'
       scroll='paper'
       transitionDuration={300}
-      slotProps={{ paper: { className: 'min-bs-[70vh] max-bs-[92vh]' } }}
+      slotProps={{ paper: { className: 'max-h-[calc(100dvh-1.5rem)] rounded-2xl sm:max-h-[calc(100dvh-3rem)]' } }}
     >
-      <div className='flex items-start justify-between gap-3 border-be border-divider p-4 sm:p-5'>
+      <div className='flex items-start justify-between gap-3 border-be border-divider px-4 py-4 sm:px-6 sm:py-5'>
         {client ? (
           <div className='flex min-w-0 items-center gap-3'>
             <UserAvatar user={{ name: client.company_name }} size={56} />
@@ -172,14 +172,14 @@ const ClientProfileModal = ({
           </IconButton>
         </div>
       </div>
-      <DialogContent dividers className='flex min-bs-0 flex-1 flex-col p-0'>
+      <DialogContent dividers className='flex min-bs-0 flex-1 flex-col bg-backgroundDefault/40 px-3 py-4 sm:px-6 sm:py-5'>
         {loading || !client ? (
           <div className='p-5'>
             <DetailSkeleton rows={6} />
           </div>
         ) : (
-          <>
-            <Tabs value={tab} onChange={(_, value) => setTab(value)} variant='scrollable' className='px-3'>
+          <div className='flex flex-col gap-4 sm:gap-5'>
+            <Tabs value={tab} onChange={(_, value) => setTab(value)} variant='scrollable' allowScrollButtonsMobile className='rounded-xl border border-divider/70 bg-backgroundPaper px-1' sx={{ minHeight: 48, '& .MuiTab-root': { minHeight: 48, minWidth: 'auto', px: { xs: 1.25, sm: 2 } } }}>
               <Tab value='overview' icon={<i className='tabler-address-book' />} iconPosition='start' label={dictionary.tabs.overview} />
               {(detailPermissions?.projects || detailPermissions?.contracts) && <Tab
                 value='relationships'
@@ -190,10 +190,10 @@ const ClientProfileModal = ({
               {detailPermissions?.invoices && <Tab value='finance' icon={<i className='tabler-receipt' />} iconPosition='start' label={dictionary.tabs.finance} />}
               {detailPermissions?.activities && <Tab value='activity' icon={<i className='tabler-history' />} iconPosition='start' label={dictionary.tabs.activity} />}
             </Tabs>
-            <div className='flex-1 overflow-y-auto p-4 sm:p-5'>
+            <div className='flex-1'>
               {tab === 'overview' && (
                 <div className='flex flex-col gap-4'>
-                  <div className='grid grid-cols-1 gap-4 rounded-xl border border-divider/70 bg-actionHover p-4 sm:grid-cols-2 sm:p-5'>
+                  <section className='grid grid-cols-1 gap-2.5 rounded-2xl border border-divider/70 bg-backgroundPaper p-3.5 shadow-sm sm:grid-cols-2 sm:gap-3 sm:p-5'>
                     <Info label={dictionary.fields.contact}>{client.primary_contact_name}</Info>
                     <Info label={dictionary.fields.email}>
                       <QuickContact email={client.email}>{client.email}</QuickContact>
@@ -204,8 +204,8 @@ const ClientProfileModal = ({
                     <Info label={dictionary.fields.tax}>{client.tax_id}</Info>
                     <Info label={dictionary.fields.address}>{client.address}</Info>
                     <Info label={dictionary.fields.created}>{formatDate(client.created_at, locale)}</Info>
-                  </div>
-                  <div className='rounded-xl border border-divider/70 bg-actionHover p-4 sm:p-5'>
+                  </section>
+                  <section className='rounded-2xl border border-divider/70 bg-backgroundPaper p-3.5 shadow-sm sm:p-5'>
                     <Typography variant='h6' className='mb-4'>
                       {dictionary.detail.manager}
                     </Typography>
@@ -222,9 +222,9 @@ const ClientProfileModal = ({
                     ) : (
                       <Typography color='text.secondary'>{dictionary.placeholders.manager}</Typography>
                     )}
-                  </div>
+                  </section>
                   {client.lead && (
-                    <div className='rounded-xl border border-divider/70 bg-actionHover p-4 sm:p-5'>
+                    <section className='rounded-2xl border border-divider/70 bg-backgroundPaper p-3.5 shadow-sm sm:p-5'>
                       <Typography variant='h6'>{dictionary.detail.leadOrigin}</Typography>
                       <Typography className='mt-2'>{client.lead.title}</Typography>
                       <Chip
@@ -234,21 +234,21 @@ const ClientProfileModal = ({
                         color='primary'
                         label={client.lead.source.label}
                       />
-                    </div>
+                    </section>
                   )}
                   {client.notes && (
-                    <div className='rounded-xl border border-divider/70 bg-actionHover p-4 sm:p-5'>
+                    <section className='rounded-2xl border border-divider/70 bg-backgroundPaper p-3.5 shadow-sm sm:p-5'>
                       <Typography variant='h6'>{dictionary.fields.notes}</Typography>
                       <Typography className='mt-2 whitespace-pre-line' color='text.secondary'>
                         {client.notes}
                       </Typography>
-                    </div>
+                    </section>
                   )}
                 </div>
               )}
               {tab === 'relationships' && (
-                <div className='flex flex-col md:gap-4 gap-2'>
-                  {detailPermissions?.projects && <section className='rounded-lg bg-actionHover p-4'>
+                <div className='flex flex-col gap-3 sm:gap-4'>
+                  {detailPermissions?.projects && <section className='rounded-2xl border border-divider/70 bg-backgroundPaper p-3.5 shadow-sm sm:p-5'>
                     <Typography variant='h6' className='mb-3'>
                       {dictionary.detail.projects}
                     </Typography>
@@ -279,7 +279,7 @@ const ClientProfileModal = ({
                       <EmptyPanel icon='tabler-briefcase-off' title={dictionary.empty.projects} />
                     )}
                   </section>}
-                  {detailPermissions?.contracts && <section className='rounded-lg bg-actionHover p-4'>
+                  {detailPermissions?.contracts && <section className='rounded-2xl border border-divider/70 bg-backgroundPaper p-3.5 shadow-sm sm:p-5'>
                     <Typography variant='h6' className='mb-3'>
                       {dictionary.detail.contracts}
                     </Typography>
@@ -313,7 +313,7 @@ const ClientProfileModal = ({
                 </div>
               )}
               {tab === 'finance' && (
-                <div className='flex flex-col gap-5 rounded-lg bg-actionHover p-4'>
+                <div className='flex flex-col gap-4 rounded-2xl border border-divider/70 bg-backgroundPaper p-3.5 shadow-sm sm:p-5'>
                   <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
                     <div className='rounded bg-successLighter p-4'>
                       <Typography color='success.main'>{dictionary.detail.paidRevenue}</Typography>
@@ -394,7 +394,7 @@ const ClientProfileModal = ({
                 </div>
               )}
               {tab === 'activity' && (
-                <div className='rounded-lg bg-actionHover p-4'>
+                <div className='rounded-2xl border border-divider/70 bg-backgroundPaper p-3.5 shadow-sm sm:p-5'>
                   {client.activities.length ? (
                     <div className='flex flex-col md:gap-4 gap-2'>
                       {client.activities.map(activity => (
@@ -428,7 +428,7 @@ const ClientProfileModal = ({
                 </div>
               )}
             </div>
-          </>
+          </div>
         )}
       </DialogContent>
       <div className='border-bs border-divider p-3 text-end sm:p-4'>
