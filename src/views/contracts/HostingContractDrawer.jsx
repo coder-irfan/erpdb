@@ -236,7 +236,7 @@ const HostingContractDrawer = ({
 
   return (
     <FormModal size='4xl' open={open} onClose={isSubmitting ? undefined : onClose}>
-      <div className='flex items-start justify-between border-be border-divider p-5'>
+      <div className='form-surface-header flex items-start justify-between border-be border-divider p-5'>
         <div>
           <Typography variant='h5'>{contract ? h.editTitle : h.newTitle}</Typography>
           <Typography color='text.secondary'>{h.description}</Typography>
@@ -623,6 +623,13 @@ const HostingContractDrawer = ({
                   onChange={event => {
                     field.onChange(event)
                     setValue('end_date_mode', 'AUTO')
+
+                    const endDate = calculateContractEndDate(
+                      startDate,
+                      durations.find(item => item.id === event.target.value)
+                    )
+
+                    if (endDate) setValue('end_date', toDateInputValue(endDate), { shouldDirty: true, shouldValidate: true })
                   }}
                 >
                   <MenuItem value=''>{h.selectTerm}</MenuItem>

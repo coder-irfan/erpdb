@@ -3,6 +3,7 @@
 import { Document, Font, Image, Page, PDFDownloadLink, PDFViewer, StyleSheet, Text, View } from '@react-pdf/renderer'
 
 import { parseGraphicDesignContractMetadata } from '@/utils/graphicDesignContractMetadata'
+import { getPdfBranding } from '@/utils/pdfBranding'
 
 Font.register({
   family: 'Vazirmatn',
@@ -19,15 +20,16 @@ const styles = StyleSheet.create({
   page: { padding: '46 42 54', fontFamily: 'Helvetica', fontSize: 8.5, color: '#172033' },
   letterhead: { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'fill' },
   content: { position: 'relative' },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
-  logo: { width: 72, height: 42, objectFit: 'contain' },
-  title: { fontSize: 16, fontWeight: 700, textAlign: 'right' },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 14 },
+  logo: { display: 'none' },
+  title: { width: '62%', fontSize: 14, fontWeight: 700, textAlign: 'left' },
   subtitle: { color: '#64748b', textAlign: 'right', marginTop: 3 },
+  contractNumber: { fontSize: 9, fontWeight: 700, textAlign: 'right', marginBottom: 3 },
   grid: { flexDirection: 'row', borderTop: 0.6, borderLeft: 0.6, borderColor: '#94a3b8', marginBottom: 12 },
   cell: { width: '33.333%', padding: 6, borderRight: 0.6, borderBottom: 0.6, borderColor: '#94a3b8' },
   label: { fontSize: 7, color: '#64748b', marginBottom: 2, textTransform: 'uppercase' },
   value: { fontWeight: 700 },
-  sectionTitle: { fontSize: 10, fontWeight: 700, color: '#7c3aed', marginTop: 9, marginBottom: 5 },
+  sectionTitle: { fontSize: 10, fontWeight: 700, marginTop: 20, marginBottom: 7 },
   table: { borderTop: 0.6, borderLeft: 0.6, borderColor: '#94a3b8' },
   row: { flexDirection: 'row' },
   head: { backgroundColor: '#f3e8ff', fontWeight: 700 },
@@ -51,21 +53,21 @@ const Row = ({ values, widths, head = false, rtl = false }) => <View style={[sty
 
 export const GraphicDesignContractDocument = ({ contract, setup, labels, deliverableLabels, locale = 'en' }) => {
   const metadata = parseGraphicDesignContractMetadata(contract.service_metadata)
-  const logo = assetUrl(setup?.company_logo)
   const letterhead = assetUrl(setup?.letterhead_url || '/images/letterhead.png')
   const isRtl = RTL_LOCALES.has(locale)
+  const branding = getPdfBranding(setup)
 
   return <Document title={contract.title} author={setup?.company_name || ''}>
     <Page size='A4' style={[styles.page, isRtl && { fontFamily: 'Vazirmatn', direction: 'rtl' }]} wrap={false}>
       {letterhead && <Image src={letterhead} style={styles.letterhead} fixed />}
       <View style={styles.content}>
-        <View style={[styles.header, isRtl && { flexDirection: 'row-reverse' }]}>{logo ? <Image src={logo} style={styles.logo} /> : <Text>{setup?.company_name}</Text>}<View><Text style={[styles.title, isRtl && { textAlign: 'right' }]}>{labels.documentTitle}</Text><Text style={styles.subtitle}>{contract.contract_number}</Text></View></View>
+        <View style={[styles.header, isRtl && { flexDirection: 'row-reverse' }]}><Text style={[styles.title, { color: branding.primary }, isRtl && { textAlign: 'right' }]}>{labels.documentTitle}</Text><View style={{ width: '35%' }}><Text style={[styles.contractNumber, { color: branding.primary }]}>{contract.contract_number}</Text><Text style={styles.subtitle}>{formatDate(contract.start_date, locale)} - {formatDate(contract.end_date, locale)}</Text></View></View>
         <View style={[styles.grid, isRtl && { flexDirection: 'row-reverse' }]}>
           <View style={styles.cell}><Text style={styles.label}>{labels.client}</Text><Text style={styles.value}>{contract.client?.company_name}</Text><Text>{contract.client?.primary_contact_name || contract.client?.email}</Text></View>
           <View style={styles.cell}><Text style={styles.label}>{labels.term}</Text><Text style={styles.value}>{formatDate(contract.start_date, locale)} – {formatDate(contract.end_date, locale)}</Text><Text>{contract.duration_option?.label || ''}</Text></View>
           <View style={styles.cell}><Text style={styles.label}>{labels.status}</Text><Text style={styles.value}>{contract.status?.label}</Text><Text>{metadata.designTools.join(', ') || '—'}</Text></View>
         </View>
-        <Text style={styles.sectionTitle}>{labels.deliverablesSection}</Text>
+        <Text style={[styles.sectionTitle, { color: branding.primary }]}>{labels.deliverablesSection}</Text>
         <View style={styles.table}><Row rtl={isRtl} head values={[labels.deliverable, labels.quantity, labels.unitPrice, labels.subtotal]} widths={['46%', '14%', '20%', '20%']} />{metadata.designItems.map((item, index) => <Row rtl={isRtl} key={index} values={[deliverableLabels[item.deliverableId] || item.deliverableId, item.quantity, `${item.unitPrice.toFixed(2)} ${contract.currency}`, `${(item.quantity * item.unitPrice).toFixed(2)} ${contract.currency}`]} widths={['46%', '14%', '20%', '20%']} />)}</View>
         <Text style={styles.total}>{labels.totalAmount}: {Number(contract.total_amount).toFixed(2)} {contract.currency}</Text>
         <Text style={styles.sectionTitle}>{labels.designTools}</Text><Text style={styles.description}>{metadata.designTools.join(', ') || '—'}</Text>

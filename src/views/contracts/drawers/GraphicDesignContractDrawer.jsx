@@ -221,9 +221,50 @@ const GraphicDesignContractDrawer = ({
     />
   )
 
+  const AgreementFields = () => (
+    <>
+      {select(
+        'contract_type_id',
+        g.agreementType,
+        formOptions.options.CONTRACT_TYPE_CUSTOMER || formOptions.options.CONTRACT_TYPES || []
+      )}
+      {select('template_id', g.template, formOptions.templates || [])}
+      <Controller
+        name='legal_clause_ids'
+        control={control}
+        render={({ field }) => (
+          <SearchableSelect
+            multiple
+            label={g.clauses}
+            options={formOptions.clauses || []}
+            value={field.value || []}
+            onChange={field.onChange}
+            getOptionLabel={item => item.label}
+          />
+        )}
+      />
+    </>
+  )
+
+  const CommercialFields = () => (
+    <>
+      <Controller
+        name='currency'
+        control={control}
+        render={({ field }) => (
+          <CustomTextField select required label={g.currency} {...field}>
+            {['AFN', 'USD'].map(item => <MenuItem key={item} value={item}>{item}</MenuItem>)}
+          </CustomTextField>
+        )}
+      />
+      {text('exchange_rate', g.exchangeRate, { required: true, type: 'number', inputProps: { min: 0, step: '0.0001' } })}
+      {text('extend_fee', g.extendFee, { type: 'number', inputProps: { min: 0, step: '0.01' } })}
+    </>
+  )
+
   return (
     <FormModal size='4xl' open={open} onClose={isSubmitting ? undefined : onClose}>
-      <div className='flex items-start justify-between border-be border-divider p-5'>
+      <div className='form-surface-header flex items-start justify-between border-be border-divider p-5'>
         <div>
           <Typography variant='h5'>{contract ? g.editTitle : g.newTitle}</Typography>
           <Typography color='text.secondary'>{g.description}</Typography>
@@ -252,26 +293,7 @@ const GraphicDesignContractDrawer = ({
               )}
             />
             {text('title', g.contractTitle, { required: true })}
-            {select(
-              'contract_type_id',
-              g.agreementType,
-              formOptions.options.CONTRACT_TYPE_CUSTOMER || formOptions.options.CONTRACT_TYPES || []
-            )}
-            {select('template_id', g.template, formOptions.templates || [])}
-            <Controller
-              name='legal_clause_ids'
-              control={control}
-              render={({ field }) => (
-                <SearchableSelect
-                  multiple
-                  label={g.clauses}
-                  options={formOptions.clauses || []}
-                  value={field.value || []}
-                  onChange={field.onChange}
-                  getOptionLabel={item => item.label}
-                />
-              )}
-            />
+            <CommercialFields />
             {select('status_id', g.status, formOptions.options.CONTRACT_STATUS || [])}
           </div>
         </Section>
@@ -393,7 +415,7 @@ const GraphicDesignContractDrawer = ({
                 sx={compactMultiSelectSx}
                 renderOption={(props, item) => (
                   <li {...props} key={item}>
-                    <Icon icon={DESIGN_TOOL_ICONS[item] || 'tabler:palette'} className='me-2 text-lg' />
+                    <Icon icon={DESIGN_TOOL_ICONS[item] || 'tabler:palette'} className='me-2 size-5 shrink-0 object-contain' />
                     {item}
                   </li>
                 )}
@@ -402,7 +424,7 @@ const GraphicDesignContractDrawer = ({
                     <Chip
                       {...getTagProps({ index })}
                       key={item}
-                      icon={<Icon icon={DESIGN_TOOL_ICONS[item] || 'tabler:palette'} />}
+                      icon={<Icon icon={DESIGN_TOOL_ICONS[item] || 'tabler:palette'} className='size-4 shrink-0 object-contain' />}
                       label={item}
                       size='small'
                     />
@@ -444,6 +466,13 @@ const GraphicDesignContractDrawer = ({
                     onChange={event => {
                       field.onChange(event)
                       setValue('end_date_mode', 'AUTO')
+
+                      const endDate = calculateContractEndDate(
+                        startDate,
+                        durations.find(item => item.id === event.target.value)
+                      )
+
+                      if (endDate) setValue('end_date', toDateInputValue(endDate), { shouldDirty: true, shouldValidate: true })
                     }}
                   >
                     <MenuItem value=''>{g.selectTerm}</MenuItem>
@@ -481,33 +510,7 @@ const GraphicDesignContractDrawer = ({
               />
             </div>
 
-            <div className='col-span-12 md:col-span-4'>
-              <Controller
-                name='currency'
-                control={control}
-                render={({ field }) => (
-                  <CustomTextField select required label={g.currency} {...field}>
-                    {['AFN', 'USD'].map(item => (
-                      <MenuItem key={item} value={item}>
-                        {item}
-                      </MenuItem>
-                    ))}
-                  </CustomTextField>
-                )}
-              />
-            </div>
-
-            <div className='col-span-12 md:col-span-4'>
-              {text('exchange_rate', g.exchangeRate, {
-                required: true,
-                type: 'number',
-                inputProps: { min: 0, step: '0.0001' }
-              })}
-            </div>
-
-            <div className='col-span-12 md:col-span-4'>
-              {text('extend_fee', g.extendFee, { type: 'number', inputProps: { min: 0, step: '0.01' } })}
-            </div>
+            <AgreementFields />
 
             <div className='col-span-12'>{text('note', g.note, { multiline: true, minRows: 3 })}</div>
           </div>

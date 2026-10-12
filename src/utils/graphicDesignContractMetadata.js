@@ -24,7 +24,18 @@ export const DESIGN_TOOLS = [
   'Blender',
   'Sketch',
   'CorelDRAW',
-  'Affinity Designer'
+  'Affinity Designer',
+  'Adobe XD',
+  'Adobe Lightroom',
+  'Adobe Premiere Pro',
+  'DaVinci Resolve',
+  'Cinema 4D',
+  'Procreate',
+  'Krita',
+  'GIMP',
+  'Inkscape',
+  'Framer',
+  'Penpot'
 ]
 
 export const DESIGN_TOOL_ICONS = {
@@ -37,7 +48,18 @@ export const DESIGN_TOOL_ICONS = {
   Blender: 'logos:blender',
   Sketch: 'logos:sketch',
   CorelDRAW: 'simple-icons:coreldraw',
-  'Affinity Designer': 'simple-icons:affinitydesigner'
+  'Affinity Designer': 'simple-icons:affinitydesigner',
+  'Adobe XD': 'simple-icons:adobexd',
+  'Adobe Lightroom': 'simple-icons:adobelightroom',
+  'Adobe Premiere Pro': 'simple-icons:adobepremierepro',
+  'DaVinci Resolve': 'simple-icons:davinciresolve',
+  'Cinema 4D': 'simple-icons:cinema4d',
+  Procreate: 'tabler:brush',
+  Krita: 'simple-icons:krita',
+  GIMP: 'simple-icons:gimp',
+  Inkscape: 'simple-icons:inkscape',
+  Framer: 'logos:framer',
+  Penpot: 'simple-icons:penpot'
 }
 
 const DEFAULT_METADATA = Object.freeze({

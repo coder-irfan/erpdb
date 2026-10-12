@@ -54,8 +54,9 @@ const styles = StyleSheet.create({
   body: { flex: 1 },
   titleIdentity: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 12 },
   titleLogo: { display: 'none' },
-  title: { fontSize: 14, fontWeight: 700, letterSpacing: 0.4 },
+  title: { width: '62%', fontSize: 14, fontWeight: 700, letterSpacing: 0.4 },
   titleMeta: { fontSize: 8, color: colors.muted, textAlign: 'right', marginBottom: 2 },
+  titleContractNumber: { fontSize: 9, fontWeight: 700, textAlign: 'right', marginBottom: 3 },
   headerMeta: {
     display: 'none',
     flexDirection: 'row',
@@ -75,7 +76,7 @@ const styles = StyleSheet.create({
   label: { fontSize: 7.5, fontWeight: 700, color: colors.muted, textTransform: 'uppercase', marginBottom: 1 },
   value: { fontSize: 9, fontWeight: 700 },
   section: { marginBottom: 14 },
-  sectionTitle: { fontSize: 10, fontWeight: 700, marginBottom: 8, marginTop: 16, textTransform: 'uppercase' },
+  sectionTitle: { fontSize: 10, fontWeight: 700, marginBottom: 8, marginTop: 28, textTransform: 'uppercase' },
   partyGrid: { flexDirection: 'row', borderTopWidth: 0.5, borderLeftWidth: 0.5, borderColor: colors.border },
   party: {
     width: '50%',
@@ -273,9 +274,9 @@ export default function CrmContractPdf({
           <View style={[styles.titleIdentity, { flexDirection: direction }]}>
             <Image src={branding.logoUrl} style={styles.titleLogo} />
             <Text style={textStyle(isRtl, [styles.title, { color: branding.primary }])}>{title}</Text>
-            <View>
-              <Text style={textStyle(isRtl, styles.titleMeta)}>{contract.contract_number}</Text>
-              <Text style={textStyle(isRtl, styles.titleMeta)}>{formatDate(contract.signed_date || contract.start_date, locale)}</Text>
+            <View style={{ width: '35%' }}>
+              <Text style={textStyle(isRtl, [styles.titleContractNumber, { color: branding.primary }])}>{contract.contract_number}</Text>
+              <Text style={textStyle(isRtl, styles.titleMeta)}>{`${formatDate(contract.start_date, locale)} - ${formatDate(contract.end_date, locale)}`}</Text>
             </View>
           </View>
           <View style={[styles.headerMeta, { flexDirection: direction, borderColor: branding.primary }]} wrap={false}>

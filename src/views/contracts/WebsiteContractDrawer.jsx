@@ -222,7 +222,7 @@ const WebsiteContractDrawer = ({
 
   return (
     <FormModal size='4xl' open={open} onClose={isSubmitting ? undefined : onClose}>
-      <div className='flex items-start justify-between border-be border-divider p-5'>
+      <div className='form-surface-header flex items-start justify-between border-be border-divider p-5'>
         <div>
           <Typography variant='h5'>
             {contract ? w.editTitle || 'Edit Website Contract' : w.newTitle || 'New Website Contract'}
@@ -304,7 +304,7 @@ const WebsiteContractDrawer = ({
                   sx={compactMultiSelectSx}
                   renderOption={(props, item) => (
                     <li {...props} key={item}>
-                      <Icon icon={TECHNOLOGY_ICONS[item] || 'tabler:code'} className='me-2 text-lg' />
+                      <Icon icon={TECHNOLOGY_ICONS[item] || 'tabler:code'} className='me-2 size-5 shrink-0 object-contain' />
                       {item}
                     </li>
                   )}
@@ -313,7 +313,7 @@ const WebsiteContractDrawer = ({
                       <Chip
                         {...getTagProps({ index })}
                         key={item}
-                        icon={TECHNOLOGY_ICONS[item] ? <Icon icon={TECHNOLOGY_ICONS[item]} /> : undefined}
+                        icon={TECHNOLOGY_ICONS[item] ? <Icon icon={TECHNOLOGY_ICONS[item]} className='size-4 shrink-0 object-contain' /> : undefined}
                         label={item}
                         size='small'
                       />
@@ -371,6 +371,13 @@ const WebsiteContractDrawer = ({
                   onChange={event => {
                     field.onChange(event)
                     setValue('end_date_mode', 'AUTO')
+
+                    const endDate = calculateContractEndDate(
+                      startDate,
+                      durations.find(item => item.id === event.target.value)
+                    )
+
+                    if (endDate) setValue('end_date', toDateInputValue(endDate), { shouldDirty: true, shouldValidate: true })
                   }}
                 >
                   <MenuItem value=''>{w.selectTerm || 'Select term'}</MenuItem>
