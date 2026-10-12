@@ -46,6 +46,13 @@ const MAX_PAGE_SIZE = 100
 const DRAFT_VALUES = STATUS_GROUPS.DRAFT_CONTRACT
 const CONTRACT_CONTEXTS = ['CUSTOMER', 'OTHERS']
 
+const SERVICE_NUMBER_PREFIXES = {
+  WEBSITE_DEVELOPMENT: 'WD',
+  GRAPHIC_DESIGN: 'GD',
+  HOSTING_DOMAIN: 'HD',
+  DATABASE: 'D'
+}
+
 const normalizeLocale = locale => (i18n.locales.includes(locale) ? locale : i18n.defaultLocale)
 const normalizeId = value => (typeof value === 'string' ? value.trim() : '')
 
@@ -1065,15 +1072,13 @@ export const createContract = async (payload = {}, moduleContext = 'CUSTOMER') =
     const contract = await withSequentialNumberRetry(() =>
       prisma.$transaction(
         async transaction => {
-          const isWebsiteContract = prepared.relations.serviceType?.value === 'WEBSITE_DEVELOPMENT'
-          const isGraphicDesignContract = prepared.relations.serviceType?.value === 'GRAPHIC_DESIGN'
-          const isHostingContract = prepared.relations.serviceType?.value === 'HOSTING_DOMAIN'
+          const servicePrefix = SERVICE_NUMBER_PREFIXES[prepared.relations.serviceType?.value]
 
           const contractNumber = await nextSequentialNumber(transaction, 'contract', {
-            prefix: isWebsiteContract || isGraphicDesignContract || isHostingContract
-              ? `${isWebsiteContract ? 'WD' : isGraphicDesignContract ? 'GD' : 'HB'}-${String(new Date().getUTCFullYear()).slice(-2)}-`
+            prefix: servicePrefix
+              ? `${servicePrefix}-${String(new Date().getUTCFullYear()).slice(-2)}-`
               : `CON-${new Date().getUTCFullYear()}-`,
-            digits: isWebsiteContract || isGraphicDesignContract || isHostingContract ? 3 : 4
+            digits: servicePrefix ? 3 : 4
           })
 
           const vendor =

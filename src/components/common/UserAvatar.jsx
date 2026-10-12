@@ -2,6 +2,8 @@
 
 import Image from 'next/image'
 
+import { resolveUploadUrl } from '@/utils/uploadUrl'
+
 const getInitials = user => {
   const name = user?.full_name || user?.fullName || user?.name || [user?.first_name, user?.last_name].filter(Boolean).join(' ')
 
@@ -15,7 +17,7 @@ const getInitials = user => {
 }
 
 const UserAvatar = ({ user, size = 40, className = '', alt, ...rest }) => {
-  const image = user?.profile_image || user?.avatar || user?.image || user?.user?.image
+  const image = resolveUploadUrl(user?.profile_image || user?.avatar || user?.image || user?.user?.image)
   const label = alt || user?.full_name || user?.fullName || user?.name || 'User'
 
   return (

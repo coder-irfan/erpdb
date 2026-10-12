@@ -25,10 +25,10 @@ const STATUS_COLORS = {
 }
 
 const remainingProps = days => {
-  if (days < 0) return { color: 'error', icon: 'tabler-alert-triangle' }
-  if (days <= 30) return { color: 'warning', icon: 'tabler-clock' }
+  if (days <= 7) return { color: 'error', icon: 'tabler-alert-triangle' }
+  if (days <= 31) return { color: 'warning', icon: 'tabler-clock' }
 
-  return { color: 'success', icon: 'tabler-calendar-check' }
+  return null
 }
 
 const OthersContractTableView = ({
@@ -126,7 +126,23 @@ const OthersContractTableView = ({
           {
             id: 'duration',
             label: dictionary.table.duration,
-            render: contract => `${toDateInputValue(contract.start_date)} \u2192 ${toDateInputValue(contract.end_date)}`
+            render: contract => {
+              const remaining = remainingProps(contract.remaining_days)
+
+              const remainingLabel =
+                contract.remaining_days < 0
+                  ? dictionary.remaining.expired.replace('{days}', Math.abs(contract.remaining_days))
+                  : dictionary.remaining.days.replace('{days}', contract.remaining_days)
+
+              return (
+                <div className='flex flex-wrap items-center justify-end gap-2 text-end'>
+                  <Tooltip title={remainingLabel}>
+                    <span>{toDateInputValue(contract.start_date)} {' \u2192 '} {toDateInputValue(contract.end_date)}</span>
+                  </Tooltip>
+                  {remaining && <Chip size='small' variant='tonal' color={remaining.color} label={remainingLabel} />}
+                </div>
+              )
+            }
           },
           {
             id: 'amount',
@@ -179,6 +195,12 @@ const OthersContractTableView = ({
               ) : (
                 data.contracts.map(contract => {
                   const remaining = remainingProps(contract.remaining_days)
+
+                  const remainingLabel =
+                    contract.remaining_days < 0
+                      ? dictionary.remaining.expired.replace('{days}', Math.abs(contract.remaining_days))
+                      : dictionary.remaining.days.replace('{days}', contract.remaining_days)
+
                   const vendorName = contract.vendor?.company_name || contract.title
 
                   return (
@@ -221,21 +243,21 @@ const OthersContractTableView = ({
                       </td>
                       <td>
                         <div className='min-is-[190px]'>
-                          <Typography variant='body2' className='whitespace-nowrap font-medium'>
-                            {toDateInputValue(contract.start_date)} {' \u2192 '} {toDateInputValue(contract.end_date)}
-                          </Typography>
-                          <Chip
-                            size='small'
-                            variant='tonal'
-                            color={remaining.color}
-                            icon={<i className={remaining.icon} />}
-                            label={
-                              contract.remaining_days < 0
-                                ? dictionary.remaining.expired.replace('{days}', Math.abs(contract.remaining_days))
-                                : dictionary.remaining.days.replace('{days}', contract.remaining_days)
-                            }
-                            className='mt-1'
-                          />
+                          <Tooltip title={remainingLabel}>
+                            <Typography variant='body2' className='whitespace-nowrap font-medium'>
+                              {toDateInputValue(contract.start_date)} {' \u2192 '} {toDateInputValue(contract.end_date)}
+                            </Typography>
+                          </Tooltip>
+                          {remaining && (
+                            <Chip
+                              size='small'
+                              variant='tonal'
+                              color={remaining.color}
+                              icon={<i className={remaining.icon} />}
+                              label={remainingLabel}
+                              className='mt-1'
+                            />
+                          )}
                         </div>
                       </td>
                       <td className='whitespace-nowrap text-end'>

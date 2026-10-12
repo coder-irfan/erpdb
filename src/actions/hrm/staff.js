@@ -28,7 +28,9 @@ const MAX_PAGE_SIZE = 100
 const normalizeLocale = locale => (i18n.locales.includes(locale) ? locale : i18n.defaultLocale)
 const nullableText = value => value || null
 const normalizeId = value => (typeof value === 'string' ? value.trim() : '')
-const isProfileImageUpload = value => !value || /^\/uploads\/profiles\/[a-zA-Z0-9._-]+$/.test(value)
+
+const isProfileImageUpload = value =>
+  !value || /^\/(?:api\/)?uploads\/profiles\/[a-zA-Z0-9_-]+\.(?:avif|bmp|gif|jpe?g|png|svg|webp)$/.test(value)
 
 const normalizeStaff = staff => ({
   id: staff.id,

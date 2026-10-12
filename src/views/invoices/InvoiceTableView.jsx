@@ -23,7 +23,7 @@ const STATUS_COLORS = {
 }
 
 const invoiceReference = (invoice, dictionary) =>
-  invoice.contract?.contract_number ? `#${invoice.contract.contract_number}` : dictionary.types.directSales
+  invoice.contract?.contract_number || dictionary.types.directSales
 
 const typeLabel = (invoice, dictionary) =>
   invoice.invoice_type === 'DIRECT' ? dictionary.types.directBadge : dictionary.types.contractBadge
@@ -119,7 +119,7 @@ const InvoiceTableView = ({
             </span>
             <div className='min-is-0'>
               <Typography variant='body2' className='truncate font-semibold text-primary'>
-                #{invoice.invoice_number}
+                {invoice.invoice_number}
               </Typography>
               <div className='flex min-is-0 items-center gap-1.5'>
                 <Chip
@@ -238,7 +238,7 @@ const InvoiceTableView = ({
                           <div className='min-is-0'>
                             <div className='flex items-center gap-2'>
                               <Typography variant='body2' className='whitespace-nowrap font-semibold text-primary'>
-                                #{invoice.invoice_number}
+                                {invoice.invoice_number}
                               </Typography>
                               <Chip
                                 size='small'

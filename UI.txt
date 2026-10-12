@@ -1,3 +1,29 @@
-inside hrm/staff memeber when we add profile image 
-be sure it is used accross all places where user profile is fecthed whether as UserAvatar or something, or clearly image of staff
-because i added image and i see no result there, it gets removed and not saved when i add image for a staff.
+inside Overview contract tab table remove this th title Service & Duration and only use Duration since it doesnt contain any Service (in all three langauges),
+instead of showing this way:e.g Oct 12, 2026 - Nov 12, 2026
+show it this way: Oct 12, 2026 -> Nov 12, 2026 
+meaning with arrow ->
+and reduce td font size for duration a little around 2px less to copy other parts font size.
+
+inside contracts?tab=website-development, /contracts?tab=graphic-design, /contracts?tab=hosting-domain, contracts?tab=database,
+for Contract & Title td which shows contract code  like name-date-number
+use primary color and make it bold in these 4 tabs
+and also here also make the same change instead of showing start date and end date inside Expiration show them side by side using ->
+and when hovering it should show tooltip as it does, and only show x days left when it becomes 31-30 days, and also when 7 days, it should show error / red color badge for it.
+same as  tab=invoices table for Issue & Due Date use Issue and Due date side by side not on top of eachother and iwth ->
+
+again inside contracts?tab=invoices tab, for its print view
+we currenlty have title in one side which seems like it has inserted Logo besides it, if not it seems like it has padding/margin left or right which pushes it forward, remove this and place it just like other content not any extra space around it,
+besides in table of print view remove 
+STATUS
+e.g Paid
+since we already added this status mode in top
+besides on top see we have status there but it has no padding top and only has padding bottom, fix this by adding exact padding top as padding bottom
+
+for this invoices tab again for "View details" popup dialog/model for eahc table
+try to use same UI, bg colors, border, space... you did for other contracts 'preview' and print view model, so they share same UI for all of them meaning like hrm/sttff view details.
+and since you will enhance each tabs, take our "Print" button on Payment & Balance tab when an invoice is paid, to be inside Actions three dots so they become more clean and reachable for users so they dont need to go to view details then tab and print, instead quickly on Actions when we click on three dots it should appear thre
+one as Print 
+
+generally 
+currently filter button accross all places are correct on desktop
+but on mobile it takes full width, reduce it to use smaller width and fixed width instead of using full width on mobile, on desktop it is fine.

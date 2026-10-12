@@ -821,8 +821,8 @@ export const createInvoice = async (payload = {}) => {
             : null
 
           const invoiceNumber = await nextSequentialNumber(transaction, 'invoice', {
-            prefix: `INV-${new Date().getUTCFullYear()}-`,
-            digits: 4
+            prefix: `INV-${String(new Date().getUTCFullYear()).slice(-2)}-`,
+            digits: 3
           })
 
           const created = await transaction.contractinvoice.create({

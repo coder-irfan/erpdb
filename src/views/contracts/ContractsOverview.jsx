@@ -224,9 +224,6 @@ const ContractsOverview = ({ locale, dictionary, permissions }) => {
         <CardContent className='flex flex-col items-stretch gap-4 border-be border-divider lg:flex-row lg:items-start lg:justify-between'>
           <div>
             <Typography variant='h5'>{dictionary.tabs.overview}</Typography>
-            <Typography variant='body2' color='text.secondary'>
-              {dictionary.empty.overviewDescription || dictionary.empty.description}
-            </Typography>
           </div>
           <div className='flex is-full flex-col gap-3 sm:flex-row sm:flex-wrap lg:is-auto lg:justify-end'>
             <CustomTextField

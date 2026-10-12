@@ -146,7 +146,7 @@ const InvoiceDetailModal = ({
           <div className='min-is-0'>
             <div className='mb-2 flex flex-wrap items-center gap-2'>
               <Typography variant='h5' className='break-words text-xl font-semibold sm:text-2xl'>
-                {invoice ? `#${invoice.invoice_number}` : dictionary.details.title}
+                {invoice ? invoice.invoice_number : dictionary.details.title}
               </Typography>
               {invoice && (
                 <>
