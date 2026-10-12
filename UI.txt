@@ -1,0 +1,3 @@
+inside hrm/staff memeber when we add profile image 
+be sure it is used accross all places where user profile is fecthed whether as UserAvatar or something, or clearly image of staff
+because i added image and i see no result there, it gets removed and not saved when i add image for a staff.
