@@ -20,7 +20,7 @@ import SearchableSelect from '@/components/ui/SearchableSelect'
 import NativeDateTimeInput from '@/components/inputs/NativeDateTimeInput'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
 import { createInvoiceSchema } from '@/schemas/invoices'
-import { getContractDurationHelperText, toDateInputValue } from '@/utils/contractDuration'
+import { toDateInputValue } from '@/utils/contractDuration'
 import { convertToBaseCurrency, formatCurrency, toFiniteNumber } from '@/utils/formatCurrency'
 
 const REQUIRED_FIELDS = new Set(['amount', 'exchange_rate', 'issued_date', 'due_date'])
@@ -145,7 +145,6 @@ const InvoiceFormDrawer = ({
   const quickClientValues = useWatch({ control, name: 'new_client' })
   const watchedItemsValue = useWatch({ control, name: 'items' })
   const watchedItems = useMemo(() => watchedItemsValue || [], [watchedItemsValue])
-  const durationHelperText = getContractDurationHelperText(issuedDate, dueDate)
 
   const client =
     clientOptions.find(item => item.id === selectedClientId) ||
@@ -231,21 +230,27 @@ const InvoiceFormDrawer = ({
   }
 
   const submit = async values => {
-    const payload = { ...values, invoice_type: resolvedInvoiceType, locale }
-    const result = invoice ? await updateInvoice(invoice.id, payload) : await createInvoice(payload)
+    try {
+      const payload = { ...values, invoice_type: resolvedInvoiceType, locale }
+      const result = invoice ? await updateInvoice(invoice.id, payload) : await createInvoice(payload)
 
-    if (!result.success) {
-      Object.entries(result.fieldErrors || {}).forEach(([field, message]) => {
-        setError(field, { type: 'server', message })
-      })
+      if (!result?.success) {
+        Object.entries(result?.fieldErrors || {}).forEach(([field, message]) => {
+          setError(field, { type: 'server', message })
+        })
 
-      return toast.error(result.error || dictionary.messages.operationFailed)
+        return toast.error(result?.error || dictionary.messages.operationFailed)
+      }
+
+      toast.success(result.message)
+      onClose()
+      await onSaved()
+    } catch {
+      toast.error(dictionary.messages.operationFailed)
     }
-
-    toast.success(result.message)
-    onClose()
-    await onSaved()
   }
+
+  const showInvalidFormMessage = () => toast.error(dictionary.validation.required || dictionary.messages.operationFailed)
 
   const field = (name, label, props = {}) => {
     const FieldComponent = props.type === 'date' ? NativeDateTimeInput : CustomTextField
@@ -342,7 +347,7 @@ const InvoiceFormDrawer = ({
           <i className='tabler-x' />
         </IconButton>
       </div>
-      <form onSubmit={handleSubmit(submit)} className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' noValidate>
+      <form onSubmit={handleSubmit(submit, showInvalidFormMessage)} className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' noValidate>
         <FormSectionCards labels={[dictionary.tabs?.general || 'Invoice information']}>
           <FormSectionTitle>{dictionary.tabs?.general || 'Invoice & Client'}</FormSectionTitle>
           {isDirect ? (
@@ -812,10 +817,13 @@ const InvoiceFormDrawer = ({
             />
             {field('due_date', dictionary.fields.dueDate, {
               type: 'date',
-              helperText: durationHelperText,
               slotProps: {
-                inputLabel: { shrink: true },
-                textField: { sx: { '& .MuiFormHelperText-root': { mx: 0 } } }
+                inputLabel: { shrink: true }
+              },
+              sx: {
+                '& .MuiPickersInputBase-root': {
+                  backgroundColor: 'var(--mui-palette-background-paper) !important'
+                }
               }
             })}
           </div>
