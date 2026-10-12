@@ -124,7 +124,7 @@ const ClientFormDrawer = ({ open, client, staff, countries = [], locale, diction
       </div>
       <form onSubmit={handleSubmit(submit)} className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' noValidate>
         <FormSectionCards labels={[dictionary.tabs.overview]}>
-          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12'>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             {field('company_name', dictionary.fields.company)}
             {field('primary_contact_name', dictionary.fields.contact)}
             {field('email', dictionary.fields.email, { type: 'email' })}

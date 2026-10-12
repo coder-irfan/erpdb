@@ -57,12 +57,12 @@ const MiniSummaryTable = ({ title, columns, rows, loading, emptyLabel, emptyIcon
       </Button>
     </CardContent>
     <div className='hidden overflow-x-auto md:block'>
-      <Table size='small'>
+      <Table size='small' className='w-full table-fixed'>
         <TableHead>
           <TableRow>
             {columns.map(column => (
               <TableCell key={column} className='whitespace-nowrap text-xs font-semibold'>
-                {column}
+                <div className='truncate' title={column}>{column}</div>
               </TableCell>
             ))}
           </TableRow>
@@ -87,8 +87,10 @@ const MiniSummaryTable = ({ title, columns, rows, loading, emptyLabel, emptyIcon
             rows.map(row => (
               <TableRow key={row.id} hover>
                 {row.cells.map((cell, index) => (
-                  <TableCell key={`${row.id}-${index}`} className='max-is-[170px] whitespace-nowrap text-xs'>
-                    {cell}
+                  <TableCell key={`${row.id}-${index}`} className='text-xs'>
+                    <div className='truncate' title={typeof cell === 'string' ? cell : undefined}>
+                      {cell}
+                    </div>
                   </TableCell>
                 ))}
               </TableRow>
@@ -119,7 +121,9 @@ const MiniSummaryTable = ({ title, columns, rows, loading, emptyLabel, emptyIcon
                 <Typography variant='caption' color='text.secondary' className='shrink-0 font-semibold'>
                   {column}
                 </Typography>
-                <div className='min-is-0 break-words text-end text-sm'>{row.cells[index]}</div>
+                <div className='min-is-0 truncate text-end text-sm' title={typeof row.cells[index] === 'string' ? row.cells[index] : undefined}>
+                  {row.cells[index]}
+                </div>
               </div>
             ))}
           </div>

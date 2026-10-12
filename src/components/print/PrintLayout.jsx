@@ -89,7 +89,7 @@ const PrintLayout = ({
 
         <main className='enterprise-print-content'>{children}</main>
 
-        <footer className='print-signatures enterprise-print-footer mt-6 pt-4'>
+        <footer className='print-signatures enterprise-print-footer mt-6 pb-7 pt-4'>
           <h2 className='enterprise-section-title'>{text.signatures}</h2>
           <div className='grid grid-cols-2 gap-8'>
             <section className='enterprise-signature-card'>

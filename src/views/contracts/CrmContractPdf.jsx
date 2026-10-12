@@ -52,10 +52,12 @@ const styles = StyleSheet.create({
   },
   letterheadBackground: { position: 'absolute', objectFit: 'fill' },
   body: { flex: 1 },
-  titleIdentity: { flexDirection: 'row', alignItems: 'center' },
-  titleLogo: { width: 72, height: 40, objectFit: 'contain', marginRight: 6 },
-  title: { fontSize: 14, fontWeight: 700, letterSpacing: 0.4, marginBottom: 8 },
+  titleIdentity: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 12 },
+  titleLogo: { display: 'none' },
+  title: { fontSize: 14, fontWeight: 700, letterSpacing: 0.4 },
+  titleMeta: { fontSize: 8, color: colors.muted, textAlign: 'right', marginBottom: 2 },
   headerMeta: {
+    display: 'none',
     flexDirection: 'row',
     borderTopWidth: 0.5,
     borderBottomWidth: 0.5,
@@ -73,7 +75,7 @@ const styles = StyleSheet.create({
   label: { fontSize: 7.5, fontWeight: 700, color: colors.muted, textTransform: 'uppercase', marginBottom: 1 },
   value: { fontSize: 9, fontWeight: 700 },
   section: { marginBottom: 14 },
-  sectionTitle: { fontSize: 10, fontWeight: 700, marginBottom: 8, marginTop: 12, textTransform: 'uppercase' },
+  sectionTitle: { fontSize: 10, fontWeight: 700, marginBottom: 8, marginTop: 16, textTransform: 'uppercase' },
   partyGrid: { flexDirection: 'row', borderTopWidth: 0.5, borderLeftWidth: 0.5, borderColor: colors.border },
   party: {
     width: '50%',
@@ -104,7 +106,7 @@ const styles = StyleSheet.create({
   legalClause: { fontSize: 8.5, lineHeight: 1.2, marginBottom: 8 },
   legalClauseHeading: { fontWeight: 700 },
   emptyTerms: { fontSize: 8.5, color: colors.muted },
-  signatures: { marginTop: 'auto', paddingTop: 8, borderTopWidth: 0.5, borderTopColor: colors.border },
+  signatures: { marginTop: 'auto', paddingTop: 8, paddingBottom: 28, borderTopWidth: 0.5, borderTopColor: colors.border },
   signatureRow: { flexDirection: 'row' },
   signatureColumn: { width: '50%', minHeight: 54, paddingRight: 12, justifyContent: 'space-between' },
   signatureColumnLast: { width: '50%', minHeight: 54, paddingLeft: 12, justifyContent: 'space-between' },
@@ -234,7 +236,6 @@ export default function CrmContractPdf({
   const summaryItems = [
     [fields.contractType || 'Contract Type', contract.contract_type?.label],
     [fields.duration || 'Duration', duration],
-    [fields.autoRenew || 'Auto-Renewal', contract.auto_renew ? common.yes || 'Yes' : common.no || 'No'],
     [fields.amount || 'Total Contract Amount', totalAmount]
   ]
 
@@ -272,6 +273,10 @@ export default function CrmContractPdf({
           <View style={[styles.titleIdentity, { flexDirection: direction }]}>
             <Image src={branding.logoUrl} style={styles.titleLogo} />
             <Text style={textStyle(isRtl, [styles.title, { color: branding.primary }])}>{title}</Text>
+            <View>
+              <Text style={textStyle(isRtl, styles.titleMeta)}>{contract.contract_number}</Text>
+              <Text style={textStyle(isRtl, styles.titleMeta)}>{formatDate(contract.signed_date || contract.start_date, locale)}</Text>
+            </View>
           </View>
           <View style={[styles.headerMeta, { flexDirection: direction, borderColor: branding.primary }]} wrap={false}>
             {headerItems.map(([label, value], index) => (
@@ -344,21 +349,17 @@ export default function CrmContractPdf({
             )}
           </View>
 
-          <View style={styles.section}>
+          {content.clauses.length > 0 && <View style={styles.section}>
             <Text style={textStyle(isRtl, styles.sectionTitle)}>{contentLabels.clauses}</Text>
-            {content.clauses.length ? (
-              content.clauses.map((clause, index) => (
+            {content.clauses.map((clause, index) => (
                 <Text key={`${clause.title}-${index}`} style={textStyle(isRtl, styles.legalClause)}>
                   <Text style={textStyle(isRtl, styles.legalClauseHeading)}>
                     {`${index + 1}. ${clause.title || contentLabels.clauses}`}
                   </Text>
                   {clause.body ? `\n${clause.body}` : ''}
                 </Text>
-              ))
-            ) : (
-              <Text style={textStyle(isRtl, styles.emptyTerms)}>{EMPTY_VALUE}</Text>
-            )}
-          </View>
+              ))}
+          </View>}
 
           <View style={styles.signatures} wrap={false}>
             <View style={[styles.signatureRow, { flexDirection: direction }]}>

@@ -22,6 +22,7 @@ import DetailSkeleton from '@/components/dialogs/DetailSkeleton'
 import { formatAfghanDateTime, formatDisplayDate } from '@/utils/afghanDate'
 import { formatContractDuration } from '@/utils/contractDuration'
 import { formatCurrency } from '@/utils/formatCurrency'
+import { parseWebsiteContractMetadata } from '@/utils/websiteContractMetadata'
 
 const STATUS_COLORS = {
   ACTIVE: 'success',
@@ -91,6 +92,11 @@ const ContractDetailModal = ({
 
   const isOther = contractContext === 'OTHERS' || contract?.contract_type?.category === 'CONTRACT_TYPE_OTHER'
   const partyName = isOther ? contract?.vendor?.company_name : contract?.client?.company_name
+
+  const websiteMetadata =
+    contract?.service_type?.value === 'WEBSITE_DEVELOPMENT'
+      ? parseWebsiteContractMetadata(contract.service_metadata)
+      : null
 
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth='md'>
@@ -188,6 +194,26 @@ const ContractDetailModal = ({
                     </div>
                   </CardContent>
                 </Card>
+                {websiteMetadata && (
+                  <Card className='border border-divider/70 bg-actionHover shadow-none'>
+                    <CardContent className='p-4'>
+                      <div className='mb-4 flex items-center gap-3'>
+                        <span className='flex size-10 items-center justify-center rounded bg-primaryLighter text-primary'>
+                          <i className='tabler-world-code text-xl' />
+                        </span>
+                        <Typography variant='h6'>Website details</Typography>
+                      </div>
+                      <div className='grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3'>
+                        <DetailItem label='Domain' value={websiteMetadata.domain} />
+                        <DetailItem label='Host' value={websiteMetadata.host} />
+                        <DetailItem label='Pages' value={websiteMetadata.pageCount} />
+                        <DetailItem label='Technologies' value={websiteMetadata.technologies.join(', ')} />
+                        <DetailItem label='Languages' value={websiteMetadata.languages.join(', ')} />
+                        <DetailItem label='Extension fee' value={websiteMetadata.extendFee ? `${websiteMetadata.extendFee} ${contract.currency}` : null} />
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
                 <Card className='bg-actionHover shadow-none'>
                   <CardContent className='p-4'>
                     <div className='mb-4 flex items-center gap-3'>

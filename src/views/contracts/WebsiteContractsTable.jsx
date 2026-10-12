@@ -149,18 +149,19 @@ const WebsiteContractsTable = ({
                 <th>{w.client || 'Client'}</th>
                 <th>{variant === 'database' ? w.techScope || 'Tech Stack & Scope' : w.techStack || 'Tech Stack'}</th>
                 {variant === 'website' && <th>{w.scope || 'Scope'}</th>}
-                <th>{variant === 'database' ? w.languages || 'Languages' : w.hostDomain || 'Host & Domain'}</th>
+                <th>{variant === 'database' ? w.languages || 'Languages' : w.domain || 'Domain'}</th>
                 <th className='text-end'>{w.financials || 'Financials'}</th>
-                <th>{w.statusExpiration || 'Status & Expiration'}</th>
+                <th>{w.expiration || 'Expiration'}</th>
+                <th>{dictionary.table.status || 'Status'}</th>
                 <th className='text-end'>{dictionary.table.actions}</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                <TableSkeletonRows columns={variant === 'database' ? 7 : 8} />
+                <TableSkeletonRows columns={variant === 'database' ? 8 : 9} />
               ) : data.contracts.length === 0 ? (
                 <TableEmptyStateRow
-                  colSpan={variant === 'database' ? 7 : 8}
+                  colSpan={variant === 'database' ? 8 : 9}
                   icon='tabler-world-code'
                   title={w.emptyTitle || 'No website contracts'}
                   description={w.emptyDescription || 'Create the first Website Development contract.'}
@@ -174,25 +175,25 @@ const WebsiteContractsTable = ({
                   return (
                     <tr key={contract.id}>
                       <td className='cursor-pointer' onClick={() => onView(contract)}>
-                        <Typography color='primary' className='font-semibold whitespace-nowrap'>
-                          {contract.contract_number}
-                        </Typography>
-                        <Typography variant='caption' color='text.secondary'>
-                          {contract.title}
-                        </Typography>
+                        <div className='flex min-is-[180px] items-start gap-3'>
+                          <span className='flex size-9 shrink-0 items-center justify-center rounded-lg bg-primaryLighter text-primary'>
+                            <i className='tabler-file-certificate text-xl' />
+                          </span>
+                          <div className='min-is-0'>
+                            <Typography color='primary' className='truncate font-semibold'>{contract.contract_number}</Typography>
+                            <Typography variant='caption' color='text.secondary' className='block truncate'>{contract.title}</Typography>
+                          </div>
+                        </div>
                       </td>
                       <td>
                         <Typography variant='body2' className='font-medium'>
                           {contract.client.company_name}
                         </Typography>
-                        <Typography variant='caption' color='text.secondary'>
-                          {contract.client.primary_contact_name || contract.client.email}
-                        </Typography>
                       </td>
                       <td>
                         <div className='flex max-is-32 flex-wrap gap-1'>
                           {metadata.technologies.length
-                            ? metadata.technologies.slice(0, 8).map(technology => (
+                            ? metadata.technologies.slice(0, 3).map(technology => (
                                 <Tooltip key={technology} title={technology}>
                                   <span className='flex size-7 items-center justify-center rounded bg-actionHover'>
                                     <Icon icon={getTechnologyIcon(technology)} className='text-lg' />
@@ -200,6 +201,11 @@ const WebsiteContractsTable = ({
                                 </Tooltip>
                               ))
                             : '—'}
+                          {metadata.technologies.length > 3 && (
+                            <Tooltip title={metadata.technologies.slice(3).join(', ')}>
+                              <span className='flex size-7 items-center justify-center rounded bg-primaryLighter text-xs font-semibold text-primary'>+{metadata.technologies.length - 3}</span>
+                            </Tooltip>
+                          )}
                         </div>
                         {variant === 'database' && (
                           <Chip
@@ -212,12 +218,10 @@ const WebsiteContractsTable = ({
                       </td>
                       {variant === 'website' && (
                         <td>
-                          <Chip
-                            size='small'
-                            variant='tonal'
-                            label={metadata.pageCount ? `${metadata.pageCount} ${w.pagesSuffix || 'Pages'}` : '—'}
-                          />
-                          <div className='mt-1 flex flex-wrap gap-1'>
+                          <Typography variant='body2' className='whitespace-nowrap font-medium'>
+                            {metadata.pageCount ? `${metadata.pageCount} ${w.pagesSuffix || 'Pages'}` : '—'}
+                          </Typography>
+                          <div className='hidden'>
                             {metadata.languages.map(language => (
                               <Chip key={language} size='small' label={getLanguageCode(language)} />
                             ))}
@@ -235,10 +239,9 @@ const WebsiteContractsTable = ({
                           </div>
                         ) : (
                           <>
-                            <Chip size='small' variant='tonal' label={metadata.host || '—'} />
                             {metadata.domain ? (
                               <Link
-                                className='mt-1 block'
+                                className='inline-flex max-is-[180px] truncate rounded bg-primaryLighter px-2 py-1 text-primary'
                                 href={domainHref(metadata.domain)}
                                 target='_blank'
                                 rel='noreferrer'
@@ -253,19 +256,34 @@ const WebsiteContractsTable = ({
                         )}
                       </td>
                       <td className='text-end'>
-                        <DualCurrencyAmount
-                          amount={contract.total_amount}
-                          amountBase={contract.amount_base}
-                          currency={contract.currency}
-                          exchangeRate={contract.exchange_rate}
-                          locale={locale}
-                          className='items-end'
-                        />
+                        <div className='flex flex-col items-end'>
+                          <DualCurrencyAmount
+                            amount={contract.total_amount}
+                            amountBase={contract.amount_base}
+                            currency={contract.currency}
+                            exchangeRate={contract.exchange_rate}
+                            locale={locale}
+                            className='items-end'
+                          />
                         {metadata.extendFee && (
                           <Typography variant='caption' color='text.secondary'>
                             {w.extension || 'Extension'}: {metadata.extendFee} {contract.currency}
                           </Typography>
-                        )}
+                          )}
+                        </div>
+                      </td>
+                      <td>
+                        <Tooltip title={contract.remaining_days < 0 ? `${Math.abs(contract.remaining_days)} days expired` : `${contract.remaining_days} days left`}>
+                          <div className='inline-flex flex-col gap-1'>
+                            <Typography variant='caption' className='whitespace-nowrap'>{formatDisplayDate(contract.start_date, locale)}</Typography>
+                            {contract.remaining_days >= 0 && contract.remaining_days <= 31 && (
+                              <Chip size='small' variant='tonal' color='error' label={`${contract.remaining_days} Days Left`} />
+                            )}
+                            <Typography variant='caption' className='whitespace-nowrap'>
+                              {formatDisplayDate(contract.end_date, locale)}
+                            </Typography>
+                          </div>
+                        </Tooltip>
                       </td>
                       <td>
                         <Chip
@@ -274,19 +292,6 @@ const WebsiteContractsTable = ({
                           color={colors[contract.status.value] || 'default'}
                           label={contract.status.label}
                         />
-                        <Typography
-                          variant='caption'
-                          className='mt-1 block whitespace-nowrap'
-                          color={contract.remaining_days <= 30 ? 'warning.main' : 'text.secondary'}
-                        >
-                          {formatDisplayDate(contract.end_date, locale)} ·{' '}
-                          {contract.remaining_days < 0
-                            ? (w.daysExpired || '{days} days expired').replace(
-                                '{days}',
-                                Math.abs(contract.remaining_days)
-                              )
-                            : (w.daysLeft || '{days} days left').replace('{days}', contract.remaining_days)}
-                        </Typography>
                       </td>
                       <td className='text-end'>{actions(contract)}</td>
                     </tr>

@@ -36,7 +36,7 @@ const button = {
         '@media (max-width:599.95px)': {
           fontSize: theme.typography.caption.fontSize,
           minHeight: 32,
-          paddingInline: `${theme.spacing(1.5)} !important`,
+          paddingInline: `${theme.spacing(2)} !important`,
           paddingBlock: `${theme.spacing(0.75)} !important`,
           '& .MuiButton-startIcon, & .MuiButton-endIcon': {
             '& > *:nth-of-type(1)': { fontSize: '14px' }
