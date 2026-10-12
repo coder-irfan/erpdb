@@ -3517,9 +3517,9 @@
   },
   "databaseContracts": {
     "add": "Add System Contract",
-    "newTitle": "New Database / Systems Contract",
-    "editTitle": "Edit Database / Systems Contract",
-    "documentTitle": "Database / Systems Agreement",
+    "newTitle": "New Database Contract",
+    "editTitle": "Edit Database Contract",
+    "documentTitle": "Database Agreement",
     "description": "System deliverables, technical scope, commercial terms, and agreement details.",
     "clientAgreement": "Client & agreement",
     "websiteScope": "System deliverables",
