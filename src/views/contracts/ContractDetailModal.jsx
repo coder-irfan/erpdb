@@ -36,10 +36,17 @@ const STATUS_COLORS = {
 
 const DetailItem = ({ label, value, valueClassName = '' }) => (
   <div className='min-is-0 rounded-xl border border-divider/70 bg-backgroundPaper px-3 py-2.5 sm:px-3.5 sm:py-3'>
-    <Typography variant='caption' color='text.secondary' className='block text-[11px] font-semibold uppercase tracking-wide'>
+    <Typography
+      variant='caption'
+      color='text.secondary'
+      className='block text-[11px] font-semibold uppercase tracking-wide'
+    >
       {label}
     </Typography>
-    <Typography color='text.primary' className={`mt-1 break-words text-sm font-medium leading-6 sm:text-[0.9375rem] ${valueClassName}`}>
+    <Typography
+      color='text.primary'
+      className={`mt-1 break-words text-sm font-medium leading-6 sm:text-[0.9375rem] ${valueClassName}`}
+    >
       {value || '—'}
     </Typography>
   </div>
@@ -99,44 +106,29 @@ const ContractDetailModal = ({
       : null
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth='lg' slotProps={{ paper: { className: 'max-h-[calc(100dvh-1.5rem)] rounded-2xl sm:max-h-[calc(100dvh-3rem)]' } }}>
+    <Dialog
+      open={open}
+      onClose={onClose}
+      fullWidth
+      maxWidth='lg'
+      slotProps={{ paper: { className: 'max-h-[calc(100dvh-1.5rem)] rounded-2xl sm:max-h-[calc(100dvh-3rem)]' } }}
+    >
       <DialogTitle className='flex items-start justify-between gap-3 px-4 py-4 sm:px-6 sm:py-5'>
-        <div className='flex min-is-0 items-center gap-3'>
-          {contract && <UserAvatar user={{ name: partyName || contract.title }} size={48} />}
+        <div className='min-is-0'>
           <div className='min-is-0'>
             <div className='flex flex-wrap items-center gap-2'>
               <Typography variant='h5' className='truncate'>
                 {contract?.title || dictionary.detail.title}
               </Typography>
-              {contract && (
-                <Chip
-                  size='small'
-                  variant='tonal'
-                  color={STATUS_COLORS[contract.status.value] || 'default'}
-                  label={contract.status.label}
-                />
-              )}
             </div>
             <Typography color='text.secondary'>
               {contract ? `${contract.contract_number} · ${partyName || contract.title}` : dictionary.common.loading}
             </Typography>
           </div>
         </div>
-        <div className='flex items-center gap-1'>
-          {canUpdate && contract && (
-            <Button
-              size='small'
-              variant='tonal'
-              startIcon={<i className='tabler-edit' />}
-              onClick={() => onEdit(contract)}
-            >
-              {dictionary.actions.edit}
-            </Button>
-          )}
-          <IconButton onClick={onClose}>
-            <i className='tabler-x' />
-          </IconButton>
-        </div>
+        <IconButton onClick={onClose}>
+          <i className='tabler-x' />
+        </IconButton>
       </DialogTitle>
       <DialogContent dividers className='min-bs-[520px] bg-backgroundDefault/40 px-3 py-4 sm:px-6 sm:py-5'>
         {loading ? (
@@ -148,16 +140,41 @@ const ContractDetailModal = ({
             <div className='flex flex-col items-start gap-3 rounded-2xl border border-divider/70 bg-backgroundPaper p-4 shadow-sm sm:flex-row sm:items-center sm:p-5'>
               <UserAvatar user={{ name: partyName || contract.title }} size={64} />
               <div className='min-is-0 flex-1'>
-                <Typography variant='h5' className='truncate font-semibold sm:text-2xl'>{contract.title}</Typography>
-                <Typography variant='body2' color='text.secondary' className='mt-0.5'>{contract.contract_number} · {partyName}</Typography>
+                <Typography variant='h5' className='truncate font-semibold sm:text-2xl'>
+                  {contract.title}
+                </Typography>
+                <Typography variant='body2' color='text.secondary' className='mt-0.5'>
+                  {contract.contract_number} · {partyName}
+                </Typography>
                 <div className='mt-2 flex flex-wrap gap-2'>
-                  <Chip size='small' variant='tonal' color={STATUS_COLORS[contract.status.value] || 'default'} label={contract.status.label} />
+                  <Chip
+                    size='small'
+                    variant='tonal'
+                    color={STATUS_COLORS[contract.status.value] || 'default'}
+                    label={contract.status.label}
+                  />
                   <Chip size='small' variant='tonal' color='primary' label={remainingText} />
                 </div>
               </div>
-              {canUpdate && <Button size='small' variant='tonal' startIcon={<i className='tabler-edit' />} onClick={() => onEdit(contract)}>{dictionary.actions.edit}</Button>}
+              {canUpdate && (
+                <Button
+                  size='small'
+                  variant='tonal'
+                  startIcon={<i className='tabler-edit' />}
+                  onClick={() => onEdit(contract)}
+                >
+                  {dictionary.actions.edit}
+                </Button>
+              )}
             </div>
-            <Tabs value={activeTab} onChange={(_, value) => setActiveTab(value)} variant='scrollable' allowScrollButtonsMobile className='rounded-xl border border-divider/70 bg-backgroundPaper px-1' sx={{ minHeight: 48, '& .MuiTab-root': { minHeight: 48, minWidth: 'auto', px: { xs: 1.25, sm: 2 } } }}>
+            <Tabs
+              value={activeTab}
+              onChange={(_, value) => setActiveTab(value)}
+              variant='scrollable'
+              allowScrollButtonsMobile
+              className='rounded-xl border border-divider/70 bg-backgroundPaper px-1'
+              sx={{ minHeight: 48, '& .MuiTab-root': { minHeight: 48, minWidth: 'auto', px: { xs: 1.25, sm: 2 } } }}
+            >
               <Tab
                 icon={<i className='tabler-file-description' />}
                 iconPosition='start'
@@ -197,12 +214,31 @@ const ContractDetailModal = ({
                       />
                       <DetailItem label={dictionary.fields.currency} value={contract.currency} />
                       <DetailItem label={dictionary.fields.exchangeRate} value={contract.exchange_rate} />
-                      <DetailItem label={dictionary.fields.startDate} value={formatDisplayDate(contract.start_date, locale)} />
-                      <DetailItem label={dictionary.fields.endDate} value={formatDisplayDate(contract.end_date, locale)} />
+                      <DetailItem
+                        label={dictionary.fields.startDate}
+                        value={formatDisplayDate(contract.start_date, locale)}
+                      />
+                      <DetailItem
+                        label={dictionary.fields.endDate}
+                        value={formatDisplayDate(contract.end_date, locale)}
+                      />
                       <DetailItem label={dictionary.table.remaining} value={remainingText} />
-                      {!isOther && <DetailItem label={dictionary.fields.duration} value={formatContractDuration(contract.duration_option, contract.contract_duration)} />}
-                      <DetailItem label={isOther ? dictionary.fields.internalOwner : dictionary.fields.manager} value={contract.account_manager?.full_name} />
-                      {isOther && <DetailItem label={dictionary.fields.internalOwnerPosition} value={contract.account_manager?.position} />}
+                      {!isOther && (
+                        <DetailItem
+                          label={dictionary.fields.duration}
+                          value={formatContractDuration(contract.duration_option, contract.contract_duration)}
+                        />
+                      )}
+                      <DetailItem
+                        label={isOther ? dictionary.fields.internalOwner : dictionary.fields.manager}
+                        value={contract.account_manager?.full_name}
+                      />
+                      {isOther && (
+                        <DetailItem
+                          label={dictionary.fields.internalOwnerPosition}
+                          value={contract.account_manager?.position}
+                        />
+                      )}
                     </div>
                   </CardContent>
                 </Card>
@@ -221,7 +257,10 @@ const ContractDetailModal = ({
                         <DetailItem label='Pages' value={websiteMetadata.pageCount} />
                         <DetailItem label='Technologies' value={websiteMetadata.technologies.join(', ')} />
                         <DetailItem label='Languages' value={websiteMetadata.languages.join(', ')} />
-                        <DetailItem label='Extension fee' value={websiteMetadata.extendFee ? `${websiteMetadata.extendFee} ${contract.currency}` : null} />
+                        <DetailItem
+                          label='Extension fee'
+                          value={websiteMetadata.extendFee ? `${websiteMetadata.extendFee} ${contract.currency}` : null}
+                        />
                       </div>
                     </CardContent>
                   </Card>
@@ -235,19 +274,36 @@ const ContractDetailModal = ({
                       <Typography variant='h6'>{dictionary.detail.contacts}</Typography>
                     </div>
                     <div className='grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3'>
-                      <DetailItem label={isOther ? dictionary.fields.vendorName : dictionary.fields.client} value={isOther ? contract.vendor?.company_name : contract.client?.company_name} />
+                      <DetailItem
+                        label={isOther ? dictionary.fields.vendorName : dictionary.fields.client}
+                        value={isOther ? contract.vendor?.company_name : contract.client?.company_name}
+                      />
                       <DetailItem
                         label={isOther ? dictionary.fields.vendorRepresentative : dictionary.detail.clientContact}
                         value={isOther ? contract.vendor?.contact_name : contract.client?.primary_contact_name}
                       />
                       <DetailItem
                         label={isOther ? dictionary.fields.vendorEmail : dictionary.fields.email}
-                        value={<QuickContact email={isOther ? contract.vendor?.email : contract.client?.email}>{isOther ? contract.vendor?.email : contract.client?.email}</QuickContact>}
+                        value={
+                          <QuickContact email={isOther ? contract.vendor?.email : contract.client?.email}>
+                            {isOther ? contract.vendor?.email : contract.client?.email}
+                          </QuickContact>
+                        }
                       />
-                      {isOther && <DetailItem label={dictionary.fields.vendorPhone} value={<QuickContact phone={contract.vendor?.phone}>{contract.vendor?.phone}</QuickContact>} />}
-                      {isOther && <DetailItem label={dictionary.fields.vendorAddress} value={contract.vendor?.address} />}
+                      {isOther && (
+                        <DetailItem
+                          label={dictionary.fields.vendorPhone}
+                          value={<QuickContact phone={contract.vendor?.phone}>{contract.vendor?.phone}</QuickContact>}
+                        />
+                      )}
+                      {isOther && (
+                        <DetailItem label={dictionary.fields.vendorAddress} value={contract.vendor?.address} />
+                      )}
                       <DetailItem label={dictionary.fields.serviceType} value={contract.contract_type.label} />
-                      <DetailItem label={dictionary.fields.template || 'Contract Template'} value={contract.template?.label} />
+                      <DetailItem
+                        label={dictionary.fields.template || 'Contract Template'}
+                        value={contract.template?.label}
+                      />
                       <DetailItem label={dictionary.fields.country} value={contract.country?.label} />
                       {!isOther && <DetailItem label={dictionary.fields.level} value={contract.level?.label} />}
                       <DetailItem
@@ -268,7 +324,10 @@ const ContractDetailModal = ({
                           )
                         }
                       />
-                      <DetailItem label={dictionary.detail.createdAt} value={formatDisplayDate(contract.created_at, locale)} />
+                      <DetailItem
+                        label={dictionary.detail.createdAt}
+                        value={formatDisplayDate(contract.created_at, locale)}
+                      />
                     </div>
                   </CardContent>
                 </Card>
@@ -288,7 +347,9 @@ const ContractDetailModal = ({
                         </Typography>
                       </div>
                     </div>
-                    {contract.template && <Chip size='small' variant='tonal' color='primary' label={contract.template.label} />}
+                    {contract.template && (
+                      <Chip size='small' variant='tonal' color='primary' label={contract.template.label} />
+                    )}
                   </div>
                   <div
                     className='policy-document-preview rounded border border-divider bg-backgroundPaper p-6'
