@@ -22,6 +22,7 @@ import DetailSkeleton from '@/components/dialogs/DetailSkeleton'
 import { formatAfghanDateTime, formatDisplayDate } from '@/utils/afghanDate'
 import { formatContractDuration } from '@/utils/contractDuration'
 import { formatCurrency } from '@/utils/formatCurrency'
+import { parseDatabaseContractMetadata } from '@/utils/databaseContractMetadata'
 import { parseGraphicDesignContractMetadata } from '@/utils/graphicDesignContractMetadata'
 import { parseWebsiteContractMetadata } from '@/utils/websiteContractMetadata'
 import { parseHostingContractMetadata } from '@/utils/hostingContractMetadata'
@@ -115,6 +116,11 @@ const ContractDetailModal = ({
   const graphicDesignMetadata =
     contract?.service_type?.value === 'GRAPHIC_DESIGN'
       ? parseGraphicDesignContractMetadata(contract.service_metadata)
+      : null
+
+  const databaseMetadata =
+    contract?.service_type?.value === 'DATABASE'
+      ? parseDatabaseContractMetadata(contract.service_metadata)
       : null
 
   return (
@@ -324,6 +330,33 @@ const ContractDetailModal = ({
                           }
                         />
                         {graphicDesignMetadata.note && <DetailItem label='Notes' value={graphicDesignMetadata.note} />}
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
+                {databaseMetadata && (
+                  <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
+                    <CardContent className='p-3.5 sm:p-5'>
+                      <div className='mb-4 flex items-center gap-3'>
+                        <span className='flex size-10 items-center justify-center rounded bg-primaryLighter text-primary'>
+                          <i className='tabler-database text-xl' />
+                        </span>
+                        <Typography variant='h6'>Database details</Typography>
+                      </div>
+                      <div className='grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3'>
+                        <DetailItem label='Technologies' value={databaseMetadata.technologies.join(', ')} />
+                        <DetailItem label='Number of Pages' value={databaseMetadata.pageCount} />
+                        <DetailItem label='Languages' value={databaseMetadata.languages.join(', ')} />
+                        <DetailItem label='Hosting' value={databaseMetadata.host} />
+                        <DetailItem label='Domain' value={databaseMetadata.domain} />
+                        <DetailItem
+                          label='Extension fee'
+                          value={
+                            databaseMetadata.extendFee
+                              ? `${databaseMetadata.extendFee} ${contract.currency}`
+                              : null
+                          }
+                        />
                       </div>
                     </CardContent>
                   </Card>

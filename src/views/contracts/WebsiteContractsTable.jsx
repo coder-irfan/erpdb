@@ -13,7 +13,7 @@ import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 import TableSkeletonRows from '@/components/table/TableSkeletonRows'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
 import { formatDisplayDate } from '@/utils/afghanDate'
-import { getLanguageCode, getTechnologyIcon, parseWebsiteContractMetadata } from '@/utils/websiteContractMetadata'
+import { getTechnologyIcon, parseWebsiteContractMetadata } from '@/utils/websiteContractMetadata'
 
 import tableStyles from '@core/styles/table.module.css'
 
@@ -121,17 +121,9 @@ const WebsiteContractsTable = ({
             label: w.term || 'Term',
             render: row => `${formatDisplayDate(row.start_date, locale)} — ${formatDisplayDate(row.end_date, locale)}`
           },
-          {
-            id: variant === 'database' ? 'languages' : 'domain',
-            label: variant === 'database' ? w.languages || 'Languages' : w.domain || 'Domain',
-            render: row => {
-              const metadata = parseMetadata(row.service_metadata)
-
-              return variant === 'database'
-                ? metadata.languages.map(getLanguageCode).join(', ') || '—'
-                : metadata.domain || '—'
-            }
-          }
+          ...(variant === 'website'
+            ? [{ id: 'domain', label: w.domain || 'Domain', render: row => parseMetadata(row.service_metadata).domain || '—' }]
+            : [])
         ]}
         emptyState={{
           icon: 'tabler-world-code',
@@ -147,9 +139,9 @@ const WebsiteContractsTable = ({
               <tr>
                 <th>{w.contractTitleColumn || 'Contract & Title'}</th>
                 <th>{w.client || 'Client'}</th>
-                <th>{variant === 'database' ? w.techScope || 'Tech Stack & Scope' : w.techStack || 'Tech Stack'}</th>
-                {variant === 'website' && <th>{w.scope || 'Scope'}</th>}
-                <th>{variant === 'database' ? w.languages || 'Languages' : w.domain || 'Domain'}</th>
+                <th>{w.techStack || 'Tech Stack'}</th>
+                <th>{w.scope || 'Scope'}</th>
+                {variant === 'website' && <th>{w.domain || 'Domain'}</th>}
                 <th className='text-end'>{w.financials || 'Financials'}</th>
                 <th>{w.expiration || 'Expiration'}</th>
                 <th>{dictionary.table.status || 'Status'}</th>
@@ -207,54 +199,29 @@ const WebsiteContractsTable = ({
                             </Tooltip>
                           )}
                         </div>
-                        {variant === 'database' && (
-                          <Chip
-                            className='mt-1'
-                            size='small'
-                            variant='tonal'
-                            label={metadata.pageCount ? `${metadata.pageCount} ${w.pagesSuffix || 'Views'}` : '—'}
-                          />
-                        )}
+                      </td>
+                      <td>
+                        <Typography variant='body2' className='whitespace-nowrap font-medium'>
+                          {metadata.pageCount ? `${metadata.pageCount} ${w.pagesSuffix || 'Pages'}` : '—'}
+                        </Typography>
                       </td>
                       {variant === 'website' && (
                         <td>
-                          <Typography variant='body2' className='whitespace-nowrap font-medium'>
-                            {metadata.pageCount ? `${metadata.pageCount} ${w.pagesSuffix || 'Pages'}` : '—'}
-                          </Typography>
-                          <div className='hidden'>
-                            {metadata.languages.map(language => (
-                              <Chip key={language} size='small' label={getLanguageCode(language)} />
-                            ))}
-                          </div>
+                          {metadata.domain ? (
+                            <Link
+                              className='inline-flex max-is-[180px] truncate rounded bg-primaryLighter px-2 py-1 text-primary'
+                              href={domainHref(metadata.domain)}
+                              target='_blank'
+                              rel='noreferrer'
+                              variant='caption'
+                            >
+                              {metadata.domain}
+                            </Link>
+                          ) : (
+                            <Typography variant='caption'>—</Typography>
+                          )}
                         </td>
                       )}
-                      <td>
-                        {variant === 'database' ? (
-                          <div className='flex flex-wrap gap-1'>
-                            {metadata.languages.length
-                              ? metadata.languages.map(language => (
-                                  <Chip key={language} size='small' variant='tonal' label={getLanguageCode(language)} />
-                                ))
-                              : '—'}
-                          </div>
-                        ) : (
-                          <>
-                            {metadata.domain ? (
-                              <Link
-                                className='inline-flex max-is-[180px] truncate rounded bg-primaryLighter px-2 py-1 text-primary'
-                                href={domainHref(metadata.domain)}
-                                target='_blank'
-                                rel='noreferrer'
-                                variant='caption'
-                              >
-                                {metadata.domain}
-                              </Link>
-                            ) : (
-                              <Typography variant='caption'>—</Typography>
-                            )}
-                          </>
-                        )}
-                      </td>
                       <td className='text-end'>
                         <div className='flex flex-col items-end'>
                           <DualCurrencyAmount
