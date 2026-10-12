@@ -38,12 +38,13 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.border,
     paddingBottom: 5
   },
-  brandHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
+  brandHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   brandBlock: { width: '35%' },
   headerTitleBlock: { width: '60%' },
-  companyLogo: { width: 72, height: 60, objectFit: 'contain', marginBottom: 1 },
+  companyLogo: { width: 92, height: 60, objectFit: 'contain', marginBottom: 1 },
   documentTitle: { fontSize: 12, fontWeight: 700, letterSpacing: 0.4 },
-  headerPage: { color: colors.muted, fontSize: 7.5, marginTop: 1 },
+  headerDate: { color: colors.muted, fontSize: 7.5, marginTop: 3 },
+  headerPage: { color: colors.muted, fontSize: 7, marginTop: 1 },
   metadata: { flexDirection: 'row', borderWidth: 0.5, borderColor: colors.border, marginBottom: 8 },
   metadataCell: { width: '33.333%', minHeight: 31, padding: 4, borderRightWidth: 0.5, borderRightColor: colors.border },
   metadataCellLast: { width: '33.333%', minHeight: 31, padding: 4 },
@@ -203,7 +204,17 @@ export default function PayrollReportPdf({
   const headerTitle = 'PAYROLL & FINANCIALS REPORT'
 
   const Header = ({ pageNumber, totalPages }) => (
-    <View style={[styles.repeatingHeader, { flexDirection: direction, borderBottomColor: branding.primary }]}>
+    <View
+      style={[
+        styles.repeatingHeader,
+        {
+          flexDirection: direction,
+          justifyContent: 'space-between',
+          alignItems: 'flex-start',
+          borderBottomColor: branding.primary
+        }
+      ]}
+    >
       <View style={styles.brandBlock}>
         {companyLogo ? <Image src={companyLogo} style={styles.companyLogo} /> : null}
       </View>
@@ -215,6 +226,9 @@ export default function PayrollReportPdf({
           ])}
         >
           {headerTitle}
+        </Text>
+        <Text style={textStyle(isRtl, [styles.headerDate, { textAlign: isRtl ? 'left' : 'right' }])}>
+          {`${print.reportPeriod || 'Filter Date Range'}: ${formatDate(startDate, locale)} - ${formatDate(endDate, locale)}`}
         </Text>
         <Text style={textStyle(isRtl, [styles.headerPage, { textAlign: isRtl ? 'left' : 'right' }])}>
           {`${print.page || 'Page'} ${pageNumber} ${print.of || 'of'} ${totalPages}`}

@@ -12,10 +12,10 @@ const styles = StyleSheet.create({
     marginBottom: 11,
     paddingBottom: 7
   },
-  text: { width: '78%' },
+  text: { width: '74%' },
   title: { fontSize: 13, fontWeight: 700, letterSpacing: 0.4, marginBottom: 4 },
   subtitle: { color: '#475569', fontSize: 7 },
-  logo: { width: 72, height: 34, objectFit: 'contain' }
+  logo: { width: 92, height: 42, objectFit: 'contain' }
 })
 
 const FinanceReportPdfHeader = ({ setup, title, subtitle, isRtl = false }) => {
@@ -25,7 +25,7 @@ const FinanceReportPdfHeader = ({ setup, title, subtitle, isRtl = false }) => {
     <View
       style={[
         styles.header,
-        { flexDirection: isRtl ? 'row-reverse' : 'row', borderBottomColor: branding.primary }
+        { flexDirection: isRtl ? 'row-reverse' : 'row', alignItems: 'flex-start', borderBottomColor: branding.primary }
       ]}
       wrap={false}
     >

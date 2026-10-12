@@ -27,7 +27,7 @@ const select = {
     },
     styleOverrides: {
       select: ({ theme, ownerState }) => ({
-        paddingBlock: theme.spacing(1.25),
+        paddingBlock: theme.spacing(1.35),
         WebkitPaddingEnd: '44px !important',
         paddingInlineEnd: '44px !important',
         ...(ownerState.variant === 'outlined' && {
@@ -38,6 +38,7 @@ const select = {
         },
         '& ~ i, & ~ svg': iconStyles(theme),
         '&.MuiInputBase-inputSizeSmall': {
+          paddingBlock: theme.spacing(0.90625),
           '& ~ i, & ~ svg': {
             height: '1.125rem',
             width: '1.125rem'
@@ -46,12 +47,6 @@ const select = {
         '&:not(aria-label="Without label") ~ .MuiOutlinedInput-notchedOutline > legend > span': {
           paddingInline: '5px'
         },
-        [theme.breakpoints.down('sm')]: {
-          paddingBlock: theme.spacing(0.5),
-          paddingInline: theme.spacing(1.5),
-          minHeight: '1.125rem',
-          fontSize: theme.typography.caption.fontSize
-        }
       })
     }
   },

@@ -69,6 +69,7 @@ const ReportLayout = ({ reportType, rows, stats, startDate, endDate, selectedSta
           { label: dictionary.filters.staff, value: selectedStaff?.full_name || dictionary.filters.allStaff }
         ]}
         landscape={reportType === 'attendance'}
+        compactReportHeader
       >
         <PrintSummary stats={stats} />
         {children}

@@ -29,7 +29,8 @@ const PrintLayout = ({
   recipientLabel,
   authorizedName,
   authorizedTitle,
-  landscape = false
+  landscape = false,
+  compactReportHeader = false
 }) => {
   const text = { ...DEFAULT_LABELS, ...labels }
   const companyName = setup?.company_name || setup?.app_name || 'Company'
@@ -46,6 +47,12 @@ const PrintLayout = ({
             <PrintLogo setup={setup} companyName={companyName} />
           </div>
           <address className='max-w-[105mm] not-italic text-end text-[11px] leading-tight text-gray-500'>
+            {compactReportHeader && (
+              <div className='mb-2'>
+                <h1 className='m-0 text-xl font-bold uppercase tracking-wider text-gray-800'>{title}</h1>
+                <div className='mt-2 text-xs text-gray-600'>{documentNumber}</div>
+              </div>
+            )}
             <div className='mb-1 text-sm font-bold text-gray-800'>{companyName}</div>
             {setup?.company_address && <div className='whitespace-pre-line'>{setup.company_address}</div>}
             <div className='mt-1'>
@@ -62,11 +69,11 @@ const PrintLayout = ({
         </header>
 
         <section className='print-document-meta py-4 text-center'>
-          <h1 className='m-0 text-xl font-bold uppercase tracking-wider text-gray-800'>{title}</h1>
+          {!compactReportHeader && <h1 className='m-0 text-xl font-bold uppercase tracking-wider text-gray-800'>{title}</h1>}
           <div className='mt-3 flex flex-wrap justify-center gap-2 text-xs text-gray-600'>
-            <span className='rounded bg-gray-100 px-3 py-1'>
+            {!compactReportHeader && <span className='rounded bg-gray-100 px-3 py-1'>
               <strong className='font-semibold text-gray-700'>{text.reference}:</strong> {documentNumber || '—'}
-            </span>
+            </span>}
             <span className='rounded bg-gray-100 px-3 py-1'>
               <strong className='font-semibold text-gray-700'>{text.issuedDate}:</strong> {date || '—'}
             </span>
