@@ -15,6 +15,7 @@ const menu = skin => ({
     styleOverrides: {
       list: ({ theme }) => ({
         overflowX: 'auto',
+        whiteSpace: 'nowrap',
         [theme.breakpoints.down('md')]: {
           paddingBlock: theme.spacing(0.5)
         }
@@ -44,6 +45,8 @@ const menu = skin => ({
         marginInline: theme.spacing(2),
         borderRadius: 'var(--mui-shape-borderRadius)',
         whiteSpace: 'nowrap',
+        minWidth: 'max-content',
+        overflowWrap: 'normal',
         '& i, & svg': {
           fontSize: '1.375rem'
         },

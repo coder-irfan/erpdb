@@ -55,12 +55,17 @@ const autocomplete = skin => ({
       listbox: ({ theme }) => ({
         maxHeight: 320,
         overflowY: 'auto',
+        overflowX: 'auto',
+        whiteSpace: 'nowrap',
         '& .MuiAutocomplete-option': {
+          minWidth: 'max-content',
           paddingBlock: theme.spacing(2),
           marginInline: theme.spacing(2),
           marginBlock: theme.spacing(0.5),
           fontSize: '0.875rem',
           borderRadius: 'var(--mui-shape-borderRadius)',
+          whiteSpace: 'nowrap',
+          overflowWrap: 'normal',
           '&[aria-selected="true"]': {
             backgroundColor: 'var(--mui-palette-primary-lightOpacity)',
             color: 'var(--mui-palette-primary-main)',

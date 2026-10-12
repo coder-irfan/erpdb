@@ -1,5 +1,0 @@
-moving to /contracts?tab=invoices tab
-
-
-something general accross all dropdown fields
-currently for all dropdowns inside forms we have options
