@@ -529,7 +529,7 @@ const TaskCollaborationPanels = ({
                   if (replacement && files.length) uploadFiles(files, replacement)
                 }}
               />
-              <div className='grid grid-cols-2 gap-2'>
+              <div className='grid grid-cols-1 gap-2 sm:grid-cols-2'>
                 {task.attachments.map(item => (
                   <div key={item.id} className='group relative overflow-hidden rounded border border-divider'>
                     <a
@@ -588,7 +588,7 @@ const TaskCollaborationPanels = ({
                 <Typography color='text.secondary'>{dictionary.collaboration.noAttachments}</Typography>
               )}
               {canManageAttachments && (
-                <div className='mt-3 grid grid-cols-1 items-end gap-2 sm:grid-cols-[1fr_1fr_auto_auto]'>
+                <div className='mt-3 grid grid-cols-1 items-end gap-2 lg:grid-cols-[1fr_1fr_auto_auto]'>
                   <CustomTextField
                     size='small'
                     label={dictionary.collaboration.linkName}
