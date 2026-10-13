@@ -23,7 +23,7 @@ import { formatCurrency } from '@/utils/formatCurrency'
 import { isImageUpload, resolveUploadUrl } from '@/utils/uploadUrl'
 
 const InfoItem = ({ label, value, accent = '' }) => (
-  <div className='min-is-0'>
+  <div className='min-is-0 rounded-xl border border-divider/70 bg-actionHover/60 p-3'>
     <Typography variant='caption' color='text.secondary' className='block font-medium'>
       {label}
     </Typography>
@@ -152,13 +152,13 @@ const FinanceExpenseDetailModal = ({
                         {dictionary.detail.context}
                       </Typography>
                       <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
-                        <div className='rounded-lg bg-backgroundPaper/70 p-3 sm:col-span-2'>
+                        <div className='rounded-xl border border-divider/70 bg-actionHover/60 p-3 sm:col-span-2'>
                           <Typography variant='caption' color='text.secondary'>
                             {dictionary.fields.details}
                           </Typography>
                           <Typography className='mt-1 whitespace-pre-wrap'>{expense.details}</Typography>
                         </div>
-                        <div className='flex items-center gap-3 rounded-lg bg-backgroundPaper/70 p-3'>
+                        <div className='flex items-center gap-3 rounded-xl border border-divider/70 bg-actionHover/60 p-3'>
                           <span className='flex size-11 shrink-0 items-center justify-center rounded bg-primaryLighter text-primary'>
                             <i className='tabler-briefcase text-xl' />
                           </span>
@@ -174,7 +174,7 @@ const FinanceExpenseDetailModal = ({
                             </Typography>
                           </div>
                         </div>
-                        <div className='flex items-center gap-3 rounded-lg bg-backgroundPaper/70 p-3'>
+                        <div className='flex items-center gap-3 rounded-xl border border-divider/70 bg-actionHover/60 p-3'>
                           <UserAvatar user={expense.spent_by || { name: dictionary.common.unassigned }} size={48} />
                           <div className='min-is-0'>
                             <Typography variant='caption' color='text.secondary'>
@@ -203,7 +203,7 @@ const FinanceExpenseDetailModal = ({
                         {dictionary.detail.financial}
                       </Typography>
                       <div className='mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2'>
-                        <div className='rounded bg-errorLighter p-4'>
+                        <div className='rounded-xl border border-error/25 bg-errorLighter p-4'>
                           <Typography variant='caption' color='text.secondary'>
                             {dictionary.fields.subtotal}
                           </Typography>
@@ -217,7 +217,7 @@ const FinanceExpenseDetailModal = ({
                             />
                           </Typography>
                         </div>
-                        <div className='rounded bg-primaryLighter p-4'>
+                        <div className='rounded-xl border border-primary/25 bg-primaryLighter p-4'>
                           <Typography variant='caption' color='text.secondary'>
                             {dictionary.fields.baseAmount}
                           </Typography>
@@ -282,7 +282,7 @@ const FinanceExpenseDetailModal = ({
                             </span>
                           </button>
                         ) : (
-                          <div className='flex items-center gap-3 rounded-lg bg-backgroundPaper/70 p-3'>
+                          <div className='flex items-center gap-3 rounded-xl border border-divider/70 bg-actionHover/60 p-3'>
                             <i className='tabler-file-download text-3xl text-primary' />
                             <Typography>{expense.receipt_url.split('/').pop()}</Typography>
                           </div>
