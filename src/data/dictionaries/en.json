@@ -1716,6 +1716,7 @@
     },
     "table": {
       "visitor": "Visitor Information",
+      "contact": "Contact",
       "purpose": "Purpose of Visit",
       "host": "Host Staff",
       "times": "Check-In & Check-Out",

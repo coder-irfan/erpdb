@@ -1,17 +1,10 @@
-inside /crm?tab=visitors tab table
-take out email and phone number from Visitor Information
-and place it in another th and td like Contact 
-and with QuickContact.jsx when we click on them.
 
-inside /hrm/contracts for Staff Member td fetch there image using Avatar or UserAvatar (reusable component where in project it fetches image of staff).
-just before staff name and their position.
 
-for Contract Period
-make the same change instead of showing start date and end date inside Expiration show them side by side using ->
-and when hovering it should show tooltip as it does, and only show x days left when it becomes 31-30 days, and also when 7 days, it should show error / red color badge for it.
-same as tab=invoices table for Issue & Due Date use Issue and Due date side by side not on top of eachother and wtih ->
-for /hrm/contracts currently it is messy 
-specially footer 
-so take hrm/staff or /contracts tabs View Details popup src\views\hrm\staff\StaffDetailModal.jsx
-and copy same UI of it here too, besides move contract in new tab inside it.
 
+
+For Notification
+currently since we added Notification as Popup Displaying at the bottom of page 
+first changes it UI and hover effect for its header which contain View More and Dismiss All buttons 
+it seems broken when we hover over them, them suddenly jump above (their header)
+so fix this so they dont jump and do not even have hover effect.
+another thing to say is that currently since in AGENCY MODE 

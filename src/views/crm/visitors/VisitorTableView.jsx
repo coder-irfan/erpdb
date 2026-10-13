@@ -111,10 +111,7 @@ const VisitorTableView = ({
                 {visitor.full_name}
               </Typography>
               <Typography variant='body2' color='text.secondary' className='truncate'>
-                {visitor.company_name && `${visitor.company_name} · `}
-                <QuickContact table email={visitor.email} phone={visitor.phone}>
-                  {visitor.email || visitor.phone}
-                </QuickContact>
+                {visitor.company_name || '—'}
               </Typography>
             </div>
           </div>
@@ -129,6 +126,15 @@ const VisitorTableView = ({
         )}
         renderMobileActions={renderActions}
         mobileMetadata={[
+          {
+            id: 'contact',
+            label: dictionary.table.contact,
+            render: visitor => (
+              <QuickContact table email={visitor.email} phone={visitor.phone}>
+                {visitor.email || visitor.phone || '—'}
+              </QuickContact>
+            )
+          },
           { id: 'purpose', label: dictionary.table.purpose, render: getPurposeLabel },
           {
             id: 'check-in',
@@ -163,6 +169,7 @@ const VisitorTableView = ({
             <thead>
               <tr>
                 <th>{dictionary.table.visitor}</th>
+                <th>{dictionary.table.contact}</th>
                 <th>{dictionary.table.purpose}</th>
                 <th>{dictionary.table.times}</th>
                 <th>{dictionary.table.status}</th>
@@ -171,10 +178,10 @@ const VisitorTableView = ({
             </thead>
             <tbody>
               {loading ? (
-                <TableSkeletonRows columns={5} />
+                <TableSkeletonRows columns={6} />
               ) : data.visitors.length === 0 ? (
                 <TableEmptyStateRow
-                  colSpan={5}
+                  colSpan={6}
                   icon='tabler-users-minus'
                   title={dictionary.empty.title}
                   description={dictionary.empty.description}
@@ -192,16 +199,20 @@ const VisitorTableView = ({
                             {visitor.full_name}
                           </Typography>
                           <Tooltip
-                            title={[visitor.company_name, visitor.phone, visitor.email].filter(Boolean).join(' · ')}
+                             title={visitor.company_name || '—'}
                           >
                             <Typography variant='body2' color='text.secondary' className='max-is-[240px] truncate'>
-                              {visitor.company_name && `${visitor.company_name} · `}
-                              <QuickContact table email={visitor.email} phone={visitor.phone}>
-                                {visitor.email || visitor.phone}
-                              </QuickContact>
+                               {visitor.company_name || '—'}
                             </Typography>
                           </Tooltip>
                         </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div className='min-is-[180px]'>
+                        <QuickContact table email={visitor.email} phone={visitor.phone}>
+                          {visitor.email || visitor.phone || '—'}
+                        </QuickContact>
                       </div>
                     </td>
                     <td>

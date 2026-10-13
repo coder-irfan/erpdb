@@ -156,13 +156,14 @@ const ContractDetailModal = ({
           <Alert severity='error'>{error}</Alert>
         ) : contract ? (
           <div className='flex flex-col gap-4 sm:gap-5'>
-            <div className='flex flex-col items-start gap-3 rounded-2xl border border-divider/70 bg-backgroundPaper p-4 shadow-sm sm:flex-row sm:items-center sm:p-5'>
-              <UserAvatar user={{ name: partyName || contract.title }} size={64} />
-              <div className='min-is-0 flex-1'>
+            <div className='flex items-start justify-between gap-3 rounded-2xl border border-divider/70 bg-backgroundPaper p-4 shadow-sm sm:p-5'>
+              <div className='flex min-is-0 flex-1 items-center gap-3'>
+                <UserAvatar user={{ name: partyName || contract.title }} size={64} />
+                <div className='min-is-0'>
                 <Typography variant='h5' className='truncate font-semibold sm:text-2xl'>
                   {contract.title}
                 </Typography>
-                <Typography variant='body2' color='text.secondary' className='mt-0.5'>
+                <Typography variant='body2' color='text.secondary' className='mt-0.5 truncate'>
                   {contract.contract_number} · {partyName}
                 </Typography>
                 <div className='mt-2 flex flex-wrap gap-2'>
@@ -174,16 +175,19 @@ const ContractDetailModal = ({
                   />
                   <Chip size='small' variant='tonal' color='primary' label={remainingText} />
                 </div>
+                </div>
               </div>
               {canUpdate && (
-                <Button
-                  size='small'
-                  variant='tonal'
-                  startIcon={<i className='tabler-edit' />}
-                  onClick={() => onEdit(contract)}
-                >
-                  {dictionary.actions.edit}
-                </Button>
+                <div className='flex shrink-0 items-start'>
+                  <Button
+                    size='small'
+                    variant='tonal'
+                    startIcon={<i className='tabler-edit' />}
+                    onClick={() => onEdit(contract)}
+                  >
+                    {dictionary.actions.edit}
+                  </Button>
+                </div>
               )}
             </div>
             <Tabs

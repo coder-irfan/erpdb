@@ -18,6 +18,7 @@ import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
 import { getStaffContracts, updateStaffContractStatus } from '@/actions/hrm/contracts'
+import UserAvatar from '@/components/common/UserAvatar'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
 import DashboardTablePagination from '@/components/table/DashboardTablePagination'
@@ -105,11 +106,24 @@ const StaffContractsView = ({
 
   const renderContractPeriod = contract => (
     <Tooltip title={getPeriodTooltip(contract, dictionary.table)} arrow placement='top'>
-      <div className='inline-flex cursor-help flex-col'>
-        <Typography variant='body2'>{formatDate(contract.start_date, locale)}</Typography>
-        <Typography variant='body2' color='text.secondary'>
-          {formatDate(contract.end_date, locale)}
+      <div className='inline-flex cursor-help items-center gap-2'>
+        <Typography variant='body2' className='whitespace-nowrap'>
+          {formatDate(contract.start_date, locale)} {' -> '} {formatDate(contract.end_date, locale)}
         </Typography>
+        {contract.remaining_days !== null && contract.remaining_days !== undefined && contract.remaining_days <= 31 && (
+          <Chip
+            size='small'
+            variant='tonal'
+            color={contract.remaining_days <= 7 ? 'error' : 'warning'}
+            label={
+              contract.remaining_days < 0
+                ? dictionary.table.daysExpired.replace('{count}', Math.abs(contract.remaining_days))
+                : contract.remaining_days === 0
+                  ? dictionary.table.dueToday
+                  : dictionary.table.daysRemaining.replace('{count}', contract.remaining_days)
+            }
+          />
+        )}
       </div>
     </Tooltip>
   )
@@ -359,7 +373,9 @@ const StaffContractsView = ({
           loading={loading}
           getMobileRowId={contract => contract.id}
           renderMobilePrimary={contract => (
-            <div>
+            <div className='flex min-is-0 items-center gap-3'>
+              <UserAvatar user={contract.staff} size={40} />
+              <div className='min-is-0'>
               <Typography className='font-semibold' color='primary.main'>
                 {contract.contract_number}
               </Typography>
@@ -369,6 +385,7 @@ const StaffContractsView = ({
               <Typography variant='caption' color='text.secondary'>
                 {formatTableCellValue(contract.staff?.position)}
               </Typography>
+              </div>
             </div>
           )}
           renderMobileStatus={contract => (
@@ -453,10 +470,15 @@ const StaffContractsView = ({
                         </div>
                       </td>
                       <td>
-                        <Typography color='text.primary'>{contract.staff.full_name}</Typography>
-                        <Typography variant='body2' color='text.secondary'>
-                          {formatTableCellValue(contract.staff?.position)}
-                        </Typography>
+                        <div className='flex min-is-[190px] items-center gap-3'>
+                          <UserAvatar user={contract.staff} size={40} />
+                          <div className='min-is-0'>
+                            <Typography color='text.primary' className='truncate'>{contract.staff.full_name}</Typography>
+                            <Typography variant='body2' color='text.secondary' className='truncate'>
+                              {formatTableCellValue(contract.staff?.position)}
+                            </Typography>
+                          </div>
+                        </div>
                       </td>
                       <td>{contract.contract_type.label}</td>
                       <td>
@@ -521,7 +543,7 @@ const StaffContractsView = ({
         locale={locale}
         dictionary={{ ...dictionary, currencyCode }}
         onClose={() => setViewingContract(null)}
-        onEdit={openEdit}
+        onEdit={canWrite ? openEdit : undefined}
       />
       <ContractPrintModal
         open={Boolean(printingContract)}

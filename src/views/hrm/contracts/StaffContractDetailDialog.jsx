@@ -1,151 +1,176 @@
 'use client'
 
+import { useEffect, useState } from 'react'
+
 import Button from '@mui/material/Button'
 import Chip from '@mui/material/Chip'
-import DialogActions from '@mui/material/DialogActions'
-import Divider from '@mui/material/Divider'
+import Dialog from '@mui/material/Dialog'
+import DialogContent from '@mui/material/DialogContent'
+import DialogTitle from '@mui/material/DialogTitle'
+import IconButton from '@mui/material/IconButton'
+import Tab from '@mui/material/Tab'
+import Tabs from '@mui/material/Tabs'
 import Typography from '@mui/material/Typography'
 
 import UserAvatar from '@/components/common/UserAvatar'
-import DetailDialog from '@/components/dialogs/DetailDialog'
+import { formatDisplayDate } from '@/utils/afghanDate'
 import { formatCurrency } from '@/utils/formatCurrency'
 import { formatStatusLabel } from '@/utils/formatStatusLabel'
 
-const localeMap = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
 const STATUS_COLORS = { ACTIVE: 'success', EXPIRED: 'warning', TERMINATED: 'error', DRAFT: 'secondary' }
 
-const formatDate = (value, locale) =>
-  value ? new Intl.DateTimeFormat(localeMap[locale] || 'en-US', { dateStyle: 'medium' }).format(new Date(value)) : '—'
-
-const DETAIL_TONES = {
-  primary: 'border-primary/20 bg-primaryLighter text-primary',
-  warning: 'border-warning/20 bg-secondaryLighter text-warning',
-  info: 'border-info/20 bg-infoLighter text-info',
-  success: 'border-success/20 bg-successLighter text-success'
-}
-
-const DetailItem = ({ label, value, icon, tone }) => (
-  <div className={tone ? `rounded border p-4 ${DETAIL_TONES[tone]}` : 'rounded border border-divider p-4'}>
-    <div className='flex items-center gap-1'>
-      {icon && <i className={`${icon} text-xl`} />}
-      <Typography variant='caption' color='text.secondary'>
-        {label}
-      </Typography>
-    </div>
-    <Typography className='mt-1' color='text.primary'>
+const DetailItem = ({ label, value }) => (
+  <div className='min-is-0 rounded-xl border border-divider/70 bg-backgroundPaper px-3 py-2.5 sm:px-3.5 sm:py-3'>
+    <Typography variant='caption' color='text.secondary' className='block text-[11px] font-semibold uppercase tracking-wide'>
+      {label}
+    </Typography>
+    <Typography color='text.primary' className='mt-1 break-words text-sm font-medium leading-6 sm:text-[0.9375rem]'>
       {value || '—'}
     </Typography>
   </div>
 )
 
 const StaffContractDetailDialog = ({ contract, open, locale, dictionary, onClose, onEdit }) => {
+  const [activeTab, setActiveTab] = useState('details')
+
+  useEffect(() => {
+    if (open) setActiveTab('details')
+  }, [open])
+
   if (!contract) return null
 
+  const remainingLabel =
+    contract.remaining_days === null || contract.remaining_days === undefined
+      ? null
+      : contract.remaining_days < 0
+        ? dictionary.table.daysExpired.replace('{count}', Math.abs(contract.remaining_days))
+        : contract.remaining_days === 0
+          ? dictionary.table.dueToday
+          : dictionary.table.daysRemaining.replace('{count}', contract.remaining_days)
+
   return (
-    <DetailDialog open={open} onClose={onClose} showHeader={false}>
-      <div className='rounded-xl border border-divider/70 bg-actionHover p-4 sm:p-5'>
-      <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
-        <div className='flex min-w-0 items-center gap-3'>
-          <UserAvatar user={contract.staff} size={48} />
-          <div>
-            <Typography variant='h5'>{contract.staff.full_name}</Typography>
-            <div className='mt-1 flex items-center gap-2 text-primary'>
-              <i className='tabler-file-certificate' />
-              <Typography color='primary.main' className='font-semibold'>
-                {contract.contract_number}
-              </Typography>
-            </div>
-          </div>
+    <Dialog
+      open={open}
+      onClose={onClose}
+      fullWidth
+      maxWidth='lg'
+      slotProps={{ paper: { className: 'max-h-[calc(100dvh-1.5rem)] rounded-2xl sm:max-h-[calc(100dvh-3rem)]' } }}
+    >
+      <DialogTitle className='flex items-start justify-between gap-3 px-4 py-4 sm:px-6 sm:py-5'>
+        <div className='min-is-0'>
+          <Typography variant='h6' className='font-semibold'>
+            {dictionary.details.title}
+          </Typography>
+          <Typography variant='body2' color='text.secondary' className='mt-0.5'>
+            {contract.contract_number}
+          </Typography>
         </div>
-        <div className='flex flex-wrap items-center gap-2 sm:justify-end'>
-          {contract.remaining_days != null && (
-            <Chip
-              variant='tonal'
-              color={contract.remaining_days < 0 ? 'error' : contract.remaining_days <= 30 ? 'warning' : 'info'}
-              icon={<i className='tabler-calendar-time' />}
-              label={
-                contract.remaining_days < 0
-                  ? `Expired ${Math.abs(contract.remaining_days)} days ago`
-                  : `${contract.remaining_days} days remaining`
-              }
-            />
-          )}
-          <Chip
-            variant='tonal'
-            color={STATUS_COLORS[contract.status.value] || 'default'}
-            label={formatStatusLabel(
-              contract.status.value,
-              dictionary.status[contract.status.value] || contract.status.label
+        <IconButton onClick={onClose} aria-label={dictionary.actions.close} className='shrink-0'>
+          <i className='tabler-x' />
+        </IconButton>
+      </DialogTitle>
+
+      <DialogContent dividers className='bg-backgroundDefault/40 px-3 py-4 sm:px-6 sm:py-5'>
+        <div className='flex flex-col gap-4 sm:gap-5'>
+          <div className='flex items-start justify-between gap-3 rounded-2xl border border-divider/70 bg-backgroundPaper p-4 shadow-sm sm:p-5'>
+            <div className='flex min-is-0 flex-1 items-center gap-3'>
+              <UserAvatar user={contract.staff} size={64} />
+              <div className='min-is-0'>
+                <Typography variant='h5' className='truncate font-semibold sm:text-2xl'>
+                  {contract.staff.full_name}
+                </Typography>
+                <Typography variant='body2' color='text.secondary' className='mt-0.5 truncate'>
+                  {contract.staff.position}
+                </Typography>
+                <div className='mt-2 flex flex-wrap gap-2'>
+                  <Chip
+                    size='small'
+                    variant='tonal'
+                    color={STATUS_COLORS[contract.status.value] || 'default'}
+                    label={formatStatusLabel(
+                      contract.status.value,
+                      dictionary.status[contract.status.value] || contract.status.label
+                    )}
+                  />
+                  {remainingLabel && <Chip size='small' variant='tonal' color='primary' label={remainingLabel} />}
+                </div>
+              </div>
+            </div>
+            {onEdit && (
+              <div className='flex shrink-0 items-start'>
+                <Button
+                  size='small'
+                  variant='tonal'
+                  startIcon={<i className='tabler-edit' />}
+                  onClick={() => onEdit(contract)}
+                >
+                  {dictionary.actions.edit}
+                </Button>
+              </div>
             )}
-          />
-          <Button size='small' color='secondary' variant='tonal' onClick={onClose}>
-            {dictionary.actions.close}
-          </Button>
-        </div>
-      </div>
-      </div>
-      <div className='mt-5 flex flex-col gap-5 sm:mt-6 sm:gap-6'>
-        <div className='grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4'>
-          <DetailItem
-            label={dictionary.fields.staffMember}
-            value={contract.staff.full_name}
-            icon='tabler-user'
-            tone='primary'
-          />
-          <DetailItem
-            label={dictionary.fields.position}
-            value={contract.staff?.position}
-            icon='tabler-briefcase'
-            tone='warning'
-          />
-          <DetailItem
-            label={dictionary.fields.contractType}
-            value={contract.contract_type.label}
-            icon='tabler-file-text'
-            tone='info'
-          />
-          <DetailItem
-            label={dictionary.fields.baseSalary}
-            value={
-              <span className='font-bold'>
-                {formatCurrency(contract.staff.salary, locale, contract.staff.salary_currency || dictionary.currencyCode || 'AFN')}
-              </span>
-            }
-             tone='success'
-            icon='tabler-cash'
-          />
-          <DetailItem label={dictionary.fields.startDate} value={formatDate(contract.start_date, locale)} />
-          <DetailItem label={dictionary.fields.endDate} value={formatDate(contract.end_date, locale)} />
-          <DetailItem label={dictionary.fields.duration} value={contract.duration_label} />
-          <DetailItem label={dictionary.fields.exchangeRate} value={contract.staff.salary_currency === 'USD' ? contract.staff.salary_exchange_rate : '1.0000'} />
-        </div>
-        <Divider />
-        <section className='overflow-hidden rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
-          <div className='flex items-center gap-3 border-be border-divider/70 bg-actionHover px-4 py-3 sm:px-5 sm:py-4'>
-            <span className='flex size-9 shrink-0 items-center justify-center rounded-lg bg-primaryLighter text-primary'>
-              <i className='tabler-file-text text-xl' />
-            </span>
-            <div className='min-is-0'>
-              <Typography variant='subtitle1' className='font-semibold'>
-                {dictionary.details.documentSnapshot}
-              </Typography>
-              <Typography variant='caption' color='text.secondary'>
-                {contract.contract_number}
-              </Typography>
-            </div>
           </div>
-          <div
-            className='policy-document-preview max-h-[48dvh] overflow-y-auto bg-backgroundPaper p-4 text-sm leading-7 sm:max-h-[52dvh] sm:p-6'
-            dangerouslySetInnerHTML={{ __html: contract.content_html || `<p>${dictionary.details.noContent}</p>` }}
-          />
-        </section>
-      </div>
-      <DialogActions className='mt-2 border-bs border-divider px-0 pt-4 sm:px-1'>
-        <Button variant='contained' startIcon={<i className='tabler-edit' />} onClick={() => onEdit(contract)}>
-          {dictionary.actions.edit}
-        </Button>
-      </DialogActions>
-    </DetailDialog>
+
+          <Tabs
+            value={activeTab}
+            onChange={(_, value) => setActiveTab(value)}
+            variant='scrollable'
+            allowScrollButtonsMobile
+            className='rounded-xl border border-divider/70 bg-backgroundPaper px-1'
+            sx={{ minHeight: 48, '& .MuiTab-root': { minHeight: 48, minWidth: 'auto', px: { xs: 1.25, sm: 2 } } }}
+          >
+            <Tab value='details' icon={<i className='tabler-list-details' />} iconPosition='start' label={dictionary.details.title} />
+            <Tab value='contract' icon={<i className='tabler-file-text' />} iconPosition='start' label={dictionary.details.documentSnapshot} />
+          </Tabs>
+
+          {activeTab === 'details' ? (
+            <div className='flex flex-col gap-3 sm:gap-4'>
+              <section className='rounded-2xl border border-divider/70 bg-backgroundPaper p-3.5 shadow-sm sm:p-5'>
+                <Typography variant='subtitle1' className='mb-3 font-semibold sm:mb-4'>
+                  {dictionary.details.title}
+                </Typography>
+                <div className='grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3'>
+                  <DetailItem label={dictionary.fields.staffMember} value={contract.staff.full_name} />
+                  <DetailItem label={dictionary.fields.position} value={contract.staff.position} />
+                  <DetailItem label={dictionary.fields.contractType} value={contract.contract_type.label} />
+                  <DetailItem label={dictionary.fields.template} value={contract.template?.label} />
+                  <DetailItem label={dictionary.fields.startDate} value={formatDisplayDate(contract.start_date, locale)} />
+                  <DetailItem label={dictionary.fields.endDate} value={formatDisplayDate(contract.end_date, locale)} />
+                  <DetailItem label={dictionary.fields.duration} value={contract.duration_label} />
+                  <DetailItem
+                    label={dictionary.fields.baseSalary}
+                    value={formatCurrency(contract.staff.salary, locale, contract.staff.salary_currency || dictionary.currencyCode || 'AFN')}
+                  />
+                  <DetailItem
+                    label={dictionary.fields.exchangeRate}
+                    value={contract.staff.salary_currency === 'USD' ? contract.staff.salary_exchange_rate : '1.0000'}
+                  />
+                </div>
+              </section>
+            </div>
+          ) : (
+            <section className='overflow-hidden rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
+              <div className='flex items-center gap-3 border-be border-divider/70 bg-actionHover px-4 py-3 sm:px-5 sm:py-4'>
+                <span className='flex size-9 shrink-0 items-center justify-center rounded-lg bg-primaryLighter text-primary'>
+                  <i className='tabler-file-text text-xl' />
+                </span>
+                <div className='min-is-0'>
+                  <Typography variant='subtitle1' className='font-semibold'>
+                    {dictionary.details.documentSnapshot}
+                  </Typography>
+                  <Typography variant='caption' color='text.secondary'>
+                    {contract.contract_number}
+                  </Typography>
+                </div>
+              </div>
+              <div
+                className='policy-document-preview max-h-[48dvh] overflow-y-auto bg-backgroundPaper p-4 text-sm leading-7 sm:max-h-[52dvh] sm:p-6'
+                dangerouslySetInnerHTML={{ __html: contract.content_html || `<p>${dictionary.details.noContent}</p>` }}
+              />
+            </section>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
   )
 }
 

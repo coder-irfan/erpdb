@@ -152,13 +152,14 @@ const StaffDetailModal = ({
           <Alert severity='error'>{error}</Alert>
         ) : staff ? (
           <div className='flex flex-col gap-4 sm:gap-5'>
-            <div className='flex flex-col items-start gap-3 rounded-2xl border border-divider/70 bg-backgroundPaper p-4 shadow-sm sm:flex-row sm:items-center sm:p-5'>
-              <UserAvatar user={{ ...staff, image: staff.user?.image }} size={72} />
-              <div className='min-is-0 flex-1'>
+            <div className='flex items-start justify-between gap-3 rounded-2xl border border-divider/70 bg-backgroundPaper p-4 shadow-sm sm:p-5'>
+              <div className='flex min-is-0 flex-1 items-center gap-3'>
+                <UserAvatar user={{ ...staff, image: staff.user?.image }} size={72} />
+                <div className='min-is-0'>
                 <Typography variant='h5' className='truncate font-semibold sm:text-2xl'>
                   {staff.full_name}
                 </Typography>
-                <Typography variant='body2' color='text.secondary' className='mt-0.5'>
+                <Typography variant='body2' color='text.secondary' className='mt-0.5 truncate'>
                   {staff.position}
                 </Typography>
                 <div className='mt-2 flex flex-wrap gap-2'>
@@ -172,18 +173,21 @@ const StaffDetailModal = ({
                     <Chip size='small' variant='tonal' color='info' label={dictionary.details.linkedUser} />
                   )}
                 </div>
+                </div>
               </div>
               {canDelete && (
-                <Button
-                  size='small'
-                  color='error'
-                  variant='tonal'
-                  startIcon={<i className='tabler-trash' />}
-                  onClick={() => onDelete?.(staff)}
-                  className='!min-h-9 !px-3 !py-1.5 text-xs sm:!min-h-10 sm:!px-4 sm:text-sm'
-                >
-                  {dictionary.actions.delete || 'Delete'}
-                </Button>
+                <div className='flex shrink-0 items-start'>
+                  <Button
+                    size='small'
+                    color='error'
+                    variant='tonal'
+                    startIcon={<i className='tabler-trash' />}
+                    onClick={() => onDelete?.(staff)}
+                    className='!min-h-9 !px-3 !py-1.5 text-xs sm:!min-h-10 sm:!px-4 sm:text-sm'
+                  >
+                    {dictionary.actions.delete || 'Delete'}
+                  </Button>
+                </div>
               )}
             </div>
 
