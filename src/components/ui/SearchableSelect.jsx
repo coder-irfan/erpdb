@@ -38,6 +38,7 @@ const SearchableSelect = ({
   className,
   fullWidth = true,
   textFieldProps = {},
+  sx,
   ...autocompleteProps
 }) => {
   const normalizedOptions = useMemo(() => (Array.isArray(options) ? options : []), [options])
@@ -71,6 +72,36 @@ const SearchableSelect = ({
       multiple={multiple}
       noOptionsText={noOptionsText}
       options={normalizedOptions}
+      sx={[
+        multiple && {
+          '& .MuiAutocomplete-inputRoot': {
+            position: 'relative',
+            flexWrap: 'nowrap',
+            overflowX: 'auto',
+            overflowY: 'hidden',
+            paddingInlineEnd: '4.75rem !important',
+            scrollbarWidth: 'none',
+            '&::-webkit-scrollbar': { display: 'none' }
+          },
+          '& .MuiAutocomplete-tag': {
+            flex: '0 0 auto'
+          },
+          '& .MuiAutocomplete-input': {
+            minInlineSize: '2.5rem'
+          },
+          '& .MuiAutocomplete-endAdornment': {
+            position: 'absolute !important',
+            insetInlineEnd: '0.5rem !important',
+            top: '50% !important',
+            zIndex: 1,
+            display: 'flex',
+            alignItems: 'center',
+            transform: 'translateY(-50%)',
+            backgroundColor: 'var(--mui-palette-background-paper)'
+          }
+        },
+        sx
+      ]}
       value={selectedValue}
       onChange={(_, selected, reason, details) => {
         const nextValue = multiple ? selected.map(getOptionValue) : selected ? getOptionValue(selected) : ''
