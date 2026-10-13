@@ -133,6 +133,8 @@ const translations = {
     common: {
       notAvailable: '—',
       overdue: 'Overdue',
+      daysRemaining: '{days} day(s) remaining',
+      daysOverdue: '{days} day(s) overdue',
       completed: 'Completed',
       unassigned: 'Unassigned',
       noTeam: 'No team',
@@ -308,6 +310,8 @@ const fa = {
   common: {
     notAvailable: '—',
     overdue: 'تأخیرشده',
+    daysRemaining: '{days} روز باقی مانده',
+    daysOverdue: '{days} روز تأخیر',
     completed: 'تکمیل‌شده',
     unassigned: 'تعیین‌نشده',
     noTeam: 'بدون تیم',
@@ -482,6 +486,8 @@ const ps = {
   common: {
     notAvailable: '—',
     overdue: 'ځنډېدلی',
+    daysRemaining: '{days} ورځې پاتې',
+    daysOverdue: '{days} ورځې ځنډېدلی',
     completed: 'بشپړ شوی',
     unassigned: 'نه دی ټاکل شوی',
     noTeam: 'بې ټیمه',

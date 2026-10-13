@@ -164,6 +164,7 @@
       "view": "View details",
       "dismiss": "Dismiss notification",
       "dismissAll": "Dismiss all",
+      "doNotShowAgain": "Don't show this contract reminder again",
       "more": "{count} more alerts",
       "next": "View More",
       "regionLabel": "Priority notifications",

@@ -31,6 +31,7 @@ const CHIP_COLORS = {
 }
 
 const PALETTE_COLORS = new Set(['primary', 'secondary', 'success', 'error', 'info', 'warning'])
+const DAY = 24 * 60 * 60 * 1000
 
 const chipProps = option => {
   const configuredColor = option.color_code?.toLowerCase()
@@ -44,6 +45,17 @@ const chipProps = option => {
   }
 
   return { color: CHIP_COLORS[option.value] || 'default' }
+}
+
+const timelineRemainingLabel = (project, dictionary) => {
+  const now = new Date()
+  const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
+  const endDate = new Date(project.end_date)
+  const days = Math.ceil((endDate.getTime() - today) / DAY)
+
+  if (days < 0) return dictionary.common.daysOverdue.replace('{days}', Math.abs(days))
+
+  return dictionary.common.daysRemaining.replace('{days}', days)
 }
 
 const ProjectTableView = ({
@@ -259,29 +271,31 @@ const ProjectTableView = ({
                       </div>
                     </td>
                     <td>
-                      <div className='min-is-[185px]'>
-                        <Typography variant='body2' className='whitespace-nowrap'>
-                          {formatDisplayDate(project.start_date, locale)} {' \u2192 '}{' '}
-                          {formatDisplayDate(project.end_date, locale)}
-                        </Typography>
-                        {project.is_overdue ? (
-                          <Chip
-                            size='small'
-                            variant='tonal'
-                            color='error'
-                            label={dictionary.common.overdue}
-                            className='mt-1'
-                          />
-                        ) : project.actual_end_date ? (
-                          <Chip
-                            size='small'
-                            variant='tonal'
-                            color='success'
-                            label={dictionary.common.completed}
-                            className='mt-1'
-                          />
-                        ) : null}
-                      </div>
+                      <Tooltip title={timelineRemainingLabel(project, dictionary)}>
+                        <div className='min-is-[185px] cursor-default'>
+                          <Typography variant='body2' className='whitespace-nowrap'>
+                            {formatDisplayDate(project.start_date, locale)} {' \u2192 '}{' '}
+                            {formatDisplayDate(project.end_date, locale)}
+                          </Typography>
+                          {project.is_overdue ? (
+                            <Chip
+                              size='small'
+                              variant='tonal'
+                              color='error'
+                              label={dictionary.common.overdue}
+                              className='mt-1'
+                            />
+                          ) : project.actual_end_date ? (
+                            <Chip
+                              size='small'
+                              variant='tonal'
+                              color='success'
+                              label={dictionary.common.completed}
+                              className='mt-1'
+                            />
+                          ) : null}
+                        </div>
+                      </Tooltip>
                     </td>
                     <td>
                       <div className='min-is-[145px]'>

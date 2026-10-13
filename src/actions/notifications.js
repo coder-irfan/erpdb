@@ -29,6 +29,14 @@ const serializeAuditLog = log => ({
 
 const localeKey = locale => (LOCALIZED_NOTIFICATION_LANGUAGES.has(locale) ? locale : 'en')
 
+const suppressionScopeFor = notification => {
+  if (notification.entity_type !== 'CONTRACT') return null
+
+  const [prefix, contractId] = (notification.dedupe_key || '').split(':')
+
+  return prefix === 'contract-expiry' && contractId ? `contract-expiry:${contractId}` : null
+}
+
 const serializeNotification = (notification, locale, userId) => {
   const language = localeKey(locale)
   const state = notification.user_states.find(item => item.user_id === userId)
@@ -44,7 +52,8 @@ const serializeNotification = (notification, locale, userId) => {
     entityId: notification.entity_id,
     timestamp: notification.created_at.toISOString(),
     unread: !state?.read_at,
-    dismissed: Boolean(state?.dismissed_at)
+    dismissed: Boolean(state?.dismissed_at),
+    suppressionScope: suppressionScopeFor(notification)
   }
 }
 
@@ -61,25 +70,34 @@ export const getNotificationFeed = async ({ limit = 30, locale = 'en' } = {}) =>
   if (!authorization.authorized) return { success: false, code: authorization.code, error: authorization.error }
 
   try {
-    const notifications = await prisma.notification.findMany({
-      where: {
-        AND: [
-          notificationScope(authorization.session),
-          { OR: [{ expires_at: null }, { expires_at: { gt: new Date() } }] },
-          {
-            user_states: {
-              none: { user_id: authorization.session.user.id, dismissed_at: { not: null } }
+    const [notifications, suppressions] = await Promise.all([
+      prisma.notification.findMany({
+        where: {
+          AND: [
+            notificationScope(authorization.session),
+            { OR: [{ expires_at: null }, { expires_at: { gt: new Date() } }] },
+            {
+              user_states: {
+                none: { user_id: authorization.session.user.id, dismissed_at: { not: null } }
+              }
             }
-          }
-        ]
-      },
-      orderBy: [{ created_at: 'desc' }],
-      take: Math.min(Math.max(Number(limit) || 30, 1), 100),
-      include: { user_states: { where: { user_id: authorization.session.user.id } } }
-    })
+          ]
+        },
+        orderBy: [{ created_at: 'desc' }],
+        take: Math.min(Math.max(Number(limit) || 30, 1), 100),
+        include: { user_states: { where: { user_id: authorization.session.user.id } } }
+      }),
+      prisma.notificationsuppression.findMany({
+        where: { user_id: authorization.session.user.id },
+        select: { scope: true }
+      })
+    ])
+
+    const suppressedScopes = new Set(suppressions.map(item => item.scope))
 
     const serialized = notifications
       .map(notification => serializeNotification(notification, locale, authorization.session.user.id))
+      .filter(notification => !notification.suppressionScope || !suppressedScopes.has(notification.suppressionScope))
       .sort(
         (left, right) =>
           (PRIORITY_ORDER[right.priority] || 0) - (PRIORITY_ORDER[left.priority] || 0) ||
@@ -99,7 +117,7 @@ export const getNotificationFeed = async ({ limit = 30, locale = 'en' } = {}) =>
 }
 
 const accessibleNotification = async (id, session) =>
-  prisma.notification.findFirst({ where: { id, ...notificationScope(session) }, select: { id: true } })
+  prisma.notification.findFirst({ where: { id, ...notificationScope(session) }, select: { id: true, dedupe_key: true, entity_type: true } })
 
 export const markNotificationRead = async id => {
   const authorization = await authorizeAction()
@@ -139,6 +157,25 @@ export const dismissNotification = async id => {
   })
 
   return { success: true }
+}
+
+export const suppressNotification = async id => {
+  const authorization = await authorizeAction()
+
+  if (!authorization.authorized) return { success: false, code: authorization.code, error: authorization.error }
+
+  const notification = await accessibleNotification(id, authorization.session)
+  const scope = notification && suppressionScopeFor(notification)
+
+  if (!scope) return { success: false, code: 'NOT_SUPPRESSIBLE', error: 'This notification cannot be suppressed.' }
+
+  await prisma.notificationsuppression.upsert({
+    where: { user_id_scope: { user_id: authorization.session.user.id, scope } },
+    create: { user_id: authorization.session.user.id, scope },
+    update: {}
+  })
+
+  return { success: true, data: { scope } }
 }
 
 export const markAllNotificationsRead = async () => {

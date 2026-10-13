@@ -11,7 +11,8 @@ import {
   dismissNotification,
   getNotificationFeed,
   markAllNotificationsRead,
-  markNotificationRead
+  markNotificationRead,
+  suppressNotification
 } from '@/actions/notifications'
 
 const NotificationContext = createContext(null)
@@ -71,6 +72,22 @@ export const NotificationProvider = ({ children }) => {
     if (!result.success) await refresh()
   }, [refresh])
 
+  const suppress = useCallback(async id => {
+    const result = await suppressNotification(id)
+
+    if (result.success) {
+      setNotifications(current =>
+        current.filter(item => item.suppressionScope !== result.data.scope)
+      )
+
+      return result
+    }
+
+    await refresh()
+
+    return result
+  }, [refresh])
+
   const markAllRead = useCallback(async () => {
     setNotifications(current => current.map(item => ({ ...item, unread: false })))
     const result = await markAllNotificationsRead()
@@ -92,9 +109,10 @@ export const NotificationProvider = ({ children }) => {
     refresh,
     markRead,
     dismiss,
+    suppress,
     markAllRead,
     dismissAll
-  }), [dismiss, dismissAll, loading, markAllRead, markRead, notifications, refresh])
+  }), [dismiss, dismissAll, loading, markAllRead, markRead, notifications, refresh, suppress])
 
   return <NotificationContext.Provider value={value}>{children}</NotificationContext.Provider>
 }

@@ -97,6 +97,18 @@ model notificationstate {
   @@index([user_id, status, updated_at], map: "NotificationState_user_id_status_updated_at_idx")
 }
 
+model notificationsuppression {
+  id         String   @id @default(cuid())
+  user_id    String
+  scope      String   @db.VarChar(191)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  user       user     @relation(fields: [user_id], references: [id], onDelete: Cascade, map: "NotificationSuppression_user_id_fkey")
+
+  @@unique([user_id, scope], map: "NotificationSuppression_user_id_scope_key")
+  @@index([scope], map: "NotificationSuppression_scope_idx")
+}
+
 model contract {
   id                 String                 @id @default(cuid())
   client_id          String?
@@ -1142,6 +1154,7 @@ model user {
   roles                   role[]               @relation("userroles")
   targeted_notifications  notification[]       @relation("notification_target_user")
   notification_states     notificationstate[]
+  notification_suppressions  notificationsuppression[]
 
   @@index([created_by_id], map: "User_created_by_id_idx")
 }

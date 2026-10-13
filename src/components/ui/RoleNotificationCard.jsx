@@ -7,6 +7,8 @@ import { useParams } from 'next/navigation'
 import { useRouter } from 'nextjs-toploader/app'
 
 import Button from '@mui/material/Button'
+import Checkbox from '@mui/material/Checkbox'
+import FormControlLabel from '@mui/material/FormControlLabel'
 import IconButton from '@mui/material/IconButton'
 
 import { useNotifications } from '@/contexts/NotificationProvider'
@@ -15,10 +17,10 @@ import { formatAfghanDateTime } from '@/utils/afghanDate'
 import { getLocalizedUrl } from '@/utils/i18n'
 
 const PRIORITY = {
-  CRITICAL: { icon: 'tabler-alert-octagon', className: 'border-error/40 bg-errorLight text-error' },
+  CRITICAL: { icon: 'tabler-alert-octagon', className: 'border-error/35 bg-errorLight text-error' },
   URGENT: { icon: 'tabler-alert-triangle', className: 'border-error/35 bg-errorLight text-error' },
-  WARNING: { icon: 'tabler-alert-circle', className: 'border-warning/40 bg-warningLight text-warning' },
-  INFO: { icon: 'tabler-info-circle', className: 'border-info/40 bg-infoLight text-info' }
+  WARNING: { icon: 'tabler-alert-circle', className: 'border-warning/35 bg-warningLight text-warning' },
+  INFO: { icon: 'tabler-info-circle', className: 'border-info/35 bg-infoLight text-info' }
 }
 
 const CATEGORY_ICONS = {
@@ -34,51 +36,79 @@ const CATEGORY_ICONS = {
 }
 
 const RTL_LOCALES = new Set(['fa', 'ps'])
+const stableHeaderButtonSx = { '&:hover': { backgroundColor: 'transparent' } }
 
-export const RoleNotificationCard = ({ notification, locale, onAction, onDismiss }) => {
+export const RoleNotificationCard = ({ notification, locale, onAction, onDismiss, onSuppress }) => {
   const appearance = PRIORITY[notification.priority] || PRIORITY.INFO
   const labels = getClientDictionary(locale).notifications.card
 
   return (
     <article
       dir={RTL_LOCALES.has(locale) ? 'rtl' : 'ltr'}
-      className='pointer-events-auto w-full overflow-hidden bg-backgroundPaper'
+      className='pointer-events-auto overflow-hidden rounded-xl border border-divider bg-backgroundPaper shadow-sm'
     >
-      <div className='flex items-center gap-2 border-b border-divider px-4 py-3'>
+      <div className='flex items-start gap-3 p-3'>
         <span
-          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide ${appearance.className}`}
+          className={`mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border ${appearance.className}`}
+          aria-hidden='true'
         >
-          <i className={`${appearance.icon} text-sm`} aria-hidden='true' />
-          {labels.priorities[notification.priority] || notification.priority}
+          <i className={`${CATEGORY_ICONS[notification.category] || 'tabler-bell'} text-base`} />
         </span>
-        <span className='ms-auto flex size-8 items-center justify-center rounded-lg bg-actionHover text-textSecondary'>
-          <i className={`${CATEGORY_ICONS[notification.category] || 'tabler-bell'} text-lg`} aria-hidden='true' />
-        </span>
-        <IconButton size='small' aria-label={labels.dismiss} onClick={() => onDismiss(notification.id)}>
-          <i className='tabler-x text-lg' />
+        <div className='min-is-0 flex-auto'>
+          <div className='flex items-start gap-2'>
+            <h3 className='min-is-0 flex-auto truncate text-sm font-bold leading-5 text-textPrimary'>{notification.title}</h3>
+            <span
+              className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide ${appearance.className}`}
+            >
+              <i className={`${appearance.icon} text-xs`} aria-hidden='true' />
+              {labels.priorities[notification.priority] || notification.priority}
+            </span>
+          </div>
+          <p className='mt-1 line-clamp-2 text-xs leading-5 text-textSecondary'>{notification.description}</p>
+          <time className='mt-1.5 flex items-center gap-1 text-[11px] text-textDisabled' dateTime={notification.timestamp}>
+            <i className='tabler-clock text-xs' aria-hidden='true' />
+            {formatAfghanDateTime(notification.timestamp, locale, { dateStyle: 'medium' })}
+          </time>
+        </div>
+        <IconButton
+          size='small'
+          aria-label={labels.dismiss}
+          onClick={() => onDismiss(notification.id)}
+          sx={stableHeaderButtonSx}
+        >
+          <i className='tabler-x text-base' />
         </IconButton>
       </div>
-      <div className='px-4 py-4'>
-        <h3 className='text-[15px] font-bold leading-6 text-textPrimary'>{notification.title}</h3>
-        <p className='mt-1.5 text-sm leading-6 text-textSecondary'>{notification.description}</p>
-        <time className='mt-3 flex items-center gap-1.5 text-xs text-textDisabled' dateTime={notification.timestamp}>
-          <i className='tabler-clock text-sm' aria-hidden='true' />
-          {formatAfghanDateTime(notification.timestamp, locale, { dateStyle: 'medium' })}
-        </time>
-      </div>
-      {notification.actionUrl && (
-        <div className='border-t border-divider px-4 py-3'>
+      <div className='flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-divider px-3 py-1.5'>
+        {notification.suppressionScope ? (
+          <FormControlLabel
+            className='m-0 max-w-full'
+            control={
+              <Checkbox
+                size='small'
+                className='p-1'
+                onChange={event => {
+                  if (event.target.checked) void onSuppress(notification.id)
+                }}
+              />
+            }
+            label={<span className='text-[11px] leading-4 text-textSecondary'>{labels.doNotShowAgain}</span>}
+          />
+        ) : (
+          <span />
+        )}
+        {notification.actionUrl && (
           <Button
-            fullWidth
             size='small'
-            variant='tonal'
+            variant='text'
             onClick={() => onAction(notification)}
             endIcon={<i className={RTL_LOCALES.has(locale) ? 'tabler-arrow-left' : 'tabler-arrow-right'} />}
+            sx={stableHeaderButtonSx}
           >
             {labels.view}
           </Button>
-        </div>
-      )}
+        )}
+      </div>
     </article>
   )
 }
@@ -86,19 +116,25 @@ export const RoleNotificationCard = ({ notification, locale, onAction, onDismiss
 const RoleNotificationStack = () => {
   const { lang: locale = 'en' } = useParams()
   const router = useRouter()
-  const { notifications, markRead, dismiss, dismissAll, markAllRead } = useNotifications()
-  const [expanded, setExpanded] = useState(false)
+  const { notifications, markRead, markAllRead, suppress } = useNotifications()
+  const [hiddenNotificationIds, setHiddenNotificationIds] = useState(() => new Set())
   const labels = getClientDictionary(locale).notifications.card
 
   const queued = useMemo(
-    () => notifications.filter(item => item.unread && ['CRITICAL', 'URGENT', 'WARNING'].includes(item.priority)),
-    [notifications]
+    () =>
+      notifications.filter(
+        item =>
+          item.unread &&
+          ['CRITICAL', 'URGENT', 'WARNING'].includes(item.priority) &&
+          !hiddenNotificationIds.has(item.id)
+      ),
+    [hiddenNotificationIds, notifications]
   )
 
-  const visible = queued.slice(0, 3)
-  const hiddenCount = Math.max(0, queued.length - visible.length)
+  const visible = queued[0]
+  const hiddenCount = Math.max(0, queued.length - 1)
 
-  if (!visible.length) return null
+  if (!visible) return null
 
   const act = async notification => {
     await markRead(notification.id)
@@ -110,53 +146,57 @@ const RoleNotificationStack = () => {
     router.push(getLocalizedUrl('/notifications', locale))
   }
 
-  const stackDepth = [
-    { zIndex: 30, transform: 'translateY(0) scale(1)', opacity: 1 },
-    { zIndex: 20, transform: 'translateY(0.5rem) scale(0.95)', opacity: 0.8 },
-    { zIndex: 10, transform: 'translateY(1rem) scale(0.9)', opacity: 0.6 }
-  ]
+  const hideFromPopup = id => {
+    setHiddenNotificationIds(current => new Set([...current, id]))
+  }
+
+  const hideAllFromPopup = () => {
+    setHiddenNotificationIds(current => new Set([...current, ...queued.map(notification => notification.id)]))
+  }
 
   return (
     <aside
-      className='pointer-events-none fixed bottom-6 end-4 z-[1300] max-h-[calc(100vh-3rem)] overflow-y-auto sm:end-6'
+      className='pointer-events-none fixed bottom-4 end-4 z-[1300] w-[min(380px,calc(100vw-2rem))] sm:bottom-6 sm:end-6'
       aria-label={labels.regionLabel}
     >
-      <div className='pointer-events-auto w-[min(380px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-divider bg-backgroundPaper shadow-2xl'>
-        <div className='grid min-h-12 grid-cols-[1fr_auto_1fr] items-center gap-2 border-b border-divider bg-backgroundPaper/95 px-3 py-2 backdrop-blur'>
-          <Button size='small' variant='text' onClick={viewMore}>
+      <div className='pointer-events-auto overflow-hidden rounded-2xl border border-divider bg-backgroundPaper shadow-xl'>
+        <div className='flex h-11 items-center gap-2 border-b border-divider px-2'>
+          <Button
+            size='small'
+            variant='text'
+            disableFocusRipple
+            disableRipple
+            onClick={viewMore}
+            sx={stableHeaderButtonSx}
+          >
             {labels.next}
           </Button>
-
-          <span
-            aria-hidden={hiddenCount === 0}
-            className={`truncate text-xs font-medium text-textSecondary ${hiddenCount === 0 ? 'invisible' : ''}`}
+          {hiddenCount > 0 && (
+            <span className='min-is-0 flex-auto truncate text-center text-[11px] font-medium text-textSecondary'>
+              {labels.more.replace('{count}', hiddenCount)}
+            </span>
+          )}
+          <Button
+            className='ms-auto'
+            size='small'
+            color='error'
+            variant='text'
+            disableFocusRipple
+            disableRipple
+            onClick={hideAllFromPopup}
+            sx={stableHeaderButtonSx}
           >
-            {labels.more.replace('{count}', hiddenCount)}
-          </span>
-
-          <Button className='justify-self-end' size='small' color='error' variant='text' onClick={dismissAll}>
             {labels.dismissAll}
           </Button>
         </div>
-        <div
-          className='relative w-full'
-          style={{ height: expanded ? undefined : '232px' }}
-          onMouseEnter={() => setExpanded(true)}
-          onMouseLeave={() => setExpanded(false)}
-        >
-          {visible.map((notification, index) => (
-            <div
-              key={notification.id}
-              className={`border-divider transition-[transform,opacity] duration-300 ease-out ${expanded ? 'relative border-b last:border-b-0' : 'absolute inset-x-0 bottom-0'}`}
-              style={
-                expanded
-                  ? { zIndex: 30 - index, opacity: 1, transform: 'translateY(0) scale(1)' }
-                  : { ...stackDepth[index], transformOrigin: 'bottom center' }
-              }
-            >
-              <RoleNotificationCard notification={notification} locale={locale} onAction={act} onDismiss={dismiss} />
-            </div>
-          ))}
+        <div className='p-2'>
+          <RoleNotificationCard
+            notification={visible}
+            locale={locale}
+            onAction={act}
+            onDismiss={hideFromPopup}
+            onSuppress={suppress}
+          />
         </div>
       </div>
     </aside>

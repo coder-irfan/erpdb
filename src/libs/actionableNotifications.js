@@ -141,8 +141,7 @@ export const createActionableNotification = async (input, client = prisma) => {
   return notification
 }
 
-const contractPriority = days => (days <= 3 ? 'CRITICAL' : days <= 15 ? 'URGENT' : 'WARNING')
-const contractStage = days => (days <= 3 ? '3' : days <= 15 ? '15' : '30')
+const contractPriority = days => (days <= 7 ? 'CRITICAL' : days <= 15 ? 'URGENT' : 'WARNING')
 
 export const syncActionableNotifications = async () => {
   const now = new Date()
@@ -150,7 +149,7 @@ export const syncActionableNotifications = async () => {
   const endOfToday = new Date(today.getTime() + DAY - 1)
   const inThreeDays = new Date(today.getTime() + 3 * DAY)
   const inSevenDays = new Date(today.getTime() + 7 * DAY)
-  const inThirtyDays = new Date(today.getTime() + 30 * DAY)
+  const inThirtyOneDays = new Date(today.getTime() + 31 * DAY)
   const recent = new Date(now.getTime() - 30 * DAY)
 
   const [
@@ -173,7 +172,7 @@ export const syncActionableNotifications = async () => {
     prisma.role.findMany({ where: { is_active: true }, select: { id: true, name: true } }),
     prisma.contract.findMany({
       where: {
-        end_date: { gte: today, lte: inThirtyDays },
+        end_date: { gt: today, lte: inThirtyOneDays },
         status: { is: { value: { notIn: CLOSED_CONTRACTS } } }
       },
       take: 200,
@@ -330,12 +329,11 @@ export const syncActionableNotifications = async () => {
 
   contracts.forEach(contract => {
     const days = Math.max(0, Math.ceil((contract.end_date - today) / DAY))
-    const stage = contractStage(days)
 
     track(
       'contract-expiry:',
       makeNotification({
-        key: `contract-expiry:${contract.id}:${stage}`,
+        key: `contract-expiry:${contract.id}:${dayStamp(today)}`,
         category: 'CONTRACT',
         priority: contractPriority(days),
         title: translated('contractExpiring.title'),
