@@ -208,7 +208,7 @@ const getDurationMap = async contracts => {
 
   const options = await prisma.option.findMany({
     where: { id: { in: ids }, category: 'CONTRACT_DURATION' },
-    select: { id: true, label: true, value: true, description: true }
+    select: { id: true, label: true, value: true, description: true, duration_amount: true, duration_unit: true }
   })
 
   return new Map(options.map(option => [option.id, option]))
@@ -312,7 +312,7 @@ const validateRelations = async (values, currentContract = null) => {
         id
           ? prisma.option.findFirst({
               where: { id, category, ...(id === currentId ? {} : { is_active: true }) },
-              select: { id: true, label: true, value: true, description: true }
+              select: { id: true, label: true, value: true, description: true, duration_amount: true, duration_unit: true }
             })
           : null
       )
@@ -925,6 +925,8 @@ export const getContractFormOptions = async (payload = {}) => {
             label: true,
             value: true,
             description: true,
+            duration_amount: true,
+            duration_unit: true,
             is_default: true,
             color_code: true
           },

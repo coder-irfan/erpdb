@@ -77,6 +77,7 @@ const TaskFormDrawer = ({
   const today = toDateInputValue(new Date())
   const createdDate = task?.created_at ? toDateInputValue(task.created_at) : today
   const earliestDueDate = createdDate > today ? createdDate : today
+  const nestedOverlaySx = aboveDialog ? { zIndex: theme => theme.zIndex.modal + 2 } : undefined
 
   useEffect(() => {
     if (!open) return
@@ -172,7 +173,8 @@ const TaskFormDrawer = ({
           slotProps={{
             select: {
               displayEmpty: true,
-              renderValue: value => items.find(item => item.id === value)?.label || ''
+              renderValue: value => items.find(item => item.id === value)?.label || '',
+              MenuProps: nestedOverlaySx ? { sx: nestedOverlaySx } : undefined
             }
           }}
         >
@@ -204,13 +206,14 @@ const TaskFormDrawer = ({
       </div>
       <form className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' onSubmit={handleSubmit(submit)} noValidate>
         <FormSectionCards labels={[dictionary.tabs.general, dictionary.tabs.planning]}>
-          <div className='form-field-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+          <div className='form-field-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             {field('title', dictionary.fields.title)}
             <Controller
               name='project_id'
               control={control}
               render={({ field: input }) => (
                 <SearchableSelect
+                  slotProps={nestedOverlaySx ? { popper: { sx: nestedOverlaySx } } : undefined}
                   error={Boolean(errors.project_id)}
                   getOptionLabel={option => `${option.project_code} · ${option.title}`}
                   helperText={errors.project_id?.message}
@@ -221,28 +224,12 @@ const TaskFormDrawer = ({
                 />
               )}
             />
-          </div>
-          <Controller
-            name='description'
-            control={control}
-            render={({ field: input }) => (
-              <RichTextEditor
-                className='form-field-full'
-                compact
-                {...input}
-                value={input.value || ''}
-                label={dictionary.fields.description}
-                error={Boolean(errors.description)}
-                helperText={errors.description?.message}
-              />
-            )}
-          />
-          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             <Controller
               name='assignee_ids'
               control={control}
               render={({ field: input }) => (
                 <SearchableSelect
+                  slotProps={nestedOverlaySx ? { popper: { sx: nestedOverlaySx } } : undefined}
                   multiple
                   disabled={!projectId}
                   error={Boolean(errors.assignee_ids)}
@@ -265,8 +252,22 @@ const TaskFormDrawer = ({
                 />
               )}
             />
-            {select('status_id', dictionary.fields.status, options.statuses)}
           </div>
+          <Controller
+            name='description'
+            control={control}
+            render={({ field: input }) => (
+              <RichTextEditor
+                className='form-field-full'
+                compact
+                {...input}
+                value={input.value || ''}
+                label={dictionary.fields.description}
+                error={Boolean(errors.description)}
+                helperText={errors.description?.message}
+              />
+            )}
+          />
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             {select('priority_id', dictionary.fields.priority, options.priorities)}
             {field('estimated_hours', dictionary.fields.estimatedHours, {

@@ -812,6 +812,7 @@ const InvoiceFormDrawer = ({
               endDate={dueDate}
               durationId={durationId}
               durationOptions={options.durationOptions || []}
+              locale={locale}
               onDurationChange={setDurationId}
               onEndDateChange={value => setValue('due_date', value, { shouldDirty: true, shouldValidate: true })}
             />

@@ -11,7 +11,7 @@ import TableDateRange from '@/components/table/TableDateRange'
 import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 import TableSkeletonRows from '@/components/table/TableSkeletonRows'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
-import { toDateInputValue } from '@/utils/contractDuration'
+import { formatDisplayDate } from '@/utils/afghanDate'
 
 import tableStyles from '@core/styles/table.module.css'
 
@@ -138,7 +138,7 @@ const OthersContractTableView = ({
               return (
                 <div className='flex flex-col items-end gap-2 text-end'>
                   <Tooltip title={remainingLabel}>
-                    <TableDateRange start={toDateInputValue(contract.start_date)} end={toDateInputValue(contract.end_date)} />
+                    <TableDateRange start={formatDisplayDate(contract.start_date, locale)} end={formatDisplayDate(contract.end_date, locale)} />
                   </Tooltip>
                   {remaining && <Chip size='small' variant='tonal' color={remaining.color} label={remainingLabel} />}
                 </div>
@@ -243,11 +243,11 @@ const OthersContractTableView = ({
                         </Typography>
                       </td>
                       <td>
-                        <div className='min-is-[190px]'>
+                        <div className='flex min-is-[190px] flex-col items-start gap-2'>
                           <Tooltip title={remainingLabel}>
                             <TableDateRange
-                              start={toDateInputValue(contract.start_date)}
-                              end={toDateInputValue(contract.end_date)}
+                              start={formatDisplayDate(contract.start_date, locale)}
+                              end={formatDisplayDate(contract.end_date, locale)}
                               className='text-sm font-medium'
                             />
                           </Tooltip>
@@ -258,7 +258,6 @@ const OthersContractTableView = ({
                               color={remaining.color}
                               icon={<i className={remaining.icon} />}
                               label={remainingLabel}
-                              className='mt-1'
                             />
                           )}
                         </div>

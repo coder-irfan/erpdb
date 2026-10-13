@@ -455,6 +455,7 @@ const ContractFormDrawer = ({
                   endDate={endDate}
                   durationId={durationId}
                   durationOptions={durations}
+                  locale={locale}
                   onDurationChange={value => setValue('contract_duration', value, { shouldDirty: true })}
                   onEndDateChange={value => setValue('end_date', value, { shouldDirty: true, shouldValidate: true })}
                 />
@@ -582,6 +583,7 @@ const ContractFormDrawer = ({
                   endDate={endDate}
                   durationId={durationId}
                   durationOptions={durations}
+                  locale={locale}
                   onDurationChange={value => setValue('contract_duration', value, { shouldDirty: true })}
                   onEndDateChange={value => setValue('end_date', value, { shouldDirty: true, shouldValidate: true })}
                 />
@@ -611,6 +613,7 @@ const ContractFormDrawer = ({
                   endDate={endDate}
                   durationId={durationId}
                   durationOptions={durations}
+                  locale={locale}
                   onDurationChange={value => setValue('contract_duration', value, { shouldDirty: true })}
                   onEndDateChange={value => setValue('end_date', value, { shouldDirty: true, shouldValidate: true })}
                 />

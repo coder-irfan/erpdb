@@ -821,6 +821,8 @@ model option {
   created_at               DateTime           @default(now())
   updated_at               DateTime           @updatedAt
   description              String?            @db.Text
+  duration_amount          Int?
+  duration_unit            String?            @db.VarChar(16)
   contract_types_ref       contract[]         @relation("contract_contract_type_idTooption")
   contract_service_types   contract[]         @relation("contract_service_type_idTooption")
   contract_templates_ref   contract[]         @relation("contract_template_idTooption")

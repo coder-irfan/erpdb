@@ -19,7 +19,7 @@ import CustomDatePicker from '@/components/inputs/CustomDatePicker'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
 import SearchableSelect from '@/components/ui/SearchableSelect'
 import { createContractSchema } from '@/schemas/contracts'
-import { calculateContractEndDate, toDateInputValue } from '@/utils/contractDuration'
+import { calculateContractEndDate, formatContractDuration, toDateInputValue } from '@/utils/contractDuration'
 import { parseHostingContractMetadata, serializeHostingContractMetadata } from '@/utils/hostingContractMetadata'
 
 const firstOption = options => options.find(item => item.is_default)?.id || options[0]?.id || ''
@@ -636,7 +636,7 @@ const HostingContractDrawer = ({
                   <MenuItem value=''>{h.selectTerm}</MenuItem>
                   {durations.map(item => (
                     <MenuItem key={item.id} value={item.id}>
-                      {item.label}
+                      {formatContractDuration(item, item.label, locale)}
                     </MenuItem>
                   ))}
                 </CustomTextField>

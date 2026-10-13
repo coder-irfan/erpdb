@@ -20,7 +20,7 @@ import CustomDatePicker from '@/components/inputs/CustomDatePicker'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
 import SearchableSelect from '@/components/ui/SearchableSelect'
 import { createContractSchema } from '@/schemas/contracts'
-import { calculateContractEndDate, toDateInputValue } from '@/utils/contractDuration'
+import { calculateContractEndDate, formatContractDuration, toDateInputValue } from '@/utils/contractDuration'
 import {
   parseWebsiteContractMetadata,
   serializeWebsiteContractMetadata,
@@ -391,7 +391,7 @@ const WebsiteContractDrawer = ({
                   <MenuItem value=''>{w.selectTerm || 'Select term'}</MenuItem>
                   {durations.map(item => (
                     <MenuItem key={item.id} value={item.id}>
-                      {item.label}
+                      {formatContractDuration(item, item.label, locale)}
                     </MenuItem>
                   ))}
                 </CustomTextField>

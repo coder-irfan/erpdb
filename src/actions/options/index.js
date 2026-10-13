@@ -12,10 +12,10 @@ import { authorizeAction } from '@/libs/actionAuthorization'
 import { prisma } from '@/libs/prisma'
 import { createOptionSchema, OPTION_CATEGORY_PATTERN } from '@/schemas/options'
 import { getDictionary } from '@/utils/getDictionary'
-import { parseDurationOption } from '@/utils/contractDuration'
 
 const DEFAULT_PAGE_SIZE = 10
 const MAX_PAGE_SIZE = 100
+const DURATION_UNITS = new Set(['DAY', 'MONTH', 'YEAR'])
 
 const CATEGORY_PATHS = {
   CONTRACT_POLICY: '/[lang]/options/contract-management/contract-templates',
@@ -71,6 +71,27 @@ const CATEGORY_PERMISSION_KEYS = {
 const normalizeLocale = locale => (i18n.locales.includes(locale) ? locale : i18n.defaultLocale)
 const normalizeId = value => (typeof value === 'string' ? value.trim() : '')
 const isValidCategory = category => typeof category === 'string' && OPTION_CATEGORY_PATTERN.test(category)
+const durationLabel = ({ amount, unit }) => `${amount} ${unit === 'DAY' ? 'Day' : unit === 'MONTH' ? 'Month' : 'Year'}${amount === 1 ? '' : 's'}`
+
+const durationError = locale => {
+  if (locale === 'fa') return 'یک عدد صحیح وارد کنید و روز، ماه یا سال را انتخاب کنید.'
+  if (locale === 'ps') return 'یوه بشپړه شمېره دننه کړئ او ورځ، میاشت یا کال وټاکئ.'
+
+  return 'Enter a whole number and choose Day, Month, or Year.'
+}
+
+const normalizeDuration = payload => {
+  const amountText = typeof payload?.duration_amount === 'string' || typeof payload?.duration_amount === 'number'
+    ? String(payload.duration_amount).trim()
+    : ''
+
+  const amount = Number(amountText)
+  const unit = typeof payload?.duration_unit === 'string' ? payload.duration_unit.trim().toUpperCase() : ''
+
+  if (!/^[1-9]\d*$/.test(amountText) || !Number.isSafeInteger(amount) || !DURATION_UNITS.has(unit)) return null
+
+  return { amount, unit }
+}
 
 const immutableStatusError = translations => ({
   success: false,
@@ -110,7 +131,7 @@ const getActionContext = async (payload, permissions) => {
     return { authorized: false, code: authorization.code, error, translations }
   }
 
-  return { authorized: true, session: authorization.session, translations }
+  return { authorized: true, session: authorization.session, locale, translations }
 }
 
 const normalizeOption = option => ({
@@ -119,6 +140,8 @@ const normalizeOption = option => ({
   value: option.value,
   category: option.category,
   description: option.description,
+  duration_amount: option.duration_amount,
+  duration_unit: option.duration_unit,
   is_active: option.is_active,
   is_default: option.is_default,
   allowed_days_per_year: option.allowed_days_per_year?.toFixed(1) ?? null,
@@ -342,11 +365,24 @@ export const createOption = async (payload = {}) => {
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
+  const isDuration = payload?.category === 'CONTRACT_DURATION'
+  const duration = isDuration ? normalizeDuration(payload) : null
+
+  if (isDuration && !duration) {
+    return {
+      success: false,
+      code: 'INVALID_CONTRACT_DURATION',
+      error: durationError(context.locale)
+    }
+  }
+
   const validation = safeParse(createOptionSchema(context.translations.validation), {
-    name: payload.name,
+    name: duration ? durationLabel(duration) : payload.name,
     category: payload.category,
     description: payload.description ?? '',
     is_active: payload.is_active ?? true,
+    duration_amount: duration ? String(duration.amount) : '',
+    duration_unit: duration?.unit || '',
     allowed_days_per_year: String(payload.allowed_days_per_year ?? '0')
   })
 
@@ -359,14 +395,6 @@ export const createOption = async (payload = {}) => {
   }
 
   if (isSystemStatusCategory(validation.output.category)) return immutableStatusError(context.translations)
-
-  if (validation.output.category === 'CONTRACT_DURATION' && !parseDurationOption(validation.output.name)) {
-    return {
-      success: false,
-      code: 'INVALID_CONTRACT_DURATION',
-      error: 'Please use English numbers and units (e.g., 1 Year, 6 Months, 90 Days).'
-    }
-  }
 
   try {
     const duplicate = await prisma.option.findFirst({
@@ -388,6 +416,10 @@ export const createOption = async (payload = {}) => {
           value,
           description: sanitizeDescription(validation.output.description, validation.output.category),
           is_active: validation.output.is_active,
+          ...(validation.output.category === 'CONTRACT_DURATION' && {
+            duration_amount: duration.amount,
+            duration_unit: duration.unit
+          }),
           allowed_days_per_year:
             validation.output.category === 'LEAVE_TYPE' ? validation.output.allowed_days_per_year : undefined
         }
@@ -424,11 +456,24 @@ export const updateOption = async (id, payload = {}) => {
 
   const optionId = normalizeId(id)
 
+  const isDuration = payload?.category === 'CONTRACT_DURATION'
+  const duration = isDuration ? normalizeDuration(payload) : null
+
+  if (isDuration && !duration) {
+    return {
+      success: false,
+      code: 'INVALID_CONTRACT_DURATION',
+      error: durationError(context.locale)
+    }
+  }
+
   const validation = safeParse(createOptionSchema(context.translations.validation), {
-    name: payload.name,
+    name: duration ? durationLabel(duration) : payload.name,
     category: payload.category,
     description: payload.description ?? '',
     is_active: payload.is_active ?? true,
+    duration_amount: duration ? String(duration.amount) : '',
+    duration_unit: duration?.unit || '',
     allowed_days_per_year: String(payload.allowed_days_per_year ?? '0')
   })
 
@@ -441,14 +486,6 @@ export const updateOption = async (id, payload = {}) => {
   }
 
   if (isSystemStatusCategory(validation.output.category)) return immutableStatusError(context.translations)
-
-  if (validation.output.category === 'CONTRACT_DURATION' && !parseDurationOption(validation.output.name)) {
-    return {
-      success: false,
-      code: 'INVALID_CONTRACT_DURATION',
-      error: 'Please use English numbers and units (e.g., 1 Year, 6 Months, 90 Days).'
-    }
-  }
 
   try {
     const [currentOption, duplicate] = await Promise.all([
@@ -481,6 +518,10 @@ export const updateOption = async (id, payload = {}) => {
           value,
           description: sanitizeDescription(validation.output.description, validation.output.category),
           is_active: validation.output.is_active,
+          ...(validation.output.category === 'CONTRACT_DURATION' && {
+            duration_amount: duration.amount,
+            duration_unit: duration.unit
+          }),
           allowed_days_per_year:
             validation.output.category === 'LEAVE_TYPE' ? validation.output.allowed_days_per_year : undefined
         }

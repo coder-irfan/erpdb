@@ -4,6 +4,22 @@ export { toUtcDateOnly } from '@/utils/utcDate'
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000
 const DURATION_PATTERN = /(?<![-\d.,])(\d+(?:[.,]\d+)?)\s*(years?|yrs?|y|months?|mos?|mo|weeks?|wks?|w|days?|d)\b/i
+const STRUCTURED_DURATION_UNITS = new Set(['DAY', 'MONTH', 'YEAR'])
+
+const structuredDuration = option => {
+  if (!option || typeof option !== 'object') return null
+
+  const amount = Number(option.duration_amount ?? option.amount)
+
+  const unit = typeof (option.duration_unit ?? option.unit) === 'string'
+    ? (option.duration_unit ?? option.unit).trim().toUpperCase()
+    : ''
+
+
+  if (!Number.isSafeInteger(amount) || amount <= 0 || !STRUCTURED_DURATION_UNITS.has(unit)) return null
+
+  return { amount, unit }
+}
 
 const durationSources = option => {
   if (typeof option === 'string' || typeof option === 'number') return [option]
@@ -18,6 +34,10 @@ const durationSources = option => {
 }
 
 export const parseDurationOption = option => {
+  const configuredDuration = structuredDuration(option)
+
+  if (configuredDuration) return configuredDuration
+
   const match = durationSources(option)
     .map(source =>
       String(source)
@@ -41,14 +61,36 @@ export const parseDurationOption = option => {
   return { amount, unit: 'DAY' }
 }
 
-export const formatContractDuration = (option, fallback = '') => {
+const localizedUnit = (unit, amount, locale) => {
+  if (locale === 'fa') return { DAY: 'روز', MONTH: 'ماه', YEAR: 'سال' }[unit]
+
+  if (locale === 'ps') {
+
+    const plural = amount === 1 ? null : true
+
+    return {
+      DAY: plural ? 'ورځې' : 'ورځ',
+      MONTH: plural ? 'میاشتې' : 'میاشت',
+      YEAR: plural ? 'کلونه' : 'کال'
+    }[unit]
+  }
+
+  const base = { DAY: 'Day', MONTH: 'Month', YEAR: 'Year' }[unit]
+
+  return amount === 1 ? base : `${base}s`
+}
+
+const localizedNumber = (amount, locale) => {
+  const numberLocale = locale === 'fa' ? 'fa-AF' : locale === 'ps' ? 'ps-AF' : 'en-US'
+
+  return new Intl.NumberFormat(numberLocale, { useGrouping: false }).format(amount)
+}
+
+export const formatContractDuration = (option, fallback = '', locale = 'en') => {
   const parsed = parseDurationOption(option || { value: fallback })
 
   if (parsed) {
-    const unit = `${parsed.unit[0]}${parsed.unit.slice(1).toLowerCase()}`
-    const plural = parsed.amount === 1 ? '' : 's'
-
-    return `${parsed.amount} ${unit}${plural}`
+    return `${localizedNumber(parsed.amount, locale)} ${localizedUnit(parsed.unit, parsed.amount, locale)}`
   }
 
   const source = option?.label || option?.value || fallback

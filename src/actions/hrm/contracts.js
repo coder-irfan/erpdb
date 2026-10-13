@@ -209,7 +209,7 @@ const contractSelect = {
   },
   contract_type: { select: { id: true, label: true, value: true, category: true, is_active: true } },
   template: { select: { id: true, label: true, value: true, description: true, is_active: true } },
-  duration: { select: { id: true, label: true, value: true, description: true, is_active: true } },
+  duration: { select: { id: true, label: true, value: true, description: true, duration_amount: true, duration_unit: true, is_active: true } },
   status: { select: { id: true, label: true, value: true, color_code: true, is_active: true } }
 }
 
@@ -333,7 +333,7 @@ const getValidatedRelations = async (values, currentContract = null) => {
             category: 'CONTRACT_DURATION',
             ...(currentContract?.duration_id === values.contract_duration ? {} : { is_active: true })
           },
-          select: { id: true, label: true, value: true, description: true }
+          select: { id: true, label: true, value: true, description: true, duration_amount: true, duration_unit: true }
         })
       : null,
     values.legal_clause_ids.length
@@ -733,7 +733,7 @@ export const getContractFormOptions = async (payload = {}) => {
         }),
         prisma.option.findMany({
           where: { category: { in: ['CONTRACT_DURATION', 'CONTRACT_COUNTRY', 'CONTRACT_LEVEL'] }, is_active: true },
-          select: { id: true, category: true, label: true, value: true, description: true, is_default: true },
+          select: { id: true, category: true, label: true, value: true, description: true, duration_amount: true, duration_unit: true, is_default: true },
           orderBy: [{ category: 'asc' }, { sort_order: 'asc' }, { label: 'asc' }]
         })
       ])

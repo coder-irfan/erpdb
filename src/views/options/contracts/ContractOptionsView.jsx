@@ -11,6 +11,7 @@ import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import IconButton from '@mui/material/IconButton'
+import MenuItem from '@mui/material/MenuItem'
 import Switch from '@mui/material/Switch'
 import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
@@ -31,7 +32,7 @@ import LoadingButtonContent from '@/components/LoadingButtonContent'
 import EntityActionsMenu from '@/components/table/EntityActionsMenu'
 import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
-import { parseDurationOption } from '@/utils/contractDuration'
+import { formatContractDuration } from '@/utils/contractDuration'
 
 import tableStyles from '@core/styles/table.module.css'
 
@@ -151,6 +152,45 @@ const OptionDescription = ({ option, mobile = false }) => {
 
 const localeMap = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
 
+const durationFormLabels = locale => {
+  if (locale === 'fa') {
+    return {
+      amount: 'مقدار',
+      unit: 'واحد',
+      day: 'روز',
+      month: 'ماه',
+      year: 'سال',
+      notes: 'یادداشت (اختیاری)',
+      help: 'مدت قرارداد را تعیین کنید.',
+      invalid: 'یک عدد صحیح وارد کنید و روز، ماه یا سال را انتخاب کنید.'
+    }
+  }
+
+  if (locale === 'ps') {
+    return {
+      amount: 'شمېر',
+      unit: 'واحد',
+      day: 'ورځ',
+      month: 'میاشت',
+      year: 'کال',
+      notes: 'یادونه (اختیاري)',
+      help: 'د قرارداد موده وټاکئ.',
+      invalid: 'یوه بشپړه شمېره دننه کړئ او ورځ، میاشت یا کال وټاکئ.'
+    }
+  }
+
+  return {
+    amount: 'Amount',
+    unit: 'Unit',
+    day: 'Day',
+    month: 'Month',
+    year: 'Year',
+    notes: 'Notes (optional)',
+    help: 'Choose how long the contract lasts.',
+    invalid: 'Enter a whole number and choose Day, Month, or Year.'
+  }
+}
+
 const formatDate = (value, locale) =>
   new Intl.DateTimeFormat(localeMap[locale] || 'en-US', { dateStyle: 'medium' }).format(new Date(value))
 
@@ -178,6 +218,8 @@ const ContractOptionsView = ({
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [viewingClause, setViewingClause] = useState(null)
   const [name, setName] = useState('')
+  const [durationAmount, setDurationAmount] = useState('')
+  const [durationUnit, setDurationUnit] = useState('')
   const [description, setDescription] = useState('')
   const [isActive, setIsActive] = useState(true)
   const [nameError, setNameError] = useState('')
@@ -195,6 +237,8 @@ const ContractOptionsView = ({
     setFormCategory(null)
     setEditingOption(null)
     setName('')
+    setDurationAmount('')
+    setDurationUnit('')
     setDescription('')
     setIsActive(true)
     setNameError('')
@@ -209,28 +253,42 @@ const ContractOptionsView = ({
     setFormCategory(option.category)
     setEditingOption(option)
     setName(option.name || '')
+    setDurationAmount(option.duration_amount ? String(option.duration_amount) : '')
+    setDurationUnit(option.duration_unit || '')
     setDescription(option.description || '')
     setIsActive(option.is_active ?? true)
     setNameError('')
   }
 
   const submit = async () => {
-    if (!name.trim()) return setNameError(managementDictionary.validation.required)
+    const isDuration = formCategory === 'CONTRACT_DURATION'
+    const labels = durationFormLabels(locale)
 
-    if (formCategory === 'CONTRACT_DURATION' && !parseDurationOption(name)) {
-      setNameError(dictionary.durationHint)
+    if (isDuration && (!/^[1-9]\d*$/.test(durationAmount) || !durationUnit)) {
+      setNameError(labels.invalid)
 
       return
     }
 
+    if (!isDuration && !name.trim()) return setNameError(managementDictionary.validation.required)
+
     setLoading(true)
 
     try {
-      const payload = { name, description, category: formCategory, is_active: isActive, locale }
+      const payload = {
+        name,
+        description,
+        category: formCategory,
+        is_active: isActive,
+        duration_amount: isDuration ? durationAmount : '',
+        duration_unit: isDuration ? durationUnit : '',
+        locale
+      }
+
       const result = editingOption ? await updateOption(editingOption.id, payload) : await createOption(payload)
 
       if (!result.success) {
-        if (result.code === 'INVALID_CONTRACT_DURATION') setNameError(dictionary.durationHint)
+        if (result.code === 'INVALID_CONTRACT_DURATION') setNameError(result.error || labels.invalid)
         else toast.error(result.error)
 
         return
@@ -319,6 +377,11 @@ const ContractOptionsView = ({
     />
   )
 
+  const displayName = option =>
+    option.category === 'CONTRACT_DURATION'
+      ? formatContractDuration(option, option.name, locale)
+      : option.name
+
   return (
     <div className='grid grid-cols-1 gap-6'>
       {sections.map(section => (
@@ -352,7 +415,7 @@ const ContractOptionsView = ({
             renderMobilePrimary={option => (
               <div className='min-is-0'>
                 <Typography className='truncate font-medium' color='text.primary'>
-                  {option.name}
+                  {displayName(option)}
                 </Typography>
                 <OptionDescription option={option} mobile />
               </div>
@@ -405,7 +468,7 @@ const ContractOptionsView = ({
                       <tr key={option.id}>
                         <td>
                           <Typography className='font-medium' color='text.primary'>
-                            {option.name}
+                            {displayName(option)}
                           </Typography>
                         </td>
                         <td>
@@ -450,18 +513,55 @@ const ContractOptionsView = ({
           </IconButton>
         </DialogTitle>
         <DialogContent dividers className='form-dialog-grid grid grid-cols-12 gap-4'>
-          <CustomTextField
-            fullWidth
-            label={dictionary.common.name}
-            value={name}
-            onChange={event => {
-              setName(event.target.value)
-              if (event.target.value.trim()) setNameError('')
-            }}
-            error={Boolean(nameError)}
-            helperText={nameError}
-            disabled={loading}
-          />
+          {formCategory === 'CONTRACT_DURATION' ? (
+            <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
+              <CustomTextField
+                autoFocus
+                fullWidth
+                required
+                type='number'
+                label={durationFormLabels(locale).amount}
+                value={durationAmount}
+                onChange={event => {
+                  setDurationAmount(event.target.value)
+                  if (event.target.value.trim() && durationUnit) setNameError('')
+                }}
+                error={Boolean(nameError)}
+                helperText={nameError || durationFormLabels(locale).help}
+                disabled={loading}
+                inputProps={{ min: 1, step: 1 }}
+              />
+              <CustomTextField
+                select
+                fullWidth
+                required
+                label={durationFormLabels(locale).unit}
+                value={durationUnit}
+                onChange={event => {
+                  setDurationUnit(event.target.value)
+                  if (durationAmount && event.target.value) setNameError('')
+                }}
+                disabled={loading}
+              >
+                <MenuItem value='DAY'>{durationFormLabels(locale).day}</MenuItem>
+                <MenuItem value='MONTH'>{durationFormLabels(locale).month}</MenuItem>
+                <MenuItem value='YEAR'>{durationFormLabels(locale).year}</MenuItem>
+              </CustomTextField>
+            </div>
+          ) : (
+            <CustomTextField
+              fullWidth
+              label={dictionary.common.name}
+              value={name}
+              onChange={event => {
+                setName(event.target.value)
+                if (event.target.value.trim()) setNameError('')
+              }}
+              error={Boolean(nameError)}
+              helperText={nameError}
+              disabled={loading}
+            />
+          )}
           {formCategory === 'CONTRACT_CLAUSE' ? (
             <div>
               <Typography variant='body2' className='mb-2 font-medium'>
@@ -479,11 +579,11 @@ const ContractOptionsView = ({
               fullWidth
               multiline
               minRows={3}
-              label={dictionary.common.description}
+              label={formCategory === 'CONTRACT_DURATION' ? durationFormLabels(locale).notes : dictionary.common.description}
               value={description}
               onChange={event => setDescription(event.target.value)}
               disabled={loading}
-              helperText={formCategory === 'CONTRACT_DURATION' ? dictionary.durationHint : undefined}
+              helperText={undefined}
             />
           )}
           <FormControlLabel

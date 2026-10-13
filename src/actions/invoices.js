@@ -669,7 +669,7 @@ export const getInvoiceFormOptions = async (payload = {}) => {
       }),
       prisma.option.findMany({
         where: { category: 'CONTRACT_DURATION', is_active: true },
-        select: { id: true, label: true, value: true, description: true },
+        select: { id: true, label: true, value: true, description: true, duration_amount: true, duration_unit: true },
         orderBy: [{ sort_order: 'asc' }, { label: 'asc' }]
       }),
       getCompanySetupRecord()

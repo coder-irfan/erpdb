@@ -1,4 +1,4 @@
-import { boolean, maxLength, nonEmpty, object, optional, pipe, regex, string, trim } from 'valibot'
+import { boolean, maxLength, nonEmpty, object, optional, picklist, pipe, regex, string, trim } from 'valibot'
 
 export const OPTION_CATEGORIES = [
   'CONTRACT_POLICY',
@@ -30,6 +30,7 @@ export const OPTION_CATEGORIES = [
 ]
 export const OPTION_CATEGORY_PATTERN = /^[A-Z][A-Z0-9_]*$/
 const LEAVE_ALLOWANCE_PATTERN = /^(?:\d{1,3})(?:\.5)?$/
+const DURATION_AMOUNT_PATTERN = /^(?:|[1-9]\d*)$/
 
 const defaultMessages = {
   required: 'This field is required.',
@@ -47,6 +48,11 @@ export const createOptionSchema = customMessages => {
     category: pipe(string(messages.categoryInvalid), trim(), regex(OPTION_CATEGORY_PATTERN, messages.categoryInvalid)),
     description: optional(pipe(string(), trim(), maxLength(65000, messages.descriptionTooLong)), ''),
     is_active: optional(boolean(messages.statusInvalid), true),
+    duration_amount: optional(
+      pipe(string(), trim(), regex(DURATION_AMOUNT_PATTERN, 'Enter a whole number greater than zero.')),
+      ''
+    ),
+    duration_unit: optional(picklist(['', 'DAY', 'MONTH', 'YEAR'], 'Select Day, Month, or Year.'), ''),
     allowed_days_per_year: optional(
       pipe(string(), trim(), regex(LEAVE_ALLOWANCE_PATTERN, 'Enter yearly days in whole-day or half-day increments.')),
       '0'

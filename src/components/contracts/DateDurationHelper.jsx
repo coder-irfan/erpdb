@@ -5,13 +5,14 @@ import { useCallback, useEffect, useMemo } from 'react'
 import MenuItem from '@mui/material/MenuItem'
 
 import CustomTextField from '@core/components/mui/TextField'
-import { calculateContractEndDate, parseDurationOption, toDateInputValue } from '@/utils/contractDuration'
+import { calculateContractEndDate, formatContractDuration, parseDurationOption, toDateInputValue } from '@/utils/contractDuration'
 
 const DateDurationHelper = ({
   startDate,
   endDate,
   durationId = '',
   durationOptions = [],
+  locale = 'en',
   labels,
   onDurationChange,
   onEndDateChange
@@ -62,7 +63,7 @@ const DateDurationHelper = ({
       <MenuItem value=''>{labels.manualEndDate}</MenuItem>
       {parsedOptions.map(({ option, duration }) => (
         <MenuItem key={option.id || option.value} value={option.id} disabled={!duration}>
-          {option.label}
+          {formatContractDuration(option, option.label, locale)}
           {!duration ? ` (${labels.invalidDuration})` : ''}
         </MenuItem>
       ))}

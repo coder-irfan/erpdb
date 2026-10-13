@@ -214,6 +214,7 @@ const StaffContractDrawer = ({ open, contract, options, locale, dictionary, onCl
               endDate={endDate}
               durationId={durationId}
               durationOptions={durationOptions}
+              locale={locale}
               onDurationChange={value => setValue('contract_duration', value, { shouldDirty: true })}
               onEndDateChange={value => setValue('end_date', value, { shouldDirty: true, shouldValidate: true })}
             />
