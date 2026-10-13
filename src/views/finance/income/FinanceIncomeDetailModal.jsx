@@ -103,7 +103,7 @@ const FinanceIncomeDetailModal = ({
   const paymentDetails = formatLedgerText(income?.pay_details)
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth='md'>
+    <Dialog open={open} onClose={onClose} fullWidth maxWidth='md' slotProps={{ paper: { className: 'flex max-h-[calc(100dvh-1.5rem)] flex-col sm:max-h-[calc(100dvh-3rem)]' } }}>
       <DialogTitle className='flex items-start justify-between gap-4'>
         <div className='min-is-0'>
           <div className='flex flex-wrap items-center gap-2'>
@@ -135,7 +135,7 @@ const FinanceIncomeDetailModal = ({
           </IconButton>
         </div>
       </DialogTitle>
-      <DialogContent dividers className='min-bs-[520px]'>
+      <DialogContent dividers className='min-h-0 flex-1 overflow-y-auto overscroll-contain'>
         {loading ? (
           <DetailSkeleton />
         ) : error ? (

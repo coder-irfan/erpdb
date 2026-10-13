@@ -89,7 +89,7 @@ const FinanceExpenseDetailModal = ({
   }, [dictionary.messages.detailLoadFailed, expenseId, locale, open, refreshKey])
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth='md'>
+    <Dialog open={open} onClose={onClose} fullWidth maxWidth='md' slotProps={{ paper: { className: 'flex max-h-[calc(100dvh-1.5rem)] flex-col sm:max-h-[calc(100dvh-3rem)]' } }}>
       <DialogTitle className='flex items-start justify-between gap-4'>
         <div className='min-is-0'>
           <Typography variant='h5'>{dictionary.detail.title}</Typography>
@@ -136,7 +136,7 @@ const FinanceExpenseDetailModal = ({
           </IconButton>
         </div>
       </DialogTitle>
-      <DialogContent dividers className='min-bs-[500px] p-0'>
+      <DialogContent dividers className='min-h-0 flex-1 overflow-y-auto overscroll-contain p-0'>
         {loading ? (
           <div className='p-5'>
             <DetailSkeleton />
@@ -151,8 +151,9 @@ const FinanceExpenseDetailModal = ({
               value={activeTab}
               onChange={(_, value) => setActiveTab(value)}
               variant='fullWidth'
-              className='border-be border-divider px-3'
+              className='border-be border-divider px-4 sm:px-5'
               aria-label={dictionary.detail.title}
+              sx={{ minHeight: 52, '& .MuiTabs-flexContainer': { gap: { xs: 0.5, sm: 1 } }, '& .MuiTab-root': { minHeight: 52, px: { xs: 1.5, sm: 2.25 } } }}
             >
               <Tab value='overview' label={dictionary.detail.overviewTab} />
               <Tab value='audit' label={dictionary.detail.auditTab} />

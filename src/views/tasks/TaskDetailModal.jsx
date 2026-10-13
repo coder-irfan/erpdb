@@ -94,7 +94,7 @@ const TaskDetailModal = ({
   const tabs = dictionary.detail.tabs || {}
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth='md' PaperProps={{ className: 'max-bs-[90vh]' }}>
+    <Dialog open={open} onClose={onClose} fullWidth maxWidth='md' PaperProps={{ className: 'flex max-h-[calc(100dvh-1.5rem)] flex-col sm:max-h-[calc(100dvh-3rem)]' }}>
       <DialogTitle className='flex items-start justify-between gap-4'>
         <div className='min-is-0'>
           <div className='flex flex-wrap items-center gap-2'>
@@ -132,7 +132,7 @@ const TaskDetailModal = ({
           </IconButton>
         </div>
       </DialogTitle>
-      <DialogContent dividers className='flex bs-[70vh] min-bs-[520px] flex-col overflow-hidden !p-0'>
+      <DialogContent dividers className='flex min-h-0 flex-1 flex-col overflow-hidden !p-0'>
         {loading ? (
           <div className='p-6'>
             <DetailSkeleton />
@@ -143,8 +143,13 @@ const TaskDetailModal = ({
           </div>
         ) : task ? (
           <TabContext value={activeTab}>
-            <div className='shrink-0 border-b border-divider px-4'>
-              <TabList variant='scrollable' onChange={(_, value) => setActiveTab(value)} aria-label={tabs.label}>
+            <div className='shrink-0 border-b border-divider px-4 sm:px-5'>
+              <TabList
+                variant='scrollable'
+                onChange={(_, value) => setActiveTab(value)}
+                aria-label={tabs.label}
+                sx={{ minHeight: 52, '& .MuiTabs-flexContainer': { gap: { xs: 0.5, sm: 1 } }, '& .MuiTab-root': { minHeight: 52, minWidth: 'auto', px: { xs: 1.5, sm: 2.25 } } }}
+              >
                 <Tab
                   value='overview'
                   icon={<i className='tabler-layout-dashboard' />}

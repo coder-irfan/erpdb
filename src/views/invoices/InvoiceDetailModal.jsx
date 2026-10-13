@@ -144,7 +144,7 @@ const InvoiceDetailModal = ({
         onClose={onClose}
         fullWidth
         maxWidth='lg'
-        slotProps={{ paper: { className: 'max-h-[calc(100dvh-1.5rem)] rounded-2xl sm:max-h-[calc(100dvh-3rem)]' } }}
+        slotProps={{ paper: { className: 'flex max-h-[calc(100dvh-1.5rem)] flex-col rounded-2xl sm:max-h-[calc(100dvh-3rem)]' } }}
       >
         <DialogTitle component='div' className='flex items-start justify-between gap-4 px-4 py-4 sm:px-6 sm:py-5'>
           <div className='min-is-0'>
@@ -184,7 +184,7 @@ const InvoiceDetailModal = ({
 
         <DialogContent
           dividers
-          className='min-h-0 max-h-[75vh] overflow-y-auto scroll-smooth overscroll-contain bg-backgroundDefault/40 p-4 sm:p-6'
+          className='min-h-0 flex-1 overflow-y-auto scroll-smooth overscroll-contain bg-backgroundDefault/40 p-4 sm:p-6'
         >
           {loading && <DetailSkeleton />}
           {!loading && error && <Alert severity='error'>{error}</Alert>}
@@ -194,7 +194,9 @@ const InvoiceDetailModal = ({
                 value={activeTab}
                 onChange={(_, value) => setActiveTab(value)}
                 variant='scrollable'
-                className='rounded-xl border border-divider/70 bg-backgroundPaper px-1'
+                allowScrollButtonsMobile
+                className='rounded-xl border border-divider/70 bg-backgroundPaper px-1.5 sm:px-2'
+                sx={{ minHeight: 52, '& .MuiTabs-flexContainer': { gap: { xs: 0.5, sm: 1 } }, '& .MuiTab-root': { minHeight: 52, minWidth: 'auto', px: { xs: 1.5, sm: 2.25 } } }}
               >
                 <Tab
                   value='overview'

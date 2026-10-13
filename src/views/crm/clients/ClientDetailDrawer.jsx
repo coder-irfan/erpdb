@@ -124,7 +124,7 @@ const ClientProfileModal = ({
       maxWidth='lg'
       scroll='paper'
       transitionDuration={300}
-      slotProps={{ paper: { className: 'max-h-[calc(100dvh-1.5rem)] rounded-2xl sm:max-h-[calc(100dvh-3rem)]' } }}
+      slotProps={{ paper: { className: 'flex max-h-[calc(100dvh-1.5rem)] flex-col rounded-2xl sm:max-h-[calc(100dvh-3rem)]' } }}
     >
       <div className='flex items-start justify-between gap-3 border-be border-divider px-4 py-4 sm:px-6 sm:py-5'>
         {client ? (
@@ -172,14 +172,14 @@ const ClientProfileModal = ({
           </IconButton>
         </div>
       </div>
-      <DialogContent dividers className='flex min-bs-0 flex-1 flex-col bg-backgroundDefault/40 px-3 py-4 sm:px-6 sm:py-5'>
+      <DialogContent dividers className='flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain bg-backgroundDefault/40 px-3 py-4 sm:px-6 sm:py-5'>
         {loading || !client ? (
           <div className='p-5'>
             <DetailSkeleton rows={6} />
           </div>
         ) : (
           <div className='flex flex-col gap-4 sm:gap-5'>
-            <Tabs value={tab} onChange={(_, value) => setTab(value)} variant='scrollable' allowScrollButtonsMobile className='rounded-xl border border-divider/70 bg-backgroundPaper px-1' sx={{ minHeight: 48, '& .MuiTab-root': { minHeight: 48, minWidth: 'auto', px: { xs: 1.25, sm: 2 } } }}>
+            <Tabs value={tab} onChange={(_, value) => setTab(value)} variant='scrollable' allowScrollButtonsMobile className='rounded-xl border border-divider/70 bg-backgroundPaper px-1.5 sm:px-2' sx={{ minHeight: 52, '& .MuiTabs-flexContainer': { gap: { xs: 0.5, sm: 1 } }, '& .MuiTab-root': { minHeight: 52, minWidth: 'auto', px: { xs: 1.5, sm: 2.25 } } }}>
               <Tab value='overview' icon={<i className='tabler-address-book' />} iconPosition='start' label={dictionary.tabs.overview} />
               {(detailPermissions?.projects || detailPermissions?.contracts) && <Tab
                 value='relationships'

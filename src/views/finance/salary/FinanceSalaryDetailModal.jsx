@@ -76,7 +76,7 @@ const FinanceSalaryDetailModal = ({ open, salaryId, locale, dictionary, refreshK
   }, [open, salaryId])
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth='md'>
+    <Dialog open={open} onClose={onClose} fullWidth maxWidth='md' slotProps={{ paper: { className: 'flex max-h-[calc(100dvh-1.5rem)] flex-col sm:max-h-[calc(100dvh-3rem)]' } }}>
       <DialogTitle className='flex items-start justify-between gap-4'>
         <div className='flex min-is-0 items-center gap-3'>
           {salary && <UserAvatar user={salary.staff} size={48} />}
@@ -101,14 +101,21 @@ const FinanceSalaryDetailModal = ({ open, salaryId, locale, dictionary, refreshK
           </IconButton>
         </div>
       </DialogTitle>
-      <DialogContent dividers className='min-bs-[520px]'>
+      <DialogContent dividers className='min-h-0 flex-1 overflow-y-auto overscroll-contain'>
         {loading ? (
           <DetailSkeleton rows={7} />
         ) : error ? (
           <Alert severity='error'>{error}</Alert>
         ) : salary ? (
           <div className='flex flex-col gap-5'>
-            <Tabs value={activeTab} onChange={(_, value) => setActiveTab(value)} variant='scrollable'>
+            <Tabs
+              value={activeTab}
+              onChange={(_, value) => setActiveTab(value)}
+              variant='scrollable'
+              allowScrollButtonsMobile
+              className='rounded-xl border border-divider/70 bg-backgroundPaper px-1.5 sm:px-2'
+              sx={{ minHeight: 52, '& .MuiTabs-flexContainer': { gap: { xs: 0.5, sm: 1 } }, '& .MuiTab-root': { minHeight: 52, minWidth: 'auto', px: { xs: 1.5, sm: 2.25 } } }}
+            >
               <Tab
                 value='employee'
                 icon={<i className='tabler-user' />}

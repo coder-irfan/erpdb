@@ -326,7 +326,7 @@ const ProjectDetailModal = ({
       onClose={working ? undefined : onClose}
       fullWidth
       maxWidth='lg'
-      slotProps={{ paper: { className: 'max-h-[calc(100dvh-1.5rem)] rounded-2xl sm:max-h-[calc(100dvh-3rem)]' } }}
+      slotProps={{ paper: { className: 'flex max-h-[calc(100dvh-1.5rem)] flex-col rounded-2xl sm:max-h-[calc(100dvh-3rem)]' } }}
     >
       <DialogTitle className='flex items-start justify-between gap-3 px-4 py-4 sm:px-6 sm:py-5'>
         <div className='min-is-0'>
@@ -348,7 +348,7 @@ const ProjectDetailModal = ({
           </IconButton>
         </div>
       </DialogTitle>
-      <DialogContent dividers className='min-bs-[620px] bg-backgroundDefault/40 px-3 py-4 sm:px-6 sm:py-5'>
+      <DialogContent dividers className='min-h-0 flex-1 overflow-y-auto overscroll-contain bg-backgroundDefault/40 px-3 py-4 sm:px-6 sm:py-5'>
         {loading ? (
           <DetailSkeleton rows={6} />
         ) : error ? (
@@ -393,8 +393,8 @@ const ProjectDetailModal = ({
               variant='scrollable'
               scrollButtons='auto'
               allowScrollButtonsMobile
-              className='rounded-xl border border-divider/70 bg-backgroundPaper px-1'
-              sx={{ minHeight: 48, '& .MuiTab-root': { minHeight: 48, minWidth: 'auto', px: { xs: 1.25, sm: 2 } } }}
+              className='rounded-xl border border-divider/70 bg-backgroundPaper px-1.5 sm:px-2'
+              sx={{ minHeight: 52, '& .MuiTabs-flexContainer': { gap: { xs: 0.5, sm: 1 } }, '& .MuiTab-root': { minHeight: 52, minWidth: 'auto', px: { xs: 1.5, sm: 2.25 } } }}
             >
               <Tab value='overview'
                 icon={<i className='tabler-layout-dashboard' />}
