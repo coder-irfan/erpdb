@@ -36,11 +36,11 @@ const button = {
         '@media (max-width:599.95px)': {
           fontSize: theme.typography.caption.fontSize,
           minHeight: 32,
-          paddingInline: `${theme.spacing(2)} !important`,
+          paddingInline: `${theme.spacing(3)} !important`,
           paddingBlock: `${theme.spacing(0.75)} !important`,
           '& .MuiButton-startIcon, & .MuiButton-endIcon': {
             '& > *:nth-of-type(1)': { fontSize: '14px' }
-          },
+          }
         },
         '&.Mui-disabled': {
           opacity: 0.45
@@ -54,7 +54,7 @@ const button = {
         ...(ownerState.variant === 'text'
           ? {
               ...(ownerState.size === 'small' && {
-                padding: theme.spacing(1.5, 2.25)
+                padding: theme.spacing(1.5, 3)
               }),
               ...(ownerState.size === 'medium' && {
                 padding: theme.spacing(2, 3)
