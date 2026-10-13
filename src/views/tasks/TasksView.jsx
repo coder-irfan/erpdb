@@ -367,6 +367,14 @@ const TasksView = ({
         dictionary={dictionary}
         canUpdate={canUpdate}
         canLogHours={canLogHours}
+        statusOptions={
+          canChangeStatus
+            ? canUpdate
+              ? data.statuses
+              : data.statuses.filter(status => ['COMPLETED', 'DONE'].includes(status.value))
+            : []
+        }
+        statusUpdating={statusUpdating}
         detailPermissions={detailPermissions}
         collaborationPermissions={collaborationPermissions}
         refreshKey={refreshKey}
@@ -379,6 +387,7 @@ const TasksView = ({
           setDetailId(null)
           setHoursTask(task)
         }}
+        onStatusChange={changeStatus}
       />
       <TaskHoursDialog
         open={Boolean(hoursTask)}

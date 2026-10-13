@@ -30,7 +30,7 @@ const translations = {
       priority: 'Priority',
       status: 'Status',
       dueDate: 'Due Date',
-      hours: 'Hours Progress',
+      hours: 'Effort progress',
       actions: 'Actions'
     },
     actions: {
@@ -246,7 +246,7 @@ const fa = {
     priority: 'اولویت',
     status: 'وضعیت',
     dueDate: 'تاریخ سررسید',
-    hours: 'پیشرفت ساعت‌ها',
+    hours: 'پیشرفت تلاش',
     actions: 'عملیات'
   },
   actions: {
@@ -461,7 +461,7 @@ const ps = {
     priority: 'لومړیتوب',
     status: 'حالت',
     dueDate: 'وروستۍ نېټه',
-    hours: 'د ساعتونو پرمختګ',
+    hours: 'د هڅو پرمختګ',
     actions: 'کړنې'
   },
   actions: {

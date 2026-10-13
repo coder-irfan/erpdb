@@ -1,0 +1,11 @@
+now moving again into task page parent project
+since we discuessed before
+still tell me 
+if we made parent project optional
+and staff asssignees readonly (meaning only when parent project is selected it will be showns there)
+now what if we dont select a project as i said
+should it still be readonly and disabled?
+is there any scenario where we dont need to assign a project but give tasks to staff?
+tell me based on business and current project
+
+this is readonly do not apply any changes now!

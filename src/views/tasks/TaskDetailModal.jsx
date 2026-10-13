@@ -2,8 +2,6 @@
 
 import { useEffect, useState } from 'react'
 
-import TabContext from '@mui/lab/TabContext'
-import TabPanel from '@mui/lab/TabPanel'
 import Alert from '@mui/material/Alert'
 import AvatarGroup from '@mui/material/AvatarGroup'
 import Button from '@mui/material/Button'
@@ -15,26 +13,27 @@ import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
 import IconButton from '@mui/material/IconButton'
 import LinearProgress from '@mui/material/LinearProgress'
-import Tab from '@mui/material/Tab'
+import Menu from '@mui/material/Menu'
+import MenuItem from '@mui/material/MenuItem'
 import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 
-import TabList from '@core/components/mui/TabList'
 import { getTaskDetail } from '@/actions/tasks'
 import UserAvatar from '@/components/common/UserAvatar'
 import DetailSkeleton from '@/components/dialogs/DetailSkeleton'
+import ResponsiveDetailTabs from '@/components/tabs/ResponsiveDetailTabs'
 import { formatDisplayDate } from '@/utils/afghanDate'
 import { sanitizeRichText } from '@/utils/richText'
 
 import { optionChipProps } from './taskUi'
 import TaskCollaborationPanels from './TaskCollaborationPanels'
 
-const Item = ({ label, value }) => (
-  <div>
-    <Typography variant='caption' color='text.secondary'>
+const DetailItem = ({ label, value, valueClassName = '' }) => (
+  <div className='min-is-0'>
+    <Typography variant='caption' color='text.secondary' className='block font-medium'>
       {label}
     </Typography>
-    <Typography className='mt-1 break-words'>{value || '—'}</Typography>
+    <Typography className={`mt-1 break-words font-medium ${valueClassName}`.trim()}>{value || '—'}</Typography>
   </div>
 )
 
@@ -45,18 +44,22 @@ const TaskDetailModal = ({
   dictionary,
   canUpdate,
   canLogHours,
+  statusOptions = [],
+  statusUpdating,
   detailPermissions,
   collaborationPermissions,
   refreshKey,
   onClose,
   onEdit,
-  onLogHours
+  onLogHours,
+  onStatusChange
 }) => {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [task, setTask] = useState(null)
   const [activeTab, setActiveTab] = useState('overview')
   const [collaborationVersion, setCollaborationVersion] = useState(0)
+  const [statusAnchor, setStatusAnchor] = useState(null)
 
   useEffect(() => {
     if (open) setActiveTab('overview')
@@ -92,220 +95,242 @@ const TaskDetailModal = ({
   }, [collaborationVersion, dictionary.messages.detailLoadFailed, locale, open, refreshKey, taskId])
 
   const tabs = dictionary.detail.tabs || {}
+  const canChangeStatus = statusOptions.length > 0
+  const isStatusUpdating = statusUpdating === task?.id
+  const effortText = `${task?.actual_hours || '0.00'} / ${task?.estimated_hours || '0.00'}h`
+
+  const changeStatus = async statusId => {
+    setStatusAnchor(null)
+    await onStatusChange?.(task, statusId)
+  }
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth='md' PaperProps={{ className: 'flex max-h-[calc(100dvh-1.5rem)] flex-col sm:max-h-[calc(100dvh-3rem)]' }}>
-      <DialogTitle className='flex items-start justify-between gap-4'>
+    <Dialog
+      open={open}
+      onClose={onClose}
+      fullWidth
+      maxWidth='md'
+      slotProps={{ paper: { className: 'flex max-h-[calc(100dvh-1.5rem)] flex-col rounded-2xl sm:max-h-[calc(100dvh-3rem)]' } }}
+    >
+      <DialogTitle className='flex items-start justify-between gap-3 px-4 py-4 sm:px-6 sm:py-5'>
         <div className='min-is-0'>
-          <div className='flex flex-wrap items-center gap-2'>
-            <Typography variant='h5' className='truncate'>
-              {task?.title || dictionary.detail.title}
-            </Typography>
-            {task && <Chip size='small' variant='tonal' label={task.status.label} {...optionChipProps(task.status)} />}
-          </div>
-          <Typography color='text.secondary'>
-            {task
-              ? task.project
-                ? `${task.project.project_code} · ${task.project.title}`
-                : dictionary.common.noProject
-              : dictionary.common.loading}
+          <Typography variant='h6' className='font-semibold'>
+            {dictionary.detail.title}
+          </Typography>
+          <Typography variant='body2' color='text.secondary' className='mt-0.5'>
+            {dictionary.form.description}
           </Typography>
         </div>
-        <div className='flex shrink-0 items-center gap-1'>
-          {canLogHours && task && (
-            <Button
-              size='small'
-              variant='tonal'
-              startIcon={<i className='tabler-clock-plus' />}
-              onClick={() => onLogHours(task)}
-            >
-              {dictionary.actions.logHours}
-            </Button>
-          )}
-          {canUpdate && task && (
-            <Button className='detail-dialog-action' size='small' variant='tonal' startIcon={<i className='tabler-edit' />} onClick={() => onEdit(task)}>
-              {dictionary.actions.edit}
-            </Button>
-          )}
-          <IconButton onClick={onClose}>
-            <i className='tabler-x' />
-          </IconButton>
-        </div>
+        <IconButton onClick={onClose} aria-label={dictionary.actions.close}>
+          <i className='tabler-x' />
+        </IconButton>
       </DialogTitle>
-      <DialogContent dividers className='flex min-h-0 flex-1 flex-col overflow-hidden !p-0'>
+      <DialogContent dividers className='min-h-0 flex-1 overflow-y-auto overscroll-contain bg-backgroundDefault/40 px-3 py-4 sm:px-6 sm:py-5'>
         {loading ? (
-          <div className='p-6'>
-            <DetailSkeleton />
-          </div>
+          <DetailSkeleton />
         ) : error ? (
-          <div className='p-6'>
-            <Alert severity='error'>{error}</Alert>
-          </div>
+          <Alert severity='error'>{error}</Alert>
         ) : task ? (
-          <TabContext value={activeTab}>
-            <div className='shrink-0 border-b border-divider px-4 sm:px-5'>
-              <TabList
-                variant='scrollable'
-                onChange={(_, value) => setActiveTab(value)}
-                aria-label={tabs.label}
-                sx={{ minHeight: 52, '& .MuiTabs-flexContainer': { gap: { xs: 0.5, sm: 1 } }, '& .MuiTab-root': { minHeight: 52, minWidth: 'auto', px: { xs: 1.5, sm: 2.25 } } }}
-              >
-                <Tab
-                  value='overview'
-                  icon={<i className='tabler-layout-dashboard' />}
-                  iconPosition='start'
-                  label={tabs.overview || dictionary.detail.overview}
-                />
-                {(detailPermissions.subtasks || detailPermissions.attachments) && (
-                  <Tab
-                    value='resources'
-                    icon={<i className='tabler-list-check' />}
-                    iconPosition='start'
-                    label={tabs.resources}
-                  />
+          <div className='flex flex-col gap-4 sm:gap-5'>
+            <div className='flex items-start justify-between gap-3 rounded-2xl border border-divider/70 bg-backgroundPaper p-4 shadow-sm sm:p-5'>
+              <div className='flex min-is-0 flex-1 items-center gap-3'>
+                <span className='flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primaryLighter text-primary sm:size-16'>
+                  <i className='tabler-checkbox text-3xl' />
+                </span>
+                <div className='min-is-0'>
+                  <Typography variant='h5' className='truncate font-semibold sm:text-2xl'>
+                    {task.title}
+                  </Typography>
+                  <Typography variant='body2' color='text.secondary' className='mt-0.5 truncate'>
+                    {task.project ? `${task.project.project_code} · ${task.project.title}` : dictionary.common.noProject}
+                  </Typography>
+                  <div className='mt-2 flex flex-wrap gap-2'>
+                    <Chip size='small' variant='tonal' label={task.status.label} {...optionChipProps(task.status)} />
+                    <Chip size='small' variant='tonal' label={task.priority.label} {...optionChipProps(task.priority)} />
+                    {task.is_overdue && <Chip size='small' variant='tonal' color='error' icon={<i className='tabler-alert-triangle' />} label={dictionary.common.overdue} />}
+                  </div>
+                </div>
+              </div>
+              <div className='flex shrink-0 items-start gap-1'>
+                {canChangeStatus && (
+                  <Button
+                    className='detail-dialog-action !min-w-8 !px-2 [&_.MuiButton-startIcon]:!m-0 sm:!px-3 sm:[&_.MuiButton-startIcon]:mie-2'
+                    size='small'
+                    variant='tonal'
+                    color='secondary'
+                    disabled={isStatusUpdating}
+                    aria-label={dictionary.actions.changeStatus}
+                    startIcon={<i className='tabler-arrows-exchange' />}
+                    onClick={event => setStatusAnchor(event.currentTarget)}
+                  >
+                    <span className='hidden sm:inline'>{dictionary.actions.changeStatus}</span>
+                  </Button>
                 )}
-                {detailPermissions.comments && (
-                  <Tab
-                    value='discussion'
-                    icon={<i className='tabler-messages' />}
-                    iconPosition='start'
-                    label={tabs.discussion || dictionary.collaboration.comments}
-                  />
+                {canLogHours && (
+                  <Button className='detail-dialog-action !min-w-8 !px-2 [&_.MuiButton-startIcon]:!m-0 sm:!px-3 sm:[&_.MuiButton-startIcon]:mie-2' size='small' variant='tonal' aria-label={dictionary.actions.logHours} startIcon={<i className='tabler-clock-plus' />} onClick={() => onLogHours(task)}>
+                    <span className='hidden sm:inline'>{dictionary.actions.logHours}</span>
+                  </Button>
                 )}
-              </TabList>
+                {canUpdate && (
+                  <Button className='detail-dialog-action !min-w-8 !px-2 [&_.MuiButton-startIcon]:!m-0 sm:!px-3 sm:[&_.MuiButton-startIcon]:mie-2' size='small' variant='tonal' aria-label={dictionary.actions.edit} startIcon={<i className='tabler-edit' />} onClick={() => onEdit(task)}>
+                    <span className='hidden sm:inline'>{dictionary.actions.edit}</span>
+                  </Button>
+                )}
+              </div>
             </div>
 
-            <TabPanel value='overview' className='grow overflow-y-auto !p-4'>
-              <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-                <Card className='bg-actionHover shadow-none md:col-span-2'>
-                  <CardContent>
-                    <div className='mb-4 flex items-center justify-between gap-3'>
+            <Menu anchorEl={statusAnchor} open={Boolean(statusAnchor)} onClose={() => setStatusAnchor(null)}>
+              {statusOptions.map(status => (
+                <MenuItem key={status.id} selected={status.id === task.status_id} onClick={() => changeStatus(status.id)}>
+                  <Chip size='small' variant='tonal' label={status.label} {...optionChipProps(status)} />
+                </MenuItem>
+              ))}
+            </Menu>
+
+            <ResponsiveDetailTabs
+              value={activeTab}
+              onChange={setActiveTab}
+              tabs={[
+                { value: 'overview', icon: <i className='tabler-layout-dashboard' />, label: tabs.overview || dictionary.detail.overview },
+                (detailPermissions.subtasks || detailPermissions.attachments) && { value: 'resources', icon: <i className='tabler-list-check' />, label: tabs.resources },
+                detailPermissions.comments && { value: 'discussion', icon: <i className='tabler-messages' />, label: tabs.discussion || dictionary.collaboration.comments }
+              ].filter(Boolean)}
+            />
+
+            {activeTab === 'overview' && (
+              <div className='flex flex-col gap-3 sm:gap-4'>
+                <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
+                  <CardContent className='p-3.5 sm:p-5'>
+                    <div className='mb-4 flex items-center gap-3'>
+                      <span className='flex size-10 items-center justify-center rounded bg-primaryLighter text-primary'>
+                        <i className='tabler-file-description text-xl' />
+                      </span>
                       <Typography variant='h6'>{dictionary.fields.description}</Typography>
-                      <Chip
-                        size='small'
-                        variant='tonal'
-                        label={task.priority.label}
-                        {...optionChipProps(task.priority)}
-                      />
                     </div>
                     {task.description ? (
-                      <div
-                        className='text-textSecondary [&_a]:text-primary [&_a]:underline [&_li]:mb-1 [&_ol]:list-decimal [&_ol]:pis-6 [&_pre]:overflow-x-auto [&_pre]:rounded [&_pre]:bg-actionHover [&_pre]:p-3 [&_ul]:list-disc [&_ul]:pis-6 [&_ul[data-type=taskList]]:list-none [&_ul[data-type=taskList]]:pis-0'
-                        dangerouslySetInnerHTML={{ __html: sanitizeRichText(task.description) }}
-                      />
+                      <div className='text-textSecondary [&_a]:text-primary [&_a]:underline [&_li]:mb-1 [&_ol]:list-decimal [&_ol]:pis-6 [&_pre]:overflow-x-auto [&_pre]:rounded [&_pre]:bg-actionHover [&_pre]:p-3 [&_ul]:list-disc [&_ul]:pis-6 [&_ul[data-type=taskList]]:list-none [&_ul[data-type=taskList]]:pis-0' dangerouslySetInnerHTML={{ __html: sanitizeRichText(task.description) }} />
                     ) : (
                       <Typography color='text.secondary'>—</Typography>
                     )}
                   </CardContent>
                 </Card>
 
-                <Card className='bg-actionHover shadow-none'>
-                  <CardContent>
-                    <div className='mb-4 flex flex-wrap items-center justify-between gap-2'>
-                      <Typography variant='h6'>{dictionary.detail.schedule}</Typography>
-                      {task.scope_completed && (
-                        <Chip size='small' variant='tonal' color='success' label={dictionary.common.scopeCompleted} />
-                      )}
+                <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
+                  <CardContent className='p-3.5 sm:p-5'>
+                    <div className='mb-4 flex items-center gap-3'>
+                      <span className='flex size-10 items-center justify-center rounded bg-primaryLighter text-primary'>
+                        <i className='tabler-briefcase text-xl' />
+                      </span>
+                      <Typography variant='h6'>{dictionary.filters.project}</Typography>
                     </div>
-                    <div className='grid grid-cols-2 gap-4'>
-                      <Item
-                        label={dictionary.fields.dueDate}
-                        value={task.due_date ? formatDisplayDate(task.due_date, locale) : dictionary.common.noDueDate}
-                      />
-                      <Item
-                        label={dictionary.fields.completedAt}
-                        value={formatDisplayDate(task.completed_at, locale)}
-                      />
-                      <Item label={dictionary.fields.estimatedHours} value={`${task.estimated_hours || 0}h`} />
-                      <Item label={dictionary.fields.actualHours} value={`${task.actual_hours || 0}h`} />
-                    </div>
-                    <div className='mt-5 flex flex-wrap items-center justify-between gap-2'>
-                      <Typography
-                        variant='body2'
-                        className='font-medium'
-                      >{`${task.actual_hours || '0.00'} / ${task.estimated_hours || '0.00'}h`}</Typography>
-                      <Typography variant='caption' color={Number(task.hours_variance) < 0 ? 'error' : 'success.main'}>
-                        {Number(task.hours_variance) >= 0
-                          ? dictionary.common.hoursSaved.replace('{hours}', Number(task.hours_variance).toFixed(2))
-                          : dictionary.common.hoursOver.replace(
-                              '{hours}',
-                              Math.abs(Number(task.hours_variance)).toFixed(2)
-                            )}
-                      </Typography>
-                      <Typography variant='caption' color='text.secondary'>
-                        {task.progress}%
-                      </Typography>
-                    </div>
-                    <LinearProgress
-                      variant='determinate'
-                      value={Math.min(100, task.progress)}
-                      color={task.progress > 100 ? 'error' : 'primary'}
-                      className='mt-2 bs-2 rounded'
-                    />
+                    {task.project ? (
+                      <div className='flex items-center gap-3 rounded-xl border border-divider/70 bg-actionHover p-3'>
+                        <span className='flex size-9 shrink-0 items-center justify-center rounded-lg bg-primaryLighter text-primary'><i className='tabler-folder text-xl' /></span>
+                        <div className='min-is-0'>
+                          <Typography color='primary' className='font-semibold'>{task.project.project_code}</Typography>
+                          <Typography variant='body2' className='truncate'>{task.project.title}</Typography>
+                        </div>
+                      </div>
+                    ) : (
+                      <Typography color='text.secondary'>{dictionary.common.noProject}</Typography>
+                    )}
                   </CardContent>
                 </Card>
 
-                <Card className='bg-actionHover shadow-none'>
-                  <CardContent>
-                    <Typography variant='h6' className='mb-4'>
-                      {dictionary.detail.people}
-                    </Typography>
+                <div className='grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4'>
+                  <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
+                    <CardContent className='p-3.5 sm:p-5'>
+                      <div className='mb-4 flex items-center justify-between gap-3'>
+                        <div className='flex items-center gap-3'>
+                          <span className='flex size-10 items-center justify-center rounded bg-infoLighter text-info'><i className='tabler-calendar-event text-xl' /></span>
+                          <Typography variant='h6'>{dictionary.detail.schedule}</Typography>
+                        </div>
+                        {task.is_overdue && <Chip size='small' variant='tonal' color='error' label={dictionary.common.overdue} />}
+                      </div>
+                      <div className='grid grid-cols-2 gap-3'>
+                        <DetailItem label={dictionary.fields.dueDate} value={task.due_date ? formatDisplayDate(task.due_date, locale) : dictionary.common.noDueDate} valueClassName={task.is_overdue ? 'text-error' : ''} />
+                        <DetailItem label={dictionary.fields.completedAt} value={task.completed_at ? formatDisplayDate(task.completed_at, locale) : '—'} />
+                        <DetailItem label={dictionary.detail.created} value={formatDisplayDate(task.created_at, locale)} />
+                        <DetailItem label={dictionary.detail.updated} value={formatDisplayDate(task.updated_at, locale)} />
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
+                    <CardContent className='p-3.5 sm:p-5'>
+                      <div className='mb-4 flex items-center gap-3'>
+                        <span className='flex size-10 items-center justify-center rounded bg-successLighter text-success'><i className='tabler-clock text-xl' /></span>
+                        <div>
+                          <Typography variant='h6'>{dictionary.table.hours}</Typography>
+                          <Typography variant='caption' color='text.secondary'>{effortText}</Typography>
+                        </div>
+                      </div>
+                      <div className='mb-2 flex items-center justify-between gap-3'>
+                        <Typography variant='body2' className='font-medium'>{dictionary.fields.actualHours}</Typography>
+                        <Typography variant='body2' color={task.progress > 100 ? 'error' : 'text.secondary'}>{task.progress}%</Typography>
+                      </div>
+                      <LinearProgress variant='determinate' value={Math.min(100, task.progress)} color={task.progress > 100 ? 'error' : 'primary'} className='bs-2 rounded' />
+                      <div className='mt-4 grid grid-cols-2 gap-3'>
+                        <DetailItem label={dictionary.fields.estimatedHours} value={`${task.estimated_hours || 0}h`} />
+                        <DetailItem label={dictionary.fields.actualHours} value={`${task.actual_hours || 0}h`} />
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+
+                <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
+                  <CardContent className='p-3.5 sm:p-5'>
+                    <div className='mb-4 flex items-center justify-between gap-3'>
+                      <div className='flex items-center gap-3'>
+                        <span className='flex size-10 items-center justify-center rounded bg-secondaryLighter text-secondary'><i className='tabler-list-check text-xl' /></span>
+                        <Typography variant='h6'>{tabs.resources}</Typography>
+                      </div>
+                      <Chip size='small' variant='tonal' color={task.subtask_summary.total && task.subtask_summary.completed === task.subtask_summary.total ? 'success' : 'secondary'} label={`${task.subtask_summary.completed}/${task.subtask_summary.total}`} />
+                    </div>
+                    {task.subtask_summary.total ? (
+                      <>
+                        <div className='mb-2 flex justify-between gap-3'>
+                          <Typography variant='body2' color='text.secondary'>{dictionary.collaboration.progress.replace('{completed}', task.subtask_summary.completed).replace('{total}', task.subtask_summary.total)}</Typography>
+                          <Typography variant='body2' className='font-medium'>{task.subtask_summary.percentage}%</Typography>
+                        </div>
+                        <LinearProgress variant='determinate' color='secondary' value={task.subtask_summary.percentage} className='bs-2 rounded' />
+                      </>
+                    ) : (
+                      <Typography color='text.secondary'>{dictionary.collaboration.noSubtasks}</Typography>
+                    )}
+                  </CardContent>
+                </Card>
+
+                <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
+                  <CardContent className='p-3.5 sm:p-5'>
+                    <div className='mb-4 flex items-center gap-3'>
+                      <span className='flex size-10 items-center justify-center rounded bg-infoLighter text-info'><i className='tabler-users text-xl' /></span>
+                      <Typography variant='h6'>{dictionary.detail.people}</Typography>
+                    </div>
                     {task.assignees.length ? (
                       <>
                         <AvatarGroup max={8} className='mb-4 justify-end'>
-                          {task.assignees.map(assignee => (
-                            <Tooltip
-                              key={assignee.id}
-                              title={`${assignee.staff.full_name} · ${assignee.staff.position}`}
-                            >
-                              <UserAvatar user={assignee.staff} size={40} />
-                            </Tooltip>
-                          ))}
+                          {task.assignees.map(assignee => <Tooltip key={assignee.id} title={`${assignee.staff.full_name} · ${assignee.staff.position}`}><span><UserAvatar user={assignee.staff} size={40} /></span></Tooltip>)}
                         </AvatarGroup>
-                        <Typography variant='body2' color='text.secondary'>
-                          {task.assignees.map(assignee => assignee.staff.full_name).join(', ')}
-                        </Typography>
+                        <Typography variant='body2' color='text.secondary'>{task.assignees.map(assignee => assignee.staff.full_name).join(', ')}</Typography>
                       </>
-                    ) : (
-                      <Typography color='text.secondary'>{dictionary.common.unassigned}</Typography>
-                    )}
-                    <div className='mt-5 grid grid-cols-2 gap-4'>
-                      <Item label={dictionary.fields.createdBy} value={task.created_by?.full_name} />
-                      <Item label={dictionary.detail.created} value={formatDisplayDate(task.created_at, locale)} />
+                    ) : <Typography color='text.secondary'>{dictionary.common.unassigned}</Typography>}
+                    <div className='mt-5 grid grid-cols-1 gap-3 border-t border-divider pt-4 sm:grid-cols-2'>
+                      <DetailItem label={dictionary.fields.createdBy} value={task.created_by?.full_name} />
+                      <DetailItem label={dictionary.detail.created} value={formatDisplayDate(task.created_at, locale)} />
                     </div>
                   </CardContent>
                 </Card>
               </div>
-            </TabPanel>
-
-            {(detailPermissions.subtasks || detailPermissions.attachments) && (
-              <TabPanel value='resources' className='grow overflow-y-auto !p-4'>
-                <TaskCollaborationPanels
-                  section='resources'
-                  task={task}
-                  locale={locale}
-                  dictionary={dictionary}
-                  detailPermissions={detailPermissions}
-                  collaborationPermissions={collaborationPermissions}
-                  onChanged={() => setCollaborationVersion(value => value + 1)}
-                />
-              </TabPanel>
             )}
 
-            {detailPermissions.comments && (
-              <TabPanel value='discussion' className='grow overflow-y-auto !p-4'>
-                <TaskCollaborationPanels
-                  section='discussion'
-                  task={task}
-                  locale={locale}
-                  dictionary={dictionary}
-                  detailPermissions={detailPermissions}
-                  collaborationPermissions={collaborationPermissions}
-                  onChanged={() => setCollaborationVersion(value => value + 1)}
-                />
-              </TabPanel>
+            {activeTab === 'resources' && (detailPermissions.subtasks || detailPermissions.attachments) && (
+              <TaskCollaborationPanels section='resources' task={task} locale={locale} dictionary={dictionary} detailPermissions={detailPermissions} collaborationPermissions={collaborationPermissions} onChanged={() => setCollaborationVersion(value => value + 1)} />
             )}
-          </TabContext>
+            {activeTab === 'discussion' && detailPermissions.comments && (
+              <TaskCollaborationPanels section='discussion' task={task} locale={locale} dictionary={dictionary} detailPermissions={detailPermissions} collaborationPermissions={collaborationPermissions} onChanged={() => setCollaborationVersion(value => value + 1)} />
+            )}
+          </div>
         ) : null}
       </DialogContent>
     </Dialog>
