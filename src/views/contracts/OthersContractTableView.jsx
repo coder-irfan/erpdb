@@ -136,7 +136,7 @@ const OthersContractTableView = ({
                   : dictionary.remaining.days.replace('{days}', contract.remaining_days)
 
               return (
-                <div className='flex flex-wrap items-center justify-end gap-2 text-end'>
+                <div className='flex flex-col items-end gap-2 text-end'>
                   <Tooltip title={remainingLabel}>
                     <TableDateRange start={toDateInputValue(contract.start_date)} end={toDateInputValue(contract.end_date)} />
                   </Tooltip>

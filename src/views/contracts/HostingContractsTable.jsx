@@ -109,7 +109,7 @@ const HostingContractsTable = ({
                   <td><Typography variant='body2' className='font-medium'>{contract.client?.company_name || dictionary.common.notAvailable}</Typography></td>
                   <td>{scopeItems.length ? <div className='flex max-w-[240px] flex-wrap gap-1'><Chip size='small' color='info' variant='tonal' label={scopeItems[0]} />{scopeItems.length > 1 && <Chip size='small' variant='tonal' label={`+${scopeItems.length - 1}`} />}</div> : '—'}</td>
                   <td className='text-end'><DualCurrencyAmount amount={contract.total_amount} amountBase={contract.amount_base} currency={contract.currency} exchangeRate={contract.exchange_rate} locale={locale} className='items-end' /></td>
-                  <td><Tooltip title={expirationLabel}><div className='inline-flex items-center gap-2'><TableDateRange start={formatDisplayDate(contract.start_date, locale)} end={formatDisplayDate(contract.end_date, locale)} className='text-xs font-medium text-textPrimary' />{expirationColor && <Chip size='small' variant='tonal' color={expirationColor} label={expirationLabel} />}</div></Tooltip></td>
+                  <td><Tooltip title={expirationLabel}><div className='inline-flex flex-col items-start gap-2'><TableDateRange start={formatDisplayDate(contract.start_date, locale)} end={formatDisplayDate(contract.end_date, locale)} className='text-xs font-medium text-textPrimary' />{expirationColor && <Chip size='small' variant='tonal' color={expirationColor} label={expirationLabel} />}</div></Tooltip></td>
                   <td><Chip size='small' variant='tonal' color={colors[contract.status.value] || 'default'} label={contract.status.label} /></td>
                   <td className='text-end'>{actions(contract)}</td>
                 </tr>

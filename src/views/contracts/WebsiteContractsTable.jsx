@@ -250,7 +250,7 @@ const WebsiteContractsTable = ({
                       </td>
                       <td>
                         <Tooltip title={expirationLabel}>
-                          <div className='inline-flex items-center gap-2'>
+                          <div className='inline-flex flex-col items-start gap-2'>
                             <TableDateRange
                               start={formatDisplayDate(contract.start_date, locale)}
                               end={formatDisplayDate(contract.end_date, locale)}

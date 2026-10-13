@@ -107,7 +107,7 @@ const StaffContractsView = ({
 
   const renderContractPeriod = contract => (
     <Tooltip title={getPeriodTooltip(contract, dictionary.table)} arrow placement='top'>
-      <div className='inline-flex cursor-help items-center gap-2'>
+      <div className='inline-flex cursor-help flex-col items-start gap-2'>
         <TableDateRange
           start={formatDate(contract.start_date, locale)}
           end={formatDate(contract.end_date, locale)}
