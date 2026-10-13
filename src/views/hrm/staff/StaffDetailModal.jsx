@@ -11,8 +11,6 @@ import Dialog from '@mui/material/Dialog'
 import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
 import IconButton from '@mui/material/IconButton'
-import Tab from '@mui/material/Tab'
-import Tabs from '@mui/material/Tabs'
 import Typography from '@mui/material/Typography'
 import { toast } from 'sonner'
 
@@ -22,6 +20,7 @@ import QuickContact from '@/components/common/QuickContact'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import UserAvatar from '@/components/common/UserAvatar'
 import DetailSkeleton from '@/components/dialogs/DetailSkeleton'
+import ResponsiveDetailTabs from '@/components/tabs/ResponsiveDetailTabs'
 import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 import { formatDisplayDate } from '@/utils/afghanDate'
 import { formatCurrency } from '@/utils/formatCurrency'
@@ -191,37 +190,15 @@ const StaffDetailModal = ({
               )}
             </div>
 
-            <Tabs
+            <ResponsiveDetailTabs
               value={activeTab}
-              onChange={(_, value) => setActiveTab(value)}
-              variant='scrollable'
-              allowScrollButtonsMobile
-              className='rounded-xl border border-divider/70 bg-backgroundPaper px-1.5 sm:px-2'
-              sx={{ minHeight: 52, '& .MuiTabs-flexContainer': { gap: { xs: 0.5, sm: 1 } }, '& .MuiTab-root': { minHeight: 52, minWidth: 'auto', px: { xs: 1.5, sm: 2.25 } } }}
-            >
-              <Tab
-                value='profile'
-                icon={<i className='tabler-user' />}
-                iconPosition='start'
-                label={dictionary.details.profileTab}
-              />
-              {detailPermissions.contracts && (
-                <Tab
-                  value='contracts'
-                  icon={<i className='tabler-file-certificate' />}
-                  iconPosition='start'
-                  label={`${dictionary.details.contracts} (${staff.contracts.length})`}
-                />
-              )}
-              {detailPermissions.attendance && (
-                <Tab
-                  value='attendance'
-                  icon={<i className='tabler-calendar-time' />}
-                  iconPosition='start'
-                  label={dictionary.details.attendanceTab}
-                />
-              )}
-            </Tabs>
+              onChange={setActiveTab}
+              tabs={[
+                { value: 'profile', icon: <i className='tabler-user' />, label: dictionary.details.profileTab },
+                detailPermissions.contracts && { value: 'contracts', icon: <i className='tabler-file-certificate' />, label: `${dictionary.details.contracts} (${staff.contracts.length})` },
+                detailPermissions.attendance && { value: 'attendance', icon: <i className='tabler-calendar-time' />, label: dictionary.details.attendanceTab }
+              ].filter(Boolean)}
+            />
 
             {activeTab === 'profile' ? (
               <div className='flex flex-col gap-3 sm:gap-4'>

@@ -10,14 +10,13 @@ import DialogActions from '@mui/material/DialogActions'
 import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
 import IconButton from '@mui/material/IconButton'
-import Tab from '@mui/material/Tab'
-import Tabs from '@mui/material/Tabs'
 import Typography from '@mui/material/Typography'
 
 import { getInvoiceDetail } from '@/actions/invoices'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import DetailSkeleton from '@/components/dialogs/DetailSkeleton'
 import PhoneNumber from '@/components/common/PhoneNumber'
+import ResponsiveDetailTabs from '@/components/tabs/ResponsiveDetailTabs'
 import { formatDisplayDate } from '@/utils/afghanDate'
 
 
@@ -190,27 +189,14 @@ const InvoiceDetailModal = ({
           {!loading && error && <Alert severity='error'>{error}</Alert>}
           {!loading && invoice && (
             <div className='space-y-6'>
-              <Tabs
+              <ResponsiveDetailTabs
                 value={activeTab}
-                onChange={(_, value) => setActiveTab(value)}
-                variant='scrollable'
-                allowScrollButtonsMobile
-                className='rounded-xl border border-divider/70 bg-backgroundPaper px-1.5 sm:px-2'
-                sx={{ minHeight: 52, '& .MuiTabs-flexContainer': { gap: { xs: 0.5, sm: 1 } }, '& .MuiTab-root': { minHeight: 52, minWidth: 'auto', px: { xs: 1.5, sm: 2.25 } } }}
-              >
-                <Tab
-                  value='overview'
-                  icon={<i className='tabler-file-description' />}
-                  iconPosition='start'
-                  label={dictionary.details.overviewTab}
-                />
-                <Tab
-                  value='payments'
-                  icon={<i className='tabler-credit-card-pay' />}
-                  iconPosition='start'
-                  label={dictionary.details.paymentsTab}
-                />
-              </Tabs>
+                onChange={setActiveTab}
+                tabs={[
+                  { value: 'overview', icon: <i className='tabler-file-description' />, label: dictionary.details.overviewTab },
+                  { value: 'payments', icon: <i className='tabler-credit-card-pay' />, label: dictionary.details.paymentsTab }
+                ]}
+              />
 
               {activeTab === 'overview' ? (
                 <div className='space-y-6'>

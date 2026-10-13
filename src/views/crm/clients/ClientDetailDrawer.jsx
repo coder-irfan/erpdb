@@ -7,14 +7,13 @@ import Chip from '@mui/material/Chip'
 import Dialog from '@mui/material/Dialog'
 import DialogContent from '@mui/material/DialogContent'
 import IconButton from '@mui/material/IconButton'
-import Tab from '@mui/material/Tab'
-import Tabs from '@mui/material/Tabs'
 import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 import { toast } from 'sonner'
 
 import UserAvatar from '@/components/common/UserAvatar'
 import DetailSkeleton from '@/components/dialogs/DetailSkeleton'
+import ResponsiveDetailTabs from '@/components/tabs/ResponsiveDetailTabs'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
 import PhoneNumber from '@/components/common/PhoneNumber'
 import QuickContact from '@/components/common/QuickContact'
@@ -179,17 +178,16 @@ const ClientProfileModal = ({
           </div>
         ) : (
           <div className='flex flex-col gap-4 sm:gap-5'>
-            <Tabs value={tab} onChange={(_, value) => setTab(value)} variant='scrollable' allowScrollButtonsMobile className='rounded-xl border border-divider/70 bg-backgroundPaper px-1.5 sm:px-2' sx={{ minHeight: 52, '& .MuiTabs-flexContainer': { gap: { xs: 0.5, sm: 1 } }, '& .MuiTab-root': { minHeight: 52, minWidth: 'auto', px: { xs: 1.5, sm: 2.25 } } }}>
-              <Tab value='overview' icon={<i className='tabler-address-book' />} iconPosition='start' label={dictionary.tabs.overview} />
-              {(detailPermissions?.projects || detailPermissions?.contracts) && <Tab
-                value='relationships'
-                icon={<i className='tabler-briefcase' />}
-                iconPosition='start'
-                label={dictionary.tabs.relationships}
-              />}
-              {detailPermissions?.invoices && <Tab value='finance' icon={<i className='tabler-receipt' />} iconPosition='start' label={dictionary.tabs.finance} />}
-              {detailPermissions?.activities && <Tab value='activity' icon={<i className='tabler-history' />} iconPosition='start' label={dictionary.tabs.activity} />}
-            </Tabs>
+            <ResponsiveDetailTabs
+              value={tab}
+              onChange={setTab}
+              tabs={[
+                { value: 'overview', icon: <i className='tabler-address-book' />, label: dictionary.tabs.overview },
+                (detailPermissions?.projects || detailPermissions?.contracts) && { value: 'relationships', icon: <i className='tabler-briefcase' />, label: dictionary.tabs.relationships },
+                detailPermissions?.invoices && { value: 'finance', icon: <i className='tabler-receipt' />, label: dictionary.tabs.finance },
+                detailPermissions?.activities && { value: 'activity', icon: <i className='tabler-history' />, label: dictionary.tabs.activity }
+              ].filter(Boolean)}
+            />
             <div className='flex-1'>
               {tab === 'overview' && (
                 <div className='flex flex-col gap-4'>

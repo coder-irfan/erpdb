@@ -267,7 +267,25 @@ const SetupView = ({ dictionary, initialSettings, locale, canUpdate }) => {
 
   return (
     <div className='flex flex-col gap-4'>
-      <Card data-tour='setup-tabs'>
+      <Card className='md:hidden'>
+        <CardContent className='p-3'>
+          <CustomTextField
+            select
+            fullWidth
+            size='small'
+            value={activeTab}
+            inputProps={{ 'aria-label': 'Settings section' }}
+            onChange={event => setActiveTab(event.target.value)}
+          >
+            <MenuItem value='general'><span className='flex items-center gap-2'><i className='tabler-building' />{dictionary.tabs.general}</span></MenuItem>
+            <MenuItem value='localization'><span className='flex items-center gap-2'><i className='tabler-world-cog' />{dictionary.tabs.localization}</span></MenuItem>
+            <MenuItem value='branding'><span className='flex items-center gap-2'><i className='tabler-photo-cog' />{dictionary.tabs.branding}</span></MenuItem>
+            <MenuItem value='signatories'><span className='flex items-center gap-2'><i className='tabler-signature' />{dictionary.tabs.signatories}</span></MenuItem>
+            <MenuItem value='theme'><span className='flex items-center gap-2'><i className='tabler-palette' />{dictionary.tabs.theme}</span></MenuItem>
+          </CustomTextField>
+        </CardContent>
+      </Card>
+      <Card data-tour='setup-tabs' className='hidden md:block'>
         <Tabs
           value={activeTab}
           onChange={(_, value) => setActiveTab(value)}

@@ -13,8 +13,6 @@ import DialogTitle from '@mui/material/DialogTitle'
 import IconButton from '@mui/material/IconButton'
 import LinearProgress from '@mui/material/LinearProgress'
 import MenuItem from '@mui/material/MenuItem'
-import Tab from '@mui/material/Tab'
-import Tabs from '@mui/material/Tabs'
 import Typography from '@mui/material/Typography'
 import { toast } from 'sonner'
 
@@ -24,6 +22,7 @@ import { attachTimesheetToTask } from '@/actions/tasks'
 import UserAvatar from '@/components/common/UserAvatar'
 import DetailSkeleton from '@/components/dialogs/DetailSkeleton'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
+import ResponsiveDetailTabs from '@/components/tabs/ResponsiveDetailTabs'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
 import { formatDisplayDate } from '@/utils/afghanDate'
 import { formatCurrency, toFiniteNumber } from '@/utils/formatCurrency'
@@ -387,34 +386,18 @@ const ProjectDetailModal = ({
                 </div>
               )}
             </div>
-            <Tabs
+            <ResponsiveDetailTabs
               value={tab}
-              onChange={(_, value) => setTab(value)}
-              variant='scrollable'
-              scrollButtons='auto'
-              allowScrollButtonsMobile
-              className='rounded-xl border border-divider/70 bg-backgroundPaper px-1.5 sm:px-2'
-              sx={{ minHeight: 52, '& .MuiTabs-flexContainer': { gap: { xs: 0.5, sm: 1 } }, '& .MuiTab-root': { minHeight: 52, minWidth: 'auto', px: { xs: 1.5, sm: 2.25 } } }}
-            >
-              <Tab value='overview'
-                icon={<i className='tabler-layout-dashboard' />}
-                iconPosition='start'
-                label={dictionary.detail.overview}
-              />
-              {detailPermissions.members && <Tab value='members'
-                icon={<i className='tabler-users' />}
-                iconPosition='start'
-                label={`${dictionary.detail.team} (${project.members.length})`}
-              />}
-              {detailPermissions.tasks && <Tab value='tasks' icon={<i className='tabler-list-check' />} iconPosition='start' label={dictionary.detail.tasks} />}
-              {detailPermissions.contract && <Tab value='contract'
-                icon={<i className='tabler-file-certificate' />}
-                iconPosition='start'
-                label={dictionary.detail.contract}
-              />}
-              {detailPermissions.timesheets && <Tab value='timesheets' icon={<i className='tabler-clock' />} iconPosition='start' label={dictionary.detail.timesheets} />}
-              {detailPermissions.finances && <Tab value='finances' icon={<i className='tabler-chart-pie' />} iconPosition='start' label={dictionary.detail.finances} />}
-            </Tabs>
+              onChange={setTab}
+              tabs={[
+                { value: 'overview', icon: <i className='tabler-layout-dashboard' />, label: dictionary.detail.overview },
+                detailPermissions.members && { value: 'members', icon: <i className='tabler-users' />, label: `${dictionary.detail.team} (${project.members.length})` },
+                detailPermissions.tasks && { value: 'tasks', icon: <i className='tabler-list-check' />, label: dictionary.detail.tasks },
+                detailPermissions.contract && { value: 'contract', icon: <i className='tabler-file-certificate' />, label: dictionary.detail.contract },
+                detailPermissions.timesheets && { value: 'timesheets', icon: <i className='tabler-clock' />, label: dictionary.detail.timesheets },
+                detailPermissions.finances && { value: 'finances', icon: <i className='tabler-chart-pie' />, label: dictionary.detail.finances }
+              ].filter(Boolean)}
+            />
             {tab === 'overview' && (
               <div className='grid grid-cols-1 gap-4 lg:grid-cols-2'>
                 <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
