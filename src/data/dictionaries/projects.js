@@ -36,7 +36,8 @@ const translations = {
       timeline: 'Timeline',
       hours: 'Hours Progress',
       budget: 'Budget',
-      status: 'Status & Priority',
+      status: 'Status',
+      priority: 'Priority',
       actions: 'Actions'
     },
     actions: {
@@ -210,7 +211,8 @@ const fa = {
     timeline: 'زمان‌بندی',
     hours: 'پیشرفت ساعت‌ها',
     budget: 'بودجه',
-    status: 'وضعیت و اولویت',
+    status: 'وضعیت',
+    priority: 'اولویت',
     actions: 'عملیات'
   },
   actions: {
@@ -383,7 +385,8 @@ const ps = {
     timeline: 'مهالوېش',
     hours: 'د ساعتونو پرمختګ',
     budget: 'بودیجه',
-    status: 'حالت او لومړیتوب',
+    status: 'حالت',
+    priority: 'لومړیتوب',
     actions: 'کړنې'
   },
   actions: {

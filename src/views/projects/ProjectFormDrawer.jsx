@@ -286,7 +286,7 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
               />
             )}
           />
-          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             <Controller
               name='project_manager_id'
               control={control}
@@ -305,6 +305,16 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
             {select('status_id', dictionary.fields.status, options.statuses, true)}
             {select('priority_id', dictionary.fields.priority, options.priorities, true)}
             {select('country_id', dictionary.fields.country, countryOptions)}
+            {field('start_date', dictionary.fields.startDate, {
+              type: 'date',
+              required: true,
+              slotProps: { inputLabel: { shrink: true } }
+            })}
+            {field('end_date', dictionary.fields.endDate, {
+              type: 'date',
+              required: true,
+              slotProps: { inputLabel: { shrink: true } }
+            })}
           </div>
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             {field('estimated_hours', dictionary.fields.estimatedHours, {
@@ -342,30 +352,15 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
               </Typography>
             </div>
           </div>
-          <div
-            className={`grid grid-cols-12 gap-4 ${
-              project
-                ? '[&>*]:col-span-12 sm:[&>*]:col-span-6 md:[&>*]:col-span-4'
-                : '[&>*]:col-span-12 md:[&>*]:col-span-6'
-            }`}
-          >
-            {field('start_date', dictionary.fields.startDate, {
-              type: 'date',
-              required: true,
-              slotProps: { inputLabel: { shrink: true } }
-            })}
-            {field('end_date', dictionary.fields.endDate, {
-              type: 'date',
-              required: true,
-              slotProps: { inputLabel: { shrink: true } }
-            })}
-            {project &&
-              field('actual_end_date', dictionary.fields.actualEndDate, {
+          {project && (
+            <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
+              {field('actual_end_date', dictionary.fields.actualEndDate, {
                 type: 'date',
                 disabled: true,
                 slotProps: { inputLabel: { shrink: true } }
               })}
-          </div>
+            </div>
+          )}
         </FormSectionCards>
         <div className='form-surface-actions -mx-5 -mb-5 mt-auto flex justify-end gap-3 px-5 pt-5'>
           <Button variant='tonal' color='secondary' onClick={onClose} disabled={isSubmitting}>

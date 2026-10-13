@@ -343,7 +343,7 @@ export const createProject = async (payload = {}) => {
   try {
     const created = await withSequentialNumberRetry(() => prisma.$transaction(async transaction => {
       const projectCode = await nextSequentialNumber(transaction, 'project', {
-        prefix: `PRJ-${new Date().getUTCFullYear()}-`,
+        prefix: `PRJ-${String(new Date().getUTCFullYear()).slice(-2)}-`,
         digits: 3
       })
 

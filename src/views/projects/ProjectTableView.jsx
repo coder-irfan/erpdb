@@ -109,7 +109,9 @@ const ProjectTableView = ({
               <i className='tabler-briefcase' />
             </span>
             <div className='min-is-0'>
-              <Chip size='small' variant='tonal' color='primary' label={project.project_code} />
+              <Typography variant='body2' className='truncate font-bold text-primary'>
+                {project.project_code}
+              </Typography>
               <Typography variant='caption' color='text.secondary' className='mt-1 block truncate'>
                 {project.title}
               </Typography>
@@ -198,7 +200,9 @@ const ProjectTableView = ({
                           <i className='tabler-briefcase' />
                         </span>
                         <div className='min-is-0'>
-                          <Chip size='small' variant='tonal' color='primary' label={project.project_code} />
+                          <Typography variant='body2' className='truncate font-bold text-primary'>
+                            {project.project_code}
+                          </Typography>
                           <Tooltip title={project.title}>
                             <Typography
                               variant='caption'

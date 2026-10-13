@@ -52,11 +52,13 @@ const statusChipProps = option => {
 }
 
 const Item = ({ label, value, accent }) => (
-  <div>
-    <Typography variant='caption' color='text.secondary'>
+  <div className='min-is-0 rounded-xl border border-divider/70 bg-backgroundPaper px-3 py-2.5 sm:px-3.5 sm:py-3'>
+    <Typography variant='caption' color='text.secondary' className='block text-[11px] font-semibold uppercase tracking-wide'>
       {label}
     </Typography>
-    <Typography className={`mt-1 break-words ${accent || ''}`}>{value || '—'}</Typography>
+    <Typography className={`mt-1 break-words text-sm font-medium leading-6 sm:text-[0.9375rem] ${accent || ''}`}>
+      {value || '—'}
+    </Typography>
   </div>
 )
 
@@ -319,45 +321,81 @@ const ProjectDetailModal = ({
     : []
 
   return (
-    <Dialog open={open} onClose={working ? undefined : onClose} fullWidth maxWidth='lg'>
-      <DialogTitle className='flex items-start justify-between gap-4'>
+    <Dialog
+      open={open}
+      onClose={working ? undefined : onClose}
+      fullWidth
+      maxWidth='lg'
+      slotProps={{ paper: { className: 'max-h-[calc(100dvh-1.5rem)] rounded-2xl sm:max-h-[calc(100dvh-3rem)]' } }}
+    >
+      <DialogTitle className='flex items-start justify-between gap-3 px-4 py-4 sm:px-6 sm:py-5'>
         <div className='min-is-0'>
           <div className='flex flex-wrap items-center gap-2'>
             <Typography variant='h5' className='truncate'>
-              {project?.title || dictionary.actions.view}
+              {dictionary.actions.view}
             </Typography>
             {project && (
               <Chip size='small' variant='tonal' label={project.status.label} {...statusChipProps(project.status)} />
             )}
           </div>
           <Typography color='text.secondary'>
-            {project ? `${project.project_code} · ${project.client.company_name}` : dictionary.common.loading}
+            {project ? project.project_code : dictionary.common.loading}
           </Typography>
         </div>
-        <div className='flex items-center gap-1'>
-          {canUpdate && project && (
-            <Button
-              size='small'
-              variant='tonal'
-              startIcon={<i className='tabler-edit' />}
-              onClick={() => onEdit(project)}
-            >
-              {dictionary.actions.edit}
-            </Button>
-          )}
+        <div className='flex shrink-0 items-start'>
           <IconButton onClick={onClose} disabled={working}>
             <i className='tabler-x' />
           </IconButton>
         </div>
       </DialogTitle>
-      <DialogContent dividers className='min-bs-[620px]'>
+      <DialogContent dividers className='min-bs-[620px] bg-backgroundDefault/40 px-3 py-4 sm:px-6 sm:py-5'>
         {loading ? (
           <DetailSkeleton rows={6} />
         ) : error ? (
           <Alert severity='error'>{error}</Alert>
         ) : project ? (
           <div className='flex flex-col gap-5'>
-            <Tabs value={tab} onChange={(_, value) => setTab(value)} variant='scrollable' scrollButtons='auto'>
+            <div className='flex items-start justify-between gap-3 rounded-2xl border border-divider/70 bg-backgroundPaper p-4 shadow-sm sm:p-5'>
+              <div className='flex min-is-0 flex-1 items-center gap-3'>
+                <span className='flex size-[72px] shrink-0 items-center justify-center rounded-2xl bg-primaryLighter text-3xl text-primary'>
+                  <i className='tabler-briefcase' />
+                </span>
+                <div className='min-is-0'>
+                  <Typography variant='h5' className='truncate font-semibold sm:text-2xl'>
+                    {project.title}
+                  </Typography>
+                  <Typography variant='body2' color='text.secondary' className='mt-0.5 truncate'>
+                    {project.project_code} · {project.client.company_name}
+                  </Typography>
+                  <div className='mt-2 flex flex-wrap gap-2'>
+                    <Chip size='small' variant='tonal' label={project.status.label} {...statusChipProps(project.status)} />
+                    <Chip size='small' variant='tonal' color='primary' label={project.priority.label} />
+                  </div>
+                </div>
+              </div>
+              {canUpdate && (
+                <div className='flex shrink-0 items-start'>
+                  <Button
+                    size='small'
+                    variant='tonal'
+                    startIcon={<i className='tabler-edit' />}
+                    onClick={() => onEdit(project)}
+                    className='!min-h-9 !px-3 !py-1.5 text-xs sm:!min-h-10 sm:!px-4 sm:text-sm'
+                  >
+                    {dictionary.actions.edit}
+                  </Button>
+                </div>
+              )}
+            </div>
+            <Tabs
+              value={tab}
+              onChange={(_, value) => setTab(value)}
+              variant='scrollable'
+              scrollButtons='auto'
+              allowScrollButtonsMobile
+              className='rounded-xl border border-divider/70 bg-backgroundPaper px-1'
+              sx={{ minHeight: 48, '& .MuiTab-root': { minHeight: 48, minWidth: 'auto', px: { xs: 1.25, sm: 2 } } }}
+            >
               <Tab value='overview'
                 icon={<i className='tabler-layout-dashboard' />}
                 iconPosition='start'
@@ -379,7 +417,7 @@ const ProjectDetailModal = ({
             </Tabs>
             {tab === 'overview' && (
               <div className='grid grid-cols-1 gap-4 lg:grid-cols-2'>
-                <Card className='bg-actionHover shadow-none'>
+                <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
                   <CardContent>
                     <Typography variant='h6' className='mb-4'>
                       {dictionary.detail.scope}
@@ -398,7 +436,7 @@ const ProjectDetailModal = ({
                     </div>
                   </CardContent>
                 </Card>
-                <Card className='bg-actionHover shadow-none'>
+                <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
                   <CardContent>
                     <Typography variant='h6' className='mb-4'>
                       {dictionary.detail.timeline}
@@ -415,7 +453,7 @@ const ProjectDetailModal = ({
                     <LinearProgress variant='determinate' value={project.progress} className='mt-5 bs-2 rounded' />
                   </CardContent>
                 </Card>
-                <Card className='bg-actionHover shadow-none lg:col-span-2'>
+                <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm lg:col-span-2'>
                   <CardContent>
                     <Typography variant='h6' className='mb-4'>
                       {dictionary.detail.financial}
@@ -441,13 +479,18 @@ const ProjectDetailModal = ({
             {tab === 'members' && detailPermissions.members && (
               <div className='flex flex-col gap-4'>
                 {canManageMembers && (
-                  <Card className='bg-actionHover shadow-none'>
+                  <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
                     <CardContent className='grid grid-cols-1 items-end gap-3 md:grid-cols-[1fr_1fr_auto]'>
                       <CustomTextField
                         select
                         label={dictionary.fields.member}
                         value={staffId}
-                        onChange={event => setStaffId(event.target.value)}
+                        onChange={event => {
+                          const selectedStaff = eligibleStaff.find(staff => staff.id === event.target.value)
+
+                          setStaffId(event.target.value)
+                          setRole(selectedStaff?.position || '')
+                        }}
                       >
                         {eligibleStaff.map(staff => (
                           <MenuItem key={staff.id} value={staff.id}>
@@ -476,7 +519,7 @@ const ProjectDetailModal = ({
                 ) : (
                   <div className='grid grid-cols-1 gap-3 md:grid-cols-2'>
                     {project.members.map(member => (
-                      <Card key={member.id} className='bg-actionHover shadow-none'>
+                      <Card key={member.id} className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
                         <CardContent className='flex items-center gap-3'>
                           <UserAvatar user={member.staff} size={40} />
                           <div className='min-is-0 grow'>
@@ -506,14 +549,14 @@ const ProjectDetailModal = ({
               </div>
             )}
             {tab === 'tasks' && detailPermissions.tasks && (
-              <div className='rounded-xl bg-actionHover p-4'>
+              <div className='rounded-2xl border border-divider/70 bg-backgroundPaper p-4 shadow-sm'>
                 <TasksView locale={locale} dictionary={taskDictionary} {...taskPermissions} fixedProjectId={project.id} embedded />
               </div>
             )}
             {tab === 'contract' && detailPermissions.contract && (
               <div className='flex flex-col gap-4'>
                 {canManageContract && (
-                  <Card className='bg-actionHover shadow-none'>
+                  <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
                     <CardContent className='flex flex-col items-end gap-3 sm:flex-row'>
                       <CustomTextField
                         select
@@ -542,7 +585,7 @@ const ProjectDetailModal = ({
                 {!project.contract ? (
                   <EmptyPanel icon='tabler-file-off' text={dictionary.detail.noContract} />
                 ) : (
-                  <Card className='bg-actionHover shadow-none'>
+                  <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
                     <CardContent>
                       <div className='mb-4 flex items-center gap-3'>
                         <span className='flex size-10 items-center justify-center rounded bg-primaryLighter text-primary'>
@@ -572,7 +615,7 @@ const ProjectDetailModal = ({
             )}
             {tab === 'timesheets' && detailPermissions.timesheets && (
               <div className='flex flex-col gap-4'>
-                <Card className='bg-actionHover shadow-none'>
+                <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
                   <CardContent>
                     <div className='flex flex-wrap items-center justify-between gap-3'>
                       <div>
@@ -608,7 +651,7 @@ const ProjectDetailModal = ({
               <div className='flex flex-col gap-4'>
                 <div className='grid grid-cols-1 gap-4 sm:grid-cols-3'>
                   {financeCards.map(([label, value, colorClass]) => (
-                    <Card key={label} className='bg-actionHover shadow-none'>
+                    <Card key={label} className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
                       <CardContent>
                         <Typography color='text.secondary'>{label}</Typography>
                         <Typography variant='h5' className={`mt-1 ${colorClass}`}>
