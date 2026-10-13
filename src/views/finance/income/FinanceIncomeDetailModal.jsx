@@ -122,6 +122,7 @@ const FinanceIncomeDetailModal = ({
         <div className='flex items-center gap-1'>
           {canUpdate && income && (
             <Button
+              className='detail-dialog-action'
               size='small'
               variant='tonal'
               startIcon={<i className='tabler-edit' />}

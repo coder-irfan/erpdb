@@ -67,7 +67,7 @@ const InventoryDetailDialog = ({ item, open, locale, dictionary, canViewMovement
       </div>
       {canUpdate && (
         <DialogActions className='mt-2 p-4'>
-          <Button variant='contained' startIcon={<i className='tabler-edit' />} onClick={() => onEdit(item)}>
+          <Button className='detail-dialog-action' variant='contained' startIcon={<i className='tabler-edit' />} onClick={() => onEdit(item)}>
             {dictionary.actions.edit}
           </Button>
         </DialogActions>

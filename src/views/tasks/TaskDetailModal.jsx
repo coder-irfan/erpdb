@@ -123,7 +123,7 @@ const TaskDetailModal = ({
             </Button>
           )}
           {canUpdate && task && (
-            <Button size='small' variant='tonal' startIcon={<i className='tabler-edit' />} onClick={() => onEdit(task)}>
+            <Button className='detail-dialog-action' size='small' variant='tonal' startIcon={<i className='tabler-edit' />} onClick={() => onEdit(task)}>
               {dictionary.actions.edit}
             </Button>
           )}

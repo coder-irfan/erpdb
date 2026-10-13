@@ -1286,6 +1286,11 @@ table td {
     min-block-size: 44px;
   }
 
+  .detail-dialog-action.MuiButton-root {
+    min-block-size: 34px !important;
+    padding-block: 0.25rem !important;
+  }
+
   .MuiDrawer-paper form [class*='grid-cols-2'],
   .MuiDrawer-paper form [class*='grid-cols-3'],
   .MuiDrawer-paper form [class*='grid-cols-4'],

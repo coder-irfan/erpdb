@@ -26,7 +26,7 @@ const ResponsiveDetailTabs = ({ value, onChange, tabs, ariaLabel = 'More detail 
             variant={tab.value === value ? 'contained' : 'text'}
             color={tab.value === value ? 'primary' : 'secondary'}
             startIcon={tab.icon}
-            className='min-is-0 flex-1 !px-2 !py-1.5'
+            className='min-is-0 flex-1 !min-h-8 !px-2 !py-1'
             onClick={() => onChange(tab.value)}
           >
             <span className='truncate'>{tab.label}</span>
@@ -39,7 +39,7 @@ const ResponsiveDetailTabs = ({ value, onChange, tabs, ariaLabel = 'More detail 
             color={selectedSecondary ? 'primary' : 'default'}
             aria-label={ariaLabel}
             onClick={event => setMoreAnchor(event.currentTarget)}
-            className='shrink-0 border border-divider/70 bg-backgroundPaper'
+            className='!size-8 shrink-0 border border-divider/70 bg-backgroundPaper'
           >
             <i className='tabler-dots' />
           </IconButton>
@@ -68,8 +68,8 @@ const ResponsiveDetailTabs = ({ value, onChange, tabs, ariaLabel = 'More detail 
       className='hidden rounded-xl border border-divider/70 bg-backgroundPaper px-1.5 md:flex md:px-2'
       sx={{
         minHeight: 48,
-        '& .MuiTabs-flexContainer': { justifyContent: 'space-evenly', gap: 1, width: '100%' },
-        '& .MuiTab-root': { minHeight: 48, minWidth: 'auto', px: 2 }
+        '& .MuiTabs-flexContainer': { justifyContent: 'flex-start', gap: 1 },
+        '& .MuiTab-root': { minHeight: 48, minWidth: 'auto', px: 2.25 }
       }}
     >
       {tabs.map(tab => (

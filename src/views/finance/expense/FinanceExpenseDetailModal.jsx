@@ -108,6 +108,7 @@ const FinanceExpenseDetailModal = ({
           )}
           {canUpdate && expense && !['APPROVED', 'PAID'].includes(expense.approval_status) && (
             <Button
+              className='detail-dialog-action'
               size='small'
               variant='tonal'
               startIcon={<i className='tabler-edit' />}

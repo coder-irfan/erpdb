@@ -99,6 +99,7 @@ const StaffContractDetailDialog = ({ contract, open, locale, dictionary, onClose
             {onEdit && (
               <div className='flex shrink-0 items-start'>
                 <Button
+                  className='detail-dialog-action'
                   size='small'
                   variant='tonal'
                   startIcon={<i className='tabler-edit' />}

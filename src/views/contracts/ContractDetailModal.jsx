@@ -178,11 +178,12 @@ const ContractDetailModal = ({
               </div>
               {canUpdate && (
                 <div className='flex shrink-0 items-start'>
-                  <Button
-                    size='small'
-                    variant='tonal'
+                    <Button
+                      size='small'
+                      variant='tonal'
                     startIcon={<i className='tabler-edit' />}
-                    onClick={() => onEdit(contract)}
+                      onClick={() => onEdit(contract)}
+                      className='detail-dialog-action'
                   >
                     {dictionary.actions.edit}
                   </Button>

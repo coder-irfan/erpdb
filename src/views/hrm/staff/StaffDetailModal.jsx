@@ -182,7 +182,7 @@ const StaffDetailModal = ({
                     variant='tonal'
                     startIcon={<i className='tabler-trash' />}
                     onClick={() => onDelete?.(staff)}
-                    className='!min-h-9 !px-3 !py-1.5 text-xs sm:!min-h-10 sm:!px-4 sm:text-sm'
+                    className='detail-dialog-action !min-h-9 !px-3 !py-1.5 text-xs sm:!min-h-10 sm:!px-4 sm:text-sm'
                   >
                     {dictionary.actions.delete || 'Delete'}
                   </Button>
