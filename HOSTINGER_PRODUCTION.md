@@ -35,6 +35,23 @@ Create a new empty database in hPanel, then import `artifacts/hostinger-initial.
 
 Set the deployed application's `DATABASE_URL` to the Hostinger MariaDB connection string, then install dependencies, run `pnpm build`, and start with `pnpm start`. Do not run seed or migration commands during deployment.
 
+### Server Actions deployment safety
+
+This application uses Next.js Server Actions for operations such as approving, rejecting, and paying an expense. A browser page from an old release cannot call an action from a newer server release; Next.js reports this as `Server Action "..." was not found`.
+
+Set these production environment variables in Hostinger before building and keep them available when starting the app:
+
+```env
+# Generate once with: openssl rand -base64 32
+# Keep this secret and unchanged across releases and all app instances.
+NEXT_SERVER_ACTIONS_ENCRYPTION_KEY=<stable-secret>
+
+# Set a new unique value for every release, such as the Git commit SHA or release timestamp.
+DEPLOYMENT_VERSION=2026-10-13-1
+```
+
+For every release, use this order: stop the old Node process, install the new code, run `pnpm build` with the new `DEPLOYMENT_VERSION`, then start one fresh `pnpm start` process. Do not leave an old process serving the previous `.next` build. After this configuration is deployed, a page left open during a release is hard-refreshed instead of sending an unknown Server Action ID.
+
 ## Future schema changes
 
 Until the legacy migration history is deliberately rebuilt on a separate branch and reviewed, treat each schema change as a controlled SQL-baseline release: validate it on a new clean staging database, export it, and import it through the approved change process. Do not mark the legacy migrations as applied and do not create replacement SQL for the missing migration from inference.

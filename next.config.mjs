@@ -1,6 +1,11 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   basePath: process.env.BASEPATH,
+
+  // Prevent a browser holding an older deployment from invoking a Server Action
+  // that no longer exists after a Hostinger release. Set DEPLOYMENT_VERSION to a
+  // new, unique value for every production deployment.
+  deploymentId: process.env.DEPLOYMENT_VERSION,
   env: {
     NEXT_PUBLIC_BASE_PATH: process.env.BASEPATH || ''
   },
