@@ -120,7 +120,7 @@ const FinanceIncomeDetailModal = ({ open, incomeId, locale, baseCurrency, dictio
                     <span className='flex size-10 items-center justify-center rounded bg-primaryLighter text-primary'><i className='tabler-cash text-xl' /></span>
                     <Typography variant='h6'>{dictionary.detail.financial}</Typography>
                   </div>
-                  <div className='grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3'>
+                  <div className='grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 [&>div]:rounded-xl [&>div]:border [&>div]:border-divider/70 [&>div]:bg-actionHover/60 [&>div]:p-3'>
                     <DetailItem label={dictionary.fields.totalAmount} value={<DualCurrencyAmount showConversion amount={income.total_amount} amountBase={income.amount_base} currency={income.currency} exchangeRate={income.exchange_rate} locale={locale} primaryClassName='font-semibold text-primary' />} />
                     <DetailItem label={dictionary.fields.paidAmount} value={<DualCurrencyAmount showConversion amount={income.paid_amount} currency={income.currency} exchangeRate={income.exchange_rate} locale={locale} primaryClassName='font-semibold text-success' />} />
                     <DetailItem label={dictionary.fields.remainingAmount} value={<DualCurrencyAmount showConversion amount={income.remind_amount} currency={income.currency} exchangeRate={income.exchange_rate} locale={locale} primaryClassName='font-semibold text-error' />} />
