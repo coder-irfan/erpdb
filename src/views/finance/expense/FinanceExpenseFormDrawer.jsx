@@ -215,11 +215,6 @@ const FinanceExpenseFormDrawer = ({ open, expense, options, locale, dictionary, 
               item => `${item.project_code} · ${item.title}`
             )}
           </div>
-          {field('details', dictionary.fields.details, {
-            className: 'form-field-full',
-            multiline: true,
-            minRows: 3
-          })}
 
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             {field('vendor_payee', dictionary.fields.vendorPayee)}
@@ -231,6 +226,13 @@ const FinanceExpenseFormDrawer = ({ open, expense, options, locale, dictionary, 
             )}
             {field('quantity', dictionary.fields.quantity, { type: 'number', inputProps: { min: 1, step: 1 } })}
           </div>
+
+          {field('details', dictionary.fields.details, {
+            className: 'form-field-full',
+            multiline: true,
+            minRows: 3
+          })}
+
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             {field('unit_price', dictionary.fields.unitPrice, { type: 'number', inputProps: { min: 0, step: '0.01' } })}
             <Controller
