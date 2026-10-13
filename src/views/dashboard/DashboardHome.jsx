@@ -469,7 +469,7 @@ const ContractExpiryCard = ({ items, dictionary, locale, formatters }) => (
             key={item.id}
             icon='tabler-file-time'
             color='error'
-            title={item.client.company_name}
+            title={item.clientName || item.title}
             subtitle={`${item.contract_number} · ${item.title}`}
             value={formatters.date(item.endDate)}
           />

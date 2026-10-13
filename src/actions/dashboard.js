@@ -394,6 +394,7 @@ const loadUrgentActions = async ({ capabilities, today }) => {
             end_date: true,
             amount_base: true,
             client: { select: { company_name: true } },
+            vendor: { select: { company_name: true, contact_name: true } },
             status: { select: { label: true, value: true, color_code: true } }
           }
         })
@@ -417,7 +418,7 @@ const loadUrgentActions = async ({ capabilities, today }) => {
       title: row.title,
       endDate: iso(row.end_date),
       amountBase: round(row.amount_base),
-      client: row.client,
+      clientName: row.client?.company_name || row.vendor?.company_name || row.vendor?.contact_name || row.title,
       status: row.status
     }))
   }
