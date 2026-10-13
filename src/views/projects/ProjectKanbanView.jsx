@@ -83,7 +83,9 @@ const ProjectKanbanView = ({ data, locale, dictionary, canUpdate, canChangeStatu
                         <div className='min-is-0'>
                           <Chip size='small' variant='tonal' color='primary' label={project.project_code} />
                           <Typography className='mt-2 line-clamp-2 font-semibold'>{project.title}</Typography>
-                          <Typography variant='caption' color='text.secondary' className='block truncate'>{project.client.company_name}</Typography>
+                          <Typography variant='caption' color='text.secondary' className='block truncate'>
+                            {project.client?.company_name || dictionary.common.notAvailable}
+                          </Typography>
                         </div>
                         <div onClick={event => event.stopPropagation()}>
                           <EntityActionsMenu

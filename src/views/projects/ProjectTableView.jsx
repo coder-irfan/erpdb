@@ -58,6 +58,8 @@ const timelineRemainingLabel = (project, dictionary) => {
   return dictionary.common.daysRemaining.replace('{days}', days)
 }
 
+const projectClientName = (project, dictionary) => project.client?.company_name || dictionary.common.notAvailable
+
 const ProjectTableView = ({
   data,
   loading,
@@ -135,7 +137,7 @@ const ProjectTableView = ({
         )}
         renderMobileActions={renderActions}
         mobileMetadata={[
-          { id: 'client', label: dictionary.table.client, render: project => project.client.company_name },
+          { id: 'client', label: dictionary.table.client, render: project => projectClientName(project, dictionary) },
           {
             id: 'team',
             label: dictionary.table.team,
@@ -229,7 +231,7 @@ const ProjectTableView = ({
                     </td>
                     <td>
                       <Typography variant='body2' className='min-is-[150px] whitespace-nowrap font-medium'>
-                        {project.client.company_name}
+                        {projectClientName(project, dictionary)}
                       </Typography>
                     </td>
                     <td>

@@ -365,7 +365,7 @@ const ProjectDetailModal = ({
                     {project.title}
                   </Typography>
                   <Typography variant='body2' color='text.secondary' className='mt-0.5 truncate'>
-                    {project.project_code} · {project.client.company_name}
+                    {project.project_code} · {project.client?.company_name || dictionary.common.notAvailable}
                   </Typography>
                   <div className='mt-2 flex flex-wrap gap-2'>
                     <Chip size='small' variant='tonal' label={project.status.label} {...statusChipProps(project.status)} />
@@ -432,7 +432,7 @@ const ProjectDetailModal = ({
                       <Item label={dictionary.fields.area} value={project.project_area} />
                       <Item label={dictionary.fields.sponsor} value={project.project_sponsor} />
                       <Item label={dictionary.fields.manager} value={project.project_manager?.full_name} />
-                      <Item label={dictionary.fields.client} value={project.client.company_name} />
+                      <Item label={dictionary.fields.client} value={project.client?.company_name || dictionary.common.notAvailable} />
                     </div>
                   </CardContent>
                 </Card>
