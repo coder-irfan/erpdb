@@ -9,6 +9,7 @@ import UserAvatar from '@/components/common/UserAvatar'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import DashboardTablePagination from '@/components/table/DashboardTablePagination'
 import EntityActionsMenu from '@/components/table/EntityActionsMenu'
+import TableDateRange from '@/components/table/TableDateRange'
 import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 import TableSkeletonRows from '@/components/table/TableSkeletonRows'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
@@ -146,8 +147,7 @@ const ProjectTableView = ({
           {
             id: 'timeline',
             label: dictionary.table.timeline,
-            render: project =>
-              `${formatDisplayDate(project.start_date, locale)} — ${formatDisplayDate(project.end_date, locale)}`
+            render: project => <TableDateRange start={formatDisplayDate(project.start_date, locale)} end={formatDisplayDate(project.end_date, locale)} />
           },
           {
             id: 'hours',
@@ -275,10 +275,11 @@ const ProjectTableView = ({
                     <td>
                       <Tooltip title={timelineRemainingLabel(project, dictionary)}>
                         <div className='min-is-[185px] cursor-default'>
-                          <Typography variant='body2' className='whitespace-nowrap'>
-                            {formatDisplayDate(project.start_date, locale)} {' \u2192 '}{' '}
-                            {formatDisplayDate(project.end_date, locale)}
-                          </Typography>
+                          <TableDateRange
+                            start={formatDisplayDate(project.start_date, locale)}
+                            end={formatDisplayDate(project.end_date, locale)}
+                            className='text-sm'
+                          />
                           {project.is_overdue ? (
                             <Chip
                               size='small'

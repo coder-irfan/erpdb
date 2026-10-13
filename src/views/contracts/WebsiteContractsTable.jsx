@@ -9,6 +9,7 @@ import Typography from '@mui/material/Typography'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import DashboardTablePagination from '@/components/table/DashboardTablePagination'
 import EntityActionsMenu from '@/components/table/EntityActionsMenu'
+import TableDateRange from '@/components/table/TableDateRange'
 import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 import TableSkeletonRows from '@/components/table/TableSkeletonRows'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
@@ -126,7 +127,7 @@ const WebsiteContractsTable = ({
           {
             id: 'term',
             label: w.term || 'Term',
-            render: row => `${formatDisplayDate(row.start_date, locale)} — ${formatDisplayDate(row.end_date, locale)}`
+            render: row => <TableDateRange start={formatDisplayDate(row.start_date, locale)} end={formatDisplayDate(row.end_date, locale)} />
           },
           ...(variant === 'website'
             ? [{ id: 'domain', label: w.domain || 'Domain', render: row => parseMetadata(row.service_metadata).domain || '—' }]
@@ -250,9 +251,11 @@ const WebsiteContractsTable = ({
                       <td>
                         <Tooltip title={expirationLabel}>
                           <div className='inline-flex items-center gap-2'>
-                            <Typography variant='caption' className='whitespace-nowrap font-medium text-textPrimary'>
-                              {formatDisplayDate(contract.start_date, locale)} {' -> '} {formatDisplayDate(contract.end_date, locale)}
-                            </Typography>
+                            <TableDateRange
+                              start={formatDisplayDate(contract.start_date, locale)}
+                              end={formatDisplayDate(contract.end_date, locale)}
+                              className='text-xs font-medium text-textPrimary'
+                            />
                             {expirationColor && (
                               <Chip size='small' variant='tonal' color={expirationColor} label={expirationLabel} />
                             )}

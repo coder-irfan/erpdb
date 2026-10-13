@@ -6,6 +6,7 @@ import Typography from '@mui/material/Typography'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import DashboardTablePagination from '@/components/table/DashboardTablePagination'
 import EntityActionsMenu from '@/components/table/EntityActionsMenu'
+import TableDateRange from '@/components/table/TableDateRange'
 import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 import TableSkeletonRows from '@/components/table/TableSkeletonRows'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
@@ -178,7 +179,7 @@ const InvoiceTableView = ({
           {
             id: 'issue-due',
             label: dictionary.table.issueDue,
-            render: invoice => `${formatDisplayDate(invoice.issued_date, locale)} -> ${formatDisplayDate(invoice.due_date, locale)}`
+            render: invoice => <TableDateRange start={formatDisplayDate(invoice.issued_date, locale)} end={formatDisplayDate(invoice.due_date, locale)} />
           },
           {
             id: 'amount',
@@ -266,9 +267,11 @@ const InvoiceTableView = ({
                       </td>
                       <td>
                         <div className='min-is-[240px]'>
-                          <Typography variant='body2' className={`whitespace-nowrap ${invoice.is_overdue ? 'font-semibold text-error' : ''}`}>
-                            {formatDisplayDate(invoice.issued_date, locale)} {' -> '} {formatDisplayDate(invoice.due_date, locale)}
-                          </Typography>
+                          <TableDateRange
+                            start={formatDisplayDate(invoice.issued_date, locale)}
+                            end={formatDisplayDate(invoice.due_date, locale)}
+                            className={`text-sm ${invoice.is_overdue ? 'font-semibold text-error' : ''}`}
+                          />
                         </div>
                       </td>
                       <td className='text-end'>

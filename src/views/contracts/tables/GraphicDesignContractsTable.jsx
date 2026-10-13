@@ -8,6 +8,7 @@ import Typography from '@mui/material/Typography'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import DashboardTablePagination from '@/components/table/DashboardTablePagination'
 import EntityActionsMenu from '@/components/table/EntityActionsMenu'
+import TableDateRange from '@/components/table/TableDateRange'
 import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 import TableSkeletonRows from '@/components/table/TableSkeletonRows'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
@@ -101,7 +102,7 @@ const GraphicDesignContractsTable = ({
                 <td><div className='flex max-w-[220px] flex-wrap gap-1'>{metadata.designItems.slice(0, 1).map((item, index) => <Chip key={`${item.deliverableId}-${index}`} size='small' variant='tonal' color='secondary' label={`${item.quantity}× ${deliverableLabels[item.deliverableId] || g.deliverable}`} />)}{metadata.designItems.length > 1 && <Chip size='small' variant='tonal' label={`+${metadata.designItems.length - 1}`} />}</div></td>
                 <td><div className='flex flex-wrap gap-1'>{metadata.designTools.length ? metadata.designTools.slice(0, 3).map(tool => <Tooltip key={tool} title={tool}><span className='flex size-7 items-center justify-center rounded bg-actionHover'><Icon icon={DESIGN_TOOL_ICONS[tool] || 'tabler:palette'} className='text-lg' /></span></Tooltip>) : '—'}{metadata.designTools.length > 3 && <Tooltip title={metadata.designTools.slice(3).join(', ')}><span className='flex size-7 items-center justify-center rounded bg-primaryLighter text-xs font-semibold text-primary'>+{metadata.designTools.length - 3}</span></Tooltip>}</div></td>
                 <td className='text-end'><DualCurrencyAmount amount={contract.total_amount} amountBase={contract.amount_base} currency={contract.currency} exchangeRate={contract.exchange_rate} locale={locale} className='items-end' /></td>
-                <td><Tooltip title={expirationLabel}><div className='inline-flex items-center gap-2'><Typography variant='caption' className='whitespace-nowrap font-medium text-textPrimary'>{formatDisplayDate(contract.start_date, locale)} {' -> '} {formatDisplayDate(contract.end_date, locale)}</Typography>{expirationColor && <Chip size='small' variant='tonal' color={expirationColor} label={expirationLabel} />}</div></Tooltip></td>
+                <td><Tooltip title={expirationLabel}><div className='inline-flex items-center gap-2'><TableDateRange start={formatDisplayDate(contract.start_date, locale)} end={formatDisplayDate(contract.end_date, locale)} className='text-xs font-medium text-textPrimary' />{expirationColor && <Chip size='small' variant='tonal' color={expirationColor} label={expirationLabel} />}</div></Tooltip></td>
                 <td><Chip size='small' variant='tonal' color={colors[contract.status.value] || 'default'} label={contract.status.label} /></td>
                 <td className='text-end'>{actions(contract)}</td>
               </tr>

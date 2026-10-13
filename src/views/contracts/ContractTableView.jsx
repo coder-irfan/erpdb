@@ -7,6 +7,7 @@ import Typography from '@mui/material/Typography'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import DashboardTablePagination from '@/components/table/DashboardTablePagination'
 import EntityActionsMenu from '@/components/table/EntityActionsMenu'
+import TableDateRange from '@/components/table/TableDateRange'
 import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 import TableSkeletonRows from '@/components/table/TableSkeletonRows'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
@@ -125,8 +126,7 @@ const ContractTableView = ({
           {
             id: 'duration',
             label: dictionary.table.serviceDuration,
-            render: contract =>
-              `${formatDisplayDate(contract.start_date, locale)} — ${formatDisplayDate(contract.end_date, locale)}`
+            render: contract => <TableDateRange start={formatDisplayDate(contract.start_date, locale)} end={formatDisplayDate(contract.end_date, locale)} />
           },
           {
             id: 'remaining',
@@ -229,10 +229,11 @@ const ContractTableView = ({
                       </td>
                       <td>
                         <div className='min-is-[170px]'>
-                          <Typography variant='body2' className='whitespace-nowrap'>
-                            {formatDisplayDate(contract.start_date, locale)} {' -> '}{' '}
-                            {formatDisplayDate(contract.end_date, locale)}
-                          </Typography>
+                          <TableDateRange
+                            start={formatDisplayDate(contract.start_date, locale)}
+                            end={formatDisplayDate(contract.end_date, locale)}
+                            className='text-sm'
+                          />
                           <Chip
                             size='small'
                             variant='tonal'

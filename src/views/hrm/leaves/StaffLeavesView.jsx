@@ -16,6 +16,7 @@ import UserAvatar from '@/components/common/UserAvatar'
 import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
 import DashboardTablePagination from '@/components/table/DashboardTablePagination'
 import EntityActionsMenu from '@/components/table/EntityActionsMenu'
+import TableDateRange from '@/components/table/TableDateRange'
 import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 import TableFiltersPopover from '@/components/table/TableFiltersPopover'
 import TableSkeletonRows from '@/components/table/TableSkeletonRows'
@@ -421,7 +422,7 @@ const StaffLeavesView = ({ locale, dictionary }) => {
             {
               id: 'duration',
               label: dictionary.table.duration,
-              render: leave => `${formatDate(leave.start_date, locale)} - ${formatDate(leave.end_date, locale)}`
+              render: leave => <TableDateRange start={formatDate(leave.start_date, locale)} end={formatDate(leave.end_date, locale)} />
             },
             {
               id: 'approved-by',
@@ -484,9 +485,11 @@ const StaffLeavesView = ({ locale, dictionary }) => {
                       <td>
                         <div className='min-is-[190px]'>
                           <Tooltip title={dictionary.table.days.replace('{count}', leave.total_days)}>
-                            <Typography color='text.primary' className='w-fit cursor-default'>
-                              {formatDate(leave.start_date, locale)} {' \u2192 '} {formatDate(leave.end_date, locale)}
-                            </Typography>
+                            <TableDateRange
+                              start={formatDate(leave.start_date, locale)}
+                              end={formatDate(leave.end_date, locale)}
+                              className='w-fit cursor-default text-textPrimary'
+                            />
                           </Tooltip>
                         </div>
                       </td>

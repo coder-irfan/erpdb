@@ -7,6 +7,7 @@ import Typography from '@mui/material/Typography'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import DashboardTablePagination from '@/components/table/DashboardTablePagination'
 import EntityActionsMenu from '@/components/table/EntityActionsMenu'
+import TableDateRange from '@/components/table/TableDateRange'
 import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 import TableSkeletonRows from '@/components/table/TableSkeletonRows'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
@@ -137,7 +138,7 @@ const OthersContractTableView = ({
               return (
                 <div className='flex flex-wrap items-center justify-end gap-2 text-end'>
                   <Tooltip title={remainingLabel}>
-                    <span>{toDateInputValue(contract.start_date)} {' \u2192 '} {toDateInputValue(contract.end_date)}</span>
+                    <TableDateRange start={toDateInputValue(contract.start_date)} end={toDateInputValue(contract.end_date)} />
                   </Tooltip>
                   {remaining && <Chip size='small' variant='tonal' color={remaining.color} label={remainingLabel} />}
                 </div>
@@ -244,9 +245,11 @@ const OthersContractTableView = ({
                       <td>
                         <div className='min-is-[190px]'>
                           <Tooltip title={remainingLabel}>
-                            <Typography variant='body2' className='whitespace-nowrap font-medium'>
-                              {toDateInputValue(contract.start_date)} {' \u2192 '} {toDateInputValue(contract.end_date)}
-                            </Typography>
+                            <TableDateRange
+                              start={toDateInputValue(contract.start_date)}
+                              end={toDateInputValue(contract.end_date)}
+                              className='text-sm font-medium'
+                            />
                           </Tooltip>
                           {remaining && (
                             <Chip

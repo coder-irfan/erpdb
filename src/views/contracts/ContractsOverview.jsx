@@ -16,6 +16,7 @@ import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import DashboardTablePagination from '@/components/table/DashboardTablePagination'
 import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 import TableFiltersPopover from '@/components/table/TableFiltersPopover'
+import TableDateRange from '@/components/table/TableDateRange'
 import TableSkeletonRows from '@/components/table/TableSkeletonRows'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
 import { formatDisplayDate } from '@/utils/afghanDate'
@@ -317,7 +318,7 @@ const ContractsOverview = ({ locale, dictionary, permissions }) => {
             label: dictionary.table.duration,
             render: contract => (
               <Tooltip title={remainingLabel(contract)}>
-                <span className='text-xs'>{formatDisplayDate(contract.start_date, locale)} {' -> '} {formatDisplayDate(contract.end_date, locale)}</span>
+                <TableDateRange start={formatDisplayDate(contract.start_date, locale)} end={formatDisplayDate(contract.end_date, locale)} className='text-xs' />
               </Tooltip>
               )
             },
@@ -390,9 +391,11 @@ const ContractsOverview = ({ locale, dictionary, permissions }) => {
                         <td><Chip size='small' variant='tonal' color={serviceColor(service)} label={service?.label || '-'} /></td>
                         <td className='whitespace-nowrap'>
                           <Tooltip title={remainingLabel(contract)}>
-                            <Typography variant='body2' className='text-xs'>
-                              {formatDisplayDate(contract.start_date, locale)} {' -> '} {formatDisplayDate(contract.end_date, locale)}
-                            </Typography>
+                            <TableDateRange
+                              start={formatDisplayDate(contract.start_date, locale)}
+                              end={formatDisplayDate(contract.end_date, locale)}
+                              className='text-xs'
+                            />
                           </Tooltip>
                         </td>
                         <td className='text-end'>

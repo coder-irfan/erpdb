@@ -23,6 +23,7 @@ import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
 import DashboardTablePagination from '@/components/table/DashboardTablePagination'
 import EntityActionsMenu from '@/components/table/EntityActionsMenu'
+import TableDateRange from '@/components/table/TableDateRange'
 import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 import TableFiltersPopover from '@/components/table/TableFiltersPopover'
 import NativeDateTimeInput from '@/components/inputs/NativeDateTimeInput'
@@ -107,9 +108,11 @@ const StaffContractsView = ({
   const renderContractPeriod = contract => (
     <Tooltip title={getPeriodTooltip(contract, dictionary.table)} arrow placement='top'>
       <div className='inline-flex cursor-help items-center gap-2'>
-        <Typography variant='body2' className='whitespace-nowrap'>
-          {formatDate(contract.start_date, locale)} {' -> '} {formatDate(contract.end_date, locale)}
-        </Typography>
+        <TableDateRange
+          start={formatDate(contract.start_date, locale)}
+          end={formatDate(contract.end_date, locale)}
+          className='text-sm'
+        />
         {contract.remaining_days !== null && contract.remaining_days !== undefined && contract.remaining_days <= 31 && (
           <Chip
             size='small'
