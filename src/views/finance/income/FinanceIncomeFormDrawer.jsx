@@ -24,6 +24,20 @@ import { createFinanceIncomeSchema } from '@/schemas/financeIncome'
 import { toDateInputValue } from '@/utils/contractDuration'
 import { convertToBaseCurrency, formatCurrency, toFiniteNumber } from '@/utils/formatCurrency'
 
+const editablePaymentDetails = value => {
+  if (typeof value !== 'string') return value || ''
+
+  try {
+    const parsed = JSON.parse(value)
+
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed.details || parsed.notes || ''
+  } catch {
+    // Payment details entered as plain text should remain unchanged.
+  }
+
+  return value
+}
+
 const defaultIncomeType = options =>
   options.incomeTypes.find(option => option.is_default)?.id || options.incomeTypes[0]?.id || ''
 
@@ -112,7 +126,7 @@ const FinanceIncomeFormDrawer = ({ open, income, options, locale, dictionary, on
             payment_method_id: income.payment_method_id || options.paymentMethods[0]?.id || '',
             payment_date: toDateInputValue(income.payment_date || income.created_at),
             notes: income.notes || '',
-            pay_details: income.pay_details || '',
+            pay_details: editablePaymentDetails(income.pay_details),
             remind_date: toDateInputValue(income.remind_date)
           }
         : emptyValues(options)

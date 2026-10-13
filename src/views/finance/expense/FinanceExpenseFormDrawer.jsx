@@ -27,8 +27,6 @@ import { convertToBaseCurrency, formatCurrency, toFiniteNumber } from '@/utils/f
 const defaultExpenseType = options =>
   options.expenseTypes.find(option => option.is_default)?.id || options.expenseTypes[0]?.id || ''
 
-const SectionTitle = ({ children }) => children
-
 const emptyValues = options => ({
   vendor_payee: '',
   details: '',
@@ -189,10 +187,7 @@ const FinanceExpenseFormDrawer = ({ open, expense, options, locale, dictionary, 
         </IconButton>
       </div>
       <form className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' onSubmit={handleSubmit(submit)} noValidate>
-        <FormSectionCards
-          labels={[dictionary.tabs.general, dictionary.tabs.payment]}
-        >
-          <SectionTitle>{dictionary.tabs.general}</SectionTitle>
+        <FormSectionCards labels={[dictionary.tabs.general, dictionary.tabs.payment]}>
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             <Controller
               name='expense_type_id'
@@ -227,7 +222,6 @@ const FinanceExpenseFormDrawer = ({ open, expense, options, locale, dictionary, 
             minRows: 3
           })}
 
-          <SectionTitle>{dictionary.tabs.payment}</SectionTitle>
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             {field('vendor_payee', dictionary.fields.vendorPayee)}
             {relationField(

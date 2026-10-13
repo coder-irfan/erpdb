@@ -16,73 +16,47 @@ import Typography from '@mui/material/Typography'
 import { getFinanceIncomeDetail } from '@/actions/financeIncome'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import DetailSkeleton from '@/components/dialogs/DetailSkeleton'
+import ResponsiveDetailTabs from '@/components/tabs/ResponsiveDetailTabs'
 import { formatDisplayDate } from '@/utils/afghanDate'
 import { formatCurrency } from '@/utils/formatCurrency'
 import { formatLedgerText, formatPaymentMethod } from '@/utils/ledgerDisplay'
 
 const STATUS_COLORS = { PAID: 'success', PARTIAL: 'warning', PENDING: 'error' }
 
-const InfoItem = ({ label, value, accent = '' }) => (
+const DetailItem = ({ label, value, valueClassName = '' }) => (
   <div className='min-is-0'>
-    <Typography variant='caption' color='text.secondary'>
-      {label}
-    </Typography>
-    <Typography className={`break-words ${accent}`}>{value || '—'}</Typography>
+    <Typography variant='caption' color='text.secondary' className='block font-medium'>{label}</Typography>
+    <Typography className={`mt-1 break-words font-medium ${valueClassName}`.trim()}>{value || '—'}</Typography>
   </div>
 )
 
-const RelationCard = ({ icon, title, primary, secondary, children }) => (
-  <Card className='bg-actionHover shadow-none'>
-    <CardContent className='flex h-full flex-col gap-3'>
-      <div className='flex items-center gap-3'>
-        <span className='flex size-10 shrink-0 items-center justify-center rounded bg-primaryLighter text-primary'>
-          <i className={`${icon} text-xl`} />
-        </span>
-        <div className='min-is-0'>
-          <Typography variant='caption' color='text.secondary'>
-            {title}
-          </Typography>
-          <Typography className='truncate font-medium'>{primary || '—'}</Typography>
-          {secondary && (
-            <Typography variant='caption' color='text.secondary' className='block truncate'>
-              {secondary}
-            </Typography>
-          )}
-        </div>
+const RelationCard = ({ icon, title, primary, secondary }) => (
+  <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
+    <CardContent className='flex min-h-28 items-start gap-3 p-3.5 sm:p-5'>
+      <span className='flex size-10 shrink-0 items-center justify-center rounded bg-primaryLighter text-primary'>
+        <i className={`${icon} text-xl`} />
+      </span>
+      <div className='min-is-0'>
+        <Typography variant='caption' color='text.secondary' className='font-medium'>{title}</Typography>
+        <Typography className='mt-1 truncate font-semibold'>{primary || '—'}</Typography>
+        <Typography variant='body2' color='text.secondary' className='mt-1 block truncate'>{secondary || '—'}</Typography>
       </div>
-      {children}
     </CardContent>
   </Card>
 )
 
-const ProcessingCard = ({ icon, label, children }) => (
-  <div className='rounded-lg bg-backgroundDefault/40 p-3'>
-    <div className='mb-2 flex items-center gap-2 text-textSecondary'>
-      <i className={`${icon} text-base`} />
-      <Typography variant='caption'>{label}</Typography>
-    </div>
-    {children}
-  </div>
-)
-
-const FinanceIncomeDetailModal = ({
-  open,
-  incomeId,
-  locale,
-  baseCurrency,
-  dictionary,
-  canUpdate,
-  refreshKey,
-  onClose,
-  onEdit
-}) => {
+const FinanceIncomeDetailModal = ({ open, incomeId, locale, baseCurrency, dictionary, canUpdate, refreshKey, onClose, onEdit }) => {
   const [income, setIncome] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [activeTab, setActiveTab] = useState('overview')
+
+  useEffect(() => {
+    if (open) setActiveTab('overview')
+  }, [incomeId, open])
 
   useEffect(() => {
     if (!open || !incomeId) return
-
     let active = true
 
     setLoading(true)
@@ -103,205 +77,98 @@ const FinanceIncomeDetailModal = ({
   const paymentDetails = formatLedgerText(income?.pay_details)
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth='md' slotProps={{ paper: { className: 'flex max-h-[calc(100dvh-1.5rem)] flex-col sm:max-h-[calc(100dvh-3rem)]' } }}>
-      <DialogTitle className='flex items-start justify-between gap-4'>
+    <Dialog open={open} onClose={onClose} fullWidth maxWidth='md' slotProps={{ paper: { className: 'flex max-h-[calc(100dvh-1.5rem)] flex-col rounded-2xl sm:max-h-[calc(100dvh-3rem)]' } }}>
+      <DialogTitle className='flex items-start justify-between gap-3 px-4 py-4 sm:px-6 sm:py-5'>
         <div className='min-is-0'>
-          <div className='flex flex-wrap items-center gap-2'>
-            <Typography variant='h5'>{income?.name || dictionary.detail.title}</Typography>
-            {income && (
-              <Chip
-                size='small'
-                variant='tonal'
-                color={STATUS_COLORS[income.status] || 'secondary'}
-                label={dictionary.status[income.status] || income.status}
-              />
-            )}
-          </div>
-          <Typography color='text.secondary'>{income?.income_type?.label || dictionary.common.loading}</Typography>
+          <Typography variant='h6' className='font-semibold'>{dictionary.detail.title}</Typography>
+          <Typography variant='body2' color='text.secondary' className='mt-0.5'>{dictionary.form.description}</Typography>
         </div>
-        <div className='flex items-center gap-1'>
-          {canUpdate && income && (
-            <Button
-              className='detail-dialog-action'
-              size='small'
-              variant='tonal'
-              startIcon={<i className='tabler-edit' />}
-              onClick={() => onEdit(income)}
-            >
-              {dictionary.actions.edit}
-            </Button>
-          )}
-          <IconButton onClick={onClose} aria-label={dictionary.actions.close}>
-            <i className='tabler-x' />
-          </IconButton>
-        </div>
+        <IconButton onClick={onClose} aria-label={dictionary.actions.close}><i className='tabler-x' /></IconButton>
       </DialogTitle>
-      <DialogContent dividers className='min-h-0 flex-1 overflow-y-auto overscroll-contain'>
-        {loading ? (
-          <DetailSkeleton />
-        ) : error ? (
-          <Alert severity='error'>{error}</Alert>
-        ) : income ? (
-          <div className='flex flex-col gap-5'>
-            <Card className='bg-actionHover shadow-none'>
-              <CardContent>
-                <Typography variant='h6' className='mb-4'>
-                  {dictionary.detail.financial}
-                </Typography>
-                <div className='grid grid-cols-2 gap-4 md:grid-cols-4'>
-                  <InfoItem
-                    label={dictionary.fields.totalAmount}
-                    value={
-                      <DualCurrencyAmount
-                        showConversion
-                        amount={income.total_amount}
-                        amountBase={income.amount_base}
-                        currency={income.currency}
-                        exchangeRate={income.exchange_rate}
-                        locale={locale}
-                        primaryClassName='text-primary'
-                      />
-                    }
-                  />
-                  <InfoItem
-                    label={dictionary.fields.paidAmount}
-                    value={
-                      <DualCurrencyAmount
-                        showConversion
-                        amount={income.paid_amount}
-                        currency={income.currency}
-                        exchangeRate={income.exchange_rate}
-                        locale={locale}
-                        primaryClassName='text-success'
-                      />
-                    }
-                  />
-                  <InfoItem
-                    label={dictionary.fields.remainingAmount}
-                    value={
-                      <DualCurrencyAmount
-                        showConversion
-                        amount={income.remind_amount}
-                        currency={income.currency}
-                        exchangeRate={income.exchange_rate}
-                        locale={locale}
-                        primaryClassName='text-error'
-                      />
-                    }
-                  />
-                  <InfoItem
-                    label={dictionary.fields.baseAmount}
-                    value={formatCurrency(income.amount_base, locale, baseCurrency)}
-                    accent='font-semibold'
-                  />
-                  <InfoItem
-                    label={dictionary.detail.receiver}
-                    value={income.received_by?.full_name || dictionary.common.unassigned}
-                  />
-                  <InfoItem label={dictionary.detail.exchangeRate} value={income.exchange_rate} />
-                  <InfoItem
-                    label={dictionary.fields.totalUsd}
-                    value={formatCurrency(income.total_usd, locale, 'USD')}
-                  />
-                  <InfoItem label={dictionary.fields.reminderDate} value={formatDisplayDate(income.remind_date, locale)} />
-                </div>
-              </CardContent>
-            </Card>
-
-            <div className='rounded-xl bg-actionHover p-4'>
-              <Typography variant='h6' className='mb-3'>
-                {dictionary.detail.linkedRecords}
-              </Typography>
-              <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
-                <RelationCard
-                  icon='tabler-building'
-                  title={dictionary.detail.client}
-                  primary={income.client?.company_name}
-                  secondary={
-                    income.client
-                      ? `${income.client.primary_contact_name} · ${income.client.email}`
-                      : dictionary.common.notAvailable
-                  }
-                />
-                <RelationCard
-                  icon='tabler-briefcase'
-                  title={dictionary.detail.project}
-                  primary={income.project?.title}
-                  secondary={income.project?.project_code || dictionary.common.notAvailable}
-                />
-                <RelationCard
-                  icon='tabler-file-certificate'
-                  title={dictionary.detail.contract}
-                  primary={income.contract?.title}
-                  secondary={income.contract?.contract_number || dictionary.common.notAvailable}
-                />
-                <RelationCard
-                  icon='tabler-file-invoice'
-                  title={dictionary.detail.invoice}
-                  primary={income.invoice?.invoice_number}
-                  secondary={
-                    income.invoice
-                      ? `${formatCurrency(income.invoice.amount, locale, income.invoice.currency)} · ${formatDisplayDate(income.invoice.due_date, locale)}`
-                      : dictionary.common.notAvailable
-                  }
-                />
-              </div>
-            </div>
-
-            <Card className='bg-actionHover shadow-none'>
-              <CardContent>
-                <Typography variant='h6' className='mb-4'>
-                  {dictionary.detail.processing}
-                </Typography>
-                <div className='grid grid-cols-1 gap-3 sm:grid-cols-3'>
-                  <ProcessingCard icon='tabler-credit-card' label={dictionary.fields.paymentMethod}>
-                    <Chip
-                      size='small'
-                      variant='tonal'
-                      color='primary'
-                      label={
-                        formatPaymentMethod(income.payment_method?.label || income.payment_method?.value) ||
-                        dictionary.common.notAvailable
-                      }
-                    />
-                  </ProcessingCard>
-                  <ProcessingCard icon='tabler-calendar-check' label={dictionary.fields.paymentDate}>
-                    <Typography className='font-medium'>
-                      {income.payment_date ? formatDisplayDate(income.payment_date, locale) : dictionary.common.notAvailable}
-                    </Typography>
-                  </ProcessingCard>
-                  <ProcessingCard icon='tabler-receipt' label={dictionary.detail.receiptVoucher}>
-                    <Typography className='break-words font-medium'>
-                      {income.receipt_voucher_number || dictionary.common.notAvailable}
-                    </Typography>
-                  </ProcessingCard>
-                </div>
-                <div className='mt-3'>
-                  <div className='rounded-lg border border-divider/70 bg-backgroundDefault/40 p-3'>
-                    <Typography variant='caption' color='text.secondary'>
-                      {dictionary.detail.paymentDetails}
-                    </Typography>
-                    <Typography className='mt-1 whitespace-pre-wrap'>
-                      {paymentDetails || dictionary.common.notAvailable}
-                    </Typography>
+      <DialogContent dividers className='min-h-0 flex-1 overflow-y-auto overscroll-contain bg-backgroundDefault/40 px-3 py-4 sm:px-6 sm:py-5'>
+        {loading ? <DetailSkeleton /> : error ? <Alert severity='error'>{error}</Alert> : income ? (
+          <div className='flex flex-col gap-4 sm:gap-5'>
+            <div className='flex items-start justify-between gap-3 rounded-2xl border border-divider/70 bg-backgroundPaper p-4 shadow-sm sm:p-5'>
+              <div className='flex min-is-0 flex-1 items-center gap-3'>
+                <span className='flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primaryLighter text-primary sm:size-16'><i className='tabler-cash text-3xl' /></span>
+                <div className='min-is-0'>
+                  <Typography variant='h5' className='truncate font-semibold sm:text-2xl'>{income.name}</Typography>
+                  <Typography variant='body2' color='text.secondary' className='mt-0.5 truncate'>{income.income_type?.label}</Typography>
+                  <div className='mt-2 flex flex-wrap gap-2'>
+                    <Chip size='small' variant='tonal' color={STATUS_COLORS[income.status] || 'secondary'} label={dictionary.status[income.status] || income.status} />
+                    <Chip size='small' variant='tonal' color='primary' label={income.currency} />
                   </div>
                 </div>
-                <div className='mt-3 flex flex-wrap gap-2'>
-                  <Chip
-                    size='small'
-                    variant='outlined'
-                    icon={<i className='tabler-calendar-plus' />}
-                    label={`${dictionary.detail.createdAt}: ${formatDisplayDate(income.created_at, locale)}`}
-                  />
-                  <Chip
-                    size='small'
-                    variant='outlined'
-                    icon={<i className='tabler-refresh' />}
-                    label={`${dictionary.detail.updatedAt}: ${formatDisplayDate(income.updated_at, locale)}`}
-                  />
-                </div>
-              </CardContent>
-            </Card>
+              </div>
+              {canUpdate && <Button className='detail-dialog-action !min-w-8 !px-2 [&_.MuiButton-startIcon]:!m-0 sm:!px-3 sm:[&_.MuiButton-startIcon]:mie-2' size='small' variant='tonal' aria-label={dictionary.actions.edit} startIcon={<i className='tabler-edit' />} onClick={() => onEdit(income)}><span className='hidden sm:inline'>{dictionary.actions.edit}</span></Button>}
+            </div>
+
+            <ResponsiveDetailTabs
+              value={activeTab}
+              onChange={setActiveTab}
+              tabs={[
+                { value: 'overview', icon: <i className='tabler-chart-pie' />, label: dictionary.detail.financial },
+                { value: 'relations', icon: <i className='tabler-link' />, label: dictionary.detail.linkedRecords },
+                { value: 'payment', icon: <i className='tabler-credit-card' />, label: dictionary.detail.processing }
+              ]}
+            />
+
+            {activeTab === 'overview' && (
+              <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
+                <CardContent className='p-3.5 sm:p-5'>
+                  <div className='mb-4 flex items-center gap-3'>
+                    <span className='flex size-10 items-center justify-center rounded bg-primaryLighter text-primary'><i className='tabler-cash text-xl' /></span>
+                    <Typography variant='h6'>{dictionary.detail.financial}</Typography>
+                  </div>
+                  <div className='grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3'>
+                    <DetailItem label={dictionary.fields.totalAmount} value={<DualCurrencyAmount showConversion amount={income.total_amount} amountBase={income.amount_base} currency={income.currency} exchangeRate={income.exchange_rate} locale={locale} primaryClassName='font-semibold text-primary' />} />
+                    <DetailItem label={dictionary.fields.paidAmount} value={<DualCurrencyAmount showConversion amount={income.paid_amount} currency={income.currency} exchangeRate={income.exchange_rate} locale={locale} primaryClassName='font-semibold text-success' />} />
+                    <DetailItem label={dictionary.fields.remainingAmount} value={<DualCurrencyAmount showConversion amount={income.remind_amount} currency={income.currency} exchangeRate={income.exchange_rate} locale={locale} primaryClassName='font-semibold text-error' />} />
+                    <DetailItem label={dictionary.fields.baseAmount} value={formatCurrency(income.amount_base, locale, baseCurrency)} valueClassName='text-primary' />
+                    <DetailItem label={dictionary.fields.totalUsd} value={formatCurrency(income.total_usd, locale, 'USD')} />
+                    <DetailItem label={dictionary.detail.exchangeRate} value={income.exchange_rate} />
+                    <DetailItem label={dictionary.fields.reminderDate} value={income.remind_date ? formatDisplayDate(income.remind_date, locale) : '—'} />
+                    <DetailItem label={dictionary.detail.createdAt} value={formatDisplayDate(income.created_at, locale)} />
+                    <DetailItem label={dictionary.detail.updatedAt} value={formatDisplayDate(income.updated_at, locale)} />
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {activeTab === 'relations' && (
+              <div className='grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4'>
+                <RelationCard icon='tabler-building' title={dictionary.detail.client} primary={income.client?.company_name} secondary={income.client ? `${income.client.primary_contact_name} · ${income.client.email}` : null} />
+                <RelationCard icon='tabler-briefcase' title={dictionary.detail.project} primary={income.project?.title} secondary={income.project?.project_code} />
+                <RelationCard icon='tabler-file-certificate' title={dictionary.detail.contract} primary={income.contract?.title} secondary={income.contract?.contract_number} />
+                <RelationCard icon='tabler-file-invoice' title={dictionary.detail.invoice} primary={income.invoice?.invoice_number} secondary={income.invoice ? `${formatCurrency(income.invoice.amount, locale, income.invoice.currency)} · ${formatDisplayDate(income.invoice.due_date, locale)}` : null} />
+              </div>
+            )}
+
+            {activeTab === 'payment' && (
+              <div className='flex flex-col gap-3 sm:gap-4'>
+                <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
+                  <CardContent className='p-3.5 sm:p-5'>
+                    <div className='mb-4 flex items-center gap-3'>
+                      <span className='flex size-10 items-center justify-center rounded bg-successLighter text-success'><i className='tabler-credit-card text-xl' /></span>
+                      <Typography variant='h6'>{dictionary.detail.processing}</Typography>
+                    </div>
+                    <div className='grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3'>
+                      <DetailItem label={dictionary.fields.paymentMethod} value={<Chip size='small' variant='tonal' color='primary' label={formatPaymentMethod(income.payment_method?.label || income.payment_method?.value) || '—'} />} />
+                      <DetailItem label={dictionary.fields.paymentDate} value={income.payment_date ? formatDisplayDate(income.payment_date, locale) : '—'} />
+                      <DetailItem label={dictionary.detail.receiver} value={income.received_by?.full_name || dictionary.common.unassigned} />
+                      <DetailItem label={dictionary.detail.receiptVoucher} value={income.receipt_voucher_number} />
+                    </div>
+                  </CardContent>
+                </Card>
+                <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
+                  <CardContent className='p-3.5 sm:p-5'>
+                    <Typography variant='subtitle1' className='mb-3 font-semibold'>{dictionary.detail.paymentDetails}</Typography>
+                    <Typography className='whitespace-pre-wrap text-textSecondary'>{paymentDetails || dictionary.common.notAvailable}</Typography>
+                  </CardContent>
+                </Card>
+                {income.notes && <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'><CardContent className='p-3.5 sm:p-5'><Typography variant='subtitle1' className='mb-3 font-semibold'>{dictionary.fields.notes}</Typography><Typography className='whitespace-pre-wrap text-textSecondary'>{income.notes}</Typography></CardContent></Card>}
+              </div>
+            )}
           </div>
         ) : null}
       </DialogContent>
