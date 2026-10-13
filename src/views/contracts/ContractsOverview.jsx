@@ -222,17 +222,17 @@ const ContractsOverview = ({ locale, dictionary, permissions }) => {
         variant='overview'
       />
       <Card className='border border-divider/70 shadow-sm'>
-        <CardContent className='flex flex-col items-stretch gap-4 border-be border-divider lg:flex-row lg:items-start lg:justify-between'>
+        <CardContent className='flex flex-col gap-4 border-be border-divider'>
           <div>
             <Typography variant='h5'>{dictionary.tabs.overview}</Typography>
           </div>
-          <div className='flex is-full flex-col gap-3 sm:flex-row sm:flex-wrap lg:is-auto lg:justify-end'>
+          <div className='flex w-full flex-col items-stretch gap-3 md:flex-row md:items-start md:justify-between'>
             <CustomTextField
               label={dictionary.filters.search}
               placeholder={dictionary.filters.searchPlaceholder}
               value={searchInput}
               onChange={event => setSearchInput(event.target.value)}
-              className='is-full sm:is-[320px]'
+              className='is-full md:is-[320px]'
               slotProps={{ input: { startAdornment: <i className='tabler-search' /> } }}
             />
             <TableFiltersPopover activeCount={activeFilterCount} locale={locale} onReset={clearFilters}>
