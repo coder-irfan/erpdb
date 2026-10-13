@@ -130,7 +130,7 @@ const TaskKanbanView = ({
                                   icon: 'tabler-edit',
                                   onClick: () => onEdit(task)
                                 },
-                                canLogHours && {
+                                canLogHours && task.project && {
                                   label: dictionary.actions.logHours,
                                   icon: 'tabler-clock-plus',
                                   onClick: () => onLogHours(task)

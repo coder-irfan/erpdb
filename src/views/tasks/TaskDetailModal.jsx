@@ -166,7 +166,7 @@ const TaskDetailModal = ({
                     <span className='hidden sm:inline'>{dictionary.actions.changeStatus}</span>
                   </Button>
                 )}
-                {canLogHours && (
+                {canLogHours && task.project && (
                   <Button className='detail-dialog-action !min-w-8 !px-2 [&_.MuiButton-startIcon]:!m-0 sm:!px-3 sm:[&_.MuiButton-startIcon]:mie-2' size='small' variant='tonal' aria-label={dictionary.actions.logHours} startIcon={<i className='tabler-clock-plus' />} onClick={() => onLogHours(task)}>
                     <span className='hidden sm:inline'>{dictionary.actions.logHours}</span>
                   </Button>

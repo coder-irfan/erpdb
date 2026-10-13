@@ -263,7 +263,7 @@ const validateTaskRelations = async (values, current = null) => {
   const projectId = normalizeId(values.project_id)
   const assigneeIds = uniqueIds(values.assignee_ids)
 
-  const [project, status, priority, staffCount] = await Promise.all([
+  const [project, status, priority, assigneeCount] = await Promise.all([
     projectId ? prisma.project.findUnique({ where: { id: projectId }, select: { id: true } }) : null,
     prisma.option.findFirst({
       where: {
@@ -283,13 +283,15 @@ const validateTaskRelations = async (values, current = null) => {
       select: { id: true }
     }),
     assigneeIds.length
-      ? prisma.projectmember.count({
-          where: {
-            project_id: projectId,
-            staff_id: { in: assigneeIds },
-            staff: { is: { status: { not: 'TERMINATED' } } }
-          }
-        })
+      ? projectId
+        ? prisma.projectmember.count({
+            where: {
+              project_id: projectId,
+              staff_id: { in: assigneeIds },
+              staff: { is: { status: { not: 'TERMINATED' } } }
+            }
+          })
+        : prisma.hrmstaff.count({ where: { id: { in: assigneeIds }, status: { not: 'TERMINATED' } } })
       : 0
   ])
 
@@ -298,7 +300,7 @@ const validateTaskRelations = async (values, current = null) => {
       (!projectId || project) &&
         status &&
         priority &&
-        (!projectId ? assigneeIds.length === 0 : staffCount === assigneeIds.length)
+        assigneeCount === assigneeIds.length
     ),
     status,
     assigneeIds
@@ -423,7 +425,7 @@ export const getTaskFormOptions = async (payload = {}) => {
           }
         : { id: '__NONE__' }
 
-    const [projectsWithMembers, options] = await Promise.all([
+    const [projectsWithMembers, options, staff] = await Promise.all([
       prisma.project.findMany({
         where: projectWhere,
         select: {
@@ -447,16 +449,16 @@ export const getTaskFormOptions = async (payload = {}) => {
         },
         select: { ...optionSelect, category: true },
         orderBy: [{ category: 'asc' }, { sort_order: 'asc' }, { label: 'asc' }]
+      }),
+      prisma.hrmstaff.findMany({
+        where: { status: { not: 'TERMINATED' } },
+        select: staffSelect,
+        orderBy: [{ first_name: 'asc' }, { last_name: 'asc' }],
+        take: 500
       })
     ])
 
-    const staff = [
-      ...new Map(
-        projectsWithMembers.flatMap(project =>
-          project.members.map(member => [member.staff_id, withFullName(member.staff)])
-        )
-      ).values()
-    ].sort((left, right) => left.full_name.localeCompare(right.full_name))
+    const normalizedStaff = staff.map(withFullName).sort((left, right) => left.full_name.localeCompare(right.full_name))
 
     const projects = projectsWithMembers.map(project => ({
       ...project,
@@ -467,7 +469,7 @@ export const getTaskFormOptions = async (payload = {}) => {
       success: true,
       data: {
         projects,
-        staff,
+        staff: normalizedStaff,
         statuses: options.filter(option => option.category === 'TASK_STATUS').map(option => localizeOption(option, context.translations.optionLabels.status)),
         priorities: options.filter(option => option.category === 'TASK_PRIORITY').map(option => localizeOption(option, context.translations.optionLabels.priority))
       }

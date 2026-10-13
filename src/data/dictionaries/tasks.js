@@ -71,7 +71,8 @@ const translations = {
       assignees: 'Select one or more staff',
       status: 'Select status',
       priority: 'Select priority',
-      noProjectStaff: 'No staff members are assigned to this project.'
+      noProjectStaff: 'No staff members are assigned to this project.',
+      noActiveStaff: 'No active staff members are available.'
     },
     form: {
       addTitle: 'Create Task',
@@ -287,7 +288,8 @@ const fa = {
     assignees: 'یک یا چند کارمند انتخاب کنید',
     status: 'وضعیت را انتخاب کنید',
     priority: 'اولویت را انتخاب کنید',
-    noProjectStaff: 'هیچ کارمندی به این پروژه تعیین نشده است.'
+    noProjectStaff: 'هیچ کارمندی به این پروژه تعیین نشده است.',
+    noActiveStaff: 'هیچ کارمند فعال در دسترس نیست.'
   },
   form: {
     addTitle: 'ایجاد وظیفه',
@@ -502,7 +504,8 @@ const ps = {
     assignees: 'یو یا څو کارکوونکي وټاکئ',
     status: 'حالت وټاکئ',
     priority: 'لومړیتوب وټاکئ',
-    noProjectStaff: 'دې پروژې ته هېڅ کارکوونکی نه دی ټاکل شوی.'
+    noProjectStaff: 'دې پروژې ته هېڅ کارکوونکی نه دی ټاکل شوی.',
+    noActiveStaff: 'هېڅ فعال کارکوونکی شتون نه لري.'
   },
   form: {
     addTitle: 'دنده جوړول',

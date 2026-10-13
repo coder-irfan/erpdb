@@ -74,6 +74,8 @@ const TaskFormDrawer = ({
     [options.staff, projectMemberIds]
   )
 
+  const availableAssignees = projectId ? projectStaff : options.staff
+
   const today = toDateInputValue(new Date())
   const createdDate = task?.created_at ? toDateInputValue(task.created_at) : today
   const earliestDueDate = createdDate > today ? createdDate : today
@@ -101,21 +103,19 @@ const TaskFormDrawer = ({
   useEffect(() => {
     if (!open) return
 
+    if (!projectId) return
+
     const validAssigneeIds = assigneeIds.filter(id => projectMemberIds.has(id))
 
     if (validAssigneeIds.length !== assigneeIds.length) {
       setValue('assignee_ids', validAssigneeIds, { shouldDirty: true, shouldValidate: true })
     }
-  }, [assigneeIds, open, projectMemberIds, setValue])
+  }, [assigneeIds, open, projectId, projectMemberIds, setValue])
 
   const selectProject = (field, project) => {
     field.onChange(project?.id || '')
 
-    if (!project) {
-      setValue('assignee_ids', [], { shouldDirty: true, shouldValidate: true })
-
-      return
-    }
+    if (!project) return
 
     const memberIds = new Set((project?.members || []).map(member => member.staff_id))
     const validAssigneeIds = (getValues('assignee_ids') || []).filter(id => memberIds.has(id))
@@ -231,15 +231,18 @@ const TaskFormDrawer = ({
                 <SearchableSelect
                   slotProps={nestedOverlaySx ? { popper: { sx: nestedOverlaySx } } : undefined}
                   multiple
-                  disabled={!projectId}
                   error={Boolean(errors.assignee_ids)}
                   getOptionLabel={option => option.full_name}
                   helperText={
                     errors.assignee_ids?.message ||
-                    (projectId && projectStaff.length === 0 ? dictionary.placeholders.noProjectStaff : undefined)
+                    (projectId && projectStaff.length === 0
+                      ? dictionary.placeholders.noProjectStaff
+                      : !projectId && options.staff.length === 0
+                        ? dictionary.placeholders.noActiveStaff
+                        : undefined)
                   }
                   label={dictionary.fields.assignees}
-                  options={projectStaff}
+                  options={availableAssignees}
                   value={input.value || []}
                   onChange={input.onChange}
                   renderTags={(values, getTagProps) =>

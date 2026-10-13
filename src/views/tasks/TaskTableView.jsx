@@ -46,7 +46,7 @@ const TaskTableView = ({
       actions={[
         { label: dictionary.actions.view, icon: 'tabler-eye', onClick: () => onView(task) },
         canUpdate && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => onEdit(task) },
-        canLogHours && {
+        canLogHours && task.project && {
           label: dictionary.actions.logHours,
           icon: 'tabler-clock-plus',
           onClick: () => onLogHours(task)
