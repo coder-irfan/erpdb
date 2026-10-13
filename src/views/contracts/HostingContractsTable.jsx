@@ -85,7 +85,7 @@ const HostingContractsTable = ({
         renderMobileStatus={contract => <Chip size='small' variant='tonal' color={colors[contract.status.value] || 'default'} label={contract.status.label} />}
         renderMobileActions={actions}
         mobileMetadata={[
-          { id: 'client', label: h.client, render: row => row.client.company_name },
+          { id: 'client', label: h.client, render: row => row.client?.company_name || dictionary.common.notAvailable },
           { id: 'scope', label: h.scope, render: row => [...scope(row).hosting, ...scope(row).domains].join(', ') || '—' },
           { id: 'expiration', label: h.statusExpiration, render: row => formatDisplayDate(row.end_date, locale) }
         ]}
@@ -105,7 +105,7 @@ const HostingContractsTable = ({
 
                 return <tr key={contract.id}>
                   <td className='cursor-pointer' onClick={() => onView(contract)}><div className='flex min-is-[180px] items-start gap-3'><span className='flex size-9 shrink-0 items-center justify-center rounded-lg bg-primaryLighter text-primary'><i className='tabler-server text-xl' /></span><div className='min-is-0'><Typography color='primary' className='truncate font-bold'>{contract.contract_number}</Typography><Typography variant='caption' color='text.secondary' className='block truncate'>{contract.title}</Typography></div></div></td>
-                  <td><Typography variant='body2' className='font-medium'>{contract.client.company_name}</Typography></td>
+                  <td><Typography variant='body2' className='font-medium'>{contract.client?.company_name || dictionary.common.notAvailable}</Typography></td>
                   <td>{scopeItems.length ? <div className='flex max-w-[240px] flex-wrap gap-1'><Chip size='small' color='info' variant='tonal' label={scopeItems[0]} />{scopeItems.length > 1 && <Chip size='small' variant='tonal' label={`+${scopeItems.length - 1}`} />}</div> : '—'}</td>
                   <td className='text-end'><DualCurrencyAmount amount={contract.total_amount} amountBase={contract.amount_base} currency={contract.currency} exchangeRate={contract.exchange_rate} locale={locale} className='items-end' /></td>
                   <td><Tooltip title={expirationLabel}><div className='inline-flex items-center gap-2'><Typography variant='caption' className='whitespace-nowrap font-medium text-textPrimary'>{formatDisplayDate(contract.start_date, locale)} {' -> '} {formatDisplayDate(contract.end_date, locale)}</Typography>{expirationColor && <Chip size='small' variant='tonal' color={expirationColor} label={expirationLabel} />}</div></Tooltip></td>

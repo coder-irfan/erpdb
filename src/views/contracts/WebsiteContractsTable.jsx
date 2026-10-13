@@ -103,7 +103,7 @@ const WebsiteContractsTable = ({
             <Typography color='primary' className='font-bold'>
               {contract.contract_number}
             </Typography>
-            <Typography variant='caption'>{contract.client.company_name}</Typography>
+            <Typography variant='caption'>{contract.client?.company_name || dictionary.common.notAvailable}</Typography>
           </div>
         )}
         renderMobileStatus={contract => (
@@ -116,7 +116,7 @@ const WebsiteContractsTable = ({
         )}
         renderMobileActions={actions}
         mobileMetadata={[
-          { id: 'client', label: w.client || 'Client', render: row => row.client.company_name },
+          { id: 'client', label: w.client || 'Client', render: row => row.client?.company_name || dictionary.common.notAvailable },
           {
             id: 'scope',
             label: w.scope || 'Scope',
@@ -192,7 +192,7 @@ const WebsiteContractsTable = ({
                       </td>
                       <td>
                         <Typography variant='body2' className='font-medium'>
-                          {contract.client.company_name}
+                          {contract.client?.company_name || dictionary.common.notAvailable}
                         </Typography>
                       </td>
                       <td>

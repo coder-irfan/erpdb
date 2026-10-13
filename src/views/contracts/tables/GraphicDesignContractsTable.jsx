@@ -81,7 +81,7 @@ const GraphicDesignContractsTable = ({
         renderMobileStatus={contract => <Chip size='small' variant='tonal' color={colors[contract.status.value] || 'default'} label={contract.status.label} />}
         renderMobileActions={actions}
         mobileMetadata={[
-          { id: 'client', label: g.client, render: row => row.client.company_name },
+          { id: 'client', label: g.client, render: row => row.client?.company_name || dictionary.common.notAvailable },
           { id: 'deliverables', label: g.scopeDeliverables, render: row => parseGraphicDesignContractMetadata(row.service_metadata).designItems.map(item => `${item.quantity}× ${deliverableLabels[item.deliverableId] || g.deliverable}`).join(', ') || '—' },
           { id: 'expiration', label: g.statusExpiration, render: row => formatDisplayDate(row.end_date, locale) }
         ]}
@@ -97,7 +97,7 @@ const GraphicDesignContractsTable = ({
 
               return <tr key={contract.id}>
                 <td className='cursor-pointer' onClick={() => onView(contract)}><div className='flex min-is-[180px] items-start gap-3'><span className='flex size-9 shrink-0 items-center justify-center rounded-lg bg-primaryLighter text-primary'><i className='tabler-file-certificate text-xl' /></span><div className='min-is-0'><Typography color='primary' className='truncate font-bold'>{contract.contract_number}</Typography><Typography variant='caption' color='text.secondary' className='block truncate'>{contract.title}</Typography></div></div></td>
-                <td><Typography variant='body2' className='font-medium'>{contract.client.company_name}</Typography></td>
+                <td><Typography variant='body2' className='font-medium'>{contract.client?.company_name || dictionary.common.notAvailable}</Typography></td>
                 <td><div className='flex max-w-[220px] flex-wrap gap-1'>{metadata.designItems.slice(0, 1).map((item, index) => <Chip key={`${item.deliverableId}-${index}`} size='small' variant='tonal' color='secondary' label={`${item.quantity}× ${deliverableLabels[item.deliverableId] || g.deliverable}`} />)}{metadata.designItems.length > 1 && <Chip size='small' variant='tonal' label={`+${metadata.designItems.length - 1}`} />}</div></td>
                 <td><div className='flex flex-wrap gap-1'>{metadata.designTools.length ? metadata.designTools.slice(0, 3).map(tool => <Tooltip key={tool} title={tool}><span className='flex size-7 items-center justify-center rounded bg-actionHover'><Icon icon={DESIGN_TOOL_ICONS[tool] || 'tabler:palette'} className='text-lg' /></span></Tooltip>) : '—'}{metadata.designTools.length > 3 && <Tooltip title={metadata.designTools.slice(3).join(', ')}><span className='flex size-7 items-center justify-center rounded bg-primaryLighter text-xs font-semibold text-primary'>+{metadata.designTools.length - 3}</span></Tooltip>}</div></td>
                 <td className='text-end'><DualCurrencyAmount amount={contract.total_amount} amountBase={contract.amount_base} currency={contract.currency} exchangeRate={contract.exchange_rate} locale={locale} className='items-end' /></td>

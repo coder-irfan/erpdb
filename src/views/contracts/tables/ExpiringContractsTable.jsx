@@ -66,7 +66,7 @@ const ExpiringContractsTable = ({
         renderMobileStatus={contract => <Chip size='small' variant='tonal' color={urgency(contract).color} label={urgency(contract).label} />}
         renderMobileActions={actions}
         mobileMetadata={[
-          { id: 'client', label: e.client, render: row => row.client.company_name },
+          { id: 'client', label: e.client, render: row => row.client?.company_name || e.notAvailable },
           { id: 'service', label: e.serviceType, render: row => row.service_type?.label || e.otherService },
           { id: 'expiration', label: e.expiration, render: row => formatDisplayDate(row.end_date, locale) },
           { id: 'renewal', label: e.renewalTerms, render: row => row.duration_option?.label || e.notAvailable }
@@ -82,7 +82,7 @@ const ExpiringContractsTable = ({
               return <tr key={contract.id}>
                 <td className='cursor-pointer' onClick={() => onView(contract)}><div className='flex min-is-[180px] items-start gap-3'><span className='flex size-9 shrink-0 items-center justify-center rounded-lg bg-primaryLighter text-primary'><i className='tabler-file-certificate text-xl' /></span><div className='min-is-0'><Typography color='primary' className='truncate font-semibold'>{contract.contract_number}</Typography><Typography variant='caption' color='text.secondary' className='block truncate'>{contract.title}</Typography></div></div></td>
                 <td><Chip size='small' variant='tonal' color={SERVICE_COLORS[contract.service_type?.value] || 'default'} label={contract.service_type?.label || e.otherService} /></td>
-                <td><Typography variant='body2' className='font-medium'>{contract.client.company_name}</Typography></td>
+                <td><Typography variant='body2' className='font-medium'>{contract.client?.company_name || e.notAvailable}</Typography></td>
                 <td className='text-end'><DualCurrencyAmount amount={contract.total_amount} amountBase={contract.amount_base} currency={contract.currency} exchangeRate={contract.exchange_rate} locale={locale} className='items-end' /></td>
                 <td><Typography variant='body2' className='whitespace-nowrap'>{formatDisplayDate(contract.end_date, locale)}</Typography><Chip className='mt-1' size='small' variant='tonal' color={urgencyBadge.color} icon={<i className={contract.remaining_days < 0 ? 'tabler-alert-triangle' : 'tabler-clock'} />} label={urgencyBadge.label} /></td>
                 <td><Typography variant='body2'>{contract.duration_option?.label || e.notAvailable}</Typography><Typography variant='caption' color='text.secondary'>{contract.auto_renew ? e.autoRenew : e.manualRenewal}</Typography></td>

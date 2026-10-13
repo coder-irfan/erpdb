@@ -119,7 +119,7 @@ const ContractTableView = ({
           {
             id: 'client',
             label: dictionary.table.client,
-            render: contract => <span className='truncate'>{contract.client.company_name}</span>
+            render: contract => <span className='truncate'>{contract.client?.company_name || dictionary.common.notAvailable}</span>
           },
           { id: 'type', label: dictionary.filters.serviceType, render: contract => contract.contract_type.label },
           {
@@ -213,7 +213,7 @@ const ContractTableView = ({
                       <td>
                         <div className='min-is-[170px]'>
                           <Typography variant='body2' className='whitespace-nowrap font-medium'>
-                            {contract.client.company_name}
+                            {contract.client?.company_name || dictionary.common.notAvailable}
                           </Typography>
                         </div>
                       </td>

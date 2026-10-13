@@ -189,7 +189,6 @@ const CrmOverview = ({ locale, currencyCode, dictionary, moduleDictionaries, per
     cells: [
       visitor.full_name,
       visitor.company_name || '—',
-      visitor.phone || '—',
       <SemanticStatusChip
         key={`${visitor.id}-status`}
         label={moduleDictionaries.visitors.status[visitor.status] || visitor.status}
@@ -203,7 +202,6 @@ const CrmOverview = ({ locale, currencyCode, dictionary, moduleDictionaries, per
     cells: [
       lead.contact_name || lead.title,
       formatCurrency(lead.estimated_value, locale, lead.currency || currencyCode),
-      lead.phone || '—',
       <SemanticStatusChip
         key={`${lead.id}-status`}
         label={lead.status?.label}
@@ -218,7 +216,6 @@ const CrmOverview = ({ locale, currencyCode, dictionary, moduleDictionaries, per
     cells: [
       client.company_name,
       formatCurrency(client.total_revenue, locale, currencyCode),
-      client.phone || '—',
       <SemanticStatusChip
         key={`${client.id}-status`}
         label={moduleDictionaries.clients.status[client.status] || client.status}
@@ -260,7 +257,7 @@ const CrmOverview = ({ locale, currencyCode, dictionary, moduleDictionaries, per
           <div className='h-full'>
             <MiniSummaryTable
               title={dictionary.tabs.visitors}
-              columns={[tableColumns.name, tableColumns.company, tableColumns.phone, tableColumns.status]}
+              columns={[tableColumns.name, tableColumns.company, tableColumns.status]}
               rows={visitorRows}
               loading={loading}
               emptyLabel={dictionary.noRecords}
@@ -274,7 +271,7 @@ const CrmOverview = ({ locale, currencyCode, dictionary, moduleDictionaries, per
           <div className='h-full'>
             <MiniSummaryTable
               title={dictionary.tabs.leads}
-              columns={[tableColumns.name, tableColumns.estimatedValue, tableColumns.phone, tableColumns.status]}
+              columns={[tableColumns.name, tableColumns.estimatedValue, tableColumns.status]}
               rows={leadRows}
               loading={loading}
               emptyLabel={dictionary.noRecords}
@@ -288,7 +285,7 @@ const CrmOverview = ({ locale, currencyCode, dictionary, moduleDictionaries, per
           <div className='h-full lg:col-span-2 xl:col-span-1'>
             <MiniSummaryTable
               title={dictionary.tabs.clients}
-              columns={[tableColumns.name, tableColumns.totalRevenue, tableColumns.phone, tableColumns.status]}
+              columns={[tableColumns.name, tableColumns.totalRevenue, tableColumns.status]}
               rows={clientRows}
               loading={loading}
               emptyLabel={dictionary.noRecords}
