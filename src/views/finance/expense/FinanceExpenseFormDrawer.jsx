@@ -125,7 +125,6 @@ const FinanceExpenseFormDrawer = ({ open, expense, options, locale, dictionary, 
 
   const requiredFields = new Set([
     'vendor_payee',
-    'details',
     'expense_type_id',
     'expense_date',
     'quantity',

@@ -11,24 +11,23 @@ import Dialog from '@mui/material/Dialog'
 import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
 import IconButton from '@mui/material/IconButton'
-import Tab from '@mui/material/Tab'
-import Tabs from '@mui/material/Tabs'
 import Typography from '@mui/material/Typography'
 
 import { getFinanceExpenseDetail } from '@/actions/financeExpense'
 import UserAvatar from '@/components/common/UserAvatar'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import DetailSkeleton from '@/components/dialogs/DetailSkeleton'
+import ResponsiveDetailTabs from '@/components/tabs/ResponsiveDetailTabs'
 import { formatDisplayDate } from '@/utils/afghanDate'
 import { formatCurrency } from '@/utils/formatCurrency'
 import { isImageUpload, resolveUploadUrl } from '@/utils/uploadUrl'
 
 const InfoItem = ({ label, value, accent = '' }) => (
-  <div className='min-is-0 rounded-lg bg-backgroundPaper/70 p-3'>
-    <Typography variant='caption' color='text.secondary'>
+  <div className='min-is-0'>
+    <Typography variant='caption' color='text.secondary' className='block font-medium'>
       {label}
     </Typography>
-    <Typography className={`break-words ${accent}`}>{value || '—'}</Typography>
+    <Typography className={`mt-1 break-words font-medium ${accent}`}>{value || '—'}</Typography>
   </div>
 )
 
@@ -90,76 +89,42 @@ const FinanceExpenseDetailModal = ({
 
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth='md' slotProps={{ paper: { className: 'flex max-h-[calc(100dvh-1.5rem)] flex-col sm:max-h-[calc(100dvh-3rem)]' } }}>
-      <DialogTitle className='flex items-start justify-between gap-4'>
+      <DialogTitle className='flex items-start justify-between gap-3 px-4 py-4 sm:px-6 sm:py-5'>
         <div className='min-is-0'>
-          <Typography variant='h5'>{dictionary.detail.title}</Typography>
-          <Typography color='text.secondary' className='max-is-[560px] truncate'>
-            {expense?.details || dictionary.common.loading}
-          </Typography>
+          <Typography variant='h6' className='font-semibold'>{dictionary.detail.title}</Typography>
+          <Typography variant='body2' color='text.secondary' className='mt-0.5'>{dictionary.form.description}</Typography>
         </div>
-        <div className='flex items-center gap-1'>
-          {expense && (
-            <Chip
-              size='small'
-              variant='tonal'
-              color={STATUS_COLORS[expense.approval_status]}
-              label={dictionary.status[expense.approval_status]}
-            />
-          )}
-          {canUpdate && expense && !['APPROVED', 'PAID'].includes(expense.approval_status) && (
-            <Button
-              className='detail-dialog-action'
-              size='small'
-              variant='tonal'
-              startIcon={<i className='tabler-edit' />}
-              onClick={() => onEdit(expense)}
-            >
-              {dictionary.actions.edit}
-            </Button>
-          )}
-          {canApprove && expense?.approval_status === 'PENDING_APPROVAL' && (
-            <Button size='small' color='success' variant='tonal' onClick={() => onApprove(expense)}>
-              {dictionary.actions.approve}
-            </Button>
-          )}
-          {canReject && expense?.approval_status === 'PENDING_APPROVAL' && (
-            <Button size='small' color='error' variant='tonal' onClick={() => onReject(expense)}>
-              {dictionary.actions.reject}
-            </Button>
-          )}
-          {canPay && expense?.approval_status === 'APPROVED' && (
-            <Button size='small' color='success' variant='contained' onClick={() => onPay(expense)}>
-              {dictionary.actions.markPaid}
-            </Button>
-          )}
-          <IconButton onClick={onClose} aria-label={dictionary.actions.close}>
-            <i className='tabler-x' />
-          </IconButton>
-        </div>
+        <IconButton onClick={onClose} aria-label={dictionary.actions.close}><i className='tabler-x' /></IconButton>
       </DialogTitle>
-      <DialogContent dividers className='min-h-0 flex-1 overflow-y-auto overscroll-contain p-0'>
+      <DialogContent dividers className='min-h-0 flex-1 overflow-y-auto overscroll-contain bg-backgroundDefault/40 px-3 py-4 sm:px-6 sm:py-5'>
         {loading ? (
-          <div className='p-5'>
-            <DetailSkeleton />
-          </div>
+          <DetailSkeleton />
         ) : error ? (
-          <Alert severity='error' className='m-5'>
-            {error}
-          </Alert>
+          <Alert severity='error'>{error}</Alert>
         ) : expense ? (
-          <>
-            <Tabs
+          <div className='flex flex-col gap-4 sm:gap-5'>
+            <div className='flex items-start justify-between gap-3 rounded-2xl border border-divider/70 bg-backgroundPaper p-4 shadow-sm sm:p-5'>
+              <div className='flex min-is-0 flex-1 items-center gap-3'>
+                <span className='flex size-14 shrink-0 items-center justify-center rounded-2xl bg-errorLighter text-error sm:size-16'><i className='tabler-receipt-tax text-3xl' /></span>
+                <div className='min-is-0'>
+                  <Typography variant='h5' className='truncate font-semibold sm:text-2xl'>{expense.vendor_payee}</Typography>
+                  <Typography variant='body2' color='text.secondary' className='mt-0.5 truncate'>{expense.expense_type?.label}</Typography>
+                  <div className='mt-2 flex flex-wrap gap-2'><Chip size='small' variant='tonal' color={STATUS_COLORS[expense.approval_status]} label={dictionary.status[expense.approval_status]} />{voucherNumber && <Chip size='small' variant='tonal' color='primary' label={voucherNumber} />}</div>
+                </div>
+              </div>
+              <div className='flex shrink-0 items-start gap-1'>
+                {canUpdate && !['APPROVED', 'PAID'].includes(expense.approval_status) && <Button className='detail-dialog-action !min-w-8 !px-2 [&_.MuiButton-startIcon]:!m-0 sm:!px-3 sm:[&_.MuiButton-startIcon]:mie-2' size='small' variant='tonal' aria-label={dictionary.actions.edit} startIcon={<i className='tabler-edit' />} onClick={() => onEdit(expense)}><span className='hidden sm:inline'>{dictionary.actions.edit}</span></Button>}
+                {canApprove && expense.approval_status === 'PENDING_APPROVAL' && <Button className='detail-dialog-action !min-w-8 !px-2 sm:!px-3' size='small' color='success' variant='tonal' onClick={() => onApprove(expense)}><span className='hidden sm:inline'>{dictionary.actions.approve}</span><i className='tabler-check sm:hidden' /></Button>}
+                {canReject && expense.approval_status === 'PENDING_APPROVAL' && <Button className='detail-dialog-action !min-w-8 !px-2 sm:!px-3' size='small' color='error' variant='tonal' onClick={() => onReject(expense)}><span className='hidden sm:inline'>{dictionary.actions.reject}</span><i className='tabler-x sm:hidden' /></Button>}
+                {canPay && expense.approval_status === 'APPROVED' && <Button className='detail-dialog-action !min-w-8 !px-2 sm:!px-3' size='small' color='success' variant='contained' onClick={() => onPay(expense)}><span className='hidden sm:inline'>{dictionary.actions.markPaid}</span><i className='tabler-cash sm:hidden' /></Button>}
+              </div>
+            </div>
+            <ResponsiveDetailTabs
               value={activeTab}
-              onChange={(_, value) => setActiveTab(value)}
-              variant='fullWidth'
-              className='border-be border-divider px-4 sm:px-5'
-              aria-label={dictionary.detail.title}
-              sx={{ minHeight: 52, '& .MuiTabs-flexContainer': { gap: { xs: 0.5, sm: 1 } }, '& .MuiTab-root': { minHeight: 52, px: { xs: 1.5, sm: 2.25 } } }}
-            >
-              <Tab value='overview' label={dictionary.detail.overviewTab} />
-              <Tab value='audit' label={dictionary.detail.auditTab} />
-            </Tabs>
-            <div className='p-5'>
+              onChange={setActiveTab}
+              tabs={[{ value: 'overview', icon: <i className='tabler-layout-dashboard' />, label: dictionary.detail.overviewTab }, { value: 'audit', icon: <i className='tabler-shield-check' />, label: dictionary.detail.auditTab }]}
+            />
+            <div>
               {activeTab === 'overview' ? (
                 <div className='flex flex-col gap-5'>
                   <Card className='border border-primary/20 bg-primaryLighter shadow-none'>
@@ -181,8 +146,8 @@ const FinanceExpenseDetailModal = ({
                     </CardContent>
                   </Card>
 
-                  <Card className='bg-actionHover shadow-none'>
-                    <CardContent className='p-4'>
+                  <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
+                    <CardContent className='p-3.5 sm:p-5'>
                       <Typography variant='h6' className='mb-4'>
                         {dictionary.detail.context}
                       </Typography>
@@ -232,8 +197,8 @@ const FinanceExpenseDetailModal = ({
                     </CardContent>
                   </Card>
 
-                  <Card className='bg-actionHover shadow-none'>
-                    <CardContent className='p-4'>
+                  <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
+                    <CardContent className='p-3.5 sm:p-5'>
                       <Typography variant='h6' className='mb-4'>
                         {dictionary.detail.financial}
                       </Typography>
@@ -286,8 +251,8 @@ const FinanceExpenseDetailModal = ({
                   </Card>
 
                   {expense.receipt_url && canDownloadAttachment && (
-                    <Card className='bg-actionHover shadow-none'>
-                      <CardContent className='p-4'>
+                    <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
+                      <CardContent className='p-3.5 sm:p-5'>
                         <div className='mb-3 flex flex-wrap items-center justify-between gap-3'>
                           <Typography variant='h6'>{dictionary.detail.receipt}</Typography>
                           <Button
@@ -328,8 +293,8 @@ const FinanceExpenseDetailModal = ({
                 </div>
               ) : (
                 <div className='flex flex-col gap-5'>
-                  <Card className='bg-actionHover shadow-none'>
-                    <CardContent className='p-4'>
+                  <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
+                    <CardContent className='p-3.5 sm:p-5'>
                       <Typography variant='h6' className='mb-4'>
                         {dictionary.detail.approval}
                       </Typography>
@@ -349,8 +314,8 @@ const FinanceExpenseDetailModal = ({
                       )}
                     </CardContent>
                   </Card>
-                  <Card className='bg-actionHover shadow-none'>
-                    <CardContent className='p-4'>
+                  <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
+                    <CardContent className='p-3.5 sm:p-5'>
                       <Typography variant='h6' className='mb-4'>
                         {dictionary.detail.systemTimestamps}
                       </Typography>
@@ -363,7 +328,7 @@ const FinanceExpenseDetailModal = ({
                 </div>
               )}
             </div>
-          </>
+          </div>
         ) : null}
       </DialogContent>
       <Dialog open={receiptPreviewOpen} onClose={() => setReceiptPreviewOpen(false)} fullWidth maxWidth='lg'>

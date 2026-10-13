@@ -30,7 +30,6 @@ const styles = StyleSheet.create({
   body: { flex: 1 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 },
   titleGroup: { flexDirection: 'row', alignItems: 'center' },
-  logo: { width: 72, height: 40, objectFit: 'contain', marginRight: 7 },
   title: { fontSize: 16, fontWeight: 700, letterSpacing: 0.7 },
   status: { borderRadius: 3, paddingHorizontal: 7, paddingVertical: 4, fontSize: 8, fontWeight: 700 },
   metaGrid: { flexDirection: 'row', flexWrap: 'wrap', borderTopWidth: 0.5, borderLeftWidth: 0.5, marginBottom: 12 },
@@ -153,7 +152,6 @@ const FinanceExpensePdf = ({ expense, setup = {}, locale = 'en', dictionary = {}
         <View style={styles.body}>
           <View style={[styles.header, rowStyle]} wrap={false}>
             <View style={[styles.titleGroup, rowStyle]}>
-              <Image src={branding.logoUrl} style={styles.logo} />
               <Text style={[styles.title, { color: branding.primary }]}>
                 {print.title || 'PAYMENT / EXPENSE VOUCHER'}
               </Text>
