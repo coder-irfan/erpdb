@@ -42,7 +42,7 @@ const FinanceLoanPrint = ({ loan, setup, locale, dictionary }) => {
           [isStaff ? print.position : dictionary.fields.lenderType, isStaff ? loan.staff?.position : loan.lender_type?.replaceAll('_', ' ')],
           [print.currencyRate, `${loan.currency} / ${loan.exchange_rate} ${print.afnPerUsd}`],
           [isStaff ? dictionary.fields.repaymentStartDate : dictionary.fields.issueDate, toDateInputValue(isStaff ? loan.repayment_start_date : loan.issue_date)],
-          [isStaff ? print.payslipDeduction : dictionary.fields.disbursementAccount, isStaff ? (loan.auto_deduct ? print.authorized : print.notAuthorized) : loan.disbursement_bank_account],
+          ...(isStaff ? [[print.payslipDeduction, loan.auto_deduct ? print.authorized : print.notAuthorized]] : []),
           [isStaff ? dictionary.fields.reason : print.interestTenure, isStaff ? loan.reason : `${loan.annual_interest_rate}% / ${loan.tenure_months} ${print.months}`]
         ].map(([label, value]) => <div key={label} className='rounded border border-gray-200 bg-gray-50/50 p-3'><p className='text-[10px] font-semibold uppercase text-gray-500'>{label}</p><p className='mt-1 font-semibold text-gray-800'>{value || dictionary.common.notAvailable}</p></div>)}</div></section>
 

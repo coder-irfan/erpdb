@@ -4546,13 +4546,13 @@
       "repaymentStartDate": "Repayment Start Date",
       "interestRate": "Annual Interest Rate %",
       "tenureMonths": "Loan Months",
-      "disbursementAccount": "Disbursement Bank Account",
       "autoDeduct": "Auto-Deduct from Payslip"
     },
     "form": {
       "title": "Create Loan",
       "description": "Record a staff advance or an external financing arrangement with locked currency values.",
       "calculation": "Financial Preview",
+      "afnBaseAmount": "AFN Base Amount",
       "staffTitle": "Staff Loan & Salary Advance",
       "corporateTitle": "Corporate Debt & Liability",
       "staffFlow": "Company → employee receivable",

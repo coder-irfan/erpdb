@@ -1,19 +1,15 @@
+import { randomUUID } from 'crypto'
+
 import { Prisma } from '@prisma/client'
 import { safeParse } from 'valibot'
 
 import { getFinanceLoanDictionary } from '@/data/dictionaries/financeLoan'
 import { authorizeAction } from '@/libs/actionAuthorization'
-import { applyLoanRepayment, getLoanSetup, LoanLedgerError, LOAN_REPAY_PERMISSIONS, normalizeLoan } from '@/libs/financeLoans'
+import { applyLoanRepayment, LoanLedgerError, LOAN_REPAY_PERMISSIONS, normalizeLoan } from '@/libs/financeLoans'
 import { prisma } from '@/libs/prisma'
 import { repayFinanceLoanSchema } from '@/schemas/financeLoan'
 import { toUtcDateOnly } from '@/utils/contractDuration'
-import {
-  SYSTEM_BASE_CURRENCY,
-  effectiveAfnExchangeRate,
-  formatCurrency,
-  normalizeToAfn,
-  toFiniteNumber
-} from '@/utils/formatCurrency'
+import { SYSTEM_BASE_CURRENCY, formatCurrency, normalizeToAfn, toFiniteNumber } from '@/utils/formatCurrency'
 
 const localeFrom = value => (['en', 'fa', 'ps'].includes(value) ? value : 'en')
 const errorResponse = (error, status, code) => Response.json({ success: false, error, code }, { status })
@@ -53,10 +49,9 @@ export async function PATCH(request, routeContext) {
 
   const referenceId =
     validation.output.reference_id ||
-    `manual:${repaymentDate.toISOString().slice(0, 10)}:${toFiniteNumber(validation.output.repayment_amount).toFixed(2)}`
+    `manual:${repaymentDate.toISOString().slice(0, 10)}:${toFiniteNumber(validation.output.repayment_amount).toFixed(2)}:${randomUUID()}`
 
   try {
-    const setup = await getLoanSetup()
     const executionTimestamp = new Date()
 
     const result = await prisma.$transaction(async transaction => {
@@ -70,7 +65,6 @@ export async function PATCH(request, routeContext) {
         createdByUserId: authorization.session.user.id,
         notes: validation.output.notes,
         baseCurrency: SYSTEM_BASE_CURRENCY,
-        fxSnapshotRate: effectiveAfnExchangeRate('USD', setup.usd_afn_exchange_rate),
         fxSnapshotAt: executionTimestamp
       })
 

@@ -52,7 +52,6 @@ export const createFinanceLoanSchema = messages =>
         '0'
       ),
       tenure_months: optional(pipe(string(), trim(), regex(POSITIVE_INTEGER_PATTERN, messages.amountInvalid)), '1'),
-      disbursement_bank_account: optional(pipe(string(), trim(), maxLength(500, messages.reasonTooLong)), ''),
       reason: optional(pipe(string(), trim(), maxLength(5000, messages.reasonTooLong)), '')
     }),
     forward(

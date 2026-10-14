@@ -4543,13 +4543,13 @@
       "repaymentStartDate": "تاریخ شروع بازپرداخت",
       "interestRate": "نرخ سود سالانه %",
       "tenureMonths": "ماه‌های قرضه",
-      "disbursementAccount": "حساب بانکی پرداخت",
       "autoDeduct": "کسر خودکار از فیش معاش"
     },
     "form": {
       "title": "ایجاد قرضه",
       "description": "پیش‌پرداخت کارمند یا تمویل بیرونی را با مقادیر ارزی قفل‌شده ثبت کنید.",
       "calculation": "پیش‌نمایش مالی",
+      "afnBaseAmount": "مبلغ پایه افغانی",
       "staffTitle": "قرضه کارمند و پیش‌پرداخت معاش",
       "corporateTitle": "بدهی و تعهد شرکتی",
       "staffFlow": "شرکت ← طلب از کارمند",

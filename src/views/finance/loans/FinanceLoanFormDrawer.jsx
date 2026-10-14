@@ -46,7 +46,6 @@ const emptyValues = (options, loanType = 'STAFF') => {
     auto_deduct: true,
     annual_interest_rate: '0',
     tenure_months: '12',
-    disbursement_bank_account: '',
     reason: ''
   }
 }
@@ -170,10 +169,8 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
         onSubmit={handleSubmit(submit, submitInvalid)}
         noValidate
       >
-        <FormSectionCards
-          labels={[dictionary.tabs.general, dictionary.tabs.terms, dictionary.tabs.schedule]}
-        >
-          {loanType === 'STAFF' ? (
+        <FormSectionCards labels={[dictionary.tabs.general, dictionary.tabs.terms, dictionary.tabs.schedule]}>
+          {loanType === 'STAFF' && (
             <Controller
               name='staff_id'
               control={control}
@@ -191,21 +188,6 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
                 />
               )}
             />
-          ) : (
-            <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
-              {field('entity_name', dictionary.fields.lenderName)}
-              <Controller
-                name='lender_type'
-                control={control}
-                render={({ field }) => (
-                  <CustomTextField {...field} select label={dictionary.fields.lenderType}>
-                    <MenuItem value='BANK'>{dictionary.lenderTypes.BANK}</MenuItem>
-                    <MenuItem value='EXTERNAL_BUSINESS'>{dictionary.lenderTypes.EXTERNAL_BUSINESS}</MenuItem>
-                    <MenuItem value='OWNER'>{dictionary.lenderTypes.OWNER}</MenuItem>
-                  </CustomTextField>
-                )}
-              />
-            </div>
           )}
           {loanType === 'STAFF' ? (
             <>
@@ -245,49 +227,54 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
               </div>
             </>
           ) : (
-            <>
-              <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
-                {field('total_amount', dictionary.fields.total, {
-                  type: 'number',
-                  inputProps: { min: 0.01, step: '0.01' }
-                })}
-                <Controller
-                  name='currency'
-                  control={control}
-                  render={({ field }) => (
-                    <CustomTextField {...field} select required label={dictionary.fields.currency}>
-                      <MenuItem value='AFN'>AFN</MenuItem>
-                      <MenuItem value='USD'>USD</MenuItem>
-                    </CustomTextField>
-                  )}
-                />
-                {field('exchange_rate', dictionary.fields.exchangeRate, {
-                  type: 'number',
-                  inputProps: { min: 0.0001, step: '0.0001' }
-                })}
-              </div>
-              <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
-                {field('issue_date', dictionary.fields.issueDate, {
-                  type: 'date',
-                  slotProps: { inputLabel: { shrink: true } }
-                })}
-                {field('repayment_start_date', dictionary.fields.repaymentStartDate, {
-                  type: 'date',
-                  slotProps: { inputLabel: { shrink: true } }
-                })}
-              </div>
-              <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
-                {field('annual_interest_rate', dictionary.fields.interestRate, {
-                  type: 'number',
-                  inputProps: { min: 0, step: '0.0001' }
-                })}
-                {field('tenure_months', dictionary.fields.tenureMonths, {
-                  type: 'number',
-                  inputProps: { min: 1, step: 1 }
-                })}
-                {field('disbursement_bank_account', dictionary.fields.disbursementAccount)}
-              </div>
-            </>
+            <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
+              {field('entity_name', dictionary.fields.lenderName)}
+              <Controller
+                name='lender_type'
+                control={control}
+                render={({ field }) => (
+                  <CustomTextField {...field} select label={dictionary.fields.lenderType}>
+                    <MenuItem value='BANK'>{dictionary.lenderTypes.BANK}</MenuItem>
+                    <MenuItem value='EXTERNAL_BUSINESS'>{dictionary.lenderTypes.EXTERNAL_BUSINESS}</MenuItem>
+                    <MenuItem value='OWNER'>{dictionary.lenderTypes.OWNER}</MenuItem>
+                  </CustomTextField>
+                )}
+              />
+              {field('total_amount', dictionary.fields.total, {
+                type: 'number',
+                inputProps: { min: 0.01, step: '0.01' }
+              })}
+              <Controller
+                name='currency'
+                control={control}
+                render={({ field }) => (
+                  <CustomTextField {...field} select required label={dictionary.fields.currency}>
+                    <MenuItem value='AFN'>AFN</MenuItem>
+                    <MenuItem value='USD'>USD</MenuItem>
+                  </CustomTextField>
+                )}
+              />
+              {field('exchange_rate', dictionary.fields.exchangeRate, {
+                type: 'number',
+                inputProps: { min: 0.0001, step: '0.0001' }
+              })}
+              {field('issue_date', dictionary.fields.issueDate, {
+                type: 'date',
+                slotProps: { inputLabel: { shrink: true } }
+              })}
+              {field('repayment_start_date', dictionary.fields.repaymentStartDate, {
+                type: 'date',
+                slotProps: { inputLabel: { shrink: true } }
+              })}
+              {field('annual_interest_rate', dictionary.fields.interestRate, {
+                type: 'number',
+                inputProps: { min: 0, step: '0.0001' }
+              })}
+              {field('tenure_months', dictionary.fields.tenureMonths, {
+                type: 'number',
+                inputProps: { min: 1, step: 1 }
+              })}
+            </div>
           )}
           {loanType === 'STAFF' && (
             <Controller
@@ -318,7 +305,7 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
                 </div>
                 <div>
                   <Typography variant='caption' color='text.secondary'>
-                    {dictionary.form.baseEquivalent}
+                    {currency === 'AFN' ? dictionary.form.afnBaseAmount : dictionary.form.baseEquivalent}
                   </Typography>
                   <Typography className='font-semibold text-primary'>
                     <DualCurrencyAmount

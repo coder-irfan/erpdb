@@ -81,7 +81,6 @@ export const loanSelect = {
   auto_deduct: true,
   annual_interest_rate: true,
   tenure_months: true,
-  disbursement_bank_account: true,
   reason: true,
   approved_by_id: true,
   created_at: true,
@@ -191,7 +190,6 @@ export const loanPayload = (payload, setup) => ({
   auto_deduct: Boolean(payload?.auto_deduct),
   annual_interest_rate: String(payload?.annual_interest_rate ?? '0'),
   tenure_months: String(payload?.tenure_months ?? '1'),
-  disbursement_bank_account: payload?.disbursement_bank_account || '',
   reason: payload?.reason || ''
 })
 
@@ -277,8 +275,6 @@ export const prepareLoanData = async (values, messages, setup, current = null) =
       auto_deduct: values.loan_type === 'STAFF' && values.auto_deduct,
       annual_interest_rate: new Prisma.Decimal(values.loan_type === 'CORPORATE' ? annualInterestRate : 0),
       tenure_months: values.loan_type === 'CORPORATE' ? tenureMonths : null,
-      disbursement_bank_account:
-        values.loan_type === 'CORPORATE' ? cleanLoanText(values.disbursement_bank_account) || null : null,
       reason: cleanLoanText(values.reason) || null,
       amount_base: new Prisma.Decimal(
         convertToBaseCurrency(totalAmount, values.currency, effectiveExchangeRate, SYSTEM_BASE_CURRENCY)

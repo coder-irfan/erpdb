@@ -472,7 +472,6 @@ model financeloan {
   auto_deduct               Boolean                 @default(false)
   annual_interest_rate      Decimal                 @default(0.00) @db.Decimal(7, 4)
   tenure_months             Int?
-  disbursement_bank_account String?
   reason                    String?                 @db.Text
   approved_by_id            String?
   created_at                DateTime                @default(now())
