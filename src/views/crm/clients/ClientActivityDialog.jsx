@@ -218,8 +218,8 @@ const ClientActivityDialog = ({ open, client, locale, dictionary, onClose, onSav
                         />
                       </div>
                       <Typography variant='body2' color='text.secondary'>
-                        {activity.staff?.full_name || EMPTY_TABLE_CELL} <>&middot;</>{' '}
-                        {formatDate(activity.activity_date)}
+                        <bdi dir='auto'>{activity.staff?.full_name || EMPTY_TABLE_CELL}</bdi> <span aria-hidden='true'>&middot;</span>{' '}
+                        <bdi dir='ltr'>{formatDate(activity.activity_date)}</bdi>
                       </Typography>
                       {activity.description && (
                         <Typography className='mt-2 whitespace-pre-line'>{activity.description}</Typography>

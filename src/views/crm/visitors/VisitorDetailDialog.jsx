@@ -19,8 +19,8 @@ const dateTime = (value, locale) =>
     : '—'
 
 const Item = ({ label, value }) => (
-  <div className='rounded-lg border border-divider/70 bg-backgroundDefault/40 p-3'>
-    <Typography variant='caption' color='text.secondary' className='text-xs'>
+  <div className='min-is-0 rounded-xl border border-divider/70 bg-backgroundPaper px-3 py-2.5 sm:px-3.5 sm:py-3'>
+    <Typography variant='caption' color='text.secondary' className='block text-[11px] font-semibold uppercase tracking-wide'>
       {label}
     </Typography>
     <Typography className='mt-1 break-words text-sm font-medium sm:text-base'>{value || '—'}</Typography>
@@ -66,7 +66,7 @@ const VisitorDetailDialog = ({ visitor, open, locale, dictionary, purposeLabel, 
           <Item label={dictionary.fields.checkedIn} value={dateTime(visitor.visited_at, locale)} />
           <Item label={dictionary.fields.checkedOut} value={dateTime(visitor.check_out_time, locale)} />
         </div>
-        <section className='rounded-lg bg-actionHover p-4'>
+        <section className='rounded-2xl border border-divider/70 bg-backgroundPaper p-3.5 shadow-sm sm:p-5'>
           <Typography variant='subtitle2'>{dictionary.fields.notes}</Typography>
           <Typography color='text.secondary' className='mt-2 whitespace-pre-wrap text-sm'>
             {formatMetadata(visitor.notes) || '—'}

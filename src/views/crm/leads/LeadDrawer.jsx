@@ -142,7 +142,7 @@ const LeadDrawer = ({ open, lead, options, baseCurrency, locale, dictionary, onC
           </div>
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             {field('email', dictionary.fields.email, { type: 'email' })}
-            {field('phone', dictionary.fields.phone)}
+            {field('phone', dictionary.fields.phone, { type: 'tel', slotProps: { htmlInput: { dir: 'ltr', inputMode: 'tel' } } })}
             <Controller
               name='country_id'
               control={control}

@@ -458,6 +458,15 @@ table td {
   display: block;
 }
 
+/* Phone values stay LTR even when the surrounding Dari/Pashto form is RTL. */
+input[type='tel'],
+input[name='phone'],
+input[name$='_phone'] {
+  direction: ltr;
+  text-align: left;
+  unicode-bidi: plaintext;
+}
+
 @media print {
   body:has(.payslip-print-container) > *:not(.MuiDialog-root),
   body:has(.payslip-print-container) .MuiBackdrop-root,

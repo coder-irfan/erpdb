@@ -154,6 +154,8 @@ const VisitorFormDrawer = ({ open, visitor, staff, locale, dictionary, onClose, 
                   render={({ field }) => (
                     <CustomTextField
                       {...field}
+                      type='tel'
+                      slotProps={{ htmlInput: { dir: 'ltr', inputMode: 'tel' } }}
                       required
                       value={field.value || ''}
                       label={dictionary.fields.name}

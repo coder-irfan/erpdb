@@ -24,8 +24,8 @@ const date = (value, locale) =>
   value ? new Intl.DateTimeFormat(localeMap[locale] || 'en-US', { dateStyle: 'medium' }).format(new Date(value)) : '—'
 
 const Item = ({ label, value }) => (
-  <div className='rounded-lg border border-divider/70 bg-backgroundDefault/40 p-3'>
-    <Typography variant='caption' color='text.secondary' className='text-xs'>
+  <div className='min-is-0 rounded-xl border border-divider/70 bg-backgroundPaper px-3 py-2.5 sm:px-3.5 sm:py-3'>
+    <Typography variant='caption' color='text.secondary' className='block text-[11px] font-semibold uppercase tracking-wide'>
       {label}
     </Typography>
     <Typography className='mt-1 break-words text-sm font-medium sm:text-base'>{value || '—'}</Typography>
@@ -81,13 +81,13 @@ const LeadDetailDialog = ({ lead, open, locale, currencyCode, dictionary, canRea
           <Item label={dictionary.fields.assigned} value={lead.assigned_to?.full_name} />
           <Item label={dictionary.fields.followUp} value={date(lead.next_follow_up_date, locale)} />
         </div>
-        <section className='rounded-lg bg-actionHover p-4'>
+        <section className='rounded-2xl border border-divider/70 bg-backgroundPaper p-3.5 shadow-sm sm:p-5'>
           <Typography variant='subtitle2'>{dictionary.fields.notes}</Typography>
           <Typography color='text.secondary' className='mt-2 whitespace-pre-wrap text-sm'>
             {formatMetadata(lead.notes) || '—'}
           </Typography>
         </section>
-        {canReadActivities && <section className='rounded-lg bg-actionHover p-4'>
+        {canReadActivities && <section className='rounded-2xl border border-divider/70 bg-backgroundPaper p-3.5 shadow-sm sm:p-5'>
           <Typography variant='subtitle2' className='mb-3'>
             {dictionary.activity.history}
           </Typography>

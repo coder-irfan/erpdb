@@ -60,6 +60,7 @@ const ContractDetailModal = ({
   locale,
   baseCurrency,
   dictionary,
+  technicalDictionary = {},
   canUpdate,
   deliverableLabels = {},
   onClose,
@@ -67,6 +68,7 @@ const ContractDetailModal = ({
   refreshKey,
   contractContext = 'CUSTOMER'
 }) => {
+  const technical = technicalDictionary
   const [activeTab, setActiveTab] = useState(0)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -257,16 +259,16 @@ const ContractDetailModal = ({
                         <span className='flex size-10 items-center justify-center rounded bg-primaryLighter text-primary'>
                           <i className='tabler-world-code text-xl' />
                         </span>
-                        <Typography variant='h6'>Website details</Typography>
+                        <Typography variant='h6'>{technical.websiteScope || 'Website details'}</Typography>
                       </div>
                       <div className='grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3'>
-                        <DetailItem label='Domain' value={websiteMetadata.domain} />
-                        <DetailItem label='Host' value={websiteMetadata.host} />
-                        <DetailItem label='Pages' value={websiteMetadata.pageCount} />
-                        <DetailItem label='Technologies' value={websiteMetadata.technologies.join(', ')} />
-                        <DetailItem label='Languages' value={websiteMetadata.languages.join(', ')} />
+                        <DetailItem label={technical.domain || 'Domain'} value={websiteMetadata.domain} />
+                        <DetailItem label={technical.host || 'Host'} value={websiteMetadata.host} />
+                        <DetailItem label={technical.pages || 'Pages'} value={websiteMetadata.pageCount} />
+                        <DetailItem label={technical.technologies || 'Technologies'} value={websiteMetadata.technologies.join(', ')} />
+                        <DetailItem label={technical.languages || 'Languages'} value={websiteMetadata.languages.join(', ')} />
                         <DetailItem
-                          label='Extension fee'
+                          label={technical.extendFee || 'Extension fee'}
                           value={websiteMetadata.extendFee ? `${websiteMetadata.extendFee} ${contract.currency}` : null}
                         />
                       </div>
@@ -301,18 +303,18 @@ const ContractDetailModal = ({
                         <span className='flex size-10 items-center justify-center rounded bg-primaryLighter text-primary'>
                           <i className='tabler-palette text-xl' />
                         </span>
-                        <Typography variant='h6'>Graphic design details</Typography>
+                        <Typography variant='h6'>{technical.description || 'Graphic design details'}</Typography>
                       </div>
                       <div className='grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3'>
                         <DetailItem
-                          label='Deliverables'
+                          label={technical.deliverablesSection || 'Deliverables'}
                           value={graphicDesignMetadata.designItems
                             .map(item => `${deliverableLabels[item.deliverableId] || item.deliverableId} × ${item.quantity}`)
                             .join(', ')}
                         />
-                        <DetailItem label='Design tools' value={graphicDesignMetadata.designTools.join(', ')} />
+                        <DetailItem label={technical.designTools || 'Design tools'} value={graphicDesignMetadata.designTools.join(', ')} />
                         <DetailItem
-                          label='Extension fee'
+                          label={technical.extendFee || 'Extension fee'}
                           value={
                             graphicDesignMetadata.extendFee
                               ? `${graphicDesignMetadata.extendFee} ${contract.currency}`
@@ -331,16 +333,16 @@ const ContractDetailModal = ({
                         <span className='flex size-10 items-center justify-center rounded bg-primaryLighter text-primary'>
                           <i className='tabler-database text-xl' />
                         </span>
-                        <Typography variant='h6'>Database details</Typography>
+                        <Typography variant='h6'>{technical.websiteScope || 'Database details'}</Typography>
                       </div>
                       <div className='grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3'>
-                        <DetailItem label='Technologies' value={databaseMetadata.technologies.join(', ')} />
-                        <DetailItem label='Number of Pages' value={databaseMetadata.pageCount} />
-                        <DetailItem label='Languages' value={databaseMetadata.languages.join(', ')} />
-                        <DetailItem label='Hosting' value={databaseMetadata.host} />
-                        <DetailItem label='Domain' value={databaseMetadata.domain} />
+                        <DetailItem label={technical.technologies || 'Technologies'} value={databaseMetadata.technologies.join(', ')} />
+                        <DetailItem label={technical.pages || 'Number of Pages'} value={databaseMetadata.pageCount} />
+                        <DetailItem label={technical.languages || 'Languages'} value={databaseMetadata.languages.join(', ')} />
+                        <DetailItem label={technical.host || 'Hosting'} value={databaseMetadata.host} />
+                        <DetailItem label={technical.domain || 'Domain'} value={databaseMetadata.domain} />
                         <DetailItem
-                          label='Extension fee'
+                          label={technical.extendFee || 'Extension fee'}
                           value={
                             databaseMetadata.extendFee
                               ? `${databaseMetadata.extendFee} ${contract.currency}`

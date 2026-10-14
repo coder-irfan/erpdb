@@ -192,7 +192,8 @@ const LeadActivityDrawer = ({ open, lead, locale, dictionary, onClose, onSaved }
                       />
                     </div>
                     <Typography variant='body2' color='text.secondary'>
-                      {activity.staff.full_name} <>&middot;</> {formatDate(activity.activity_date)}
+                      <bdi dir='auto'>{activity.staff.full_name}</bdi> <span aria-hidden='true'>&middot;</span>{' '}
+                      <bdi dir='ltr'>{formatDate(activity.activity_date)}</bdi>
                     </Typography>
                     {activity.description && (
                       <Typography className='mt-2 whitespace-pre-line'>{activity.description}</Typography>
