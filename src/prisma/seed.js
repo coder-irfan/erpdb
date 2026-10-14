@@ -289,7 +289,8 @@ const leaveTypes = [
 const leaveStatuses = [
   { label: 'Pending', value: 'PENDING', sort_order: 1 },
   { label: 'Approved', value: 'APPROVED', sort_order: 2 },
-  { label: 'Rejected', value: 'REJECTED', sort_order: 3 }
+  { label: 'Rejected', value: 'REJECTED', sort_order: 3 },
+  { label: 'Expired', value: 'EXPIRED', sort_order: 4 }
 ]
 
 const payrollStatuses = [

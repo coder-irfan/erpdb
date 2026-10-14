@@ -6,6 +6,10 @@ import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Chip from '@mui/material/Chip'
+import Dialog from '@mui/material/Dialog'
+import DialogActions from '@mui/material/DialogActions'
+import DialogContent from '@mui/material/DialogContent'
+import DialogTitle from '@mui/material/DialogTitle'
 import MenuItem from '@mui/material/MenuItem'
 import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
@@ -41,7 +45,7 @@ const EMPTY_DATA = {
 }
 
 const localeMap = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
-const STATUS_COLORS = { APPROVED: 'success', REJECTED: 'error', PENDING: 'warning' }
+const STATUS_COLORS = { APPROVED: 'success', REJECTED: 'error', PENDING: 'warning', EXPIRED: 'secondary' }
 
 const formatDate = (value, locale) =>
   new Intl.DateTimeFormat(localeMap[locale] || 'en-US', { dateStyle: 'medium', timeZone: 'UTC' }).format(
@@ -64,6 +68,11 @@ const getKabulToday = () => {
   return `${datePart('year')}-${datePart('month')}-${datePart('day')}`
 }
 
+const getStatusLabel = (status, dictionary) =>
+  status.value === 'EXPIRED'
+    ? dictionary.leaveExpiry.status
+    : dictionary.status[status.value] || status.label
+
 const StaffLeavesView = ({ locale, dictionary }) => {
   const [data, setData] = useState(EMPTY_DATA)
   const [page, setPage] = useState(0)
@@ -79,8 +88,9 @@ const StaffLeavesView = ({ locale, dictionary }) => {
   const [editingLeave, setEditingLeave] = useState(null)
   const [viewingLeave, setViewingLeave] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
-  const [approvalTarget, setApprovalTarget] = useState(null)
-  const [approvalError, setApprovalError] = useState('')
+  const [retroactiveTarget, setRetroactiveTarget] = useState(null)
+  const [retroactiveReason, setRetroactiveReason] = useState('')
+  const [retroactiveError, setRetroactiveError] = useState('')
 
   const loadLeaves = useCallback(async () => {
     setLoading(true)
@@ -165,29 +175,44 @@ const StaffLeavesView = ({ locale, dictionary }) => {
     }
   }
 
-  const approveLeave = async leave => {
-    const endDate = String(leave.end_date || '').slice(0, 10)
+  const recordPastLeave = async () => {
+    if (!retroactiveTarget) return
 
-    if (endDate && endDate < getKabulToday()) {
-      setApprovalError('')
-      setApprovalTarget(leave)
+    const reason = retroactiveReason.trim()
 
-      return true
+    if (!reason) {
+      setRetroactiveError(dictionary.leaveExpiry.reasonRequired)
+
+      return
     }
 
-    return updateStatus(leave, 'APPROVED')
-  }
+    setBusyId(retroactiveTarget.id)
+    setRetroactiveError('')
 
-  const confirmPastLeaveApproval = async () => {
-    if (!approvalTarget) return
+    try {
+      const response = await fetch(`/api/hrm/leaves/${retroactiveTarget.id}/retroactive`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reason, locale })
+      })
 
-    setApprovalError('')
-    const result = await updateStatus(approvalTarget, 'APPROVED')
+      const result = await response.json()
 
-    if (result.success) setApprovalTarget(null)
-    else setApprovalError(result.error || dictionary.messages.operationFailed)
+      if (!response.ok || !result.success) {
+        setRetroactiveError(result.error || dictionary.messages.operationFailed)
 
-    return result
+        return
+      }
+
+      toast.success(result.message)
+      setRetroactiveTarget(null)
+      setRetroactiveReason('')
+      await loadLeaves()
+    } catch {
+      setRetroactiveError(dictionary.messages.operationFailed)
+    } finally {
+      setBusyId(null)
+    }
   }
 
   const deleteLeave = async () => {
@@ -219,8 +244,10 @@ const StaffLeavesView = ({ locale, dictionary }) => {
 
   const renderLeaveActions = leave => {
     const isPending = leave.status.value === 'PENDING'
-    const canEditOwnPending = leave.staff_id === data.currentStaffId && isPending
-    const canModify = data.canManage || canEditOwnPending
+    const isExpired = leave.status.value === 'EXPIRED'
+    const hasStarted = leave.start_date < getKabulToday()
+    const canEditOwnPending = leave.staff_id === data.currentStaffId && isPending && !hasStarted
+    const canModify = !isExpired && (data.canManage || canEditOwnPending)
 
     return (
       <EntityActionsMenu
@@ -235,7 +262,7 @@ const StaffLeavesView = ({ locale, dictionary }) => {
               label: dictionary.actions.approve,
               icon: 'tabler-check',
               disabled: busyId === leave.id,
-              onClick: () => approveLeave(leave)
+              onClick: () => updateStatus(leave, 'APPROVED')
             },
           data.canManage &&
             isPending && {
@@ -244,6 +271,17 @@ const StaffLeavesView = ({ locale, dictionary }) => {
               color: 'error',
               disabled: busyId === leave.id,
               onClick: () => updateStatus(leave, 'REJECTED')
+            },
+          data.canManage &&
+            isExpired && {
+              label: dictionary.leaveExpiry.recordAction,
+              icon: 'tabler-history-toggle',
+              disabled: busyId === leave.id,
+              onClick: () => {
+                setRetroactiveReason('')
+                setRetroactiveError('')
+                setRetroactiveTarget(leave)
+              }
             },
           canModify && {
             label: dictionary.actions.edit,
@@ -363,7 +401,7 @@ const StaffLeavesView = ({ locale, dictionary }) => {
                     renderValue: selected => {
                       const status = data.options.statuses.find(item => item.id === selected)
 
-                      return status ? dictionary.status[status.value] || status.label : dictionary.filters.allStatuses
+                      return status ? getStatusLabel(status, dictionary) : dictionary.filters.allStatuses
                     }
                   }
                 }}
@@ -371,7 +409,7 @@ const StaffLeavesView = ({ locale, dictionary }) => {
                 <MenuItem value=''>{dictionary.filters.allStatuses}</MenuItem>
                 {data.options.statuses.map(status => (
                   <MenuItem key={status.id} value={status.id}>
-                    {formatStatusLabel(status.value, dictionary.status[status.value] || status.label)}
+                    {formatStatusLabel(status.value, getStatusLabel(status, dictionary))}
                   </MenuItem>
                 ))}
               </CustomTextField>
@@ -413,7 +451,7 @@ const StaffLeavesView = ({ locale, dictionary }) => {
               size='small'
               variant='tonal'
               color={STATUS_COLORS[leave.status.value] || 'default'}
-              label={formatStatusLabel(leave.status.value, dictionary.status[leave.status.value] || leave.status.label)}
+              label={formatStatusLabel(leave.status.value, getStatusLabel(leave.status, dictionary))}
             />
           )}
           renderMobileActions={renderLeaveActions}
@@ -498,10 +536,7 @@ const StaffLeavesView = ({ locale, dictionary }) => {
                           size='small'
                           variant='tonal'
                           color={STATUS_COLORS[leave.status.value] || 'default'}
-                          label={formatStatusLabel(
-                            leave.status.value,
-                            dictionary.status[leave.status.value] || leave.status.label
-                          )}
+                          label={formatStatusLabel(leave.status.value, getStatusLabel(leave.status, dictionary))}
                         />
                       </td>
                       <td>{leave.approved_by?.full_name || '-'}</td>
@@ -547,21 +582,34 @@ const StaffLeavesView = ({ locale, dictionary }) => {
         onClose={() => setViewingLeave(null)}
       />
 
-      <ConfirmationDeleteModal
-        open={Boolean(approvalTarget)}
-        title={dictionary.approvalSafety.title}
-        description={dictionary.approvalSafety.description}
-        confirmText={dictionary.approvalSafety.confirm}
-        cancelText={dictionary.actions.cancel}
-        color='warning'
-        loading={busyId === approvalTarget?.id}
-        error={approvalError}
-        onConfirm={confirmPastLeaveApproval}
-        onClose={() => {
-          setApprovalError('')
-          setApprovalTarget(null)
-        }}
-      />
+      <Dialog open={Boolean(retroactiveTarget)} onClose={() => setRetroactiveTarget(null)} fullWidth maxWidth='sm'>
+        <DialogTitle>{dictionary.leaveExpiry.recordTitle}</DialogTitle>
+        <DialogContent>
+          <Typography variant='body2' color='text.secondary' className='mb-4'>
+            {dictionary.leaveExpiry.recordDescription}
+          </Typography>
+          <CustomTextField
+            fullWidth
+            multiline
+            minRows={3}
+            label={dictionary.leaveExpiry.reasonLabel}
+            placeholder={dictionary.leaveExpiry.reasonPlaceholder}
+            value={retroactiveReason}
+            error={Boolean(retroactiveError)}
+            helperText={retroactiveError}
+            onChange={event => {
+              setRetroactiveReason(event.target.value)
+              if (retroactiveError) setRetroactiveError('')
+            }}
+          />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setRetroactiveTarget(null)}>{dictionary.actions.cancel}</Button>
+          <Button variant='contained' onClick={recordPastLeave} disabled={busyId === retroactiveTarget?.id}>
+            {dictionary.leaveExpiry.recordConfirm}
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       <ConfirmationDeleteModal
         open={Boolean(deleteTarget)}

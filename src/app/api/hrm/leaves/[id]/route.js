@@ -10,6 +10,7 @@ import {
   assertLeavePayrollUnlocked,
   calculateLeaveWorkingDays,
   createLeaveAttendance,
+  expirePendingLeaves,
   getCurrentStaff,
   getHolidayDateKeys,
   hasOverlappingLeave,
@@ -22,6 +23,7 @@ import {
 import { prisma } from '@/libs/prisma'
 import { createLeaveSchema } from '@/schemas/hrm/leaves'
 import { getDictionary } from '@/utils/getDictionary'
+import { getKabulToday } from '@/utils/leaveDates'
 import { hasAnyPermission } from '@/utils/rbac'
 
 const localeFrom = value => (['en', 'fa', 'ps'].includes(value) ? value : 'en')
@@ -44,11 +46,26 @@ export async function PUT(request, routeContext) {
 
   const currentStaff = await getCurrentStaff(authorization.session.user.id)
   const canManage = hasAnyPermission(authorization.session, LEAVE_APPROVE_PERMISSIONS)
+
+  await expirePendingLeaves(prisma)
+
   const existing = await prisma.hrmstaffleave.findUnique({ where: { id }, select: leaveSelect })
 
   if (!existing) return responseError(dictionary.messages.notFound, 404, 'LEAVE_NOT_FOUND')
 
-  if (!canManage && (!currentStaff || existing.staff_id !== currentStaff.id || existing.status.value !== 'PENDING')) {
+  if (existing.status.value === 'EXPIRED') return responseError(dictionary.leaveExpiry.expired, 409, 'LEAVE_EXPIRED')
+
+  if (
+    !canManage &&
+    (!currentStaff ||
+      existing.staff_id !== currentStaff.id ||
+      existing.status.value !== 'PENDING' ||
+      existing.start_date < parseLeaveDate(getKabulToday()))
+  ) {
+    if (currentStaff && existing.staff_id === currentStaff.id && existing.status.value === 'PENDING') {
+      return responseError(dictionary.leaveExpiry.editLocked, 409, 'LEAVE_EDIT_LOCKED')
+    }
+
     return responseError(dictionary.messages.forbidden, 403, 'FORBIDDEN')
   }
 
@@ -77,6 +94,10 @@ export async function PUT(request, routeContext) {
       validation.output.duration_type === 'HALF_DAY'
         ? startDate
         : parseLeaveDate(validation.output.end_date)
+
+    if (endDate < parseLeaveDate(getKabulToday())) {
+      return responseError(dictionary.leaveExpiry.pastDateBlocked, 409, 'PAST_LEAVE_REQUIRES_CORRECTION')
+    }
 
     const [staff, leaveType] = await Promise.all([
       prisma.hrmstaff.findFirst({
@@ -208,7 +229,9 @@ export async function DELETE(request, routeContext) {
   if (!authorization.authorized) return responseError(dictionary.messages.unauthenticated, 401, 'UNAUTHENTICATED')
 
   const currentStaff = await getCurrentStaff(authorization.session.user.id)
-  const canDelete = true
+  const canManage = hasAnyPermission(authorization.session, LEAVE_APPROVE_PERMISSIONS)
+
+  await expirePendingLeaves(prisma)
 
   const existing = await prisma.hrmstaffleave.findUnique({
     where: { id },
@@ -217,7 +240,19 @@ export async function DELETE(request, routeContext) {
 
   if (!existing) return responseError(dictionary.messages.notFound, 404, 'LEAVE_NOT_FOUND')
 
-  if (!canDelete && (!currentStaff || existing.staff_id !== currentStaff.id || existing.status.value !== 'PENDING')) {
+  if (existing.status.value === 'EXPIRED') return responseError(dictionary.leaveExpiry.expired, 409, 'LEAVE_EXPIRED')
+
+  if (
+    !canManage &&
+    (!currentStaff ||
+      existing.staff_id !== currentStaff.id ||
+      existing.status.value !== 'PENDING' ||
+      existing.start_date < parseLeaveDate(getKabulToday()))
+  ) {
+    if (currentStaff && existing.staff_id === currentStaff.id && existing.status.value === 'PENDING') {
+      return responseError(dictionary.leaveExpiry.editLocked, 409, 'LEAVE_EDIT_LOCKED')
+    }
+
     return responseError(dictionary.messages.forbidden, 403, 'FORBIDDEN')
   }
 

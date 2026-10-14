@@ -17,7 +17,7 @@ const LeaveDetailDialog = ({ leave, open, locale, dictionary, onClose }) => {
 
   return <DetailDialog open={open} onClose={onClose} title={leave.staff.full_name} subtitle={leave.leave_type.label} headerAvatar={<UserAvatar user={leave.staff} size={48} />}>
     <div className='flex flex-col gap-5 sm:gap-6'>
-      <Chip className='w-fit' size='small' variant='tonal' color={{ APPROVED: 'success', REJECTED: 'error', PENDING: 'warning' }[leave.status.value] || 'default'} label={formatStatusLabel(leave.status.value, dictionary.status[leave.status.value] || leave.status.label)} />
+      <Chip className='w-fit' size='small' variant='tonal' color={{ APPROVED: 'success', REJECTED: 'error', PENDING: 'warning', EXPIRED: 'secondary' }[leave.status.value] || 'default'} label={formatStatusLabel(leave.status.value, leave.status.value === 'EXPIRED' ? dictionary.leaveExpiry.status : dictionary.status[leave.status.value] || leave.status.label)} />
       <div className='grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3'>
         <Item label={dictionary.fields.leaveType} value={leave.leave_type.label} />
         <Item label={dictionary.fields.startDate} value={date(leave.start_date, locale)} />

@@ -16,6 +16,7 @@ const publicRoutes = new Set(['/login', '/forgot-password', '/reset-password', '
 const cronWebhookRoutes = new Set([
   '/api/contracts/cron/check-expirations',
   '/api/hrm/contracts/cron/check-expirations',
+  '/api/hrm/leaves/cron/expire-pending',
   '/api/notifications/cron/sync'
 ])
 

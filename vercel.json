@@ -1,3 +1,8 @@
 {
-  "crons": []
+  "crons": [
+    {
+      "path": "/api/hrm/leaves/cron/expire-pending",
+      "schedule": "0 20 * * *"
+    }
+  ]
 }

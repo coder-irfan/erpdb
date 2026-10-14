@@ -1,5 +1,5 @@
 import { authorizeAction } from '@/libs/actionAuthorization'
-import { getCurrentStaff, getLeaveBalance, LEAVE_APPROVE_PERMISSIONS, LEAVE_READ_PERMISSIONS, parseLeaveDate } from '@/libs/hrmLeaves'
+import { expirePendingLeaves, getCurrentStaff, getLeaveBalance, LEAVE_APPROVE_PERMISSIONS, LEAVE_READ_PERMISSIONS, parseLeaveDate } from '@/libs/hrmLeaves'
 import { prisma } from '@/libs/prisma'
 import { hasAnyPermission } from '@/utils/rbac'
 
@@ -23,6 +23,8 @@ export async function GET(request) {
   if (!staffId || !leaveTypeId || !Number.isInteger(year)) {
     return responseError('Staff member, leave type, and year are required.', 400, 'VALIDATION_ERROR')
   }
+
+  await expirePendingLeaves(prisma)
 
   const balance = await getLeaveBalance(prisma, {
     staffId,

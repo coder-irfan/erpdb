@@ -101,11 +101,14 @@ const ContractFormDrawer = ({
     const availableStatuses =
       contractContext === 'HRM'
         ? configured.filter(option =>
-            contract ? canTransitionStaffContractStatus(contract.status?.value, option.value) : option.value !== 'CANCELLED'
+            contract
+              ? canTransitionStaffContractStatus(contract.status?.value, option.value)
+              : option.value !== 'CANCELLED'
           )
         : configured
 
-    if (!contract?.status || availableStatuses.some(option => option.id === contract.status.id)) return availableStatuses
+    if (!contract?.status || availableStatuses.some(option => option.id === contract.status.id))
+      return availableStatuses
 
     return [...availableStatuses, contract.status]
   }, [contract, contractContext, formOptions.options.CONTRACT_STATUS])
@@ -258,7 +261,8 @@ const ContractFormDrawer = ({
     }
   }
 
-  const showInvalidFormMessage = () => toast.error(dictionary.validation.required || dictionary.messages.operationFailed)
+  const showInvalidFormMessage = () =>
+    toast.error(dictionary.validation.required || dictionary.messages.operationFailed)
 
   const field = (name, label, props = {}) => {
     const FieldComponent = props.type === 'date' ? NativeDateTimeInput : CustomTextField
@@ -397,7 +401,11 @@ const ContractFormDrawer = ({
           <i className='tabler-x' />
         </IconButton>
       </div>
-      <form onSubmit={handleSubmit(submit, showInvalidFormMessage)} className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' noValidate>
+      <form
+        onSubmit={handleSubmit(submit, showInvalidFormMessage)}
+        className='form-surface-scroll flex flex-1 flex-col gap-5 p-5'
+        noValidate
+      >
         <FormSectionCards
           labels={
             targetCategory === 'OTHERS'
@@ -469,7 +477,7 @@ const ContractFormDrawer = ({
             </div>,
             <div key='hrm-probation-terms-fields' className='contents'>
               <FormSectionTitle>{dictionary.form.termsSection}</FormSectionTitle>
-              <div className='col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+              <div className='col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
                 {field('probation_days', dictionary.fields.probationDays, {
                   type: 'number',
                   inputProps: { min: 1, step: '1' }

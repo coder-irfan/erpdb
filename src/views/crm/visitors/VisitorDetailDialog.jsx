@@ -6,6 +6,7 @@ import Typography from '@mui/material/Typography'
 import DetailDialog from '@/components/dialogs/DetailDialog'
 import PhoneNumber from '@/components/common/PhoneNumber'
 import QuickContact from '@/components/common/QuickContact'
+import UserAvatar from '@/components/common/UserAvatar'
 import { formatMetadata } from '@/utils/formatMetadata'
 import { formatStatusLabel } from '@/utils/formatStatusLabel'
 
@@ -36,6 +37,7 @@ const VisitorDetailDialog = ({ visitor, open, locale, dictionary, purposeLabel, 
       onClose={onClose}
       title={visitor.full_name}
       subtitle={visitor.company_name || visitor.phone || visitor.email}
+      headerAvatar={<UserAvatar user={visitor} size={56} />}
     >
       <div className='flex flex-col gap-5 sm:gap-6'>
         <div className='flex flex-wrap gap-2'>
@@ -55,17 +57,14 @@ const VisitorDetailDialog = ({ visitor, open, locale, dictionary, purposeLabel, 
             />
           )}
         </div>
-        <div className='grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3'>
+        <section className='grid grid-cols-1 gap-2.5 rounded-2xl border border-divider/70 bg-backgroundPaper p-3.5 shadow-sm sm:grid-cols-2 sm:gap-3 sm:p-5 lg:grid-cols-3'>
           <Item label={dictionary.fields.phone} value={<PhoneNumber value={visitor.phone} />} />
-          <Item
-            label={dictionary.fields.email}
-            value={<QuickContact email={visitor.email}>{visitor.email}</QuickContact>}
-          />
+          <Item label={dictionary.fields.email} value={<QuickContact email={visitor.email}>{visitor.email}</QuickContact>} />
           <Item label={dictionary.fields.purpose} value={purposeLabel(visitor)} />
           <Item label={dictionary.fields.host} value={visitor.host_staff?.full_name} />
           <Item label={dictionary.fields.checkedIn} value={dateTime(visitor.visited_at, locale)} />
           <Item label={dictionary.fields.checkedOut} value={dateTime(visitor.check_out_time, locale)} />
-        </div>
+        </section>
         <section className='rounded-2xl border border-divider/70 bg-backgroundPaper p-3.5 shadow-sm sm:p-5'>
           <Typography variant='subtitle2'>{dictionary.fields.notes}</Typography>
           <Typography color='text.secondary' className='mt-2 whitespace-pre-wrap text-sm'>

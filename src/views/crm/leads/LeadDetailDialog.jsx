@@ -7,6 +7,7 @@ import DetailDialog from '@/components/dialogs/DetailDialog'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import PhoneNumber from '@/components/common/PhoneNumber'
 import QuickContact from '@/components/common/QuickContact'
+import UserAvatar from '@/components/common/UserAvatar'
 import { formatMetadata } from '@/utils/formatMetadata'
 
 const COLOR_MAP = {
@@ -36,7 +37,13 @@ const LeadDetailDialog = ({ lead, open, locale, currencyCode, dictionary, canRea
   if (!lead) return null
 
   return (
-    <DetailDialog open={open} onClose={onClose} title={lead.title} subtitle={lead.company_name || lead.contact_name}>
+    <DetailDialog
+      open={open}
+      onClose={onClose}
+      title={lead.title}
+      subtitle={lead.company_name || lead.contact_name}
+      headerAvatar={<UserAvatar user={{ name: lead.contact_name || lead.title }} size={56} />}
+    >
       <div className='flex flex-col gap-5 sm:gap-6'>
         <div className='flex flex-wrap gap-2'>
           <Chip
@@ -61,7 +68,7 @@ const LeadDetailDialog = ({ lead, open, locale, currencyCode, dictionary, canRea
             />
           )}
         </div>
-        <div className='grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3'>
+        <section className='grid grid-cols-1 gap-2.5 rounded-2xl border border-divider/70 bg-backgroundPaper p-3.5 shadow-sm sm:grid-cols-2 sm:gap-3 sm:p-5 lg:grid-cols-3'>
           <Item label={dictionary.fields.contact} value={lead.contact_name} />
           <Item label={dictionary.fields.email} value={<QuickContact email={lead.email}>{lead.email}</QuickContact>} />
           <Item label={dictionary.fields.phone} value={<PhoneNumber value={lead.phone} />} />
@@ -80,7 +87,7 @@ const LeadDetailDialog = ({ lead, open, locale, currencyCode, dictionary, canRea
           />
           <Item label={dictionary.fields.assigned} value={lead.assigned_to?.full_name} />
           <Item label={dictionary.fields.followUp} value={date(lead.next_follow_up_date, locale)} />
-        </div>
+        </section>
         <section className='rounded-2xl border border-divider/70 bg-backgroundPaper p-3.5 shadow-sm sm:p-5'>
           <Typography variant='subtitle2'>{dictionary.fields.notes}</Typography>
           <Typography color='text.secondary' className='mt-2 whitespace-pre-wrap text-sm'>

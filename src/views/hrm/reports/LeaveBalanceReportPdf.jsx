@@ -148,7 +148,8 @@ export default function LeaveBalanceReportPdf({
   startDate,
   endDate,
   selectedStaff,
-  generatedAt
+  generatedAt,
+  onRender
 }) {
   const isRtl = RTL_LOCALES.has(locale)
   const direction = isRtl ? 'row-reverse' : 'row'
@@ -234,7 +235,7 @@ export default function LeaveBalanceReportPdf({
   ]
 
   return (
-    <Document title={report.tabs?.leaves?.label || 'Leave Balances Report'} language={locale}>
+    <Document title={report.tabs?.leaves?.label || 'Leave Balances Report'} language={locale} onRender={onRender}>
       <Page size='A4' orientation='landscape' style={styles.page} layout={reportLayout}>
         <View style={styles.body}>
           <View style={[styles.metadata, { flexDirection: direction, borderColor: branding.primary }]} wrap={false}>
@@ -347,7 +348,7 @@ export const LeaveBalanceReportPdfPreview = ({ viewerStyle, onLoad, ...props }) 
     onLoad={onLoad}
     style={{ width: '100%', height: '100%', border: 0, ...viewerStyle }}
   >
-    <LeaveBalanceReportPdf {...props} />
+    <LeaveBalanceReportPdf {...props} onRender={onLoad} />
   </PDFViewer>
 )
 

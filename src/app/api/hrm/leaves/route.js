@@ -9,6 +9,7 @@ import {
   assertLeavePayrollUnlocked,
   calculateLeaveWorkingDays,
   createLeaveAttendance,
+  expirePendingLeaves,
   getHolidayDateKeys,
   getCurrentStaff,
   hasOverlappingLeave,
@@ -94,6 +95,8 @@ export async function GET(request) {
   const scopeWhere = context.canManage ? {} : { staff_id: context.staff.id }
 
   try {
+    await expirePendingLeaves(prisma, { today: todayValue })
+
     const [leaves, totalCount, statuses, leaveTypes, staffOptions, holidays, pendingCount, todayLeaves, approvedMonth] =
       await Promise.all([
         prisma.hrmstaffleave.findMany({
@@ -163,6 +166,8 @@ export async function POST(request) {
   if (!context.authorization.authorized) return responseError(context.dictionary.messages.unauthenticated, 401, 'UNAUTHENTICATED')
   if (!context.canManage && !context.staff) return responseError(context.dictionary.messages.staffProfileRequired, 403, 'STAFF_PROFILE_REQUIRED')
 
+  await expirePendingLeaves(prisma)
+
   const validation = safeParse(createLeaveSchema(context.dictionary.validation), {
     staff_id: context.canManage ? payload?.staff_id : context.staff.id,
     leave_type_id: payload?.leave_type_id,
@@ -189,6 +194,10 @@ export async function POST(request) {
       validation.output.duration_type === 'HALF_DAY'
         ? startDate
         : parseLeaveDate(validation.output.end_date)
+
+    if (endDate < parseLeaveDate(getKabulToday())) {
+      return responseError(context.dictionary.leaveExpiry.pastDateBlocked, 409, 'PAST_LEAVE_REQUIRES_CORRECTION')
+    }
 
     const [staff, leaveType, pendingStatus, selectedStatus] = await Promise.all([
       prisma.hrmstaff.findFirst({

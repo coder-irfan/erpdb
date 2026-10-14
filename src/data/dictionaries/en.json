@@ -1360,6 +1360,21 @@
     }
   },
   "hrmLeaves": {
+    "leaveExpiry": {
+      "recordAction": "Record Past Leave",
+      "recordTitle": "Record Past Leave",
+      "recordDescription": "Use this only for a legitimate late exception, such as a medical certificate. The reason is recorded in the audit log. Payroll for the affected month must still be unlocked.",
+      "reasonLabel": "Reason for recording past leave",
+      "reasonPlaceholder": "For example: Medical certificate received after the leave period.",
+      "recordConfirm": "Record Past Leave",
+      "pastDateBlocked": "Past leave cannot be created or edited normally. Use Record Past Leave on the expired request.",
+      "status": "Expired",
+      "expired": "This leave request expired because it was not approved before the leave period ended.",
+      "editLocked": "You can no longer edit or cancel a leave request once its start date has passed.",
+      "reasonRequired": "Enter a reason for recording past leave.",
+      "onlyExpired": "Only expired leave requests can be recorded as past leave.",
+      "corrected": "Past leave recorded and attendance synchronized."
+    },
     "summary": {
       "pending": "Pending Review",
       "onLeaveToday": "On Leave Today",
@@ -1438,12 +1453,14 @@
     "status": {
       "PENDING": "Pending",
       "APPROVED": "Approved",
-      "REJECTED": "Rejected"
+      "REJECTED": "Rejected",
+      "EXPIRED": "Expired"
     },
     "actions": {
       "requestLeave": "Request Leave",
       "approve": "Approve",
       "reject": "Reject",
+      "recordPastLeave": "Record Past Leave",
       "edit": "Edit",
       "delete": "Delete",
       "cancel": "Cancel",
@@ -1465,6 +1482,13 @@
       "title": "Approve Past Leave?",
       "description": "This leave period has already ended. Approving it will retroactively update historical attendance and leave balances.",
       "confirm": "Approve Past Leave"
+    },
+    "retroactive": {
+      "title": "Record Past Leave",
+      "description": "Use this only for a legitimate late exception, such as a medical certificate. The reason is recorded in the audit log. Payroll for the affected month must still be unlocked.",
+      "reasonLabel": "Reason for recording past leave",
+      "reasonPlaceholder": "For example: Medical certificate received after the leave period.",
+      "confirm": "Record Past Leave"
     },
     "pagination": {
       "rowsPerPage": "Rows per page:",
@@ -1490,7 +1514,12 @@
       "selfApprovalBlocked": "Managers cannot approve their own leave requests.",
       "leaveBalanceExceeded": "This leave exceeds the employee's remaining yearly balance ({days} days). Submit an unpaid leave request for the remaining days.",
       "activeContractRequired": "An active staff contract must cover every requested leave day.",
-      "statusChanged": "This leave request was updated by another user. Refresh and try again."
+      "statusChanged": "This leave request was updated by another user. Refresh and try again.",
+      "expiredLeave": "This leave request expired because it was not approved before the leave period ended.",
+      "leaveEditLocked": "You can no longer edit or cancel a leave request once its start date has passed.",
+      "retroactiveReasonRequired": "Enter a reason for recording past leave.",
+      "retroactiveOnlyForExpired": "Only expired leave requests can be recorded as past leave.",
+      "retroactivelyCorrected": "Past leave recorded and attendance synchronized."
     },
     "validation": {
       "required": "This field is required.",

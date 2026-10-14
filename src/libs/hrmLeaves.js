@@ -4,7 +4,7 @@ import { STATUS_GROUPS, WORK_ATTENDANCE_STATUS_VALUES } from '@/data/systemStatu
 import { getActiveStaffContract } from '@/libs/hrmContractAccess'
 import { prisma } from '@/libs/prisma'
 import { syncProjectActualHours } from '@/libs/hrmTimesheets'
-import { calculateLeaveWorkingDays, getLeaveWorkingDateKeys, leaveDateToString } from '@/utils/leaveDates'
+import { calculateLeaveWorkingDays, getKabulToday, getLeaveWorkingDateKeys, leaveDateToString, parseLeaveDate } from '@/utils/leaveDates'
 
 export { calculateLeaveDays, calculateLeaveWorkingDays, parseLeaveDate } from '@/utils/leaveDates'
 
@@ -112,6 +112,44 @@ export const normalizeLeave = leave => ({
         }
       : null
 })
+
+export const expirePendingLeaves = async (client, { today = getKabulToday() } = {}) => {
+  const [expiredStatus, pendingLeaves] = await Promise.all([
+    client.option.findFirst({
+      where: { category: 'LEAVE_STATUS', value: 'EXPIRED', is_active: true },
+      select: { id: true }
+    }),
+    client.hrmstaffleave.findMany({
+      where: {
+        end_date: { lt: parseLeaveDate(today) },
+        status: { is: { category: 'LEAVE_STATUS', value: 'PENDING' } }
+      },
+      select: { id: true, staff_id: true, end_date: true }
+    })
+  ])
+
+  if (!expiredStatus || pendingLeaves.length === 0) return 0
+
+  const expired = await client.hrmstaffleave.updateMany({
+    where: {
+      id: { in: pendingLeaves.map(leave => leave.id) },
+      status: { is: { category: 'LEAVE_STATUS', value: 'PENDING' } }
+    },
+    data: { status_id: expiredStatus.id }
+  })
+
+  if (expired.count > 0) {
+    await client.auditlog.createMany({
+      data: pendingLeaves.map(leave => ({
+        action: 'LEAVE_EXPIRED',
+        module: 'HRM',
+        details: { leaveId: leave.id, staffId: leave.staff_id, endDate: leaveDateToString(leave.end_date), automatic: true }
+      }))
+    })
+  }
+
+  return expired.count
+}
 
 export const createLeaveAttendance = async (transaction, leave) => {
   const holidays = await transaction.companyholiday.findMany({
