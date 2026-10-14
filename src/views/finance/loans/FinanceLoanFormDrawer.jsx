@@ -26,6 +26,21 @@ import { convertToBaseCurrency, formatCurrency, toFiniteNumber } from '@/utils/f
 import { addUtcMonths, calculateAmortizationSchedule } from '@/utils/loanCalculations'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 
+const ScheduleItem = ({ label, value, emphasized = false }) => (
+  <div className='min-is-0 rounded-xl border border-divider/70 bg-backgroundPaper px-3 py-2.5'>
+    <Typography
+      variant='caption'
+      color='text.secondary'
+      className='block text-[11px] font-semibold uppercase tracking-wide'
+    >
+      {label}
+    </Typography>
+    <Typography className={`mt-1 break-words text-sm ${emphasized ? 'font-semibold text-primary' : 'font-medium'}`}>
+      {value}
+    </Typography>
+  </div>
+)
+
 const emptyValues = (options, loanType = 'STAFF') => {
   const issueDate = new Date()
 
@@ -63,6 +78,7 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
   })
 
   const loanType = useWatch({ control, name: 'loan_type' })
+  const fieldLabels = loanType === 'CORPORATE' ? dictionary.liabilityFields || dictionary.fields : dictionary.fields
   const totalAmount = useWatch({ control, name: 'total_amount' })
   const currency = useWatch({ control, name: 'currency' })
   const exchangeRate = useWatch({ control, name: 'exchange_rate' })
@@ -228,19 +244,19 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
             </>
           ) : (
             <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
-              {field('entity_name', dictionary.fields.lenderName)}
+              {field('entity_name', fieldLabels.lenderName)}
               <Controller
                 name='lender_type'
                 control={control}
                 render={({ field }) => (
-                  <CustomTextField {...field} select label={dictionary.fields.lenderType}>
+                  <CustomTextField {...field} select label={fieldLabels.lenderType}>
                     <MenuItem value='BANK'>{dictionary.lenderTypes.BANK}</MenuItem>
                     <MenuItem value='EXTERNAL_BUSINESS'>{dictionary.lenderTypes.EXTERNAL_BUSINESS}</MenuItem>
                     <MenuItem value='OWNER'>{dictionary.lenderTypes.OWNER}</MenuItem>
                   </CustomTextField>
                 )}
               />
-              {field('total_amount', dictionary.fields.total, {
+              {field('total_amount', fieldLabels.total, {
                 type: 'number',
                 inputProps: { min: 0.01, step: '0.01' }
               })}
@@ -248,29 +264,29 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
                 name='currency'
                 control={control}
                 render={({ field }) => (
-                  <CustomTextField {...field} select required label={dictionary.fields.currency}>
+                  <CustomTextField {...field} select required label={fieldLabels.currency}>
                     <MenuItem value='AFN'>AFN</MenuItem>
                     <MenuItem value='USD'>USD</MenuItem>
                   </CustomTextField>
                 )}
               />
-              {field('exchange_rate', dictionary.fields.exchangeRate, {
+              {field('exchange_rate', fieldLabels.exchangeRate, {
                 type: 'number',
                 inputProps: { min: 0.0001, step: '0.0001' }
               })}
-              {field('issue_date', dictionary.fields.issueDate, {
+              {field('issue_date', fieldLabels.issueDate, {
                 type: 'date',
                 slotProps: { inputLabel: { shrink: true } }
               })}
-              {field('repayment_start_date', dictionary.fields.repaymentStartDate, {
+              {field('repayment_start_date', fieldLabels.repaymentStartDate, {
                 type: 'date',
                 slotProps: { inputLabel: { shrink: true } }
               })}
-              {field('annual_interest_rate', dictionary.fields.interestRate, {
+              {field('annual_interest_rate', fieldLabels.interestRate, {
                 type: 'number',
                 inputProps: { min: 0, step: '0.0001' }
               })}
-              {field('tenure_months', dictionary.fields.tenureMonths, {
+              {field('tenure_months', fieldLabels.tenureMonths, {
                 type: 'number',
                 inputProps: { min: 1, step: 1 }
               })}
@@ -288,7 +304,7 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
               )}
             />
           )}
-          {field('reason', dictionary.fields.reason, { multiline: true, minRows: 3 })}
+          {field('reason', fieldLabels.reason, { multiline: true, minRows: 3 })}
           <Card variant='outlined'>
             <CardContent>
               <Typography variant='h6' className='mb-3'>
@@ -297,7 +313,7 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
               <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 sm:[&>*]:col-span-6'>
                 <div>
                   <Typography variant='caption' color='text.secondary'>
-                    {dictionary.fields.total}
+                    {fieldLabels.total}
                   </Typography>
                   <Typography className='font-semibold'>
                     {formatCurrency(toFiniteNumber(totalAmount), locale, currency)}
@@ -321,47 +337,83 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
             </CardContent>
           </Card>
           {loanType === 'CORPORATE' && amortization.length > 0 && (
-            <Card variant='outlined'>
-              <CardContent>
-                <Typography variant='h6' className='mb-3'>
-                  {dictionary.form.amortizationSchedule}
-                </Typography>
-                <Typography variant='body2' color='text.secondary' className='mb-3'>
-                  {dictionary.form.amountsIn.replace('{currency}', currency)}
-                </Typography>
-                <div className='max-h-72 overflow-auto'>
-                  <table className='w-full text-sm'>
-                    <thead>
+            <Card className='overflow-hidden rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
+              <CardContent className='p-0'>
+                <div className='border-be border-divider px-4 py-4 sm:px-5'>
+                  <Typography variant='subtitle1' className='font-semibold'>
+                    {dictionary.form.amortizationSchedule}
+                  </Typography>
+                  <Typography variant='body2' color='text.secondary' className='mt-1'>
+                    {dictionary.form.amountsIn.replace('{currency}', currency)}
+                  </Typography>
+                </div>
+                <div className='hidden lg:block'>
+                  <table className='w-full table-fixed text-sm'>
+                    <thead className='bg-actionHover/60 text-xs text-textSecondary'>
                       <tr>
-                        <th className='p-2 text-start'>#</th>
-                        <th className='p-2 text-start'>{dictionary.schedule.due}</th>
-                        <th className='p-2 text-end'>{dictionary.schedule.principal}</th>
-                        <th className='p-2 text-end'>{dictionary.schedule.interest}</th>
-                        <th className='p-2 text-end'>{dictionary.schedule.payment}</th>
-                        <th className='p-2 text-end'>{dictionary.schedule.balance}</th>
+                        <th className='w-14 px-4 py-3 text-start font-semibold'>#</th>
+                        <th className='px-3 py-3 text-start font-semibold'>{dictionary.schedule.due}</th>
+                        <th className='px-3 py-3 text-end font-semibold'>{dictionary.schedule.principal}</th>
+                        <th className='px-3 py-3 text-end font-semibold'>{dictionary.schedule.interest}</th>
+                        <th className='px-3 py-3 text-end font-semibold'>{dictionary.schedule.payment}</th>
+                        <th className='px-4 py-3 text-end font-semibold'>{dictionary.schedule.balance}</th>
                       </tr>
                     </thead>
                     <tbody>
                       {amortization.map(row => (
-                        <tr key={row.installment_number} className='border-bs border-divider'>
-                          <td className='p-2'>{row.installment_number}</td>
-                          <td className='p-2'>{toDateInputValue(row.due_date)}</td>
-                          <td className='whitespace-nowrap p-2 text-end'>
+                        <tr key={row.installment_number} className='border-bs border-divider last:border-0'>
+                          <td className='px-4 py-3 font-medium'>{row.installment_number}</td>
+                          <td className='px-3 py-3'>{toDateInputValue(row.due_date)}</td>
+                          <td className='px-3 py-3 text-end'>
                             {formatCurrency(row.principal_amount, locale, currency)}
                           </td>
-                          <td className='whitespace-nowrap p-2 text-end'>
+                          <td className='px-3 py-3 text-end'>
                             {formatCurrency(row.interest_amount, locale, currency)}
                           </td>
-                          <td className='whitespace-nowrap p-2 text-end font-semibold'>
+                          <td className='px-3 py-3 text-end font-semibold text-primary'>
                             {formatCurrency(row.payment_amount, locale, currency)}
                           </td>
-                          <td className='whitespace-nowrap p-2 text-end'>
+                          <td className='px-4 py-3 text-end'>
                             {formatCurrency(row.remaining_principal, locale, currency)}
                           </td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
+                </div>
+                <div className='flex flex-col gap-3 p-3 sm:p-4 lg:hidden'>
+                  {amortization.map(row => (
+                    <div
+                      key={row.installment_number}
+                      className='rounded-xl border border-divider/70 bg-backgroundDefault/40 p-3'
+                    >
+                      <div className='mb-3 flex items-center justify-between gap-3'>
+                        <Typography className='font-semibold'>#{row.installment_number}</Typography>
+                        <Typography variant='body2' color='text.secondary'>
+                          {toDateInputValue(row.due_date)}
+                        </Typography>
+                      </div>
+                      <div className='grid grid-cols-2 gap-2.5'>
+                        <ScheduleItem
+                          label={dictionary.schedule.principal}
+                          value={formatCurrency(row.principal_amount, locale, currency)}
+                        />
+                        <ScheduleItem
+                          label={dictionary.schedule.interest}
+                          value={formatCurrency(row.interest_amount, locale, currency)}
+                        />
+                        <ScheduleItem
+                          label={dictionary.schedule.payment}
+                          value={formatCurrency(row.payment_amount, locale, currency)}
+                          emphasized
+                        />
+                        <ScheduleItem
+                          label={dictionary.schedule.balance}
+                          value={formatCurrency(row.remaining_principal, locale, currency)}
+                        />
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </CardContent>
             </Card>

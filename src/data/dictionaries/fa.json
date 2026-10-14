@@ -4477,11 +4477,11 @@
       "CORPORATE": "بدهی شرکتی"
     },
     "tabs": {
-      "staff": "قرضه کارمندان و پیش‌پرداخت معاش",
-      "corporate": "بدهی و تعهدات شرکتی",
-      "general": "معلومات قرضه",
-      "terms": "شرایط بازپرداخت",
-      "schedule": "جدول بازپرداخت"
+      "staff": "پیش‌پرداخت معاش",
+      "corporate": "بدهی‌ها",
+      "general": "جزئیات",
+      "terms": "شرایط",
+      "schedule": "برنامه پرداخت"
     },
     "lenderTypes": {
       "BANK": "بانک",
@@ -4519,7 +4519,7 @@
       "createCorporate": "ایجاد بدهی شرکتی",
       "approveDisburse": "تأیید و پرداخت",
       "disburse": "پرداخت",
-      "viewSchedule": "مشاهده جدول"
+      "viewSchedule": "جدول پرداخت"
     },
     "fields": {
       "loanType": "نوع قرضه",
@@ -4545,17 +4545,29 @@
       "tenureMonths": "ماه‌های قرضه",
       "autoDeduct": "کسر خودکار از فیش معاش"
     },
+    "liabilityFields": {
+      "lenderName": "قرض‌دهنده",
+      "lenderType": "نوع قرض‌دهنده",
+      "total": "مبلغ",
+      "currency": "اسعار",
+      "exchangeRate": "نرخ تبادله",
+      "issueDate": "تاریخ قرضه",
+      "repaymentStartDate": "اولین پرداخت",
+      "interestRate": "نرخ سود %",
+      "tenureMonths": "ماه‌ها",
+      "reason": "یادداشت"
+    },
     "form": {
       "title": "ایجاد قرضه",
       "description": "پیش‌پرداخت کارمند یا تمویل بیرونی را با مقادیر ارزی قفل‌شده ثبت کنید.",
       "calculation": "پیش‌نمایش مالی",
       "afnBaseAmount": "مبلغ پایه افغانی",
       "staffTitle": "قرضه کارمند و پیش‌پرداخت معاش",
-      "corporateTitle": "بدهی و تعهد شرکتی",
+      "corporateTitle": "بدهی",
       "staffFlow": "شرکت ← طلب از کارمند",
       "corporateFlow": "قرض‌دهنده ← پرداختنی شرکت",
       "baseEquivalent": "مبلغ پایه افغانی / معادل دالر",
-      "amortizationSchedule": "جدول محاسبه‌شده بازپرداخت",
+      "amortizationSchedule": "جدول پرداخت",
       "amountsIn": "مبالغ به {currency} نمایش داده می‌شوند"
     },
     "schedule": {

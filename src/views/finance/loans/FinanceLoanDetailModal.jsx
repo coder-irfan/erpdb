@@ -191,6 +191,84 @@ const FinanceLoanDetailModal = ({ open, loan, locale, dictionary, onClose }) => 
             </section>
           )}
 
+          {loan.loan_type === 'CORPORATE' && loan.repayment_schedule?.length > 0 && (
+            <section className='overflow-hidden rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
+              <div className='border-be border-divider px-3.5 py-3.5 sm:px-5 sm:py-4'>
+                <Typography variant='subtitle1' className='font-semibold'>
+                  {dictionary.form.amortizationSchedule}
+                </Typography>
+                <Typography variant='body2' color='text.secondary' className='mt-1'>
+                  {dictionary.form.amountsIn.replace('{currency}', loan.currency)}
+                </Typography>
+              </div>
+              <div className='hidden lg:block'>
+                <table className='w-full table-fixed text-sm'>
+                  <thead className='bg-actionHover/60 text-xs text-textSecondary'>
+                    <tr>
+                      <th className='w-14 px-4 py-3 text-start font-semibold'>#</th>
+                      <th className='px-3 py-3 text-start font-semibold'>{dictionary.schedule.due}</th>
+                      <th className='px-3 py-3 text-end font-semibold'>{dictionary.schedule.principal}</th>
+                      <th className='px-3 py-3 text-end font-semibold'>{dictionary.schedule.interest}</th>
+                      <th className='px-3 py-3 text-end font-semibold'>{dictionary.schedule.payment}</th>
+                      <th className='px-4 py-3 text-end font-semibold'>{dictionary.schedule.balance}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {loan.repayment_schedule.map(row => (
+                      <tr key={row.id} className='border-bs border-divider last:border-0'>
+                        <td className='px-4 py-3 font-medium'>{row.installment_number}</td>
+                        <td className='px-3 py-3'>{formatDisplayDate(row.due_date, locale)}</td>
+                        <td className='px-3 py-3 text-end'>
+                          {formatCurrency(row.principal_amount, locale, loan.currency)}
+                        </td>
+                        <td className='px-3 py-3 text-end'>
+                          {formatCurrency(row.interest_amount, locale, loan.currency)}
+                        </td>
+                        <td className='px-3 py-3 text-end font-semibold text-primary'>
+                          {formatCurrency(row.payment_amount, locale, loan.currency)}
+                        </td>
+                        <td className='px-4 py-3 text-end'>
+                          {formatCurrency(row.remaining_principal, locale, loan.currency)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div className='flex flex-col gap-3 p-3 sm:p-4 lg:hidden'>
+                {loan.repayment_schedule.map(row => (
+                  <div key={row.id} className='rounded-xl border border-divider/70 bg-backgroundDefault/40 p-3'>
+                    <div className='mb-3 flex items-center justify-between gap-3'>
+                      <Typography className='font-semibold'>#{row.installment_number}</Typography>
+                      <Typography variant='body2' color='text.secondary'>
+                        {formatDisplayDate(row.due_date, locale)}
+                      </Typography>
+                    </div>
+                    <div className='grid grid-cols-2 gap-2.5'>
+                      <DetailItem
+                        label={dictionary.schedule.principal}
+                        value={formatCurrency(row.principal_amount, locale, loan.currency)}
+                      />
+                      <DetailItem
+                        label={dictionary.schedule.interest}
+                        value={formatCurrency(row.interest_amount, locale, loan.currency)}
+                      />
+                      <DetailItem
+                        label={dictionary.schedule.payment}
+                        value={formatCurrency(row.payment_amount, locale, loan.currency)}
+                        className='text-primary'
+                      />
+                      <DetailItem
+                        label={dictionary.schedule.balance}
+                        value={formatCurrency(row.remaining_principal, locale, loan.currency)}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
           {loan.repayments?.length > 0 && (
             <section className='rounded-2xl border border-divider/70 bg-backgroundPaper p-3.5 shadow-sm sm:p-5'>
               <Typography variant='subtitle1' className='mb-3 font-semibold sm:mb-4'>

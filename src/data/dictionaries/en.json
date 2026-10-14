@@ -4480,11 +4480,11 @@
       "CORPORATE": "Corporate Debt"
     },
     "tabs": {
-      "staff": "Staff Loans & Salary Advances",
-      "corporate": "Corporate Debt & Liabilities",
-      "general": "Loan information",
-      "terms": "Repayment terms",
-      "schedule": "Repayment schedule"
+      "staff": "Salary Advances",
+      "corporate": "Liabilities",
+      "general": "Details",
+      "terms": "Terms",
+      "schedule": "Payment Plan"
     },
     "lenderTypes": {
       "BANK": "Bank",
@@ -4522,7 +4522,7 @@
       "createCorporate": "Create Corporate Debt",
       "approveDisburse": "Approve & Disburse",
       "disburse": "Disburse",
-      "viewSchedule": "View Schedule"
+      "viewSchedule": "Payment Plan"
     },
     "fields": {
       "loanType": "Loan Type",
@@ -4548,17 +4548,29 @@
       "tenureMonths": "Loan Months",
       "autoDeduct": "Auto-Deduct from Payslip"
     },
+    "liabilityFields": {
+      "lenderName": "Lender",
+      "lenderType": "Lender Type",
+      "total": "Amount",
+      "currency": "Currency",
+      "exchangeRate": "Exchange Rate",
+      "issueDate": "Loan Date",
+      "repaymentStartDate": "First Payment",
+      "interestRate": "Interest Rate %",
+      "tenureMonths": "Months",
+      "reason": "Notes"
+    },
     "form": {
       "title": "Create Loan",
       "description": "Record a staff advance or an external financing arrangement with locked currency values.",
       "calculation": "Financial Preview",
       "afnBaseAmount": "AFN Base Amount",
       "staffTitle": "Staff Loan & Salary Advance",
-      "corporateTitle": "Corporate Debt & Liability",
+      "corporateTitle": "Liability",
       "staffFlow": "Company → employee receivable",
       "corporateFlow": "Lender → company payable",
       "baseEquivalent": "AFN Base Amount / USD Equivalent",
-      "amortizationSchedule": "Calculated Amortization Schedule",
+      "amortizationSchedule": "Payment Schedule",
       "amountsIn": "Amounts shown in {currency}"
     },
     "schedule": {

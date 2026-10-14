@@ -1,25 +1,3 @@
-Rename current tabs inside finance loans to something clean and short and simple language
-instead of long Staff Loans & Salary Advances only use Salary Advances 
-for Corporate Debt & Liabilities also use short and simple language
-for all three languages
-change it only in UI for users.
-
-Rename labels in UI for Liabilities loan form to simple english dari pashto language
-short and simple to make form clean and do not let users guess everyhthing
-
-make current 
-Repayment schedule
-Calculated Amortization Schedule
-in Liabilities loan on mobile fully responsive
-so it looks clean and clear and so those scrolling should be removed.
-and also bring some changes to its UI to be clean, more clear and nice UI on both desktop till mobile.
-
-same as staff loan 
-make UI of View Schedulue the same as staff loan
-or like StaffDetailModel.jsx
-clean and same (bg colors, colors, spacing, border...)
-
-
 readonly for UI and UX Improvemtns:
 act as senior uiux designer
 if you were to redesign current top header for current db both on mobile and desktop what would you do?
@@ -31,3 +9,38 @@ their arrangment all are fine but regarding of colors used in all current dialog
 how would you make it as uiux designer?
 bg colors, colors, spacing... if you see any ui bugs.
 first tell me uiux causes for all of them then solutions
+
+
+moving to finance/inventory:
+there is a bug saving new inventory although all fields are filled
+see why i cant save it (the issue is not a error message appearing there, when i click Create Item it doesnt even gets clicked, as if it is readonly or broken)
+and see if validations are correct for places where they are required or optional.
+
+
+inside finance/reports page see all current 6 tabs where they have print view inside them
+it shows this order thing in print view!
+either place it correctly or completely remove it
+ns
+Jan
+1,
+2026
+—
+Dec
+31,
+2026
+RE-
+PORT
+PE-
+RI-
+OD
+Jan
+1,
+2026
+—
+Dec
+31,
+2026
+
+then change their print view UI to to be like hrm/reports print views
+because currently it shows ui messy and not simple and clear
+see how print view inside hrm/reprots is.

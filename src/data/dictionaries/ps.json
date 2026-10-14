@@ -4477,11 +4477,11 @@
       "CORPORATE": "شرکتي پور"
     },
     "tabs": {
-      "staff": "د کارکوونکو پورونه او د معاش مخکې ورکړې",
-      "corporate": "د شرکت پورونه او ژمنې",
-      "general": "د پور معلومات",
-      "terms": "د بېرته ورکولو شرایط",
-      "schedule": "د بېرته ورکولو مهالویش"
+      "staff": "د معاش مخکې ورکړې",
+      "corporate": "مکلفیتونه",
+      "general": "جزیات",
+      "terms": "شرایط",
+      "schedule": "د تادیې پلان"
     },
     "lenderTypes": {
       "BANK": "بانک",
@@ -4519,7 +4519,7 @@
       "createCorporate": "شرکتي پور جوړول",
       "approveDisburse": "تصویبول او ورکول",
       "disburse": "ورکول",
-      "viewSchedule": "مهالویش کتل"
+      "viewSchedule": "د تادیې جدول"
     },
     "fields": {
       "loanType": "د پور ډول",
@@ -4545,17 +4545,29 @@
       "tenureMonths": "د پور میاشتې",
       "autoDeduct": "له معاش پاڼې اتومات کسر"
     },
+    "liabilityFields": {
+      "lenderName": "پور ورکوونکی",
+      "lenderType": "ډول",
+      "total": "مبلغ",
+      "currency": "اسعار",
+      "exchangeRate": "د تبادلې نرخ",
+      "issueDate": "د پور نېټه",
+      "repaymentStartDate": "لومړنۍ ورکړه",
+      "interestRate": "د سود نرخ %",
+      "tenureMonths": "میاشتې",
+      "reason": "یادښت"
+    },
     "form": {
       "title": "پور جوړول",
       "description": "د کارکوونکي مخکې ورکړه یا بهرنۍ تمویل د تړل شوو اسعارو ارزښتونو سره ثبت کړئ.",
       "calculation": "مالي مخکتنه",
       "afnBaseAmount": "د افغانیو بنسټیز مبلغ",
       "staffTitle": "د کارکوونکي پور او د معاش مخکې ورکړه",
-      "corporateTitle": "شرکتي پور او مکلفیت",
+      "corporateTitle": "مکلفیت",
       "staffFlow": "شرکت → له کارکوونکي ترلاسه کېدونکې پیسې",
       "corporateFlow": "پور ورکوونکی → د شرکت ورکول کېدونکې پیسې",
       "baseEquivalent": "افغانۍ بنسټیز مبلغ / ډالري معادل",
-      "amortizationSchedule": "محاسبه شوی د قسطونو جدول",
+      "amortizationSchedule": "د تادیې جدول",
       "amountsIn": "مبلغونه په {currency} ښودل کېږي"
     },
     "schedule": {
