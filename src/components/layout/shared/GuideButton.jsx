@@ -1,6 +1,6 @@
 'use client'
 
-import Button from '@mui/material/Button'
+import IconButton from '@mui/material/IconButton'
 import Tooltip from '@mui/material/Tooltip'
 
 import useTour from '@/hooks/useTour'
@@ -10,19 +10,15 @@ const GuideButton = () => {
 
   return (
     <Tooltip title={labels.guide} arrow>
-      <Button
+      <IconButton
         type='button'
-        color='secondary'
-        variant='text'
-        size='small'
         aria-label={labels.ariaLabel}
         data-tour='guide-button'
-        className='topbar-action-pill min-is-0 max-sm:hidden'
+        className='topbar-icon-action hidden sm:inline-flex'
         onClick={startTour}
       >
         <i className='tabler-help-circle text-lg' aria-hidden='true' />
-        <span className='hidden xl:inline'>{labels.guide}</span>
-      </Button>
+      </IconButton>
     </Tooltip>
   )
 }

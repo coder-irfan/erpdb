@@ -10,6 +10,8 @@ import NavSearch from '@components/layout/shared/search'
 import UserDropdown from '@components/layout/shared/UserDropdown'
 import PreferencesDropdown from '@components/layout/shared/PreferencesDropdown'
 import Logo from '@components/layout/shared/Logo'
+import LanguageDropdown from '@components/layout/shared/LanguageDropdown'
+import GuideButton from '@components/layout/shared/GuideButton'
 
 import { getLocalizedUrl } from '@/utils/i18n'
 import { verticalLayoutClasses } from '@layouts/utils/layoutClasses'
@@ -31,8 +33,10 @@ const NavbarContent = ({ dictionary }) => {
         <Link className='flex lg:hidden' href={getLocalizedUrl('/dashboard', locale)}>
           <Logo />
         </Link>
+        <GuideButton />
       </div>
       <div className='topbar-action-bar'>
+        <LanguageDropdown />
         <NavSearch dictionary={dictionary} />
         <PreferencesDropdown />
         <NotificationsDropdown dictionary={dictionary?.notifications} />

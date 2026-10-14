@@ -4721,6 +4721,17 @@
       "email": "ایمیل",
       "copy": "کپی ایمیل"
     },
+    "header": {
+      "preferences": "ترجیحات",
+      "appearance": "نمایش",
+      "light": "روشن",
+      "dark": "تیره",
+      "system": "سیستم",
+      "useSidebarNavigation": "استفاده از منوی کنار",
+      "useTopNavigation": "استفاده از منوی بالا",
+      "expandSidebar": "باز کردن منوی کنار",
+      "collapseSidebar": "بستن منوی کنار"
+    },
     "languages": {
       "en": "English",
       "fa": "دری",

@@ -4721,6 +4721,17 @@
       "email": "برېښنالیک",
       "copy": "برېښنالیک کاپي کړئ"
     },
+    "header": {
+      "preferences": "غوره‌توبونه",
+      "appearance": "بڼه",
+      "light": "روښانه",
+      "dark": "تیاره",
+      "system": "سیسټم",
+      "useSidebarNavigation": "د غاړې مېنو کارول",
+      "useTopNavigation": "د پورته مېنو کارول",
+      "expandSidebar": "د غاړې مېنو پرانیستل",
+      "collapseSidebar": "د غاړې مېنو تړل"
+    },
     "languages": {
       "en": "English",
       "fa": "دری",

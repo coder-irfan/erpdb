@@ -886,6 +886,29 @@ export const createStaffContract = async (payload = {}) => {
 
     const effects = lifecycleData({ status: relations.status.value, values })
 
+    // Check before entering the serializable transaction so the expected business
+    // validation reaches the client as a normal action result. The same check is
+    // retained in the transaction below to protect against concurrent requests.
+    if (relations.status.value === 'ACTIVE' && !previousContract) {
+      const overlappingContract = await prisma.hrmstaffcontract.findFirst({
+        where: {
+          staff_id: values.staff_id,
+          status: { is: { category: 'CONTRACT_STATUS', value: 'ACTIVE' } },
+          start_date: { lte: toDate(values.end_date) },
+          OR: [{ end_date: null }, { end_date: { gte: toDate(validation.output.start_date) } }]
+        },
+        select: { id: true }
+      })
+
+      if (overlappingContract) {
+        return {
+          success: false,
+          code: 'ACTIVE_CONTRACT_OVERLAP',
+          error: context.translations.validation.contractOverlap
+        }
+      }
+    }
+
     const contract = await withSequentialNumberRetry(() =>
       prisma.$transaction(
         async transaction => {

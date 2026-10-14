@@ -4724,6 +4724,17 @@
       "email": "Email",
       "copy": "Copy email"
     },
+    "header": {
+      "preferences": "Preferences",
+      "appearance": "Appearance",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System",
+      "useSidebarNavigation": "Use sidebar navigation",
+      "useTopNavigation": "Use top navigation",
+      "expandSidebar": "Expand sidebar",
+      "collapseSidebar": "Collapse sidebar"
+    },
     "languages": {
       "en": "English",
       "fa": "دری",

@@ -26,13 +26,10 @@ import { signOut, useSession } from 'next-auth/react'
 
 // Hook Imports
 import { useSettings } from '@core/hooks/useSettings'
-import useVerticalNav from '@menu/hooks/useVerticalNav'
 
 // Util Imports
 import { getLocalizedUrl } from '@/utils/i18n'
 import UserAvatar from '@/components/common/UserAvatar'
-import { useLayoutPreference } from '@/contexts/layoutPreferenceContext'
-import useTour from '@/hooks/useTour'
 
 // Styled component for badge content
 const BadgeContentSpan = styled('span')({
@@ -56,9 +53,6 @@ const UserDropdown = ({ dictionary }) => {
   const { data: session } = useSession()
   const { settings } = useSettings()
   const { lang: locale } = useParams()
-  const { layout, isCollapsed, toggleCollapsed, toggleLayout } = useLayoutPreference()
-  const { collapseVerticalNav } = useVerticalNav()
-  const { startTour, labels } = useTour()
 
   const handleDropdownOpen = () => {
     !open ? setOpen(true) : setOpen(false)
@@ -86,11 +80,6 @@ const UserDropdown = ({ dictionary }) => {
       // Show above error in a toast like following
       // toastService.error((err as Error).message)
     }
-  }
-
-  const handleSidebarToggle = () => {
-    collapseVerticalNav(!isCollapsed)
-    toggleCollapsed()
   }
 
   return (
@@ -138,30 +127,6 @@ const UserDropdown = ({ dictionary }) => {
                       {dictionary?.profile?.menuLabel || 'Profile / Account Settings'}
                     </Typography>
                   </MenuItem>
-                  <MenuItem
-                    className='mli-2 gap-3'
-                    data-tour='guide-button'
-                    onClick={() => {
-                      setOpen(false)
-                      startTour()
-                    }}
-                  >
-                    <i className='tabler-help-circle' />
-                    <Typography color='text.primary'>{labels.guide}</Typography>
-                  </MenuItem>
-                  <Divider className='mlb-1' />
-                  <MenuItem className='mli-2 gap-3 hidden lg:flex' onClick={toggleLayout}>
-                    <i className={layout === 'topbar' ? 'tabler-layout-sidebar-left-expand' : 'tabler-layout-navbar-expand'} />
-                    <Typography color='text.primary'>
-                      {layout === 'topbar' ? 'Use sidebar navigation' : 'Use top navigation'}
-                    </Typography>
-                  </MenuItem>
-                  {layout !== 'topbar' && (
-                    <MenuItem className='mli-2 gap-3 hidden lg:flex' onClick={handleSidebarToggle}>
-                      <i className={isCollapsed ? 'tabler-layout-sidebar-left-expand' : 'tabler-layout-sidebar-left-collapse'} />
-                      <Typography color='text.primary'>{isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}</Typography>
-                    </MenuItem>
-                  )}
                   <div className='flex items-center plb-2 pli-3'>
                     <Button
                       fullWidth

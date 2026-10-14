@@ -9,13 +9,15 @@ import { usePathname, useParams, useSearchParams } from 'next/navigation'
 import { useRouter } from 'nextjs-toploader/app'
 
 // MUI Imports
-import Button from '@mui/material/Button'
+import IconButton from '@mui/material/IconButton'
 import Popper from '@mui/material/Popper'
 import Fade from '@mui/material/Fade'
 import Paper from '@mui/material/Paper'
 import ClickAwayListener from '@mui/material/ClickAwayListener'
 import MenuList from '@mui/material/MenuList'
 import MenuItem from '@mui/material/MenuItem'
+import Tooltip from '@mui/material/Tooltip'
+import { useTheme } from '@mui/material/styles'
 
 // Third-party Imports
 import ReactCountryFlag from 'react-country-flag'
@@ -66,6 +68,7 @@ const LanguageDropdown = () => {
   const router = useRouter()
   const { settings } = useSettings()
   const { lang } = useParams()
+  const theme = useTheme()
   const labels = getSharedDictionary(lang).languages
   const selectedLanguage = languageData.find(language => language.langCode === lang) || languageData[0]
 
@@ -86,40 +89,41 @@ const LanguageDropdown = () => {
 
   return (
     <>
-      <Button
+      <Tooltip title={labels[selectedLanguage.langCode]} arrow>
+        <IconButton
         ref={anchorRef}
         onClick={handleToggle}
         color='inherit'
-        className='topbar-action-pill topbar-language-action min-is-0 items-center justify-center'
+        className='topbar-icon-action topbar-language-action'
+        aria-label={labels[selectedLanguage.langCode]}
       >
         <ReactCountryFlag
           svg
           countryCode={selectedLanguage.countryCode}
           aria-label={labels.flagLabel.replace('{country}', selectedLanguage.countryCode)}
-          className='text-lg leading-none'
+          className='text-xl leading-none'
         />
-        <span className='hidden lg:inline-flex'>{labels[selectedLanguage.langCode]}</span>
-        <i className='tabler-chevron-down hidden text-base leading-none sm:inline-flex' aria-hidden='true' />
-      </Button>
+        </IconButton>
+      </Tooltip>
       <Popper
         open={open}
         transition
         disablePortal
-        placement='bottom-end'
+        placement={theme.direction === 'rtl' ? 'bottom-start' : 'bottom-end'}
         anchorEl={anchorRef.current}
         className='min-is-[160px] !mbs-3 z-[1]'
       >
         {({ TransitionProps, placement }) => (
-          <Fade {...TransitionProps} style={{ transformOrigin: placement === 'bottom-end' ? 'left top' : 'right top' }}>
+          <Fade {...TransitionProps} style={{ transformOrigin: placement === 'bottom-end' ? 'right top' : 'left top' }}>
             <Paper className={`topbar-dropdown ${settings.skin === 'bordered' ? 'border shadow-none' : 'shadow-lg'}`}>
               <ClickAwayListener onClickAway={handleClose}>
-                <MenuList onKeyDown={handleClose}>
+                <MenuList className='p-2' onKeyDown={handleClose}>
                   {languageData.map(locale => (
                     <MenuItem
                       key={locale.langCode}
                       onClick={() => handleLanguageChange(locale.langCode)}
                       selected={lang === locale.langCode}
-                      className='gap-2'
+                      className='min-h-11 rounded-md gap-3 px-3'
                     >
                       <ReactCountryFlag
                         svg
