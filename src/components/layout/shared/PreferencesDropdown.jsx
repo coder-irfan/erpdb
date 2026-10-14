@@ -15,7 +15,6 @@ import Popper from '@mui/material/Popper'
 import Tooltip from '@mui/material/Tooltip'
 import { useTheme } from '@mui/material/styles'
 
-import useVerticalNav from '@menu/hooks/useVerticalNav'
 import { useSettings } from '@core/hooks/useSettings'
 
 import { useCurrency } from '@/contexts/CurrencyContext'
@@ -34,8 +33,7 @@ const PreferencesDropdown = () => {
   const theme = useTheme()
   const { settings, updateSettings } = useSettings()
   const { currentCurrency, exchangeRate, setCurrency } = useCurrency()
-  const { layout, isCollapsed, toggleCollapsed, toggleLayout } = useLayoutPreference()
-  const { collapseVerticalNav } = useVerticalNav()
+  const { layout, toggleLayout } = useLayoutPreference()
   const labels = getSharedDictionary(lang).header
 
   const close = useCallback(() => setOpen(false), [])
@@ -47,12 +45,6 @@ const PreferencesDropdown = () => {
 
   const setDisplayCurrency = currency => {
     if (currency !== currentCurrency) setCurrency(currency)
-    close()
-  }
-
-  const handleSidebarToggle = () => {
-    collapseVerticalNav(!isCollapsed)
-    toggleCollapsed()
     close()
   }
 
@@ -124,12 +116,6 @@ const PreferencesDropdown = () => {
                     <i className={layout === 'topbar' ? 'tabler-layout-sidebar-left-expand' : 'tabler-layout-navbar-expand'} />
                     {layout === 'topbar' ? labels.useSidebarNavigation : labels.useTopNavigation}
                   </MenuItem>
-                  {layout !== 'topbar' && (
-                    <MenuItem className='min-h-11 rounded-md gap-3 px-3' onClick={handleSidebarToggle}>
-                      <i className={isCollapsed ? 'tabler-layout-sidebar-left-expand' : 'tabler-layout-sidebar-left-collapse'} />
-                      {isCollapsed ? labels.expandSidebar : labels.collapseSidebar}
-                    </MenuItem>
-                  )}
                 </MenuList>
               </ClickAwayListener>
             </Paper>

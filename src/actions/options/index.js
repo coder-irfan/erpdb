@@ -142,9 +142,9 @@ const normalizeOption = option => ({
   description: option.description,
   duration_amount: option.duration_amount,
   duration_unit: option.duration_unit,
+  leave_behavior: option.leave_behavior,
   is_active: option.is_active,
   is_default: option.is_default,
-  allowed_days_per_year: option.allowed_days_per_year?.toFixed(1) ?? null,
   sort_order: option.sort_order,
   created_at: option.created_at.toISOString(),
   updated_at: option.updated_at.toISOString()
@@ -383,7 +383,7 @@ export const createOption = async (payload = {}) => {
     is_active: payload.is_active ?? true,
     duration_amount: duration ? String(duration.amount) : '',
     duration_unit: duration?.unit || '',
-    allowed_days_per_year: String(payload.allowed_days_per_year ?? '0')
+    leave_behavior: payload.leave_behavior || 'PAID_BALANCE'
   })
 
   if (!validation.success) {
@@ -420,8 +420,7 @@ export const createOption = async (payload = {}) => {
             duration_amount: duration.amount,
             duration_unit: duration.unit
           }),
-          allowed_days_per_year:
-            validation.output.category === 'LEAVE_TYPE' ? validation.output.allowed_days_per_year : undefined
+          leave_behavior: validation.output.category === 'LEAVE_TYPE' ? validation.output.leave_behavior : null
         }
       })
 
@@ -474,7 +473,7 @@ export const updateOption = async (id, payload = {}) => {
     is_active: payload.is_active ?? true,
     duration_amount: duration ? String(duration.amount) : '',
     duration_unit: duration?.unit || '',
-    allowed_days_per_year: String(payload.allowed_days_per_year ?? '0')
+    leave_behavior: payload.leave_behavior || 'PAID_BALANCE'
   })
 
   if (!optionId || !validation.success) {
@@ -522,8 +521,7 @@ export const updateOption = async (id, payload = {}) => {
             duration_amount: duration.amount,
             duration_unit: duration.unit
           }),
-          allowed_days_per_year:
-            validation.output.category === 'LEAVE_TYPE' ? validation.output.allowed_days_per_year : undefined
+          leave_behavior: validation.output.category === 'LEAVE_TYPE' ? validation.output.leave_behavior : null
         }
       })
 

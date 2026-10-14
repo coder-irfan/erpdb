@@ -12,6 +12,7 @@ import PreferencesDropdown from '@components/layout/shared/PreferencesDropdown'
 import Logo from '@components/layout/shared/Logo'
 import LanguageDropdown from '@components/layout/shared/LanguageDropdown'
 import GuideButton from '@components/layout/shared/GuideButton'
+import { SidebarCollapseToggle } from '@components/layout/shared/LayoutControls'
 
 import { getLocalizedUrl } from '@/utils/i18n'
 import { verticalLayoutClasses } from '@layouts/utils/layoutClasses'
@@ -31,9 +32,10 @@ const NavbarContent = ({ dictionary }) => {
       <div className='topbar-utility-bar'>
         <NavToggle />
         <Link className='flex lg:hidden' href={getLocalizedUrl('/dashboard', locale)}>
-          <Logo />
+          <Logo className='mobile-header-logo' />
         </Link>
         <GuideButton />
+        <SidebarCollapseToggle />
       </div>
       <div className='topbar-action-bar'>
         <LanguageDropdown />

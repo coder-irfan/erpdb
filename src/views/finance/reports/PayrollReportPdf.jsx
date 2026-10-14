@@ -152,7 +152,8 @@ export default function PayrollReportPdf({
   startDate,
   endDate,
   generatedAt,
-  displayCurrency
+  displayCurrency,
+  onRender
 }) {
   const isRtl = RTL_LOCALES.has(locale)
   const direction = isRtl ? 'row-reverse' : 'row'
@@ -274,7 +275,7 @@ export default function PayrollReportPdf({
   ]
 
   return (
-    <Document title='Payroll & Financials Report' language={locale}>
+    <Document title='Payroll & Financials Report' language={locale} onRender={onRender}>
       <Page size='A4' orientation='landscape' style={styles.page} layout={reportLayout}>
         <View style={styles.body}>
           {false && (
@@ -391,7 +392,7 @@ export const PayrollReportPdfPreview = ({ viewerStyle, onLoad, ...props }) => (
     onLoad={onLoad}
     style={{ width: '100%', height: '100%', border: 0, ...viewerStyle }}
   >
-    <PayrollReportPdf {...props} />
+    <PayrollReportPdf {...props} onRender={onLoad} />
   </PDFViewer>
 )
 

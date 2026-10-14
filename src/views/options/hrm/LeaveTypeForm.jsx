@@ -8,6 +8,7 @@ import DialogActions from '@mui/material/DialogActions'
 import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
 import FormControlLabel from '@mui/material/FormControlLabel'
+import MenuItem from '@mui/material/MenuItem'
 import Switch from '@mui/material/Switch'
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import { Controller, useForm } from 'react-hook-form'
@@ -23,7 +24,7 @@ const DEFAULT_VALUES = {
   category: 'LEAVE_TYPE',
   description: '',
   is_active: true,
-  allowed_days_per_year: '18'
+  leave_behavior: 'PAID_BALANCE'
 }
 
 const LeaveTypeForm = ({ open, option, locale, dictionary, onClose, onSaved }) => {
@@ -45,7 +46,7 @@ const LeaveTypeForm = ({ open, option, locale, dictionary, onClose, onSaved }) =
             category: 'LEAVE_TYPE',
             description: option.description || '',
             is_active: option.is_active,
-            allowed_days_per_year: option.allowed_days_per_year ?? '0'
+            leave_behavior: option.leave_behavior || 'PAID_BALANCE'
           }
         : DEFAULT_VALUES
     )
@@ -94,15 +95,24 @@ const LeaveTypeForm = ({ open, option, locale, dictionary, onClose, onSaved }) =
             disabled={isSubmitting}
             {...register('name')}
           />
-          <CustomTextField
-            fullWidth
-            type='number'
-            label={dictionary.leaveTypes.fields.allowedDays}
-            inputProps={{ min: 0, max: 999, step: 0.5 }}
-            error={Boolean(errors.allowed_days_per_year)}
-            helperText={errors.allowed_days_per_year?.message || dictionary.leaveTypes.fields.allowedDaysHelp}
-            disabled={isSubmitting}
-            {...register('allowed_days_per_year')}
+          <Controller
+            name='leave_behavior'
+            control={control}
+            render={({ field }) => (
+              <CustomTextField
+                {...field}
+                select
+                fullWidth
+                label={dictionary.leaveTypes.fields.behavior}
+                error={Boolean(errors.leave_behavior)}
+                helperText={errors.leave_behavior?.message || dictionary.leaveTypes.fields.behaviorHelp}
+                disabled={isSubmitting}
+              >
+                <MenuItem value='PAID_BALANCE'>{dictionary.leaveTypes.behaviors.PAID_BALANCE}</MenuItem>
+                <MenuItem value='UNPAID'>{dictionary.leaveTypes.behaviors.UNPAID}</MenuItem>
+                <MenuItem value='SPECIAL_PAID'>{dictionary.leaveTypes.behaviors.SPECIAL_PAID}</MenuItem>
+              </CustomTextField>
+            )}
           />
           <CustomTextField
             fullWidth

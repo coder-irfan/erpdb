@@ -78,9 +78,7 @@ const PdfPreviewModal = ({
           <div className='relative min-h-0 flex-1 overflow-hidden rounded border border-divider bg-white shadow-sm'>
             {!loading &&
               renderPreview?.({
-                onLoad: event => {
-                  if (event.currentTarget?.getAttribute('src')) setPreviewLoading(false)
-                }
+                onLoad: () => setPreviewLoading(false)
               })}
             {(loading || previewLoading) && (
               <div className='absolute inset-0 z-10 flex items-center justify-center bg-white/85' aria-live='polite'>

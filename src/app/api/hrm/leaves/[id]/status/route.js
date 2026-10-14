@@ -61,6 +61,7 @@ export async function PATCH(request, routeContext) {
             where: { id, status_id: existing.status_id },
             data: {
               status_id: status.id,
+              is_paid: existing.leave_type.leave_behavior !== 'UNPAID',
               approved_by_id: currentStaff?.id || null,
               approved_by_user_id: authorization.session.user.id
             }
@@ -101,7 +102,6 @@ export async function PATCH(request, routeContext) {
               startDate: existing.start_date,
               endDate: existing.end_date,
               excludeLeaveId: id,
-              isPaid: existing.is_paid,
               durationType: existing.duration_type
             })
 
@@ -160,6 +160,10 @@ export async function PATCH(request, routeContext) {
         409,
         'LEAVE_BALANCE_EXCEEDED'
       )
+    }
+
+    if (error?.code === 'ACTIVE_CONTRACT_REQUIRED') {
+      return responseError(dictionary.messages.activeContractRequired, 409, error.code)
     }
 
     if (error?.code === 'PAYROLL_PERIOD_LOCKED') {

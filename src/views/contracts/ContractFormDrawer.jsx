@@ -67,6 +67,7 @@ const getEmptyValues = formOptions => ({
   termination_reason: '',
   probation_days: 90,
   notice_period_days: 30,
+  annual_leave_days: 25,
   total_amount: '',
   currency: formOptions.baseCurrency || 'AFN',
   exchange_rate: String(formOptions.exchangeRate || '65'),
@@ -205,6 +206,7 @@ const ContractFormDrawer = ({
           auto_renew: Boolean(contract.auto_renew),
           probation_days: contract.probation_days || 90,
           notice_period_days: contract.notice_period_days || 30,
+          annual_leave_days: contract.annual_leave_days ?? 25,
           termination_date: toDateInputValue(contract.termination_date),
           termination_reason: contract.termination_reason || ''
         }
@@ -475,6 +477,10 @@ const ContractFormDrawer = ({
                 {field('notice_period_days', dictionary.fields.noticePeriodDays, {
                   type: 'number',
                   inputProps: { min: 1, step: '1' }
+                })}
+                {field('annual_leave_days', dictionary.fields.annualLeaveDays, {
+                  type: 'number',
+                  inputProps: { min: 0, step: '1' }
                 })}
               </div>
               <div className='form-field-full contract-form-field-pair'>

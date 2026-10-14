@@ -6,10 +6,6 @@ import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Chip from '@mui/material/Chip'
-import Dialog from '@mui/material/Dialog'
-import DialogActions from '@mui/material/DialogActions'
-import DialogContent from '@mui/material/DialogContent'
-import DialogTitle from '@mui/material/DialogTitle'
 import MenuItem from '@mui/material/MenuItem'
 import Tab from '@mui/material/Tab'
 import Tabs from '@mui/material/Tabs'
@@ -18,6 +14,7 @@ import Typography from '@mui/material/Typography'
 import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
+import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
 import { getStaffById, updateStaffStatus } from '@/actions/hrm/staff'
 import UserAvatar from '@/components/common/UserAvatar'
 import DashboardTablePagination from '@/components/table/DashboardTablePagination'
@@ -563,7 +560,7 @@ const HrmReportsView = ({
 
   const staffCell = row => (
     <div className='flex min-is-[210px] items-center gap-3'>
-      <UserAvatar user={{ name: row.staff_name }} size={40} />
+      <UserAvatar user={{ name: row.staff_name, profile_image: row.profile_image }} size={40} />
       <div className='flex min-is-0 flex-col'>
         <Typography className='font-medium' color='text.primary'>
           {row.staff_name}
@@ -635,7 +632,7 @@ const HrmReportsView = ({
 
     return (
       <div className='flex min-is-0 items-center gap-3'>
-        <UserAvatar user={{ name: row.staff_name }} size={40} />
+        <UserAvatar user={{ name: row.staff_name, profile_image: row.profile_image }} size={40} />
         <div className='min-is-0'>
           <Typography className='truncate font-medium' color='text.primary'>
             {row.staff_name}
@@ -1271,27 +1268,18 @@ const HrmReportsView = ({
         displayCurrency={setup.currency_code}
         onClose={() => setPayrollPdfOpen(false)}
       />
-      <Dialog
+      <ConfirmationDeleteModal
         open={Boolean(archiveTarget)}
-        onClose={actionBusy ? undefined : () => setArchiveTarget(null)}
-        fullWidth
-        maxWidth='xs'
-      >
-        <DialogTitle>{dictionary.actions.archiveStaff}</DialogTitle>
-        <DialogContent dividers>
-          <Typography color='text.secondary'>
-            {dictionary.common.archiveConfirmation.replace('{name}', archiveTarget?.staff_name || '')}
-          </Typography>
-        </DialogContent>
-        <DialogActions>
-          <Button variant='tonal' color='secondary' disabled={actionBusy} onClick={() => setArchiveTarget(null)}>
-            {dictionary.actions.cancel}
-          </Button>
-          <Button variant='contained' color='error' disabled={actionBusy} onClick={archiveStaff}>
-            {dictionary.actions.confirmArchive}
-          </Button>
-        </DialogActions>
-      </Dialog>
+        title={dictionary.actions.archiveStaff}
+        description={dictionary.common.archiveConfirmation}
+        itemName={archiveTarget?.staff_name}
+        confirmText={dictionary.actions.confirmArchive}
+        cancelText={dictionary.actions.cancel}
+        color='warning'
+        loading={actionBusy}
+        onClose={() => setArchiveTarget(null)}
+        onConfirm={archiveStaff}
+      />
     </div>
   )
 }

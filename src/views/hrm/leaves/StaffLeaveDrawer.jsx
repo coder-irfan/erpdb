@@ -6,9 +6,7 @@ import Button from '@mui/material/Button'
 import Alert from '@mui/material/Alert'
 import Divider from '@mui/material/Divider'
 import IconButton from '@mui/material/IconButton'
-import FormControlLabel from '@mui/material/FormControlLabel'
 import MenuItem from '@mui/material/MenuItem'
-import Switch from '@mui/material/Switch'
 import Typography from '@mui/material/Typography'
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import { Controller, useForm } from 'react-hook-form'
@@ -48,7 +46,6 @@ const getDefaults = (leave, currentStaffId, statuses = []) => ({
   duration_type: leave?.duration_type || 'FULL_DAY',
   half_day_shift: leave?.half_day_shift || '',
   reason: leave?.reason || '',
-  is_paid: leave?.is_paid ?? true,
   status_id: leave?.status_id || statuses.find(status => status.value === 'PENDING')?.id || ''
 })
 
@@ -92,7 +89,9 @@ const StaffLeaveDrawer = ({
   const endDate = watch('end_date')
   const staffId = watch('staff_id')
   const leaveTypeId = watch('leave_type_id')
-  const isPaid = watch('is_paid')
+  const selectedLeaveType = leaveTypes.find(type => type.id === leaveTypeId) || leave?.leave_type || null
+  const leaveBehavior = selectedLeaveType?.leave_behavior || 'PAID_BALANCE'
+  const usesPaidBalance = leaveBehavior === 'PAID_BALANCE'
   const durationType = watch('duration_type')
   const isHalfDay = durationType === 'HALF_DAY'
 
@@ -104,12 +103,12 @@ const StaffLeaveDrawer = ({
       ? Math.trunc(calculateLeaveWorkingDays(startDate, endDate, options.holidays || []))
       : 0
 
-  const projectedPending = balance && isPaid ? balance.pending + calculatedDays : balance?.pending
+  const projectedPending = balance && usesPaidBalance ? balance.pending + calculatedDays : balance?.pending
 
   const projectedRemaining =
-    balance?.allowed == null || !isPaid ? balance?.remaining : balance.allowed - balance.taken - projectedPending
+    balance?.allowed == null || !usesPaidBalance ? balance?.remaining : balance.allowed - balance.taken - projectedPending
 
-  const hasInsufficientPaidBalance = Boolean(isPaid) && balance?.remaining != null && calculatedDays > balance.remaining
+  const hasInsufficientPaidBalance = usesPaidBalance && balance?.remaining != null && calculatedDays > balance.remaining
 
   useEffect(() => {
     if (isHalfDay && startDate && endDate !== startDate) {
@@ -131,7 +130,14 @@ const StaffLeaveDrawer = ({
     }
 
     const controller = new AbortController()
-    const params = new URLSearchParams({ staff_id: staffId, leave_type_id: leaveTypeId, year: startDate.slice(0, 4) })
+
+    const params = new URLSearchParams({
+      staff_id: staffId,
+      leave_type_id: leaveTypeId,
+      year: startDate.slice(0, 4),
+      start_date: startDate,
+      end_date: isHalfDay ? startDate : endDate || startDate
+    })
 
     if (leave?.id) params.set('exclude_leave_id', leave.id)
 
@@ -143,7 +149,7 @@ const StaffLeaveDrawer = ({
       })
 
     return () => controller.abort()
-  }, [leave?.id, leaveTypeId, open, staffId, startDate])
+  }, [endDate, isHalfDay, leave?.id, leaveTypeId, open, staffId, startDate])
 
   const submit = async values => {
     if (calculatedDays < 0.5) {
@@ -380,8 +386,8 @@ const StaffLeaveDrawer = ({
               <Typography variant='subtitle2'>{dictionary.balance.title}</Typography>
               <Typography color='text.secondary'>
                 {balance.allowed == null
-                  ? dictionary.balance.notConfigured
-                  : isPaid
+                  ? dictionary.balance.contractRequired
+                  : usesPaidBalance
                     ? dictionary.balance.projected
                         .replace('{allowed}', balance.allowed)
                         .replace('{taken}', balance.taken)
@@ -395,13 +401,13 @@ const StaffLeaveDrawer = ({
                         .replace('{pending}', balance.pending)
                         .replace('{remaining}', balance.remaining)}
               </Typography>
-              {!isPaid && (
+              {!usesPaidBalance && (
                 <Typography
                   className='mt-2 inline-flex rounded bg-secondaryLighter px-2 py-1'
                   color='warning.dark'
                   variant='body2'
                 >
-                  {dictionary.balance.unpaid.replace('{allowed}', balance.allowed ?? 0)}
+                  {dictionary.balance.behavior[leaveBehavior] || leaveBehavior}
                 </Typography>
               )}
             </div>
@@ -413,22 +419,6 @@ const StaffLeaveDrawer = ({
                 .replace('{remaining}', balance.remaining)}
             </Alert>
           )}
-          <Controller
-            name='is_paid'
-            control={control}
-            render={({ field }) => (
-              <FormControlLabel
-                control={
-                  <Switch checked={Boolean(field.value)} onChange={event => field.onChange(event.target.checked)} />
-                }
-                label={dictionary.fields.paidLeave.replace(
-                  '{value}',
-                  field.value ? dictionary.common.yes : dictionary.common.no
-                )}
-                disabled={isSubmitting || !canManage}
-              />
-            )}
-          />
           <CustomTextField
             fullWidth
             multiline

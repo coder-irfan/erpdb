@@ -29,7 +29,6 @@ export const OPTION_CATEGORIES = [
   'GRAPHIC_DESIGN_DELIVERABLE'
 ]
 export const OPTION_CATEGORY_PATTERN = /^[A-Z][A-Z0-9_]*$/
-const LEAVE_ALLOWANCE_PATTERN = /^(?:\d{1,3})(?:\.5)?$/
 const DURATION_AMOUNT_PATTERN = /^(?:|[1-9]\d*)$/
 
 const defaultMessages = {
@@ -53,9 +52,9 @@ export const createOptionSchema = customMessages => {
       ''
     ),
     duration_unit: optional(picklist(['', 'DAY', 'MONTH', 'YEAR'], 'Select Day, Month, or Year.'), ''),
-    allowed_days_per_year: optional(
-      pipe(string(), trim(), regex(LEAVE_ALLOWANCE_PATTERN, 'Enter yearly days in whole-day or half-day increments.')),
-      '0'
+    leave_behavior: optional(
+      picklist(['PAID_BALANCE', 'UNPAID', 'SPECIAL_PAID'], 'Select a valid leave behavior.'),
+      'PAID_BALANCE'
     )
   })
 }

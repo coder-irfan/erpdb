@@ -89,6 +89,7 @@ const salarySelect = {
   earned_salary: true,
   bonus_amount: true,
   loan_deduction: true,
+  unpaid_leave_days: true,
   unpaid_leave_deduction: true,
   payable_amount: true,
   exchange_rate: true,
@@ -139,6 +140,7 @@ const normalizeSalary = salary =>
     earned_salary: moneyString(salary.earned_salary),
     bonus_amount: moneyString(salary.bonus_amount),
     loan_deduction: moneyString(salary.loan_deduction),
+    unpaid_leave_days: moneyString(salary.unpaid_leave_days, 1),
     unpaid_leave_deduction: moneyString(salary.unpaid_leave_deduction),
     payable_amount: moneyString(salary.payable_amount),
     exchange_rate: moneyString(salary.exchange_rate, 4),
@@ -234,15 +236,17 @@ const calculateSalary = ({
   baseSalary,
   totalDays,
   workedDays,
+  unpaidLeaveDays = 0,
   bonusAmount,
   loanDeduction,
-  unpaidLeaveDeduction = 0,
   currency,
   exchangeRate,
   baseCurrency
 }) => {
   const dailyRate = totalDays > 0 ? baseSalary / totalDays : 0
-  const earnedSalary = roundMoney(dailyRate * workedDays)
+  const normalizedUnpaidLeaveDays = Math.min(Math.max(0, toFiniteNumber(unpaidLeaveDays)), Math.max(0, totalDays))
+  const unpaidLeaveDeduction = roundMoney(dailyRate * normalizedUnpaidLeaveDays)
+  const earnedSalary = roundMoney(dailyRate * Math.min(totalDays, Math.max(0, workedDays + normalizedUnpaidLeaveDays)))
   const availableForLoan = Math.max(0, subtractMoney(earnedSalary, unpaidLeaveDeduction))
 
   const appliedLoanDeduction = roundMoney(
@@ -254,7 +258,15 @@ const calculateSalary = ({
   const payableAmount = Math.max(0, subtractMoney(grossPay, totalDeductions))
   const amountBase = convertToBaseCurrency(payableAmount, currency, exchangeRate, baseCurrency)
 
-  return { dailyRate, earnedSalary, loanDeduction: appliedLoanDeduction, payableAmount, amountBase }
+  return {
+    dailyRate,
+    earnedSalary,
+    unpaidLeaveDays: normalizedUnpaidLeaveDays,
+    unpaidLeaveDeduction,
+    loanDeduction: appliedLoanDeduction,
+    payableAmount,
+    amountBase
+  }
 }
 
 const getActiveLoans = (client, staffIds, repaymentThrough = null) =>
@@ -429,16 +441,9 @@ const getPreparedAdjustment = async (salary, values, translations) => {
     baseSalary,
     totalDays: salary.total_month_days,
     workedDays,
+    unpaidLeaveDays: toFiniteNumber(salary.unpaid_leave_days),
     bonusAmount,
     loanDeduction,
-    unpaidLeaveDeduction: convertCurrency(
-      salary.unpaid_leave_deduction,
-      sourceCurrency,
-      sourceRate,
-      values.currency,
-      exchangeRate,
-      baseCurrency
-    ),
     currency: values.currency,
     exchangeRate,
     baseCurrency: SYSTEM_BASE_CURRENCY
@@ -454,6 +459,8 @@ const getPreparedAdjustment = async (salary, values, translations) => {
       earned_salary: new Prisma.Decimal(calculation.earnedSalary),
       bonus_amount: new Prisma.Decimal(bonusAmount),
       loan_deduction: new Prisma.Decimal(calculation.loanDeduction),
+      unpaid_leave_days: new Prisma.Decimal(calculation.unpaidLeaveDays),
+      unpaid_leave_deduction: new Prisma.Decimal(calculation.unpaidLeaveDeduction),
       payable_amount: new Prisma.Decimal(calculation.payableAmount),
       exchange_rate: new Prisma.Decimal(exchangeRate),
       amount_base: new Prisma.Decimal(calculation.amountBase),
@@ -695,7 +702,7 @@ export const generateMonthlyPayroll = async (month, payload = {}) => {
   const range = getMonthRange(validation.output.month)
 
   try {
-    const [staffMembers, existing, timesheets, approvedPaidLeaves, holidays, setup] = await Promise.all([
+    const [staffMembers, existing, timesheets, approvedLeaves, holidays, setup] = await Promise.all([
       prisma.hrmstaff.findMany({
         where: {
           ...payrollPeriodStaffWhere(range)
@@ -713,12 +720,18 @@ export const generateMonthlyPayroll = async (month, payload = {}) => {
       }),
       prisma.hrmstaffleave.findMany({
         where: {
-          is_paid: true,
           start_date: { lt: range.end },
           end_date: { gte: range.start },
           status: { is: { category: 'LEAVE_STATUS', value: 'APPROVED' } }
         },
-        select: { staff_id: true, start_date: true, end_date: true, total_days: true, duration_type: true }
+        select: {
+          staff_id: true,
+          start_date: true,
+          end_date: true,
+          total_days: true,
+          duration_type: true,
+          leave_type: { select: { leave_behavior: true } }
+        }
       }),
       prisma.companyholiday.findMany({
         where: { is_active: true, date: { gte: range.start, lt: range.end } },
@@ -772,9 +785,12 @@ export const generateMonthlyPayroll = async (month, payload = {}) => {
     })
 
     const paidLeavesByStaff = new Map()
+    const unpaidLeavesByStaff = new Map()
 
-    approvedPaidLeaves.forEach(leave => {
-      paidLeavesByStaff.set(leave.staff_id, [...(paidLeavesByStaff.get(leave.staff_id) || []), leave])
+    approvedLeaves.forEach(leave => {
+      const collection = leave.leave_type.leave_behavior === 'UNPAID' ? unpaidLeavesByStaff : paidLeavesByStaff
+
+      collection.set(leave.staff_id, [...(collection.get(leave.staff_id) || []), leave])
     })
 
     const loansByStaff = new Map()
@@ -840,11 +856,32 @@ export const generateMonthlyPayroll = async (month, payload = {}) => {
 
         paidLeaveDays = Math.round(paidLeaveDays * 2) / 2
 
+        let unpaidLeaveDays = 0
+
+        for (const leave of unpaidLeavesByStaff.get(staff.id) || []) {
+          const leaveDates = new Set()
+
+          addLeaveDates(leaveDates, leave, range)
+
+          const eligibleLeaveDates = [...leaveDates].filter(
+            key =>
+              workingDateKeys.has(key) &&
+              key >= joinKey &&
+              (!terminationKey || key <= terminationKey)
+          )
+
+          unpaidLeaveDays +=
+            leave.duration_type === 'HALF_DAY' ? Math.min(0.5, eligibleLeaveDates.length) : eligibleLeaveDates.length
+        }
+
+        unpaidLeaveDays = Math.round(unpaidLeaveDays * 2) / 2
+
         const payableDays = Math.min(eligibleWorkingDates.length, presentPayableDates.size + paidLeaveDays)
 
         const absentDays = Math.max(0, eligibleWorkingDates.length - payableDays)
-        const maximumGross = (salaryAmount / workingDates.length) * payableDays
-        const unpaidLeaveDeduction = 0
+        const dailyRate = workingDates.length > 0 ? salaryAmount / workingDates.length : 0
+        const unpaidLeaveDeduction = roundMoney(dailyRate * unpaidLeaveDays)
+        const maximumGross = roundMoney(dailyRate * Math.min(workingDates.length, payableDays + unpaidLeaveDays))
 
         const scheduledLoanDeduction = (loansByStaff.get(staff.id) || []).reduce((total, loan) => {
           const loanAmount = Math.min(toFiniteNumber(loan.monthly_deduction), toFiniteNumber(loan.remaining_balance))
@@ -861,6 +898,7 @@ export const generateMonthlyPayroll = async (month, payload = {}) => {
           baseSalary: salaryAmount,
           totalDays: workingDates.length,
           workedDays: payableDays,
+          unpaidLeaveDays,
           bonusAmount: 0,
           loanDeduction,
           currency,
@@ -873,6 +911,7 @@ export const generateMonthlyPayroll = async (month, payload = {}) => {
           payableDays,
           absentDays,
           paidLeaveDays,
+          unpaidLeaveDays,
           loggedHours: Number(staffAttendance.hours.toFixed(2))
         })
 
@@ -888,7 +927,8 @@ export const generateMonthlyPayroll = async (month, payload = {}) => {
             earned_salary: new Prisma.Decimal(calculation.earnedSalary),
             bonus_amount: new Prisma.Decimal(0),
             loan_deduction: new Prisma.Decimal(calculation.loanDeduction),
-            unpaid_leave_deduction: new Prisma.Decimal(0),
+            unpaid_leave_days: new Prisma.Decimal(calculation.unpaidLeaveDays),
+            unpaid_leave_deduction: new Prisma.Decimal(calculation.unpaidLeaveDeduction),
             payable_amount: new Prisma.Decimal(calculation.payableAmount),
             exchange_rate: new Prisma.Decimal(exchangeRate),
             fx_snapshot_at: generationTimestamp,

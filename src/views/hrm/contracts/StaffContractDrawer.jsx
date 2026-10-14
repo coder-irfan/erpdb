@@ -37,6 +37,7 @@ const getDefaultValues = (contract, statuses) => ({
   end_date: toInputDate(contract?.end_date),
   probation_days: String(contract?.probation_days ?? 90),
   notice_period_days: String(contract?.notice_period_days ?? 30),
+  annual_leave_days: String(contract?.annual_leave_days ?? 25),
   document_url: contract?.document_url || '',
   status_id: contract?.status_id || statuses.find(status => status.value === 'DRAFT')?.id || statuses[0]?.id || ''
 })
@@ -306,6 +307,16 @@ const StaffContractDrawer = ({ open, contract, options, locale, dictionary, onCl
               error={Boolean(errors.notice_period_days)}
               helperText={errors.notice_period_days?.message}
               {...register('notice_period_days')}
+            />
+            <CustomTextField
+              fullWidth
+              required
+              type='number'
+              slotProps={{ htmlInput: { min: 0, step: 1 } }}
+              label={dictionary.fields.annualLeaveDays}
+              error={Boolean(errors.annual_leave_days)}
+              helperText={errors.annual_leave_days?.message}
+              {...register('annual_leave_days')}
             />
           </div>
           <div className='rounded border border-primary/20 bg-primaryLighter p-4'>

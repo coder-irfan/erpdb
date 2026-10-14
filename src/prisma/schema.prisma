@@ -549,6 +549,7 @@ model financesalary {
   earned_salary          Decimal               @db.Decimal(12, 2)
   bonus_amount           Decimal               @default(0.00) @db.Decimal(12, 2)
   loan_deduction         Decimal               @default(0.00) @db.Decimal(12, 2)
+  unpaid_leave_days      Decimal               @default(0.0) @db.Decimal(5, 1)
   unpaid_leave_deduction Decimal               @default(0.00) @db.Decimal(12, 2)
   payable_amount         Decimal               @db.Decimal(12, 2)
   exchange_rate          Decimal               @db.Decimal(12, 4)
@@ -647,6 +648,7 @@ model hrmstaffcontract {
   legal_clause_ids          Json?
   probation_days            Int               @default(90)
   notice_period_days        Int               @default(30)
+  annual_leave_days         Int               @default(25)
   termination_date          DateTime?         @db.Date
   termination_reason        String?           @db.Text
   payroll_frozen            Boolean           @default(true)
@@ -816,7 +818,7 @@ model option {
   sort_order               Int                @default(0)
   is_active                Boolean            @default(true)
   is_default               Boolean            @default(false)
-  allowed_days_per_year    Decimal            @default(18.0) @db.Decimal(5, 1)
+  leave_behavior           String?            @db.VarChar(32)
   created_at               DateTime           @default(now())
   updated_at               DateTime           @updatedAt
   description              String?            @db.Text

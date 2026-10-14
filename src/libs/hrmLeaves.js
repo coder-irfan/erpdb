@@ -1,6 +1,7 @@
 import 'server-only'
 
 import { STATUS_GROUPS, WORK_ATTENDANCE_STATUS_VALUES } from '@/data/systemStatuses'
+import { getActiveStaffContract } from '@/libs/hrmContractAccess'
 import { prisma } from '@/libs/prisma'
 import { syncProjectActualHours } from '@/libs/hrmTimesheets'
 import { calculateLeaveWorkingDays, getLeaveWorkingDateKeys, leaveDateToString } from '@/utils/leaveDates'
@@ -81,7 +82,7 @@ export const leaveSelect = {
   created_at: true,
   updated_at: true,
   staff: { select: { id: true, first_name: true, last_name: true, profile_image: true, position: true, email: true } },
-  leave_type: { select: { id: true, label: true, value: true, is_active: true, allowed_days_per_year: true } },
+  leave_type: { select: { id: true, label: true, value: true, leave_behavior: true, is_active: true } },
   status: { select: { id: true, label: true, value: true, is_active: true } },
   approved_by: { select: { id: true, first_name: true, last_name: true, position: true } },
   approved_by_user: { select: { id: true, name: true, email: true } }
@@ -98,11 +99,7 @@ export const normalizeLeave = leave => ({
     ...leave.staff,
     full_name: `${leave.staff.first_name} ${leave.staff.last_name}`.trim()
   },
-  leave_type: {
-    ...leave.leave_type,
-    allowed_days_per_year:
-      leave.leave_type.allowed_days_per_year == null ? null : Number(leave.leave_type.allowed_days_per_year)
-  },
+  leave_type: leave.leave_type,
   approved_by: leave.approved_by
     ? {
         ...leave.approved_by,
@@ -337,20 +334,25 @@ export const getHolidayDateKeys = async (client, startDate, endDate) => {
   return holidays.map(item => leaveDateToString(item.date))
 }
 
-export const getLeaveBalance = async (client, { staffId, leaveTypeId, year, excludeLeaveId = null }) => {
+export const getLeaveBalance = async (
+  client,
+  { staffId, leaveTypeId, year, startDate = null, endDate = null, excludeLeaveId = null }
+) => {
   const yearStart = new Date(Date.UTC(year, 0, 1))
   const yearEnd = new Date(Date.UTC(year, 11, 31))
+  const contractStart = startDate || yearStart
+  const contractEnd = endDate || yearEnd
 
-  const [leaveType, holidays, leaves] = await Promise.all([
+  const [leaveType, contract, holidays, leaves] = await Promise.all([
     client.option.findFirst({
       where: { id: leaveTypeId, category: 'LEAVE_TYPE' },
-      select: { id: true, allowed_days_per_year: true }
+      select: { id: true, leave_behavior: true }
     }),
+    getActiveStaffContract(client, { staffId, startDate: contractStart, endDate: contractEnd }),
     getHolidayDateKeys(client, yearStart, yearEnd),
     client.hrmstaffleave.findMany({
       where: {
         staff_id: staffId,
-        leave_type_id: leaveTypeId,
         ...(excludeLeaveId ? { NOT: { id: excludeLeaveId } } : {}),
         start_date: { lte: yearEnd },
         end_date: { gte: yearStart },
@@ -361,8 +363,8 @@ export const getLeaveBalance = async (client, { staffId, leaveTypeId, year, excl
         end_date: true,
         total_days: true,
         duration_type: true,
-        is_paid: true,
-        status: { select: { value: true } }
+        status: { select: { value: true } },
+        leave_type: { select: { leave_behavior: true } }
       }
     })
   ])
@@ -373,7 +375,7 @@ export const getLeaveBalance = async (client, { staffId, leaveTypeId, year, excl
   let pending = 0
 
   for (const leave of leaves) {
-    if (!leave.is_paid) continue
+    if (leave.leave_type.leave_behavior !== 'PAID_BALANCE') continue
 
     const clippedStart = leave.start_date < yearStart ? yearStart : leave.start_date
     const clippedEnd = leave.end_date > yearEnd ? yearEnd : leave.end_date
@@ -387,9 +389,11 @@ export const getLeaveBalance = async (client, { staffId, leaveTypeId, year, excl
     else pending += days
   }
 
-  const allowed = leaveType.allowed_days_per_year == null ? null : Number(leaveType.allowed_days_per_year)
+  const allowed = contract ? contract.annual_leave_days : null
 
   return {
+    behavior: leaveType.leave_behavior || 'PAID_BALANCE',
+    contract_id: contract?.id || null,
     allowed,
     taken,
     pending,
@@ -399,18 +403,24 @@ export const getLeaveBalance = async (client, { staffId, leaveTypeId, year, excl
 
 export const validateLeaveEntitlement = async (
   client,
-  { staffId, leaveTypeId, startDate, endDate, excludeLeaveId = null, isPaid = true, durationType = 'FULL_DAY' }
+  { staffId, leaveTypeId, startDate, endDate, excludeLeaveId = null, durationType = 'FULL_DAY' }
 ) => {
-  if (!isPaid) return { valid: true }
-
   const startYear = startDate.getUTCFullYear()
   const endYear = endDate.getUTCFullYear()
 
   for (let year = startYear; year <= endYear; year += 1) {
-    const balance = await getLeaveBalance(client, { staffId, leaveTypeId, year, excludeLeaveId })
+    const balance = await getLeaveBalance(client, {
+      staffId,
+      leaveTypeId,
+      year,
+      startDate,
+      endDate,
+      excludeLeaveId
+    })
 
     if (!balance) return { valid: false, code: 'LEAVE_TYPE_NOT_FOUND' }
-    if (balance.allowed == null) continue
+    if (!balance.contract_id) return { valid: false, code: 'ACTIVE_CONTRACT_REQUIRED' }
+    if (balance.behavior !== 'PAID_BALANCE') continue
 
     const yearStart = new Date(Date.UTC(year, 0, 1))
     const yearEnd = new Date(Date.UTC(year, 11, 31))

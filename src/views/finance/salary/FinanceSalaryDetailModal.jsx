@@ -210,7 +210,7 @@ const FinanceSalaryDetailModal = ({ open, salaryId, locale, dictionary, refreshK
                         tone='text-error'
                       />
                       <AmountRow
-                        label={dictionary.payslip.offDays}
+                        label={`${dictionary.payslip.offDays} (${salary.unpaid_leave_days || 0} ${dictionary.common.days || 'days'})`}
                         amount={salary.unpaid_leave_deduction}
                         salary={salary}
                         locale={locale}

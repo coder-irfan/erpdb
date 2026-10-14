@@ -81,6 +81,7 @@ export const createStaffContractSchema = customMessages => {
     status_id: requiredText(messages),
     probation_days: optional(nonNegativeIntegerValue(messages), 90),
     notice_period_days: optional(nonNegativeIntegerValue(messages), 30),
+    annual_leave_days: optional(nonNegativeIntegerValue(messages), 25),
     termination_date: optionalDateValue(messages),
     termination_reason: optionalText(messages)
   })

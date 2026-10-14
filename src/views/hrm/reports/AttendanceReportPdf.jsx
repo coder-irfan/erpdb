@@ -146,7 +146,8 @@ export function AttendanceReportPdf({
   endDate,
   selectedStaff,
   generatedAt,
-  reportType = 'attendance'
+  reportType = 'attendance',
+  onRender
 }) {
   const isRtl = RTL_LOCALES.has(locale)
   const direction = isRtl ? 'row-reverse' : 'row'
@@ -265,7 +266,7 @@ export function AttendanceReportPdf({
       ]
 
   return (
-    <Document title={report.tabs?.[reportType]?.label || 'HRM Report'} language={locale}>
+    <Document title={report.tabs?.[reportType]?.label || 'HRM Report'} language={locale} onRender={onRender}>
       <Page size='A4' orientation='landscape' style={styles.page} layout={reportLayout}>
         <View style={styles.body}>
           <View style={[styles.metadata, { flexDirection: direction, borderColor: branding.primary }]} wrap={false}>
@@ -389,7 +390,7 @@ export const AttendanceReportPdfPreview = ({ viewerStyle, onLoad, ...props }) =>
     onLoad={onLoad}
     style={{ width: '100%', height: '100%', border: 0, ...viewerStyle }}
   >
-    <AttendanceReportPdf {...props} />
+    <AttendanceReportPdf {...props} onRender={onLoad} />
   </PDFViewer>
 )
 

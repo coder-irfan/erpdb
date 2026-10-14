@@ -73,7 +73,8 @@ export async function GET(request) {
       search,
       page,
       limit,
-      scopeStaffId: canManage ? null : currentStaff.id
+      scopeStaffId: canManage ? null : currentStaff.id,
+      dictionary
     })
 
     return Response.json({ success: true, data })

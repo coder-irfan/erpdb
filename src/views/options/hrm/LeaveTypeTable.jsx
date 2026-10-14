@@ -217,9 +217,9 @@ const LeaveTypeTable = ({ initialResult, initialError, canCreate, canUpdate, can
           renderMobileActions={renderOptionActions}
           mobileMetadata={[
             {
-              id: 'allowance',
-              label: dictionary.leaveTypes.table.yearlyAllowance,
-              render: option => dictionary.leaveTypes.table.days.replace('{count}', option.allowed_days_per_year ?? 0)
+              id: 'behavior',
+              label: dictionary.leaveTypes.table.behavior,
+              render: option => dictionary.leaveTypes.behaviors[option.leave_behavior] || option.leave_behavior
             },
             {
               id: 'created',
@@ -241,7 +241,7 @@ const LeaveTypeTable = ({ initialResult, initialError, canCreate, canUpdate, can
                 <tr>
                   <th>{dictionary.leaveTypes.table.title}</th>
                   <th>{dictionary.leaveTypes.table.description}</th>
-                  <th>{dictionary.leaveTypes.table.yearlyAllowance}</th>
+                  <th>{dictionary.leaveTypes.table.behavior}</th>
                   <th>{dictionary.common.status}</th>
                   <th>{dictionary.common.createdDate}</th>
                   <th className='text-end'>{dictionary.common.actions}</th>
@@ -281,7 +281,7 @@ const LeaveTypeTable = ({ initialResult, initialError, canCreate, canUpdate, can
                           </Typography>
                         </Tooltip>
                       </td>
-                      <td>{option.allowed_days_per_year ?? 0} days</td>
+                      <td>{dictionary.leaveTypes.behaviors[option.leave_behavior] || option.leave_behavior}</td>
                       <td>
                         <Chip
                           size='small'

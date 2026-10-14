@@ -815,6 +815,11 @@ table td {
     min-inline-size: 48px;
     padding-inline: 0.625rem;
   }
+
+  .mobile-header-logo .brand-logo {
+    block-size: 24px;
+    max-inline-size: 124px;
+  }
 }
 
 /* Preserve horizontal table scrolling while removing native scrollbar chrome. */

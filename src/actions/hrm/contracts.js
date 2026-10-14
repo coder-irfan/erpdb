@@ -182,6 +182,7 @@ const contractSelect = {
   legal_clause_ids: true,
   probation_days: true,
   notice_period_days: true,
+  annual_leave_days: true,
   termination_date: true,
   termination_reason: true,
   payroll_frozen: true,
@@ -274,6 +275,7 @@ const validateContract = (payload, translations) =>
     status_id: payload?.status_id,
     probation_days: payload?.probation_days ?? 90,
     notice_period_days: payload?.notice_period_days ?? 30,
+    annual_leave_days: payload?.annual_leave_days ?? 25,
     termination_date: payload?.termination_date || '',
     termination_reason: payload?.termination_reason || ''
   })
@@ -418,6 +420,26 @@ const lifecycleData = ({ status, values, previousStatus = null }) => {
     termination_date: null,
     termination_reason: null
   }
+}
+
+const assertNoActiveContractOverlap = async (transaction, { contractId = null, staffId, startDate, endDate, translations }) => {
+  const overlappingContract = await transaction.hrmstaffcontract.findFirst({
+    where: {
+      staff_id: staffId,
+      ...(contractId && { NOT: { id: contractId } }),
+      status: { is: { category: 'CONTRACT_STATUS', value: 'ACTIVE' } },
+      start_date: { lte: endDate },
+      OR: [{ end_date: null }, { end_date: { gte: startDate } }]
+    },
+    select: { id: true }
+  })
+
+  if (!overlappingContract) return
+
+  const error = new Error(translations.validation.contractOverlap)
+
+  error.code = 'ACTIVE_CONTRACT_OVERLAP'
+  throw error
 }
 
 const activateRenewalPredecessor = async (
@@ -990,6 +1012,7 @@ export const createStaffContract = async (payload = {}) => {
               status_id: validation.output.status_id,
               probation_days: Math.trunc(validation.output.probation_days),
               notice_period_days: Math.trunc(validation.output.notice_period_days),
+              annual_leave_days: Math.trunc(validation.output.annual_leave_days),
               ...effects
             },
             select: contractSelect
@@ -1165,6 +1188,15 @@ export const updateStaffContract = async (id, payload = {}) => {
           translations: context.translations
         })
 
+      if (relations.status.value === 'ACTIVE' && !renewalActivated)
+        await assertNoActiveContractOverlap(transaction, {
+          contractId,
+          staffId: values.staff_id,
+          startDate: toDate(validation.output.start_date),
+          endDate: toDate(values.end_date),
+          translations: context.translations
+        })
+
       const updated = await transaction.hrmstaffcontract.update({
         where: { id: contractId },
         data: {
@@ -1180,6 +1212,7 @@ export const updateStaffContract = async (id, payload = {}) => {
           status_id: validation.output.status_id,
           probation_days: Math.trunc(validation.output.probation_days),
           notice_period_days: Math.trunc(validation.output.notice_period_days),
+          annual_leave_days: Math.trunc(validation.output.annual_leave_days),
           ...effects
         },
         select: contractSelect
@@ -1303,6 +1336,15 @@ export const updateStaffContractStatus = async (id, statusId, payload = {}) => {
         await activateRenewalPredecessor(transaction, {
           contractId,
           previousContractId: existing.previous_contract_id,
+          staffId: existing.staff_id,
+          startDate: existing.start_date,
+          endDate: existing.end_date,
+          translations: context.translations
+        })
+
+      if (status.value === 'ACTIVE' && !renewalActivated)
+        await assertNoActiveContractOverlap(transaction, {
+          contractId,
           staffId: existing.staff_id,
           startDate: existing.start_date,
           endDate: existing.end_date,

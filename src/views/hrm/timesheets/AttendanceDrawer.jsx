@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from 'react'
 
 import Alert from '@mui/material/Alert'
-import Avatar from '@mui/material/Avatar'
 import Button from '@mui/material/Button'
 import Divider from '@mui/material/Divider'
 import IconButton from '@mui/material/IconButton'
@@ -17,6 +16,7 @@ import CustomTextField from '@core/components/mui/TextField'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
 import FormModal from '@/components/dialogs/FormModal'
 import NativeDateTimeInput from '@/components/inputs/NativeDateTimeInput'
+import UserAvatar from '@/components/common/UserAvatar'
 import { EMPTY_TABLE_CELL } from '@/libs/tableCell'
 
 const getEntries = (attendanceStaff, defaultWorkHours) =>
@@ -24,6 +24,7 @@ const getEntries = (attendanceStaff, defaultWorkHours) =>
     staff_id: staff.id,
     full_name: staff.full_name,
     position: staff.position,
+    profile_image: staff.profile_image,
     has_record: Boolean(staff.record),
     locked: Boolean(staff.record?.leave_request_id || staff.record?.leave_id),
     status: staff.record?.status || (staff.record?.leave_request_id || staff.record?.leave_id ? 'LEAVE' : 'PRESENT'),
@@ -31,15 +32,6 @@ const getEntries = (attendanceStaff, defaultWorkHours) =>
     check_out_time: staff.record?.check_out_time || defaultWorkHours.end,
     notes: staff.record?.notes || ''
   }))
-
-const getInitials = name =>
-  name
-    ?.split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map(part => part[0])
-    .join('')
-    .toUpperCase() || '?'
 
 const AttendanceDrawerSkeleton = ({ label, rows = 4 }) => (
   <div className='space-y-3' aria-busy='true' aria-label={label}>
@@ -195,8 +187,8 @@ const AttendanceDrawer = ({
       </div>
       <Divider />
 
-      <div className='flex flex-col'>
-        <div className='flex flex-col gap-6 px-4 pb-4 sm:px-6'>
+      <div className='flex min-h-0 flex-1 flex-col'>
+        <div className='form-surface-scroll flex flex-col gap-6 px-4 pb-4 sm:px-6'>
           <div className='space-y-4 pt-5 sm:px-0'>
             {blockedMessage && <Alert severity='warning'>{blockedMessage}</Alert>}
             {attendanceComplete && (
@@ -232,13 +224,11 @@ const AttendanceDrawer = ({
                 >
                   <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
                     <div className='flex min-is-0 items-center gap-3'>
-                      <Avatar
-                        className={`is-9 bs-9 text-xs font-semibold ${
-                          entry.locked ? 'bg-info/15 text-info' : 'bg-primary/20 text-primary'
-                        }`}
-                      >
-                        {getInitials(entry.full_name)}
-                      </Avatar>
+                      <UserAvatar
+                        user={entry}
+                        size={36}
+                        className={entry.locked ? 'bg-info/15 text-info' : 'bg-primary/20 text-primary'}
+                      />
                       <div className='min-is-0'>
                         <Typography className='truncate text-lg font-medium text-textPrimary dark:text-gray-200'>
                           {entry.full_name}
@@ -332,7 +322,7 @@ const AttendanceDrawer = ({
         </div>
 
         <Divider />
-        <div className='form-surface-actions flex flex-wrap items-center justify-between gap-3 border-bs border-divider p-4 sm:px-6'>
+        <div className='form-surface-actions sticky bottom-0 z-20 flex flex-wrap items-center justify-between gap-3 border-bs border-divider p-4 sm:px-6'>
           <div className='flex flex-wrap items-center gap-x-3 gap-y-1'>
             {statusSummary.map(({ status, count }) => (
               <Typography

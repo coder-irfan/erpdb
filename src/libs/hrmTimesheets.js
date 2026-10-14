@@ -7,6 +7,7 @@ import { activeStaffContractRelation } from '@/libs/hrmContractAccess'
 import { prisma } from '@/libs/prisma'
 import { combineUtcDateTime, getDateKeyInTimeZone, toUtcDateOnly, utcDateKey } from '@/utils/utcDate'
 import { isAfghanistanWorkingDay } from '@/utils/payrollCalendar'
+import { formatDisplayDate } from '@/utils/afghanDate'
 
 export const ATTENDANCE_READ_PERMISSIONS = ['hrm_timesheet:read']
 export const ATTENDANCE_CREATE_PERMISSIONS = ['hrm_timesheet:create']
@@ -151,7 +152,7 @@ export const syncProjectActualHours = async (transaction, projectIds) => {
 
 const leaveRequestPattern = /^Approved leave request (.+)$/i
 
-export const normalizeAttendance = (record, leaveLabels = new Map()) => {
+export const normalizeAttendance = (record, leaveLabels = new Map(), approvedLeaveTemplate = 'Approved Leave Request ({details})') => {
   const leaveMatch = record.notes?.match(leaveRequestPattern)
   const leaveId = record.leave_id || leaveMatch?.[1] || null
   const leaveLabel = leaveId ? leaveLabels.get(leaveId) : null
@@ -164,7 +165,7 @@ export const normalizeAttendance = (record, leaveLabels = new Map()) => {
     hours_worked: record.hours_worked?.toFixed(2) ?? null,
     created_at: record.created_at.toISOString(),
     updated_at: record.updated_at.toISOString(),
-    notes: leaveMatch ? `Approved Leave Request${leaveLabel ? ` (${leaveLabel})` : ''}` : record.notes,
+    notes: leaveMatch ? approvedLeaveTemplate.replace('{details}', leaveLabel || '') : record.notes,
     leave_request_id: leaveId,
     staff: {
       ...record.staff,
@@ -196,7 +197,8 @@ export const getAttendanceDashboard = async ({
   search,
   page = 1,
   limit = 10,
-  scopeStaffId = null
+  scopeStaffId = null,
+  dictionary = null
 }) => {
   const selectedDate = date || getKabulToday()
   const dayStart = parseDate(selectedDate)
@@ -265,7 +267,7 @@ export const getAttendanceDashboard = async ({
   const leaveLabels = new Map(
     approvedLeaves.map(leave => [
       leave.id,
-      `${leave.leave_type.label}, ${dateToString(leave.start_date)} - ${dateToString(leave.end_date)}`
+      `${leave.leave_type.label}, ${formatDisplayDate(leave.start_date, locale)} - ${formatDisplayDate(leave.end_date, locale)}`
     ])
   )
 
@@ -276,7 +278,7 @@ export const getAttendanceDashboard = async ({
     .map(staff => ({ ...staff, full_name: `${staff.first_name} ${staff.last_name}`.trim() }))
 
   const dailyRecordByStaffId = new Map(
-    dailyRecords.map(record => [record.staff_id, normalizeAttendance(record, leaveLabels)])
+    dailyRecords.map(record => [record.staff_id, normalizeAttendance(record, leaveLabels, dictionary?.drawer?.approvedLeaveRequest)])
   )
 
   const attendanceStaff = expectedStaff.map(staff => ({
@@ -286,7 +288,7 @@ export const getAttendanceDashboard = async ({
   }))
 
   return {
-    records: records.map(record => normalizeAttendance(record, leaveLabels)),
+    records: records.map(record => normalizeAttendance(record, leaveLabels, dictionary?.drawer?.approvedLeaveRequest)),
     totalCount,
     page,
     totalPages: Math.max(1, Math.ceil(totalCount / limit)),

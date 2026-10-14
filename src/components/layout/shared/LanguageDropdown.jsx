@@ -123,7 +123,7 @@ const LanguageDropdown = () => {
                       key={locale.langCode}
                       onClick={() => handleLanguageChange(locale.langCode)}
                       selected={lang === locale.langCode}
-                      className='min-h-11 rounded-md gap-3 px-3'
+                      className='min-h-0 rounded-md gap-2 px-3 py-1.5'
                     >
                       <ReactCountryFlag
                         svg

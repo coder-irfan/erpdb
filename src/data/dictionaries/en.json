@@ -751,6 +751,7 @@
       "bulkAbsent": "Mark Remaining Absent",
       "export": "Export CSV",
       "print": "Print",
+      "view": "View Details",
       "edit": "Edit",
       "delete": "Delete",
       "save": "Save Attendance",
@@ -778,7 +779,8 @@
       "noStaffFound": "No matching staff found",
       "readyToSave": "attendance entries ready to save",
       "completeTitle": "Attendance is complete for this date",
-      "completeDescription": "Every active staff member has already been marked."
+      "completeDescription": "Every active staff member has already been marked.",
+      "approvedLeaveRequest": "Approved Leave Request ({details})"
     },
     "placeholders": {
       "selectStaff": "Select remaining staff member",
@@ -891,6 +893,7 @@
       "endDate": "End Date",
       "probationDays": "Probation Period (Days)",
       "noticePeriodDays": "Notice Period (Days)",
+      "annualLeaveDays": "Annual Paid Leave Days",
       "status": "Status",
       "email": "Email",
       "phone": "Phone",
@@ -1401,10 +1404,13 @@
     "balance": {
       "title": "Leave balance",
       "netWorkingDays": "Working Days — Fridays and public holidays excluded",
-      "notConfigured": "Yearly allowance is not configured for this leave type.",
+      "contractRequired": "No active contract covers these leave dates.",
       "projected": "Allowed: {allowed} / Taken: {taken} / Pending: {pending} → {projectedPending} / Remaining: {remaining} → {projectedRemaining} days",
       "current": "Allowed: {allowed} / Taken: {taken} / Pending: {pending} / Remaining: {remaining}",
-      "unpaid": "Unpaid Leave — does not reduce {allowed} yearly days",
+      "behavior": {
+        "UNPAID": "Unpaid leave — does not use the contract paid-leave balance.",
+        "SPECIAL_PAID": "Special paid leave — fully paid and separate from the contract balance."
+      },
       "insufficient": "Requested {requested} days exceed the available {remaining} days."
     },
     "common": {
@@ -1482,7 +1488,8 @@
       "invalidRelations": "One or more selected leave values are invalid.",
       "overlappingLeave": "Employee already has a leave request submitted or approved for these dates.",
       "selfApprovalBlocked": "Managers cannot approve their own leave requests.",
-      "leaveBalanceExceeded": "This leave exceeds the employee's remaining yearly balance ({days} days).",
+      "leaveBalanceExceeded": "This leave exceeds the employee's remaining yearly balance ({days} days). Submit an unpaid leave request for the remaining days.",
+      "activeContractRequired": "An active staff contract must cover every requested leave day.",
       "statusChanged": "This leave request was updated by another user. Refresh and try again."
     },
     "validation": {
@@ -2660,13 +2667,18 @@
         "namePlaceholder": "e.g., Annual Leave",
         "description": "Description",
         "descriptionPlaceholder": "Eligibility, balance, or internal guidance",
-        "allowedDays": "Default Allowed Days per Year",
-        "allowedDaysHelp": "Used to enforce each employee’s yearly balance."
+        "behavior": "Leave Behavior",
+        "behaviorHelp": "Defines whether this type uses the contract balance, is unpaid, or is special paid leave."
+      },
+      "behaviors": {
+        "PAID_BALANCE": "Paid — Uses Contract Balance",
+        "UNPAID": "Unpaid — Deduct From Payroll",
+        "SPECIAL_PAID": "Special Paid — Separate Policy"
       },
       "table": {
         "title": "Leave Type",
         "description": "Description",
-        "yearlyAllowance": "Yearly Allowance",
+        "behavior": "Behavior",
         "days": "{count} days"
       }
     },
@@ -3180,6 +3192,7 @@
       "baseSalary": "Base Salary",
       "probationDays": "Probation Period (Days)",
       "noticePeriodDays": "Notice Period (Days)",
+      "annualLeaveDays": "Annual Paid Leave Days",
       "startDate": "Start Date",
       "endDate": "End Date",
       "status": "Status",
@@ -4343,6 +4356,7 @@
         "bonus": "Bonus / Performance Amount",
         "loanDeduction": "Loan / Advance Deduction",
         "unpaidLeaveDeduction": "Unpaid Leave Deduction",
+        "days": "days",
         "totalNetPayable": "TOTAL NET PAYABLE",
         "equivalent": "Equivalent",
         "exchangeRate": "Exchange Rate",

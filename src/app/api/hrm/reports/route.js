@@ -64,7 +64,7 @@ const getPayrollReport = async ({ start, end, staffId, months }) => {
         currency: true,
         exchange_rate: true,
         payment_date: true,
-        staff: { select: { id: true, first_name: true, last_name: true, position: true } },
+        staff: { select: { id: true, first_name: true, last_name: true, profile_image: true, position: true } },
         status: true
       },
       orderBy: { created_at: 'desc' }
@@ -117,6 +117,7 @@ const getPayrollReport = async ({ start, end, staffId, months }) => {
         period: record.timesheet_month,
         staff_id: record.staff.id,
         staff_name: staffName(record.staff),
+        profile_image: record.staff.profile_image,
         position: record.staff.position,
         base_salary: money(amounts.baseSalary),
         allowances: money(amounts.allowances),
@@ -147,7 +148,7 @@ const getAttendanceReport = async ({ start, end, staffId, months }) => {
         date: true,
         status: true,
         hours_worked: true,
-        staff: { select: { id: true, first_name: true, last_name: true, position: true } }
+        staff: { select: { id: true, first_name: true, last_name: true, profile_image: true, position: true } }
       },
       orderBy: { created_at: 'desc' }
     }),
@@ -157,7 +158,7 @@ const getAttendanceReport = async ({ start, end, staffId, months }) => {
     }),
     prisma.hrmstaff.findMany({
       where: staffId ? { id: staffId } : { status: 'ACTIVE' },
-      select: { id: true, first_name: true, last_name: true, position: true }
+      select: { id: true, first_name: true, last_name: true, profile_image: true, position: true }
     })
   ])
 
@@ -172,6 +173,7 @@ const getAttendanceReport = async ({ start, end, staffId, months }) => {
       {
         id: staff.id,
         staff_name: staffName(staff),
+        profile_image: staff.profile_image,
         position: staff.position,
         total_records: 0,
         present: 0,
@@ -190,6 +192,7 @@ const getAttendanceReport = async ({ start, end, staffId, months }) => {
     const current = staffMap.get(record.staff.id) || {
       id: record.staff.id,
       staff_name: staffName(record.staff),
+      profile_image: record.staff.profile_image,
       position: record.staff.position,
       total_records: 0,
       present: 0,
@@ -231,7 +234,7 @@ const getAttendanceReport = async ({ start, end, staffId, months }) => {
 }
 
 const getLeaveReport = async ({ start, end, staffId }) => {
-  const [records, holidays, staffRecords, leaveTypes] = await Promise.all([
+  const [records, holidays, staffRecords] = await Promise.all([
     prisma.hrmstaffleave.findMany({
       where: {
         start_date: { lte: end },
@@ -246,7 +249,7 @@ const getLeaveReport = async ({ start, end, staffId }) => {
         start_date: true,
         end_date: true,
         status: { select: { label: true, value: true } },
-        leave_type: { select: { id: true, label: true, value: true } }
+        leave_type: { select: { id: true, label: true, value: true, leave_behavior: true } }
       },
       orderBy: { created_at: 'desc' }
     }),
@@ -256,22 +259,28 @@ const getLeaveReport = async ({ start, end, staffId }) => {
     }),
     prisma.hrmstaff.findMany({
       where: staffId ? { id: staffId } : { status: 'ACTIVE' },
-      select: { id: true, first_name: true, last_name: true, position: true },
+      select: {
+        id: true,
+        first_name: true,
+        last_name: true,
+        profile_image: true,
+        position: true,
+        contracts: {
+          where: {
+            status: { is: { category: 'CONTRACT_STATUS', value: 'ACTIVE' } },
+            start_date: { lte: start },
+            OR: [{ end_date: null }, { end_date: { gte: end } }]
+          },
+          select: { annual_leave_days: true },
+          orderBy: { start_date: 'desc' },
+          take: 1
+        }
+      },
       orderBy: [{ first_name: 'asc' }, { last_name: 'asc' }]
-    }),
-    prisma.option.findMany({
-      where: { category: 'LEAVE_TYPE', is_active: true },
-      select: { id: true, label: true, value: true, allowed_days_per_year: true },
-      orderBy: [{ sort_order: 'asc' }, { label: 'asc' }]
     })
   ])
 
   const staffById = new Map(staffRecords.map(staff => [staff.id, staff]))
-
-  const defaultAllowance = leaveTypes.reduce(
-    (total, type) => total + toFiniteNumber(type.allowed_days_per_year),
-    0
-  )
 
   const holidayDates = holidays.map(item => item.date)
 
@@ -281,9 +290,12 @@ const getLeaveReport = async ({ start, end, staffId }) => {
       {
         id: staff.id,
         staff_name: staffName(staff),
+        profile_image: staff.profile_image,
         position: staff.position,
         approved_days: 0,
         pending_days: 0,
+        paid_balance_days: 0,
+        paid_balance_pending: 0,
         pending_requests: 0,
         rejected_requests: 0,
         leave_types: new Map()
@@ -321,10 +333,12 @@ const getLeaveReport = async ({ start, end, staffId }) => {
         name: record.leave_type.label,
         value: (typeMap.get(record.leave_type.value)?.value || 0) + recordDays
       })
+      if (record.leave_type.leave_behavior === 'PAID_BALANCE') current.paid_balance_days += recordDays
     } else if (record.status.value === 'PENDING') {
       pendingRequests += 1
       current.pending_requests += 1
       current.pending_days += recordDays
+      if (record.leave_type.leave_behavior === 'PAID_BALANCE') current.paid_balance_pending += recordDays
     } else if (record.status.value === 'REJECTED') {
       current.rejected_requests += 1
     }
@@ -342,8 +356,15 @@ const getLeaveReport = async ({ start, end, staffId }) => {
     rows: [...staffMap.values()].map(item => ({
       ...item,
       leave_types: [...item.leave_types.entries()].map(([name, days]) => ({ name, days })),
-      allowance_days: Number(defaultAllowance.toFixed(1)),
-      remaining_days: Number(Math.max(0, defaultAllowance - item.approved_days - item.pending_days).toFixed(1)),
+      allowance_days: Number((staffById.get(item.id)?.contracts?.[0]?.annual_leave_days || 0).toFixed(1)),
+      remaining_days: Number(
+        Math.max(
+          0,
+          (staffById.get(item.id)?.contracts?.[0]?.annual_leave_days || 0) -
+            item.paid_balance_days -
+            item.paid_balance_pending
+        ).toFixed(1)
+      ),
     }))
   }
 }
@@ -372,6 +393,7 @@ const getContractReport = async ({ start, end, staffId, months }) => {
           id: true,
           first_name: true,
           last_name: true,
+          profile_image: true,
           position: true,
           salary: true,
           salary_currency: true,
@@ -432,6 +454,7 @@ const getContractReport = async ({ start, end, staffId, months }) => {
         staff_id: contract.staff.id,
         staff_status: contract.staff.status,
         staff_name: staffName(contract.staff),
+        profile_image: contract.staff.profile_image,
         position: contract.staff.position,
         contract_type: contract.contract_type.label,
         base_salary: contract.staff.salary.toFixed(2),

@@ -105,7 +105,7 @@ export async function GET(request) {
         }),
         prisma.hrmstaffleave.count({ where }),
         prisma.option.findMany({ where: { category: 'LEAVE_STATUS', is_active: true }, select: { id: true, label: true, value: true }, orderBy: { sort_order: 'asc' } }),
-        prisma.option.findMany({ where: { category: 'LEAVE_TYPE', is_active: true }, select: { id: true, label: true, value: true, allowed_days_per_year: true }, orderBy: { sort_order: 'asc' } }),
+        prisma.option.findMany({ where: { category: 'LEAVE_TYPE', is_active: true }, select: { id: true, label: true, value: true, leave_behavior: true }, orderBy: { sort_order: 'asc' } }),
         prisma.hrmstaff.findMany({
           where: context.canManage ? { status: 'ACTIVE' } : { id: context.staff.id },
           select: { id: true, first_name: true, last_name: true, position: true },
@@ -134,7 +134,7 @@ export async function GET(request) {
         totalPages: Math.max(1, Math.ceil(totalCount / limit)),
         options: {
           statuses,
-          leaveTypes: leaveTypes.map(type => ({ ...type, allowed_days_per_year: type.allowed_days_per_year == null ? null : Number(type.allowed_days_per_year) })),
+          leaveTypes,
           holidays: holidays.map(item => item.date.toISOString().slice(0, 10)),
           staff: staffOptions.map(item => ({ ...item, full_name: `${item.first_name} ${item.last_name}`.trim() }))
         },
@@ -172,7 +172,7 @@ export async function POST(request) {
     duration_type: payload?.duration_type || 'FULL_DAY',
     half_day_shift: payload?.half_day_shift || '',
     status_id: payload?.status_id || '',
-    is_paid: payload?.is_paid ?? true,
+    is_paid: true,
     reason: payload?.reason || ''
   })
 
@@ -198,7 +198,7 @@ export async function POST(request) {
         },
         select: { id: true }
       }),
-      prisma.option.findFirst({ where: { id: validation.output.leave_type_id, category: 'LEAVE_TYPE', is_active: true }, select: { id: true, allowed_days_per_year: true } }),
+      prisma.option.findFirst({ where: { id: validation.output.leave_type_id, category: 'LEAVE_TYPE', is_active: true }, select: { id: true, leave_behavior: true } }),
       prisma.option.findFirst({ where: { category: 'LEAVE_STATUS', value: 'PENDING', is_active: true }, select: { id: true, value: true } }),
       context.canManage && payload?.status_id
         ? prisma.option.findFirst({ where: { id: payload.status_id, category: 'LEAVE_STATUS', value: { in: ['PENDING', 'APPROVED'] }, is_active: true }, select: { id: true, value: true } })
@@ -207,7 +207,7 @@ export async function POST(request) {
 
     const status = selectedStatus || pendingStatus
     const isApproved = status?.value === 'APPROVED'
-    const isPaid = validation.output.is_paid
+    const isPaid = leaveType?.leave_behavior !== 'UNPAID'
 
     if (!staff) return responseError(context.dictionary.messages.staffNotFound, 404, 'STAFF_NOT_FOUND')
     if (!leaveType) return responseError(context.dictionary.messages.leaveTypeNotFound, 404, 'LEAVE_TYPE_NOT_FOUND')
@@ -252,7 +252,6 @@ export async function POST(request) {
         leaveTypeId: validation.output.leave_type_id,
         startDate,
         endDate,
-        isPaid,
         durationType: validation.output.duration_type
       })
 
@@ -300,6 +299,10 @@ export async function POST(request) {
 
     if (error?.code === 'LEAVE_BALANCE_EXCEEDED') {
       return responseError(`Requested leave exceeds the remaining yearly balance (${error.entitlement.balance.remaining} days).`, 409, 'LEAVE_BALANCE_EXCEEDED')
+    }
+
+    if (error?.code === 'ACTIVE_CONTRACT_REQUIRED') {
+      return responseError(context.dictionary.messages.activeContractRequired, 409, error.code)
     }
 
     if (error?.code === 'PAYROLL_PERIOD_LOCKED') {

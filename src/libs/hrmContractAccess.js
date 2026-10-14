@@ -20,6 +20,12 @@ export const hasActiveStaffContract = async (client, { staffId, startDate, endDa
     select: { id: true }
   }))
 
+export const getActiveStaffContract = (client, { staffId, startDate, endDate = startDate }) =>
+  client.hrmstaffcontract.findFirst({
+    where: activeContractWhere({ staffId, startDate, endDate }),
+    select: { id: true, annual_leave_days: true, start_date: true, end_date: true }
+  })
+
 export const activeStaffContractRelation = ({ startDate, endDate = startDate }) => {
   const rangeStart = toUtcDateOnly(startDate)
   const rangeEnd = toUtcDateOnly(endDate)

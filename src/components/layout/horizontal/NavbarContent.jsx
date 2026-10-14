@@ -29,10 +29,12 @@ const NavbarContent = ({ dictionary }) => {
     >
       <div className='topbar-utility-bar'>
         <NavToggle />
-        <Link className='flex' href={getLocalizedUrl('/dashboard', locale)}>
-          <Logo />
-        </Link>
-        <GuideButton />
+        <div className='flex items-center gap-3'>
+          <Link className='flex' href={getLocalizedUrl('/dashboard', locale)}>
+            <Logo className='mobile-header-logo' />
+          </Link>
+          <GuideButton />
+        </div>
       </div>
       <div className='topbar-action-bar'>
         <LanguageDropdown />

@@ -751,6 +751,7 @@
       "bulkAbsent": "پاتې کسان غیر حاضر ثبتول",
       "export": "CSV ایستل",
       "print": "چاپ",
+      "view": "تفصیل کتل",
       "edit": "سمول",
       "delete": "ړنګول",
       "save": "حاضري خوندي کول",
@@ -778,7 +779,8 @@
       "noStaffFound": "سمون لرونکی کارکوونکی ونه موندل شو",
       "readyToSave": "د حاضرۍ ریکارډونه خوندي کېدو ته چمتو دي",
       "completeTitle": "د دې نېټې حاضري بشپړه ده",
-      "completeDescription": "ټول فعال کارکوونکي مخکې ثبت شوي دي."
+      "completeDescription": "ټول فعال کارکوونکي مخکې ثبت شوي دي.",
+      "approvedLeaveRequest": "د تایید شوې رخصتۍ غوښتنه ({details})"
     },
     "placeholders": {
       "selectStaff": "پاتې کارکوونکی وټاکئ",
@@ -891,6 +893,7 @@
       "endDate": "د پای نېټه",
       "probationDays": "د آزمایښتي مودې ورځې",
       "noticePeriodDays": "د مخکینۍ خبرتیا ورځې",
+      "annualLeaveDays": "د معاش لرونکې کلنۍ رخصتۍ ورځې",
       "status": "حالت",
       "email": "برېښنالیک",
       "phone": "ټیلیفون",
@@ -1398,10 +1401,13 @@
     "balance": {
       "title": "د رخصتۍ بیلانس",
       "netWorkingDays": "کاري ورځې پرته له جمعې او رسمي رخصتیو",
-      "notConfigured": "د دې رخصتۍ لپاره کلنۍ ونډه نه ده ټاکل شوې.",
+      "contractRequired": "هیڅ فعال قرارداد د دې رخصتۍ ورځې نه پوښي.",
       "projected": "اجازه: {allowed} / اخیستل شوې: {taken} / په تمه: {pending} ← {projectedPending} / پاتې: {remaining} ← {projectedRemaining} ورځې",
       "current": "اجازه: {allowed} / اخیستل شوې: {taken} / په تمه: {pending} / پاتې: {remaining}",
-      "unpaid": "بې معاشه رخصتي — له {allowed} کلنیو ورځو نه کمېږي",
+      "behavior": {
+        "UNPAID": "بې معاشه رخصتي — د قرارداد د معاش لرونکې رخصتۍ له بیلانس څخه نه کمېږي.",
+        "SPECIAL_PAID": "ځانګړې معاش لرونکې رخصتي — پوره معاش لري او د قرارداد له بیلانس څخه جلا ده."
+      },
       "insufficient": "غوښتل شوې {requested} ورځې له موجودو {remaining} ورځو زیاتې دي."
     },
     "common": {
@@ -1479,7 +1485,8 @@
       "invalidRelations": "یو یا ډېر ټاکل شوي ارزښتونه ناسم دي.",
       "overlappingLeave": "دغه کارکوونکی د دې نېټې د یوې برخې لپاره بله پاتې یا منظوره رخصتي لري.",
       "selfApprovalBlocked": "مدیران نشي کولی خپله رخصتي منظوره کړي.",
-      "leaveBalanceExceeded": "دا رخصتي د کارکوونکي له پاتې کلني توازن ({days} ورځو) څخه زیاته ده.",
+      "leaveBalanceExceeded": "دا رخصتي د کارکوونکي له پاتې کلني توازن ({days} ورځو) څخه زیاته ده. د پاتې ورځو لپاره د بې معاشه رخصتۍ غوښتنه وکړئ.",
+      "activeContractRequired": "د کارکوونکي فعال قرارداد باید د غوښتل شوې رخصتۍ ټولې ورځې پوښي.",
       "statusChanged": "دا د رخصتۍ غوښتنه بل کارن تازه کړې ده. پاڼه تازه او بیا هڅه وکړئ."
     },
     "validation": {
@@ -2657,13 +2664,18 @@
         "namePlaceholder": "لکه کلنۍ رخصتي",
         "description": "توضیحات",
         "descriptionPlaceholder": "شرایط، بیلانس یا داخلي لارښود",
-        "allowedDays": "په کال کې اصلي مجازې ورځې",
-        "allowedDaysHelp": "د هر کارکوونکي کلنی بیلانس پلي کولو لپاره کارول کېږي."
+        "behavior": "د رخصتۍ چلند",
+        "behaviorHelp": "دا ټاکي چې دا ډول د قرارداد بیلانس کاروي، بې معاشه ده، یا ځانګړې معاش لرونکې رخصتي ده."
+      },
+      "behaviors": {
+        "PAID_BALANCE": "په معاش — د قرارداد بیلانس کاروي",
+        "UNPAID": "بې معاشه — له معاشه کسر",
+        "SPECIAL_PAID": "ځانګړې معاش لرونکې — جلا تګلاره"
       },
       "table": {
         "title": "د رخصتۍ ډول",
         "description": "توضیحات",
-        "yearlyAllowance": "کلنۍ ونډه",
+        "behavior": "چلند",
         "days": "{count} ورځې"
       }
     },
@@ -3177,6 +3189,7 @@
       "baseSalary": "اساسي معاش",
       "probationDays": "د آزمایښتي مودې ورځې",
       "noticePeriodDays": "د مخکینۍ خبرتیا ورځې",
+      "annualLeaveDays": "د معاش لرونکې کلنۍ رخصتۍ ورځې",
       "startDate": "د پیل نېټه",
       "endDate": "د پای نېټه",
       "status": "حالت",
@@ -4340,6 +4353,7 @@
         "bonus": "امتیاز / د فعالیت مبلغ",
         "loanDeduction": "د پور / مخکېنۍ پیسې کسر",
         "unpaidLeaveDeduction": "د بې معاشه رخصتۍ کسر",
+        "days": "ورځې",
         "totalNetPayable": "ټوله خالصه ورکړه",
         "equivalent": "معادل",
         "exchangeRate": "د تبادلې نرخ",
