@@ -251,9 +251,7 @@ const FinanceLoanTable = ({
                             <i className='tabler-receipt-tax' />
                           </span>
                           <div className='flex flex-col gap-1'>
-                            <Typography className='whitespace-nowrap font-semibold text-secondary'>
-                              {loan.loan_number}
-                            </Typography>
+                            <Typography className='whitespace-nowrap font-semibold'>{loan.loan_number}</Typography>
                             <Typography variant='caption' color='text.secondary'>
                               {dictionary.types[loan.loan_type] || loan.loan_type}
                             </Typography>

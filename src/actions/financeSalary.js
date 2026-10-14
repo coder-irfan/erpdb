@@ -46,6 +46,7 @@ const ACTIVE_LOAN_VALUES = ACTIVE_LOAN_STATUSES
 const PAYROLL_LEDGER_ACCOUNT = 'Payroll Expenses'
 const PAYROLL_EDITABLE_STATUS = 'DRAFT'
 const PAYROLL_LOCKED_STATUSES = STATUS_GROUPS.PAYROLL_LOCKED
+const PAYROLL_ELIGIBLE_CONTRACT_STATUSES = ['ACTIVE', 'EXPIRED', 'TERMINATED']
 
 export const repairLegacyPayrollStatuses = async () =>
   prisma.$executeRaw(Prisma.sql`
@@ -180,6 +181,26 @@ const revalidateSalaryPages = () => {
 
 const getMonthRange = getPayrollMonthCalendar
 
+const payrollPeriodContractWhere = range => ({
+  status: {
+    is: {
+      category: 'CONTRACT_STATUS',
+      value: { in: PAYROLL_ELIGIBLE_CONTRACT_STATUSES }
+    }
+  },
+  start_date: { lt: range.end },
+  AND: [
+    { OR: [{ end_date: null }, { end_date: { gte: range.start } }] },
+    { OR: [{ termination_date: null }, { termination_date: { gte: range.start } }] }
+  ]
+})
+
+const payrollPeriodStaffWhere = range => ({
+  join_date: { lt: range.end },
+  OR: [{ termination_date: null }, { termination_date: { gte: range.start } }],
+  contracts: { some: payrollPeriodContractWhere(range) }
+})
+
 const dateKey = date => date.toISOString().slice(0, 10)
 
 const addLeaveDates = (target, leave, range) => {
@@ -267,7 +288,10 @@ const applyPayrollLoanDeductions = async (transaction, salary, setup, userId, ex
     }
   }
 
-  const salaryRate = effectiveAfnExchangeRate(salary.currency, setup.usd_afn_exchange_rate)
+  const salaryRate = effectiveAfnExchangeRate(
+    salary.currency,
+    toFiniteNumber(salary.exchange_rate) || setup.usd_afn_exchange_rate
+  )
 
   const salaryCeiling = Math.max(
     0,
@@ -504,10 +528,7 @@ export const getFinanceSalaries = async (payload = {}) => {
       }),
       prisma.hrmstaffcontract.findMany({
         where: {
-          status: { is: { category: 'CONTRACT_STATUS', value: 'ACTIVE' } },
-          start_date: { lt: range.end },
-          OR: [{ end_date: null }, { end_date: { gte: range.start } }],
-          payroll_frozen: false
+          ...payrollPeriodContractWhere(range)
         },
         select: { staff_id: true },
         distinct: ['staff_id']
@@ -677,16 +698,7 @@ export const generateMonthlyPayroll = async (month, payload = {}) => {
     const [staffMembers, existing, timesheets, approvedPaidLeaves, holidays, setup] = await Promise.all([
       prisma.hrmstaff.findMany({
         where: {
-          join_date: { lt: range.end },
-          status: 'ACTIVE',
-          contracts: {
-            some: {
-              status: { is: { category: 'CONTRACT_STATUS', value: 'ACTIVE' } },
-              start_date: { lt: range.end },
-              OR: [{ end_date: null }, { end_date: { gte: range.start } }],
-              payroll_frozen: false
-            }
-          }
+          ...payrollPeriodStaffWhere(range)
         },
         select: staffSelect,
         orderBy: [{ first_name: 'asc' }, { last_name: 'asc' }]
@@ -768,6 +780,8 @@ export const generateMonthlyPayroll = async (month, payload = {}) => {
     const loansByStaff = new Map()
 
     loans.forEach(loan => loansByStaff.set(loan.staff_id, [...(loansByStaff.get(loan.staff_id) || []), loan]))
+
+    const generationTimestamp = new Date()
 
     const created = await prisma.$transaction(async transaction => {
       let count = 0
@@ -877,6 +891,7 @@ export const generateMonthlyPayroll = async (month, payload = {}) => {
             unpaid_leave_deduction: new Prisma.Decimal(0),
             payable_amount: new Prisma.Decimal(calculation.payableAmount),
             exchange_rate: new Prisma.Decimal(exchangeRate),
+            fx_snapshot_at: generationTimestamp,
             loan_status: calculation.loanDeduction > 0 ? 'PENDING' : 'NOT_APPLICABLE',
             amount_base: new Prisma.Decimal(calculation.amountBase),
             currency,
@@ -940,15 +955,7 @@ export const createFinanceSalary = async (payload = {}) => {
       prisma.hrmstaff.findFirst({
         where: {
           id: validation.output.staff_id,
-          status: 'ACTIVE',
-          contracts: {
-            some: {
-              status: { is: { category: 'CONTRACT_STATUS', value: 'ACTIVE' } },
-              start_date: { lt: range.end },
-              OR: [{ end_date: null }, { end_date: { gte: range.start } }],
-              payroll_frozen: false
-            }
-          }
+          ...payrollPeriodStaffWhere(range)
         },
         select: staffSelect
       }),
@@ -1197,10 +1204,7 @@ const settleSalaryPayment = async (
     const payableContract = await transaction.hrmstaffcontract.findFirst({
       where: {
         staff_id: salary.staff_id,
-        status: { is: { category: 'CONTRACT_STATUS', value: 'ACTIVE' } },
-        start_date: { lt: salaryRange.end },
-        OR: [{ end_date: null }, { end_date: { gte: salaryRange.start } }],
-        payroll_frozen: false
+        ...payrollPeriodContractWhere(salaryRange)
       },
       select: { id: true }
     })
@@ -1208,7 +1212,10 @@ const settleSalaryPayment = async (
     if (!payableContract) return { error: 'CONTRACT_PAYROLL_FROZEN', salary }
   }
 
-  const snapshotRate = effectiveAfnExchangeRate(salary.currency, setup.usd_afn_exchange_rate)
+  const snapshotRate = effectiveAfnExchangeRate(
+    salary.currency,
+    toFiniteNumber(salary.exchange_rate) || setup.usd_afn_exchange_rate
+  )
 
   const settlement = await applyPayrollLoanDeductions(
     transaction,
@@ -1246,8 +1253,7 @@ const settleSalaryPayment = async (
       loan_deduction: new Prisma.Decimal(appliedDeduction),
       payable_amount: new Prisma.Decimal(correctedPayable),
       amount_base: new Prisma.Decimal(correctedAmountBase),
-      exchange_rate: new Prisma.Decimal(snapshotRate),
-      fx_snapshot_at: executionTimestamp,
+      fx_snapshot_at: salary.fx_snapshot_at || executionTimestamp,
       loan_status: appliedDeduction > 0.005 ? 'DEDUCTED' : 'NOT_APPLICABLE'
     },
     select: salarySelect
@@ -1421,10 +1427,7 @@ export const markAllSalariesPaid = async (month, payload = {}) => {
         const payableContracts = await transaction.hrmstaffcontract.findMany({
           where: {
             staff_id: { in: payroll.map(salary => salary.staff_id) },
-            status: { is: { category: 'CONTRACT_STATUS', value: 'ACTIVE' } },
-            start_date: { lt: range.end },
-            OR: [{ end_date: null }, { end_date: { gte: range.start } }],
-            payroll_frozen: false
+            ...payrollPeriodContractWhere(range)
           },
           select: { staff_id: true },
           distinct: ['staff_id']

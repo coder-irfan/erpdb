@@ -4327,7 +4327,7 @@
         "staffMember": "Staff Member",
         "position": "Position / Role",
         "employeeId": "Employee ID",
-        "totalDays": "Total Days in Month",
+        "totalDays": "Paid Working Days",
         "daysWorked": "Days Worked",
         "offDays": "Off Days / Leave",
         "dailyRate": "Daily Rate",

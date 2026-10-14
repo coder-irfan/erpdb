@@ -1,0 +1,20 @@
+Rename current tabs inside finance loans to something clean and short and simple language
+instead of long Staff Loans & Salary Advances only use Salary Advances 
+for Corporate Debt & Liabilities also use short and simple language
+for all three languages
+change it only in UI for users.
+
+Rename labels in UI for Liabilities loan form to simple english dari pashto language
+short and simple to make form clean and do not let users guess everyhthing
+
+make current 
+Repayment schedule
+Calculated Amortization Schedule
+in Liabilities loan on mobile fully responsive
+so it looks clean and clear and so those scrolling should be removed.
+and also bring some changes to its UI to be clean, more clear and nice UI on both desktop till mobile.
+
+same as staff loan 
+make UI of View Schedulue the same as staff loan
+or like StaffDetailModel.jsx
+clean and same (bg colors, colors, spacing, border...)

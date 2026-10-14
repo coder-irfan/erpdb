@@ -630,9 +630,10 @@ export const getLoanSetup = getCompanySetupRecord
 
 export const nextLoanNumber = async (client = prisma, loanType = 'STAFF') => {
   const year = new Date().getUTCFullYear()
+  const staffPrefix = `STL-${String(year).slice(-2)}-`
 
   return nextSequentialNumber(client, 'loan', {
-    prefix: `${loanType === 'CORPORATE' ? 'CLN' : 'SLN'}-${year}-`,
+    prefix: loanType === 'CORPORATE' ? `CLN-${year}-` : staffPrefix,
     digits: 3
   })
 }

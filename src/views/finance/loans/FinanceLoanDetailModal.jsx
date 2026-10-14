@@ -1,7 +1,5 @@
 'use client'
 
-import Card from '@mui/material/Card'
-import CardContent from '@mui/material/CardContent'
 import Chip from '@mui/material/Chip'
 import Dialog from '@mui/material/Dialog'
 import DialogContent from '@mui/material/DialogContent'
@@ -15,123 +13,227 @@ import { formatDisplayDate } from '@/utils/afghanDate'
 import { formatCurrency } from '@/utils/formatCurrency'
 import { formatLedgerText, formatPaymentMethod } from '@/utils/ledgerDisplay'
 
-const Item = ({ label, value, className = '' }) => (
-  <div className='rounded-lg bg-backgroundPaper/70 p-3'>
-    <Typography variant='caption' color='text.secondary'>
+const DetailItem = ({ label, value, className = '' }) => (
+  <div className='min-is-0 rounded-xl border border-divider/70 bg-backgroundPaper px-3 py-2.5 sm:px-3.5 sm:py-3'>
+    <Typography
+      variant='caption'
+      color='text.secondary'
+      className='block text-[11px] font-semibold uppercase tracking-wide'
+    >
       {label}
     </Typography>
-    <Typography className={`break-words font-medium ${className}`}>{value || '—'}</Typography>
+    <Typography
+      color='text.primary'
+      className={`mt-1 break-words text-sm font-medium leading-6 sm:text-[0.9375rem] ${className}`}
+    >
+      {value || '—'}
+    </Typography>
   </div>
 )
 
 const FinanceLoanDetailModal = ({ open, loan, locale, dictionary, onClose }) => {
   if (!loan) return null
+
   const borrower = loan.staff?.full_name || loan.entity_name
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth='md'>
-      <DialogTitle className='flex items-center justify-between gap-4'>
-        <div>
-          <Typography variant='h5'>{loan.loan_number}</Typography>
-          <Typography color='text.secondary'>{borrower}</Typography>
+    <Dialog
+      open={open}
+      onClose={onClose}
+      fullWidth
+      maxWidth='lg'
+      slotProps={{
+        paper: { className: 'flex max-h-[calc(100dvh-1.5rem)] flex-col rounded-2xl sm:max-h-[calc(100dvh-3rem)]' }
+      }}
+    >
+      <DialogTitle className='flex items-start justify-between gap-3 px-4 py-4 sm:px-6 sm:py-5'>
+        <div className='min-is-0'>
+          <Typography variant='h6' className='font-semibold'>
+            {dictionary.detail.title}
+          </Typography>
+          <Typography variant='body2' color='text.secondary' className='mt-0.5 truncate'>
+            {loan.loan_number} · {borrower}
+          </Typography>
         </div>
         <IconButton onClick={onClose} aria-label={dictionary.actions.close}>
           <i className='tabler-x' />
         </IconButton>
       </DialogTitle>
-      <DialogContent dividers>
-        <div className='flex flex-col gap-5'>
-          <div className='flex items-start justify-between gap-4 border-be-2 border-primary pb-4'>
-            <div>
-              <Typography variant='h4'>{dictionary.detail.statement}</Typography>
-              <Typography color='text.secondary'>
-                {loan.loan_number} · {formatDisplayDate(loan.issue_date, locale)}
-              </Typography>
-            </div>
-            <Chip variant='tonal' color='primary' label={loan.status.label} />
-          </div>
-          <Card className='bg-actionHover shadow-none'>
-            <CardContent className='p-4'>
-              <Typography variant='h6' className='mb-4'>
-                {dictionary.detail.financial}
-              </Typography>
-              <div className='grid grid-cols-2 gap-4 md:grid-cols-4'>
-                <Item
-                  label={dictionary.fields.total}
-                  value={<DualCurrencyAmount showConversion amount={loan.total_amount} amountBase={loan.amount_base} currency={loan.currency} exchangeRate={loan.exchange_rate} locale={locale} />}
-                />
-                <Item
-                  label={dictionary.fields.monthly}
-                  value={<DualCurrencyAmount showConversion amount={loan.monthly_deduction} currency={loan.currency} exchangeRate={loan.exchange_rate} locale={locale} />}
-                />
-                <Item
-                  label={dictionary.fields.repaid}
-                  value={<DualCurrencyAmount showConversion amount={loan.repaid_amount} currency={loan.currency} exchangeRate={loan.exchange_rate} locale={locale} primaryClassName='text-success' />}
-                  className='text-success'
-                />
-                <Item
-                  label={dictionary.fields.remaining}
-                  value={<DualCurrencyAmount showConversion amount={loan.remaining_balance} currency={loan.currency} exchangeRate={loan.exchange_rate} locale={locale} primaryClassName='text-error' />}
-                  className='text-error'
-                />
-                <Item label={dictionary.fields.amountBase} value={formatCurrency(loan.amount_base, locale, 'AFN')} />
-                <Item label={dictionary.fields.exchangeRate} value={loan.exchange_rate} />
-                <Item label={dictionary.fields.currency} value={loan.currency} />
-                <Item label={dictionary.fields.status} value={loan.status.label} />
-              </div>
-            </CardContent>
-          </Card>
-          <Card className='bg-actionHover shadow-none'>
-            <CardContent className='p-4'>
-              <Typography variant='h6' className='mb-4'>
-                {dictionary.detail.borrower}
-              </Typography>
-              <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
-                <div className='flex items-center gap-3'>
-                  <UserAvatar user={loan.staff || { name: borrower }} size={48} />
-                  <div>
-                    <Typography className='font-semibold'>{borrower}</Typography>
-                    <Typography variant='body2' color='text.secondary'>
-                      {loan.staff?.position || dictionary.types[loan.loan_type]}
-                    </Typography>
-                  </div>
-                </div>
-                <div className='grid grid-cols-2 gap-3'>
-                  <Item
-                    label={dictionary.fields.approver}
-                    value={loan.approved_by?.full_name || dictionary.common.notAvailable}
-                  />
-                  <Item label={dictionary.fields.issueDate} value={formatDisplayDate(loan.issue_date, locale)} />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          {loan.reason && (
-            <Card className='bg-actionHover shadow-none'>
-              <CardContent className='p-4'>
-                <Typography variant='caption' color='text.secondary'>
-                  {dictionary.fields.reason}
+      <DialogContent
+        dividers
+        className='min-h-0 flex-1 overflow-y-auto overscroll-contain bg-backgroundDefault/40 px-3 py-4 sm:px-6 sm:py-5'
+      >
+        <div className='flex flex-col gap-4 sm:gap-5'>
+          <div className='flex items-start justify-between gap-3 rounded-2xl border border-divider/70 bg-backgroundPaper p-4 shadow-sm sm:p-5'>
+            <div className='flex min-is-0 flex-1 items-center gap-3'>
+              {loan.staff ? (
+                <UserAvatar user={loan.staff} size={64} />
+              ) : (
+                <span className='flex size-16 shrink-0 items-center justify-center rounded-2xl bg-primaryLighter text-primary'>
+                  <i className='tabler-building-bank text-3xl' />
+                </span>
+              )}
+              <div className='min-is-0'>
+                <Typography variant='h5' className='truncate font-semibold sm:text-2xl'>
+                  {loan.loan_number}
                 </Typography>
-                <Typography className='whitespace-pre-wrap'>{loan.reason}</Typography>
-              </CardContent>
-            </Card>
-          )}
-          {loan.repayments?.length > 0 && (
-            <Card className='bg-actionHover shadow-none'>
-              <CardContent className='p-4'>
-                <Typography variant='h6' className='mb-4'>{dictionary.detail.repaymentLedger}</Typography>
-                <div className='flex flex-col gap-3'>
-                  {loan.repayments.map(repayment => (
-                    <div key={repayment.id} className='grid grid-cols-1 gap-3 rounded-lg bg-backgroundPaper/70 p-3 sm:grid-cols-4'>
-                      <Item label={dictionary.detail.date} value={formatDisplayDate(repayment.repayment_date, locale)} />
-                      <Item label={dictionary.detail.amount} value={<DualCurrencyAmount showConversion amount={repayment.amount} amountBase={repayment.amount_base} currency={repayment.currency} exchangeRate={repayment.exchange_rate} locale={locale} />} />
-                      <Item label={dictionary.detail.paymentMethod} value={formatPaymentMethod(repayment.payment_method || repayment.source) || formatLedgerText(repayment.source)} />
-                      <Item label={dictionary.detail.notes} value={formatLedgerText(repayment.notes) || dictionary.common.notAvailable} />
-                    </div>
-                  ))}
+                <Typography variant='body2' color='text.secondary' className='mt-0.5 truncate'>
+                  {borrower}
+                </Typography>
+                <div className='mt-2 flex flex-wrap gap-2'>
+                  <Chip size='small' variant='tonal' color='primary' label={loan.status.label} />
+                  <Chip size='small' variant='tonal' color='secondary' label={dictionary.types[loan.loan_type]} />
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
+          </div>
+
+          <section className='rounded-2xl border border-divider/70 bg-backgroundPaper p-3.5 shadow-sm sm:p-5'>
+            <Typography variant='subtitle1' className='mb-3 font-semibold sm:mb-4'>
+              {dictionary.detail.financial}
+            </Typography>
+            <div className='grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4'>
+              <DetailItem
+                label={dictionary.fields.total}
+                value={
+                  <DualCurrencyAmount
+                    showConversion
+                    amount={loan.total_amount}
+                    amountBase={loan.amount_base}
+                    currency={loan.currency}
+                    exchangeRate={loan.exchange_rate}
+                    locale={locale}
+                  />
+                }
+              />
+              <DetailItem
+                label={dictionary.fields.monthly}
+                value={
+                  <DualCurrencyAmount
+                    showConversion
+                    amount={loan.monthly_deduction}
+                    currency={loan.currency}
+                    exchangeRate={loan.exchange_rate}
+                    locale={locale}
+                  />
+                }
+              />
+              <DetailItem
+                label={dictionary.fields.repaid}
+                value={
+                  <DualCurrencyAmount
+                    showConversion
+                    amount={loan.repaid_amount}
+                    currency={loan.currency}
+                    exchangeRate={loan.exchange_rate}
+                    locale={locale}
+                    primaryClassName='text-success'
+                  />
+                }
+                className='text-success'
+              />
+              <DetailItem
+                label={dictionary.fields.remaining}
+                value={
+                  <DualCurrencyAmount
+                    showConversion
+                    amount={loan.remaining_balance}
+                    currency={loan.currency}
+                    exchangeRate={loan.exchange_rate}
+                    locale={locale}
+                    primaryClassName='text-error'
+                  />
+                }
+                className='text-error'
+              />
+              <DetailItem
+                label={dictionary.fields.amountBase}
+                value={formatCurrency(loan.amount_base, locale, 'AFN')}
+              />
+              <DetailItem label={dictionary.fields.exchangeRate} value={loan.exchange_rate} />
+              <DetailItem label={dictionary.fields.currency} value={loan.currency} />
+              <DetailItem label={dictionary.fields.issueDate} value={formatDisplayDate(loan.issue_date, locale)} />
+            </div>
+          </section>
+
+          <section className='rounded-2xl border border-divider/70 bg-backgroundPaper p-3.5 shadow-sm sm:p-5'>
+            <Typography variant='subtitle1' className='mb-3 font-semibold sm:mb-4'>
+              {dictionary.detail.borrower}
+            </Typography>
+            <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
+              <div className='flex min-is-0 items-center gap-3 rounded-xl border border-divider/70 bg-backgroundPaper px-3 py-2.5 sm:px-3.5 sm:py-3'>
+                <UserAvatar user={loan.staff || { name: borrower }} size={48} />
+                <div className='min-is-0'>
+                  <Typography className='truncate font-semibold'>{borrower}</Typography>
+                  <Typography variant='body2' color='text.secondary' className='truncate'>
+                    {loan.staff?.position || dictionary.types[loan.loan_type]}
+                  </Typography>
+                </div>
+              </div>
+              <div className='grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3'>
+                <DetailItem
+                  label={dictionary.fields.approver}
+                  value={loan.approved_by?.full_name || dictionary.common.notAvailable}
+                />
+                <DetailItem label={dictionary.fields.status} value={loan.status.label} />
+              </div>
+            </div>
+          </section>
+
+          {loan.reason && (
+            <section className='rounded-2xl border border-divider/70 bg-backgroundPaper p-3.5 shadow-sm sm:p-5'>
+              <Typography variant='subtitle1' className='mb-2 font-semibold'>
+                {dictionary.fields.reason}
+              </Typography>
+              <Typography color='text.secondary' className='whitespace-pre-wrap leading-6'>
+                {loan.reason}
+              </Typography>
+            </section>
+          )}
+
+          {loan.repayments?.length > 0 && (
+            <section className='rounded-2xl border border-divider/70 bg-backgroundPaper p-3.5 shadow-sm sm:p-5'>
+              <Typography variant='subtitle1' className='mb-3 font-semibold sm:mb-4'>
+                {dictionary.detail.repaymentLedger}
+              </Typography>
+              <div className='flex flex-col gap-3'>
+                {loan.repayments.map(repayment => (
+                  <div
+                    key={repayment.id}
+                    className='grid grid-cols-1 gap-2.5 border-y border-divider py-3.5 sm:grid-cols-2 sm:gap-3 sm:py-4 lg:grid-cols-4'
+                  >
+                    <DetailItem
+                      label={dictionary.detail.date}
+                      value={formatDisplayDate(repayment.repayment_date, locale)}
+                    />
+                    <DetailItem
+                      label={dictionary.detail.amount}
+                      value={
+                        <DualCurrencyAmount
+                          showConversion
+                          amount={repayment.amount}
+                          amountBase={repayment.amount_base}
+                          currency={repayment.currency}
+                          exchangeRate={repayment.exchange_rate}
+                          locale={locale}
+                        />
+                      }
+                    />
+                    <DetailItem
+                      label={dictionary.detail.paymentMethod}
+                      value={
+                        formatPaymentMethod(repayment.payment_method || repayment.source) ||
+                        formatLedgerText(repayment.source)
+                      }
+                    />
+                    <DetailItem
+                      label={dictionary.detail.notes}
+                      value={formatLedgerText(repayment.notes) || dictionary.common.notAvailable}
+                    />
+                  </div>
+                ))}
+              </div>
+            </section>
           )}
         </div>
       </DialogContent>

@@ -4324,7 +4324,7 @@
         "staffMember": "کارمند",
         "position": "بست / نقش",
         "employeeId": "شناسه کارمند",
-        "totalDays": "روزهای مجموعی ماه",
+        "totalDays": "روزهای کاری قابل پرداخت",
         "daysWorked": "روزهای کارکرد",
         "offDays": "روزهای رخصتی / غیرحاضر",
         "dailyRate": "نرخ روزانه",

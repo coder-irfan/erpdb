@@ -295,7 +295,7 @@ const FinanceLoansView = ({
         onClose={statusUpdating ? undefined : () => setApprovalTarget(null)}
         fullWidth
         maxWidth='xs'
-        PaperProps={{ className: 'form-dialog-paper' }}
+        PaperProps={{ className: 'form-dialog-paper !w-[calc(100%-32px)] !max-w-[444px]' }}
       >
         <DialogTitle>{dictionary.approval.title}</DialogTitle>
         <DialogContent dividers className='form-dialog-grid grid grid-cols-12 gap-4 text-start'>

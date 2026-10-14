@@ -213,7 +213,7 @@ const SalaryPayslipPdf = ({ salary, company = {}, locale = 'en', dictionary = {}
                 {print.attendanceRate || 'Attendance & Rate Summary'}
               </Text>
               <Detail
-                label={print.totalDays || 'Total Days in Month'}
+                label={print.totalDays || 'Paid Working Days'}
                 value={salary.total_month_days}
                 isRtl={isRtl}
                 borderColor={branding.primary}
