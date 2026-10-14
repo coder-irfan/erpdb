@@ -92,7 +92,14 @@ const StaffContractDetailDialog = ({ contract, open, locale, dictionary, onClose
                       dictionary.status[contract.status.value] || contract.status.label
                     )}
                   />
-                  {remainingLabel && <Chip size='small' variant='tonal' color='primary' label={remainingLabel} />}
+                  {remainingLabel && contract.remaining_days <= 31 && (
+                    <Chip
+                      size='small'
+                      variant='tonal'
+                      color={contract.remaining_days <= 7 ? 'error' : 'warning'}
+                      label={remainingLabel}
+                    />
+                  )}
                 </div>
               </div>
             </div>
