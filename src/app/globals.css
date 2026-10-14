@@ -726,6 +726,12 @@ table td {
   min-inline-size: 0;
 }
 
+.topbar-preferences-action.MuiButton-root {
+  display: inline-flex;
+  min-inline-size: 36px;
+  padding: 0;
+}
+
 .topbar-utility-bar {
   display: flex;
   align-items: center;
@@ -801,6 +807,13 @@ table td {
 }
 
 @media (max-width: 599px) {
+  .topbar-action-bar {
+    gap: 0.25rem;
+  }
+
+  .topbar-preferences-action.MuiButton-root {
+    display: none;
+  }
   .topbar-action-pill.MuiButton-root {
     inline-size: 36px;
     min-inline-size: 36px;

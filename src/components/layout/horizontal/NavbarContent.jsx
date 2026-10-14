@@ -5,15 +5,11 @@ import { useParams } from 'next/navigation'
 
 import classnames from 'classnames'
 
-import LanguageDropdown from '@components/layout/shared/LanguageDropdown'
-import CurrencyDropdown from '@components/layout/shared/CurrencyDropdown'
 import Logo from '@components/layout/shared/Logo'
-import ModeDropdown from '@components/layout/shared/ModeDropdown'
 import NotificationsDropdown from '@components/layout/shared/NotificationsDropdown'
 import NavSearch from '@components/layout/shared/search'
 import UserDropdown from '@components/layout/shared/UserDropdown'
-import GuideButton from '@components/layout/shared/GuideButton'
-import { LayoutToggle } from '@components/layout/shared/LayoutControls'
+import PreferencesDropdown from '@components/layout/shared/PreferencesDropdown'
 import { horizontalLayoutClasses } from '@layouts/utils/layoutClasses'
 import { getLocalizedUrl } from '@/utils/i18n'
 
@@ -31,17 +27,13 @@ const NavbarContent = ({ dictionary }) => {
     >
       <div className='topbar-utility-bar'>
         <NavToggle />
-        <Link className='hidden lg:flex' href={getLocalizedUrl('/dashboard', locale)}>
+        <Link className='flex' href={getLocalizedUrl('/dashboard', locale)}>
           <Logo />
         </Link>
       </div>
       <div className='topbar-action-bar'>
         <NavSearch dictionary={dictionary} />
-        <LayoutToggle />
-        <GuideButton />
-        <LanguageDropdown />
-        <CurrencyDropdown />
-        <ModeDropdown />
+        <PreferencesDropdown />
         <NotificationsDropdown dictionary={dictionary.notifications} />
         <UserDropdown dictionary={dictionary} />
       </div>
