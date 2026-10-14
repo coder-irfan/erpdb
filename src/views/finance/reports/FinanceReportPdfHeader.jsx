@@ -13,6 +13,7 @@ const styles = StyleSheet.create({
     paddingBottom: 7
   },
   text: { width: '74%' },
+  company: { color: '#475569', fontSize: 7.5, fontWeight: 700, marginBottom: 2 },
   title: { fontSize: 13, fontWeight: 700, letterSpacing: 0.4, marginBottom: 4 },
   subtitle: { color: '#475569', fontSize: 7 },
   logo: { width: 92, height: 42, objectFit: 'contain' }
@@ -30,6 +31,11 @@ const FinanceReportPdfHeader = ({ setup, title, subtitle, isRtl = false }) => {
       wrap={false}
     >
       <View style={styles.text}>
+        {setup?.company_name ? (
+          <Text style={[styles.company, { color: branding.primary, textAlign: isRtl ? 'right' : 'left' }]}>
+            {setup.company_name}
+          </Text>
+        ) : null}
         <Text style={[styles.title, { color: branding.primary, textAlign: isRtl ? 'right' : 'left' }]}>{title}</Text>
         <Text style={[styles.subtitle, { textAlign: isRtl ? 'right' : 'left' }]}>{subtitle}</Text>
       </View>

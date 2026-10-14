@@ -201,7 +201,7 @@ export default function PayrollReportPdf({
     }
   ]
 
-  const headerTitle = 'PAYROLL & FINANCIALS REPORT'
+  const headerTitle = report.tabs?.salary?.tableTitle || 'Payroll & Financials Report'
 
   const Header = ({ pageNumber, totalPages }) => (
     <View
@@ -277,20 +277,25 @@ export default function PayrollReportPdf({
     <Document title='Payroll & Financials Report' language={locale}>
       <Page size='A4' orientation='landscape' style={styles.page} layout={reportLayout}>
         <View style={styles.body}>
-          <View style={[styles.metadata, { flexDirection: direction, borderColor: branding.primary, display: 'none' }]} wrap={false}>
-            {metadata.map(([label, value], index) => (
-              <View
-                key={label}
-                style={[
-                  index === metadata.length - 1 ? styles.metadataCellLast : styles.metadataCell,
-                  { backgroundColor: branding.primaryTint, borderColor: branding.primary }
-                ]}
-              >
-                <Text style={textStyle(isRtl, styles.label)}>{label}</Text>
-                <Text style={textStyle(isRtl, styles.value)}>{String(value)}</Text>
-              </View>
-            ))}
-          </View>
+          {false && (
+            <View
+              style={[styles.metadata, { flexDirection: direction, borderColor: branding.primary, display: 'none' }]}
+              wrap={false}
+            >
+              {metadata.map(([label, value], index) => (
+                <View
+                  key={label}
+                  style={[
+                    index === metadata.length - 1 ? styles.metadataCellLast : styles.metadataCell,
+                    { backgroundColor: branding.primaryTint, borderColor: branding.primary }
+                  ]}
+                >
+                  <Text style={textStyle(isRtl, styles.label)}>{label}</Text>
+                  <Text style={textStyle(isRtl, styles.value)}>{String(value)}</Text>
+                </View>
+              ))}
+            </View>
+          )}
 
           <View style={[styles.metrics, { flexDirection: direction }]} wrap={false}>
             {metrics.map(([label, value, note]) => (

@@ -212,7 +212,8 @@ const NotificationDropdown = ({ dictionary: providedDictionary }) => {
                               'flex w-full cursor-pointer gap-3 pli-4 plb-3 text-start hover:bg-actionHover',
                               {
                                 'border-be': index !== notifications.length - 1,
-                                'bg-actionHover/50': notification.unread
+                                'bg-primary/5 hover:bg-primary/10 dark:bg-primary/15 dark:hover:bg-primary/20':
+                                  notification.unread
                               }
                             )}
                             onClick={() => openNotification(notification)}

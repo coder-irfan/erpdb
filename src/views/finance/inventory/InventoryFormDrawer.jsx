@@ -72,6 +72,12 @@ const InventoryFormDrawer = ({ open, item, options, locale, dictionary, onClose,
     await onSaved()
   }
 
+  const submitInvalid = formErrors => {
+    const firstError = Object.values(formErrors).find(error => error?.message)
+
+    toast.error(firstError?.message || dictionary.validation.required)
+  }
+
   const requiredFields = new Set([
     'name',
     'category_id',
@@ -112,10 +118,12 @@ const InventoryFormDrawer = ({ open, item, options, locale, dictionary, onClose,
           <i className='tabler-x' />
         </IconButton>
       </div>
-      <form className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' onSubmit={handleSubmit(submit)} noValidate>
-        <FormSectionCards
-          labels={[dictionary.tabs.general, dictionary.tabs.valuation]}
-        >
+      <form
+        className='form-surface-scroll flex flex-1 flex-col gap-5 p-5'
+        onSubmit={handleSubmit(submit, submitInvalid)}
+        noValidate
+      >
+        <FormSectionCards labels={[dictionary.tabs.general, dictionary.tabs.valuation]}>
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             {field('name', dictionary.fields.name)}
             <Controller
@@ -160,7 +168,10 @@ const InventoryFormDrawer = ({ open, item, options, locale, dictionary, onClose,
             />
           </div>
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
-            {field('unit_price', dictionary.fields.unitPrice, { type: 'number', inputProps: { min: 0.01, step: '0.01' } })}
+            {field('unit_price', dictionary.fields.unitPrice, {
+              type: 'number',
+              inputProps: { min: 0.01, step: '0.01' }
+            })}
             <Controller
               name='currency'
               control={control}
