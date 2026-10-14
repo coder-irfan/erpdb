@@ -1,14 +1,5 @@
-// Component Imports
-import NotAuthorized from '@views/NotAuthorized'
+import AccessDeniedPage from '@/app/[lang]/403/page'
 
-// Server Action Imports
-import { getServerMode } from '@core/utils/serverHelpers'
-
-const Error401 = async () => {
-  // Vars
-  const mode = await getServerMode()
-
-  return <NotAuthorized mode={mode} />
-}
+const Error401 = () => <AccessDeniedPage />
 
 export default Error401

@@ -9,13 +9,14 @@ const NotFound = () => {
 
   return (
     <SystemPage
-      icon={props => <FileQuestion {...props} className='size-16 text-primary' />}
+      tone='notFound'
+      icon={props => <FileQuestion {...props} className='size-16' />}
       title={dictionary.notFound.title}
       description={dictionary.notFound.description}
     >
       <div className='mt-7 flex flex-col justify-center gap-3 sm:flex-row'>
-        <HomeLink />
-        <GoBackButton />
+        <HomeLink tone='notFound' />
+        <GoBackButton tone='notFound' />
       </div>
     </SystemPage>
   )
