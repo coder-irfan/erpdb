@@ -18,3 +18,16 @@ same as staff loan
 make UI of View Schedulue the same as staff loan
 or like StaffDetailModel.jsx
 clean and same (bg colors, colors, spacing, border...)
+
+
+readonly for UI and UX Improvemtns:
+act as senior uiux designer
+if you were to redesign current top header for current db both on mobile and desktop what would you do?
+current top header looks messy, a little bad ui
+same with nav menu
+how would you build it to look modern, clean and better UI?
+and also current forms
+their arrangment all are fine but regarding of colors used in all current dialog forms in entire project seems a little confusing for me 
+how would you make it as uiux designer?
+bg colors, colors, spacing... if you see any ui bugs.
+first tell me uiux causes for all of them then solutions
