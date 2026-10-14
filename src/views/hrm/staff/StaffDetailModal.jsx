@@ -120,6 +120,8 @@ const StaffDetailModal = ({
     }
   }
 
+  const activeContract = staff?.contracts?.find(contract => contract.status?.value === 'ACTIVE')
+
   return (
     <Dialog
       open={open}
@@ -243,6 +245,7 @@ const StaffDetailModal = ({
                       />
                     )}
                     <DetailItem label={dictionary.fields.joinDate} value={formatDate(staff.join_date, locale)} />
+                    <DetailItem label={contractDictionary.fields.annualLeaveDays} value={activeContract?.annual_leave_days} />
                     <DetailItem label={dictionary.fields.systemUser} value={staff.user?.name || staff.user?.email} />
                     <DetailItem label={dictionary.details.createdAt} value={formatDate(staff.created_at, locale)} />
                   </div>

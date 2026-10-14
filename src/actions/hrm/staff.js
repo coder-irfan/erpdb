@@ -78,6 +78,7 @@ const normalizeStaff = staff => ({
       amount_base: staff.amount_base.toFixed(2),
       start_date: contract.start_date.toISOString(),
       end_date: contract.end_date?.toISOString() ?? null,
+      annual_leave_days: contract.annual_leave_days,
       document_url: contract.document_url,
       content_html: contract.content_html,
       contract_type: contract.contract_type
@@ -757,6 +758,7 @@ export const getStaffById = async (id, payload = {}) => {
             contract_number: true,
             start_date: true,
             end_date: true,
+            annual_leave_days: true,
             document_url: true,
             content_html: true,
             contract_type: { select: { id: true, label: true, value: true } },
