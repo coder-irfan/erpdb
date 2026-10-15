@@ -19,7 +19,6 @@ import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 import useMediaQuery from '@mui/material/useMediaQuery'
 import classnames from 'classnames'
-import PerfectScrollbar from 'react-perfect-scrollbar'
 
 import CustomAvatar from '@core/components/mui/Avatar'
 import { useSettings } from '@core/hooks/useSettings'
@@ -43,14 +42,16 @@ const CATEGORY = {
 
 const PRIORITY_COLORS = { CRITICAL: 'error', URGENT: 'error', WARNING: 'warning', INFO: 'info' }
 
-const ScrollWrapper = ({ children, hidden }) =>
-  hidden ? (
-    <div className='overflow-x-hidden bs-full'>{children}</div>
-  ) : (
-    <PerfectScrollbar className='bs-full' options={{ wheelPropagation: false, suppressScrollX: true }}>
-      {children}
-    </PerfectScrollbar>
-  )
+const ScrollWrapper = ({ children }) => (
+  <div
+    className='bs-full overflow-x-hidden overflow-y-auto'
+    style={{ overscrollBehavior: 'contain' }}
+    onWheel={event => event.stopPropagation()}
+    onTouchMove={event => event.stopPropagation()}
+  >
+    {children}
+  </div>
+)
 
 const relativeTime = (timestamp, locale) => {
   const seconds = Math.round((new Date(timestamp).getTime() - Date.now()) / 1000)
@@ -77,7 +78,6 @@ const NotificationDropdown = ({ dictionary: providedDictionary }) => {
   const [open, setOpen] = useState(false)
   const anchorRef = useRef(null)
   const popperRef = useRef(null)
-  const hidden = useMediaQuery(theme => theme.breakpoints.down('lg'))
   const isSmallScreen = useMediaQuery(theme => theme.breakpoints.down('sm'))
   const { settings } = useSettings()
 
@@ -189,7 +189,7 @@ const NotificationDropdown = ({ dictionary: providedDictionary }) => {
                     </Tooltip>
                   </div>
                   <Divider />
-                  <ScrollWrapper hidden={hidden}>
+                  <ScrollWrapper>
                     {notifications.length === 0 ? (
                       <div className='flex flex-col items-center justify-center gap-2 px-6 py-12 text-center'>
                         <CustomAvatar color='primary' skin='light-static' size={56}>

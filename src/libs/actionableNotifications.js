@@ -12,6 +12,11 @@ const CLOSED_CONTRACTS = ['EXPIRED', 'TERMINATED', 'CANCELLED', 'COMPLETED']
 const CLOSED_WORK = ['COMPLETED', 'DONE', 'CANCELLED']
 const CONTRACT_REMINDER_STAGES = [1, 7, 15, 30]
 
+const SYSTEM_FAILURE_ALERT_KEYS = {
+  USER_INVITATION_EMAIL_FAILED: 'invitationEmailFailed',
+  SUPPORT_TICKET_EMAIL_FAILED: 'supportEmailFailed'
+}
+
 const expiry = (days = 45) => new Date(Date.now() + days * DAY)
 const dayStamp = value => new Date(value).toISOString().slice(0, 10)
 
@@ -1288,11 +1293,20 @@ export const syncActionableNotifications = async () => {
   recentAuditEvents
     .filter(event => event.action.endsWith('_EMAIL_FAILED') || event.action.endsWith('_CRON_FAILED'))
     .forEach(event => {
+      const failureDetails = safeDetails(event.details)
+
+      const alertKey = event.action.endsWith('_CRON_FAILED')
+        ? 'scheduledJobFailed'
+        : SYSTEM_FAILURE_ALERT_KEYS[event.action] || 'systemDeliveryFailed'
+
       pushRoleEvent(`system-failure:${event.id}`, superAdminRoles, {
         category: 'SYSTEM',
         priority: 'CRITICAL',
-        title: translated('systemDeliveryFailed.title'),
-        description: translated('systemDeliveryFailed.description', { value: event.action }),
+        title: translated(`${alertKey}.title`),
+        description:
+          alertKey === 'scheduledJobFailed'
+            ? translated('scheduledJobFailed.description', { source: failureDetails.source || event.action })
+            : translated(`${alertKey}.description`),
         actionUrl: '/setup/audit-logs',
         entityType: 'AUDIT_LOG',
         entityId: event.id

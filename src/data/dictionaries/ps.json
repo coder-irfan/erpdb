@@ -272,7 +272,15 @@
       },
       "systemDeliveryFailed": {
         "title": "لېږل ناکام شول",
-        "description": "د سیسټم پېښه: {value}"
+        "description": "د سیسټم برېښنالیک یا مهالویش شوې دنده بشپړه نه شوه."
+      },
+      "invitationEmailFailed": {
+        "title": "د بلنې برېښنالیک ونه لېږل شو",
+        "description": "د بلنې برېښنالیک ونه لېږل شو. د برېښنالیک تنظیمات وګورئ."
+      },
+      "supportEmailFailed": {
+        "title": "د ملاتړ برېښنالیک ونه لېږل شو",
+        "description": "د ملاتړ غوښتنې برېښنالیک ونه لېږل شو. د برېښنالیک تنظیمات وګورئ."
       },
       "contractEmailFailed": {
         "description": "قرارداد {number}، {recipient} ته ونه لېږل شو."

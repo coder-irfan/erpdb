@@ -272,7 +272,15 @@
       },
       "systemDeliveryFailed": {
         "title": "ارسال ناموفق بود",
-        "description": "رویداد سیستم: {value}"
+        "description": "یک ایمیل یا کار زمان‌بندی‌شدهٔ سیستم تکمیل نشد."
+      },
+      "invitationEmailFailed": {
+        "title": "ارسال ایمیل دعوت ناموفق بود",
+        "description": "ایمیل دعوت ارسال نشد. تنظیمات ایمیل را بررسی کنید."
+      },
+      "supportEmailFailed": {
+        "title": "ارسال ایمیل پشتیبانی ناموفق بود",
+        "description": "ایمیل درخواست پشتیبانی ارسال نشد. تنظیمات ایمیل را بررسی کنید."
       },
       "contractEmailFailed": {
         "description": "قرارداد {number} به {recipient} ارسال نشد."

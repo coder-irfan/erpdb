@@ -272,7 +272,15 @@
       },
       "systemDeliveryFailed": {
         "title": "Delivery failed",
-        "description": "System event: {value}"
+        "description": "A system email or scheduled job could not be completed."
+      },
+      "invitationEmailFailed": {
+        "title": "Invitation email failed",
+        "description": "The invitation email could not be sent. Check email settings."
+      },
+      "supportEmailFailed": {
+        "title": "Support email failed",
+        "description": "The support request email could not be sent. Check email settings."
       },
       "contractEmailFailed": {
         "description": "Contract {number} could not be emailed to {recipient}."
