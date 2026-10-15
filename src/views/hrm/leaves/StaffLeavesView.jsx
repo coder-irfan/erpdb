@@ -377,7 +377,7 @@ const StaffLeavesView = ({ locale, dictionary }) => {
           canCorrectApproved && {
             label: dictionary.leaveCorrection.action,
             icon: 'tabler-file-pencil',
-            color: 'warning',
+            color: 'secondary',
             disabled: busyId === leave.id,
             onClick: () => {
               setCorrectionReason('')
@@ -742,31 +742,106 @@ const StaffLeavesView = ({ locale, dictionary }) => {
         </DialogActions>
       </Dialog>
 
-      <Dialog open={Boolean(correctionTarget)} onClose={() => setCorrectionTarget(null)} fullWidth maxWidth='sm'>
-        <DialogTitle>{dictionary.leaveCorrection.title}</DialogTitle>
-        <DialogContent>
-          <Typography variant='body2' color='text.secondary' className='mb-4'>
-            {dictionary.leaveCorrection.description}
-          </Typography>
+      <Dialog
+        open={Boolean(correctionTarget)}
+        onClose={() => setCorrectionTarget(null)}
+        fullWidth
+        maxWidth='sm'
+        slotProps={{ paper: { className: 'overflow-hidden rounded-2xl' } }}
+      >
+        <DialogTitle className='px-6 pb-2 pt-6'>
+          <div className='flex items-start gap-3'>
+            <span className='flex size-11 shrink-0 items-center justify-center rounded-xl bg-secondaryLighter text-secondary'>
+              <i className='tabler-file-pencil text-2xl' />
+            </span>
+            <div>
+              <Typography component='h2' variant='h5' color='text.primary'>
+                {dictionary.leaveCorrection.title}
+              </Typography>
+              <Typography variant='body2' color='text.secondary' className='mt-1'>
+                {dictionary.leaveCorrection.description}
+              </Typography>
+            </div>
+          </div>
+        </DialogTitle>
+        <DialogContent className='px-6 pb-6 pt-4'>
+          <div className='rounded-xl border border-divider bg-actionHover p-4'>
+            <Typography variant='subtitle2' color='text.primary'>
+              {dictionary.leaveCorrection.recordSummary}
+            </Typography>
+            <div className='mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2'>
+              <div>
+                <Typography variant='caption' color='text.secondary'>
+                  {dictionary.table.staff}
+                </Typography>
+                <Typography variant='body2' color='text.primary' className='font-medium'>
+                  {correctionTarget?.staff?.full_name || '—'}
+                </Typography>
+              </div>
+              <div>
+                <Typography variant='caption' color='text.secondary'>
+                  {dictionary.table.leaveType}
+                </Typography>
+                <Typography variant='body2' color='text.primary' className='font-medium'>
+                  {correctionTarget?.leave_type?.label || '—'}
+                </Typography>
+              </div>
+              <div>
+                <Typography variant='caption' color='text.secondary'>
+                  {dictionary.table.dates}
+                </Typography>
+                <Typography variant='body2' color='text.primary' className='font-medium'>
+                  {correctionTarget && `${formatDate(correctionTarget.start_date, locale)} – ${formatDate(correctionTarget.end_date, locale)}`}
+                </Typography>
+              </div>
+              <div>
+                <Typography variant='caption' color='text.secondary'>
+                  {dictionary.leaveCorrection.totalDays}
+                </Typography>
+                <Typography variant='body2' color='text.primary' className='font-medium'>
+                  {dictionary.table.days.replace('{count}', correctionTarget?.total_days || 0)}
+                </Typography>
+              </div>
+            </div>
+          </div>
+
+          <div className='mt-4 rounded-xl bg-secondaryLighter p-4'>
+            <Typography variant='subtitle2' color='text.primary'>
+              {dictionary.leaveCorrection.impactTitle}
+            </Typography>
+            <ul className='m-0 mt-2 list-disc space-y-1 ps-5 text-sm text-textSecondary'>
+              <li>{dictionary.leaveCorrection.impactStatus}</li>
+              <li>{dictionary.leaveCorrection.impactAttendance}</li>
+              <li>{dictionary.leaveCorrection.impactBalance}</li>
+            </ul>
+          </div>
+
           <CustomTextField
             fullWidth
             multiline
             minRows={3}
             required
+            className='mt-5'
             label={dictionary.leaveCorrection.reasonLabel}
             placeholder={dictionary.leaveCorrection.reasonPlaceholder}
+            helperText={correctionError || dictionary.leaveCorrection.reasonHelp}
             value={correctionReason}
             error={Boolean(correctionError)}
-            helperText={correctionError}
             onChange={event => {
               setCorrectionReason(event.target.value)
               if (correctionError) setCorrectionError('')
             }}
           />
         </DialogContent>
-        <DialogActions>
+        <DialogActions className='border-t border-divider px-6 py-4'>
           <Button onClick={() => setCorrectionTarget(null)}>{dictionary.actions.cancel}</Button>
-          <Button variant='contained' color='warning' onClick={correctLeave} disabled={busyId === correctionTarget?.id}>
+          <Button
+            variant='contained'
+            color='secondary'
+            startIcon={<i className='tabler-file-pencil' />}
+            onClick={correctLeave}
+            disabled={busyId === correctionTarget?.id}
+          >
             {dictionary.leaveCorrection.confirm}
           </Button>
         </DialogActions>

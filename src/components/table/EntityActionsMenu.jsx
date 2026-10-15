@@ -74,7 +74,7 @@ const EntityActionsMenu = ({
           <MenuItem
             key={action.label}
             disabled={action.disabled}
-            className={action.color === 'error' ? 'text-error' : undefined}
+            className={action.color === 'error' ? 'text-error' : action.color === 'secondary' ? 'text-secondary' : undefined}
             onClick={() => {
               closeAll()
 
