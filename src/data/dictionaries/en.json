@@ -4628,6 +4628,15 @@
       "allTypes": "All loan types",
       "clear": "Clear filters"
     },
+    "statuses": {
+      "REQUESTED": "Requested",
+      "APPROVED": "Approved",
+      "ACTIVE": "Active",
+      "PAID_OFF": "Fully Paid",
+      "REPAID": "Fully Paid",
+      "REJECTED": "Rejected",
+      "CANCELLED": "Cancelled"
+    },
     "types": {
       "STAFF": "Staff Loan",
       "EXTERNAL": "External Entity",

@@ -15,6 +15,7 @@ import { formatCurrency, toFiniteNumber } from '@/utils/formatCurrency'
 import tableStyles from '@core/styles/table.module.css'
 
 const COLORS = new Set(['primary', 'secondary', 'success', 'error', 'warning', 'info'])
+const statusLabel = (dictionary, status) => dictionary.statuses?.[status?.value] || status?.label || ''
 
 const FinanceLoanTable = ({
   data,
@@ -148,7 +149,7 @@ const FinanceLoanTable = ({
             size='small'
             variant='tonal'
             color={COLORS.has(loan.status.color_code) ? loan.status.color_code : 'secondary'}
-            label={loan.status.label}
+            label={statusLabel(dictionary, loan.status)}
           />
         )}
         renderMobileActions={renderActions}
@@ -261,11 +262,14 @@ const FinanceLoanTable = ({
 
                       <td>
                         <div className='min-is-[190px]'>
-                          <div className='min-is-0'>
-                            <Typography className='max-is-[190px] truncate font-medium'>{borrower}</Typography>
-                            <Typography variant='caption' color='text.secondary' className='block truncate'>
-                              {loan.staff?.position || loan.loan_type}
-                            </Typography>
+                          <div className='flex min-is-0 items-center gap-2.5'>
+                            <UserAvatar user={loan.staff || { name: borrower }} size={34} />
+                            <div className='min-is-0'>
+                              <Typography className='max-is-[190px] truncate font-medium'>{borrower}</Typography>
+                              <Typography variant='caption' color='text.secondary' className='block truncate'>
+                                {loan.staff?.position || loan.loan_type}
+                              </Typography>
+                            </div>
                           </div>
                         </div>
                       </td>
@@ -309,7 +313,7 @@ const FinanceLoanTable = ({
                         />
                       </td>
                       <td>
-                        <Chip size='small' variant='tonal' color={statusColor} label={loan.status.label} />
+                        <Chip size='small' variant='tonal' color={statusColor} label={statusLabel(dictionary, loan.status)} />
                       </td>
                       <td className='text-end' onClick={event => event.stopPropagation()}>
                         {renderActions(loan)}

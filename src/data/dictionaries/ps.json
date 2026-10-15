@@ -4611,6 +4611,15 @@
       "allTypes": "د پور ټول ډولونه",
       "clear": "فلټرونه پاکول"
     },
+    "statuses": {
+      "REQUESTED": "غوښتل شوی",
+      "APPROVED": "منظور شوی",
+      "ACTIVE": "فعال",
+      "PAID_OFF": "تصفیه شوی",
+      "REPAID": "تصفیه شوی",
+      "REJECTED": "رد شوی",
+      "CANCELLED": "لغوه شوی"
+    },
     "types": {
       "STAFF": "د کارکوونکي پور",
       "EXTERNAL": "بهرنۍ اداره",

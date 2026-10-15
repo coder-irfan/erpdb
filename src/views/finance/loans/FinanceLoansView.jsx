@@ -41,6 +41,8 @@ const EMPTY_DATA = {
   options: { statuses: [], paymentMethods: [], staff: [], baseCurrency: 'AFN', exchangeRate: '65.0000' }
 }
 
+const statusLabel = (dictionary, status) => dictionary.statuses?.[status?.value] || status?.label || ''
+
 const FinanceLoansView = ({
   locale,
   dictionary,
@@ -200,7 +202,7 @@ const FinanceLoansView = ({
                 <MenuItem value=''>{dictionary.filters.allStatuses}</MenuItem>
                 {data.options.statuses.map(status => (
                   <MenuItem key={status.id} value={status.id}>
-                    {status.label}
+                    {statusLabel(dictionary, status)}
                   </MenuItem>
                 ))}
               </CustomTextField>

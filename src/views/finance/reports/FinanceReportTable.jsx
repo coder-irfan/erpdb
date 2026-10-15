@@ -252,11 +252,20 @@ const TABLES = {
             </div>
           </td>
           <td>
-            <PrimarySecondary
-              primary={row.borrower}
-              secondary={localizedStatus}
-              fallback={dictionary.common.notAvailable}
-            />
+            {row.staff ? (
+              <StaffCell
+                staff={row.staff}
+                primary={row.borrower}
+                secondary={row.staff.position || localizedStatus}
+                fallback={dictionary.common.notAvailable}
+              />
+            ) : (
+              <PrimarySecondary
+                primary={row.borrower}
+                secondary={localizedStatus}
+                fallback={dictionary.common.notAvailable}
+              />
+            )}
           </td>
           <td>
             <DualCurrencyAmount

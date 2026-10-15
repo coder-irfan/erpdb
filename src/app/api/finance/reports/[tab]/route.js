@@ -29,6 +29,7 @@ const reportStaff = staff =>
         full_name: staffName(staff),
         email: staff.email || '',
         position: staff.position || '',
+        profile_image: staff.profile_image || null,
         image: staff.user?.image || null
       }
     : null
@@ -476,6 +477,7 @@ const getLoansReport = async ({ start, end, displayCurrency, reportRate }) => {
           id: true,
           first_name: true,
           last_name: true,
+          profile_image: true,
           email: true,
           position: true,
           user: { select: { image: true } }

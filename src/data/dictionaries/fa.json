@@ -4611,6 +4611,15 @@
       "allTypes": "همه انواع قرضه",
       "clear": "پاک‌کردن فلترها"
     },
+    "statuses": {
+      "REQUESTED": "درخواست‌شده",
+      "APPROVED": "تأییدشده",
+      "ACTIVE": "فعال",
+      "PAID_OFF": "تسویه‌شده",
+      "REPAID": "تسویه‌شده",
+      "REJECTED": "ردشده",
+      "CANCELLED": "لغوشده"
+    },
     "types": {
       "STAFF": "قرضه کارمند",
       "EXTERNAL": "نهاد بیرونی",
