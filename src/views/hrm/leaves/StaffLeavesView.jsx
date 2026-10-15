@@ -766,10 +766,7 @@ const StaffLeavesView = ({ locale, dictionary }) => {
         </DialogTitle>
         <DialogContent className='px-6 pb-6 pt-4'>
           <div className='rounded-xl border border-divider bg-actionHover p-4'>
-            <Typography variant='subtitle2' color='text.primary'>
-              {dictionary.leaveCorrection.recordSummary}
-            </Typography>
-            <div className='mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2'>
+            <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
               <div>
                 <Typography variant='caption' color='text.secondary'>
                   {dictionary.table.staff}
@@ -805,17 +802,6 @@ const StaffLeavesView = ({ locale, dictionary }) => {
             </div>
           </div>
 
-          <div className='mt-4 rounded-xl bg-secondaryLighter p-4'>
-            <Typography variant='subtitle2' color='text.primary'>
-              {dictionary.leaveCorrection.impactTitle}
-            </Typography>
-            <ul className='m-0 mt-2 list-disc space-y-1 ps-5 text-sm text-textSecondary'>
-              <li>{dictionary.leaveCorrection.impactStatus}</li>
-              <li>{dictionary.leaveCorrection.impactAttendance}</li>
-              <li>{dictionary.leaveCorrection.impactBalance}</li>
-            </ul>
-          </div>
-
           <CustomTextField
             fullWidth
             multiline
@@ -824,7 +810,7 @@ const StaffLeavesView = ({ locale, dictionary }) => {
             className='mt-5'
             label={dictionary.leaveCorrection.reasonLabel}
             placeholder={dictionary.leaveCorrection.reasonPlaceholder}
-            helperText={correctionError || dictionary.leaveCorrection.reasonHelp}
+            helperText={correctionError}
             value={correctionReason}
             error={Boolean(correctionError)}
             onChange={event => {
