@@ -123,7 +123,6 @@ const OthersContractTableView = ({
             render: contract => contract.vendor?.company_name || contract.title
           },
           { id: 'type', label: dictionary.table.contractPurpose, render: contract => contract.contract_type.label },
-          { id: 'template', label: dictionary.table.template, render: contract => contract.template?.label || '—' },
           {
             id: 'duration',
             label: dictionary.table.duration,
@@ -174,7 +173,6 @@ const OthersContractTableView = ({
                 <th>{dictionary.table.contract}</th>
                 <th>{dictionary.table.vendor}</th>
                 <th>{dictionary.table.contractPurpose}</th>
-                <th>{dictionary.table.template}</th>
                 <th>{dictionary.table.duration}</th>
                 <th className='text-end'>{dictionary.table.amount}</th>
                 <th>{dictionary.table.status}</th>
@@ -183,10 +181,10 @@ const OthersContractTableView = ({
             </thead>
             <tbody>
               {loading ? (
-                <TableSkeletonRows columns={8} />
+                <TableSkeletonRows columns={7} />
               ) : data.contracts.length === 0 ? (
                 <TableEmptyStateRow
-                  colSpan={8}
+                  colSpan={7}
                   icon='tabler-building-store'
                   title={dictionary.empty.othersTitle}
                   description={dictionary.empty.othersDescription}
@@ -235,11 +233,6 @@ const OthersContractTableView = ({
                       <td>
                         <Typography variant='body2' className='min-is-[150px] font-medium'>
                           {contract.contract_type.label}
-                        </Typography>
-                      </td>
-                      <td>
-                        <Typography variant='body2' className='min-is-[150px] font-medium'>
-                          {contract.template?.label || '—'}
                         </Typography>
                       </td>
                       <td>

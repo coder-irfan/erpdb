@@ -119,12 +119,6 @@ const WebsiteContractsTable = ({
         mobileMetadata={[
           { id: 'client', label: w.client || 'Client', render: row => row.client?.company_name || dictionary.common.notAvailable },
           {
-            id: 'scope',
-            label: w.scope || 'Scope',
-            render: row =>
-              `${parseMetadata(row.service_metadata).pageCount || '—'} ${w.pagesSuffix || 'Pages / Views'}`
-          },
-          {
             id: 'term',
             label: w.term || 'Term',
             render: row => <TableDateRange start={formatDisplayDate(row.start_date, locale)} end={formatDisplayDate(row.end_date, locale)} />
@@ -148,7 +142,6 @@ const WebsiteContractsTable = ({
                 <th>{w.contractTitleColumn || 'Contract & Title'}</th>
                 <th>{w.client || 'Client'}</th>
                 <th>{w.techStack || 'Tech Stack'}</th>
-                <th>{w.scope || 'Scope'}</th>
                 {variant === 'website' && <th>{w.domain || 'Domain'}</th>}
                 <th className='text-end'>{w.financials || 'Financials'}</th>
                 <th>{w.expiration || 'Expiration'}</th>
@@ -158,10 +151,10 @@ const WebsiteContractsTable = ({
             </thead>
             <tbody>
               {loading ? (
-                <TableSkeletonRows columns={variant === 'database' ? 8 : 9} />
+                <TableSkeletonRows columns={variant === 'database' ? 7 : 8} />
               ) : data.contracts.length === 0 ? (
                 <TableEmptyStateRow
-                  colSpan={variant === 'database' ? 8 : 9}
+                  colSpan={variant === 'database' ? 7 : 8}
                   icon='tabler-world-code'
                   title={w.emptyTitle || 'No website contracts'}
                   description={w.emptyDescription || 'Create the first Website Development contract.'}
@@ -213,11 +206,6 @@ const WebsiteContractsTable = ({
                             </Tooltip>
                           )}
                         </div>
-                      </td>
-                      <td>
-                        <Typography variant='body2' className='whitespace-nowrap font-medium'>
-                          {metadata.pageCount ? `${metadata.pageCount} ${w.pagesSuffix || 'Pages'}` : '—'}
-                        </Typography>
                       </td>
                       {variant === 'website' && (
                         <td>

@@ -115,7 +115,7 @@ const WebsiteContractsView = ({
 
   const loadData = useCallback(async () => {
     if (!serviceTypeId) {
-      setLoading(false)
+      if (!optionsLoading) setLoading(false)
 
       return
     }
@@ -144,6 +144,7 @@ const WebsiteContractsView = ({
     dictionary.messages.loadFailed,
     fromDate,
     locale,
+    optionsLoading,
     page,
     rowsPerPage,
     search,

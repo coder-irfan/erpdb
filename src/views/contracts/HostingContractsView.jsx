@@ -60,7 +60,7 @@ return () => clearTimeout(timer) }, [searchInput])
  if (result.success) setOptions(result.data); else toast.error(result.error || dictionary.messages.optionsLoadFailed); setOptionsLoading(false) }, [dictionary.messages.optionsLoadFailed, locale])
 
   const loadData = useCallback(async () => {
-    if (!serviceTypeId) { setLoading(false); 
+    if (!serviceTypeId) { if (!optionsLoading) setLoading(false);
 
 return }
 
@@ -69,7 +69,7 @@ return }
 
     if (result.success) setData(result.data); else toast.error(result.error || dictionary.messages.loadFailed)
     setLoading(false)
-  }, [clientId, dictionary.messages.loadFailed, fromDate, locale, page, rowsPerPage, search, serviceTypeId, statusFilter, toDate])
+  }, [clientId, dictionary.messages.loadFailed, fromDate, locale, optionsLoading, page, rowsPerPage, search, serviceTypeId, statusFilter, toDate])
 
   useEffect(() => { loadOptions() }, [loadOptions])
   useEffect(() => { loadData() }, [loadData])
