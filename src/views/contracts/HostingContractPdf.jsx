@@ -23,7 +23,7 @@ Font.register({
 const colors = { ink: '#0f172a', muted: '#475569' }
 
 const styles = StyleSheet.create({
-  page: { position: 'relative', paddingTop: 0, paddingRight: 38, paddingBottom: 0, paddingLeft: 38, color: colors.ink, fontFamily: 'Helvetica', fontSize: 9.5, lineHeight: 1.4 },
+  page: { position: 'relative', paddingTop: 0, paddingRight: 38, paddingBottom: 64, paddingLeft: 38, color: colors.ink, fontFamily: 'Helvetica', fontSize: 9.5, lineHeight: 1.4 },
   letterhead: { position: 'absolute', objectFit: 'fill' },
   body: { flex: 1 },
   titleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 14 },
@@ -167,7 +167,7 @@ export const HostingContractDocument = ({ contract, setup = {}, labels = {}, pla
           </View>
         </View>}
 
-        <Text style={[styles.total, { backgroundColor: branding.primaryTint, color: branding.primary }]}>{`${labels.contractTotal || 'Contract total'}: ${total}`}</Text>
+        <Text style={textStyle(isRtl, [styles.total, { backgroundColor: branding.primaryTint, color: branding.primary }])}>{`${labels.contractTotal || 'Contract total'}: ${total}`}</Text>
         {metadata.note && <View style={styles.section}><Text style={textStyle(isRtl, [styles.sectionTitle, { color: branding.primary }])}>{labels.note || 'Note'}</Text><Text style={textStyle(isRtl, styles.paragraph)}>{metadata.note}</Text></View>}
         {content.description.length > 0 && <View style={styles.section}><Text style={textStyle(isRtl, [styles.sectionTitle, { color: branding.primary }])}>{labels.contractDescription || 'Contract Description'}</Text>{content.description.map((paragraph, index) => <Text key={`${index}-${paragraph}`} style={textStyle(isRtl, styles.paragraph)}>{paragraph}</Text>)}</View>}
         {content.clauses.length > 0 && <View style={styles.section}><Text style={textStyle(isRtl, [styles.sectionTitle, { color: branding.primary }])}>{labels.legalTerms || 'Agreement & Legal Clauses'}</Text>{content.clauses.map((clause, index) => <Text key={`${index}-${clause}`} style={textStyle(isRtl, styles.paragraph)}>{clause}</Text>)}</View>}
