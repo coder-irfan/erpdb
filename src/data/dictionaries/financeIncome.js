@@ -122,7 +122,9 @@ const translations = {
       description: 'Delete {name}? This financial record cannot be recovered.'
     },
     reversal: {
-      description: 'This creates a refund record. The original receipt stays in the history.'
+      description: 'Create a refund while keeping the original receipt in the history.',
+      reasonHint: 'A short reason is required.',
+      receipt: 'Original receipt'
     },
     validation: {
       required: 'This field is required.',
@@ -303,9 +305,30 @@ translations.ps = {
 
 Object.assign(translations.fa, {
   actions: { ...translations.fa.actions, reverse: 'برگشت / بازپرداخت' },
+  tabs: { ...translations.fa.tabs, general: 'معلومات عاید', source: 'منبع و تخصیص' },
+  detail: {
+    title: 'جزئیات عاید',
+    financial: 'خلاصه مالی',
+    linkedRecords: 'موارد مرتبط',
+    processing: 'پرداخت و ثبت',
+    client: 'مشتری',
+    project: 'پروژه',
+    contract: 'قرارداد',
+    invoice: 'صورت‌حساب',
+    receiver: 'مسئول دریافت',
+    receiptVoucher: 'شماره رسید',
+    paymentDetails: 'جزئیات پرداخت',
+    exchangeRate: 'نرخ تبادله ثبت‌شده',
+    createdAt: 'تاریخ ایجاد',
+    updatedAt: 'آخرین تغییر'
+  },
   fields: { ...translations.fa.fields, reversalReason: 'دلیل بازپرداخت' },
   status: { ...translations.fa.status, REVERSED: 'برگشت شده' },
-  reversal: { description: 'یک ثبت بازپرداخت ایجاد می‌شود. رسید اصلی در سابقه باقی می‌ماند.' },
+  reversal: {
+    description: 'بازپرداخت ایجاد می‌شود و رسید اصلی در سابقه باقی می‌ماند.',
+    reasonHint: 'نوشتن یک دلیل کوتاه ضروری است.',
+    receipt: 'رسید اصلی'
+  },
   validation: {
     ...translations.fa.validation,
     paidExceedsTotal: 'مبلغ پرداخت‌شده نمی‌تواند بیشتر از مبلغ مجموعی باشد.',
@@ -322,9 +345,30 @@ Object.assign(translations.fa, {
 
 Object.assign(translations.ps, {
   actions: { ...translations.ps.actions, reverse: 'بېرته ګرځول / بیرته ورکول' },
+  tabs: { ...translations.ps.tabs, general: 'د عاید معلومات', source: 'سرچینه او تخصیص' },
+  detail: {
+    title: 'د عاید جزیات',
+    financial: 'مالي لنډیز',
+    linkedRecords: 'تړلي ریکارډونه',
+    processing: 'تادیه او ثبت',
+    client: 'پېرودونکی',
+    project: 'پروژه',
+    contract: 'قرارداد',
+    invoice: 'بل',
+    receiver: 'د ترلاسه کولو مسئول',
+    receiptVoucher: 'د رسید شمېره',
+    paymentDetails: 'د تادیې جزیات',
+    exchangeRate: 'ثبت شوی د تبادلې نرخ',
+    createdAt: 'د جوړېدو نېټه',
+    updatedAt: 'وروستی بدلون'
+  },
   fields: { ...translations.ps.fields, reversalReason: 'د بیرته ورکولو دلیل' },
   status: { ...translations.ps.status, REVERSED: 'بېرته ګرځول شوی' },
-  reversal: { description: 'د بیرته ورکولو ثبت جوړېږي. اصلي رسید په سابقه کې پاتې کېږي.' },
+  reversal: {
+    description: 'د بیرته ورکولو ثبت جوړېږي او اصلي رسید په سابقه کې پاتې کېږي.',
+    reasonHint: 'یو لنډ دلیل اړین دی.',
+    receipt: 'اصلي رسید'
+  },
   validation: {
     ...translations.ps.validation,
     paidExceedsTotal: 'ورکړل شوې اندازه له ټولې اندازې زیاته نه شي کېدای.',
