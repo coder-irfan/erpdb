@@ -7,7 +7,7 @@ export const SYSTEM_STATUS_VALUES = Object.freeze({
   INVENTORY_STATUS: Object.freeze(['IN_STOCK', 'LOW_STOCK', 'OUT_OF_STOCK']),
   PROJECT_STATUS: Object.freeze(['PLANNING', 'IN_PROGRESS', 'ON_HOLD', 'COMPLETED', 'CANCELLED']),
   LEAD_STATUS: Object.freeze(['NEW', 'CONTACTED', 'PROPOSAL_SENT', 'WON', 'LOST']),
-  TASK_STATUS: Object.freeze(['TO_DO', 'IN_PROGRESS', 'REVIEW', 'COMPLETED']),
+  TASK_STATUS: Object.freeze(['TO_DO', 'IN_PROGRESS', 'REVIEW', 'COMPLETED', 'CANCELLED', 'ARCHIVED']),
   STAFF_STATUS: Object.freeze(['ACTIVE', 'INACTIVE', 'TERMINATED'])
 })
 

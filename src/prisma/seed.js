@@ -375,7 +375,9 @@ const taskStatuses = [
   { label: 'To-Do', value: 'TO_DO', color_code: 'secondary', sort_order: 1, is_default: true },
   { label: 'In Progress', value: 'IN_PROGRESS', color_code: 'primary', sort_order: 2 },
   { label: 'Review', value: 'REVIEW', color_code: 'warning', sort_order: 3 },
-  { label: 'Done', value: 'COMPLETED', color_code: 'success', sort_order: 4 }
+  { label: 'Done', value: 'COMPLETED', color_code: 'success', sort_order: 4 },
+  { label: 'Cancelled', value: 'CANCELLED', color_code: 'secondary', sort_order: 5 },
+  { label: 'Archived', value: 'ARCHIVED', color_code: 'secondary', sort_order: 6 }
 ]
 
 const taskPriorities = [

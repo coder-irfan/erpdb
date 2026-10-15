@@ -1,6 +1,3 @@
-// Next Imports
-import { Public_Sans } from 'next/font/google'
-
 // Theme Options Imports
 import overrides from './overrides'
 import colorSchemes from './colorSchemes'
@@ -8,8 +5,6 @@ import spacing from './spacing'
 import shadows from './shadows'
 import customShadows from './customShadows'
 import typography from './typography'
-
-const public_sans = Public_Sans({ subsets: ['latin'], weight: ['300', '400', '500', '600', '700', '800', '900'] })
 
 const theme = (settings, mode, direction) => {
   return {
@@ -34,7 +29,11 @@ const theme = (settings, mode, direction) => {
       }
     },
     shadows: shadows(mode),
-    typography: typography(public_sans.style.fontFamily),
+
+    // Use the locale-aware stack from globals.css. This keeps the interface's
+    // primary locale font while letting stored Dari/Pashto text fall back to
+    // an Arabic-script font in English views.
+    typography: typography('var(--font-primary)'),
     customShadows: customShadows(mode),
     mainColorChannels: {
       light: '47 43 61',

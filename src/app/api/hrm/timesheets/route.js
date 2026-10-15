@@ -19,6 +19,7 @@ import {
 import { getCurrentStaff } from '@/libs/hrmLeaves'
 import { activeStaffContractRelation } from '@/libs/hrmContractAccess'
 import { prisma } from '@/libs/prisma'
+import { syncTaskActualHours } from '@/libs/taskTimeTracking'
 import { ATTENDANCE_STATUSES, createTimesheetSchema, DATE_PATTERN } from '@/schemas/hrm/timesheets'
 import { getDictionary } from '@/utils/getDictionary'
 import { hasAnyPermission, hasAttendancePayrollOverrideRole } from '@/utils/rbac'
@@ -244,6 +245,7 @@ export async function POST(request) {
       })
 
       await syncProjectActualHours(transaction, [created.project_id])
+      await syncTaskActualHours(transaction, [created.task_id])
 
       await transaction.auditlog.create({
         data: {

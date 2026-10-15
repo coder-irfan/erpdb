@@ -1,4 +1,4 @@
-const FALLBACK_COLORS = { TO_DO: 'secondary', IN_PROGRESS: 'primary', ACTIVE: 'primary', REVIEW: 'warning', COMPLETED: 'success', DONE: 'success', LOW: 'success', MEDIUM: 'info', HIGH: 'warning', URGENT: 'error' }
+const FALLBACK_COLORS = { TO_DO: 'secondary', IN_PROGRESS: 'primary', ACTIVE: 'primary', REVIEW: 'warning', COMPLETED: 'success', DONE: 'success', CANCELLED: 'secondary', ARCHIVED: 'secondary', LOW: 'success', MEDIUM: 'info', HIGH: 'warning', URGENT: 'error' }
 const PALETTE_COLORS = new Set(['primary', 'secondary', 'success', 'error', 'info', 'warning'])
 
 export const optionChipProps = option => {
@@ -11,4 +11,3 @@ export const optionChipProps = option => {
 }
 
 export const staffInitials = name => name?.split(' ').map(part => part[0]).join('').slice(0, 2).toUpperCase() || '?'
-

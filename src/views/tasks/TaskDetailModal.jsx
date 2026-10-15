@@ -27,6 +27,7 @@ import { sanitizeRichText } from '@/utils/richText'
 
 import { optionChipProps } from './taskUi'
 import TaskCollaborationPanels from './TaskCollaborationPanels'
+import TaskTimeLogCorrectionDialog from './TaskTimeLogCorrectionDialog'
 
 const DetailItem = ({ label, value, valueClassName = '' }) => (
   <div className='min-is-0'>
@@ -44,6 +45,7 @@ const TaskDetailModal = ({
   dictionary,
   canUpdate,
   canLogHours,
+  canCorrectTimeLogs = false,
   statusOptions = [],
   statusUpdating,
   detailPermissions,
@@ -52,7 +54,8 @@ const TaskDetailModal = ({
   onClose,
   onEdit,
   onLogHours,
-  onStatusChange
+  onStatusChange,
+  onTimeLogChanged
 }) => {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -60,6 +63,7 @@ const TaskDetailModal = ({
   const [activeTab, setActiveTab] = useState('overview')
   const [collaborationVersion, setCollaborationVersion] = useState(0)
   const [statusAnchor, setStatusAnchor] = useState(null)
+  const [timeLogToCorrect, setTimeLogToCorrect] = useState(null)
 
   useEffect(() => {
     if (open) setActiveTab('overview')
@@ -166,7 +170,7 @@ const TaskDetailModal = ({
                     <span className='hidden sm:inline'>{dictionary.actions.changeStatus}</span>
                   </Button>
                 )}
-                {canLogHours && task.project && (
+                {canLogHours && task.project && !['COMPLETED', 'CANCELLED', 'ARCHIVED'].includes(task.status.value) && ['PLANNING', 'IN_PROGRESS', 'ON_HOLD'].includes(task.project.status?.value) && (
                   <Button className='detail-dialog-action !min-w-8 !px-2 [&_.MuiButton-startIcon]:!m-0 sm:!px-3 sm:[&_.MuiButton-startIcon]:mie-2' size='small' variant='tonal' aria-label={dictionary.actions.logHours} startIcon={<i className='tabler-clock-plus' />} onClick={() => onLogHours(task)}>
                     <span className='hidden sm:inline'>{dictionary.actions.logHours}</span>
                   </Button>
@@ -214,6 +218,33 @@ const TaskDetailModal = ({
                     )}
                   </CardContent>
                 </Card>
+
+                {task.time_logs.length > 0 && (
+                  <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
+                    <CardContent className='p-3.5 sm:p-5'>
+                      <div className='mb-3 flex items-center gap-3'>
+                        <span className='flex size-10 items-center justify-center rounded bg-infoLighter text-info'><i className='tabler-clock-check text-xl' /></span>
+                        <Typography variant='h6'>{dictionary.detail.timeAudit}</Typography>
+                      </div>
+                      <div className='flex flex-col gap-2'>
+                        {task.time_logs.map(log => (
+                          <div key={log.id} className='flex flex-wrap items-center justify-between gap-3 rounded-xl border border-divider/70 p-3'>
+                            <div>
+                              <Typography variant='body2' className='font-medium'>{log.staff?.full_name || '—'} · {log.worked_hours}h</Typography>
+                              <Typography variant='caption' color='text.secondary'>{formatDisplayDate(log.work_date, locale)}{log.notes ? ` · ${log.notes}` : ''}</Typography>
+                              {log.is_reversed && <Typography variant='caption' color='error' className='block'>{dictionary.timeCorrection?.reversed || 'Reversed'}{log.correction_reason ? ` · ${log.correction_reason}` : ''}</Typography>}
+                            </div>
+                            {canCorrectTimeLogs && !log.is_reversed && (
+                              <Button size='small' variant='tonal' color='secondary' onClick={() => setTimeLogToCorrect(log)}>
+                                {dictionary.actions.correctTimeLog || 'Correct time'}
+                              </Button>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
 
                 <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
                   <CardContent className='p-3.5 sm:p-5'>
@@ -333,6 +364,18 @@ const TaskDetailModal = ({
           </div>
         ) : null}
       </DialogContent>
+      <TaskTimeLogCorrectionDialog
+        open={Boolean(timeLogToCorrect)}
+        task={task}
+        timeLog={timeLogToCorrect}
+        locale={locale}
+        dictionary={dictionary}
+        onClose={() => setTimeLogToCorrect(null)}
+        onSaved={async () => {
+          setCollaborationVersion(value => value + 1)
+          await onTimeLogChanged?.()
+        }}
+      />
     </Dialog>
   )
 }

@@ -205,13 +205,37 @@ const contractSelect = {
       salary_currency: true,
       salary_exchange_rate: true,
       amount_base: true,
-      user: { select: { image: true } }
+      user: { select: { image: true } },
+      leaves: {
+        where: {
+          status: { is: { value: 'APPROVED' } },
+          leave_type: { is: { leave_behavior: 'PAID_BALANCE' } }
+        },
+        select: { start_date: true, end_date: true, total_days: true }
+      }
     }
   },
   contract_type: { select: { id: true, label: true, value: true, category: true, is_active: true } },
   template: { select: { id: true, label: true, value: true, description: true, is_active: true } },
   duration: { select: { id: true, label: true, value: true, description: true, duration_amount: true, duration_unit: true, is_active: true } },
   status: { select: { id: true, label: true, value: true, color_code: true, is_active: true } }
+}
+
+const getPaidLeaveDaysUsed = (leaves = [], contract) => {
+  const yearStart = new Date(Date.UTC(new Date().getUTCFullYear(), 0, 1))
+  const yearEnd = new Date(Date.UTC(new Date().getUTCFullYear(), 11, 31, 23, 59, 59, 999))
+  const periodStart = contract.start_date > yearStart ? contract.start_date : yearStart
+  const contractEnd = contract.end_date || yearEnd
+  const periodEnd = contractEnd < yearEnd ? contractEnd : yearEnd
+
+  if (periodStart > periodEnd) return 0
+
+  return Number(
+    leaves
+      .filter(leave => leave.start_date <= periodEnd && leave.end_date >= periodStart)
+      .reduce((total, leave) => total + Number(leave.total_days), 0)
+      .toFixed(1)
+  )
 }
 
 const normalizeContract = contract => ({
@@ -231,8 +255,9 @@ const normalizeContract = contract => ({
   duration_label: formatDateRangeDuration(contract.start_date, contract.end_date),
   created_at: contract.created_at.toISOString(),
   updated_at: contract.updated_at.toISOString(),
+  paid_leave_days_used: getPaidLeaveDaysUsed(contract.staff.leaves, contract),
   staff: {
-    ...contract.staff,
+    ...Object.fromEntries(Object.entries(contract.staff).filter(([key]) => key !== 'leaves')),
     full_name: `${contract.staff.first_name} ${contract.staff.last_name}`.trim(),
     salary: contract.staff.salary.toFixed(2),
     salary_exchange_rate: contract.staff.salary_exchange_rate.toFixed(4),

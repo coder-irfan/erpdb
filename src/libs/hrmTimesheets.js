@@ -63,7 +63,10 @@ export const resolveOpenProjectTimeTarget = async ({ projectId, taskId }) => {
   })
 
   if (!project) return { valid: false, code: 'INVALID_PROJECT_TASK' }
-  if (project.status.value === 'COMPLETED') return { valid: false, code: 'PROJECT_TIMESHEETS_LOCKED' }
+
+  if (!['PLANNING', 'IN_PROGRESS', 'ON_HOLD'].includes(project.status.value)) {
+    return { valid: false, code: 'PROJECT_TIMESHEETS_LOCKED' }
+  }
 
   return { valid: true, project_id: project.id, task_id: task?.id || null }
 }
@@ -126,17 +129,32 @@ export const syncProjectActualHours = async (transaction, projectIds) => {
 
   if (ids.length === 0) return 0
 
-  const totals = await transaction.hrmstafftimesheet.groupBy({
-    by: ['project_id'],
-    where: {
-      project_id: { in: ids },
-      status: { in: WORK_ATTENDANCE_STATUSES },
-      hours_worked: { not: null }
-    },
-    _sum: { hours_worked: true }
-  })
+  const [attendanceTotals, directTaskTotals] = await Promise.all([
+    transaction.hrmstafftimesheet.groupBy({
+      by: ['project_id'],
+      where: {
+        project_id: { in: ids },
+        status: { in: WORK_ATTENDANCE_STATUSES },
+        hours_worked: { not: null }
+      },
+      _sum: { hours_worked: true }
+    }),
+    transaction.tasktimesheet.groupBy({
+      by: ['project_id'],
+      where: { project_id: { in: ids }, is_reversed: false },
+      _sum: { worked_hours: true }
+    })
+  ])
 
-  const hoursByProject = new Map(totals.map(row => [row.project_id, row._sum.hours_worked || new Prisma.Decimal(0)]))
+  const hoursByProject = new Map(ids.map(id => [id, new Prisma.Decimal(0)]))
+
+  for (const row of attendanceTotals) {
+    hoursByProject.set(row.project_id, (hoursByProject.get(row.project_id) || new Prisma.Decimal(0)).plus(row._sum.hours_worked || 0))
+  }
+
+  for (const row of directTaskTotals) {
+    hoursByProject.set(row.project_id, (hoursByProject.get(row.project_id) || new Prisma.Decimal(0)).plus(row._sum.worked_hours || 0))
+  }
 
   await Promise.all(
     ids.map(projectId =>

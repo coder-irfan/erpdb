@@ -13,6 +13,7 @@ import {
   syncProjectActualHours
 } from '@/libs/hrmTimesheets'
 import { prisma } from '@/libs/prisma'
+import { syncTaskActualHours } from '@/libs/taskTimeTracking'
 import { createTimesheetSchema, DATE_PATTERN } from '@/schemas/hrm/timesheets'
 import { getDictionary } from '@/utils/getDictionary'
 import { hasAnyPermission, hasAttendancePayrollOverrideRole } from '@/utils/rbac'
@@ -136,7 +137,7 @@ export async function POST(request) {
       }),
       prisma.hrmstafftimesheet.findMany({
         where: { date: day, staff_id: { in: ids } },
-        select: { staff_id: true, project_id: true, leave_id: true }
+        select: { staff_id: true, project_id: true, task_id: true, leave_id: true }
       })
     ])
 
@@ -153,6 +154,11 @@ export async function POST(request) {
     const affectedProjectIds = [
       ...existing.map(item => item.project_id),
       ...timeTargets.map(target => target.project_id)
+    ]
+
+    const affectedTaskIds = [
+      ...existing.map(item => item.task_id),
+      ...timeTargets.map(target => target.task_id)
     ]
 
     await prisma.$transaction(async transaction => {
@@ -177,6 +183,7 @@ export async function POST(request) {
       )
 
       await syncProjectActualHours(transaction, affectedProjectIds)
+      await syncTaskActualHours(transaction, affectedTaskIds)
 
       await transaction.auditlog.create({
         data: {

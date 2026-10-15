@@ -35,6 +35,8 @@ const ProjectsPage = async props => {
         canChangeStatus: hasAnyPermission(session, ['tasks:change_status']),
         canLogHours: hasAnyPermission(session, ['tasks:log_hours']),
         canDelete: hasAnyPermission(session, ['tasks:delete']),
+        canCorrectTimeLogs: hasAnyPermission(session, ['tasks_time_logs:correct']),
+        canReassignHistory: hasAnyPermission(session, ['tasks:reassign_history']),
         detailPermissions: {
           subtasks: hasAnyPermission(session, ['tasks_subtasks:read']),
           attachments: hasAnyPermission(session, ['tasks_attachments:read']),

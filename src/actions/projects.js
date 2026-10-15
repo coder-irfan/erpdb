@@ -295,13 +295,15 @@ export const getProjects = async (payload = {}) => {
   const today = toUtcDateOnly(new Date())
 
   try {
-    const [totalCount, projects, active, totals, approvedHours, activeApprovedHours, estimatedHours, overdueCount, setup, statuses, priorities] = await prisma.$transaction([
+    const [totalCount, projects, active, totals, approvedHours, directTaskHours, activeApprovedHours, activeDirectTaskHours, estimatedHours, overdueCount, setup, statuses, priorities] = await prisma.$transaction([
       prisma.project.count({ where }),
       prisma.project.findMany({ where, select: projectSelect, orderBy: { created_at: 'desc' }, ...(isKanban ? { take: 500 } : { skip: (page - 1) * limit, take: limit }) }),
       prisma.project.count({ where: activeWhere }),
       prisma.project.aggregate({ _sum: { budget: true, amount_base: true } }),
       prisma.hrmstafftimesheet.groupBy({ by: ['project_id'], where: { project_id: { not: null }, status: { in: WORK_ATTENDANCE_STATUSES }, hours_worked: { not: null } }, _sum: { hours_worked: true } }),
+      prisma.tasktimesheet.groupBy({ by: ['project_id'], where: { project_id: { not: null }, is_reversed: false }, _sum: { worked_hours: true } }),
       prisma.hrmstafftimesheet.aggregate({ where: { status: { in: WORK_ATTENDANCE_STATUSES }, hours_worked: { not: null }, project: { is: { status: { is: { value: { in: ACTIVE_VALUES } } } } } }, _sum: { hours_worked: true } }),
+      prisma.tasktimesheet.aggregate({ where: { is_reversed: false, project: { is: { status: { is: { value: { in: ACTIVE_VALUES } } } } } }, _sum: { worked_hours: true } }),
       prisma.project.aggregate({ where: activeWhere, _sum: { estimated_hours: true } }),
       prisma.project.count({ where: { end_date: { lt: today }, status: { is: { value: { not: 'COMPLETED' } } } } }),
       prisma.setup.findUnique({ where: { scope: 'GLOBAL' }, select: { currency_code: true } }),
@@ -311,9 +313,13 @@ export const getProjects = async (payload = {}) => {
 
     const hoursByProject = new Map(approvedHours.map(row => [row.project_id, toFiniteNumber(row._sum.hours_worked)]))
 
+    for (const row of directTaskHours) {
+      hoursByProject.set(row.project_id, (hoursByProject.get(row.project_id) || 0) + toFiniteNumber(row._sum.worked_hours))
+    }
+
     const optionLabels = context.translations.optionLabels
 
-    return { success: true, data: { projects: projects.map(project => normalizeProject(project, hoursByProject.get(project.id) || 0, optionLabels)), totalCount, page, baseCurrency: SYSTEM_BASE_CURRENCY, statuses: statuses.map(option => localizeOption(option, optionLabels.status)), priorities: priorities.map(option => localizeOption(option, optionLabels.priority)), summary: { activeCount: active, budget: toFiniteNumber(totals._sum.budget), amountBase: toFiniteNumber(totals._sum.amount_base), actualHours: toFiniteNumber(activeApprovedHours._sum.hours_worked), estimatedHours: toFiniteNumber(estimatedHours._sum.estimated_hours), overdueCount } } }
+    return { success: true, data: { projects: projects.map(project => normalizeProject(project, hoursByProject.get(project.id) || 0, optionLabels)), totalCount, page, baseCurrency: SYSTEM_BASE_CURRENCY, statuses: statuses.map(option => localizeOption(option, optionLabels.status)), priorities: priorities.map(option => localizeOption(option, optionLabels.priority)), summary: { activeCount: active, budget: toFiniteNumber(totals._sum.budget), amountBase: toFiniteNumber(totals._sum.amount_base), actualHours: toFiniteNumber(activeApprovedHours._sum.hours_worked) + toFiniteNumber(activeDirectTaskHours._sum.worked_hours), estimatedHours: toFiniteNumber(estimatedHours._sum.estimated_hours), overdueCount } } }
   } catch {
     return { success: false, code: 'PROJECTS_LOAD_FAILED', error: context.translations.messages.loadFailed }
   }
@@ -353,6 +359,7 @@ export const getProjectDetail = async (id, payload = {}) => {
       select: {
         ...projectSelect,
         timesheets: { where: { status: { in: WORK_ATTENDANCE_STATUSES }, hours_worked: { not: null } }, select: { id: true, task_id: true, date: true, status: true, hours_worked: true, notes: true, check_in_time: true, check_out_time: true, staff: { select: staffSelect }, task: { select: { id: true, title: true } } }, orderBy: { date: 'desc' } },
+        task_timesheets: { where: { is_reversed: false }, select: { worked_hours: true } },
         tasks: { select: { id: true, title: true }, orderBy: { created_at: 'desc' } },
         expenses: { where: { approval_status: 'PAID' }, select: { id: true, vendor_payee: true, approval_status: true, expense_date: true, details: true, sub_total: true, currency: true, amount_base: true, expense_type: { select: optionSelect }, spent_by: { select: staffSelect } }, orderBy: { created_at: 'desc' } },
         incomes: { select: { id: true, name: true, status: true, total_amount: true, paid_amount: true, currency: true, exchange_rate: true, amount_base: true, created_at: true, income_type: { select: optionSelect }, received_by: { select: staffSelect } }, orderBy: { created_at: 'desc' } }
@@ -360,7 +367,7 @@ export const getProjectDetail = async (id, payload = {}) => {
     })
 
     if (!project) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
-    const loggedHours = project.timesheets.reduce((sum, row) => sum + toFiniteNumber(row.hours_worked), 0)
+    const loggedHours = project.timesheets.reduce((sum, row) => sum + toFiniteNumber(row.hours_worked), 0) + project.task_timesheets.reduce((sum, row) => sum + toFiniteNumber(row.worked_hours), 0)
     const normalized = normalizeProject(project, loggedHours, context.translations.optionLabels)
     const canViewMembers = hasPermission(context.session, 'projects_members:read')
     const canViewTasks = hasPermission(context.session, 'projects_tasks:read')
@@ -476,7 +483,7 @@ export const updateProjectStatus = async (id, statusId, payload = {}) => {
 
   try {
     const [project, status] = await Promise.all([
-      prisma.project.findUnique({ where: { id: projectId }, select: { id: true, project_code: true, actual_end_date: true, end_date: true, estimated_hours: true, project_manager_id: true } }),
+      prisma.project.findUnique({ where: { id: projectId }, select: { id: true, project_code: true, actual_end_date: true, end_date: true, estimated_hours: true, actual_hours: true, project_manager_id: true } }),
       prisma.option.findFirst({
         where: { id: normalizedStatusId, category: 'PROJECT_STATUS', is_active: true },
         select: { id: true, value: true }
@@ -490,12 +497,7 @@ export const updateProjectStatus = async (id, statusId, payload = {}) => {
     }
 
     const updated = await prisma.$transaction(async transaction => {
-      const approved = await transaction.hrmstafftimesheet.aggregate({
-        where: { project_id: projectId, status: { in: WORK_ATTENDANCE_STATUSES }, hours_worked: { not: null } },
-        _sum: { hours_worked: true }
-      })
-
-      const loggedHours = toFiniteNumber(approved._sum.hours_worked)
+      const loggedHours = toFiniteNumber(project.actual_hours)
 
       const reviewReason = status.value !== 'COMPLETED' && (
         loggedHours >= toFiniteNumber(project.estimated_hours) || toUtcDateOnly(new Date()) > project.end_date

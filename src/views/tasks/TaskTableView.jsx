@@ -46,12 +46,12 @@ const TaskTableView = ({
       actions={[
         { label: dictionary.actions.view, icon: 'tabler-eye', onClick: () => onView(task) },
         canUpdate && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => onEdit(task) },
-        canLogHours && task.project && {
+        canLogHours && task.project && !['COMPLETED', 'CANCELLED', 'ARCHIVED'].includes(task.status.value) && ['PLANNING', 'IN_PROGRESS', 'ON_HOLD'].includes(task.project.status?.value) && {
           label: dictionary.actions.logHours,
           icon: 'tabler-clock-plus',
           onClick: () => onLogHours(task)
         },
-        canDelete && {
+        canDelete && task.can_hard_delete && {
           label: dictionary.actions.delete,
           icon: 'tabler-trash',
           color: 'error',

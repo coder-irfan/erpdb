@@ -354,6 +354,12 @@ export const permissionRegistry = [
   permission('tasks:log_hours', 'Tasks', 'Time tracking', 'Log hours against tasks', {
     impliedBy: ['tasks:write', 'tasks:read_assigned']
   }),
+  permission('tasks_time_logs:correct', 'Tasks', 'Time tracking', 'Correct or reverse task time logs', {
+    impliedBy: ['tasks:write']
+  }),
+  permission('tasks:reassign_history', 'Tasks', 'Tasks', 'Move a task with recorded time to another project', {
+    impliedBy: ['tasks:write']
+  }),
   permission('tasks_timesheets:attach', 'Tasks', 'Time tracking', 'Attach approved timesheets to tasks', {
     impliedBy: ['tasks:write', 'tasks:read_assigned']
   }),

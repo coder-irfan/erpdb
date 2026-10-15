@@ -236,15 +236,15 @@ code {
 
 /* Locale-aware font selection. The next/font variables are injected by the root locale layout. */
 .locale-en {
-  --font-primary: var(--font-public-sans), sans-serif;
+  --font-primary: var(--font-public-sans), var(--font-iranyekan), var(--font-vazirmatn), sans-serif;
 }
 
 .locale-fa {
-  --font-primary: var(--font-iranyekan), sans-serif;
+  --font-primary: var(--font-iranyekan), var(--font-vazirmatn), var(--font-public-sans), sans-serif;
 }
 
 .locale-ps {
-  --font-primary: var(--font-vazirmatn), sans-serif;
+  --font-primary: var(--font-vazirmatn), var(--font-iranyekan), var(--font-public-sans), sans-serif;
 }
 
 body,

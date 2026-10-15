@@ -16,6 +16,7 @@ import {
 import { getCurrentStaff } from '@/libs/hrmLeaves'
 import { hasActiveStaffContract } from '@/libs/hrmContractAccess'
 import { prisma } from '@/libs/prisma'
+import { syncTaskActualHours } from '@/libs/taskTimeTracking'
 import { updateTimesheetSchema } from '@/schemas/hrm/timesheets'
 import { getDictionary } from '@/utils/getDictionary'
 import { hasAnyPermission, hasAttendancePayrollOverrideRole } from '@/utils/rbac'
@@ -65,7 +66,7 @@ export async function PUT(request, context) {
   if (!validation.success) return responseError(validation.issues[0]?.message, 400, 'VALIDATION_ERROR')
 
   try {
-    const existing = await prisma.hrmstafftimesheet.findUnique({ where: { id }, select: { id: true, staff_id: true, project_id: true, date: true, leave_id: true } })
+    const existing = await prisma.hrmstafftimesheet.findUnique({ where: { id }, select: { id: true, staff_id: true, project_id: true, task_id: true, date: true, leave_id: true } })
 
     if (!existing) return responseError(dictionary.messages.notFound, 404, 'TIMESHEET_NOT_FOUND')
     if (!canManage && existing.staff_id !== currentStaff.id) return responseError(dictionary.messages.forbidden, 403, 'FORBIDDEN')
@@ -96,6 +97,7 @@ export async function PUT(request, context) {
       })
 
       await syncProjectActualHours(transaction, [existing.project_id])
+      await syncTaskActualHours(transaction, [existing.task_id])
 
       await transaction.auditlog.create({
         data: {
@@ -146,7 +148,7 @@ export async function DELETE(request, context) {
   try {
     const existing = await prisma.hrmstafftimesheet.findUnique({
       where: { id },
-      select: { id: true, staff_id: true, project_id: true, date: true, leave_id: true }
+      select: { id: true, staff_id: true, project_id: true, task_id: true, date: true, leave_id: true }
     })
 
     if (!existing) return responseError(dictionary.messages.notFound, 404, 'TIMESHEET_NOT_FOUND')
@@ -166,6 +168,7 @@ export async function DELETE(request, context) {
       const deleted = await transaction.hrmstafftimesheet.delete({ where: { id }, select: { staff_id: true, date: true } })
 
       await syncProjectActualHours(transaction, [existing.project_id])
+      await syncTaskActualHours(transaction, [existing.task_id])
 
       await transaction.auditlog.create({
         data: {

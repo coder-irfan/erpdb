@@ -32,6 +32,25 @@ const normalizeId = value => (typeof value === 'string' ? value.trim() : '')
 const isProfileImageUpload = value =>
   !value || /^\/(?:api\/)?uploads\/profiles\/[a-zA-Z0-9_-]+\.(?:avif|bmp|gif|jpe?g|png|svg|webp)$/.test(value)
 
+const getPaidLeaveDaysUsed = (leaves = [], contract) => {
+  if (!contract) return 0
+
+  const yearStart = new Date(Date.UTC(new Date().getUTCFullYear(), 0, 1))
+  const yearEnd = new Date(Date.UTC(new Date().getUTCFullYear(), 11, 31, 23, 59, 59, 999))
+  const periodStart = contract.start_date > yearStart ? contract.start_date : yearStart
+  const contractEnd = contract.end_date || yearEnd
+  const periodEnd = contractEnd < yearEnd ? contractEnd : yearEnd
+
+  if (periodStart > periodEnd) return 0
+
+  return Number(
+    leaves
+      .filter(leave => leave.start_date <= periodEnd && leave.end_date >= periodStart)
+      .reduce((total, leave) => total + Number(leave.total_days), 0)
+      .toFixed(1)
+  )
+}
+
 const normalizeStaff = staff => ({
   id: staff.id,
   first_name: staff.first_name,
@@ -79,6 +98,7 @@ const normalizeStaff = staff => ({
       start_date: contract.start_date.toISOString(),
       end_date: contract.end_date?.toISOString() ?? null,
       annual_leave_days: contract.annual_leave_days,
+      paid_leave_days_used: getPaidLeaveDaysUsed(staff.leaves, contract),
       document_url: contract.document_url,
       content_html: contract.content_html,
       contract_type: contract.contract_type
@@ -765,6 +785,13 @@ export const getStaffById = async (id, payload = {}) => {
             status: { select: { id: true, label: true, value: true } }
           },
           orderBy: { start_date: 'desc' }
+        },
+        leaves: {
+          where: {
+            status: { is: { value: 'APPROVED' } },
+            leave_type: { is: { leave_behavior: 'PAID_BALANCE' } }
+          },
+          select: { start_date: true, end_date: true, total_days: true }
         }
       }
     })

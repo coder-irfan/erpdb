@@ -51,6 +51,15 @@ const DetailItem = ({ label, value }) => (
   </div>
 )
 
+const annualLeaveValue = (days, used, usedLabel) => (
+  <>
+    {days ?? 'â€”'}{' '}
+    <Typography component='span' variant='caption' color='text.secondary' className='text-xs font-normal'>
+      ({usedLabel.replace('{count}', String(used ?? 0))})
+    </Typography>
+  </>
+)
+
 const StaffDetailModal = ({
   open,
   staffId,
@@ -245,7 +254,18 @@ const StaffDetailModal = ({
                       />
                     )}
                     <DetailItem label={dictionary.fields.joinDate} value={formatDate(staff.join_date, locale)} />
-                    <DetailItem label={contractDictionary.fields.annualLeaveDays} value={activeContract?.annual_leave_days} />
+                    <DetailItem
+                      label={contractDictionary.fields.annualLeaveDays}
+                      value={
+                        activeContract
+                          ? annualLeaveValue(
+                              activeContract.annual_leave_days,
+                              activeContract.paid_leave_days_used,
+                              contractDictionary.fields.leaveDaysUsed
+                            )
+                          : null
+                      }
+                    />
                     <DetailItem label={dictionary.fields.systemUser} value={staff.user?.name || staff.user?.email} />
                     <DetailItem label={dictionary.details.createdAt} value={formatDate(staff.created_at, locale)} />
                   </div>

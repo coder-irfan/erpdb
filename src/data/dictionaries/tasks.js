@@ -1,7 +1,7 @@
 const translations = {
   en: {
     optionLabels: {
-      status: { TO_DO: 'To Do', IN_PROGRESS: 'In Progress', REVIEW: 'Review', COMPLETED: 'Done' },
+      status: { TO_DO: 'To Do', IN_PROGRESS: 'In Progress', REVIEW: 'Review', COMPLETED: 'Done', CANCELLED: 'Cancelled', ARCHIVED: 'Archived' },
       priority: { LOW: 'Low', MEDIUM: 'Medium', HIGH: 'High', URGENT: 'Urgent' }
     },
     metrics: {
@@ -48,7 +48,8 @@ const translations = {
       log: 'Add Hours',
       addItem: 'Add',
       browse: 'Browse Files',
-      comment: 'Comment'
+      comment: 'Comment',
+      correctTimeLog: 'Correct time'
     },
     fields: {
       title: 'Title',
@@ -64,7 +65,8 @@ const translations = {
       createdBy: 'Created By',
       hoursToAdd: 'Hours to Add',
       workDate: 'Work Date',
-      workNotes: 'Work Notes'
+      workNotes: 'Work Notes',
+      reason: 'Reason'
     },
     placeholders: {
       project: 'Select project',
@@ -78,7 +80,10 @@ const translations = {
       addTitle: 'Create Task',
       editTitle: 'Edit Task',
       description: 'Define ownership, priority, schedule, and working-hour estimates.',
-      actualHoursLocked: 'Actual hours are read-only and can only increase through time logs.'
+      actualHoursLocked: 'Actual hours are read-only and can only increase through time logs.',
+      migrateTimeRecords: 'Move the recorded time to this project',
+      migrateTimeRecordsHint: 'Confirm this before saving. The change is recorded in the audit log.',
+      historyMoveRestricted: 'Recorded time prevents moving this task to another project.'
     },
     tabs: {
       general: 'General information',
@@ -100,6 +105,13 @@ const translations = {
       updated: 'Updated',
       timeAudit: 'Timesheet Audit Trail',
       noTimeLogs: 'No task time has been logged yet.'
+    },
+    timeCorrection: {
+      title: 'Correct time log',
+      description: 'Change the hours, or reverse this entry. A reason is required.',
+      correct: 'Save correction',
+      reverse: 'Reverse entry',
+      reversed: 'Reversed'
     },
     hours: {
       title: 'Log Task Hours',
@@ -177,7 +189,13 @@ const translations = {
       notesTooLong: 'Notes must not exceed 2,000 characters.',
       subtaskInvalid: 'Enter a valid sub-task title.',
       attachmentInvalid: 'Enter a valid attachment or HTTPS link.',
-      commentInvalid: 'Comments are required and must not exceed 5,000 characters.'
+      commentInvalid: 'Comments are required and must not exceed 5,000 characters.',
+      activeProjectRequired: 'Choose an active project. Completed and cancelled projects cannot receive tasks.',
+      activeProjectMemberRequired: 'Assignees must be active staff with an active contract and project membership.',
+      historyReassignmentConfirmation: 'Confirm that recorded time should move to the new project.',
+      historyReassignmentForbidden: 'You cannot move a task that has recorded time.',
+      timeLogCorrectionInvalid: 'Enter valid hours and a work date.',
+      correctionReasonRequired: 'Give a reason for this correction.'
     },
     messages: {
       unauthenticated: 'Authentication is required.',
@@ -198,6 +216,12 @@ const translations = {
       timesheetApprovalRequired: 'Only approved timesheet entries can be attached to tasks.',
       projectCompleted: 'This project is completed and its timesheets are locked.',
       taskCompleted: 'Completed tasks do not accept additional time logs.',
+      taskClosed: 'Cancelled or archived tasks do not accept time logs.',
+      projectInactive: 'Only active projects can receive task changes or time logs.',
+      archiveRequired: 'This task has history. Cancel or archive it instead of deleting it.',
+      timeLogCorrected: 'Time log corrected.',
+      timeLogReversed: 'Time log reversed.',
+      timeLogAlreadyReversed: 'This time log has already been reversed.',
       subtaskAdded: 'Sub-task added.',
       subtaskUpdated: 'Sub-task updated.',
       subtaskDeleted: 'Sub-task deleted.',
@@ -647,4 +671,15 @@ const ps = {
 translations.fa = fa
 translations.ps = ps
 
-export const getTasksDictionary = locale => translations[locale] || translations.en
+const mergeDictionary = (base, override) =>
+  Object.fromEntries(
+    Object.entries(base).map(([key, value]) => [
+      key,
+      value && typeof value === 'object' && !Array.isArray(value)
+        ? mergeDictionary(value, override?.[key] || {})
+        : override?.[key] ?? value
+    ])
+  )
+
+export const getTasksDictionary = locale =>
+  locale === 'en' ? translations.en : mergeDictionary(translations.en, translations[locale] || {})

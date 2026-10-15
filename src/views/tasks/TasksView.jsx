@@ -42,6 +42,8 @@ const TasksView = ({
   canChangeStatus,
   canLogHours,
   canDelete,
+  canCorrectTimeLogs = false,
+  canReassignHistory = false,
   detailPermissions = { subtasks: true, attachments: true, comments: true },
   collaborationPermissions = { subtasks: false, attachments: false, comments: false },
   fixedProjectId = '',
@@ -357,6 +359,7 @@ const TasksView = ({
         aboveDialog={embedded}
         locale={locale}
         dictionary={dictionary}
+        canReassignHistory={canReassignHistory}
         onClose={() => setFormOpen(false)}
         onSaved={refresh}
       />
@@ -367,6 +370,7 @@ const TasksView = ({
         dictionary={dictionary}
         canUpdate={canUpdate}
         canLogHours={canLogHours}
+        canCorrectTimeLogs={canCorrectTimeLogs}
         statusOptions={
           canChangeStatus
             ? canUpdate
@@ -388,6 +392,7 @@ const TasksView = ({
           setHoursTask(task)
         }}
         onStatusChange={changeStatus}
+        onTimeLogChanged={refresh}
       />
       <TaskHoursDialog
         open={Boolean(hoursTask)}

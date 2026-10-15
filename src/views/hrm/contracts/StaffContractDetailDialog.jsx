@@ -30,6 +30,15 @@ const DetailItem = ({ label, value }) => (
   </div>
 )
 
+const annualLeaveValue = (days, used, usedLabel) => (
+  <>
+    {days ?? 'â€”'}{' '}
+    <Typography component='span' variant='caption' color='text.secondary' className='text-xs font-normal'>
+      ({usedLabel.replace('{count}', String(used ?? 0))})
+    </Typography>
+  </>
+)
+
 const StaffContractDetailDialog = ({ contract, open, locale, dictionary, onClose, onEdit }) => {
   const [activeTab, setActiveTab] = useState('details')
 
@@ -144,7 +153,10 @@ const StaffContractDetailDialog = ({ contract, open, locale, dictionary, onClose
                   <DetailItem label={dictionary.fields.startDate} value={formatDisplayDate(contract.start_date, locale)} />
                   <DetailItem label={dictionary.fields.endDate} value={formatDisplayDate(contract.end_date, locale)} />
                   <DetailItem label={dictionary.fields.duration} value={contract.duration_label} />
-                  <DetailItem label={dictionary.fields.annualLeaveDays} value={contract.annual_leave_days} />
+                  <DetailItem
+                    label={dictionary.fields.annualLeaveDays}
+                    value={annualLeaveValue(contract.annual_leave_days, contract.paid_leave_days_used, dictionary.fields.leaveDaysUsed)}
+                  />
                   <DetailItem
                     label={dictionary.fields.baseSalary}
                     value={formatCurrency(contract.staff.salary, locale, contract.staff.salary_currency || dictionary.currencyCode || 'AFN')}

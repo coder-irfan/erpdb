@@ -10,9 +10,12 @@ import { getTasksDictionary } from '@/data/dictionaries/tasks'
 import { STATUS_GROUPS, SYSTEM_STATUS_VALUES } from '@/data/systemStatuses'
 import { authorizeAction } from '@/libs/actionAuthorization'
 import { isOverdue } from '@/libs/financialStatuses'
+import { activeStaffContractRelation } from '@/libs/hrmContractAccess'
+import { syncProjectActualHours } from '@/libs/hrmTimesheets'
 import { prisma } from '@/libs/prisma'
+import { syncTaskActualHours } from '@/libs/taskTimeTracking'
 import { authorizeStatusChange } from '@/libs/statusChangeAuthorization'
-import { createTaskSchema, logTaskHoursSchema } from '@/schemas/tasks'
+import { correctTaskTimeLogSchema, createTaskSchema, logTaskHoursSchema } from '@/schemas/tasks'
 import { toUtcDateOnly } from '@/utils/contractDuration'
 import { toFiniteNumber } from '@/utils/formatCurrency'
 import { hasPermission } from '@/utils/rbac'
@@ -29,9 +32,13 @@ const SUBTASK_PERMISSIONS = ['tasks_subtasks:manage']
 const ATTACHMENT_PERMISSIONS = ['tasks_attachments:manage']
 const COMMENT_PERMISSIONS = ['tasks_comments:manage']
 const DELETE_PERMISSIONS = ['tasks:delete']
+const CORRECT_TIME_LOG_PERMISSIONS = ['tasks_time_logs:correct']
+const REASSIGN_HISTORY_PERMISSIONS = ['tasks:reassign_history']
 const TASK_STATUS_VALUES = SYSTEM_STATUS_VALUES.TASK_STATUS
 const ACTIVE_VALUES = STATUS_GROUPS.ACTIVE_TASK_LEGACY
 const COMPLETED_VALUES = STATUS_GROUPS.COMPLETED_TASK_LEGACY
+const CLOSED_TASK_VALUES = STATUS_GROUPS.CLOSED_ASSIGNMENT
+const ACTIVE_PROJECT_VALUES = STATUS_GROUPS.ACTIVE_PROJECT
 const DEFAULT_PAGE_SIZE = 10
 const MAX_PAGE_SIZE = 100
 const TO_DO_VALUES = STATUS_GROUPS.TODO_TASK_LEGACY
@@ -125,6 +132,7 @@ const taskSelect = {
       project_code: true,
       title: true,
       project_manager_id: true,
+      status: { select: { value: true } },
       client: { select: { id: true, company_name: true } },
       members: { select: { staff: { select: staffSelect } } }
     }
@@ -140,7 +148,7 @@ const taskSelect = {
     select: { id: true, parent_id: true, title: true, is_completed: true, sort_order: true },
     orderBy: [{ sort_order: 'asc' }, { created_at: 'asc' }]
   },
-  _count: { select: { attachments: true, comments: true } }
+  _count: { select: { attachments: true, comments: true, time_logs: true, timesheets: true, subtasks: true } }
 }
 
 const taskDetailSelect = {
@@ -151,7 +159,11 @@ const taskDetailSelect = {
       work_date: true,
       worked_hours: true,
       notes: true,
+      is_reversed: true,
+      reversed_at: true,
+      correction_reason: true,
       created_at: true,
+      updated_at: true,
       staff: { select: staffSelect }
     },
     orderBy: [{ work_date: 'desc' }, { created_at: 'desc' }]
@@ -215,7 +227,9 @@ const normalizeTask = (task, optionLabels = {}) => {
         ...entry,
         work_date: iso(entry.work_date),
         worked_hours: decimal(entry.worked_hours),
+        reversed_at: iso(entry.reversed_at),
         created_at: iso(entry.created_at),
+        updated_at: iso(entry.updated_at),
         staff: withFullName(entry.staff)
       })) || [],
     attachments: task.attachments?.map(entry => ({ ...entry, created_at: iso(entry.created_at) })) || [],
@@ -228,6 +242,8 @@ const normalizeTask = (task, optionLabels = {}) => {
     is_overdue: isOverdue({ dueDate: task.due_date, completed: COMPLETED_VALUES.includes(task.status.value), today }),
     progress: Math.round((toFiniteNumber(task.actual_hours) / Math.max(toFiniteNumber(task.estimated_hours), 1)) * 100),
     scope_completed: COMPLETED_VALUES.includes(task.status.value),
+    has_time_history: Boolean(task._count?.time_logs || task._count?.timesheets),
+    can_hard_delete: !task._count?.time_logs && !task._count?.timesheets && !task._count?.comments && !task._count?.attachments && !task._count?.subtasks,
     hours_variance: decimal(
       new Prisma.Decimal(toFiniteNumber(task.estimated_hours) - toFiniteNumber(task.actual_hours))
     )
@@ -264,7 +280,12 @@ const validateTaskRelations = async (values, current = null) => {
   const assigneeIds = uniqueIds(values.assignee_ids)
 
   const [project, status, priority, assigneeCount] = await Promise.all([
-    projectId ? prisma.project.findUnique({ where: { id: projectId }, select: { id: true } }) : null,
+    projectId
+      ? prisma.project.findUnique({
+          where: { id: projectId },
+          select: { id: true, status: { select: { value: true } } }
+        })
+      : null,
     prisma.option.findFirst({
       where: {
         id: values.status_id,
@@ -288,22 +309,40 @@ const validateTaskRelations = async (values, current = null) => {
             where: {
               project_id: projectId,
               staff_id: { in: assigneeIds },
-              staff: { is: { status: { not: 'TERMINATED' } } }
+              staff: {
+                is: {
+                  status: 'ACTIVE',
+                  contracts: activeStaffContractRelation({ startDate: new Date() })
+                }
+              }
             }
           })
-        : prisma.hrmstaff.count({ where: { id: { in: assigneeIds }, status: { not: 'TERMINATED' } } })
+        : prisma.hrmstaff.count({
+            where: {
+              id: { in: assigneeIds },
+              status: 'ACTIVE',
+              contracts: activeStaffContractRelation({ startDate: new Date() })
+            }
+          })
       : 0
   ])
 
+  const projectIsActive = !projectId || Boolean(project && ACTIVE_PROJECT_VALUES.includes(project.status?.value))
+
   return {
     valid: Boolean(
-      (!projectId || project) &&
+      projectIsActive &&
         status &&
         priority &&
         assigneeCount === assigneeIds.length
     ),
     status,
-    assigneeIds
+    assigneeIds,
+    error: !projectIsActive
+      ? 'activeProjectRequired'
+      : assigneeCount !== assigneeIds.length
+        ? 'activeProjectMemberRequired'
+        : 'invalidRelation'
   }
 }
 
@@ -427,14 +466,21 @@ export const getTaskFormOptions = async (payload = {}) => {
 
     const [projectsWithMembers, options, staff] = await Promise.all([
       prisma.project.findMany({
-        where: projectWhere,
+        where: { AND: [projectWhere, { status: { is: { value: { in: ACTIVE_PROJECT_VALUES } } } }] },
         select: {
           id: true,
           project_code: true,
           title: true,
           status: { select: { value: true } },
           members: {
-            where: { staff: { is: { status: { not: 'TERMINATED' } } } },
+            where: {
+              staff: {
+                is: {
+                  status: 'ACTIVE',
+                  contracts: activeStaffContractRelation({ startDate: new Date() })
+                }
+              }
+            },
             select: { staff_id: true, staff: { select: staffSelect } }
           }
         },
@@ -451,7 +497,7 @@ export const getTaskFormOptions = async (payload = {}) => {
         orderBy: [{ category: 'asc' }, { sort_order: 'asc' }, { label: 'asc' }]
       }),
       prisma.hrmstaff.findMany({
-        where: { status: { not: 'TERMINATED' } },
+        where: { status: 'ACTIVE', contracts: activeStaffContractRelation({ startDate: new Date() }) },
         select: staffSelect,
         orderBy: [{ first_name: 'asc' }, { last_name: 'asc' }],
         take: 500
@@ -519,7 +565,7 @@ export const createTask = async (payload = {}) => {
   const relations = await validateTaskRelations(validation.output)
 
   if (!relations.valid)
-    return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.invalidRelation }
+    return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation[relations.error] || context.translations.validation.invalidRelation }
 
   try {
     const created = await prisma.$transaction(async transaction => {
@@ -578,7 +624,15 @@ export const updateTask = async (id, payload = {}) => {
   try {
     const current = await prisma.task.findUnique({
       where: { id: taskId },
-      select: { id: true, status_id: true, priority_id: true, completed_at: true, created_at: true }
+      select: {
+        id: true,
+        project_id: true,
+        status_id: true,
+        priority_id: true,
+        completed_at: true,
+        created_at: true,
+        _count: { select: { time_logs: true, timesheets: true } }
+      }
     })
 
     if (!current) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
@@ -609,7 +663,23 @@ export const updateTask = async (id, payload = {}) => {
     const relations = await validateTaskRelations(validation.output, current)
 
     if (!relations.valid)
-      return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.invalidRelation }
+      return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation[relations.error] || context.translations.validation.invalidRelation }
+
+    const nextProjectId = validation.output.project_id || null
+    const projectChanged = current.project_id !== nextProjectId
+    const hasTimeHistory = Boolean(current._count.time_logs || current._count.timesheets)
+    const migrationConfirmed = payload?.migrate_time_records === true
+
+    if (projectChanged && hasTimeHistory) {
+      if (!nextProjectId || !hasPermission(context.session, REASSIGN_HISTORY_PERMISSIONS[0])) {
+        return { success: false, code: 'HISTORY_REASSIGNMENT_FORBIDDEN', error: context.translations.validation.historyReassignmentForbidden }
+      }
+
+      if (!migrationConfirmed) {
+        return { success: false, code: 'HISTORY_REASSIGNMENT_CONFIRMATION_REQUIRED', error: context.translations.validation.historyReassignmentConfirmation }
+      }
+    }
+
     await prisma.$transaction(async transaction => {
       await transaction.task.update({
         where: { id: taskId },
@@ -625,12 +695,38 @@ export const updateTask = async (id, payload = {}) => {
         }
       })
       await syncAssignees(transaction, taskId, relations.assigneeIds)
+
+      if (projectChanged && hasTimeHistory) {
+        await Promise.all([
+          transaction.tasktimesheet.updateMany({ where: { task_id: taskId }, data: { project_id: nextProjectId } }),
+          transaction.hrmstafftimesheet.updateMany({ where: { task_id: taskId }, data: { project_id: nextProjectId } })
+        ])
+        await Promise.all([
+          syncTaskActualHours(transaction, [taskId]),
+          syncProjectActualHours(transaction, [current.project_id, nextProjectId])
+        ])
+        await transaction.auditlog.create({
+          data: {
+            user_id: context.session.user.id,
+            action: 'TASK_PROJECT_REASSIGNED_WITH_HISTORY',
+            module: 'TASKS',
+            details: {
+              taskId,
+              fromProjectId: current.project_id,
+              toProjectId: nextProjectId,
+              directTimeLogs: current._count.time_logs,
+              linkedTimesheets: current._count.timesheets
+            }
+          }
+        })
+      }
+
       await transaction.auditlog.create({
         data: {
           user_id: context.session.user.id,
           action: 'TASK_UPDATED',
           module: 'TASKS',
-          details: { taskId, assigneeIds: relations.assigneeIds }
+          details: { taskId, assigneeIds: relations.assigneeIds, projectChanged }
         }
       })
     })
@@ -650,22 +746,38 @@ export const syncTaskAssignees = async (taskId, staffIds = [], payload = {}) => 
   const ids = uniqueIds(staffIds)
 
   try {
-    const task = await prisma.task.findUnique({ where: { id }, select: { id: true, project_id: true } })
+    const task = await prisma.task.findUnique({
+      where: { id },
+      select: { id: true, project_id: true, project: { select: { status: { select: { value: true } } } } }
+    })
 
     const count =
       task && ids.length
-        ? await prisma.projectmember.count({
-            where: {
-              project_id: task.project_id,
-              staff_id: { in: ids },
-              staff: { is: { status: { not: 'TERMINATED' } } }
-            }
-          })
+        ? task.project_id
+          ? await prisma.projectmember.count({
+              where: {
+                project_id: task.project_id,
+                staff_id: { in: ids },
+                staff: { is: { status: 'ACTIVE', contracts: activeStaffContractRelation({ startDate: new Date() }) } }
+              }
+            })
+          : await prisma.hrmstaff.count({
+              where: {
+                id: { in: ids },
+                status: 'ACTIVE',
+                contracts: activeStaffContractRelation({ startDate: new Date() })
+              }
+            })
         : 0
 
     if (!task) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
+
+    if (task.project_id && !ACTIVE_PROJECT_VALUES.includes(task.project?.status?.value)) {
+      return { success: false, code: 'PROJECT_INACTIVE', error: context.translations.validation.activeProjectRequired }
+    }
+
     if (count !== ids.length)
-      return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.invalidRelation }
+      return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.activeProjectMemberRequired }
     await prisma.$transaction(async transaction => {
       await syncAssignees(transaction, id, ids)
       await transaction.auditlog.create({
@@ -695,10 +807,10 @@ export const updateTaskStatus = async (taskId, statusId, payload = {}) => {
     const [task, status] = await Promise.all([
       prisma.task.findFirst({
         where: { AND: [{ id }, visibilityWhere(context)] },
-        select: { id: true, completed_at: true }
+        select: { id: true, completed_at: true, project: { select: { status: { select: { value: true } } } } }
       }),
       prisma.option.findFirst({
-        where: { id: normalizeId(statusId), category: 'TASK_STATUS', is_active: true },
+        where: { id: normalizeId(statusId), category: 'TASK_STATUS', value: { in: TASK_STATUS_VALUES }, is_active: true },
         select: { id: true, value: true }
       })
     ])
@@ -706,6 +818,10 @@ export const updateTaskStatus = async (taskId, statusId, payload = {}) => {
     if (!task) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
     if (!status)
       return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.invalidRelation }
+
+    if (task.project && !ACTIVE_PROJECT_VALUES.includes(task.project.status?.value) && !['CANCELLED', 'ARCHIVED'].includes(status.value)) {
+      return { success: false, code: 'PROJECT_INACTIVE', error: context.translations.messages.projectInactive }
+    }
 
     if (!context.canManage && !COMPLETED_VALUES.includes(status.value)) {
       return { success: false, code: 'FORBIDDEN', error: context.translations.messages.forbidden }
@@ -768,8 +884,8 @@ export const logTaskHours = async (taskId, payload = {}) => {
 
     if (!task) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
 
-    if (COMPLETED_VALUES.includes(task.status.value)) {
-      return { success: false, code: 'TASK_COMPLETED', error: context.translations.messages.taskCompleted }
+    if (CLOSED_TASK_VALUES.includes(task.status.value)) {
+      return { success: false, code: 'TASK_CLOSED', error: context.translations.messages.taskClosed }
     }
 
     if (!task.project_id) {
@@ -780,8 +896,8 @@ export const logTaskHours = async (taskId, payload = {}) => {
       }
     }
 
-    if (task.project?.status.value === 'COMPLETED') {
-      return { success: false, code: 'PROJECT_COMPLETED', error: context.translations.messages.projectCompleted }
+    if (!ACTIVE_PROJECT_VALUES.includes(task.project?.status.value)) {
+      return { success: false, code: 'PROJECT_INACTIVE', error: context.translations.messages.projectInactive }
     }
 
     const workDate = toUtcDateOnly(validation.output.work_date)
@@ -810,14 +926,6 @@ export const logTaskHours = async (taskId, payload = {}) => {
     }
 
     const result = await prisma.$transaction(async transaction => {
-      const updated = await transaction.task.update({
-        where: { id },
-        data: {
-          actual_hours: task.actual_hours == null ? hours : { increment: hours }
-        },
-        select: { actual_hours: true }
-      })
-
       const statusTransition = inProgressStatus
         ? await transaction.task.updateMany({
             where: { id, status_id: task.status_id },
@@ -838,6 +946,13 @@ export const logTaskHours = async (taskId, payload = {}) => {
         select: { id: true }
       })
 
+      const [totals] = await Promise.all([
+        syncTaskActualHours(transaction, [task.id]),
+        syncProjectActualHours(transaction, [task.project_id])
+      ])
+
+      const updatedActualHours = totals.get(task.id) || new Prisma.Decimal(0)
+
       await transaction.auditlog.create({
         data: {
           user_id: context.session.user.id,
@@ -849,13 +964,13 @@ export const logTaskHours = async (taskId, payload = {}) => {
             timesheetId: timeLog.id,
             workDate: validation.output.work_date,
             hours: hours.toString(),
-            actualHours: updated.actual_hours?.toString(),
+            actualHours: updatedActualHours.toString(),
             autoTransitioned: statusTransition?.count === 1
           }
         }
       })
 
-      return updated
+      return { actual_hours: updatedActualHours }
     })
 
     revalidateTasks()
@@ -870,6 +985,113 @@ export const logTaskHours = async (taskId, payload = {}) => {
   }
 }
 
+export const correctTaskTimeLog = async (taskId, timeLogId, payload = {}) => {
+  const context = await getContext(payload, CORRECT_TIME_LOG_PERMISSIONS)
+
+  if (!context.authorized) return { success: false, code: context.code, error: context.error }
+  const id = normalizeId(taskId)
+  const logId = normalizeId(timeLogId)
+
+  const validation = safeParse(correctTaskTimeLogSchema(context.translations.validation), {
+    action: payload?.action,
+    hours: String(payload?.hours ?? ''),
+    work_date: payload?.work_date || '',
+    notes: payload?.notes || '',
+    reason: payload?.reason || ''
+  })
+
+  if (!id || !logId || !validation.success) {
+    return { success: false, code: 'VALIDATION_ERROR', error: validation.issues?.[0]?.message || context.translations.messages.notFound }
+  }
+
+  if (validation.output.action === 'CORRECT' && (!validation.output.hours || !validation.output.work_date)) {
+    return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.timeLogCorrectionInvalid }
+  }
+
+  try {
+    const task = await prisma.task.findFirst({
+      where: { AND: [{ id }, visibilityWhere(context)] },
+      select: { id: true, project_id: true, created_at: true }
+    })
+
+    const log = task
+      ? await prisma.tasktimesheet.findFirst({
+          where: { id: logId, task_id: task.id },
+          select: { id: true, is_reversed: true, work_date: true, worked_hours: true }
+        })
+      : null
+
+    if (!task || !log) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
+    if (log.is_reversed) return { success: false, code: 'TIME_LOG_REVERSED', error: context.translations.messages.timeLogAlreadyReversed }
+
+    const correctedDate = validation.output.action === 'CORRECT' ? toUtcDateOnly(validation.output.work_date) : log.work_date
+    const taskCreated = toUtcDateOnly(task.created_at)
+    const today = toUtcDateOnly(new Date())
+
+    if (!correctedDate || correctedDate < taskCreated || correctedDate > today) {
+      return { success: false, code: 'INVALID_WORK_DATE', error: context.translations.validation.workDateInvalid }
+    }
+
+    const correctedHours = validation.output.action === 'CORRECT'
+      ? new Prisma.Decimal(toFiniteNumber(validation.output.hours))
+      : log.worked_hours
+
+    const result = await prisma.$transaction(async transaction => {
+      await transaction.tasktimesheet.update({
+        where: { id: log.id },
+        data: validation.output.action === 'REVERSE'
+          ? {
+              is_reversed: true,
+              reversed_at: new Date(),
+              reversed_by_user_id: context.session.user.id,
+              correction_reason: validation.output.reason
+            }
+          : {
+              worked_hours: correctedHours,
+              work_date: correctedDate,
+              notes: validation.output.notes || null,
+              correction_reason: validation.output.reason
+            }
+      })
+
+      const [totals] = await Promise.all([
+        syncTaskActualHours(transaction, [task.id]),
+        syncProjectActualHours(transaction, [task.project_id])
+      ])
+
+      await transaction.auditlog.create({
+        data: {
+          user_id: context.session.user.id,
+          action: validation.output.action === 'REVERSE' ? 'TASK_TIME_LOG_REVERSED' : 'TASK_TIME_LOG_CORRECTED',
+          module: 'TASKS',
+          details: {
+            taskId: task.id,
+            timeLogId: log.id,
+            projectId: task.project_id,
+            reason: validation.output.reason,
+            previousHours: log.worked_hours.toString(),
+            correctedHours: correctedHours.toString(),
+            previousDate: iso(log.work_date),
+            correctedDate: iso(correctedDate)
+          }
+        }
+      })
+
+      return totals.get(task.id) || new Prisma.Decimal(0)
+    })
+
+    revalidateTasks()
+
+    return {
+      success: true,
+      data: { actualHours: decimal(result) },
+      message: validation.output.action === 'REVERSE' ? context.translations.messages.timeLogReversed : context.translations.messages.timeLogCorrected
+    }
+  } catch {
+    return { success: false, code: 'TIME_LOG_CORRECTION_FAILED', error: context.translations.messages.operationFailed }
+  }
+}
+
 export const attachTimesheetToTask = async (taskId, timesheetId, payload = {}) => {
   const context = await getContext(payload, ATTACH_TIMESHEET_PERMISSIONS)
 
@@ -881,11 +1103,16 @@ export const attachTimesheetToTask = async (taskId, timesheetId, payload = {}) =
     const [task, timesheet] = await Promise.all([
       prisma.task.findFirst({
         where: { AND: [{ id }, visibilityWhere(context)] },
-        select: { id: true, project_id: true, project: { select: { status: { select: { value: true } } } } }
+        select: {
+          id: true,
+          project_id: true,
+          status: { select: { value: true } },
+          project: { select: { status: { select: { value: true } } } }
+        }
       }),
       prisma.hrmstafftimesheet.findUnique({
         where: { id: entryId },
-        select: { id: true, staff_id: true, project_id: true, status: true }
+        select: { id: true, staff_id: true, project_id: true, task_id: true, status: true }
       })
     ])
 
@@ -905,21 +1132,29 @@ export const attachTimesheetToTask = async (taskId, timesheetId, payload = {}) =
       }
     }
 
-    if (task.project?.status.value === 'COMPLETED') {
-      return { success: false, code: 'PROJECT_COMPLETED', error: context.translations.messages.projectCompleted }
+    if (CLOSED_TASK_VALUES.includes(task.status.value)) {
+      return { success: false, code: 'TASK_CLOSED', error: context.translations.messages.taskClosed }
     }
 
-    await prisma.$transaction([
-      prisma.hrmstafftimesheet.update({ where: { id: entryId }, data: { task_id: task.id } }),
-      prisma.auditlog.create({
+    if (!ACTIVE_PROJECT_VALUES.includes(task.project?.status.value)) {
+      return { success: false, code: 'PROJECT_INACTIVE', error: context.translations.messages.projectInactive }
+    }
+
+    await prisma.$transaction(async transaction => {
+      await transaction.hrmstafftimesheet.update({ where: { id: entryId }, data: { task_id: task.id } })
+      await Promise.all([
+        syncTaskActualHours(transaction, [task.id, timesheet.task_id]),
+        syncProjectActualHours(transaction, [task.project_id])
+      ])
+      await transaction.auditlog.create({
         data: {
           user_id: context.session.user.id,
           action: 'TASK_TIMESHEET_ATTACHED',
           module: 'TASKS',
-          details: { taskId: task.id, timesheetId: entryId, projectId: task.project_id }
+          details: { taskId: task.id, previousTaskId: timesheet.task_id, timesheetId: entryId, projectId: task.project_id }
         }
       })
-    ])
+    })
     revalidateTasks()
 
     return { success: true, message: context.translations.messages.timesheetAttached }
@@ -1317,9 +1552,21 @@ export const deleteTask = async (taskId, payload = {}) => {
   const id = normalizeId(taskId)
 
   try {
-    const task = await prisma.task.findUnique({ where: { id }, select: { id: true, title: true } })
+    const task = await prisma.task.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        title: true,
+        _count: { select: { time_logs: true, timesheets: true, comments: true, attachments: true, subtasks: true } }
+      }
+    })
 
     if (!task) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
+
+    if (task._count.time_logs || task._count.timesheets || task._count.comments || task._count.attachments || task._count.subtasks) {
+      return { success: false, code: 'TASK_HISTORY_ARCHIVE_REQUIRED', error: context.translations.messages.archiveRequired }
+    }
+
     await prisma.$transaction([
       prisma.task.delete({ where: { id } }),
       prisma.auditlog.create({

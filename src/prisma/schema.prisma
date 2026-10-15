@@ -1054,13 +1054,19 @@ model tasktimesheet {
   work_date          DateTime @db.Date
   worked_hours       Decimal  @db.Decimal(6, 2)
   notes              String?  @db.Text
+  is_reversed        Boolean  @default(false)
+  reversed_at        DateTime?
+  reversed_by_user_id String?
+  correction_reason  String?  @db.Text
   created_at         DateTime @default(now())
+  updated_at         DateTime @updatedAt
   task               task     @relation(fields: [task_id], references: [id], onDelete: Cascade, map: "TaskTimesheet_task_id_fkey")
   project            project  @relation(fields: [project_id], references: [id], onDelete: Cascade, map: "TaskTimesheet_project_id_fkey")
   staff              hrmstaff @relation(fields: [staff_id], references: [id], onDelete: Restrict, map: "TaskTimesheet_staff_id_fkey")
   created_by_user    user?    @relation(fields: [created_by_user_id], references: [id], onDelete: SetNull, map: "TaskTimesheet_created_by_user_id_fkey")
 
   @@index([task_id, work_date], map: "TaskTimesheet_task_id_work_date_idx")
+  @@index([task_id, is_reversed], map: "TaskTimesheet_task_id_is_reversed_idx")
   @@index([project_id, work_date], map: "TaskTimesheet_project_id_work_date_idx")
   @@index([staff_id, work_date], map: "TaskTimesheet_staff_id_work_date_idx")
   @@index([created_by_user_id])

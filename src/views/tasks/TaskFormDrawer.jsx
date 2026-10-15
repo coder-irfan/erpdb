@@ -5,6 +5,8 @@ import { useEffect, useMemo } from 'react'
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import Button from '@mui/material/Button'
 import Chip from '@mui/material/Chip'
+import Checkbox from '@mui/material/Checkbox'
+import FormControlLabel from '@mui/material/FormControlLabel'
 import IconButton from '@mui/material/IconButton'
 import MenuItem from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
@@ -33,6 +35,7 @@ const emptyValues = (options, defaultProjectId = '') => ({
   priority_id: defaultOption(options.priorities),
   estimated_hours: '0',
   actual_hours: '0',
+  migrate_time_records: false,
   due_date: toDateInputValue(new Date())
 })
 
@@ -44,6 +47,7 @@ const TaskFormDrawer = ({
   aboveDialog = false,
   locale,
   dictionary,
+  canReassignHistory = false,
   onClose,
   onSaved
 }) => {
@@ -60,6 +64,7 @@ const TaskFormDrawer = ({
   })
 
   const projectId = useWatch({ control, name: 'project_id' })
+  const migrateTimeRecords = useWatch({ control, name: 'migrate_time_records' })
   const watchedAssigneeIds = useWatch({ control, name: 'assignee_ids' })
   const assigneeIds = useMemo(() => watchedAssigneeIds || [], [watchedAssigneeIds])
   const selectedProject = options.projects.find(project => project.id === projectId)
@@ -75,6 +80,7 @@ const TaskFormDrawer = ({
   )
 
   const availableAssignees = projectId ? projectStaff : options.staff
+  const projectChangingWithHistory = Boolean(task?.has_time_history && (task.project_id || '') !== (projectId || ''))
 
   const today = toDateInputValue(new Date())
   const createdDate = task?.created_at ? toDateInputValue(task.created_at) : today
@@ -94,6 +100,7 @@ const TaskFormDrawer = ({
             priority_id: task.priority_id || defaultOption(options.priorities),
             estimated_hours: String(task.estimated_hours || '0'),
             actual_hours: String(task.actual_hours || '0'),
+            migrate_time_records: false,
             due_date: toDateInputValue(task.due_date)
           }
         : emptyValues(options, defaultProjectId)
@@ -224,6 +231,31 @@ const TaskFormDrawer = ({
                 />
               )}
             />
+            {projectChangingWithHistory && (
+              <div className='col-span-12'>
+                {canReassignHistory ? (
+                  <Controller
+                    name='migrate_time_records'
+                    control={control}
+                    render={({ field }) => (
+                      <FormControlLabel
+                        control={<Checkbox checked={Boolean(field.value)} onChange={event => field.onChange(event.target.checked)} />}
+                        label={dictionary.form.migrateTimeRecords}
+                      />
+                    )}
+                  />
+                ) : (
+                  <Typography variant='body2' color='error'>
+                    {dictionary.form.historyMoveRestricted}
+                  </Typography>
+                )}
+                {canReassignHistory && !migrateTimeRecords && (
+                  <Typography variant='caption' color='text.secondary' className='block'>
+                    {dictionary.form.migrateTimeRecordsHint}
+                  </Typography>
+                )}
+              </div>
+            )}
             <Controller
               name='assignee_ids'
               control={control}
