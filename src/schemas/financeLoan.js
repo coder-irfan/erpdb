@@ -52,6 +52,7 @@ export const createFinanceLoanSchema = messages =>
         '0'
       ),
       tenure_months: optional(pipe(string(), trim(), regex(POSITIVE_INTEGER_PATTERN, messages.amountInvalid)), '1'),
+      funding_payment_method_id: optional(pipe(string(), trim()), ''),
       reason: optional(pipe(string(), trim(), maxLength(5000, messages.reasonTooLong)), '')
     }),
     forward(
@@ -61,6 +62,10 @@ export const createFinanceLoanSchema = messages =>
     forward(
       check(values => values.loan_type !== 'CORPORATE' || Boolean(values.entity_name), messages.required),
       ['entity_name']
+    ),
+    forward(
+      check(values => values.loan_type !== 'CORPORATE' || Boolean(values.funding_payment_method_id), messages.required),
+      ['funding_payment_method_id']
     )
   )
 

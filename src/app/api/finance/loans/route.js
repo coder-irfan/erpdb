@@ -14,6 +14,7 @@ import {
   normalizeLoan,
   normalizeLoanStatusOption,
   optionSelect,
+  postLoanFundingLedgerEntries,
   prepareLoanData,
   staffSelect
 } from '@/libs/financeLoans'
@@ -281,6 +282,26 @@ export async function POST(request) {
             select: loanSelect
           })
 
+          if (validation.output.loan_type === 'CORPORATE') {
+            const fundingPaymentMethod = await transaction.option.findFirst({
+              where: {
+                id: loan.funding_payment_method_id || '',
+                category: 'PAYMENT_METHOD',
+                value: { in: ['CASH', 'BANK_TRANSFER'] },
+                is_active: true
+              },
+              select: { id: true, label: true, value: true }
+            })
+
+            if (!fundingPaymentMethod) throw new Error('CORPORATE_FUNDING_PAYMENT_METHOD_MISSING')
+
+            await postLoanFundingLedgerEntries(transaction, {
+              loan,
+              paymentMethod: fundingPaymentMethod,
+              postedByUserId: authorization.session.user.id
+            })
+          }
+
           await transaction.auditlog.create({
             data: {
               user_id: authorization.session.user.id,
@@ -295,7 +316,8 @@ export async function POST(request) {
                 executedByUserId: authorization.session.user.id,
                 executedByName: authorization.session.user.name || null,
                 executedByEmail: authorization.session.user.email || null,
-                initialStatus: initialStatusValue
+                initialStatus: initialStatusValue,
+                fundingPaymentMethodId: loan.funding_payment_method_id || null
               }
             }
           })

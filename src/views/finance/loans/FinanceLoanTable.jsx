@@ -55,6 +55,13 @@ const FinanceLoanTable = ({
           icon: 'tabler-x',
           color: 'error',
           onClick: () => onStatusChange(loan, 'REJECTED')
+        },
+        canChangeStatus && {
+          ...common,
+          label: dictionary.actions.void,
+          icon: 'tabler-ban',
+          color: 'secondary',
+          onClick: () => onStatusChange(loan, 'CANCELLED')
         }
       ]
     }
@@ -67,6 +74,13 @@ const FinanceLoanTable = ({
           icon: 'tabler-cash-banknote',
           requiresConfirmation: false,
           onClick: () => onApproveAndDisburse(loan)
+        },
+        canChangeStatus && {
+          ...common,
+          label: dictionary.actions.void,
+          icon: 'tabler-ban',
+          color: 'secondary',
+          onClick: () => onStatusChange(loan, 'CANCELLED')
         }
       ]
     }

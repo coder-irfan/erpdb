@@ -61,6 +61,7 @@ const emptyValues = (options, loanType = 'STAFF') => {
     auto_deduct: true,
     annual_interest_rate: '0',
     tenure_months: '12',
+    funding_payment_method_id: '',
     reason: ''
   }
 }
@@ -253,6 +254,26 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
                     <MenuItem value='BANK'>{dictionary.lenderTypes.BANK}</MenuItem>
                     <MenuItem value='EXTERNAL_BUSINESS'>{dictionary.lenderTypes.EXTERNAL_BUSINESS}</MenuItem>
                     <MenuItem value='OWNER'>{dictionary.lenderTypes.OWNER}</MenuItem>
+                  </CustomTextField>
+                )}
+              />
+              <Controller
+                name='funding_payment_method_id'
+                control={control}
+                render={({ field }) => (
+                  <CustomTextField
+                    {...field}
+                    select
+                    required
+                    error={Boolean(errors.funding_payment_method_id)}
+                    helperText={errors.funding_payment_method_id?.message}
+                    label={fieldLabels.fundingAccount || dictionary.fields.fundingAccount}
+                  >
+                    {options.paymentMethods.map(method => (
+                      <MenuItem key={method.id} value={method.id}>
+                        {method.label}
+                      </MenuItem>
+                    ))}
                   </CustomTextField>
                 )}
               />

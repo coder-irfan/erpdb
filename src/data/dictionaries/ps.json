@@ -4693,6 +4693,7 @@
       "repaymentStartDate": "د بېرته ورکړې د پیل نېټه",
       "interestRate": "کلنی سود %",
       "tenureMonths": "د پور میاشتې",
+      "fundingAccount": "د پیسو ترلاسه کولو حساب",
       "autoDeduct": "له معاش پاڼې اتومات کسر"
     },
     "liabilityFields": {
@@ -4705,6 +4706,7 @@
       "repaymentStartDate": "لومړنۍ ورکړه",
       "interestRate": "د سود نرخ %",
       "tenureMonths": "میاشتې",
+      "fundingAccount": "د پیسو ترلاسه کولو حساب",
       "reason": "یادښت"
     },
     "form": {
@@ -4824,6 +4826,8 @@
       "statusInvalid": "د پور د حالت سم بدلون وټاکئ.",
       "repaymentBlocked": "دا پور پاتې مبلغ نه لري.",
       "deleteBlocked": "هغه پور چې بېرته ورکړه لري نه شي ړنګېدای.",
+      "hardDeleteDisabled": "پور نه شي ړنګېدای. پر ځای یې لغوه کړئ.",
+      "paymentMethodRequired": "نغدي صندوق یا بانکي حساب وټاکئ.",
       "operationFailed": "د پور کړنه بشپړه نه شوه."
     }
   },

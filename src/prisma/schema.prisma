@@ -393,7 +393,9 @@ model financeexpense {
 
 model generalledgerentry {
   id                   String         @id @default(cuid())
-  expense_id           String         @unique(map: "GeneralLedgerEntry_expense_id_key")
+  expense_id           String?        @unique(map: "GeneralLedgerEntry_expense_id_key")
+  loan_id              String?
+  loan_repayment_id    String?
   account_code         String
   entry_type           String         @default("DEBIT")
   transaction_amount   Decimal        @db.Decimal(12, 2)
@@ -405,10 +407,14 @@ model generalledgerentry {
   description          String         @db.Text
   posted_by_user_id    String?
   created_at           DateTime       @default(now())
-  expense              financeexpense @relation(fields: [expense_id], references: [id], onDelete: Restrict, map: "GeneralLedgerEntry_expense_id_fkey")
+  expense              financeexpense? @relation(fields: [expense_id], references: [id], onDelete: Restrict, map: "GeneralLedgerEntry_expense_id_fkey")
+  loan                 financeloan?   @relation(fields: [loan_id], references: [id], onDelete: Restrict, map: "GeneralLedgerEntry_loan_id_fkey")
+  loan_repayment       loanrepayment? @relation(fields: [loan_repayment_id], references: [id], onDelete: SetNull, map: "GeneralLedgerEntry_loan_repayment_id_fkey")
   posted_by_user       user?          @relation(fields: [posted_by_user_id], references: [id], onDelete: SetNull, map: "GeneralLedgerEntry_posted_by_user_id_fkey")
 
   @@index([account_code, entry_date], map: "GeneralLedgerEntry_account_code_entry_date_idx")
+  @@index([loan_id], map: "GeneralLedgerEntry_loan_id_idx")
+  @@index([loan_repayment_id], map: "GeneralLedgerEntry_loan_repayment_id_idx")
   @@index([posted_by_user_id])
 }
 
@@ -480,6 +486,7 @@ model financeloan {
   tenure_months             Int?
   reason                    String?                 @db.Text
   approved_by_id            String?
+  funding_payment_method_id String?
   created_at                DateTime                @default(now())
   updated_at                DateTime                @updatedAt
   amount_base               Decimal                 @default(0.00) @db.Decimal(14, 2)
@@ -487,12 +494,15 @@ model financeloan {
   exchange_rate             Decimal                 @db.Decimal(12, 4)
   fx_snapshot_at            DateTime?
   approved_by               hrmstaff?               @relation("financeloan_approved_by_idTohrmstaff", fields: [approved_by_id], references: [id], map: "FinanceLoan_approved_by_id_fkey")
+  funding_payment_method    option?                 @relation("financeloan_funding_payment_method_idTooption", fields: [funding_payment_method_id], references: [id], onDelete: SetNull, map: "FinanceLoan_funding_payment_method_id_fkey")
   staff                     hrmstaff?               @relation("financeloan_staff_idTohrmstaff", fields: [staff_id], references: [id], map: "FinanceLoan_staff_id_fkey")
   status                    option                  @relation(fields: [status_id], references: [id], map: "FinanceLoan_status_id_fkey")
   repayments                loanrepayment[]
   repayment_schedule        loanrepaymentschedule[]
+  ledger_entries            generalledgerentry[]
 
   @@index([approved_by_id])
+  @@index([funding_payment_method_id])
   @@index([staff_id])
   @@index([status_id])
 }
@@ -534,6 +544,7 @@ model loanrepayment {
   loan               financeloan @relation(fields: [loan_id], references: [id], onDelete: Cascade, map: "LoanRepayment_loan_id_fkey")
   payment_method     option?     @relation(fields: [payment_method_id], references: [id], map: "LoanRepayment_payment_method_id_fkey")
   created_by_user    user?       @relation(fields: [created_by_user_id], references: [id], onDelete: SetNull, map: "LoanRepayment_created_by_user_id_fkey")
+  ledger_entries     generalledgerentry[]
 
   @@unique([loan_id, source, reference_id], map: "LoanRepayment_loan_id_source_reference_id_key")
   @@index([loan_id, repayment_date], map: "LoanRepayment_loan_id_repayment_date_idx")
@@ -856,6 +867,7 @@ model option {
   salary_payment_methods   financesalary[]    @relation("financesalary_payment_method_idTooption")
   income_types             financeincome[]
   loan_statuses            financeloan[]
+  loan_funding_payment_methods financeloan[] @relation("financeloan_funding_payment_method_idTooption")
   loan_repayment_methods   loanrepayment[]
   contract_types           hrmstaffcontract[] @relation("hrmstaffcontract_contract_type_idTooption")
   contract_statuses        hrmstaffcontract[] @relation("hrmstaffcontract_status_idTooption")

@@ -33,10 +33,11 @@ export const LOAN_DELETE_PERMISSIONS = ['finance_loan:delete']
 export const ACTIVE_LOAN_VALUES = ACTIVE_LOAN_STATUSES
 export const LOAN_STATUS_VALUES = SYSTEM_STATUS_VALUES.LOAN_STATUS
 export const LOAN_REPAYMENT_SOURCES = ['SALARY_DEDUCTION', 'MANUAL_CASH', 'MANUAL_BANK', 'LEGACY_MIGRATION']
+export const LOAN_CASH_PAYMENT_METHOD_VALUES = ['CASH', 'BANK_TRANSFER']
 
 const LOAN_TRANSITIONS = {
-  REQUESTED: ['ACTIVE', 'REJECTED'],
-  APPROVED: ['ACTIVE', 'REJECTED'],
+  REQUESTED: ['ACTIVE', 'REJECTED', 'CANCELLED'],
+  APPROVED: ['ACTIVE', 'REJECTED', 'CANCELLED'],
   ACTIVE: ['CANCELLED'],
   PAID_OFF: [],
   REPAID: [],
@@ -83,6 +84,7 @@ export const loanSelect = {
   tenure_months: true,
   reason: true,
   approved_by_id: true,
+  funding_payment_method_id: true,
   created_at: true,
   updated_at: true,
   amount_base: true,
@@ -91,6 +93,7 @@ export const loanSelect = {
   fx_snapshot_at: true,
   staff: { select: staffSelect },
   approved_by: { select: staffSelect },
+  funding_payment_method: { select: optionSelect },
   status: { select: optionSelect },
   repayments: {
     select: {
@@ -150,6 +153,7 @@ export const normalizeLoan = loan =>
     updated_at: iso(loan.updated_at),
     staff: normalizeStaff(loan.staff),
     approved_by: normalizeStaff(loan.approved_by),
+    funding_payment_method: loan.funding_payment_method,
     status: normalizeLoanStatusOption(loan.status),
     repayment_schedule: (loan.repayment_schedule || []).map(item => ({
       ...item,
@@ -190,6 +194,7 @@ export const loanPayload = (payload, setup) => ({
   auto_deduct: Boolean(payload?.auto_deduct),
   annual_interest_rate: String(payload?.annual_interest_rate ?? '0'),
   tenure_months: String(payload?.tenure_months ?? '1'),
+  funding_payment_method_id: payload?.funding_payment_method_id || '',
   reason: payload?.reason || ''
 })
 
@@ -205,6 +210,23 @@ export const prepareLoanData = async (values, messages, setup, current = null) =
     : null
 
   if (staffId && !staff) return { success: false, error: messages.staffRequired }
+
+  const fundingPaymentMethodId = values.loan_type === 'CORPORATE' ? values.funding_payment_method_id : ''
+
+  const fundingPaymentMethod = fundingPaymentMethodId
+    ? await prisma.option.findFirst({
+        where: {
+          id: fundingPaymentMethodId,
+          category: 'PAYMENT_METHOD',
+          value: { in: LOAN_CASH_PAYMENT_METHOD_VALUES },
+          is_active: true
+        },
+        select: { id: true }
+      })
+    : null
+
+  if (values.loan_type === 'CORPORATE' && !fundingPaymentMethod)
+    return { success: false, error: messages.paymentMethodRequired || messages.invalidRelation }
 
   const totalAmount = toFiniteNumber(values.total_amount)
   const monthlyDeduction = toFiniteNumber(values.monthly_deduction)
@@ -266,6 +288,7 @@ export const prepareLoanData = async (values, messages, setup, current = null) =
       loan_type: values.loan_type,
       entity_name: entityName || null,
       lender_type: values.loan_type === 'CORPORATE' ? values.lender_type : null,
+      funding_payment_method_id: fundingPaymentMethod?.id || null,
       total_amount: new Prisma.Decimal(totalAmount),
       monthly_deduction: new Prisma.Decimal(scheduledMonthlyPayment),
       repaid_amount: new Prisma.Decimal(repaidAmount),
@@ -284,6 +307,197 @@ export const prepareLoanData = async (values, messages, setup, current = null) =
     },
     schedule
   }
+}
+
+const moneyDecimal = value => new Prisma.Decimal(roundMoney(value))
+const baseDecimal = value => new Prisma.Decimal(roundMoney(value))
+
+const cashAccountCode = paymentMethod =>
+  `CASH-${paymentMethod.value === 'BANK_TRANSFER' ? 'BANK' : 'PETTY'}-${String(paymentMethod.id).slice(-12).toUpperCase()}`
+
+const requireCashPaymentMethod = paymentMethod => {
+  if (!paymentMethod || !LOAN_CASH_PAYMENT_METHOD_VALUES.includes(paymentMethod.value)) {
+    throw new LoanLedgerError('PAYMENT_METHOD_REQUIRED', 'Select a valid cash wallet or bank account.')
+  }
+}
+
+const createLoanLedgerLines = async (
+  transaction,
+  { loan, repaymentId = null, entryDate, exchangeRate = loan.exchange_rate, postedByUserId, lines }
+) => {
+  const date = toUtcDateOnly(entryDate) || new Date()
+
+  await transaction.generalledgerentry.createMany({
+    data: lines.map(line => ({
+      loan_id: loan.id,
+      ...(repaymentId ? { loan_repayment_id: repaymentId } : {}),
+      account_code: line.accountCode,
+      entry_type: line.entryType,
+      transaction_amount: moneyDecimal(line.amount),
+      transaction_currency: loan.currency,
+      exchange_rate: new Prisma.Decimal(toFiniteNumber(exchangeRate)),
+      debit_base: baseDecimal(line.debitBase),
+      credit_base: baseDecimal(line.creditBase),
+      entry_date: date,
+      description: line.description,
+      posted_by_user_id: postedByUserId || null
+    }))
+  })
+}
+
+export const postLoanFundingLedgerEntries = async (transaction, { loan, paymentMethod, postedByUserId }) => {
+  requireCashPaymentMethod(paymentMethod)
+
+  const amount = toFiniteNumber(loan.total_amount)
+  const amountBase = toFiniteNumber(loan.amount_base)
+  const cashAccount = cashAccountCode(paymentMethod)
+  const isStaffLoan = loan.loan_type === 'STAFF'
+  const counterAccount = isStaffLoan ? 'LOAN-STAFF-RECEIVABLE' : 'LOAN-CORPORATE-LIABILITY'
+  const cashDirection = isStaffLoan ? 'CREDIT' : 'DEBIT'
+  const counterDirection = isStaffLoan ? 'DEBIT' : 'CREDIT'
+  const directionText = isStaffLoan ? 'Staff loan disbursement' : 'Company loan funding received'
+
+  await createLoanLedgerLines(transaction, {
+    loan,
+    entryDate: loan.issue_date,
+    postedByUserId,
+    lines: [
+      {
+        accountCode: counterAccount,
+        entryType: counterDirection,
+        amount,
+        debitBase: counterDirection === 'DEBIT' ? amountBase : 0,
+        creditBase: counterDirection === 'CREDIT' ? amountBase : 0,
+        description: `${directionText}: ${loan.loan_number}`
+      },
+      {
+        accountCode: cashAccount,
+        entryType: cashDirection,
+        amount,
+        debitBase: cashDirection === 'DEBIT' ? amountBase : 0,
+        creditBase: cashDirection === 'CREDIT' ? amountBase : 0,
+        description: `${directionText} via ${paymentMethod.label}: ${loan.loan_number}`
+      }
+    ]
+  })
+}
+
+export const postLoanCancellationLedgerEntries = async (transaction, { loan, paymentMethod, postedByUserId, reason }) => {
+  requireCashPaymentMethod(paymentMethod)
+
+  const amount = toFiniteNumber(loan.total_amount)
+  const amountBase = toFiniteNumber(loan.amount_base)
+  const cashAccount = cashAccountCode(paymentMethod)
+  const isStaffLoan = loan.loan_type === 'STAFF'
+  const counterAccount = isStaffLoan ? 'LOAN-STAFF-RECEIVABLE' : 'LOAN-CORPORATE-LIABILITY'
+  const cashDirection = isStaffLoan ? 'DEBIT' : 'CREDIT'
+  const counterDirection = isStaffLoan ? 'CREDIT' : 'DEBIT'
+
+  await createLoanLedgerLines(transaction, {
+    loan,
+    entryDate: new Date(),
+    postedByUserId,
+    lines: [
+      {
+        accountCode: counterAccount,
+        entryType: counterDirection,
+        amount,
+        debitBase: counterDirection === 'DEBIT' ? amountBase : 0,
+        creditBase: counterDirection === 'CREDIT' ? amountBase : 0,
+        description: `Loan cancellation reversal: ${loan.loan_number}${reason ? ` — ${reason}` : ''}`
+      },
+      {
+        accountCode: cashAccount,
+        entryType: cashDirection,
+        amount,
+        debitBase: cashDirection === 'DEBIT' ? amountBase : 0,
+        creditBase: cashDirection === 'CREDIT' ? amountBase : 0,
+        description: `Loan cancellation cash reversal via ${paymentMethod.label}: ${loan.loan_number}`
+      }
+    ]
+  })
+}
+
+const postLoanRepaymentLedgerEntries = async (
+  transaction,
+  { loan, repayment, principalAmount, interestAmount, paymentMethod, postedByUserId }
+) => {
+  if (repayment.source === 'LEGACY_MIGRATION') return
+
+  const principal = roundMoney(principalAmount)
+  const principalBase = roundMoney(normalizeToAfn(principal, loan.currency, repayment.exchange_rate))
+
+  if (repayment.source === 'SALARY_DEDUCTION') {
+    await createLoanLedgerLines(transaction, {
+      loan,
+      repaymentId: repayment.id,
+      entryDate: repayment.repayment_date,
+      exchangeRate: repayment.exchange_rate,
+      postedByUserId,
+      lines: [
+        {
+          accountCode: 'PAYROLL-SETTLEMENT',
+          entryType: 'DEBIT',
+          amount: principal,
+          debitBase: principalBase,
+          creditBase: 0,
+          description: `Payroll loan recovery: ${loan.loan_number}`
+        },
+        {
+          accountCode: 'LOAN-STAFF-RECEIVABLE',
+          entryType: 'CREDIT',
+          amount: principal,
+          debitBase: 0,
+          creditBase: principalBase,
+          description: `Payroll loan recovery: ${loan.loan_number}`
+        }
+      ]
+    })
+
+    return
+  }
+
+  requireCashPaymentMethod(paymentMethod)
+
+  const paidAmount = toFiniteNumber(repayment.amount)
+  const paidBase = toFiniteNumber(repayment.amount_base)
+  const cashAccount = cashAccountCode(paymentMethod)
+  const isStaffLoan = loan.loan_type === 'STAFF'
+  const counterAccount = isStaffLoan ? 'LOAN-STAFF-RECEIVABLE' : 'LOAN-CORPORATE-LIABILITY'
+  const cashDirection = isStaffLoan ? 'DEBIT' : 'CREDIT'
+  const counterDirection = isStaffLoan ? 'CREDIT' : 'DEBIT'
+  const flowText = isStaffLoan ? 'Staff loan repayment received' : 'Company loan repayment paid'
+
+  await createLoanLedgerLines(transaction, {
+    loan,
+    repaymentId: repayment.id,
+    entryDate: repayment.repayment_date,
+    exchangeRate: repayment.exchange_rate,
+    postedByUserId,
+    lines: [
+      {
+        accountCode: counterAccount,
+        entryType: counterDirection,
+        amount: principal,
+        debitBase: counterDirection === 'DEBIT' ? principalBase : 0,
+        creditBase: counterDirection === 'CREDIT' ? principalBase : 0,
+        description: `${flowText} — principal: ${loan.loan_number}`
+      },
+      {
+        accountCode: cashAccount,
+        entryType: cashDirection,
+        amount: paidAmount,
+        debitBase: cashDirection === 'DEBIT' ? paidBase : 0,
+        creditBase: cashDirection === 'CREDIT' ? paidBase : 0,
+        description: `${flowText} via ${paymentMethod.label}: ${loan.loan_number}`
+      }
+    ]
+  })
+
+  // Corporate interest is posted as an expense by the repayment endpoint. The
+  // cash line above includes it, completing that posting without treating it
+  // as principal.
+  void interestAmount
 }
 
 export const applyLoanStatusTransition = async (transaction, { loanId, nextStatusValue, approvedById = null }) => {
@@ -412,6 +626,7 @@ export const applyLoanRepayment = async (
     where: { id: loanId },
     select: {
       id: true,
+      loan_number: true,
       loan_type: true,
       total_amount: true,
       repaid_amount: true,
@@ -449,13 +664,19 @@ export const applyLoanRepayment = async (
     }
   }
 
+  let paymentMethod = null
+
   if (paymentMethodId) {
-    const paymentMethod = await transaction.option.findFirst({
+    paymentMethod = await transaction.option.findFirst({
       where: { id: paymentMethodId, category: 'PAYMENT_METHOD', is_active: true },
-      select: { id: true }
+      select: { id: true, label: true, value: true }
     })
 
     if (!paymentMethod) throw new LoanLedgerError('INVALID_PAYMENT_METHOD', 'Invalid repayment payment method.')
+  }
+
+  if (['MANUAL_CASH', 'MANUAL_BANK'].includes(source) && !paymentMethod) {
+    throw new LoanLedgerError('PAYMENT_METHOD_REQUIRED', 'Select a valid cash wallet or bank account.')
   }
 
   const ledgerTotal = await transaction.loanrepayment.aggregate({
@@ -578,6 +799,15 @@ export const applyLoanRepayment = async (
             .join(' | ')
         ) || null
     }
+  })
+
+  await postLoanRepaymentLedgerEntries(transaction, {
+    loan,
+    repayment,
+    principalAmount: appliedPrincipal,
+    interestAmount: appliedInterest,
+    paymentMethod,
+    postedByUserId: createdByUserId
   })
 
   for (const installment of afterAllocation.installments) {

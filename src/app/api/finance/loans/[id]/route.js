@@ -5,6 +5,7 @@ import { getFinanceLoanDictionary } from '@/data/dictionaries/financeLoan'
 import { authorizeAction } from '@/libs/actionAuthorization'
 import {
   applyLoanStatusTransition,
+  cleanLoanText,
   getLoanSetup,
   LoanLedgerError,
   LOAN_APPROVE_PERMISSIONS,
@@ -16,11 +17,12 @@ import {
   loanPayload,
   loanSelect,
   normalizeLoan,
+  postLoanCancellationLedgerEntries,
+  postLoanFundingLedgerEntries,
   prepareLoanData
 } from '@/libs/financeLoans'
 import { prisma } from '@/libs/prisma'
 import { createFinanceLoanSchema } from '@/schemas/financeLoan'
-import { toFiniteNumber } from '@/utils/formatCurrency'
 
 const localeFrom = value => (['en', 'fa', 'ps'].includes(value) ? value : 'en')
 const errorResponse = (error, status, code) => Response.json({ success: false, error, code }, { status })
@@ -179,7 +181,12 @@ export async function PATCH(request, routeContext) {
       async transaction => {
         const before = await transaction.financeloan.findUnique({
           where: { id },
-          select: { loan_type: true, status: { select: { value: true } } }
+          select: {
+            id: true,
+            loan_type: true,
+            funding_payment_method_id: true,
+            status: { select: { value: true } }
+          }
         })
 
         if (!before) throw new LoanLedgerError('LOAN_NOT_FOUND', 'Loan not found.')
@@ -207,11 +214,56 @@ export async function PATCH(request, routeContext) {
           }
         }
 
-        const updated = await applyLoanStatusTransition(transaction, {
+        let updated = await applyLoanStatusTransition(transaction, {
           loanId: id,
           nextStatusValue: nextStatus,
           approvedById: approver?.id || null
         })
+
+        if (combinesStaffApproval && payoutMethod) {
+          updated = await transaction.financeloan.update({
+            where: { id },
+            data: { funding_payment_method_id: payoutMethod.id },
+            select: loanSelect
+          })
+
+          await postLoanFundingLedgerEntries(transaction, {
+            loan: updated,
+            paymentMethod: payoutMethod,
+            postedByUserId: authorization.session.user.id
+          })
+        }
+
+        let ledgerReversalPosted = false
+
+        if (nextStatus === 'CANCELLED' && before.status.value === 'ACTIVE') {
+          const fundingLedgerCount = await transaction.generalledgerentry.count({ where: { loan_id: id } })
+
+          if (fundingLedgerCount > 0) {
+            const fundingPaymentMethod = await transaction.option.findFirst({
+              where: {
+                id: updated.funding_payment_method_id || before.funding_payment_method_id || '',
+                category: 'PAYMENT_METHOD'
+              },
+              select: { id: true, label: true, value: true }
+            })
+
+            if (!fundingPaymentMethod) {
+              throw new LoanLedgerError(
+                'CANCELLATION_PAYMENT_METHOD_MISSING',
+                'This loan cannot be cancelled because its original cash account is unavailable.'
+              )
+            }
+
+            await postLoanCancellationLedgerEntries(transaction, {
+              loan: updated,
+              paymentMethod: fundingPaymentMethod,
+              postedByUserId: authorization.session.user.id,
+              reason: cleanLoanText(payload?.reason)
+            })
+            ledgerReversalPosted = true
+          }
+        }
 
         await transaction.auditlog.create({
           data: {
@@ -222,6 +274,8 @@ export async function PATCH(request, routeContext) {
               loanId: id,
               fromStatus: before.status.value,
               toStatus: nextStatus,
+              ledgerReversalPosted,
+              cancellationReason: nextStatus === 'CANCELLED' ? cleanLoanText(payload?.reason) || null : null,
               ...(payoutMethod
                 ? {
                     payoutPaymentMethodId: payoutMethod.id,
@@ -262,26 +316,9 @@ export async function DELETE(request, routeContext) {
       authorization.code
     )
 
-  const loan = await prisma.financeloan.findUnique({
-    where: { id },
-    select: { id: true, loan_number: true, repaid_amount: true, _count: { select: { repayments: true } } }
-  })
-
-  if (!loan) return errorResponse(dictionary.messages.notFound, 404, 'LOAN_NOT_FOUND')
-  if (toFiniteNumber(loan.repaid_amount) > 0 || loan._count.repayments > 0)
-    return errorResponse(dictionary.messages.deleteBlocked, 409, 'LOAN_HAS_REPAYMENTS')
-
-  await prisma.$transaction([
-    prisma.financeloan.delete({ where: { id } }),
-    prisma.auditlog.create({
-      data: {
-        user_id: authorization.session.user.id,
-        action: 'FINANCE_LOAN_DELETED',
-        module: 'FINANCE',
-        details: { loanId: id, loanNumber: loan.loan_number }
-      }
-    })
-  ])
-
-  return Response.json({ success: true, message: dictionary.messages.deleted })
+  return errorResponse(
+    dictionary.messages.hardDeleteDisabled || 'Loans cannot be deleted. Cancel the loan instead.',
+    409,
+    'LOAN_HARD_DELETE_DISABLED'
+  )
 }

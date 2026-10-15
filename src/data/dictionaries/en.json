@@ -4710,6 +4710,7 @@
       "repaymentStartDate": "Repayment Start Date",
       "interestRate": "Annual Interest Rate %",
       "tenureMonths": "Loan Months",
+      "fundingAccount": "Funds Received Into",
       "autoDeduct": "Auto-Deduct from Payslip"
     },
     "liabilityFields": {
@@ -4722,6 +4723,7 @@
       "repaymentStartDate": "First Payment",
       "interestRate": "Interest Rate %",
       "tenureMonths": "Months",
+      "fundingAccount": "Funds Received Into",
       "reason": "Notes"
     },
     "form": {
@@ -4841,6 +4843,8 @@
       "statusInvalid": "Select a valid loan status transition.",
       "repaymentBlocked": "This loan has no outstanding balance.",
       "deleteBlocked": "Loans with recorded repayments cannot be deleted.",
+      "hardDeleteDisabled": "Loans cannot be deleted. Cancel the loan instead.",
+      "paymentMethodRequired": "Select a cash wallet or bank account.",
       "operationFailed": "The loan operation could not be completed."
     }
   },

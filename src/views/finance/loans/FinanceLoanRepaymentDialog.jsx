@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 
+import MenuItem from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
 import { toast } from 'sonner'
 
@@ -9,8 +10,9 @@ import CustomTextField from '@core/components/mui/TextField'
 import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
 import { formatCurrency, toFiniteNumber } from '@/utils/formatCurrency'
 
-const FinanceLoanRepaymentDialog = ({ open, loan, locale, dictionary, onClose, onSaved }) => {
+const FinanceLoanRepaymentDialog = ({ open, loan, paymentMethods = [], locale, dictionary, onClose, onSaved }) => {
   const [amount, setAmount] = useState('')
+  const [paymentMethodId, setPaymentMethodId] = useState('')
   const [saving, setSaving] = useState(false)
   const remainingBalance = toFiniteNumber(loan?.remaining_balance)
   const enteredAmount = toFiniteNumber(amount)
@@ -23,22 +25,32 @@ const FinanceLoanRepaymentDialog = ({ open, loan, locale, dictionary, onClose, o
       : ''
 
   useEffect(() => {
-    if (open)
+    if (open) {
       setAmount(
         String(Math.min(toFiniteNumber(loan?.monthly_deduction), toFiniteNumber(loan?.remaining_balance)) || '')
       )
-  }, [loan, open])
+      setPaymentMethodId(paymentMethods.find(method => method.is_default)?.id || paymentMethods[0]?.id || '')
+    }
+  }, [loan, open, paymentMethods])
 
   const submit = async () => {
     if (toFiniteNumber(amount) <= 0) return toast.error(dictionary.validation.amountInvalid)
+    if (!paymentMethodId) return toast.error(dictionary.validation.required)
     if (overBalanceError) return
+
+    const paymentMethod = paymentMethods.find(method => method.id === paymentMethodId)
 
     setSaving(true)
 
     const response = await fetch(`/api/finance/loans/${loan.id}/repay`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ repayment_amount: amount, source: 'MANUAL', locale })
+        body: JSON.stringify({
+          repayment_amount: amount,
+          source: paymentMethod?.value === 'BANK_TRANSFER' ? 'MANUAL_BANK' : 'MANUAL_CASH',
+          payment_method_id: paymentMethodId,
+          locale
+        })
     })
 
     const result = await response.json()
@@ -63,7 +75,7 @@ const FinanceLoanRepaymentDialog = ({ open, loan, locale, dictionary, onClose, o
       locale={locale}
       color='success'
       loading={saving}
-      confirmDisabled={enteredAmount <= 0 || Boolean(overBalanceError)}
+      confirmDisabled={enteredAmount <= 0 || !paymentMethodId || Boolean(overBalanceError)}
       onConfirm={submit}
       onClose={onClose}
     >
@@ -86,6 +98,19 @@ const FinanceLoanRepaymentDialog = ({ open, loan, locale, dictionary, onClose, o
           helperText={overBalanceError}
           inputProps={{ min: 0.01, max: remainingBalance, step: '0.01' }}
         />
+        <CustomTextField
+          select
+          required
+          label={dictionary.detail.paymentMethod}
+          value={paymentMethodId}
+          onChange={event => setPaymentMethodId(event.target.value)}
+        >
+          {paymentMethods.map(method => (
+            <MenuItem key={method.id} value={method.id}>
+              {method.label}
+            </MenuItem>
+          ))}
+        </CustomTextField>
       </div>
     </ConfirmationDeleteModal>
   )

@@ -272,6 +272,7 @@ const FinanceLoansView = ({
       <FinanceLoanRepaymentDialog
         open={Boolean(repayTarget)}
         loan={repayTarget}
+        paymentMethods={data.options.paymentMethods}
         locale={locale}
         dictionary={dictionary}
         onClose={() => setRepayTarget(null)}

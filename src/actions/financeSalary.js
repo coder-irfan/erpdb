@@ -1619,13 +1619,63 @@ export const reverseSalaryPayment = async (salaryId, payload = {}) => {
 
       const repayments = await transaction.loanrepayment.findMany({
         where: { source: 'SALARY_DEDUCTION', reference_id: salary.id },
-        select: { id: true, loan_id: true, amount: true }
+        select: { id: true, loan_id: true, amount: true, loan: { select: { status: { select: { value: true } } } } }
       })
 
+      const activeLoanStatus = repayments.length
+        ? await transaction.option.findFirst({
+            where: { category: 'LOAN_STATUS', value: 'ACTIVE', is_active: true },
+            select: { id: true }
+          })
+        : null
+
       for (const repayment of repayments) {
+        const repaymentLedgerEntries = await transaction.generalledgerentry.findMany({
+          where: { loan_repayment_id: repayment.id },
+          select: {
+            loan_id: true,
+            account_code: true,
+            entry_type: true,
+            transaction_amount: true,
+            transaction_currency: true,
+            exchange_rate: true,
+            debit_base: true,
+            credit_base: true
+          }
+        })
+
+        if (repaymentLedgerEntries.length > 0) {
+          await transaction.generalledgerentry.createMany({
+            data: repaymentLedgerEntries.map(entry => ({
+              loan_id: entry.loan_id,
+              account_code: entry.account_code,
+              entry_type: entry.entry_type === 'DEBIT' ? 'CREDIT' : 'DEBIT',
+              transaction_amount: entry.transaction_amount,
+              transaction_currency: entry.transaction_currency,
+              exchange_rate: entry.exchange_rate,
+              debit_base: entry.credit_base,
+              credit_base: entry.debit_base,
+              entry_date: new Date(),
+              description: `Payroll loan recovery reversal for ${salary.timesheet_month}: ${reason}`,
+              posted_by_user_id: context.session.user.id
+            }))
+          })
+
+          await transaction.generalledgerentry.updateMany({
+            where: { loan_repayment_id: repayment.id },
+            data: { loan_repayment_id: null }
+          })
+        }
+
         await transaction.financeloan.update({
           where: { id: repayment.loan_id },
-          data: { repaid_amount: { decrement: repayment.amount }, remaining_balance: { increment: repayment.amount } }
+          data: {
+            repaid_amount: { decrement: repayment.amount },
+            remaining_balance: { increment: repayment.amount },
+            ...(['PAID_OFF', 'REPAID'].includes(repayment.loan.status.value) && activeLoanStatus
+              ? { status_id: activeLoanStatus.id }
+              : {})
+          }
         })
         await transaction.loanrepayment.delete({ where: { id: repayment.id } })
       }

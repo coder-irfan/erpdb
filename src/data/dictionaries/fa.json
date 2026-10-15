@@ -4693,6 +4693,7 @@
       "repaymentStartDate": "تاریخ شروع بازپرداخت",
       "interestRate": "نرخ سود سالانه %",
       "tenureMonths": "ماه‌های قرضه",
+      "fundingAccount": "حساب دریافت پول",
       "autoDeduct": "کسر خودکار از فیش معاش"
     },
     "liabilityFields": {
@@ -4705,6 +4706,7 @@
       "repaymentStartDate": "اولین پرداخت",
       "interestRate": "نرخ سود %",
       "tenureMonths": "ماه‌ها",
+      "fundingAccount": "حساب دریافت پول",
       "reason": "یادداشت"
     },
     "form": {
@@ -4824,6 +4826,8 @@
       "statusInvalid": "یک تغییر وضعیت معتبر برای قرضه انتخاب کنید.",
       "repaymentBlocked": "این قرضه مانده ندارد.",
       "deleteBlocked": "قرضه دارای بازپرداخت قابل حذف نیست.",
+      "hardDeleteDisabled": "قرضه حذف نمی‌شود. به‌جای آن آن را لغو کنید.",
+      "paymentMethodRequired": "صندوق نقدی یا حساب بانکی را انتخاب کنید.",
       "operationFailed": "عملیات قرضه تکمیل نشد."
     }
   },
