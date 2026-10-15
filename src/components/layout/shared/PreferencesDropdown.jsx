@@ -112,7 +112,7 @@ const PreferencesDropdown = () => {
                     ))}
                   </div>
                   <Divider className='my-2' />
-                  <MenuItem className='min-h-11 rounded-md gap-3 px-3' onClick={handleLayoutToggle}>
+                  <MenuItem className='hidden min-h-11 rounded-md gap-3 px-3 lg:flex' onClick={handleLayoutToggle}>
                     <i className={layout === 'topbar' ? 'tabler-layout-sidebar-left-expand' : 'tabler-layout-navbar-expand'} />
                     {layout === 'topbar' ? labels.useSidebarNavigation : labels.useTopNavigation}
                   </MenuItem>

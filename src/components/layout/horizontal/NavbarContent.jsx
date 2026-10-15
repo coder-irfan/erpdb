@@ -30,7 +30,7 @@ const NavbarContent = ({ dictionary }) => {
       <div className='topbar-utility-bar'>
         <NavToggle />
         <div className='flex items-center gap-3'>
-          <Link className='flex' href={getLocalizedUrl('/dashboard', locale)}>
+          <Link className='hidden lg:flex' href={getLocalizedUrl('/dashboard', locale)}>
             <Logo className='mobile-header-logo' />
           </Link>
           <GuideButton />
