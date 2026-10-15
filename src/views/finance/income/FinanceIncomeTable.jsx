@@ -14,7 +14,7 @@ import { useCurrency } from '@/contexts/CurrencyContext'
 
 import tableStyles from '@core/styles/table.module.css'
 
-const STATUS_COLORS = { PAID: 'success', PARTIAL: 'warning', PENDING: 'error' }
+const STATUS_COLORS = { PAID: 'success', PARTIAL: 'warning', PENDING: 'error', REVERSED: 'secondary' }
 const PALETTE_COLORS = new Set(['primary', 'secondary', 'success', 'error', 'info', 'warning'])
 
 const typeChipProps = option => {
@@ -42,6 +42,7 @@ const FinanceIncomeTable = ({
   canCreate,
   canUpdate,
   canMarkPaid,
+  canReverse,
   canDelete,
   canPrint,
   onPageChange,
@@ -50,26 +51,37 @@ const FinanceIncomeTable = ({
   onPrint,
   onEdit,
   onMarkPaid,
+  onReverse,
   onDelete,
   onAdd
 }) => {
   const { formatCurrency } = useCurrency()
 
-  const renderActions = income => (
+  const renderActions = income => {
+    const posted = ['PAID', 'PARTIAL'].includes(income.status)
+    const immutable = posted || income.is_reversal || income.status === 'REVERSED'
+
+    return (
     <EntityActionsMenu
       moreActionsLabel={dictionary.table.actions}
       actions={[
         { label: dictionary.actions.view, icon: 'tabler-eye', onClick: () => onView(income) },
         canPrint && { label: dictionary.actions.printReceipt, icon: 'tabler-printer', onClick: () => onPrint(income) },
-        canUpdate && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => onEdit(income) },
+        canUpdate && !immutable && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => onEdit(income) },
         canMarkPaid &&
-          income.status !== 'PAID' && {
+          !immutable && {
             label: dictionary.actions.markPaid,
             icon: 'tabler-circle-check',
             disabled: busyId === income.id,
             onClick: () => onMarkPaid(income)
           },
-        canDelete && {
+        canReverse && posted && !income.reversal && {
+          label: dictionary.actions.reverse,
+          icon: 'tabler-arrow-back-up',
+          color: 'error',
+          onClick: () => onReverse(income)
+        },
+        canDelete && !immutable && {
           label: dictionary.actions.delete,
           icon: 'tabler-trash',
           color: 'error',
@@ -77,7 +89,8 @@ const FinanceIncomeTable = ({
         }
       ]}
     />
-  )
+    )
+  }
 
   return (
     <>

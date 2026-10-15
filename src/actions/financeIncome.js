@@ -16,12 +16,11 @@ import { deriveReceivableStatus, isOverdue } from '@/libs/financialStatuses'
 import { InvoiceSettlementError, settlementTransactionOptions, syncInvoiceSettlement } from '@/libs/invoiceSettlement'
 import { prisma } from '@/libs/prisma'
 import { serializeData } from '@/libs/serialize'
-import { createFinanceIncomeSchema } from '@/schemas/financeIncome'
+import { createFinanceIncomeSchema, reverseFinanceIncomeSchema } from '@/schemas/financeIncome'
 import { toUtcDateOnly } from '@/utils/contractDuration'
 import {
   SYSTEM_BASE_CURRENCY,
   convertToBaseCurrency,
-  effectiveAfnExchangeRate,
   normalizeToAfn,
   roundMoney,
   subtractMoney,
@@ -34,12 +33,10 @@ const CREATE_PERMISSIONS = ['finance_income:create']
 const UPDATE_PERMISSIONS = ['finance_income:update']
 const MARK_PAID_PERMISSIONS = ['finance_income:mark_paid']
 const DELETE_PERMISSIONS = ['finance_income:delete']
+const REVERSE_PERMISSIONS = ['finance_income:reverse']
 const DEFAULT_PAGE_SIZE = 10
 const MAX_PAGE_SIZE = 100
 const STATUSES = new Set(STATUS_GROUPS.FINANCE_INCOME)
-
-const POSTED_INCOME_LOCKED_MESSAGE =
-  'A posted income receipt cannot be changed or deleted without an explicit accounting reversal.'
 
 const optionSelect = {
   id: true,
@@ -126,12 +123,17 @@ const incomeSelect = {
   updated_at: true,
   amount_base: true,
   currency: true,
+  reversal_of_id: true,
+  reversal_reason: true,
+  is_reversal: true,
   client: { select: clientSelect },
   project: { select: projectSelect },
   contract: { select: contractSelect },
   invoice: { select: invoiceSelect },
   received_by: { select: staffSelect },
-  payment_method: { select: optionSelect }
+  payment_method: { select: optionSelect },
+  reversal: { select: { id: true, receipt_voucher_number: true } },
+  reversal_of: { select: { id: true, receipt_voucher_number: true } }
 }
 
 const normalizeLocale = locale => (i18n.locales.includes(locale) ? locale : i18n.defaultLocale)
@@ -241,6 +243,9 @@ const derivePaymentValues = (totalAmount, paidAmount) => {
 const buildReceiptVoucherNumber = () =>
   `RCT-${new Date().getUTCFullYear()}-${randomUUID().replaceAll('-', '').slice(-8).toUpperCase()}`
 
+const buildRefundVoucherNumber = () =>
+  `RFD-${new Date().getUTCFullYear()}-${randomUUID().replaceAll('-', '').slice(-8).toUpperCase()}`
+
 const prepareIncomeData = async (values, translations, actorUserId, currentIncome = null) => {
   const ids = {
     client: normalizeId(values.client_id),
@@ -252,7 +257,7 @@ const prepareIncomeData = async (values, translations, actorUserId, currentIncom
     incomeType: normalizeId(values.income_type_id)
   }
 
-  const [client, selectedProject, contract, invoice, receiver, paymentMethod, incomeType, setup] = await Promise.all([
+  const [client, selectedProject, contract, invoice, receiver, paymentMethod, incomeType] = await Promise.all([
     ids.client ? prisma.crmclient.findUnique({ where: { id: ids.client }, select: { id: true } }) : null,
     ids.project
       ? prisma.project.findUnique({
@@ -294,8 +299,7 @@ const prepareIncomeData = async (values, translations, actorUserId, currentIncom
     prisma.option.findFirst({
       where: { id: ids.incomeType, category: 'INCOME_TYPE' },
       select: { id: true, is_active: true }
-    }),
-    getCompanySetupRecord()
+    })
   ])
 
   if (
@@ -336,29 +340,34 @@ const prepareIncomeData = async (values, translations, actorUserId, currentIncom
   if (
     uniqueClientIds.size > 1 ||
     (invoice && ids.contract && invoice.contract_id !== ids.contract) ||
-    (invoice && project?.contract_id !== invoice.contract_id)
+    (invoice && project && project.contract_id !== invoice.contract_id)
   ) {
     return { success: false, error: translations.validation.invalidRelation }
   }
 
   const enteredTotalAmount = toFiniteNumber(values.total_amount)
 
-  const totalAmount = invoice
-    ? currentIncome?.invoice_id === invoice.id
-      ? toFiniteNumber(currentIncome.total_amount)
-      : toFiniteNumber(invoice.remaining_balance) > 0
-        ? toFiniteNumber(invoice.remaining_balance)
-        : toFiniteNumber(invoice.amount)
-    : enteredTotalAmount
-
   const paidAmount = toFiniteNumber(values.paid_amount)
   const exchangeRate = toFiniteNumber(values.exchange_rate)
+
+  if (paidAmount - enteredTotalAmount > 0.005) {
+    return { success: false, error: translations.validation.paidExceedsTotal }
+  }
+
+  if (invoice && paidAmount - toFiniteNumber(invoice.remaining_balance) > 0.005) {
+    return { success: false, error: translations.validation.paidExceedsInvoiceBalance }
+  }
+
+  // Each linked invoice collection is its own immutable receipt. This lets a
+  // user collect an invoice in several payments while the invoice keeps the
+  // overall remaining balance.
+  const totalAmount = invoice ? paidAmount : enteredTotalAmount
 
   if (totalAmount <= 0 || exchangeRate <= 0 || paidAmount < 0 || paidAmount - totalAmount > 0.005) {
     return { success: false, error: translations.validation.positiveInvalid }
   }
 
-  if (invoice && (paidAmount <= 0 || (invoice.status.value === 'PAID' && currentIncome?.invoice_id !== invoice.id))) {
+  if (invoice && (paidAmount <= 0 || invoice.status.value === 'PAID')) {
     return { success: false, error: translations.validation.positiveInvalid }
   }
 
@@ -378,9 +387,7 @@ const prepareIncomeData = async (values, translations, actorUserId, currentIncom
     ? toFiniteNumber(currentIncome.exchange_rate)
     : invoice
       ? toFiniteNumber(invoice.exchange_rate)
-      : isPosted
-        ? effectiveAfnExchangeRate(settledCurrency, setup.usd_afn_exchange_rate)
-        : exchangeRate
+      : exchangeRate
 
   const amountBase = normalizeToAfn(totalAmount, settledCurrency, settledExchangeRate)
   const reminderDate = paymentValues.remaining > 0.005 && values.remind_date ? toUtcDateOnly(values.remind_date) : null
@@ -415,7 +422,7 @@ const prepareIncomeData = async (values, translations, actorUserId, currentIncom
       status: paymentValues.status,
       currency: settledCurrency,
       exchange_rate: new Prisma.Decimal(settledExchangeRate),
-      fx_snapshot_at: currentIncome?.fx_snapshot_at || new Date(),
+      fx_snapshot_at: isPosted ? currentIncome?.fx_snapshot_at || new Date() : null,
       amount_base: new Prisma.Decimal(amountBase),
       pay_details: values.pay_details || null,
       remind_date: reminderDate
@@ -716,14 +723,15 @@ export const updateFinanceIncome = async (id, payload = {}) => {
         paid_amount: true,
         currency: true,
         exchange_rate: true,
-        fx_snapshot_at: true
+        fx_snapshot_at: true,
+        is_reversal: true
       }
     })
 
     if (!current) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
 
-    if (toFiniteNumber(current.paid_amount) > 0.005 || ['PAID', 'PARTIAL'].includes(current.status)) {
-      return { success: false, code: 'POSTED_INCOME_LOCKED', error: POSTED_INCOME_LOCKED_MESSAGE }
+    if (current.is_reversal || toFiniteNumber(current.paid_amount) > 0.005 || ['PAID', 'PARTIAL', 'REVERSED'].includes(current.status)) {
+      return { success: false, code: 'POSTED_INCOME_LOCKED', error: context.translations.messages.postedLocked }
     }
 
     const prepared = await prepareIncomeData(validation.output, context.translations, context.session.user.id, current)
@@ -769,8 +777,7 @@ export const markFinanceIncomePaid = async (id, payload = {}) => {
   const incomeId = normalizeId(id)
 
   try {
-    const [income, setup] = await Promise.all([
-      prisma.financeincome.findUnique({
+    const income = await prisma.financeincome.findUnique({
         where: { id: incomeId },
         select: {
           id: true,
@@ -784,6 +791,7 @@ export const markFinanceIncomePaid = async (id, payload = {}) => {
           currency: true,
           exchange_rate: true,
           fx_snapshot_at: true,
+          is_reversal: true,
           invoice: {
             select: {
               id: true,
@@ -795,14 +803,20 @@ export const markFinanceIncomePaid = async (id, payload = {}) => {
             }
           }
         }
-      }),
-      getCompanySetupRecord()
-    ])
+      })
 
     if (!income) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
 
+    if (income.is_reversal) {
+      return { success: false, code: 'POSTED_INCOME_LOCKED', error: context.translations.messages.postedLocked }
+    }
+
     if (income.status === 'PAID' || toFiniteNumber(income.paid_amount) >= toFiniteNumber(income.total_amount) - 0.005) {
       return { success: true, message: context.translations.messages.markedPaid }
+    }
+
+    if (['PARTIAL', 'REVERSED'].includes(income.status)) {
+      return { success: false, code: 'POSTED_INCOME_LOCKED', error: context.translations.messages.postedLocked }
     }
 
     const paymentDate = income.payment_date ? toUtcDateOnly(income.payment_date) : null
@@ -824,9 +838,7 @@ export const markFinanceIncomePaid = async (id, payload = {}) => {
 
     const executionTimestamp = new Date()
 
-    const snapshotRate = income.fx_snapshot_at
-      ? toFiniteNumber(income.exchange_rate)
-      : effectiveAfnExchangeRate(income.currency, setup.usd_afn_exchange_rate)
+    const snapshotRate = toFiniteNumber(income.exchange_rate)
 
     const amountBase = normalizeToAfn(income.total_amount, income.currency, snapshotRate)
 
@@ -875,6 +887,125 @@ export const markFinanceIncomePaid = async (id, payload = {}) => {
   }
 }
 
+export const reverseFinanceIncome = async (id, payload = {}) => {
+  const context = await getContext(payload, REVERSE_PERMISSIONS)
+
+  if (!context.authorized) return { success: false, code: context.code, error: context.error }
+
+  const incomeId = normalizeId(id)
+  const validation = safeParse(reverseFinanceIncomeSchema(context.translations.validation), { reason: payload?.reason ?? '' })
+
+  if (!incomeId || !validation.success) {
+    return {
+      success: false,
+      code: 'VALIDATION_ERROR',
+      error: validation.issues?.[0]?.message || context.translations.messages.notFound
+    }
+  }
+
+  try {
+    const reversed = await prisma.$transaction(async transaction => {
+      const income = await transaction.financeincome.findUnique({
+        where: { id: incomeId },
+        select: {
+          id: true,
+          receipt_voucher_number: true,
+          invoice_id: true,
+          payment_method_id: true,
+          client_id: true,
+          contract_id: true,
+          project_id: true,
+          received_by_id: true,
+          name: true,
+          notes: true,
+          pay_details: true,
+          income_type_id: true,
+          paid_amount: true,
+          currency: true,
+          exchange_rate: true,
+          status: true,
+          is_reversal: true,
+          reversal: { select: { id: true } }
+        }
+      })
+
+      if (!income) throw new Error('NOT_FOUND')
+
+      if (income.is_reversal || income.reversal || !['PAID', 'PARTIAL'].includes(income.status) || toFiniteNumber(income.paid_amount) <= 0.005) {
+        throw new Error('NOT_REVERSIBLE')
+      }
+
+      const paidAmount = toFiniteNumber(income.paid_amount)
+      const amountBase = normalizeToAfn(paidAmount, income.currency, income.exchange_rate)
+      const paymentDate = toUtcDateOnly(new Date())
+
+      const refund = await transaction.financeincome.create({
+        data: {
+          receipt_voucher_number: buildRefundVoucherNumber(),
+          reversal_of_id: income.id,
+          reversal_reason: validation.output.reason,
+          is_reversal: true,
+          invoice_id: income.invoice_id,
+          payment_method_id: income.payment_method_id,
+          payment_date: paymentDate,
+          notes: income.notes,
+          client_id: income.client_id,
+          contract_id: income.contract_id,
+          project_id: income.project_id,
+          received_by_id: income.received_by_id,
+          status: 'REVERSED',
+          name: `Refund / reversal: ${income.name}`,
+          pay_details: income.pay_details,
+          income_type_id: income.income_type_id,
+          total_amount: new Prisma.Decimal(-paidAmount),
+          paid_amount: new Prisma.Decimal(-paidAmount),
+          remind_amount: new Prisma.Decimal(0),
+          exchange_rate: income.exchange_rate,
+          fx_snapshot_at: new Date(),
+          amount_base: new Prisma.Decimal(-amountBase),
+          currency: income.currency
+        },
+        select: { id: true, receipt_voucher_number: true }
+      })
+
+      const settlement = income.invoice_id ? await syncInvoiceSettlement(transaction, income.invoice_id) : null
+
+      await transaction.auditlog.create({
+        data: {
+          user_id: context.session.user.id,
+          action: 'FINANCE_INCOME_REVERSED',
+          module: 'FINANCE',
+          details: {
+            incomeId: income.id,
+            reversalId: refund.id,
+            receiptVoucherNumber: income.receipt_voucher_number,
+            refundedAmount: paidAmount.toFixed(2),
+            currency: income.currency,
+            reason: validation.output.reason,
+            invoiceId: income.invoice_id,
+            invoiceStatus: settlement?.status.value || null
+          }
+        }
+      })
+
+      return refund
+    }, settlementTransactionOptions)
+
+    revalidateIncomePages()
+
+    return { success: true, data: reversed, message: context.translations.messages.reversed }
+  } catch (error) {
+    if (error instanceof InvoiceSettlementError) return { success: false, code: error.code, error: error.message }
+    if (error.message === 'NOT_FOUND') return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
+
+    if (error.message === 'NOT_REVERSIBLE') {
+      return { success: false, code: 'NOT_REVERSIBLE', error: context.translations.messages.alreadyReversed }
+    }
+
+    return { success: false, code: 'INCOME_REVERSAL_FAILED', error: context.translations.messages.operationFailed }
+  }
+}
+
 export const deleteFinanceIncome = async (id, payload = {}) => {
   const context = await getContext(payload, DELETE_PERMISSIONS)
 
@@ -892,14 +1023,15 @@ export const deleteFinanceIncome = async (id, payload = {}) => {
         status: true,
         paid_amount: true,
         total_amount: true,
-        currency: true
+        currency: true,
+        is_reversal: true
       }
     })
 
     if (!income) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
 
-    if (toFiniteNumber(income.paid_amount) > 0.005 || ['PAID', 'PARTIAL'].includes(income.status)) {
-      return { success: false, code: 'ACCOUNTING_REVERSAL_REQUIRED', error: POSTED_INCOME_LOCKED_MESSAGE }
+    if (income.is_reversal || toFiniteNumber(income.paid_amount) > 0.005 || ['PAID', 'PARTIAL', 'REVERSED'].includes(income.status)) {
+      return { success: false, code: 'ACCOUNTING_REVERSAL_REQUIRED', error: context.translations.messages.postedLocked }
     }
 
     await prisma.$transaction(async transaction => {

@@ -583,7 +583,7 @@ export const getInvoices = async (payload = {}) => {
         prisma.financeincome.aggregate({
           where: {
             invoice_id: { not: null },
-            status: 'PAID',
+            status: { in: ['PAID', 'PARTIAL', 'REVERSED'] },
             invoice: {
               is: {
                 ...summaryTypeWhere,

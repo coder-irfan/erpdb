@@ -397,6 +397,9 @@ export const permissionRegistry = [
   permission('finance_income:mark_paid', 'Finance', 'Income', 'Mark income records as received', {
     impliedBy: ['finance_income:write', 'finance:write']
   }),
+  permission('finance_income:reverse', 'Finance', 'Income', 'Reverse or refund a posted income receipt', {
+    impliedBy: ['finance_income:write', 'finance:write']
+  }),
   permission('finance_income:delete', 'Finance', 'Income', 'Delete eligible income records', {
     impliedBy: ['finance:delete']
   }),

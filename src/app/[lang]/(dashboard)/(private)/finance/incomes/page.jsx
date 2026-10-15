@@ -18,6 +18,7 @@ const IncomesPage = async props => {
       canCreate={hasAnyPermission(session, ['finance_income:create'])}
       canUpdate={hasAnyPermission(session, ['finance_income:update'])}
       canMarkPaid={hasAnyPermission(session, ['finance_income:mark_paid'])}
+      canReverse={hasAnyPermission(session, ['finance_income:reverse'])}
       canDelete={hasAnyPermission(session, ['finance_income:delete'])}
       canPrint={hasAnyPermission(session, ['finance_income:print'])}
       setup={serializeData(setup)}

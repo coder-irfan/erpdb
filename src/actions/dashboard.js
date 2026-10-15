@@ -62,7 +62,7 @@ const growth = (current, previous) => {
 const paidBase = row => {
   const total = toNumber(row.total_amount)
 
-  return total > 0 ? toNumber(row.amount_base) * Math.min(1, Math.max(0, toNumber(row.paid_amount) / total)) : 0
+  return total !== 0 ? toNumber(row.amount_base) * (toNumber(row.paid_amount) / total) : 0
 }
 
 const outstandingBase = row => {
@@ -157,7 +157,7 @@ const loadFinanceAnalytics = async ({ range, locale }) => {
 
   const [income, receivables, expenses, previousIncome, previousExpenses] = await Promise.all([
     prisma.financeincome.findMany({
-      where: { payment_date: rangeWindow(range), paid_amount: { gt: 0 } },
+      where: { payment_date: rangeWindow(range), paid_amount: { not: 0 } },
       select: incomeSelect
     }),
     prisma.financeincome.findMany({ where: { created_at: rangeWindow(range) }, select: receivableSelect }),
@@ -167,7 +167,7 @@ const loadFinanceAnalytics = async ({ range, locale }) => {
     }),
     range.previousStart
       ? prisma.financeincome.findMany({
-          where: { payment_date: previousRangeWindow(range), paid_amount: { gt: 0 } },
+          where: { payment_date: previousRangeWindow(range), paid_amount: { not: 0 } },
           select: incomeSelect
         })
       : [],

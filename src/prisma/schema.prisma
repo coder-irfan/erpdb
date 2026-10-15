@@ -415,6 +415,7 @@ model generalledgerentry {
 model financeincome {
   id                     String           @id @default(cuid())
   receipt_voucher_number String?          @unique(map: "FinanceIncome_receipt_voucher_number_key")
+  reversal_of_id         String?          @unique(map: "FinanceIncome_reversal_of_id_key")
   invoice_id             String?
   payment_method_id      String?
   payment_date           DateTime?
@@ -437,6 +438,8 @@ model financeincome {
   updated_at             DateTime         @updatedAt
   amount_base            Decimal          @default(0.00) @db.Decimal(14, 2)
   currency               String           @default("AFN")
+  reversal_reason        String?          @db.Text
+  is_reversal            Boolean          @default(false)
   client                 crmclient?       @relation(fields: [client_id], references: [id], map: "FinanceIncome_client_id_fkey")
   contract               contract?        @relation(fields: [contract_id], references: [id], map: "FinanceIncome_contract_id_fkey")
   income_type            option           @relation(fields: [income_type_id], references: [id], map: "FinanceIncome_income_type_id_fkey")
@@ -444,6 +447,8 @@ model financeincome {
   received_by            hrmstaff?        @relation(fields: [received_by_id], references: [id], map: "FinanceIncome_received_by_id_fkey")
   invoice                contractinvoice? @relation(fields: [invoice_id], references: [id], onDelete: SetNull, map: "FinanceIncome_invoice_id_fkey")
   payment_method         option?          @relation("financeincome_payment_method_idTooption", fields: [payment_method_id], references: [id], onDelete: SetNull, map: "FinanceIncome_payment_method_id_fkey")
+  reversal_of            financeincome?   @relation("financeincome_reversal", fields: [reversal_of_id], references: [id], onDelete: Restrict, map: "FinanceIncome_reversal_of_id_fkey")
+  reversal               financeincome?   @relation("financeincome_reversal")
 
   @@index([client_id])
   @@index([contract_id])
@@ -453,6 +458,7 @@ model financeincome {
   @@index([payment_method_id])
   @@index([project_id])
   @@index([received_by_id])
+  @@index([is_reversal])
 }
 
 model financeloan {

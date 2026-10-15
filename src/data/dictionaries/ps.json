@@ -2931,6 +2931,7 @@
       "finance:write": "مالي ریکارډونه جوړول او تازه کول",
       "finance:delete": "مالي ریکارډونه ړنګول",
       "finance_income:read": "عايدات کتل",
+      "finance_income:reverse": "ثبت شوی عاید بېرته ګرځول یا بیرته ورکول",
       "finance_expense:read": "لګښتونه کتل",
       "finance_salary:read": "معاشونه کتل",
       "finance_loan:read": "پورونه کتل",

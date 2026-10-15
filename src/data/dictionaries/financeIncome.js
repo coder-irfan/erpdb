@@ -36,6 +36,7 @@ const translations = {
       edit: 'Edit Income',
       printReceipt: 'Print Receipt',
       markPaid: 'Mark Fully Paid',
+      reverse: 'Refund / Reverse',
       delete: 'Delete Record',
       cancel: 'Cancel',
       create: 'Create Income',
@@ -71,6 +72,7 @@ const translations = {
       notes: 'Notes',
       paymentDetails: 'Payment Details',
       reminderDate: 'Reminder Date',
+      reversalReason: 'Reason for refund',
       baseAmount: 'Base Amount',
       totalUsd: 'USD Equivalent',
       status: 'Status'
@@ -102,7 +104,7 @@ const translations = {
       createdAt: 'Created',
       updatedAt: 'Last Updated'
     },
-    status: { PAID: 'Paid', PARTIAL: 'Partial', PENDING: 'Pending' },
+    status: { PAID: 'Paid', PARTIAL: 'Partial', PENDING: 'Pending', REVERSED: 'Reversed' },
     common: {
       notAvailable: '—',
       unassigned: 'Unassigned',
@@ -119,6 +121,9 @@ const translations = {
       title: 'Delete income record',
       description: 'Delete {name}? This financial record cannot be recovered.'
     },
+    reversal: {
+      description: 'This creates a refund record. The original receipt stays in the history.'
+    },
     validation: {
       required: 'This field is required.',
       nameTooLong: 'Name must not exceed 191 characters.',
@@ -129,6 +134,9 @@ const translations = {
       invalidRelation: 'One or more selected linked records are invalid or inconsistent.',
       invoiceRequired: 'Select an invoice for this income category.',
       invoiceRelationsRequired: 'The selected invoice must be linked to a client, contract, and project.'
+      ,
+      paidExceedsTotal: 'Paid amount cannot exceed total amount.',
+      paidExceedsInvoiceBalance: 'Paid amount cannot exceed the remaining invoice balance.'
     },
     messages: {
       unauthenticated: 'Authentication is required.',
@@ -141,6 +149,10 @@ const translations = {
       updated: 'Income record updated successfully.',
       deleted: 'Income record deleted successfully.',
       markedPaid: 'Income marked as fully paid.',
+      formInvalid: 'Please fix the highlighted fields.',
+      reversed: 'Income receipt was reversed.',
+      alreadyReversed: 'This receipt cannot be reversed again.',
+      postedLocked: 'Posted income cannot be changed or deleted. Use Refund / Reverse instead.',
       operationFailed: 'The income operation could not be completed.',
       invoiceInUse: 'The selected invoice is already linked to another income record.'
     },
@@ -175,6 +187,23 @@ const translations = {
       downloadPdf: 'Download PDF'
     }
   }
+}
+
+const mergeDictionary = (base, localized) => {
+  if (!localized) return base
+
+  return Object.fromEntries(
+    Object.keys({ ...base, ...localized }).map(key => {
+      const baseValue = base[key]
+      const localizedValue = localized[key]
+
+      if (baseValue && localizedValue && typeof baseValue === 'object' && typeof localizedValue === 'object') {
+        return [key, mergeDictionary(baseValue, localizedValue)]
+      }
+
+      return [key, localizedValue ?? baseValue]
+    })
+  )
 }
 
 translations.fa = {
@@ -272,4 +301,42 @@ translations.ps = {
   }
 }
 
-export const getFinanceIncomeDictionary = locale => translations[locale] || translations.en
+Object.assign(translations.fa, {
+  actions: { ...translations.fa.actions, reverse: 'برگشت / بازپرداخت' },
+  fields: { ...translations.fa.fields, reversalReason: 'دلیل بازپرداخت' },
+  status: { ...translations.fa.status, REVERSED: 'برگشت شده' },
+  reversal: { description: 'یک ثبت بازپرداخت ایجاد می‌شود. رسید اصلی در سابقه باقی می‌ماند.' },
+  validation: {
+    ...translations.fa.validation,
+    paidExceedsTotal: 'مبلغ پرداخت‌شده نمی‌تواند بیشتر از مبلغ مجموعی باشد.',
+    paidExceedsInvoiceBalance: 'مبلغ پرداخت‌شده نمی‌تواند بیشتر از باقی‌مانده صورت‌حساب باشد.'
+  },
+  messages: {
+    ...translations.fa.messages,
+    formInvalid: 'لطفاً خانه‌های مشخص‌شده را اصلاح کنید.',
+    reversed: 'رسید عاید برگشت شد.',
+    alreadyReversed: 'این رسید دوباره برگشت داده نمی‌شود.',
+    postedLocked: 'عاید ثبت‌شده قابل تغییر یا حذف نیست. از برگشت / بازپرداخت استفاده کنید.'
+  }
+})
+
+Object.assign(translations.ps, {
+  actions: { ...translations.ps.actions, reverse: 'بېرته ګرځول / بیرته ورکول' },
+  fields: { ...translations.ps.fields, reversalReason: 'د بیرته ورکولو دلیل' },
+  status: { ...translations.ps.status, REVERSED: 'بېرته ګرځول شوی' },
+  reversal: { description: 'د بیرته ورکولو ثبت جوړېږي. اصلي رسید په سابقه کې پاتې کېږي.' },
+  validation: {
+    ...translations.ps.validation,
+    paidExceedsTotal: 'ورکړل شوې اندازه له ټولې اندازې زیاته نه شي کېدای.',
+    paidExceedsInvoiceBalance: 'ورکړل شوې اندازه له پاتې بلانس زیاته نه شي کېدای.'
+  },
+  messages: {
+    ...translations.ps.messages,
+    formInvalid: 'مهرباني وکړئ نښه شوې برخې سمې کړئ.',
+    reversed: 'د عاید رسید بېرته وګرځول شو.',
+    alreadyReversed: 'دا رسید بیا نه شي بېرته ګرځېدلی.',
+    postedLocked: 'ثبت شوی عاید بدلېدلی یا حذف کېدلی نه شي. د بېرته ګرځولو / بیرته ورکولو کار وکاروئ.'
+  }
+})
+
+export const getFinanceIncomeDictionary = locale => mergeDictionary(translations.en, translations[locale] || {})

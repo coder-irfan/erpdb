@@ -2931,6 +2931,7 @@
       "finance:write": "ایجاد و به‌روزرسانی رکوردهای مالی",
       "finance:delete": "حذف رکوردهای مالی",
       "finance_income:read": "مشاهده عواید",
+      "finance_income:reverse": "برگشت یا بازپرداخت عاید ثبت‌شده",
       "finance_expense:read": "مشاهده مصارف",
       "finance_salary:read": "مشاهده معاش‌ها",
       "finance_loan:read": "مشاهده قرضه‌ها",

@@ -33,3 +33,15 @@ export const createFinanceIncomeSchema = customMessages => {
     remind_date: optional(union([literal(''), pipe(string(), trim(), regex(DATE_PATTERN, messages.dateInvalid))]), '')
   })
 }
+
+export const reverseFinanceIncomeSchema = customMessages => {
+  const messages = {
+    required: 'This field is required.',
+    detailsTooLong: 'Payment details must not exceed 2,000 characters.',
+    ...customMessages
+  }
+
+  return object({
+    reason: pipe(string(messages.required), trim(), nonEmpty(messages.required), maxLength(2000, messages.detailsTooLong))
+  })
+}

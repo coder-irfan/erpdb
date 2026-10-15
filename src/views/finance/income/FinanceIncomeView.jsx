@@ -22,6 +22,7 @@ import TableFiltersPopover from '@/components/table/TableFiltersPopover'
 import FinanceIncomeDetailModal from './FinanceIncomeDetailModal'
 import FinanceIncomeFormDrawer from './FinanceIncomeFormDrawer'
 import FinanceIncomePrintModal from './FinanceIncomePrintModal'
+import FinanceIncomeReversalDialog from './FinanceIncomeReversalDialog'
 import FinanceIncomeStatsCards from './FinanceIncomeStatsCards'
 import FinanceIncomeTable from './FinanceIncomeTable'
 
@@ -45,7 +46,7 @@ const EMPTY_OPTIONS = {
   exchangeRate: '65.0000'
 }
 
-const FinanceIncomeView = ({ locale, dictionary, canCreate, canUpdate, canMarkPaid, canDelete, canPrint, setup }) => {
+const FinanceIncomeView = ({ locale, dictionary, canCreate, canUpdate, canMarkPaid, canReverse, canDelete, canPrint, setup }) => {
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const [clientId, setClientId] = useState('')
@@ -65,6 +66,7 @@ const FinanceIncomeView = ({ locale, dictionary, canCreate, canUpdate, canMarkPa
   const [deleting, setDeleting] = useState(false)
   const [busyId, setBusyId] = useState(null)
   const [printTarget, setPrintTarget] = useState(null)
+  const [reversalTarget, setReversalTarget] = useState(null)
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -283,6 +285,7 @@ const FinanceIncomeView = ({ locale, dictionary, canCreate, canUpdate, canMarkPa
           canCreate={canCreate}
           canUpdate={canUpdate}
           canMarkPaid={canMarkPaid}
+          canReverse={canReverse}
           canDelete={canDelete}
           canPrint={canPrint}
           onPageChange={(_, value) => setPage(value)}
@@ -294,6 +297,7 @@ const FinanceIncomeView = ({ locale, dictionary, canCreate, canUpdate, canMarkPa
           onPrint={setPrintTarget}
           onEdit={openEdit}
           onMarkPaid={markPaid}
+          onReverse={setReversalTarget}
           onDelete={setDeleteTarget}
           onAdd={openCreate}
         />
@@ -329,6 +333,14 @@ const FinanceIncomeView = ({ locale, dictionary, canCreate, canUpdate, canMarkPa
         locale={locale}
         dictionary={dictionary}
         onClose={() => setPrintTarget(null)}
+      />
+      <FinanceIncomeReversalDialog
+        open={Boolean(reversalTarget)}
+        income={reversalTarget}
+        locale={locale}
+        dictionary={dictionary}
+        onClose={() => setReversalTarget(null)}
+        onSaved={refresh}
       />
       <ConfirmationDeleteModal
         open={Boolean(deleteTarget)}

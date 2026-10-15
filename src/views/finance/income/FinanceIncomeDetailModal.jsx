@@ -21,7 +21,7 @@ import { formatDisplayDate } from '@/utils/afghanDate'
 import { formatCurrency } from '@/utils/formatCurrency'
 import { formatLedgerText, formatPaymentMethod } from '@/utils/ledgerDisplay'
 
-const STATUS_COLORS = { PAID: 'success', PARTIAL: 'warning', PENDING: 'error' }
+const STATUS_COLORS = { PAID: 'success', PARTIAL: 'warning', PENDING: 'error', REVERSED: 'secondary' }
 
 const DetailItem = ({ label, value, valueClassName = '' }) => (
   <div className='min-is-0'>
@@ -100,7 +100,7 @@ const FinanceIncomeDetailModal = ({ open, incomeId, locale, baseCurrency, dictio
                   </div>
                 </div>
               </div>
-              {canUpdate && <Button className='detail-dialog-action !min-w-8 !px-2 [&_.MuiButton-startIcon]:!m-0 sm:!px-3 sm:[&_.MuiButton-startIcon]:mie-2' size='small' variant='tonal' aria-label={dictionary.actions.edit} startIcon={<i className='tabler-edit' />} onClick={() => onEdit(income)}><span className='hidden sm:inline'>{dictionary.actions.edit}</span></Button>}
+              {canUpdate && !income.is_reversal && !['PAID', 'PARTIAL', 'REVERSED'].includes(income.status) && <Button className='detail-dialog-action !min-w-8 !px-2 [&_.MuiButton-startIcon]:!m-0 sm:!px-3 sm:[&_.MuiButton-startIcon]:mie-2' size='small' variant='tonal' aria-label={dictionary.actions.edit} startIcon={<i className='tabler-edit' />} onClick={() => onEdit(income)}><span className='hidden sm:inline'>{dictionary.actions.edit}</span></Button>}
             </div>
 
             <ResponsiveDetailTabs

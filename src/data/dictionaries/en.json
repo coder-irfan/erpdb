@@ -2948,6 +2948,7 @@
       "finance:write": "Create and update financial records",
       "finance:delete": "Delete financial records",
       "finance_income:read": "View income records",
+      "finance_income:reverse": "Reverse or refund posted income",
       "finance_expense:read": "View expense records",
       "finance_salary:read": "View salary records",
       "finance_loan:read": "View loan records",

@@ -4,6 +4,7 @@ import { useEffect, useMemo } from 'react'
 
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import Button from '@mui/material/Button'
+import Alert from '@mui/material/Alert'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Chip from '@mui/material/Chip'
@@ -71,6 +72,7 @@ const FinanceIncomeFormDrawer = ({ open, income, options, locale, dictionary, on
     handleSubmit,
     reset,
     clearErrors,
+    setError,
     setValue,
     formState: { errors, isSubmitting }
   } = useForm({
@@ -88,7 +90,8 @@ const FinanceIncomeFormDrawer = ({ open, income, options, locale, dictionary, on
   const total = toFiniteNumber(totalAmount)
   const paid = toFiniteNumber(paidAmount)
   const remaining = Math.max(0, total - paid)
-  const derivedStatus = total > 0 && paid >= total ? 'PAID' : paid > 0 ? 'PARTIAL' : 'PENDING'
+  const paidExceedsTotal = paid - total > 0.005
+  const derivedStatus = invoiceId && paid > 0 ? 'PAID' : total > 0 && paid >= total ? 'PAID' : paid > 0 ? 'PARTIAL' : 'PENDING'
 
   // Client, contract, and project are optional allocation fields for direct
   // income too. Selecting an invoice fills and locks them to that invoice.
@@ -134,6 +137,13 @@ const FinanceIncomeFormDrawer = ({ open, income, options, locale, dictionary, on
   }, [income, open, options, reset])
 
   const submit = async values => {
+    if (paidExceedsTotal) {
+      setError('paid_amount', { type: 'validate', message: dictionary.validation.paidExceedsTotal })
+      toast.error(dictionary.validation.paidExceedsTotal)
+
+      return
+    }
+
     const result = income
       ? await updateFinanceIncome(income.id, { ...values, locale })
       : await createFinanceIncome({ ...values, locale })
@@ -160,6 +170,9 @@ const FinanceIncomeFormDrawer = ({ open, income, options, locale, dictionary, on
     const FieldComponent = props.type === 'date' ? CustomDatePicker : CustomTextField
     const resolvedProps = props.type === 'date' ? { ...props, type: undefined, locale } : props
 
+    const errorMessage =
+      errors[name]?.message || (name === 'paid_amount' && paidExceedsTotal ? dictionary.validation.paidExceedsTotal : undefined)
+
     return (
       <Controller
         name={name}
@@ -171,8 +184,8 @@ const FinanceIncomeFormDrawer = ({ open, income, options, locale, dictionary, on
             required={requiredFields.has(name)}
             value={controllerField.value ?? ''}
             label={label}
-            error={Boolean(errors[name])}
-            helperText={errors[name]?.message}
+            error={Boolean(errorMessage)}
+            helperText={errorMessage}
           />
         )}
       />
@@ -214,7 +227,12 @@ const FinanceIncomeFormDrawer = ({ open, income, options, locale, dictionary, on
           <i className='tabler-x' />
         </IconButton>
       </div>
-      <form className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' onSubmit={handleSubmit(submit)} noValidate>
+      <form
+        className='form-surface-scroll flex flex-1 flex-col gap-5 p-5'
+        onSubmit={handleSubmit(submit, () => toast.error(dictionary.messages.formInvalid))}
+        noValidate
+      >
+        {Object.keys(errors).length > 0 && <Alert severity='error'>{dictionary.messages.formInvalid}</Alert>}
         <FormSectionCards
           labels={[dictionary.tabs.general, dictionary.tabs.source]}
         >
@@ -249,7 +267,7 @@ const FinanceIncomeFormDrawer = ({ open, income, options, locale, dictionary, on
                 const outstanding = Number(value.remaining_balance) > 0 ? value.remaining_balance : value.amount
 
                 setValue('total_amount', String(outstanding || ''), { shouldDirty: true, shouldValidate: true })
-                setValue('paid_amount', String(outstanding || ''), { shouldDirty: true, shouldValidate: true })
+                setValue('paid_amount', '0', { shouldDirty: true, shouldValidate: true })
                 setValue('currency', value.currency || options.baseCurrency || 'AFN', {
                   shouldDirty: true,
                   shouldValidate: true
@@ -259,7 +277,7 @@ const FinanceIncomeFormDrawer = ({ open, income, options, locale, dictionary, on
                   shouldValidate: true
                 })
               },
-              item => item.id !== income?.invoice_id && (Number(item.remaining_balance) <= 0.005 || !item.project_id)
+              item => item.id !== income?.invoice_id && Number(item.remaining_balance) <= 0.005
             )}
             {isClientIncome &&
               relationField(
@@ -371,7 +389,7 @@ const FinanceIncomeFormDrawer = ({ open, income, options, locale, dictionary, on
             })}
             {field('paid_amount', dictionary.fields.paidAmount, {
               type: 'number',
-              inputProps: { min: 0, step: '0.01', readOnly: Boolean(invoiceId) }
+              inputProps: { min: 0, step: '0.01' }
             })}
             <Controller
               name='currency'
