@@ -135,7 +135,32 @@ const CustomDatePicker = forwardRef(function CustomDatePicker(
               ],
               sx: {
                 zIndex: theme => theme.zIndex.modal + 1,
-                '& .MuiPaper-root': { maxWidth: 'calc(100vw - 24px)' }
+                '& .MuiPaper-root': {
+                  maxWidth: 'calc(100vw - 24px)',
+                  maxHeight: 'calc(100dvh - 24px)',
+                  overflow: 'auto'
+                },
+                '& .MuiPickersLayout-root': {
+                  minWidth: 0,
+                  width: isDateTime ? 560 : 304,
+                  maxWidth: '100%'
+                },
+                '& .MuiPickersLayout-contentWrapper': { maxHeight: 'calc(100dvh - 40px)', overflowY: 'auto' },
+                '& .MuiPickersToolbar-root': { minHeight: 0, padding: '10px 14px 6px' },
+                '& .MuiPickersToolbar-content': { padding: 0 },
+                '& .MuiDateCalendar-root': { width: 296, height: 288, maxHeight: 288 },
+                '& .MuiPickersCalendarHeader-root': { minHeight: 36, marginTop: 0, paddingLeft: 6, paddingRight: 6 },
+                '& .MuiDayCalendar-weekContainer': { margin: '1px 0' },
+                '& .MuiPickersDay-root, & .MuiPickersCalendarHeader-switchViewButton, & .MuiPickersArrowSwitcher-button': {
+                  minWidth: 32,
+                  minHeight: 32,
+                  width: 32,
+                  height: 32
+                },
+                '& .MuiPickersDay-dayWithMargin': { margin: '0 2px' },
+                '& .MuiTimeClock-root': { width: 236, height: 236 },
+                '& .MuiMultiSectionDigitalClock-root, & .MuiDigitalClock-root': { maxHeight: 236, width: 104 },
+                '& .MuiPickersActionBar-root': { padding: '6px 10px 8px' }
               },
               ...pickerSlotProps.popper
             },
@@ -145,7 +170,7 @@ const CustomDatePicker = forwardRef(function CustomDatePicker(
               maxWidth: false,
               sx: {
                 '& .MuiDialog-container': { alignItems: 'center', padding: 1.5 },
-                '& .MuiDialog-paper': { margin: 0, maxHeight: 'calc(100dvh - 24px)' },
+                '& .MuiDialog-paper': { margin: 0, maxHeight: 'calc(100dvh - 24px)', overflow: 'auto' },
                 ...pickerSlotProps.dialog?.sx
               }
             },
@@ -153,18 +178,28 @@ const CustomDatePicker = forwardRef(function CustomDatePicker(
               ...pickerSlotProps.mobilePaper,
               sx: {
                 width: 'calc(100vw - 24px)',
-                maxWidth: 380,
+                maxWidth: 340,
                 maxHeight: 'calc(100dvh - 24px)',
                 margin: 0,
                 overflow: 'auto',
                 '& .MuiPickersLayout-root': { minWidth: 0, width: '100%' },
-                '& .MuiDateCalendar-root': { width: '100%', maxWidth: 360, maxHeight: 'min(336px, calc(100dvh - 112px))' },
-                '& .MuiPickersSlideTransition-root': { minHeight: 230 },
+                '& .MuiPickersToolbar-root': { minHeight: 0, padding: '8px 12px 4px' },
+                '& .MuiPickersLayout-contentWrapper': { maxHeight: 'calc(100dvh - 88px)', overflowY: 'auto' },
+                '& .MuiDateCalendar-root': { width: '100%', maxWidth: 304, height: 288, maxHeight: 'min(288px, calc(100dvh - 112px))' },
+                '& .MuiPickersCalendarHeader-root': { minHeight: 36, marginTop: 0, paddingLeft: 4, paddingRight: 4 },
+                '& .MuiPickersSlideTransition-root': { minHeight: 206 },
+                '& .MuiDayCalendar-weekContainer': { margin: '1px 0' },
                 '& .MuiPickersDay-root, & .MuiPickersCalendarHeader-switchViewButton, & .MuiPickersArrowSwitcher-button':
                   {
-                    minWidth: 40,
-                    minHeight: 40
+                    minWidth: 32,
+                    minHeight: 32,
+                    width: 32,
+                    height: 32
                   },
+                '& .MuiPickersDay-dayWithMargin': { margin: '0 2px' },
+                '& .MuiTimeClock-root': { width: 224, height: 224 },
+                '& .MuiMultiSectionDigitalClock-root, & .MuiDigitalClock-root': { maxHeight: 210, width: 96 },
+                '& .MuiPickersActionBar-root': { padding: '5px 8px 7px' },
                 ...pickerSlotProps.mobilePaper?.sx
               }
             },

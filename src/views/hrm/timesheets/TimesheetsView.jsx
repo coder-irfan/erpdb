@@ -20,7 +20,7 @@ import DashboardTablePagination from '@/components/table/DashboardTablePaginatio
 import EntityActionsMenu from '@/components/table/EntityActionsMenu'
 import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 import TableFiltersPopover from '@/components/table/TableFiltersPopover'
-import NativeDateTimeInput from '@/components/inputs/NativeDateTimeInput'
+import CustomDatePicker from '@/components/inputs/CustomDatePicker'
 import TableSkeletonRows from '@/components/table/TableSkeletonRows'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
 import { formatStatusLabel } from '@/utils/formatStatusLabel'
@@ -390,14 +390,14 @@ const TimesheetsView = ({
                   </IconButton>
                 </Tooltip>
                 <div className='min-is-0 flex-1'>
-                  <NativeDateTimeInput
+                  <CustomDatePicker
                     locale={locale}
                     label={dictionary.date.date}
                     value={selectedDate}
                     className='is-full'
                     inputProps={{ max: initialDate }}
                     slotProps={{ htmlInput: { max: initialDate }, inputLabel: { shrink: true } }}
-                    onChange={event => changeDate(event.target.value)}
+                    onChange={changeDate}
                   />
                 </div>
                 <Tooltip title={dictionary.date.next}>

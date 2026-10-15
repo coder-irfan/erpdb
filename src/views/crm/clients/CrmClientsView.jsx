@@ -344,7 +344,7 @@ const CrmClientsView = ({
                 <MenuItem value='CUSTOM'>{dictionary.ranges.CUSTOM}</MenuItem>
               </CustomTextField>
               {dateRange === 'CUSTOM' && (
-                <>
+                <div className='grid grid-cols-2 gap-3'>
                   <CustomDatePicker
                     label={dictionary.filters.fromDate}
                     value={fromDate}
@@ -364,7 +364,7 @@ const CrmClientsView = ({
                     className='is-full'
                     minDate={fromDate || undefined}
                   />
-                </>
+                </div>
               )}
             </TableFiltersPopover>
             <Button
