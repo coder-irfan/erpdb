@@ -419,6 +419,9 @@ export const permissionRegistry = [
     impliedBy: ['finance_expense:approve']
   }),
   permission('finance_expense:pay', 'Finance', 'Expenses', 'Execute approved expense disbursements'),
+  permission('finance_expense:reverse', 'Finance', 'Expenses', 'Refund or reverse paid expenses', {
+    impliedBy: ['finance:write']
+  }),
   permission('finance_expense:delete', 'Finance', 'Expenses', 'Delete eligible expense records', {
     impliedBy: ['finance:delete']
   }),

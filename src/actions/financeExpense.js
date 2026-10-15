@@ -32,6 +32,7 @@ const DELETE_PERMISSIONS = ['finance_expense:delete']
 const APPROVE_PERMISSIONS = ['finance_expense:approve']
 const REJECT_PERMISSIONS = ['finance_expense:reject']
 const PAY_PERMISSIONS = ['finance_expense:pay']
+const REVERSE_PERMISSIONS = ['finance_expense:reverse']
 const DEFAULT_PAGE_SIZE = 10
 const MAX_PAGE_SIZE = 100
 const RECEIPT_PATH_PATTERN = /^\/uploads\/(?:images|expense-receipts)\/[a-zA-Z0-9._-]+$/
@@ -200,8 +201,8 @@ const prepareExpenseData = async (values, translations, current = null) => {
 
   const quantity = Number.parseInt(values.quantity, 10)
   const unitPrice = toFiniteNumber(values.unit_price)
-  const currency = project?.currency || values.currency
-  const exchangeRate = toFiniteNumber(project?.exchange_rate || values.exchange_rate)
+  const currency = values.currency
+  const exchangeRate = toFiniteNumber(values.exchange_rate)
 
   const financialSettingsChanged =
     !current || current.currency !== currency || toFiniteNumber(current.exchange_rate) !== exchangeRate
@@ -520,13 +521,19 @@ export const approveFinanceExpense = async (id, payload = {}) => {
         where: { id: expenseId },
         select: {
           id: true,
-          approval_status: true
+          approval_status: true,
+          project: { select: { manager_id: true } }
         }
       }),
       getActiveStaffForUser(context.session.user.id)
     ])
 
     if (!expense) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
+
+    const roleNames = context.session.user.roles?.map(role => role.name?.toLowerCase()) || []
+    const privileged = roleNames.some(name => name?.includes('super admin') || name?.includes('finance director'))
+    if (expense.project && expense.project.manager_id !== staff?.id && !privileged)
+      return { success: false, code: 'APPROVAL_FORBIDDEN', error: context.translations.messages.approvalForbidden }
 
     if (expense.approval_status !== 'PENDING_APPROVAL') {
       return { success: false, code: 'INVALID_TRANSITION', error: context.translations.messages.invalidTransition }
@@ -746,7 +753,7 @@ export const deleteFinanceExpense = async (id, payload = {}) => {
 
     if (!expense) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
 
-    if (['APPROVED', 'PAID'].includes(expense.approval_status)) {
+    if (!['PENDING_APPROVAL', 'REJECTED'].includes(expense.approval_status)) {
       return { success: false, code: 'EXPENSE_LOCKED', error: context.translations.messages.locked }
     }
 
