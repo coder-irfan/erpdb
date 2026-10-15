@@ -46,7 +46,7 @@ const ACTIVE_LOAN_VALUES = ACTIVE_LOAN_STATUSES
 const PAYROLL_LEDGER_ACCOUNT = 'Payroll Expenses'
 const PAYROLL_EDITABLE_STATUS = 'DRAFT'
 const PAYROLL_LOCKED_STATUSES = STATUS_GROUPS.PAYROLL_LOCKED
-const PAYROLL_ELIGIBLE_CONTRACT_STATUSES = ['ACTIVE', 'EXPIRED', 'TERMINATED']
+const PAYROLL_SETTLEMENT_CONTRACT_STATUSES = ['EXPIRED', 'TERMINATED']
 
 export const repairLegacyPayrollStatuses = async () =>
   prisma.$executeRaw(Prisma.sql`
@@ -184,14 +184,21 @@ const revalidateSalaryPages = () => {
 const getMonthRange = getPayrollMonthCalendar
 
 const payrollPeriodContractWhere = range => ({
-  status: {
-    is: {
-      category: 'CONTRACT_STATUS',
-      value: { in: PAYROLL_ELIGIBLE_CONTRACT_STATUSES }
-    }
-  },
   start_date: { lt: range.end },
   AND: [
+    {
+      OR: [
+        {
+          payroll_frozen: false,
+          status: { is: { category: 'CONTRACT_STATUS', value: 'ACTIVE' } }
+        },
+        {
+          status: {
+            is: { category: 'CONTRACT_STATUS', value: { in: PAYROLL_SETTLEMENT_CONTRACT_STATUSES } }
+          }
+        }
+      ]
+    },
     { OR: [{ end_date: null }, { end_date: { gte: range.start } }] },
     { OR: [{ termination_date: null }, { termination_date: { gte: range.start } }] }
   ]

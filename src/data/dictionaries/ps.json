@@ -223,7 +223,64 @@
         "title": "د پور قسط ځنډېدلی دی",
         "description": "{number} · قسط {installment} · {amount}"
       },
-      "userActivationPending": "د کارن فعالول پاتې دي"
+      "userActivationPending": "د کارن فعالول پاتې دي",
+      "leaveApproved": { "title": "رخصتي تایید شوه" },
+      "leaveRejected": { "title": "رخصتي رد شوه" },
+      "leaveCancelled": { "title": "رخصتي لغوه شوه" },
+      "leaveExpired": { "title": "د رخصتۍ غوښتنه منقضي شوه" },
+      "leaveCorrected": { "title": "رخصتي اصلاح شوه" },
+      "leaveStatus": { "description": "{type} · {date}" },
+      "staffContractCreated": { "title": "د کارکوونکي قرارداد جوړ شو" },
+      "staffContractActivated": { "title": "د کارکوونکي قرارداد فعال شو" },
+      "staffContractRenewed": { "title": "د کارکوونکي قرارداد تمدید شو" },
+      "staffContractTerminated": { "title": "د کارکوونکي قرارداد ختم شو" },
+      "staffContractExpired": { "title": "د کارکوونکي قرارداد منقضي شو" },
+      "staffContractEvent": { "description": "{number} · {employee}" },
+      "attendanceMissing": {
+        "title": "حاضري نشته",
+        "description": "د {employee} حاضري د {date} لپاره نشته."
+      },
+      "attendanceLate": {
+        "title": "ناوخته حاضري",
+        "description": "{employee} په {time} بجو حاضر شو."
+      },
+      "payslipGenerated": { "title": "د معاش پاڼه جوړه شوه" },
+      "payrollFinalized": { "title": "معاش نهایی شو" },
+      "payrollPaid": { "title": "د معاش ورکړه بشپړه شوه" },
+      "payrollEvent": { "description": "د معاش موده {month}" },
+      "expenseSubmitted": { "title": "لګښت ثبت شو" },
+      "expenseApproved": { "title": "لګښت تایید شو" },
+      "expenseRejected": { "title": "لګښت رد شو" },
+      "expensePaid": { "title": "لګښت ورکړل شو" },
+      "expenseEvent": { "description": "{reference}" },
+      "taskAssigned": {
+        "title": "دنده وټاکل شوه",
+        "description": "د {title} دنده تاسو ته وټاکل شوه."
+      },
+      "taskComment": {
+        "title": "د دندې نوی نظر",
+        "description": "{author} په {title} کې نظر ولیکه."
+      },
+      "userInvited": { "title": "کارن دعوت شو" },
+      "userRoleChanged": { "title": "د کارن رول بدل شو" },
+      "userActivated": { "title": "د کارن حساب فعال شو" },
+      "userDeactivated": { "title": "د کارن حساب غیرفعال شو" },
+      "userEvent": { "description": "{user}" },
+      "supportTicketSubmitted": {
+        "title": "د ملاتړ غوښتنه ثبت شوه",
+        "description": "د تعقیب شمېره {reference}"
+      },
+      "systemDeliveryFailed": {
+        "title": "لېږل ناکام شول",
+        "description": "د سیسټم پېښه: {value}"
+      },
+      "contractEmailFailed": {
+        "description": "قرارداد {number}، {recipient} ته ونه لېږل شو."
+      },
+      "scheduledJobFailed": {
+        "title": "مهالویش شوې دنده ناکامه شوه",
+        "description": "{source} په بریالیتوب بشپړ نه شو."
+      }
     },
     "performedBy": "د {name} لخوا ترسره شو",
     "systemActor": "سیسټم",

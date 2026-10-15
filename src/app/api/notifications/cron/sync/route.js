@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 
-import { syncActionableNotifications } from '@/libs/actionableNotifications'
+import { recordScheduledJobFailure, syncActionableNotifications } from '@/libs/actionableNotifications'
 import { isCronRequestAuthorized } from '@/libs/cronAuthorization'
 
 export const dynamic = 'force-dynamic'
@@ -16,7 +16,10 @@ const sync = async request => {
     const generated = await syncActionableNotifications()
 
     return NextResponse.json({ success: true, generated, executedAt: new Date().toISOString() })
-  } catch {
+  } catch (error) {
+    console.error('Notification synchronization failed.', error)
+    await recordScheduledJobFailure({ source: 'NOTIFICATION_SYNC', error })
+
     return NextResponse.json({ success: false, error: 'Notification synchronization failed.' }, { status: 500 })
   }
 }

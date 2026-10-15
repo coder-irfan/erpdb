@@ -223,7 +223,64 @@
         "title": "قسط وام تأخیر کرده است",
         "description": "{number} · قسط {installment} · {amount}"
       },
-      "userActivationPending": "فعال‌سازی کاربر در انتظار است"
+      "userActivationPending": "فعال‌سازی کاربر در انتظار است",
+      "leaveApproved": { "title": "رخصتی تأیید شد" },
+      "leaveRejected": { "title": "رخصتی رد شد" },
+      "leaveCancelled": { "title": "رخصتی لغو شد" },
+      "leaveExpired": { "title": "درخواست رخصتی منقضی شد" },
+      "leaveCorrected": { "title": "رخصتی اصلاح شد" },
+      "leaveStatus": { "description": "{type} · {date}" },
+      "staffContractCreated": { "title": "قرارداد کارمند ایجاد شد" },
+      "staffContractActivated": { "title": "قرارداد کارمند فعال شد" },
+      "staffContractRenewed": { "title": "قرارداد کارمند تمدید شد" },
+      "staffContractTerminated": { "title": "قرارداد کارمند خاتمه یافت" },
+      "staffContractExpired": { "title": "قرارداد کارمند منقضی شد" },
+      "staffContractEvent": { "description": "{number} · {employee}" },
+      "attendanceMissing": {
+        "title": "حاضری ثبت نشده",
+        "description": "حاضری {employee} برای {date} ثبت نشده است."
+      },
+      "attendanceLate": {
+        "title": "حاضری ناوقت",
+        "description": "{employee} ساعت {time} وارد شد."
+      },
+      "payslipGenerated": { "title": "فیش معاش ایجاد شد" },
+      "payrollFinalized": { "title": "معاش نهایی شد" },
+      "payrollPaid": { "title": "پرداخت معاش تکمیل شد" },
+      "payrollEvent": { "description": "دوره معاش {month}" },
+      "expenseSubmitted": { "title": "مصرف ثبت شد" },
+      "expenseApproved": { "title": "مصرف تأیید شد" },
+      "expenseRejected": { "title": "مصرف رد شد" },
+      "expensePaid": { "title": "مصرف پرداخت شد" },
+      "expenseEvent": { "description": "{reference}" },
+      "taskAssigned": {
+        "title": "وظیفه تعیین شد",
+        "description": "وظیفه {title} به شما تعیین شد."
+      },
+      "taskComment": {
+        "title": "نظر جدید در وظیفه",
+        "description": "{author} در {title} نظر داد."
+      },
+      "userInvited": { "title": "کاربر دعوت شد" },
+      "userRoleChanged": { "title": "نقش کاربر تغییر کرد" },
+      "userActivated": { "title": "حساب کاربر فعال شد" },
+      "userDeactivated": { "title": "حساب کاربر غیرفعال شد" },
+      "userEvent": { "description": "{user}" },
+      "supportTicketSubmitted": {
+        "title": "درخواست پشتیبانی ثبت شد",
+        "description": "شماره پیگیری {reference}"
+      },
+      "systemDeliveryFailed": {
+        "title": "ارسال ناموفق بود",
+        "description": "رویداد سیستم: {value}"
+      },
+      "contractEmailFailed": {
+        "description": "قرارداد {number} به {recipient} ارسال نشد."
+      },
+      "scheduledJobFailed": {
+        "title": "کار زمان‌بندی‌شده ناموفق بود",
+        "description": "{source} با موفقیت تکمیل نشد."
+      }
     },
     "performedBy": "انجام‌شده توسط {name}",
     "systemActor": "سیستم",

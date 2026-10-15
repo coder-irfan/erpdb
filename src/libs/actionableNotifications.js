@@ -4,10 +4,13 @@ import en from '@/data/dictionaries/en.json'
 import fa from '@/data/dictionaries/fa.json'
 import ps from '@/data/dictionaries/ps.json'
 import { prisma } from '@/libs/prisma'
+import { isAfghanistanWorkingDay } from '@/utils/payrollCalendar'
+import { getDateKeyInTimeZone, toUtcDateOnly } from '@/utils/utcDate'
 
 const DAY = 24 * 60 * 60 * 1000
 const CLOSED_CONTRACTS = ['EXPIRED', 'TERMINATED', 'CANCELLED', 'COMPLETED']
 const CLOSED_WORK = ['COMPLETED', 'DONE', 'CANCELLED']
+const CONTRACT_REMINDER_STAGES = [1, 7, 15, 30]
 
 const expiry = (days = 45) => new Date(Date.now() + days * DAY)
 const dayStamp = value => new Date(value).toISOString().slice(0, 10)
@@ -27,7 +30,8 @@ const ROLE_GROUPS = {
   finance: ['super_admin', 'admin', 'finance_manager', 'accountant'],
   hrm: ['super_admin', 'admin', 'hr_manager'],
   inventory: ['super_admin', 'admin', 'operations_manager', 'inventory_manager'],
-  projects: ['super_admin', 'admin', 'project_manager']
+  projects: ['super_admin', 'admin', 'project_manager'],
+  support: ['super_admin', 'admin', 'support_manager', 'support_agent']
 }
 
 const SYNC_PREFIXES = [
@@ -141,16 +145,63 @@ export const createActionableNotification = async (input, client = prisma) => {
   return notification
 }
 
+export const recordScheduledJobFailure = async ({ source, error }) => {
+  const normalizedSource = String(source || 'UNKNOWN').replaceAll(/[^A-Z0-9_]/gi, '_').toUpperCase()
+  const message = error instanceof Error ? error.message.slice(0, 1000) : String(error || 'Unknown error').slice(0, 1000)
+
+  try {
+    const [audit, superAdminRoles] = await prisma.$transaction(async transaction => {
+      const createdAudit = await transaction.auditlog.create({
+        data: {
+          action: `${normalizedSource}_CRON_FAILED`,
+          module: 'SYSTEM',
+          details: { source: normalizedSource, message }
+        },
+        select: { id: true }
+      })
+
+      const roles = await transaction.role.findMany({
+        where: { name: 'super_admin', is_active: true },
+        select: { id: true }
+      })
+
+      return [createdAudit, roles]
+    })
+
+    if (superAdminRoles.length === 0) return null
+
+    return createActionableNotification({
+      key: `scheduled-job-failure:${normalizedSource}:${audit.id}`,
+      category: 'SYSTEM',
+      priority: 'CRITICAL',
+      title: translated('scheduledJobFailed.title'),
+      description: translated('scheduledJobFailed.description', { source: normalizedSource }),
+      actionUrl: '/setup/audit-logs',
+      entityType: 'AUDIT_LOG',
+      entityId: audit.id,
+      roles: superAdminRoles.map(role => role.id),
+      expiresAt: expiry(30)
+    })
+  } catch {
+    return null
+  }
+}
+
 const contractPriority = days => (days <= 7 ? 'CRITICAL' : days <= 15 ? 'URGENT' : 'WARNING')
+const contractStage = days => CONTRACT_REMINDER_STAGES.find(stage => days <= stage) || 30
+const safeDetails = value => value && typeof value === 'object' && !Array.isArray(value) ? value : {}
+const unique = values => [...new Set(values.filter(Boolean))]
 
 export const syncActionableNotifications = async () => {
   const now = new Date()
-  const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
+  const today = toUtcDateOnly(getDateKeyInTimeZone('Asia/Kabul'))
   const endOfToday = new Date(today.getTime() + DAY - 1)
   const inThreeDays = new Date(today.getTime() + 3 * DAY)
   const inSevenDays = new Date(today.getTime() + 7 * DAY)
+  const inThirtyDays = new Date(today.getTime() + 30 * DAY)
   const inThirtyOneDays = new Date(today.getTime() + 31 * DAY)
   const recent = new Date(now.getTime() - 30 * DAY)
+  const yesterday = new Date(today.getTime() - DAY)
 
   const [
     roles,
@@ -317,6 +368,172 @@ export const syncActionableNotifications = async () => {
     })
   ])
 
+  const [
+    recentLeaves,
+    recentStaffContracts,
+    recentSalaries,
+    recentExpenses,
+    recentTaskAssignments,
+    recentTaskComments,
+    recentUsers,
+    recentAuditEvents,
+    attendanceCandidates,
+    yesterdayAttendance,
+    yesterdayLeaves,
+    yesterdayHoliday,
+    companySetup,
+    failedContractEmails
+  ] = await Promise.all([
+    prisma.hrmstaffleave.findMany({
+      where: { updated_at: { gte: recent } },
+      take: 500,
+      select: {
+        id: true,
+        start_date: true,
+        updated_at: true,
+        status: { select: { value: true } },
+        leave_type: { select: { label: true } },
+        staff: { select: { first_name: true, last_name: true, user_id: true } }
+      }
+    }),
+    prisma.hrmstaffcontract.findMany({
+      where: { updated_at: { gte: recent } },
+      take: 500,
+      select: {
+        id: true,
+        contract_number: true,
+        end_date: true,
+        previous_contract_id: true,
+        created_at: true,
+        updated_at: true,
+        status: { select: { value: true } },
+        staff: { select: { first_name: true, last_name: true, user_id: true } }
+      }
+    }),
+    prisma.financesalary.findMany({
+      where: { updated_at: { gte: recent } },
+      take: 500,
+      select: {
+        id: true,
+        timesheet_month: true,
+        status: true,
+        created_at: true,
+        updated_at: true,
+        staff: { select: { user_id: true } }
+      }
+    }),
+    prisma.financeexpense.findMany({
+      where: { updated_at: { gte: recent }, payroll_salary_id: null },
+      take: 500,
+      select: {
+        id: true,
+        voucher_number: true,
+        vendor_payee: true,
+        approval_status: true,
+        created_at: true,
+        updated_at: true,
+        spent_by: { select: { user_id: true } }
+      }
+    }),
+    prisma.taskassignee.findMany({
+      where: { assigned_at: { gte: recent } },
+      take: 500,
+      select: {
+        id: true,
+        assigned_at: true,
+        staff: { select: { user_id: true } },
+        task: {
+          select: {
+            id: true,
+            title: true,
+            created_by: { select: { user_id: true } },
+            project: { select: { project_manager: { select: { user_id: true } } } }
+          }
+        }
+      }
+    }),
+    prisma.taskcomment.findMany({
+      where: { created_at: { gte: recent } },
+      take: 500,
+      select: {
+        id: true,
+        created_at: true,
+        author: { select: { first_name: true, last_name: true, user_id: true } },
+        task: {
+          select: {
+            id: true,
+            title: true,
+            created_by: { select: { user_id: true } },
+            assignees: { select: { staff: { select: { user_id: true } } } },
+            project: { select: { project_manager: { select: { user_id: true } } } }
+          }
+        }
+      }
+    }),
+    prisma.user.findMany({
+      where: { updated_at: { gte: recent } },
+      take: 500,
+      select: { id: true, name: true, email: true, account_status: true, updated_at: true, roles: { select: { display_name: true } } }
+    }),
+    prisma.auditlog.findMany({
+      where: { created_at: { gte: recent } },
+      orderBy: { created_at: 'desc' },
+      take: 1000,
+      select: { id: true, user_id: true, action: true, module: true, details: true, created_at: true }
+    }),
+    prisma.hrmstaff.findMany({
+      where: {
+        status: 'ACTIVE',
+        user_id: { not: null },
+        join_date: { lte: yesterday },
+        OR: [{ termination_date: null }, { termination_date: { gte: yesterday } }],
+        contracts: {
+          some: {
+            start_date: { lte: yesterday },
+            OR: [{ end_date: null }, { end_date: { gte: yesterday } }],
+            status: { is: { value: 'ACTIVE' } }
+          }
+        }
+      },
+      take: 500,
+      select: { id: true, first_name: true, last_name: true, user_id: true }
+    }),
+    prisma.hrmstafftimesheet.findMany({
+      where: { date: yesterday },
+      take: 500,
+      select: {
+        id: true,
+        staff_id: true,
+        status: true,
+        check_in_time: true,
+        leave_id: true,
+        staff: { select: { first_name: true, last_name: true, user_id: true } }
+      }
+    }),
+    prisma.hrmstaffleave.findMany({
+      where: {
+        start_date: { lte: yesterday },
+        end_date: { gte: yesterday },
+        status: { is: { value: 'APPROVED' } }
+      },
+      take: 500,
+      select: { staff_id: true }
+    }),
+    prisma.companyholiday.findFirst({ where: { is_active: true, date: yesterday }, select: { date: true } }),
+    prisma.setup.findUnique({ where: { scope: 'GLOBAL' }, select: { default_work_start: true } }),
+    prisma.contractnotification.findMany({
+      where: { status: 'FAILED', sent_at: { gte: recent } },
+      take: 200,
+      select: {
+        id: true,
+        recipient_email: true,
+        reminder_type: true,
+        sent_at: true,
+        contract: { select: { id: true, contract_number: true } }
+      }
+    })
+  ])
+
   const roleMap = new Map(roles.map(role => [role.name, role.id]))
   const records = []
   const activeByPrefix = new Map(SYNC_PREFIXES.map(prefix => [prefix, []]))
@@ -356,25 +573,40 @@ export const syncActionableNotifications = async () => {
     const stage = contractStage(days)
     const employee = fullName(contract.staff)
 
+    const baseRecord = {
+      category: 'HRM',
+      priority: contractPriority(days),
+      title: translated('staffContractExpiring.title'),
+      description: translated('staffContractExpiring.description', {
+        number: contract.contract_number,
+        employee,
+        days
+      }),
+      actionUrl: `/hrm/contracts?contract=${contract.id}`,
+      entityType: 'HRM_CONTRACT',
+      entityId: contract.id,
+      expiresAt: new Date(contract.end_date.getTime() + DAY)
+    }
+
     track(
       'staff-contract-expiry:',
       makeNotification({
-        key: `staff-contract-expiry:${contract.id}:${stage}`,
-        category: 'HRM',
-        priority: contractPriority(days),
-        title: translated('staffContractExpiring.title'),
-        description: translated('staffContractExpiring.description', {
-          number: contract.contract_number,
-          employee,
-          days
-        }),
-        actionUrl: `/hrm/contracts?contract=${contract.id}`,
-        entityType: 'HRM_CONTRACT',
-        entityId: contract.id,
-        roles: roleIdsFor(roleMap, ROLE_GROUPS.contracts),
-        expiresAt: new Date(contract.end_date.getTime() + DAY)
+        ...baseRecord,
+        key: `staff-contract-expiry:${contract.id}:${stage}:hr`,
+        roles: roleIdsFor(roleMap, ROLE_GROUPS.hrm)
       })
     )
+
+    if (contract.staff.user_id) {
+      track(
+        'staff-contract-expiry:',
+        makeNotification({
+          ...baseRecord,
+          key: `staff-contract-expiry:${contract.id}:${stage}:staff`,
+          userId: contract.staff.user_id
+        })
+      )
+    }
   })
 
   const addUserWorkNotification = (record, userIds, activePrefix = null) => {
@@ -747,6 +979,340 @@ export const syncActionableNotifications = async () => {
       })
     )
   )
+
+  const pushUserEvent = (key, userId, values) => {
+    if (!userId) return
+    records.push(makeNotification({ key: `${key}:user:${userId}`, userId, expiresAt: expiry(30), ...values }))
+  }
+
+  const pushRoleEvent = (key, roleNames, values) => {
+    const targetRoles = roleIdsFor(roleMap, roleNames)
+
+    if (targetRoles.length === 0) return
+    records.push(makeNotification({ key: `${key}:roles`, roles: targetRoles, expiresAt: expiry(30), ...values }))
+  }
+
+  const latestAuditBy = (actions, detailKey) => {
+    const result = new Map()
+
+    recentAuditEvents.forEach(event => {
+      if (!actions.includes(event.action)) return
+      const entityId = safeDetails(event.details)[detailKey]
+
+      if (entityId && !result.has(entityId)) result.set(entityId, event)
+    })
+
+    return result
+  }
+
+  const leaveActionKeys = {
+    LEAVE_APPROVED: 'leaveApproved',
+    LEAVE_REJECTED: 'leaveRejected',
+    LEAVE_APPROVED_CANCELLED: 'leaveCancelled',
+    LEAVE_PENDING_CANCELLED: 'leaveCancelled',
+    LEAVE_EXPIRED: 'leaveExpired',
+    LEAVE_CORRECTED: 'leaveCorrected',
+    LEAVE_RETROACTIVE_CORRECTION: 'leaveApproved'
+  }
+
+  const leaveAudits = latestAuditBy(Object.keys(leaveActionKeys), 'leaveId')
+
+  recentLeaves.forEach(leave => {
+    const event = leaveAudits.get(leave.id)
+    const titleKey = event && leaveActionKeys[event.action]
+
+    if (!titleKey || !leave.staff.user_id) return
+
+    pushUserEvent(`leave-event:${event.id}`, leave.staff.user_id, {
+      category: 'HRM',
+      priority: ['leaveRejected', 'leaveExpired'].includes(titleKey) ? 'WARNING' : 'INFO',
+      title: translated(`${titleKey}.title`),
+      description: translated('leaveStatus.description', {
+        type: leave.leave_type.label,
+        date: dayStamp(leave.start_date)
+      }),
+      actionUrl: `/hrm/leaves?leave=${leave.id}`,
+      entityType: 'HRM_LEAVE',
+      entityId: leave.id
+    })
+  })
+
+  const contractActions = ['HRM_CONTRACT_CREATED', 'CONTRACT_RENEWED', 'HRM_CONTRACT_STATUS_UPDATED']
+  const contractAudits = latestAuditBy(contractActions, 'contractId')
+
+  const contractEventKey = (contract, event) => {
+    if (event?.action === 'CONTRACT_RENEWED') return 'staffContractRenewed'
+    if (event?.action === 'HRM_CONTRACT_CREATED') return 'staffContractCreated'
+    if (contract.status.value === 'TERMINATED') return 'staffContractTerminated'
+    if (contract.status.value === 'EXPIRED') return 'staffContractExpired'
+    if (event && contract.status.value === 'ACTIVE') return 'staffContractActivated'
+
+    return null
+  }
+
+  recentStaffContracts.forEach(contract => {
+    const event = contractAudits.get(contract.id)
+
+    if (!event && contract.status.value !== 'EXPIRED') return
+
+    const eventKey = contractEventKey(contract, event)
+
+    if (!eventKey) return
+
+    const key = `staff-contract-event:${event?.id || `${contract.id}:${contract.status.value}`}`
+
+    const values = {
+      category: 'HRM',
+      priority: ['staffContractTerminated', 'staffContractExpired'].includes(eventKey) ? 'URGENT' : 'INFO',
+      title: translated(`${eventKey}.title`),
+      description: translated('staffContractEvent.description', {
+        number: contract.contract_number,
+        employee: fullName(contract.staff)
+      }),
+      actionUrl: `/hrm/contracts?contract=${contract.id}`,
+      entityType: 'HRM_CONTRACT',
+      entityId: contract.id
+    }
+
+    pushUserEvent(key, contract.staff.user_id, values)
+    pushRoleEvent(key, ROLE_GROUPS.hrm, values)
+  })
+
+  const isWorkingYesterday = isAfghanistanWorkingDay(yesterday, yesterdayHoliday ? [yesterdayHoliday.date] : [])
+
+  if (isWorkingYesterday) {
+    const recordedStaffIds = new Set(yesterdayAttendance.map(item => item.staff_id))
+    const approvedLeaveStaffIds = new Set(yesterdayLeaves.map(item => item.staff_id))
+
+    attendanceCandidates
+      .filter(staff => !recordedStaffIds.has(staff.id) && !approvedLeaveStaffIds.has(staff.id))
+      .forEach(staff => {
+        const key = `attendance-missing:${staff.id}:${dayStamp(yesterday)}`
+
+        const values = {
+          category: 'HRM',
+          priority: 'WARNING',
+          title: translated('attendanceMissing.title'),
+          description: translated('attendanceMissing.description', {
+            employee: fullName(staff),
+            date: dayStamp(yesterday)
+          }),
+          actionUrl: `/hrm/timesheets?date=${dayStamp(yesterday)}`,
+          entityType: 'ATTENDANCE',
+          entityId: staff.id,
+          expiresAt: expiry(7)
+        }
+
+        pushUserEvent(key, staff.user_id, values)
+        pushRoleEvent(key, ROLE_GROUPS.hrm, values)
+      })
+
+    const scheduledStart = companySetup?.default_work_start || '08:30'
+
+    yesterdayAttendance
+      .filter(record => record.check_in_time && !record.leave_id && record.check_in_time.toISOString().slice(11, 16) > scheduledStart)
+      .forEach(record => {
+        const key = `attendance-late:${record.id}`
+
+        const values = {
+          category: 'HRM',
+          priority: 'INFO',
+          title: translated('attendanceLate.title'),
+          description: translated('attendanceLate.description', {
+            employee: fullName(record.staff),
+            time: record.check_in_time.toISOString().slice(11, 16)
+          }),
+          actionUrl: `/hrm/timesheets?date=${dayStamp(yesterday)}`,
+          entityType: 'ATTENDANCE',
+          entityId: record.id,
+          expiresAt: expiry(7)
+        }
+
+        pushUserEvent(key, record.staff.user_id, values)
+        pushRoleEvent(key, ROLE_GROUPS.hrm, values)
+      })
+  }
+
+  const salaryTitleKey = {
+    DRAFT: 'payslipGenerated',
+    FINALIZED: 'payrollFinalized',
+    PAID: 'payrollPaid'
+  }
+
+  recentSalaries.forEach(salary => {
+    const titleKey = salaryTitleKey[salary.status]
+
+    if (!titleKey) return
+
+    const key = `payroll-event:${salary.id}:${salary.status}`
+
+    const values = {
+      category: 'PAYROLL',
+      priority: salary.status === 'PAID' ? 'INFO' : 'WARNING',
+      title: translated(`${titleKey}.title`),
+      description: translated('payrollEvent.description', { month: salary.timesheet_month }),
+      actionUrl: `/finance/salary?salary=${salary.id}`,
+      entityType: 'SALARY',
+      entityId: salary.id
+    }
+
+    pushUserEvent(key, salary.staff.user_id, values)
+    pushRoleEvent(key, ROLE_GROUPS.finance, values)
+  })
+
+  const expenseTitleKey = {
+    PENDING_APPROVAL: 'expenseSubmitted',
+    APPROVED: 'expenseApproved',
+    REJECTED: 'expenseRejected',
+    PAID: 'expensePaid'
+  }
+
+  recentExpenses.forEach(expense => {
+    const titleKey = expenseTitleKey[expense.approval_status]
+
+    if (!titleKey) return
+
+    const key = `expense-event:${expense.id}:${expense.approval_status}`
+
+    const values = {
+      category: 'FINANCE',
+      priority: expense.approval_status === 'REJECTED' ? 'WARNING' : 'INFO',
+      title: translated(`${titleKey}.title`),
+      description: translated('expenseEvent.description', {
+        reference: expense.voucher_number || expense.vendor_payee
+      }),
+      actionUrl: `/finance/expenses?expense=${expense.id}`,
+      entityType: 'EXPENSE',
+      entityId: expense.id
+    }
+
+    pushUserEvent(key, expense.spent_by?.user_id, values)
+    pushRoleEvent(key, ROLE_GROUPS.finance, values)
+  })
+
+  recentTaskAssignments.forEach(assignment => {
+    const values = {
+      category: 'TASK',
+      priority: 'INFO',
+      title: translated('taskAssigned.title'),
+      description: translated('taskAssigned.description', { title: assignment.task.title }),
+      actionUrl: `/tasks?task=${assignment.task.id}`,
+      entityType: 'TASK',
+      entityId: assignment.task.id
+    }
+
+    pushUserEvent(`task-assigned:${assignment.id}`, assignment.staff.user_id, values)
+    unique([assignment.task.created_by?.user_id, assignment.task.project?.project_manager?.user_id]).forEach(userId =>
+      pushUserEvent(`task-assigned-manager:${assignment.id}`, userId, values)
+    )
+  })
+
+  recentTaskComments.forEach(comment => {
+    const author = fullName(comment.author)
+
+    const recipients = unique([
+      comment.task.created_by?.user_id,
+      comment.task.project?.project_manager?.user_id,
+      ...comment.task.assignees.map(item => item.staff.user_id)
+    ]).filter(userId => userId !== comment.author.user_id)
+
+    const values = {
+      category: 'TASK',
+      priority: 'INFO',
+      title: translated('taskComment.title'),
+      description: translated('taskComment.description', { author, title: comment.task.title }),
+      actionUrl: `/tasks?task=${comment.task.id}`,
+      entityType: 'TASK_COMMENT',
+      entityId: comment.id
+    }
+
+    recipients.forEach(userId => pushUserEvent(`task-comment:${comment.id}`, userId, values))
+  })
+
+  const userById = new Map(recentUsers.map(user => [user.id, user]))
+  const userEventActions = ['USER_INVITED', 'USER_STATUS_UPDATED', 'USER_ROLE_ASSIGNED']
+
+  recentAuditEvents
+    .filter(event => userEventActions.includes(event.action))
+    .forEach(event => {
+      const details = safeDetails(event.details)
+      const userId = details.invitedUserId || details.targetUserId
+      const user = userById.get(userId)
+
+      if (!user) return
+
+      const titleKey =
+        event.action === 'USER_INVITED'
+          ? 'userInvited'
+          : event.action === 'USER_ROLE_ASSIGNED'
+            ? 'userRoleChanged'
+            : details.accountStatus === 'ACTIVE'
+              ? 'userActivated'
+              : 'userDeactivated'
+
+      const values = {
+        category: 'SYSTEM',
+        priority: titleKey === 'userDeactivated' ? 'WARNING' : 'INFO',
+        title: translated(`${titleKey}.title`),
+        description: translated('userEvent.description', { user: user.name || user.email || user.id }),
+        actionUrl: '/options/roles-permissions',
+        entityType: 'USER',
+        entityId: user.id
+      }
+
+      pushUserEvent(`user-event:${event.id}`, user.id, values)
+      pushRoleEvent(`user-event:${event.id}`, ROLE_GROUPS.admins, values)
+    })
+
+  recentAuditEvents
+    .filter(event => event.action === 'SUPPORT_TICKET_SUBMITTED')
+    .forEach(event => {
+      const details = safeDetails(event.details)
+
+      const values = {
+        category: 'SYSTEM',
+        priority: details.urgency === 'CRITICAL' ? 'URGENT' : 'INFO',
+        title: translated('supportTicketSubmitted.title'),
+        description: translated('supportTicketSubmitted.description', { reference: details.referenceId || '' }),
+        actionUrl: '/setup/support',
+        entityType: 'SUPPORT_TICKET',
+        entityId: details.referenceId || event.id
+      }
+
+      pushUserEvent(`support-event:${event.id}`, event.user_id, values)
+      pushRoleEvent(`support-event:${event.id}`, ROLE_GROUPS.support, values)
+    })
+
+  const superAdminRoles = ['super_admin']
+
+  recentAuditEvents
+    .filter(event => event.action.endsWith('_EMAIL_FAILED') || event.action.endsWith('_CRON_FAILED'))
+    .forEach(event => {
+      pushRoleEvent(`system-failure:${event.id}`, superAdminRoles, {
+        category: 'SYSTEM',
+        priority: 'CRITICAL',
+        title: translated('systemDeliveryFailed.title'),
+        description: translated('systemDeliveryFailed.description', { value: event.action }),
+        actionUrl: '/setup/audit-logs',
+        entityType: 'AUDIT_LOG',
+        entityId: event.id
+      })
+    })
+
+  failedContractEmails.forEach(failure => {
+    pushRoleEvent(`contract-email-failure:${failure.id}`, superAdminRoles, {
+      category: 'SYSTEM',
+      priority: 'CRITICAL',
+      title: translated('systemDeliveryFailed.title'),
+      description: translated('contractEmailFailed.description', {
+        number: failure.contract.contract_number,
+        recipient: failure.recipient_email
+      }),
+      actionUrl: `/contracts?contract=${failure.contract.id}`,
+      entityType: 'CONTRACT_NOTIFICATION',
+      entityId: failure.id
+    })
+  })
 
   for (const record of records) await createActionableNotification(record)
 

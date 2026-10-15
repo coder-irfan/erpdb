@@ -219,6 +219,18 @@ export async function POST(request) {
   } catch (error) {
     console.error('Support ticket email delivery failed.', error)
 
+    await prisma.auditlog
+      .create({
+        data: {
+          user_id: sessionUser.id,
+          action: 'SUPPORT_TICKET_EMAIL_FAILED',
+          module: 'SUPPORT',
+          user_agent: ticket.diagnostics.userAgent,
+          details: { referenceId, category, urgency, affectedModule }
+        }
+      })
+      .catch(() => undefined)
+
     return errorResponse(
       'The support email could not be sent. Check the saved SMTP settings and try again.',
       502,

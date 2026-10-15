@@ -223,7 +223,64 @@
         "title": "Loan installment overdue",
         "description": "{number} · installment {installment} · {amount}"
       },
-      "userActivationPending": "User activation pending"
+      "userActivationPending": "User activation pending",
+      "leaveApproved": { "title": "Leave approved" },
+      "leaveRejected": { "title": "Leave rejected" },
+      "leaveCancelled": { "title": "Leave cancelled" },
+      "leaveExpired": { "title": "Leave request expired" },
+      "leaveCorrected": { "title": "Leave corrected" },
+      "leaveStatus": { "description": "{type} · {date}" },
+      "staffContractCreated": { "title": "Staff contract created" },
+      "staffContractActivated": { "title": "Staff contract activated" },
+      "staffContractRenewed": { "title": "Staff contract renewed" },
+      "staffContractTerminated": { "title": "Staff contract terminated" },
+      "staffContractExpired": { "title": "Staff contract expired" },
+      "staffContractEvent": { "description": "{number} · {employee}" },
+      "attendanceMissing": {
+        "title": "Attendance missing",
+        "description": "{employee} has no attendance for {date}."
+      },
+      "attendanceLate": {
+        "title": "Late attendance",
+        "description": "{employee} checked in at {time}."
+      },
+      "payslipGenerated": { "title": "Payslip generated" },
+      "payrollFinalized": { "title": "Payroll finalized" },
+      "payrollPaid": { "title": "Salary payment completed" },
+      "payrollEvent": { "description": "Payroll period {month}" },
+      "expenseSubmitted": { "title": "Expense submitted" },
+      "expenseApproved": { "title": "Expense approved" },
+      "expenseRejected": { "title": "Expense rejected" },
+      "expensePaid": { "title": "Expense paid" },
+      "expenseEvent": { "description": "{reference}" },
+      "taskAssigned": {
+        "title": "Task assigned",
+        "description": "You were assigned to {title}."
+      },
+      "taskComment": {
+        "title": "New task comment",
+        "description": "{author} commented on {title}."
+      },
+      "userInvited": { "title": "User invited" },
+      "userRoleChanged": { "title": "User role changed" },
+      "userActivated": { "title": "User account activated" },
+      "userDeactivated": { "title": "User account deactivated" },
+      "userEvent": { "description": "{user}" },
+      "supportTicketSubmitted": {
+        "title": "Support ticket submitted",
+        "description": "Reference {reference}"
+      },
+      "systemDeliveryFailed": {
+        "title": "Delivery failed",
+        "description": "System event: {value}"
+      },
+      "contractEmailFailed": {
+        "description": "Contract {number} could not be emailed to {recipient}."
+      },
+      "scheduledJobFailed": {
+        "title": "Scheduled job failed",
+        "description": "{source} did not complete successfully."
+      }
     },
     "performedBy": "Performed by {name}",
     "systemActor": "System",

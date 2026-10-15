@@ -1,8 +1,16 @@
 {
   "crons": [
     {
+      "path": "/api/hrm/contracts/cron/check-expirations",
+      "schedule": "50 19 * * *"
+    },
+    {
       "path": "/api/hrm/leaves/cron/expire-pending",
       "schedule": "0 20 * * *"
+    },
+    {
+      "path": "/api/notifications/cron/sync",
+      "schedule": "10 20 * * *"
     }
   ]
 }
