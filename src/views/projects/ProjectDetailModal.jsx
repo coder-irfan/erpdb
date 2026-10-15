@@ -144,7 +144,7 @@ const ProjectFinanceTable = ({ project, dictionary, locale }) => {
       size='small'
       variant='tonal'
       color={row.rowType === 'income' ? 'success' : 'error'}
-      label={row.rowType === 'income' ? dictionary.detail.revenue : dictionary.detail.expenses}
+      label={row.rowType === 'income' ? dictionary.detail.income : dictionary.detail.cashExpenses}
     />
   )
 
@@ -309,13 +309,14 @@ const ProjectDetailModal = ({
   }
 
   const timesheetHours = toFiniteNumber(project?.logged_hours)
-  const profit = (project?.financeSummary.revenue || 0) - (project?.financeSummary.expenses || 0)
+  const profit = project?.financeSummary.netCashProfit || 0
 
   const financeCards = project
     ? [
-        [dictionary.detail.revenue, project.financeSummary.revenue, 'text-success'],
-        [dictionary.detail.expenses, project.financeSummary.expenses, 'text-error'],
-        [dictionary.detail.profit, profit, profit >= 0 ? 'text-primary' : 'text-error']
+        [dictionary.detail.cashReceived, project.financeSummary.cashReceived, 'text-success'],
+        [dictionary.detail.cashExpenses, project.financeSummary.cashExpenses, 'text-error'],
+        [dictionary.detail.netCashProfit, profit, profit >= 0 ? 'text-primary' : 'text-error'],
+        [dictionary.detail.pendingCollection, project.financeSummary.pendingCollection, 'text-warning']
       ]
     : []
 
@@ -632,7 +633,7 @@ const ProjectDetailModal = ({
             )}
             {tab === 'finances' && detailPermissions.finances && (
               <div className='flex flex-col gap-4'>
-                <div className='grid grid-cols-1 gap-4 sm:grid-cols-3'>
+                <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4'>
                   {financeCards.map(([label, value, colorClass]) => (
                     <Card key={label} className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
                       <CardContent>
