@@ -39,6 +39,7 @@ const CREATE_PERMISSIONS = ['finance_salary:create']
 const UPDATE_PERMISSIONS = ['finance_salary:update']
 const FINALIZE_PERMISSIONS = ['finance_salary:finalize']
 const PAY_PERMISSIONS = ['finance_salary:pay']
+const REVERSE_PERMISSIONS = ['finance_salary:reverse']
 const DELETE_PERMISSIONS = ['finance_salary:delete']
 const DEFAULT_PAGE_SIZE = 10
 const MAX_PAGE_SIZE = 100
@@ -58,7 +59,7 @@ export const repairLegacyPayrollStatuses = async () =>
       ELSE 'DRAFT'
     END
     WHERE salary.status IS NULL
-       OR salary.status NOT IN ('DRAFT', 'FINALIZED', 'PAID')
+       OR salary.status NOT IN ('DRAFT', 'FINALIZED', 'PAID', 'REVERSED')
   `)
 
 const staffSelect = {
@@ -97,6 +98,8 @@ const salarySelect = {
   loan_status: true,
   payment_date: true,
   processed_by_id: true,
+  payment_method_id: true,
+  reversal_reason: true,
   created_at: true,
   updated_at: true,
   amount_base: true,
@@ -615,20 +618,22 @@ export const getFinanceSalaryOptions = async (payload = {}) => {
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
   try {
-    const [staff, setup] = await Promise.all([
+    const [staff, setup, paymentMethods] = await Promise.all([
       prisma.hrmstaff.findMany({
         where: { status: 'ACTIVE' },
         select: staffSelect,
         orderBy: [{ first_name: 'asc' }, { last_name: 'asc' }],
         take: 500
       }),
-      getCompanySetupRecord()
+      getCompanySetupRecord(),
+      prisma.option.findMany({ where: { category: 'PAYMENT_METHOD', is_active: true }, select: { id: true, label: true, is_default: true }, orderBy: [{ sort_order: 'asc' }, { label: 'asc' }] })
     ])
 
     return {
       success: true,
       data: {
         staff: staff.map(withStaffName),
+        paymentMethods,
         baseCurrency: SYSTEM_BASE_CURRENCY,
         exchangeRate: setup.usd_afn_exchange_rate || '65.0000',
         company: setup
@@ -709,7 +714,7 @@ export const generateMonthlyPayroll = async (month, payload = {}) => {
   const range = getMonthRange(validation.output.month)
 
   try {
-    const [staffMembers, existing, timesheets, approvedLeaves, holidays, setup] = await Promise.all([
+    const [staffMembers, existing, timesheets, approvedLeaves, holidays, setup, contractSnapshots] = await Promise.all([
       prisma.hrmstaff.findMany({
         where: {
           ...payrollPeriodStaffWhere(range)
@@ -745,6 +750,12 @@ export const generateMonthlyPayroll = async (month, payload = {}) => {
         select: { date: true }
       }),
       getCompanySetupRecord()
+      ,
+      prisma.hrmstaffcontract.findMany({
+        where: payrollPeriodContractWhere(range),
+        select: { staff_id: true, start_date: true, end_date: true, base_salary: true, salary_currency: true, salary_exchange_rate: true },
+        orderBy: { start_date: 'desc' }
+      })
     ])
 
     if (existing.length > 0)
@@ -810,11 +821,14 @@ export const generateMonthlyPayroll = async (month, payload = {}) => {
       let count = 0
 
       for (const staff of eligible) {
-        const salaryAmount = toFiniteNumber(staff.salary)
-        const currency = staff.salary_currency || SYSTEM_BASE_CURRENCY
+        const contractSnapshot = contractSnapshots.find(contract => contract.staff_id === staff.id)
+        const salaryAmount = toFiniteNumber(contractSnapshot?.base_salary ?? staff.salary)
+        const currency = contractSnapshot?.salary_currency || staff.salary_currency || SYSTEM_BASE_CURRENCY
 
         const exchangeRate =
-          toFiniteNumber(staff.salary_exchange_rate) || toFiniteNumber(setup.usd_afn_exchange_rate) || 65
+          toFiniteNumber(contractSnapshot?.salary_exchange_rate ?? staff.salary_exchange_rate) ||
+          toFiniteNumber(setup.usd_afn_exchange_rate) ||
+          65
 
         const staffAttendance = attendance.get(staff.id) || {
           presentDates: new Set(),
@@ -906,6 +920,7 @@ export const generateMonthlyPayroll = async (month, payload = {}) => {
           totalDays: workingDates.length,
           workedDays: payableDays,
           unpaidLeaveDays,
+          contractSalarySource: contractSnapshot ? 'CONTRACT' : 'STAFF_LEGACY',
           bonusAmount: 0,
           loanDeduction,
           currency,
@@ -1241,7 +1256,7 @@ const ensurePayrollExpenseType = transaction =>
 
 const settleSalaryPayment = async (
   transaction,
-  { salary, processor, setup, context, executionTimestamp, currentDate, expenseTypeId, contractVerified = false }
+  { salary, processor, setup, context, executionTimestamp, currentDate, expenseTypeId, paymentMethodId, contractVerified = false }
 ) => {
   const earlyExecution = isEarlyPayrollExecution(salary.timesheet_month, currentDate)
 
@@ -1297,6 +1312,7 @@ const settleSalaryPayment = async (
       status: 'PAID',
       payment_date: executionTimestamp,
       processed_by_id: processor?.id || null,
+      payment_method_id: paymentMethodId,
       loan_deduction: new Prisma.Decimal(appliedDeduction),
       payable_amount: new Prisma.Decimal(correctedPayable),
       amount_base: new Prisma.Decimal(correctedAmountBase),
@@ -1313,6 +1329,7 @@ const settleSalaryPayment = async (
       spent_by_id: processor?.id || null,
       approved_by_id: processor?.id || null,
       processed_by_id: processor?.id || null,
+      payment_method_id: paymentMethodId,
       vendor_payee: fullName(salary.staff),
       approval_status: 'PAID',
       approved_at: executionTimestamp,
@@ -1379,12 +1396,18 @@ export const markSalaryPaid = async (salaryId, payload = {}) => {
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
   const id = normalizeId(salaryId)
+  const paymentMethodId = normalizeId(payload.payment_method_id)
+
+  if (!paymentMethodId) return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.invalidRelation }
 
   try {
-    const [processor, setup] = await Promise.all([
+    const [processor, setup, paymentMethod] = await Promise.all([
       prisma.hrmstaff.findUnique({ where: { user_id: context.session.user.id }, select: { id: true } }),
-      getCompanySetupRecord()
+      getCompanySetupRecord(),
+      prisma.option.findFirst({ where: { id: paymentMethodId, category: 'PAYMENT_METHOD', is_active: true }, select: { id: true } })
     ])
+
+    if (!paymentMethod) return { success: false, code: 'INVALID_RELATION', error: context.translations.validation.invalidRelation }
 
     const result = await prisma.$transaction(
       async transaction => {
@@ -1407,6 +1430,8 @@ export const markSalaryPaid = async (salaryId, payload = {}) => {
           executionTimestamp,
           currentDate,
           expenseTypeId: expenseType.id
+          ,
+          paymentMethodId: paymentMethod.id
         })
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }
@@ -1451,12 +1476,18 @@ export const markAllSalariesPaid = async (month, payload = {}) => {
 
   if (!validation.success) return { success: false, code: 'VALIDATION_ERROR', error: validation.issues[0]?.message }
   if (isActiveOrFuturePayrollMonth(validation.output.month)) return activePayrollPeriodError(context.translations)
+  const paymentMethodId = normalizeId(payload.payment_method_id)
+
+  if (!paymentMethodId) return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.invalidRelation }
 
   try {
-    const [processor, setup] = await Promise.all([
+    const [processor, setup, paymentMethod] = await Promise.all([
       prisma.hrmstaff.findUnique({ where: { user_id: context.session.user.id }, select: { id: true } }),
-      getCompanySetupRecord()
+      getCompanySetupRecord(),
+      prisma.option.findFirst({ where: { id: paymentMethodId, category: 'PAYMENT_METHOD', is_active: true }, select: { id: true } })
     ])
+
+    if (!paymentMethod) return { success: false, code: 'INVALID_RELATION', error: context.translations.validation.invalidRelation }
 
     const result = await prisma.$transaction(
       async transaction => {
@@ -1499,6 +1530,7 @@ export const markAllSalariesPaid = async (month, payload = {}) => {
             executionTimestamp,
             currentDate,
             expenseTypeId: expenseType.id,
+            paymentMethodId: paymentMethod.id,
             contractVerified: true
           })
 
@@ -1566,6 +1598,83 @@ export const markAllSalariesPaid = async (month, payload = {}) => {
     console.error('Bulk salary payment failed', { month: validation.output.month, error })
 
     return { success: false, code: 'SALARY_BATCH_PAYMENT_FAILED', error: context.translations.messages.operationFailed }
+  }
+}
+
+export const reverseSalaryPayment = async (salaryId, payload = {}) => {
+  const context = await getContext(payload, REVERSE_PERMISSIONS)
+
+  if (!context.authorized) return { success: false, code: context.code, error: context.error }
+
+  const id = normalizeId(salaryId)
+  const reason = typeof payload.reason === 'string' ? payload.reason.trim().slice(0, 2000) : ''
+
+  if (!reason) return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.required }
+
+  try {
+    await prisma.$transaction(async transaction => {
+      const salary = await transaction.financesalary.findUnique({ where: { id }, select: salarySelect })
+
+      if (!salary || salary.status !== 'PAID') throw new Error('NOT_REVERSIBLE')
+
+      const repayments = await transaction.loanrepayment.findMany({
+        where: { source: 'SALARY_DEDUCTION', reference_id: salary.id },
+        select: { id: true, loan_id: true, amount: true }
+      })
+
+      for (const repayment of repayments) {
+        await transaction.financeloan.update({
+          where: { id: repayment.loan_id },
+          data: { repaid_amount: { decrement: repayment.amount }, remaining_balance: { increment: repayment.amount } }
+        })
+        await transaction.loanrepayment.delete({ where: { id: repayment.id } })
+      }
+
+      const reversalExpense = await transaction.financeexpense.create({
+        data: {
+          voucher_number: `REV-SAL-${salary.id.slice(-8).toUpperCase()}`,
+          vendor_payee: fullName(salary.staff),
+          approval_status: 'PAID',
+          approved_at: new Date(),
+          paid_at: new Date(),
+          expense_date: new Date(),
+          details: `Salary reversal for ${salary.timesheet_month}: ${reason}`,
+          expense_type_id: (await ensurePayrollExpenseType(transaction)).id,
+          quantity: 1,
+          unit_price: new Prisma.Decimal(-toFiniteNumber(salary.payable_amount)),
+          sub_total: new Prisma.Decimal(-toFiniteNumber(salary.payable_amount)),
+          currency: salary.currency,
+          exchange_rate: salary.exchange_rate,
+          amount_base: new Prisma.Decimal(-toFiniteNumber(salary.amount_base))
+        },
+        select: { id: true }
+      })
+
+      await transaction.generalledgerentry.create({
+        data: {
+          expense_id: reversalExpense.id,
+          account_code: PAYROLL_LEDGER_ACCOUNT,
+          entry_type: 'CREDIT',
+          transaction_amount: new Prisma.Decimal(-toFiniteNumber(salary.payable_amount)),
+          transaction_currency: salary.currency,
+          exchange_rate: salary.exchange_rate,
+          debit_base: new Prisma.Decimal(0),
+          credit_base: new Prisma.Decimal(toFiniteNumber(salary.amount_base)),
+          entry_date: new Date(),
+          description: `Salary reversal for ${fullName(salary.staff)}: ${reason}`,
+          posted_by_user_id: context.session.user.id
+        }
+      })
+
+      await transaction.financesalary.update({ where: { id: salary.id }, data: { status: 'REVERSED', reversal_reason: reason } })
+      await transaction.auditlog.create({ data: { user_id: context.session.user.id, action: 'FINANCE_SALARY_REVERSED', module: 'FINANCE', details: { salaryId: salary.id, reason, reversalExpenseId: reversalExpense.id } } })
+    })
+
+    revalidateSalaryPages()
+
+    return { success: true, message: context.translations.messages.updated }
+  } catch {
+    return { success: false, code: 'SALARY_REVERSAL_FAILED', error: context.translations.messages.operationFailed }
   }
 }
 

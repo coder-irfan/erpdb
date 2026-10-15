@@ -204,6 +204,31 @@ const translations = {
 
 translations.fa = {
   ...translations.en,
+  detail: {
+    title: 'جزئیات مصرف',
+    overviewTab: 'نمای کلی و مالی',
+    auditTab: 'تأیید و بررسی',
+    financial: 'خلاصه مالی',
+    context: 'اطلاعات مصرف',
+    project: 'پروژه مرتبط',
+    staff: 'مصرف‌کننده',
+    receipt: 'پیش‌نمایش رسید',
+    exchangeRate: 'نرخ تبادله تثبیت‌شده',
+    createdAt: 'ایجاد شده',
+    updatedAt: 'آخرین به‌روزرسانی',
+    approval: 'تأیید و پرداخت',
+    systemTimestamps: 'زمان‌های سیستمی'
+  },
+  common: {
+    notAvailable: '—',
+    unassigned: 'تعیین نشده',
+    generalOverhead: 'هزینه عمومی',
+    loading: 'در حال بارگذاری...',
+    rowsPerPage: 'ردیف در هر صفحه:',
+    of: 'از'
+  },
+  upload: { ...translations.en.upload, previewAlt: 'پیش‌نمایش رسید' },
+  messages: { ...translations.en.messages, detailLoadFailed: 'جزئیات مصرف بارگذاری نشد.' },
   empty: {
     title: 'هیچ رکورد مصرف یافت نشد',
     description: 'یک مصرف ثبت کنید یا جستجو و فلترهای فعلی را تغییر دهید.'
@@ -244,6 +269,31 @@ translations.fa = {
 }
 translations.ps = {
   ...translations.en,
+  detail: {
+    title: 'د لګښت تفصیل',
+    overviewTab: 'لنډیز او مالي معلومات',
+    auditTab: 'تایید او ارزونه',
+    financial: 'مالي لنډیز',
+    context: 'د لګښت معلومات',
+    project: 'اړونده پروژه',
+    staff: 'لګښت کوونکی',
+    receipt: 'د رسید مخکتنه',
+    exchangeRate: 'ثابت د تبادلې نرخ',
+    createdAt: 'جوړ شوی',
+    updatedAt: 'وروستی تازه کول',
+    approval: 'تایید او ورکړه',
+    systemTimestamps: 'سیسټمي وختونه'
+  },
+  common: {
+    notAvailable: '—',
+    unassigned: 'نه دی ټاکل شوی',
+    generalOverhead: 'عمومي لګښت',
+    loading: 'بارېږي...',
+    rowsPerPage: 'په هر مخ کې قطارونه:',
+    of: 'له'
+  },
+  upload: { ...translations.en.upload, previewAlt: 'د رسید مخکتنه' },
+  messages: { ...translations.en.messages, detailLoadFailed: 'د لګښت تفصیل پورته نه شو.' },
   empty: {
     title: 'د لګښت هېڅ ریکارډ ونه موندل شو',
     description: 'یو لګښت ثبت کړئ یا اوسنۍ لټون او فلټرونه بدل کړئ.'

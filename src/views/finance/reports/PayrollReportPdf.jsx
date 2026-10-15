@@ -3,10 +3,10 @@
 import { Document, Font, Image, Page, PDFDownloadLink, PDFViewer, StyleSheet, Text, View } from '@react-pdf/renderer'
 
 import { formatCurrency, normalizeCurrency, toFiniteNumber } from '@/utils/formatCurrency'
+import { formatAfghanDateTime, formatAfghanMonthYear, formatDisplayDate } from '@/utils/afghanDate'
 import { getPdfBranding } from '@/utils/pdfBranding'
 
 const RTL_LOCALES = new Set(['fa', 'ps'])
-const DATE_LOCALES = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
 const EMPTY_VALUE = '—'
 
 Font.register({
@@ -109,27 +109,11 @@ const resolveAssetUrl = value => {
 }
 
 const formatDate = (value, locale, options = { dateStyle: 'medium' }) => {
-  if (!value) return EMPTY_VALUE
-
-  const normalized = /^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00:00.000Z` : value
-  const date = new Date(normalized)
-
-  return Number.isNaN(date.getTime())
-    ? EMPTY_VALUE
-    : new Intl.DateTimeFormat(DATE_LOCALES[locale] || DATE_LOCALES.en, { ...options, timeZone: 'UTC' }).format(date)
+  return formatDisplayDate(value, locale, options)
 }
 
 const formatDateTime = (value, locale) => {
-  if (!value) return EMPTY_VALUE
-
-  const date = new Date(value)
-
-  return Number.isNaN(date.getTime())
-    ? EMPTY_VALUE
-    : new Intl.DateTimeFormat(DATE_LOCALES[locale] || DATE_LOCALES.en, {
-        dateStyle: 'medium',
-        timeStyle: 'short'
-      }).format(date)
+  return formatAfghanDateTime(value, locale)
 }
 
 const textStyle = (isRtl, extra) => [
@@ -180,7 +164,7 @@ export default function PayrollReportPdf({
     {
       width: '10%',
       label: table.month || table.period || 'Period',
-      value: row => row.month || row.period || EMPTY_VALUE
+      value: row => formatAfghanMonthYear(row.month || row.period, locale)
     },
     { width: '13%', label: table.baseSalary || 'Base Salary', value: row => money(row.base_salary) },
     {

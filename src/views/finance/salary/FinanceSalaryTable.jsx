@@ -37,6 +37,7 @@ const FinanceSalaryTable = ({
   canDelete,
   canUpdate,
   canPay,
+  canReverse,
   canPrint,
   activeMonth,
   onPageChange,
@@ -45,6 +46,7 @@ const FinanceSalaryTable = ({
   onPrint,
   onEdit,
   onPay,
+  onReverse,
   onDelete
 }) => {
   const { formatCurrency } = useCurrency()
@@ -69,6 +71,12 @@ const FinanceSalaryTable = ({
             disabled: busyId === salary.id || !salary.contract_payable,
             onClick: () => onPay(salary)
           },
+        canReverse && salary.status === 'PAID' && {
+          label: 'Reverse Paid Salary',
+          icon: 'tabler-arrow-back-up',
+          color: 'error',
+          onClick: () => onReverse(salary)
+        },
         canDelete &&
           salary.status === 'DRAFT' && {
             label: dictionary.actions.delete,

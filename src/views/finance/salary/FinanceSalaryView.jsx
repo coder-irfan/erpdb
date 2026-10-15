@@ -19,7 +19,8 @@ import {
   getFinanceSalaries,
   getFinanceSalaryOptions,
   markAllSalariesPaid,
-  markSalaryPaid
+  markSalaryPaid,
+  reverseSalaryPayment
 } from '@/actions/financeSalary'
 import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
@@ -76,7 +77,7 @@ const EMPTY_DATA = {
   }
 }
 
-const EMPTY_OPTIONS = { staff: [], baseCurrency: 'AFN', exchangeRate: '65.0000', company: null }
+const EMPTY_OPTIONS = { staff: [], paymentMethods: [], baseCurrency: 'AFN', exchangeRate: '65.0000', company: null }
 
 const FinanceSalaryView = ({
   locale,
@@ -85,6 +86,7 @@ const FinanceSalaryView = ({
   canUpdate,
   canFinalize,
   canPay,
+  canReverse,
   canDelete,
   canPrint
 }) => {
@@ -109,6 +111,15 @@ const FinanceSalaryView = ({
   const [bulkPayOpen, setBulkPayOpen] = useState(false)
   const [bulkPaying, setBulkPaying] = useState(false)
   const [bulkPayError, setBulkPayError] = useState('')
+  const [paymentMethodId, setPaymentMethodId] = useState('')
+  const [reverseTarget, setReverseTarget] = useState(null)
+  const [reverseReason, setReverseReason] = useState('')
+
+  useEffect(() => {
+    if (!payTarget && !bulkPayOpen) return
+
+    setPaymentMethodId(options.paymentMethods.find(method => method.is_default)?.id || options.paymentMethods[0]?.id || '')
+  }, [bulkPayOpen, options.paymentMethods, payTarget])
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -178,7 +189,7 @@ const FinanceSalaryView = ({
     if (!payTarget) return
     setBusyId(payTarget.id)
 
-    const result = await markSalaryPaid(payTarget.id, { locale })
+    const result = await markSalaryPaid(payTarget.id, { locale, payment_method_id: paymentMethodId })
 
     if (result.success) {
       toast.success(result.message)
@@ -202,12 +213,26 @@ const FinanceSalaryView = ({
     setBusyId(null)
   }
 
+  const reverse = async () => {
+    if (!reverseTarget || !reverseReason.trim()) return
+    setBusyId(reverseTarget.id)
+    const result = await reverseSalaryPayment(reverseTarget.id, { locale, reason: reverseReason })
+
+    if (result.success) {
+      toast.success(result.message)
+      setReverseTarget(null)
+      setReverseReason('')
+      await refresh()
+    } else toast.error(result.error || dictionary.messages.operationFailed)
+    setBusyId(null)
+  }
+
   const payAll = async () => {
     setBulkPaying(true)
     setBulkPayError('')
 
     try {
-      const result = await markAllSalariesPaid(month, { locale })
+      const result = await markAllSalariesPaid(month, { locale, payment_method_id: paymentMethodId })
 
       if (!result.success) {
         setBulkPayError(result.error || dictionary.messages.operationFailed)
@@ -401,6 +426,7 @@ const FinanceSalaryView = ({
           canDelete={canDelete}
           canUpdate={canUpdate}
           canPay={canPay}
+          canReverse={canReverse}
           canPrint={canPrint}
           activeMonth={ongoingMonth}
           onPageChange={(_, value) => setPage(value)}
@@ -412,6 +438,7 @@ const FinanceSalaryView = ({
           onPrint={salary => setPrintId(salary.id)}
           onEdit={setEditing}
           onPay={setPayTarget}
+          onReverse={salary => { setReverseReason(''); setReverseTarget(salary) }}
           onDelete={setDeleteTarget}
         />
       </Card>
@@ -508,15 +535,37 @@ const FinanceSalaryView = ({
               </div>
             </div>
           )}
+          <CustomTextField
+            select
+            required
+            fullWidth
+            className='mt-4'
+            label={dictionary.fields.paymentMethod}
+            value={paymentMethodId}
+            onChange={event => setPaymentMethodId(event.target.value)}
+          >
+            {options.paymentMethods.map(method => <MenuItem key={method.id} value={method.id}>{method.label}</MenuItem>)}
+          </CustomTextField>
           <div className='mt-6 grid w-full grid-cols-2 gap-3'>
             <Button variant='tonal' color='secondary' disabled={Boolean(busyId)} onClick={() => setPayTarget(null)}>
               {dictionary.actions.cancel}
             </Button>
-            <Button variant='contained' color='success' disabled={Boolean(busyId)} onClick={pay} autoFocus>
+            <Button variant='contained' color='success' disabled={Boolean(busyId) || !paymentMethodId} onClick={pay} autoFocus>
               <LoadingButtonContent loading={Boolean(busyId)} loadingLabel={dictionary.actions.saving}>
                 {isEarlyPayment ? dictionary.pay.confirmEarly : dictionary.pay.confirm}
               </LoadingButtonContent>
             </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={Boolean(reverseTarget)} onClose={busyId ? undefined : () => setReverseTarget(null)} fullWidth maxWidth='xs'>
+        <DialogContent className='flex flex-col gap-4 p-6'>
+          <Typography variant='h6'>Reverse Paid Salary</Typography>
+          <Typography color='text.secondary'>{reverseTarget?.staff?.full_name}</Typography>
+          <CustomTextField required multiline minRows={3} label='Reason' value={reverseReason} onChange={event => setReverseReason(event.target.value)} />
+          <div className='grid grid-cols-2 gap-3'>
+            <Button variant='tonal' color='secondary' onClick={() => setReverseTarget(null)}>Cancel</Button>
+            <Button variant='contained' color='error' disabled={!reverseReason.trim() || Boolean(busyId)} onClick={reverse}>Reverse</Button>
           </div>
         </DialogContent>
       </Dialog>

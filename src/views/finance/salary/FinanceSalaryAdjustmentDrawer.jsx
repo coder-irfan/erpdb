@@ -56,9 +56,10 @@ const FinanceSalaryAdjustmentDrawer = ({ open, salary, baseCurrency, locale, dic
     const baseSalary = toFiniteNumber(salary?.base_salary)
     const dailyRate = baseSalary / totalDays
     const earned = dailyRate * Math.max(0, toFiniteNumber(workedDays))
-    const payable = Math.max(0, earned + toFiniteNumber(bonus) - toFiniteNumber(deduction))
+    const unpaidLeaveDeduction = dailyRate * toFiniteNumber(salary?.unpaid_leave_days)
+    const payable = Math.max(0, earned + toFiniteNumber(bonus) - unpaidLeaveDeduction - toFiniteNumber(deduction))
 
-    return { dailyRate, earned, payable, base: convertToBaseCurrency(payable, currency, rate, baseCurrency) }
+    return { dailyRate, earned, unpaidLeaveDeduction, payable, base: convertToBaseCurrency(payable, currency, rate, baseCurrency) }
   }, [baseCurrency, bonus, currency, deduction, rate, salary, workedDays])
 
   const timesheetSummary = useMemo(() => parseSalaryTimesheetSummary(salary?.timesheet_summary, salary), [salary])
@@ -174,6 +175,22 @@ const FinanceSalaryAdjustmentDrawer = ({ open, salary, baseCurrency, locale, dic
                 {dictionary.form.liveCalculation}
               </Typography>
               <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 sm:[&>*]:col-span-6'>
+                <div>
+                  <Typography variant='caption' color='text.secondary'>
+                    {dictionary.fields.unpaidLeaveDeduction}
+                  </Typography>
+                  <Typography className='font-semibold text-error'>
+                    {formatCurrency(calculation.unpaidLeaveDeduction, locale, currency)}
+                  </Typography>
+                </div>
+                <div>
+                  <Typography variant='caption' color='text.secondary'>
+                    {dictionary.fields.loanDeduction}
+                  </Typography>
+                  <Typography className='font-semibold text-error'>
+                    {formatCurrency(deduction, locale, currency)}
+                  </Typography>
+                </div>
                 <div>
                   <Typography variant='caption' color='text.secondary'>
                     {dictionary.fields.dailyRate}

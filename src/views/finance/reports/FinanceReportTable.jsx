@@ -9,6 +9,7 @@ import TableSkeletonRows from '@/components/table/TableSkeletonRows'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
 import UserAvatar from '@/components/common/UserAvatar'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
+import { formatAfghanMonthYear, formatDisplayDate } from '@/utils/afghanDate'
 import { formatCurrency } from '@/utils/formatCurrency'
 
 import tableStyles from '@core/styles/table.module.css'
@@ -61,6 +62,8 @@ const PrimarySecondary = ({ primary, secondary, fallback = '-' }) => (
 
 const currencyCell = (amount, currency, locale) => formatCurrency(amount, locale, currency)
 const textCell = value => (value == null || value === '' ? '-' : value)
+const dateCell = (value, locale) => (value == null || value === '' ? '-' : formatDisplayDate(value, locale))
+const monthCell = (value, locale) => (value == null || value === '' ? '-' : formatAfghanMonthYear(value, locale))
 
 const StaffCell = ({ staff, primary, secondary, fallback }) => (
   <div className='flex min-is-[160px] items-center gap-3'>
@@ -82,7 +85,7 @@ const TABLES = {
             <PrimarySecondary primary={row.reference} secondary={row.name} />
           </div>
         </td>
-        <td className='whitespace-nowrap'>{textCell(row.date)}</td>
+        <td className='whitespace-nowrap'>{dateCell(row.date, locale)}</td>
         <td>
           <PrimarySecondary primary={row.source} secondary={row.source_detail} />
         </td>
@@ -117,7 +120,7 @@ const TABLES = {
             </Tooltip>
           </div>
         </td>
-        <td className='whitespace-nowrap'>{textCell(row.date)}</td>
+        <td className='whitespace-nowrap'>{dateCell(row.date, locale)}</td>
         <td>{row.category || dictionary.common.notAvailable}</td>
         <td>
           <PrimarySecondary primary={row.payee} fallback={dictionary.common.notAvailable} />
@@ -149,7 +152,7 @@ const TABLES = {
             fallback={dictionary.common.notAvailable}
           />
         </td>
-        <td className='whitespace-nowrap'>{textCell(row.month)}</td>
+        <td className='whitespace-nowrap'>{monthCell(row.month, locale)}</td>
         <td>
           <DualCurrencyAmount
             amount={row.original_base_salary}
@@ -283,7 +286,7 @@ const TABLES = {
               locale={locale}
             />
           </td>
-          <td className='whitespace-nowrap'>{textCell(row.issue_date)}</td>
+          <td className='whitespace-nowrap'>{dateCell(row.issue_date, locale)}</td>
         </>
       )
     }
@@ -318,7 +321,7 @@ const FinanceReportTable = ({ tab, rows, loading, dictionary, locale, displayCur
   const mobileMetadata = (() => {
     if (tab === 'income') {
       return [
-        { id: 'date', label: dictionary.table.date, render: row => textCell(row.date) },
+        { id: 'date', label: dictionary.table.date, render: row => dateCell(row.date, locale) },
         { id: 'source', label: dictionary.table.sourceCategory, render: row => textCell(row.source) },
         {
           id: 'local-amount',
@@ -338,7 +341,7 @@ const FinanceReportTable = ({ tab, rows, loading, dictionary, locale, displayCur
 
     if (tab === 'expenses') {
       return [
-        { id: 'date', label: dictionary.table.date, render: row => textCell(row.date) },
+        { id: 'date', label: dictionary.table.date, render: row => dateCell(row.date, locale) },
         {
           id: 'category',
           label: dictionary.table.category,
@@ -367,7 +370,7 @@ const FinanceReportTable = ({ tab, rows, loading, dictionary, locale, displayCur
 
     if (tab === 'salary') {
       return [
-        { id: 'month', label: dictionary.table.month, render: row => textCell(row.month) },
+        { id: 'month', label: dictionary.table.month, render: row => monthCell(row.month, locale) },
         {
           id: 'base',
           label: dictionary.table.baseSalary,
@@ -424,7 +427,7 @@ const FinanceReportTable = ({ tab, rows, loading, dictionary, locale, displayCur
         label: dictionary.table.remainingBalance,
         render: row => currencyCell(row.remaining, displayCurrency, locale)
       },
-      { id: 'date', label: dictionary.table.issueDate, render: row => textCell(row.issue_date) }
+      { id: 'date', label: dictionary.table.issueDate, render: row => dateCell(row.issue_date, locale) }
     ]
   })()
 

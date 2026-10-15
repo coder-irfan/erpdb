@@ -453,6 +453,9 @@ export const permissionRegistry = [
   permission('finance_salary:pay', 'Finance', 'Salary & payroll', 'Mark salaries as paid', {
     impliedBy: ['finance_salary:write', 'finance:write', 'hrm_payroll:write']
   }),
+  permission('finance_salary:reverse', 'Finance', 'Salary & payroll', 'Reverse paid salaries', {
+    impliedBy: ['finance_salary:write', 'finance:write', 'hrm_payroll:write']
+  }),
   permission('finance_salary:delete', 'Finance', 'Salary & payroll', 'Delete draft salary records', {
     impliedBy: ['finance:delete', 'hrm_payroll:delete']
   }),

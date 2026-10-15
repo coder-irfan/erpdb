@@ -102,8 +102,8 @@ const SubMenu = (props, ref) => {
   const [active, setActive] = useState(false)
 
   // Refs
-  const direction = useRef('ltr')
   const contentRef = useRef(null)
+  const [direction, setDirection] = useState('ltr')
 
   // Hooks
   const id = useId()
@@ -142,14 +142,14 @@ const SubMenu = (props, ref) => {
       : popoutMenuOffset.alignmentAxis)
 
   useEffect(() => {
-    direction.current = window.getComputedStyle(document.documentElement).getPropertyValue('direction')
+    setDirection(window.getComputedStyle(document.documentElement).getPropertyValue('direction').trim())
   }, [])
 
   const { refs, floatingStyles, context } = useFloating({
     strategy: 'fixed',
     open: openWhenCollapsed,
     onOpenChange: setOpenWhenCollapsed,
-    placement: direction.current === 'rtl' ? 'left-start' : 'right-start',
+    placement: direction === 'rtl' ? 'left-start' : 'right-start',
     middleware: [
       offset({
         mainAxis: mainAxisOffset,

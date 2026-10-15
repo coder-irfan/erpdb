@@ -31,7 +31,7 @@ export const STATUS_GROUPS = Object.freeze({
   LEAVE_ATTENDANCE: Object.freeze(['LEAVE', 'LEAVE_PAID', 'LEAVE_UNPAID']),
   EXPENSE_APPROVAL: Object.freeze(['DRAFT', 'PENDING_APPROVAL', 'APPROVED', 'PAID', 'REJECTED']),
   FINANCE_INCOME: Object.freeze(['PAID', 'PARTIAL', 'PENDING', 'REVERSED']),
-  PAYROLL_LOCKED: Object.freeze(['FINALIZED', 'PAID'])
+  PAYROLL_LOCKED: Object.freeze(['FINALIZED', 'PAID', 'REVERSED'])
 })
 
 export const ATTENDANCE_STATUS_VALUES = Object.freeze([

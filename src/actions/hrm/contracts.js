@@ -183,6 +183,9 @@ const contractSelect = {
   probation_days: true,
   notice_period_days: true,
   annual_leave_days: true,
+  base_salary: true,
+  salary_currency: true,
+  salary_exchange_rate: true,
   termination_date: true,
   termination_reason: true,
   payroll_frozen: true,
@@ -1038,6 +1041,9 @@ export const createStaffContract = async (payload = {}) => {
               probation_days: Math.trunc(validation.output.probation_days),
               notice_period_days: Math.trunc(validation.output.notice_period_days),
               annual_leave_days: Math.trunc(validation.output.annual_leave_days),
+              base_salary: relations.staff.salary,
+              salary_currency: relations.staff.salary_currency,
+              salary_exchange_rate: relations.staff.salary_exchange_rate,
               ...effects
             },
             select: contractSelect
@@ -1238,6 +1244,9 @@ export const updateStaffContract = async (id, payload = {}) => {
           probation_days: Math.trunc(validation.output.probation_days),
           notice_period_days: Math.trunc(validation.output.notice_period_days),
           annual_leave_days: Math.trunc(validation.output.annual_leave_days),
+          base_salary: relations.staff.salary,
+          salary_currency: relations.staff.salary_currency,
+          salary_exchange_rate: relations.staff.salary_exchange_rate,
           ...effects
         },
         select: contractSelect

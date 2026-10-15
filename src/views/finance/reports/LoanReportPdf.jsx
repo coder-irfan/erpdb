@@ -3,10 +3,10 @@
 import { Document, Font, Image, Page, PDFDownloadLink, PDFViewer, StyleSheet, Text, View } from '@react-pdf/renderer'
 
 import { formatCurrency, normalizeCurrency } from '@/utils/formatCurrency'
+import { formatDisplayDate } from '@/utils/afghanDate'
 import { getPdfBranding } from '@/utils/pdfBranding'
 
 const RTL_LOCALES = new Set(['fa', 'ps'])
-const DATE_LOCALES = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
 const EMPTY = '—'
 
 Font.register({
@@ -81,15 +81,7 @@ const styles = StyleSheet.create({
 const display = value => (value === null || value === undefined || value === '' ? EMPTY : String(value))
 
 const date = (value, locale) => {
-  if (!value) return EMPTY
-  const normalized = /^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00:00.000Z` : value
-  const parsed = new Date(normalized)
-
-  return Number.isNaN(parsed.getTime())
-    ? EMPTY
-    : new Intl.DateTimeFormat(DATE_LOCALES[locale] || DATE_LOCALES.en, { dateStyle: 'medium', timeZone: 'UTC' }).format(
-        parsed
-      )
+  return formatDisplayDate(value, locale)
 }
 
 const LoanReportPdf = ({

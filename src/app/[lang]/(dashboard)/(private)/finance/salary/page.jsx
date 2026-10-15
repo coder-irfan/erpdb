@@ -17,6 +17,7 @@ const SalaryPage = async props => {
       canUpdate={hasAnyPermission(session, ['finance_salary:update'])}
       canFinalize={hasAnyPermission(session, ['finance_salary:finalize'])}
       canPay={hasAnyPermission(session, ['finance_salary:pay'])}
+      canReverse={hasAnyPermission(session, ['finance_salary:reverse'])}
       canDelete={hasAnyPermission(session, ['finance_salary:delete'])}
       canPrint={hasAnyPermission(session, ['finance_salary:print'])}
     />
