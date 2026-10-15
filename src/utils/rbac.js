@@ -22,7 +22,7 @@ const getRoles = subject => {
   return Array.isArray(roles) ? roles : roles ? [roles] : []
 }
 
-const hasSuperAdminRole = subject => getRoles(subject).some(role => normalizeRole(role) === 'super_admin')
+export const hasSuperAdminRole = subject => getRoles(subject).some(role => normalizeRole(role) === 'super_admin')
 
 const hasWildcardAccess = subject =>
   getAccessContext(subject).all_permissions === true || getPermissions(subject).has('*')

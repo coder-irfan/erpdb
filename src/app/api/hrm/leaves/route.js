@@ -4,6 +4,7 @@ import { safeParse } from 'valibot'
 import { authorizeAction } from '@/libs/actionAuthorization'
 import {
   LEAVE_APPROVE_PERMISSIONS,
+  LEAVE_APPROVED_CANCELLATION_PERMISSIONS,
   LEAVE_CREATE_PERMISSIONS,
   LEAVE_READ_PERMISSIONS,
   assertLeavePayrollUnlocked,
@@ -22,7 +23,7 @@ import { prisma } from '@/libs/prisma'
 import { createLeaveSchema } from '@/schemas/hrm/leaves'
 import { getDictionary } from '@/utils/getDictionary'
 import { getKabulToday } from '@/utils/leaveDates'
-import { hasAnyPermission } from '@/utils/rbac'
+import { hasAnyPermission, hasSuperAdminRole } from '@/utils/rbac'
 
 const PAGE_SIZE = 10
 const MAX_PAGE_SIZE = 100
@@ -33,12 +34,16 @@ const getContext = async (locale, permissions) => {
   const authorization = await authorizeAction(permissions)
   const dictionary = (await getDictionary(locale)).hrmLeaves
 
-  if (!authorization.authorized) return { authorization, dictionary, staff: null, canManage: false }
+  if (!authorization.authorized) {
+    return { authorization, dictionary, staff: null, canManage: false, canCancelApproved: false, isSuperAdmin: false }
+  }
 
   const staff = await getCurrentStaff(authorization.session.user.id)
   const canManage = hasAnyPermission(authorization.session, LEAVE_APPROVE_PERMISSIONS)
+  const canCancelApproved = hasAnyPermission(authorization.session, LEAVE_APPROVED_CANCELLATION_PERMISSIONS)
+  const isSuperAdmin = hasSuperAdminRole(authorization.session)
 
-  return { authorization, dictionary, staff, canManage }
+  return { authorization, dictionary, staff, canManage, canCancelApproved, isSuperAdmin }
 }
 
 export async function GET(request) {
@@ -143,7 +148,9 @@ export async function GET(request) {
         },
         summary: { pending: pendingCount, onLeaveToday: todayLeaves.length, monthlyDays },
         currentStaffId: context.staff?.id || null,
-        canManage: context.canManage
+        canManage: context.canManage,
+        canCancelApproved: context.canCancelApproved,
+        isSuperAdmin: context.isSuperAdmin
       }
     })
   } catch {

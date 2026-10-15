@@ -45,7 +45,6 @@ const roles = [
       'hrm_timesheet:delete',
       'hrm_leave:read',
       'hrm_leave:write',
-      'hrm_leave:delete',
       'hrm_payroll:read',
       'hrm_payroll:write',
       'hrm_payroll:delete',
@@ -118,7 +117,6 @@ const roles = [
       'hrm_leave:read',
       'hrm_leave:create',
       'hrm_leave:update',
-      'hrm_leave:delete',
       'tasks:read_assigned',
       ...SUPPORT_PERMISSIONS
     ]
@@ -290,7 +288,8 @@ const leaveStatuses = [
   { label: 'Pending', value: 'PENDING', sort_order: 1 },
   { label: 'Approved', value: 'APPROVED', sort_order: 2 },
   { label: 'Rejected', value: 'REJECTED', sort_order: 3 },
-  { label: 'Expired', value: 'EXPIRED', sort_order: 4 }
+  { label: 'Expired', value: 'EXPIRED', sort_order: 4 },
+  { label: 'Cancelled', value: 'CANCELLED', sort_order: 5 }
 ]
 
 const payrollStatuses = [

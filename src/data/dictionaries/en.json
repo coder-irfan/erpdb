@@ -1360,6 +1360,33 @@
     }
   },
   "hrmLeaves": {
+    "leaveCancellation": {
+      "status": "Cancelled",
+      "cancelAction": "Cancel Request",
+      "cancelApprovedAction": "Cancel Approved Leave",
+      "pendingTitle": "Cancel Leave Request",
+      "approvedTitle": "Cancel Approved Leave",
+      "pendingDescription": "This cancels the pending request and releases its reserved leave balance.",
+      "approvedDescription": "This cancels the future approved leave, restores its attendance reservation, and releases the leave balance. A reason is required.",
+      "reasonLabel": "Cancellation reason",
+      "reasonPlaceholder": "Explain why this leave is being cancelled.",
+      "reasonRequired": "Enter a reason before cancelling approved leave.",
+      "confirm": "Cancel Leave",
+      "windowClosed": "This leave can no longer be cancelled. Use Leave Correction when permitted.",
+      "cancelled": "Leave request cancelled."
+    },
+    "leaveCorrection": {
+      "action": "Leave Correction",
+      "title": "Correct Approved Leave",
+      "description": "This reverses the approved leave's attendance and balance. It is restricted to Super Admin and only works before payroll is finalized.",
+      "reasonLabel": "Correction reason",
+      "reasonPlaceholder": "Explain why the approved leave must be reversed.",
+      "reasonRequired": "Enter a reason for the leave correction.",
+      "confirm": "Reverse Approved Leave",
+      "notEligible": "Only approved leave that has started can be corrected.",
+      "corrected": "Approved leave reversed and attendance restored.",
+      "normalStatusChangeBlocked": "Only pending leave requests can be approved or rejected. Use cancellation or correction for approved leave."
+    },
     "leaveExpiry": {
       "recordAction": "Record Past Leave",
       "recordTitle": "Record Past Leave",
@@ -2790,6 +2817,7 @@
       "manage": "Manage settings"
     },
     "permissionLabels": {
+      "hrm_leave:cancel_approved": "Cancel approved future leave requests",
       "dashboard:read": "View dashboard",
       "hrm:read": "View HRM records",
       "hrm:write": "Create and update HRM records",
@@ -3485,6 +3513,10 @@
     "newTitle": "New Graphic Design Contract",
     "editTitle": "Edit Graphic Design Contract",
     "documentTitle": "Graphic Design Agreement",
+    "parties": "Parties to the Agreement",
+    "serviceProvider": "Service Provider",
+    "client": "Client",
+    "contractSummary": "Terms & Contract Summary",
     "description": "Design deliverables, production tools, commercial terms, and agreement details.",
     "clientAgreement": "Client & commercial details",
     "deliverablesSection": "Itemized Deliverables",

@@ -73,6 +73,7 @@ const styles = StyleSheet.create({
 })
 
 const display = value => (value === null || value === undefined || value === '' ? EMPTY_VALUE : String(value))
+const phoneText = value => (value ? `\u200E${value}\u200E` : '')
 
 const formatDate = (value, locale) => {
   if (!value) return EMPTY_VALUE
@@ -160,7 +161,7 @@ const LeadReportPdf = ({
     {
       width: '17%',
       label: dictionary.table?.contact || 'Contact Person',
-      value: row => [row.contact_name, row.email || row.phone].filter(Boolean).join('\n')
+      value: row => [row.contact_name, row.email || phoneText(row.phone)].filter(Boolean).join('\n')
     },
     { width: '12%', label: dictionary.table?.source || 'Source', value: row => row.source?.label },
     { width: '12%', label: dictionary.table?.status || 'Status', value: row => row.status?.label },

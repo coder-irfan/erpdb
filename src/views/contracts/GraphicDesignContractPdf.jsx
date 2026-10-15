@@ -27,7 +27,7 @@ const styles = StyleSheet.create({
     position: 'relative',
     paddingTop: 0,
     paddingRight: 38,
-    paddingBottom: 0,
+    paddingBottom: 64,
     paddingLeft: 38,
     color: colors.ink,
     fontFamily: 'Helvetica',
@@ -41,7 +41,9 @@ const styles = StyleSheet.create({
   contractNumber: { fontSize: 9, fontWeight: 700, textAlign: 'right', marginBottom: 3 },
   dateRange: { fontSize: 8, color: colors.muted, textAlign: 'right' },
   section: { marginBottom: 14 },
+  tableSection: { marginBottom: 6 },
   sectionTitle: { fontSize: 10, fontWeight: 700, marginTop: 18, marginBottom: 8, textTransform: 'uppercase' },
+  tableSectionTitle: { marginTop: 10, marginBottom: 6 },
   partyGrid: { flexDirection: 'row', borderTopWidth: 0.5, borderLeftWidth: 0.5 },
   party: { width: '50%', minHeight: 66, padding: 7, borderRightWidth: 0.5, borderBottomWidth: 0.5 },
   partyTitle: { fontSize: 9, fontWeight: 700, marginBottom: 4 },
@@ -129,7 +131,7 @@ const TableRow = ({ values, widths, isRtl, head = false, primary, tint }) => (
   </View>
 )
 
-export const GraphicDesignContractDocument = ({ contract, setup = {}, labels = {}, deliverableLabels = {}, locale = 'en' }) => {
+export const GraphicDesignContractDocument = ({ contract, setup = {}, labels = {}, deliverableLabels = {}, locale = 'en', onRender }) => {
   const isRtl = RTL_LOCALES.has(locale)
   const direction = isRtl ? 'row-reverse' : 'row'
   const branding = getPdfBranding(setup)
@@ -152,7 +154,7 @@ export const GraphicDesignContractDocument = ({ contract, setup = {}, labels = {
   ]
 
   return (
-    <Document title={labels.documentTitle || 'Graphic Design Agreement'} author={setup.company_name || ''} language={locale}>
+    <Document title={labels.documentTitle || 'Graphic Design Agreement'} author={setup.company_name || ''} language={locale} onRender={onRender}>
       <Page size='A4' style={styles.page}>
         {letterheadUrl && <Image fixed src={letterheadUrl} style={[styles.letterhead, { top: 0, left: 0, width: 595.28, height: 841.89 }]} />}
         <View fixed style={{ height: 88 }} />
@@ -165,8 +167,8 @@ export const GraphicDesignContractDocument = ({ contract, setup = {}, labels = {
             </View>
           </View>
 
-          <View style={styles.section} wrap={false}>
-            <Text style={textStyle(isRtl, [styles.sectionTitle, { color: branding.primary }])}>{labels.parties || 'Parties to the Agreement'}</Text>
+          <View style={[styles.section, styles.tableSection]} wrap={false}>
+            <Text style={textStyle(isRtl, [styles.sectionTitle, styles.tableSectionTitle, { color: branding.primary }])}>{labels.parties || 'Parties to the Agreement'}</Text>
             <View style={[styles.partyGrid, { flexDirection: direction, borderColor: branding.primary }]}>
               <View style={[styles.party, { borderColor: branding.primary }]}>
                 <Text style={textStyle(isRtl, styles.partyTitle)}>{labels.serviceProvider || 'Service Provider'}</Text>
@@ -183,8 +185,8 @@ export const GraphicDesignContractDocument = ({ contract, setup = {}, labels = {
             </View>
           </View>
 
-          <View style={styles.section} wrap={false}>
-            <Text style={textStyle(isRtl, [styles.sectionTitle, { color: branding.primary }])}>{labels.contractSummary || 'Terms & Contract Summary'}</Text>
+          <View style={[styles.section, styles.tableSection]} wrap={false}>
+            <Text style={textStyle(isRtl, [styles.sectionTitle, styles.tableSectionTitle, { color: branding.primary }])}>{labels.contractSummary || 'Terms & Contract Summary'}</Text>
             <View style={[styles.summaryGrid, { flexDirection: direction, borderColor: branding.primary }]}>
               {summaryItems.map(([label, value]) => (
                 <View key={label} style={[styles.summaryCell, { borderColor: branding.primary, backgroundColor: branding.primaryTint }]}>
@@ -195,8 +197,8 @@ export const GraphicDesignContractDocument = ({ contract, setup = {}, labels = {
             </View>
           </View>
 
-          <View style={styles.section}>
-            <Text style={textStyle(isRtl, [styles.sectionTitle, { color: branding.primary }])}>{labels.deliverablesSection || 'Itemized Deliverables'}</Text>
+          <View style={[styles.section, styles.tableSection]}>
+            <Text style={textStyle(isRtl, [styles.sectionTitle, styles.tableSectionTitle, { color: branding.primary }])}>{labels.deliverablesSection || 'Itemized Deliverables'}</Text>
             <View style={[styles.table, { borderColor: branding.primary }]}>
               <TableRow
                 isRtl={isRtl}
@@ -222,7 +224,7 @@ export const GraphicDesignContractDocument = ({ contract, setup = {}, labels = {
                 />
               ))}
             </View>
-            <Text style={[styles.total, { backgroundColor: branding.primaryTint, color: branding.primary }]}>{`${labels.totalAmount || 'Total amount'}: ${total}`}</Text>
+            <Text style={textStyle(isRtl, [styles.total, { backgroundColor: branding.primaryTint, color: branding.primary }])}>{`${labels.totalAmount || 'Total amount'}: ${total}`}</Text>
           </View>
 
           {metadata.designTools.length > 0 && <View style={styles.section}>
@@ -266,7 +268,7 @@ export const GraphicDesignContractDocument = ({ contract, setup = {}, labels = {
 
 export const GraphicDesignContractPdfPreview = ({ viewerStyle, onLoad, ...props }) => (
   <PDFViewer width='100%' height='100%' onLoad={onLoad} style={viewerStyle}>
-    <GraphicDesignContractDocument {...props} />
+    <GraphicDesignContractDocument {...props} onRender={onLoad} />
   </PDFViewer>
 )
 

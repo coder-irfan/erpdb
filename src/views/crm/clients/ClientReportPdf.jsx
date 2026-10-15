@@ -57,6 +57,8 @@ const styles = StyleSheet.create({
   headerText: { fontSize: 6.3, fontWeight: 700 },
   cellText: { fontSize: 7.1 },
   revenueText: { fontSize: 7.1, fontWeight: 700 },
+  relatedRecords: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  relatedRecord: { fontSize: 6.5, fontWeight: 700 },
   empty: { width: '100%', padding: 10, borderRightWidth: 0.5, borderBottomWidth: 0.5, borderColor: colors.border },
   footer: {
     position: 'absolute',
@@ -73,6 +75,7 @@ const styles = StyleSheet.create({
 })
 
 const display = value => (value === null || value === undefined || value === '' ? EMPTY_VALUE : String(value))
+const phoneText = value => (value ? `\u200E${value}\u200E` : '')
 
 const formatDate = (value, locale) => {
   if (!value) return EMPTY_VALUE
@@ -148,8 +151,11 @@ const ClientReportPdf = ({
 
   const filterSummary = filterItems.join(' - ') || print.allRecords || 'All records'
 
-  const metricLabel = row =>
-    `${dictionary.metrics?.projects || 'Projects'}: ${row._count?.projects || 0}\n${dictionary.metrics?.contracts || 'Contracts'}: ${row._count?.contracts || 0}\n${dictionary.metrics?.invoices || 'Invoices'}: ${row._count?.invoices || 0}`
+  const relatedRecords = row => [
+    [dictionary.metrics?.projects || 'Projects', row._count?.projects || 0],
+    [dictionary.metrics?.contracts || 'Contracts', row._count?.contracts || 0],
+    [dictionary.metrics?.invoices || 'Invoices', row._count?.invoices || 0]
+  ]
 
   const columns = [
     {
@@ -160,10 +166,10 @@ const ClientReportPdf = ({
     {
       width: '19%',
       label: dictionary.table?.emailPhone || 'Email & Phone',
-      value: row => [row.email, row.phone].filter(Boolean).join('\n')
+      value: row => [row.email, phoneText(row.phone)].filter(Boolean).join('\n')
     },
     { width: '15%', label: dictionary.table?.manager || 'Account Manager', value: row => row.account_manager?.full_name },
-    { width: '18%', label: dictionary.table?.metrics || 'Linked Records', value: metricLabel },
+    { width: '18%', label: dictionary.table?.metrics || 'Linked Records', relatedRecords: true },
     {
       width: '13%',
       label: dictionary.table?.revenue || 'Total Revenue',
@@ -223,9 +229,17 @@ const ClientReportPdf = ({
               >
                 {columns.map(column => (
                   <View key={column.label} style={[styles.cell, { width: column.width, borderColor: branding.primary }]}>
-                    <Text style={textStyle(isRtl, column.revenueCell ? styles.revenueText : styles.cellText)}>
-                      {display(column.value(row))}
-                    </Text>
+                    {column.relatedRecords ? (
+                      <View style={[styles.relatedRecords, { flexDirection: direction }]}>
+                        {relatedRecords(row).map(([label, count]) => (
+                          <Text key={label} style={textStyle(isRtl, styles.relatedRecord)}>{`${label}: ${count}`}</Text>
+                        ))}
+                      </View>
+                    ) : (
+                      <Text style={textStyle(isRtl, column.revenueCell ? styles.revenueText : styles.cellText)}>
+                        {display(column.value(row))}
+                      </Text>
+                    )}
                   </View>
                 ))}
               </View>

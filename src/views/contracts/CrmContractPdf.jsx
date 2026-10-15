@@ -193,7 +193,8 @@ export default function CrmContractPdf({
   locale = 'en',
   dictionary,
   technicalDictionary = {},
-  other = false
+  other = false,
+  onRender
 }) {
   const isRtl = RTL_LOCALES.has(locale)
   const direction = isRtl ? 'row-reverse' : 'row'
@@ -262,7 +263,7 @@ export default function CrmContractPdf({
   }
 
   return (
-    <Document title={title} author={setup.company_name} language={locale}>
+    <Document title={title} author={setup.company_name} language={locale} onRender={onRender}>
       <Page size='A4' style={styles.page}>
         <Image
           fixed
@@ -400,7 +401,7 @@ export const CrmContractPdfPreview = ({ viewerStyle, onLoad, ...props }) => (
     onLoad={onLoad}
     style={{ width: '100%', height: '100%', border: 0, ...viewerStyle }}
   >
-    <CrmContractPdf {...props} />
+    <CrmContractPdf {...props} onRender={onLoad} />
   </PDFViewer>
 )
 

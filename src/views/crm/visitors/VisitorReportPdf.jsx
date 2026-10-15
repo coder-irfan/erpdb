@@ -71,6 +71,7 @@ const styles = StyleSheet.create({
 })
 
 const display = value => (value === null || value === undefined || value === '' ? EMPTY_VALUE : String(value))
+const phoneText = value => (value ? `\u200E${value}\u200E` : '')
 
 const formatDate = (value, locale) => {
   if (!value) return EMPTY_VALUE
@@ -149,7 +150,7 @@ const VisitorReportPdf = ({
     {
       width: '25%',
       label: dictionary.table?.visitor || 'Visitor Information',
-      value: row => [row.full_name, [row.company_name, row.phone || row.email].filter(Boolean).join(' - ')].filter(Boolean).join('\n')
+      value: row => [row.full_name, [row.company_name, phoneText(row.phone) || row.email].filter(Boolean).join(' - ')].filter(Boolean).join('\n')
     },
     { width: '17%', label: dictionary.table?.purpose || 'Purpose of Visit', value: row => dictionary.purposes?.[row.purpose] || row.purpose },
     { width: '18%', label: dictionary.table?.host || 'Host Staff', value: row => row.host_staff?.full_name },

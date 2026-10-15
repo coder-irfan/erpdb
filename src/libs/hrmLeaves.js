@@ -12,7 +12,7 @@ export const LEAVE_READ_PERMISSIONS = ['hrm_leave:read']
 export const LEAVE_CREATE_PERMISSIONS = ['hrm_leave:create']
 export const LEAVE_UPDATE_PERMISSIONS = ['hrm_leave:update']
 export const LEAVE_APPROVE_PERMISSIONS = ['hrm_leave:approve']
-export const LEAVE_DELETE_PERMISSIONS = ['hrm_leave:delete']
+export const LEAVE_APPROVED_CANCELLATION_PERMISSIONS = ['hrm_leave:cancel_approved']
 
 const LEAVE_ATTENDANCE_STATUSES = STATUS_GROUPS.LEAVE_ATTENDANCE
 

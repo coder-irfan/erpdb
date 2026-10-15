@@ -120,8 +120,8 @@ export const permissionRegistry = [
   permission('hrm_leave:approve', 'HRM', 'Leave requests', 'Approve or reject leave requests', {
     impliedBy: ['hrm_leave:write', 'hrm:write']
   }),
-  permission('hrm_leave:delete', 'HRM', 'Leave requests', 'Delete eligible leave requests', {
-    impliedBy: ['hrm:delete']
+  permission('hrm_leave:cancel_approved', 'HRM', 'Leave requests', 'Cancel approved future leave requests', {
+    impliedBy: []
   }),
   permission('hrm_payroll:read', 'HRM', 'Payroll', 'View payroll and payslips', {
     impliedBy: ['hrm:read']

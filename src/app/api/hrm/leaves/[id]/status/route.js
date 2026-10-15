@@ -43,6 +43,7 @@ export async function PATCH(request, routeContext) {
   if (!status) return responseError(dictionary.messages.statusNotFound, 409, 'STATUS_NOT_CONFIGURED')
   if (!existing) return responseError(dictionary.messages.notFound, 404, 'LEAVE_NOT_FOUND')
   if (existing.status.value === 'EXPIRED') return responseError(dictionary.leaveExpiry.expired, 409, 'LEAVE_EXPIRED')
+  if (existing.status.value !== 'PENDING') return responseError(dictionary.leaveCancellation.normalStatusChangeBlocked, 409, 'LEAVE_STATUS_CHANGE_NOT_ALLOWED')
 
   if (payload.status === 'APPROVED' && currentStaff?.id === existing.staff_id) {
     return responseError(dictionary.messages.selfApprovalBlocked, 403, 'SELF_APPROVAL_BLOCKED')

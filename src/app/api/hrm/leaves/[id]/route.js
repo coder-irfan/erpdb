@@ -4,7 +4,6 @@ import { safeParse } from 'valibot'
 import { authorizeAction } from '@/libs/actionAuthorization'
 import { activeStaffContractRelation } from '@/libs/hrmContractAccess'
 import {
-  LEAVE_DELETE_PERMISSIONS,
   LEAVE_APPROVE_PERMISSIONS,
   LEAVE_UPDATE_PERMISSIONS,
   assertLeavePayrollUnlocked,
@@ -218,62 +217,5 @@ export async function PUT(request, routeContext) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') return responseError(dictionary.messages.notFound, 404, 'LEAVE_NOT_FOUND')
 
     return responseError(dictionary.messages.operationFailed, 500, 'LEAVE_UPDATE_FAILED')
-  }
-}
-
-export async function DELETE(request, routeContext) {
-  const { id } = await routeContext.params
-  const authorization = await authorizeAction(LEAVE_DELETE_PERMISSIONS)
-  const dictionary = (await getDictionary(localeFrom(request.nextUrl.searchParams.get('locale')))).hrmLeaves
-
-  if (!authorization.authorized) return responseError(dictionary.messages.unauthenticated, 401, 'UNAUTHENTICATED')
-
-  const currentStaff = await getCurrentStaff(authorization.session.user.id)
-  const canManage = hasAnyPermission(authorization.session, LEAVE_APPROVE_PERMISSIONS)
-
-  await expirePendingLeaves(prisma)
-
-  const existing = await prisma.hrmstaffleave.findUnique({
-    where: { id },
-    select: { staff_id: true, start_date: true, end_date: true, status: { select: { value: true } } }
-  })
-
-  if (!existing) return responseError(dictionary.messages.notFound, 404, 'LEAVE_NOT_FOUND')
-
-  if (existing.status.value === 'EXPIRED') return responseError(dictionary.leaveExpiry.expired, 409, 'LEAVE_EXPIRED')
-
-  if (
-    !canManage &&
-    (!currentStaff ||
-      existing.staff_id !== currentStaff.id ||
-      existing.status.value !== 'PENDING' ||
-      existing.start_date < parseLeaveDate(getKabulToday()))
-  ) {
-    if (currentStaff && existing.staff_id === currentStaff.id && existing.status.value === 'PENDING') {
-      return responseError(dictionary.leaveExpiry.editLocked, 409, 'LEAVE_EDIT_LOCKED')
-    }
-
-    return responseError(dictionary.messages.forbidden, 403, 'FORBIDDEN')
-  }
-
-  try {
-    await prisma.$transaction(async transaction => {
-      await assertLeavePayrollUnlocked(transaction, {
-        staffId: existing.staff_id,
-        ranges: [{ startDate: existing.start_date, endDate: existing.end_date }]
-      })
-
-      await removeLeaveAttendance(transaction, id)
-      await transaction.hrmstaffleave.delete({ where: { id } })
-      await transaction.auditlog.create({ data: { user_id: authorization.session.user.id, action: 'LEAVE_DELETED', module: 'HRM', details: { leaveId: id, staffId: existing.staff_id } } })
-    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
-
-    return Response.json({ success: true, message: dictionary.messages.deleted })
-  } catch (error) {
-    if (error?.code === 'PAYROLL_PERIOD_LOCKED') {
-      return responseError(error.message, 409, error.code)
-    }
-
-    return responseError(dictionary.messages.operationFailed, 500, 'LEAVE_DELETE_FAILED')
   }
 }

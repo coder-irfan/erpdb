@@ -17,7 +17,6 @@ import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
 import UserAvatar from '@/components/common/UserAvatar'
-import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
 import DashboardTablePagination from '@/components/table/DashboardTablePagination'
 import EntityActionsMenu from '@/components/table/EntityActionsMenu'
 import TableDateRange from '@/components/table/TableDateRange'
@@ -41,7 +40,9 @@ const EMPTY_DATA = {
   options: { statuses: [], leaveTypes: [], staff: [], holidays: [] },
   summary: { pending: 0, onLeaveToday: 0, monthlyDays: 0 },
   currentStaffId: null,
-  canManage: false
+  canManage: false,
+  canCancelApproved: false,
+  isSuperAdmin: false
 }
 
 const localeMap = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
@@ -71,7 +72,9 @@ const getKabulToday = () => {
 const getStatusLabel = (status, dictionary) =>
   status.value === 'EXPIRED'
     ? dictionary.leaveExpiry.status
-    : dictionary.status[status.value] || status.label
+    : status.value === 'CANCELLED'
+      ? dictionary.leaveCancellation.status
+      : dictionary.status[status.value] || status.label
 
 const StaffLeavesView = ({ locale, dictionary }) => {
   const [data, setData] = useState(EMPTY_DATA)
@@ -87,10 +90,15 @@ const StaffLeavesView = ({ locale, dictionary }) => {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [editingLeave, setEditingLeave] = useState(null)
   const [viewingLeave, setViewingLeave] = useState(null)
-  const [deleteTarget, setDeleteTarget] = useState(null)
   const [retroactiveTarget, setRetroactiveTarget] = useState(null)
   const [retroactiveReason, setRetroactiveReason] = useState('')
   const [retroactiveError, setRetroactiveError] = useState('')
+  const [cancellationTarget, setCancellationTarget] = useState(null)
+  const [cancellationReason, setCancellationReason] = useState('')
+  const [cancellationError, setCancellationError] = useState('')
+  const [correctionTarget, setCorrectionTarget] = useState(null)
+  const [correctionReason, setCorrectionReason] = useState('')
+  const [correctionError, setCorrectionError] = useState('')
 
   const loadLeaves = useCallback(async () => {
     setLoading(true)
@@ -215,26 +223,82 @@ const StaffLeavesView = ({ locale, dictionary }) => {
     }
   }
 
-  const deleteLeave = async () => {
-    if (!deleteTarget) return
+  const cancelLeave = async () => {
+    if (!cancellationTarget) return
 
-    setBusyId(deleteTarget.id)
+    const reason = cancellationReason.trim()
+    const requiresReason = cancellationTarget.status.value === 'APPROVED'
+
+    if (requiresReason && !reason) {
+      setCancellationError(dictionary.leaveCancellation.reasonRequired)
+
+      return
+    }
+
+    setBusyId(cancellationTarget.id)
+    setCancellationError('')
 
     try {
-      const response = await fetch(`/api/hrm/leaves/${deleteTarget.id}?locale=${locale}`, { method: 'DELETE' })
+      const response = await fetch(`/api/hrm/leaves/${cancellationTarget.id}/cancel`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reason, locale })
+      })
+
       const result = await response.json()
 
       if (!response.ok || !result.success) {
-        toast.error(result.error || dictionary.messages.operationFailed)
+        setCancellationError(result.error || dictionary.messages.operationFailed)
 
         return
       }
 
       toast.success(result.message)
-      setDeleteTarget(null)
+      setCancellationTarget(null)
+      setCancellationReason('')
       await loadLeaves()
     } catch {
-      toast.error(dictionary.messages.operationFailed)
+      setCancellationError(dictionary.messages.operationFailed)
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  const correctLeave = async () => {
+    if (!correctionTarget) return
+
+    const reason = correctionReason.trim()
+
+    if (!reason) {
+      setCorrectionError(dictionary.leaveCorrection.reasonRequired)
+
+      return
+    }
+
+    setBusyId(correctionTarget.id)
+    setCorrectionError('')
+
+    try {
+      const response = await fetch(`/api/hrm/leaves/${correctionTarget.id}/correction`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reason, locale })
+      })
+
+      const result = await response.json()
+
+      if (!response.ok || !result.success) {
+        setCorrectionError(result.error || dictionary.messages.operationFailed)
+
+        return
+      }
+
+      toast.success(result.message)
+      setCorrectionTarget(null)
+      setCorrectionReason('')
+      await loadLeaves()
+    } catch {
+      setCorrectionError(dictionary.messages.operationFailed)
     } finally {
       setBusyId(null)
     }
@@ -244,10 +308,15 @@ const StaffLeavesView = ({ locale, dictionary }) => {
 
   const renderLeaveActions = leave => {
     const isPending = leave.status.value === 'PENDING'
+    const isApproved = leave.status.value === 'APPROVED'
     const isExpired = leave.status.value === 'EXPIRED'
     const hasStarted = leave.start_date < getKabulToday()
+    const isFuture = leave.start_date > getKabulToday()
     const canEditOwnPending = leave.staff_id === data.currentStaffId && isPending && !hasStarted
-    const canModify = !isExpired && (data.canManage || canEditOwnPending)
+    const canModify = isPending && !hasStarted && (data.canManage || canEditOwnPending)
+    const canCancelPending = isPending && isFuture && (leave.staff_id === data.currentStaffId || data.canManage || data.canCancelApproved)
+    const canCancelApproved = isApproved && isFuture && data.canCancelApproved
+    const canCorrectApproved = isApproved && !isFuture && data.isSuperAdmin
 
     return (
       <EntityActionsMenu
@@ -272,7 +341,7 @@ const StaffLeavesView = ({ locale, dictionary }) => {
               disabled: busyId === leave.id,
               onClick: () => updateStatus(leave, 'REJECTED')
             },
-          data.canManage &&
+          data.isSuperAdmin &&
             isExpired && {
               label: dictionary.leaveExpiry.recordAction,
               icon: 'tabler-history-toggle',
@@ -283,19 +352,45 @@ const StaffLeavesView = ({ locale, dictionary }) => {
                 setRetroactiveTarget(leave)
               }
             },
+          canCancelPending && {
+            label: dictionary.leaveCancellation.cancelAction,
+            icon: 'tabler-ban',
+            color: 'warning',
+            disabled: busyId === leave.id,
+            onClick: () => {
+              setCancellationReason('')
+              setCancellationError('')
+              setCancellationTarget(leave)
+            }
+          },
+          canCancelApproved && {
+            label: dictionary.leaveCancellation.cancelApprovedAction,
+            icon: 'tabler-calendar-x',
+            color: 'warning',
+            disabled: busyId === leave.id,
+            onClick: () => {
+              setCancellationReason('')
+              setCancellationError('')
+              setCancellationTarget(leave)
+            }
+          },
+          canCorrectApproved && {
+            label: dictionary.leaveCorrection.action,
+            icon: 'tabler-file-pencil',
+            color: 'warning',
+            disabled: busyId === leave.id,
+            onClick: () => {
+              setCorrectionReason('')
+              setCorrectionError('')
+              setCorrectionTarget(leave)
+            }
+          },
           canModify && {
             label: dictionary.actions.edit,
             icon: 'tabler-edit',
             disabled: busyId === leave.id,
             onClick: () => openEdit(leave)
           },
-          canModify && {
-            label: dictionary.actions.delete,
-            icon: 'tabler-trash',
-            color: 'error',
-            disabled: busyId === leave.id,
-            onClick: () => setDeleteTarget(leave)
-          }
         ]}
         moreActionsLabel={dictionary.table.actions}
       />
@@ -611,17 +706,71 @@ const StaffLeavesView = ({ locale, dictionary }) => {
         </DialogActions>
       </Dialog>
 
-      <ConfirmationDeleteModal
-        open={Boolean(deleteTarget)}
-        title={dictionary.delete.title}
-        description={dictionary.delete.description}
-        itemName={deleteTarget?.staff?.full_name}
-        confirmText={dictionary.actions.delete}
-        cancelText={dictionary.actions.cancel}
-        loading={busyId === deleteTarget?.id}
-        onConfirm={deleteLeave}
-        onClose={() => setDeleteTarget(null)}
-      />
+      <Dialog open={Boolean(cancellationTarget)} onClose={() => setCancellationTarget(null)} fullWidth maxWidth='sm'>
+        <DialogTitle>
+          {cancellationTarget?.status.value === 'APPROVED'
+            ? dictionary.leaveCancellation.approvedTitle
+            : dictionary.leaveCancellation.pendingTitle}
+        </DialogTitle>
+        <DialogContent>
+          <Typography variant='body2' color='text.secondary' className='mb-4'>
+            {cancellationTarget?.status.value === 'APPROVED'
+              ? dictionary.leaveCancellation.approvedDescription
+              : dictionary.leaveCancellation.pendingDescription}
+          </Typography>
+          <CustomTextField
+            fullWidth
+            multiline
+            minRows={3}
+            label={dictionary.leaveCancellation.reasonLabel}
+            placeholder={dictionary.leaveCancellation.reasonPlaceholder}
+            value={cancellationReason}
+            required={cancellationTarget?.status.value === 'APPROVED'}
+            error={Boolean(cancellationError)}
+            helperText={cancellationError}
+            onChange={event => {
+              setCancellationReason(event.target.value)
+              if (cancellationError) setCancellationError('')
+            }}
+          />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setCancellationTarget(null)}>{dictionary.actions.cancel}</Button>
+          <Button variant='contained' color='warning' onClick={cancelLeave} disabled={busyId === cancellationTarget?.id}>
+            {dictionary.leaveCancellation.confirm}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog open={Boolean(correctionTarget)} onClose={() => setCorrectionTarget(null)} fullWidth maxWidth='sm'>
+        <DialogTitle>{dictionary.leaveCorrection.title}</DialogTitle>
+        <DialogContent>
+          <Typography variant='body2' color='text.secondary' className='mb-4'>
+            {dictionary.leaveCorrection.description}
+          </Typography>
+          <CustomTextField
+            fullWidth
+            multiline
+            minRows={3}
+            required
+            label={dictionary.leaveCorrection.reasonLabel}
+            placeholder={dictionary.leaveCorrection.reasonPlaceholder}
+            value={correctionReason}
+            error={Boolean(correctionError)}
+            helperText={correctionError}
+            onChange={event => {
+              setCorrectionReason(event.target.value)
+              if (correctionError) setCorrectionError('')
+            }}
+          />
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setCorrectionTarget(null)}>{dictionary.actions.cancel}</Button>
+          <Button variant='contained' color='warning' onClick={correctLeave} disabled={busyId === correctionTarget?.id}>
+            {dictionary.leaveCorrection.confirm}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </div>
   )
 }
