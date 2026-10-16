@@ -1,13 +1,12 @@
 import { authorizeAction } from '@/libs/actionAuthorization'
-import { getCompanySetupRecord } from '@/libs/companySetup'
-import { ACTIVE_LOAN_STATUSES, isActiveStatus } from '@/libs/financialStatuses'
 import { getInventoryBalances } from '@/libs/inventory'
 import { prisma } from '@/libs/prisma'
 import {
   SYSTEM_BASE_CURRENCY,
   normalizeCurrency,
-  normalizeToAfn,
+  normalizeToAfnDecimal,
   roundMoney,
+  toMoneyDecimal,
   toFiniteNumber
 } from '@/utils/formatCurrency'
 import { parseUtcDate, utcDateKey } from '@/utils/utcDate'
@@ -49,17 +48,20 @@ const monthsBetween = (start, end) => {
   return months
 }
 
-const convertAmount = (amount, currency, lockedRate, displayCurrency, reportRate) => {
-  const afn = normalizeToAfn(amount, currency, lockedRate)
-  const display = displayCurrency === 'USD' && reportRate > 0 ? afn / reportRate : afn
+const convertAmount = (amount, currency, lockedRate, displayCurrency, amountBase = null) => {
+  // Historical reports only use the stored AFN snapshot. USD presentation is
+  // derived record-by-record from that snapshot and the same frozen rate.
+  const afn = amountBase === null
+    ? normalizeToAfnDecimal(amount, currency, lockedRate)
+    : toMoneyDecimal(amountBase)
 
-  // `usd` is retained as an internal compatibility alias for reducers that
-  // aggregate immutable AFN ledger values before converting for display.
-  return { afn: money(afn), usd: money(afn), display: money(display) }
+  const rate = currency === 'USD' ? toMoneyDecimal(lockedRate) : toMoneyDecimal(1)
+  const display = displayCurrency === 'USD' && rate.greaterThan(0) ? afn.div(rate) : afn
+
+  return { afn: money(afn), usd: money(display), display: money(display) }
 }
 
-const usdToDisplay = (amountAfn, displayCurrency, reportRate) =>
-  displayCurrency === 'USD' && reportRate > 0 ? amountAfn / reportRate : amountAfn
+const usdToDisplay = amount => amount
 
 const optionName = option => option?.label || option?.value || ''
 
@@ -89,90 +91,182 @@ const distributionChart = map => {
   return { labels: entries.map(([key]) => key), series: entries.map(([, value]) => money(value)) }
 }
 
+const multiSeriesChart = series => {
+  const categories = [...new Set(series.flatMap(item => [...item.values.keys()]))].sort()
+
+  return {
+    type: 'bar',
+    categories,
+    series: series.map(item => ({ key: item.key, data: categories.map(category => money(item.values.get(category) || 0)) }))
+  }
+}
+
 const getIncomeReport = async ({ start, end, displayCurrency, reportRate }) => {
-  const records = await prisma.financeincome.findMany({
-    where: { created_at: { gte: start, lte: end } },
-    select: {
-      id: true,
-      name: true,
-      status: true,
-      pay_details: true,
-      total_amount: true,
-      currency: true,
-      exchange_rate: true,
-      created_at: true,
-      income_type: { select: { label: true, value: true } },
-      payment_method: { select: { label: true, value: true } },
-      client: { select: { company_name: true, primary_contact_name: true } },
-      project: { select: { project_code: true, title: true } },
-      contract: { select: { contract_number: true } },
-      invoice: { select: { invoice_number: true } }
-    },
-    orderBy: { created_at: 'desc' }
-  })
+  const [invoices, collections] = await Promise.all([
+    prisma.contractinvoice.findMany({
+      where: { created_at: { lte: end } },
+      select: {
+        id: true,
+        invoice_number: true,
+        invoice_type: true,
+        amount: true,
+        amount_base: true,
+        currency: true,
+        exchange_rate: true,
+        created_at: true,
+        client: { select: { company_name: true, primary_contact_name: true } },
+        contract: { select: { contract_number: true, title: true } },
+        status: { select: { value: true } },
+        payment_incomes: {
+          where: { payment_date: { lte: end } },
+          select: { paid_amount: true, amount_base: true, currency: true, exchange_rate: true, is_reversal: true, status: true }
+        }
+      },
+      orderBy: { created_at: 'desc' }
+    }),
+    prisma.financeincome.findMany({
+      where: {
+        payment_date: { gte: start, lte: end },
+        paid_amount: { gt: 0 },
+        is_reversal: false,
+        status: { not: 'REVERSED' }
+      },
+      select: {
+        id: true,
+        name: true,
+        status: true,
+        pay_details: true,
+        total_amount: true,
+        paid_amount: true,
+        amount_base: true,
+        currency: true,
+        exchange_rate: true,
+        payment_date: true,
+        income_type: { select: { label: true, value: true } },
+        payment_method: { select: { label: true, value: true } },
+        client: { select: { company_name: true, primary_contact_name: true } },
+        project: { select: { project_code: true, title: true } },
+        contract: { select: { contract_number: true } },
+        invoice: { select: { invoice_number: true } }
+      },
+      orderBy: { payment_date: 'desc' }
+    })
+  ])
 
-  let totalUsd = 0
-  const monthlyTotals = new Map()
-  const sourceTotals = new Map()
+  let billedAfn = 0
+  let collectedAfn = 0
+  let outstandingAfn = 0
+  const billedMonthly = new Map()
+  const collectedMonthly = new Map()
+  const collectedBySource = new Map()
 
-  const rows = records.map(record => {
-    const converted = convertAmount(
-      record.total_amount,
-      record.currency,
-      record.exchange_rate,
-      displayCurrency,
-      reportRate
-    )
+  const eligibleInvoices = invoices.filter(invoice => invoice.status?.value !== 'CANCELLED')
 
-    totalUsd += converted.usd
-    addToMap(monthlyTotals, dateKey(record.created_at).slice(0, 7), converted.display)
-    addToMap(sourceTotals, optionName(record.income_type), converted.display)
+  const billedRows = eligibleInvoices
+    .filter(invoice => invoice.created_at >= start && invoice.created_at <= end)
+    .map(invoice => {
+      const converted = convertAmount(invoice.amount, invoice.currency, invoice.exchange_rate, displayCurrency, invoice.amount_base)
+
+      billedAfn += converted.usd
+      addToMap(billedMonthly, dateKey(invoice.created_at).slice(0, 7), converted.display)
+
+      return {
+        id: invoice.id,
+        date: dateKey(invoice.created_at),
+        reference: invoice.invoice_number,
+        name: invoice.contract?.title || invoice.client?.company_name || invoice.invoice_number,
+        source: invoice.invoice_type === 'DIRECT' ? 'DIRECT' : 'CONTRACT',
+        source_detail: invoice.client?.company_name || invoice.client?.primary_contact_name || invoice.contract?.contract_number || '',
+        amount_local: money(invoice.amount),
+        currency: invoice.currency,
+        exchange_rate: money(invoice.exchange_rate),
+        amount_base: converted.afn,
+        amount_display: converted.display,
+        payment_method: '',
+        status: 'BILLED'
+      }
+    })
+
+  for (const invoice of eligibleInvoices) {
+    const invoiceDisplay = convertAmount(invoice.amount, invoice.currency, invoice.exchange_rate, displayCurrency, invoice.amount_base).display
+
+    const collectedToEnd = invoice.payment_incomes.reduce((total, income) =>
+      total + convertAmount(income.paid_amount, income.currency, income.exchange_rate, displayCurrency, income.amount_base).display, 0)
+
+    outstandingAfn += Math.max(0, invoiceDisplay - collectedToEnd)
+  }
+
+  const collectionRows = collections.map(record => {
+    const collectionBase = toMoneyDecimal(record.total_amount).greaterThan(0)
+      ? toMoneyDecimal(record.amount_base).mul(record.paid_amount).div(record.total_amount)
+      : record.amount_base
+
+    const converted = convertAmount(record.paid_amount, record.currency, record.exchange_rate, displayCurrency, collectionBase)
+    const source = optionName(record.income_type) || 'Uncategorized'
+
+    collectedAfn += converted.usd
+    addToMap(collectedMonthly, dateKey(record.payment_date).slice(0, 7), converted.display)
+    addToMap(collectedBySource, source, converted.display)
 
     return {
       id: record.id,
-      date: dateKey(record.created_at),
+      date: dateKey(record.payment_date),
       reference:
         record.invoice?.invoice_number ||
         record.contract?.contract_number ||
         record.project?.project_code ||
         record.id.slice(-8).toUpperCase(),
       name: record.name,
-      source: optionName(record.income_type),
+      source,
       source_detail: record.client?.company_name || record.project?.title || record.client?.primary_contact_name || '',
-      amount_local: money(record.total_amount),
+      amount_local: money(record.paid_amount),
       currency: record.currency,
       exchange_rate: money(record.exchange_rate),
       amount_base: converted.afn,
-      amount_usd: converted.afn,
       amount_display: converted.display,
       payment_method: optionName(record.payment_method) || paymentMethodLabel(record.pay_details),
-      status: record.status
+      status: 'COLLECTED'
     }
   })
 
   return {
     summary: {
-      gross_income: money(usdToDisplay(totalUsd, displayCurrency, reportRate)),
-      transaction_count: rows.length,
-      average_transaction: money(usdToDisplay(rows.length ? totalUsd / rows.length : 0, displayCurrency, reportRate)),
-      source_count: sourceTotals.size
+      billed_revenue: money(usdToDisplay(billedAfn, displayCurrency, reportRate)),
+      cash_collected: money(usdToDisplay(collectedAfn, displayCurrency, reportRate)),
+      outstanding_balance: money(usdToDisplay(outstandingAfn, displayCurrency, reportRate)),
+      billed_count: billedRows.length,
+      collection_count: collectionRows.length
     },
-    rows,
+    rows: billedRows,
+    billed_rows: billedRows,
+    collection_rows: collectionRows,
     charts: {
-      trend: { type: 'bar', ...sortedMapChart(monthlyTotals), series_key: 'income' },
-      distribution: { type: 'donut', ...distributionChart(sourceTotals) }
+      trend: multiSeriesChart([
+        { key: 'billedRevenue', values: billedMonthly },
+        { key: 'cashCollected', values: collectedMonthly }
+      ]),
+      distribution: { type: 'donut', ...distributionChart(collectedBySource) }
     }
   }
 }
 
 const getExpenseReport = async ({ start, end, displayCurrency, reportRate }) => {
   const records = await prisma.financeexpense.findMany({
-    where: { expense_date: { gte: start, lte: end } },
+    where: {
+      is_inventory_allocation: false,
+      OR: [
+        { approval_status: 'PAID', paid_at: { gte: start, lte: end } },
+        { approval_status: 'APPROVED', approved_at: { gte: start, lte: end } }
+      ]
+    },
     select: {
       id: true,
       details: true,
       expense_date: true,
+      approved_at: true,
+      paid_at: true,
       sub_total: true,
+      amount_base: true,
       currency: true,
       exchange_rate: true,
       approval_status: true,
@@ -194,10 +288,11 @@ const getExpenseReport = async ({ start, end, displayCurrency, reportRate }) => 
     orderBy: { created_at: 'desc' }
   })
 
-  let totalUsd = 0
-  let pendingUsd = 0
-  const categoryTotals = new Map()
-  const monthlyTotals = new Map()
+  let cashOutflowAfn = 0
+  let committedAfn = 0
+  const paidCategoryTotals = new Map()
+  const paidMonthly = new Map()
+  const committedMonthly = new Map()
 
   const rows = records.map(record => {
     const converted = convertAmount(
@@ -205,24 +300,25 @@ const getExpenseReport = async ({ start, end, displayCurrency, reportRate }) => 
       record.currency,
       record.exchange_rate,
       displayCurrency,
-      reportRate
+      record.amount_base
     )
 
     const category = optionName(record.expense_type) || 'Uncategorized'
-    const isRecorded = ['APPROVED', 'PAID'].includes(record.approval_status)
+    const isPaid = record.approval_status === 'PAID'
+    const reportDate = isPaid ? record.paid_at : record.approved_at
 
-    categoryTotals.set(category, (categoryTotals.get(category) || 0) + converted.usd)
-    addToMap(monthlyTotals, dateKey(record.expense_date).slice(0, 7), converted.display)
-
-    if (isRecorded) {
-      totalUsd += converted.usd
-    } else if (record.approval_status === 'PENDING_APPROVAL') {
-      pendingUsd += converted.usd
+    if (isPaid) {
+      cashOutflowAfn += converted.usd
+      addToMap(paidCategoryTotals, category, converted.display)
+      addToMap(paidMonthly, dateKey(reportDate).slice(0, 7), converted.display)
+    } else {
+      committedAfn += converted.usd
+      addToMap(committedMonthly, dateKey(reportDate).slice(0, 7), converted.display)
     }
 
     return {
       id: record.id,
-      date: dateKey(record.expense_date),
+      date: dateKey(reportDate),
       title: record.details,
       category,
       payee: record.vendor_payee || staffName(record.spent_by) || record.project?.title || '',
@@ -236,23 +332,26 @@ const getExpenseReport = async ({ start, end, displayCurrency, reportRate }) => 
     }
   })
 
-  const topCategory = [...categoryTotals.entries()].sort((left, right) => right[1] - left[1])[0]?.[0] || ''
+  const topCategory = [...paidCategoryTotals.entries()].sort((left, right) => right[1] - left[1])[0]?.[0] || ''
 
   return {
     summary: {
-      operational_expense: money(usdToDisplay(totalUsd, displayCurrency, reportRate)),
+      cash_outflow: money(usdToDisplay(cashOutflowAfn, displayCurrency, reportRate)),
+      committed_expense: money(usdToDisplay(committedAfn, displayCurrency, reportRate)),
       top_expense_category: topCategory,
-      approved_count: records.filter(record => ['APPROVED', 'PAID'].includes(record.approval_status)).length,
-      pending_count: records.filter(record => record.approval_status === 'PENDING_APPROVAL').length,
-      pending_expense: money(usdToDisplay(pendingUsd, displayCurrency, reportRate))
+      paid_count: records.filter(record => record.approval_status === 'PAID').length,
+      committed_count: records.filter(record => record.approval_status === 'APPROVED').length
     },
     rows,
     charts: {
-      trend: { type: 'bar', ...sortedMapChart(monthlyTotals), series_key: 'expenses' },
+      trend: multiSeriesChart([
+        { key: 'cashOutflow', values: paidMonthly },
+        { key: 'committedExpenses', values: committedMonthly }
+      ]),
       distribution: {
         type: 'donut',
         ...distributionChart(
-          new Map([...categoryTotals].map(([key, value]) => [key, usdToDisplay(value, displayCurrency, reportRate)]))
+          new Map([...paidCategoryTotals].map(([key, value]) => [key, usdToDisplay(value, displayCurrency, reportRate)]))
         )
       }
     }
@@ -268,7 +367,9 @@ const getSalaryReport = async ({ start, end, displayCurrency, reportRate }) => {
       base_salary: true,
       bonus_amount: true,
       loan_deduction: true,
+      unpaid_leave_deduction: true,
       payable_amount: true,
+      amount_base: true,
       currency: true,
       exchange_rate: true,
       status: true,
@@ -297,21 +398,17 @@ const getSalaryReport = async ({ start, end, displayCurrency, reportRate }) => {
     const base = convertAmount(record.base_salary, record.currency, record.exchange_rate, displayCurrency, reportRate)
     const bonus = convertAmount(record.bonus_amount, record.currency, record.exchange_rate, displayCurrency, reportRate)
 
+    const totalDeduction = toFiniteNumber(record.loan_deduction) + toFiniteNumber(record.unpaid_leave_deduction)
+
     const deduction = convertAmount(
-      record.loan_deduction,
+      totalDeduction,
       record.currency,
       record.exchange_rate,
       displayCurrency,
       reportRate
     )
 
-    const payable = convertAmount(
-      record.payable_amount,
-      record.currency,
-      record.exchange_rate,
-      displayCurrency,
-      reportRate
-    )
+    const payable = convertAmount(record.payable_amount, record.currency, record.exchange_rate, displayCurrency, record.amount_base)
 
     deductionsUsd += deduction.usd
     addToMap(monthlyBase, record.timesheet_month, base.display)
@@ -333,7 +430,7 @@ const getSalaryReport = async ({ start, end, displayCurrency, reportRate }) => {
       exchange_rate: money(record.exchange_rate),
       original_base_salary: money(record.base_salary),
       original_bonus: money(record.bonus_amount),
-      original_deductions: money(record.loan_deduction),
+      original_deductions: money(totalDeduction),
       original_net_paid: money(record.payable_amount),
       base_salary: base.display,
       bonus: bonus.display,
@@ -375,6 +472,7 @@ const getInventoryReport = async ({ end, displayCurrency, reportRate }) => {
       name: true,
       quantity_in_stock: true,
       unit_price: true,
+      amount_base: true,
       currency: true,
       exchange_rate: true,
       reorder_level: true,
@@ -390,21 +488,43 @@ const getInventoryReport = async ({ end, displayCurrency, reportRate }) => {
     end
   )
 
+  const allocationExpenses = records.length
+    ? await prisma.financeexpense.findMany({
+        where: {
+          is_inventory_allocation: true,
+          approval_status: 'PAID',
+          paid_at: { lte: end },
+          inventory_movement: { is: { inventory_id: { in: records.map(record => record.id) }, occurred_at: { lte: end } } }
+        },
+        select: {
+          amount_base: true,
+          currency: true,
+          exchange_rate: true,
+          inventory_movement: { select: { inventory_id: true } }
+        }
+      })
+    : []
+
   let valuationUsd = 0
+  let allocatedCostAfn = 0
   let lowStockCount = 0
   let totalUnits = 0
   const categoryQuantities = new Map()
 
+  for (const allocation of allocationExpenses) {
+    allocatedCostAfn += convertAmount(0, allocation.currency, allocation.exchange_rate, displayCurrency, allocation.amount_base).display
+  }
+
   const rows = records.map(record => {
     const quantity = balances.get(record.id) || 0
-    const unit = convertAmount(record.unit_price, record.currency, record.exchange_rate, displayCurrency, reportRate)
+    const unit = convertAmount(record.unit_price, record.currency, record.exchange_rate, displayCurrency, record.amount_base)
 
     const total = convertAmount(
       toFiniteNumber(record.unit_price) * quantity,
       record.currency,
       record.exchange_rate,
       displayCurrency,
-      reportRate
+      toFiniteNumber(record.amount_base) * quantity
     )
 
     const lowStock = quantity <= Number(record.reorder_level || 0)
@@ -434,6 +554,7 @@ const getInventoryReport = async ({ end, displayCurrency, reportRate }) => {
   return {
     summary: {
       stock_valuation: money(usdToDisplay(valuationUsd, displayCurrency, reportRate)),
+      allocated_stock_cost: money(usdToDisplay(allocatedCostAfn, displayCurrency, reportRate)),
       sku_count: rows.length,
       low_stock_count: lowStockCount,
       total_units: money(totalUnits)
@@ -459,16 +580,14 @@ const getInventoryReport = async ({ end, displayCurrency, reportRate }) => {
 
 const getLoansReport = async ({ start, end, displayCurrency, reportRate }) => {
   const records = await prisma.financeloan.findMany({
-    where: { issue_date: { gte: start, lte: end } },
+    where: { issue_date: { lte: end } },
     select: {
       id: true,
       loan_number: true,
       loan_type: true,
       entity_name: true,
       total_amount: true,
-      repaid_amount: true,
-      remaining_balance: true,
-      monthly_deduction: true,
+      amount_base: true,
       currency: true,
       exchange_rate: true,
       issue_date: true,
@@ -483,62 +602,66 @@ const getLoansReport = async ({ start, end, displayCurrency, reportRate }) => {
           user: { select: { image: true } }
         }
       },
-      status: { select: { label: true, value: true } }
+      status: { select: { label: true, value: true } },
+      repayment_schedule: { select: { payment_amount: true } },
+      repayments: {
+        where: { repayment_date: { lte: end } },
+        select: { amount: true, amount_base: true, currency: true, exchange_rate: true, repayment_date: true }
+      }
     },
     orderBy: { created_at: 'desc' }
   })
 
   const createPortfolio = () => ({
-    activeUsd: 0,
-    repaidUsd: 0,
-    monthlyUsd: 0,
-    issuedUsd: 0,
-    remainingUsd: 0,
+    outstandingAfn: 0,
+    repaymentsInRangeAfn: 0,
+    issuedInRangeAfn: 0,
     rows: []
   })
 
-  const combined = createPortfolio()
   const internal = createPortfolio()
   const external = createPortfolio()
 
-  const addToPortfolio = (portfolio, row, values, isActive) => {
-    if (isActive) portfolio.activeUsd += values.remaining.usd
-    portfolio.issuedUsd += values.total.usd
-    portfolio.repaidUsd += values.repaid.usd
-    portfolio.remainingUsd += values.remaining.usd
-    portfolio.monthlyUsd += values.monthly.usd
+  const addToPortfolio = (portfolio, row, values) => {
+    portfolio.outstandingAfn += values.remaining.usd
+    portfolio.repaymentsInRangeAfn += values.repaidInRange.usd
+    if (row.issue_date >= dateKey(start) && row.issue_date <= dateKey(end)) portfolio.issuedInRangeAfn += values.total.usd
     portfolio.rows.push(row)
   }
 
-  const rows = records.map(record => {
-    const total = convertAmount(record.total_amount, record.currency, record.exchange_rate, displayCurrency, reportRate)
+  const rows = records.flatMap(record => {
+    const statusValue = String(record.status?.value || '').toUpperCase()
+    const excludedStatuses = new Set(['REQUESTED', 'DRAFT', 'PENDING_APPROVAL', 'REJECTED', 'CANCELLED'])
 
-    const repaid = convertAmount(
-      record.repaid_amount,
-      record.currency,
-      record.exchange_rate,
-      displayCurrency,
-      reportRate
-    )
+    if (excludedStatuses.has(statusValue)) return []
 
-    const remaining = convertAmount(
-      record.remaining_balance,
-      record.currency,
-      record.exchange_rate,
-      displayCurrency,
-      reportRate
-    )
+    const contractualAmount =
+      record.loan_type === 'CORPORATE' && record.repayment_schedule.length
+        ? record.repayment_schedule.reduce((total, installment) => total + toFiniteNumber(installment.payment_amount), 0)
+        : toFiniteNumber(record.total_amount)
 
-    const monthly = convertAmount(
-      record.monthly_deduction,
-      record.currency,
-      record.exchange_rate,
-      displayCurrency,
-      reportRate
-    )
+    const repaidToDate = record.repayments.reduce((total, repayment) => total + toFiniteNumber(repayment.amount), 0)
 
+    const repaidInRange = record.repayments
+      .filter(repayment => repayment.repayment_date >= start && repayment.repayment_date <= end)
+      .reduce((total, repayment) => total + toFiniteNumber(repayment.amount), 0)
+
+    const remainingAmount = Math.max(0, contractualAmount - repaidToDate)
+    const repaidToDateBase = record.repayments.reduce((total, repayment) => total + toFiniteNumber(repayment.amount_base), 0)
+
+    const repaidInRangeBase = record.repayments
+      .filter(repayment => repayment.repayment_date >= start && repayment.repayment_date <= end)
+      .reduce((total, repayment) => total + toFiniteNumber(repayment.amount_base), 0)
+
+    const repaidInRangeDisplay = record.repayments
+      .filter(repayment => repayment.repayment_date >= start && repayment.repayment_date <= end)
+      .reduce((total, repayment) => total + convertAmount(repayment.amount, repayment.currency, repayment.exchange_rate, displayCurrency, repayment.amount_base).display, 0)
+
+    const remainingBase = Math.max(0, toFiniteNumber(record.amount_base) - repaidToDateBase)
+    const total = convertAmount(record.total_amount, record.currency, record.exchange_rate, displayCurrency, record.amount_base)
+    const repaid = { afn: money(repaidInRangeBase), usd: money(repaidInRangeDisplay), display: money(repaidInRangeDisplay) }
+    const remaining = convertAmount(remainingAmount, record.currency, record.exchange_rate, displayCurrency, remainingBase)
     const status = optionName(record.status)
-    const isActive = isActiveStatus(record.status?.value || status, ACTIVE_LOAN_STATUSES)
 
     const row = {
       id: record.id,
@@ -549,9 +672,9 @@ const getLoansReport = async ({ start, end, displayCurrency, reportRate }) => {
       portfolio: record.loan_type === 'STAFF' ? 'internal' : 'external',
       currency: record.currency,
       exchange_rate: money(record.exchange_rate),
-      original_total: money(record.total_amount),
-      original_repaid: money(record.repaid_amount),
-      original_remaining: money(record.remaining_balance),
+      original_total: money(contractualAmount),
+      original_repaid: money(repaidInRange),
+      original_remaining: money(remainingAmount),
       total: total.display,
       repaid: repaid.display,
       remaining: remaining.display,
@@ -559,36 +682,40 @@ const getLoansReport = async ({ start, end, displayCurrency, reportRate }) => {
       status
     }
 
-    const values = { total, repaid, remaining, monthly }
+    const values = { total, repaidInRange: repaid, remaining }
 
-    addToPortfolio(combined, row, values, isActive)
-    addToPortfolio(record.loan_type === 'STAFF' ? internal : external, row, values, isActive)
+    addToPortfolio(record.loan_type === 'STAFF' ? internal : external, row, values)
 
-    return row
+    return [row]
   })
 
   const normalizePortfolio = portfolio => ({
     display_currency: displayCurrency,
     summary: {
-      active_loan_balance: money(usdToDisplay(portfolio.activeUsd, displayCurrency, reportRate)),
-      total_repaid: money(usdToDisplay(portfolio.repaidUsd, displayCurrency, reportRate)),
-      monthly_recovery: money(usdToDisplay(portfolio.monthlyUsd, displayCurrency, reportRate)),
-      total_issued: money(usdToDisplay(portfolio.issuedUsd, displayCurrency, reportRate))
+      outstanding_balance: money(usdToDisplay(portfolio.outstandingAfn, displayCurrency, reportRate)),
+      repayments_in_period: money(usdToDisplay(portfolio.repaymentsInRangeAfn, displayCurrency, reportRate)),
+      issued_in_period: money(usdToDisplay(portfolio.issuedInRangeAfn, displayCurrency, reportRate)),
+      loan_count: portfolio.rows.length
     },
     rows: portfolio.rows,
     charts: {
       distribution: {
-        type: 'donut',
-        labels: ['issued', 'repaid', 'remaining'],
-        series: [portfolio.issuedUsd, portfolio.repaidUsd, portfolio.remainingUsd].map(value =>
-          money(usdToDisplay(value, displayCurrency, reportRate))
+          type: 'donut',
+          labels: ['issued', 'repaid', 'remaining'],
+          series: [portfolio.issuedInRangeAfn, portfolio.repaymentsInRangeAfn, portfolio.outstandingAfn].map(value =>
+            money(usdToDisplay(value, displayCurrency, reportRate))
         )
       }
     }
   })
 
   return {
-    ...normalizePortfolio(combined),
+    summary: {
+      staff_receivable_balance: money(usdToDisplay(internal.outstandingAfn, displayCurrency, reportRate)),
+      company_liability_balance: money(usdToDisplay(external.outstandingAfn, displayCurrency, reportRate)),
+      staff_repayments_received: money(usdToDisplay(internal.repaymentsInRangeAfn, displayCurrency, reportRate)),
+      company_repayments_paid: money(usdToDisplay(external.repaymentsInRangeAfn, displayCurrency, reportRate))
+    },
     rows,
     portfolios: {
       internal: normalizePortfolio(internal),
@@ -625,14 +752,7 @@ export async function GET(request, context) {
     return responseError('A valid report date range is required.', 400, 'INVALID_DATE_RANGE')
 
   try {
-    const setup = await getCompanySetupRecord()
-    const requestedRate = toFiniteNumber(url.searchParams.get('exchange_rate'))
-    const reportRate = requestedRate > 0 ? requestedRate : toFiniteNumber(setup.usd_afn_exchange_rate)
-
-    if (reportRate <= 0)
-      return responseError('A valid USD/AFN exchange rate is required.', 400, 'INVALID_EXCHANGE_RATE')
-
-    const report = await reportLoaders[tab]({ start, end, displayCurrency, reportRate })
+    const report = await reportLoaders[tab]({ start, end, displayCurrency })
 
     return Response.json({
       success: true,
@@ -641,7 +761,7 @@ export async function GET(request, context) {
         start_date: dateKey(start),
         end_date: dateKey(end),
         display_currency: displayCurrency,
-        report_exchange_rate: reportRate,
+        report_exchange_rate: null,
         ...report
       }
     })

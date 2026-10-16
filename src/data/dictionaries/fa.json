@@ -2343,6 +2343,12 @@
       "internalTable": "مطالبات کارمندان و کسورات معاش",
       "externalTable": "تعهدات شرکت و بدهی‌های پرداختنی"
     },
+    "sections": {
+      "billedRevenue": "درآمد صورتحساب‌شده / مورد انتظار",
+      "cashCollected": "وجه نقد دریافت‌شده",
+      "outstandingBalance": "مانده دریافتنی (تا تاریخ پایان)",
+      "inventorySnapshot": "تصویر ارزش‌گذاری موجودی (تا تاریخ پایان)"
+    },
     "filters": {
       "search": "جستجوی گزارش",
       "searchPlaceholder": "جستجو در گزارش فعلی...",
@@ -2371,12 +2377,12 @@
     "charts": {
       "titles": {
         "income": {
-          "trend": "روند ماهانه درآمد",
-          "distribution": "توزیع درآمد بر اساس دسته"
+          "trend": "درآمد صورتحساب‌شده در برابر وجه نقد دریافت‌شده",
+          "distribution": "وجه نقد دریافت‌شده بر اساس دسته"
         },
         "expenses": {
-          "trend": "مصرف عملیاتی ماهانه",
-          "distribution": "مصارف بر اساس دسته"
+          "trend": "خروج نقدی و مصارف تعهدشده",
+          "distribution": "مصارف پرداخت‌شده بر اساس دسته"
         },
         "salary": {
           "trend": "ترکیب ماهانه حقوق"
@@ -2392,25 +2398,37 @@
       "series": {
         "income": "درآمد",
         "expenses": "مصارف",
+        "billedRevenue": "درآمد صورتحساب‌شده",
+        "cashCollected": "وجه نقد دریافت‌شده",
+        "cashOutflow": "خروج نقدی",
+        "committedExpenses": "مصارف تعهدشده",
         "baseSalary": "معاش پایه",
         "bonuses": "امتیازات",
         "deductions": "کسورات",
         "stockValue": "ارزش موجودی"
       },
       "labels": {
-        "issued": "صادرشده",
-        "repaid": "بازپرداخت‌شده",
-        "remaining": "مانده"
+        "issued": "صادرشده در دوره",
+        "repaid": "بازپرداخت در دوره",
+        "remaining": "مانده در پایان"
       },
       "total": "مجموع",
       "empty": "برای محدوده انتخاب‌شده داده نمودار موجود نیست."
     },
     "kpis": {
       "grossIncome": "مجموع درآمد ناخالص",
+      "billedRevenue": "درآمد صورتحساب‌شده / مورد انتظار",
+      "cashCollected": "وجه نقد دریافت‌شده",
+      "outstandingBalance": "مانده دریافتنی",
+      "billedInvoices": "صورتحساب‌های صادرشده",
       "totalTransactions": "مجموع معاملات",
       "averageTransaction": "میانگین ارزش معامله",
       "incomeSources": "منابع درآمد",
       "operationalExpense": "مجموع مصارف عملیاتی تأییدشده",
+      "cashOutflow": "خروج نقدی",
+      "committedExpenses": "مصارف تعهدشده / در انتظار پرداخت",
+      "topPaidExpenseCategory": "بزرگ‌ترین دسته مصرف پرداخت‌شده",
+      "paidExpenses": "مصارف پرداخت‌شده",
       "topExpenseCategory": "بزرگ‌ترین دسته مصرف",
       "approvedPending": "ثبت‌شده / در انتظار",
       "recordedExpenses": "مصارف تأییدشده",
@@ -2420,10 +2438,18 @@
       "activeStaffPaid": "کارمندان فعال پرداخت‌شده",
       "payrollRecords": "سوابق معاش",
       "stockValuation": "مجموع ارزش موجودی",
+      "allocatedStockCost": "بهای موجودی تخصیص‌شده",
       "skuCount": "مجموع اقلام",
       "lowStockCount": "هشدار موجودی کم / سفارش مجدد",
       "totalUnits": "مجموع واحدهای موجود",
       "activeLoanBalance": "مجموع مانده قرضه فعال",
+      "staffReceivables": "مطالبات قرضه کارمندان",
+      "companyLiabilities": "بدهی‌های قرضه شرکت",
+      "staffRepaymentsReceived": "بازپرداخت دریافتی از کارمندان",
+      "companyRepaymentsPaid": "بازپرداخت قرضه شرکت",
+      "repaymentsInPeriod": "بازپرداخت در دوره",
+      "issuedInPeriod": "صادرشده در دوره",
+      "loanRecords": "سوابق قرضه",
       "totalRepaid": "مجموع بازپرداخت تا امروز",
       "monthlyRecovery": "پیش‌بینی وصول ماهانه",
       "totalIssued": "مجموع قرضه‌های صادرشده"
@@ -2478,11 +2504,15 @@
       "CANCELLED": "لغوشده",
       "CLOSED": "بسته",
       "REPAID": "تسویه‌شده",
-      "PAID_OFF": "تسویه‌شده"
+      "PAID_OFF": "تسویه‌شده",
+      "BILLED": "صورتحساب‌شده",
+      "COLLECTED": "دریافت‌شده",
+      "REVERSED": "برگشت‌شده"
     },
     "loanTypes": {
       "STAFF": "کارمند",
       "BANK": "بانک",
+      "CORPORATE": "شرکت / بانک",
       "EXTERNAL": "بیرونی"
     },
     "common": {
@@ -2780,7 +2810,8 @@
         "description": "توضیحات",
         "descriptionPlaceholder": "شرایط، بیلانس یا رهنمود داخلی",
         "behavior": "رفتار رخصتی",
-        "behaviorHelp": "مشخص می‌کند که این نوع از بیلانس قرارداد استفاده می‌کند، بدون معاش است یا رخصتی پرداخت‌شدهٔ ویژه."
+        "behaviorHelp": "مشخص می‌کند که این نوع از بیلانس قرارداد استفاده می‌کند، بدون معاش است یا رخصتی پرداخت‌شدهٔ ویژه.",
+        "behaviorLockedHelp": "رفتار این نوع رخصتی به‌دلیل استفاده قبلی قفل است. برای رفتار متفاوت، نوع رخصتی جدید بسازید."
       },
       "behaviors": {
         "PAID_BALANCE": "با معاش — از بیلانس قرارداد",
@@ -2806,6 +2837,7 @@
       "statusUpdated": "وضعیت گزینه با موفقیت به‌روزرسانی شد.",
       "deleted": "گزینه با موفقیت حذف شد.",
       "inUse": "این گزینه به رکوردهای فعال پیوند دارد و حذف نمی‌شود. در عوض آن را غیرفعال کنید.",
+      "leaveBehaviorLocked": "رفتار نوع رخصتیِ استفاده‌شده قابل تغییر نیست. لطفاً یک نوع رخصتی جدید بسازید.",
       "operationFailed": "عملیات انجام نشد. لطفاً دوباره تلاش کنید."
     },
     "validation": {

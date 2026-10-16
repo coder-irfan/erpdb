@@ -397,6 +397,7 @@ model financeexpense {
 
 model generalledgerentry {
   id                   String         @id @default(cuid())
+  journal_id           String
   expense_id           String?        @unique(map: "GeneralLedgerEntry_expense_id_key")
   loan_id              String?
   loan_repayment_id    String?
@@ -405,21 +406,46 @@ model generalledgerentry {
   transaction_amount   Decimal        @db.Decimal(12, 2)
   transaction_currency String
   exchange_rate        Decimal        @db.Decimal(12, 4)
+  debit_amount         Decimal        @default(0.00) @db.Decimal(12, 2)
+  credit_amount        Decimal        @default(0.00) @db.Decimal(12, 2)
   debit_base           Decimal        @db.Decimal(14, 2)
   credit_base          Decimal        @default(0.00) @db.Decimal(14, 2)
   entry_date           DateTime       @db.Date
   description          String         @db.Text
   posted_by_user_id    String?
   created_at           DateTime       @default(now())
+  journal              generalledgerjournal @relation(fields: [journal_id], references: [id], onDelete: Restrict, map: "GeneralLedgerEntry_journal_id_fkey")
   expense              financeexpense? @relation(fields: [expense_id], references: [id], onDelete: Restrict, map: "GeneralLedgerEntry_expense_id_fkey")
   loan                 financeloan?   @relation(fields: [loan_id], references: [id], onDelete: Restrict, map: "GeneralLedgerEntry_loan_id_fkey")
   loan_repayment       loanrepayment? @relation(fields: [loan_repayment_id], references: [id], onDelete: SetNull, map: "GeneralLedgerEntry_loan_repayment_id_fkey")
   posted_by_user       user?          @relation(fields: [posted_by_user_id], references: [id], onDelete: SetNull, map: "GeneralLedgerEntry_posted_by_user_id_fkey")
 
   @@index([account_code, entry_date], map: "GeneralLedgerEntry_account_code_entry_date_idx")
+  @@index([journal_id], map: "GeneralLedgerEntry_journal_id_idx")
   @@index([loan_id], map: "GeneralLedgerEntry_loan_id_idx")
   @@index([loan_repayment_id], map: "GeneralLedgerEntry_loan_repayment_id_idx")
   @@index([posted_by_user_id])
+}
+
+model generalledgerjournal {
+  id                     String                @id
+  source_type            String
+  source_id              String?
+  transaction_currency   String
+  exchange_rate          Decimal               @db.Decimal(12, 4)
+  entry_date             DateTime              @db.Date
+  description            String                @db.Text
+  reversal_of_journal_id String?
+  posted_by_user_id      String?
+  created_at             DateTime              @default(now())
+  reversal_of            generalledgerjournal? @relation("generalledgerjournal_reversal", fields: [reversal_of_journal_id], references: [id], onDelete: Restrict, map: "GeneralLedgerJournal_reversal_of_journal_id_fkey")
+  reversals              generalledgerjournal[] @relation("generalledgerjournal_reversal")
+  entries                generalledgerentry[]
+  posted_by_user         user?                 @relation("generalledgerjournal_posted_by_user", fields: [posted_by_user_id], references: [id], onDelete: SetNull, map: "GeneralLedgerJournal_posted_by_user_id_fkey")
+
+  @@index([source_type, source_id], map: "GeneralLedgerJournal_source_type_source_id_idx")
+  @@index([reversal_of_journal_id], map: "GeneralLedgerJournal_reversal_of_journal_id_idx")
+  @@index([posted_by_user_id], map: "GeneralLedgerJournal_posted_by_user_id_idx")
 }
 
 model financeincome {
@@ -1192,6 +1218,7 @@ model user {
   task_timesheets         tasktimesheet[]
   task_attachments        taskattachment[]
   general_ledger_entries  generalledgerentry[]
+  general_ledger_journals generalledgerjournal[] @relation("generalledgerjournal_posted_by_user")
   created_by              user?                @relation("userTouser", fields: [created_by_id], references: [id], map: "User_created_by_id_fkey")
   created_users           user[]               @relation("userTouser")
   roles                   role[]               @relation("userroles")

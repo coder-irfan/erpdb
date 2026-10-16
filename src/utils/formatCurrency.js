@@ -1,3 +1,5 @@
+import { Prisma } from '@prisma/client'
+
 const localeMap = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
 const SUPPORTED_CURRENCIES = new Set(['AFN', 'USD'])
 
@@ -17,17 +19,40 @@ export const toNullableFiniteNumber = value =>
 export const decimalToNumber = value => toFiniteNumber(value)
 
 /**
+ * Monetary calculations must remain Decimal values until they cross an API or
+ * formatting boundary. Do not persist a Decimal reconstructed from a Number.
+ */
+export const toMoneyDecimal = value => {
+  try {
+    const decimal = new Prisma.Decimal(value ?? 0)
+
+    return decimal.isFinite() ? decimal : new Prisma.Decimal(0)
+  } catch {
+    return new Prisma.Decimal(0)
+  }
+}
+
+export const moneyDecimalToNumber = value => toMoneyDecimal(value).toNumber()
+
+const decimalPlaces = fractionDigits => {
+  const parsed = Number.parseInt(fractionDigits, 10)
+
+  return Number.isInteger(parsed) && parsed >= 0 && parsed <= 10 ? parsed : 0
+}
+
+export const roundMoneyDecimal = (value, fractionDigits = 2) =>
+  toMoneyDecimal(value).toDecimalPlaces(decimalPlaces(fractionDigits), Prisma.Decimal.ROUND_HALF_UP)
+
+export const subtractMoneyDecimal = (minuend, subtrahend, fractionDigits = 2) =>
+  roundMoneyDecimal(toMoneyDecimal(minuend).minus(toMoneyDecimal(subtrahend)), fractionDigits)
+
+/**
  * Round monetary values at the system boundary instead of truncating them.
  * Keeping this in one place also prevents binary floating-point residue from
  * leaking into API payloads after additions, conversions, or subtractions.
  */
 export const roundMoney = (value, fractionDigits = 2) => {
-  const amount = toFiniteNumber(value)
-  const digits = Math.max(0, Math.min(10, Number.parseInt(fractionDigits, 10) || 0))
-  const factor = 10 ** digits
-  const epsilon = Number.EPSILON * Math.sign(amount || 1)
-
-  return Math.round((amount + epsilon) * factor) / factor
+  return roundMoneyDecimal(value, fractionDigits).toNumber()
 }
 
 export const roundAfn = value => roundMoney(value, 0)
@@ -35,7 +60,7 @@ export const roundAfn = value => roundMoney(value, 0)
 export const moneyToFixed = (value, fractionDigits = 2) => roundMoney(value, fractionDigits).toFixed(fractionDigits)
 
 export const subtractMoney = (minuend, subtrahend, fractionDigits = 2) =>
-  roundMoney(roundMoney(minuend, fractionDigits) - roundMoney(subtrahend, fractionDigits), fractionDigits)
+  subtractMoneyDecimal(roundMoneyDecimal(minuend, fractionDigits), roundMoneyDecimal(subtrahend, fractionDigits), fractionDigits).toNumber()
 
 export const formatCurrency = (value, locale = 'en', currency = 'AFN') => {
   const resolvedLocale = SUPPORTED_CURRENCIES.has(locale) ? 'en' : locale
@@ -61,44 +86,56 @@ export const formatCurrency = (value, locale = 'en', currency = 'AFN') => {
  * is the number of AFN per USD.
  */
 export const normalizeToAfn = (amount, currency = SYSTEM_BASE_CURRENCY, exchangeRate = 1) => {
+  return normalizeToAfnDecimal(amount, currency, exchangeRate).toNumber()
+}
+
+export const normalizeToAfnDecimal = (amount, currency = SYSTEM_BASE_CURRENCY, exchangeRate = 1) => {
   const sourceCurrency = normalizeCurrency(currency)
-  const numericAmount = toFiniteNumber(amount)
+  const numericAmount = toMoneyDecimal(amount)
 
-  if (sourceCurrency === SYSTEM_BASE_CURRENCY) return roundMoney(numericAmount)
+  if (sourceCurrency === SYSTEM_BASE_CURRENCY) return roundMoneyDecimal(numericAmount)
 
-  const rate = toFiniteNumber(exchangeRate)
+  const rate = toMoneyDecimal(exchangeRate)
 
-  return rate > 0 ? roundMoney(numericAmount * rate) : 0
+  return rate.greaterThan(0) ? roundMoneyDecimal(numericAmount.mul(rate)) : new Prisma.Decimal(0)
 }
 
 export const effectiveAfnExchangeRate = (currency, exchangeRate) =>
   normalizeCurrency(currency) === SYSTEM_BASE_CURRENCY ? 1 : toFiniteNumber(exchangeRate)
 
 export const sumInAfn = (entries, getMoney = entry => entry) =>
-  roundMoney(
+  roundMoneyDecimal(
     (entries || []).reduce((total, entry) => {
       const money = getMoney(entry) || {}
 
-      return total + normalizeToAfn(money.amount, money.currency, money.exchangeRate)
-    }, 0)
-  )
+      return total.plus(normalizeToAfnDecimal(money.amount, money.currency, money.exchangeRate))
+    }, new Prisma.Decimal(0))
+  ).toNumber()
 
 export const convertToBaseCurrency = (amount, currency, exchangeRate, baseCurrency = 'AFN') => {
+  return convertToBaseCurrencyDecimal(amount, currency, exchangeRate, baseCurrency).toNumber()
+}
+
+export const convertToBaseCurrencyDecimal = (amount, currency, exchangeRate, baseCurrency = 'AFN') => {
   const sourceCurrency = normalizeCurrency(currency)
   const targetCurrency = normalizeCurrency(baseCurrency)
-  const numericAmount = toFiniteNumber(amount)
-  const rate = toFiniteNumber(exchangeRate)
+  const numericAmount = toMoneyDecimal(amount)
+  const rate = toMoneyDecimal(exchangeRate)
 
-  if (targetCurrency === SYSTEM_BASE_CURRENCY) return normalizeToAfn(numericAmount, sourceCurrency, exchangeRate)
-  if (sourceCurrency === targetCurrency) return roundMoney(numericAmount)
-  if (!Number.isFinite(rate) || rate <= 0) return 0
+  if (targetCurrency === SYSTEM_BASE_CURRENCY) return normalizeToAfnDecimal(numericAmount, sourceCurrency, exchangeRate)
+  if (sourceCurrency === targetCurrency) return roundMoneyDecimal(numericAmount)
+  if (!rate.isFinite() || rate.lessThanOrEqualTo(0)) return new Prisma.Decimal(0)
 
-  return roundMoney(sourceCurrency === 'USD' ? numericAmount * rate : numericAmount / rate)
+  return roundMoneyDecimal(sourceCurrency === 'USD' ? numericAmount.mul(rate) : numericAmount.div(rate))
 }
 
 export const convertAfnToUsd = (amountInAfn, exchangeRate) => {
-  const amount = toFiniteNumber(amountInAfn)
-  const rate = toFiniteNumber(exchangeRate)
+  return convertAfnToUsdDecimal(amountInAfn, exchangeRate).toNumber()
+}
 
-  return rate > 0 ? amount / rate : 0
+export const convertAfnToUsdDecimal = (amountInAfn, exchangeRate) => {
+  const amount = toMoneyDecimal(amountInAfn)
+  const rate = toMoneyDecimal(exchangeRate)
+
+  return rate.greaterThan(0) ? roundMoneyDecimal(amount.div(rate)) : new Prisma.Decimal(0)
 }

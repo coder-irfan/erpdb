@@ -12,6 +12,7 @@ import { i18n } from '@/configs/i18n'
 import { STATUS_GROUPS, SYSTEM_STATUS_VALUES } from '@/data/systemStatuses'
 import { authorizeAction } from '@/libs/actionAuthorization'
 import { getCompanySetupRecord } from '@/libs/companySetup'
+import { cashAccountCode, postBalancedJournal } from '@/libs/generalLedger'
 import { InvoiceSettlementError, settlementTransactionOptions, syncInvoiceSettlement } from '@/libs/invoiceSettlement'
 import { prisma } from '@/libs/prisma'
 import { serializeData } from '@/libs/serialize'
@@ -927,7 +928,9 @@ export const updateInvoice = async (id, payload = {}) => {
       return { success: false, code: 'FORBIDDEN', error: context.translations.messages.quickClientForbidden }
     }
 
-    const accountingLocked = hasPostedSettlement(current)
+    // Currency, FX rate, base value, and invoice amount become a historical
+    // snapshot at creation; settlements only add append-only receipts.
+    const accountingLocked = true
 
     if (accountingLocked && prepared.statusValue === 'CANCELLED' && current.status.value !== 'CANCELLED') {
       return { success: false, code: 'ACCOUNTING_REVERSAL_REQUIRED', error: context.translations.messages.paidLocked }
@@ -941,6 +944,7 @@ export const updateInvoice = async (id, payload = {}) => {
         prepared.data.currency !== current.currency ||
         Math.abs(toFiniteNumber(prepared.data.amount) - toFiniteNumber(current.amount)) > MONEY_TOLERANCE ||
         Math.abs(toFiniteNumber(prepared.data.exchange_rate) - toFiniteNumber(current.exchange_rate)) > 0.00005 ||
+        !prepared.data.amount_base.equals(current.amount_base) ||
         prepared.data.issued_date.getTime() !== current.issued_date.getTime())
     ) {
       return { success: false, code: 'PAYMENT_FIELDS_LOCKED', error: context.translations.messages.paidLocked }
@@ -1350,6 +1354,20 @@ export const recordInvoicePayment = async (id, payload = {}) => {
           fx_snapshot_at: executionTimestamp,
           amount_base: new Prisma.Decimal(paymentBaseAfn)
         }
+      })
+
+      await postBalancedJournal(transaction, {
+        sourceType: 'INVOICE_COLLECTION',
+        sourceId: createdIncome.id,
+        currency: invoice.currency,
+        exchangeRate: snapshotRate,
+        entryDate: paymentDate,
+        description: `Invoice collection: ${invoice.invoice_number}`,
+        postedByUserId: context.session.user.id,
+        lines: [
+          { accountCode: cashAccountCode(paymentMethod), debitAmount: paymentAmount, debitBase: paymentBaseAfn, description: `Invoice collection via ${paymentMethod.label}` },
+          { accountCode: `REVENUE-${incomeType.value}`, creditAmount: paymentAmount, creditBase: paymentBaseAfn, description: `Invoice collection: ${invoice.invoice_number}` }
+        ]
       })
 
       const settlement = await syncInvoiceSettlement(transaction, invoice.id)

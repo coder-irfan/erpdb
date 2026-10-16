@@ -5,6 +5,7 @@ import sanitizeHtml from 'sanitize-html'
 import { Prisma } from '@prisma/client'
 
 import { getCompanySetupRecord } from '@/libs/companySetup'
+import { postBalancedJournal } from '@/libs/generalLedger'
 import { prisma } from '@/libs/prisma'
 import { serializeData } from '@/libs/serialize'
 import { nextSequentialNumber } from '@/libs/sequentialNumbers'
@@ -432,10 +433,11 @@ export const createInventoryExpenseAllocation = async (
 
   if (!expenseType) throw new Error('INVALID_INVENTORY_EXPENSE_TYPE')
 
-  const unitPrice = toFiniteNumber(item.unit_price)
-  const unitAmountBase = toFiniteNumber(item.amount_base)
-  const subtotal = unitPrice * movement.quantity
-  const amountBase = unitAmountBase * movement.quantity
+  const unitPrice = new Prisma.Decimal(item.unit_price)
+  const unitAmountBase = new Prisma.Decimal(item.amount_base)
+  const quantity = new Prisma.Decimal(movement.quantity)
+  const subtotal = unitPrice.mul(quantity).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP)
+  const amountBase = unitAmountBase.mul(quantity).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP)
   const occurredAt = movement.occurred_at
   const context = movement.project_id ? `Project ${movement.project_id}` : 'Company use'
   const description = `Inventory allocation for ${item.sku_code} (${item.name}) — ${context}.`
@@ -453,46 +455,30 @@ export const createInventoryExpenseAllocation = async (
       details: description,
       expense_type_id: expenseType.id,
       quantity: movement.quantity,
-      unit_price: new Prisma.Decimal(unitPrice),
-      sub_total: new Prisma.Decimal(subtotal),
+      unit_price: unitPrice,
+      sub_total: subtotal,
       currency: item.currency,
-      exchange_rate: new Prisma.Decimal(toFiniteNumber(item.exchange_rate)),
-      amount_base: new Prisma.Decimal(amountBase),
+      exchange_rate: item.exchange_rate,
+      amount_base: amountBase,
       is_inventory_allocation: true
     },
     select: { id: true, voucher_number: true, amount_base: true }
   })
 
-  await transaction.generalledgerentry.create({
-    data: {
-      expense_id: expense.id,
-      account_code: movement.project_id ? 'EXPENSE-PROJECT' : 'EXPENSE-OVERHEAD',
-      entry_type: 'DEBIT',
-      transaction_amount: new Prisma.Decimal(subtotal),
-      transaction_currency: item.currency,
-      exchange_rate: new Prisma.Decimal(toFiniteNumber(item.exchange_rate)),
-      debit_base: new Prisma.Decimal(amountBase),
-      credit_base: new Prisma.Decimal(0),
-      entry_date: toUtcDay(occurredAt),
-      description,
-      posted_by_user_id: createdByUserId
-    }
+  await postBalancedJournal(transaction, {
+    sourceType: 'INVENTORY_ALLOCATION',
+    sourceId: movement.id,
+    currency: item.currency,
+    exchangeRate: item.exchange_rate,
+    entryDate: toUtcDay(occurredAt),
+    description,
+    postedByUserId: createdByUserId,
+    lines: [
+      { expenseId: expense.id, accountCode: movement.project_id ? 'EXPENSE-PROJECT' : 'EXPENSE-OVERHEAD', debitAmount: subtotal, debitBase: amountBase, description },
+      { accountCode: 'INVENTORY-ASSET', creditAmount: subtotal, creditBase: amountBase, description: `Inventory issued: ${item.sku_code} (${movement.id})` }
+    ]
   })
 
-  await transaction.generalledgerentry.create({
-    data: {
-      account_code: 'INVENTORY-ASSET',
-      entry_type: 'CREDIT',
-      transaction_amount: new Prisma.Decimal(subtotal),
-      transaction_currency: item.currency,
-      exchange_rate: new Prisma.Decimal(toFiniteNumber(item.exchange_rate)),
-      debit_base: new Prisma.Decimal(0),
-      credit_base: new Prisma.Decimal(amountBase),
-      entry_date: toUtcDay(occurredAt),
-      description: `Inventory issued: ${item.sku_code} — ${movement.id}`,
-      posted_by_user_id: createdByUserId
-    }
-  })
 
   return expense
 }

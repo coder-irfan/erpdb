@@ -105,8 +105,13 @@ const LeaveTypeForm = ({ open, option, locale, dictionary, onClose, onSaved }) =
                 fullWidth
                 label={dictionary.leaveTypes.fields.behavior}
                 error={Boolean(errors.leave_behavior)}
-                helperText={errors.leave_behavior?.message || dictionary.leaveTypes.fields.behaviorHelp}
-                disabled={isSubmitting}
+                helperText={
+                  errors.leave_behavior?.message ||
+                  (option?.is_in_use
+                    ? dictionary.leaveTypes.fields.behaviorLockedHelp
+                    : dictionary.leaveTypes.fields.behaviorHelp)
+                }
+                disabled={isSubmitting || option?.is_in_use}
               >
                 <MenuItem value='PAID_BALANCE'>{dictionary.leaveTypes.behaviors.PAID_BALANCE}</MenuItem>
                 <MenuItem value='UNPAID'>{dictionary.leaveTypes.behaviors.UNPAID}</MenuItem>

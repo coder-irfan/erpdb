@@ -18,7 +18,7 @@ import TableFiltersPopover from '@/components/table/TableFiltersPopover'
 import NativeDateTimeInput from '@/components/inputs/NativeDateTimeInput'
 import PhoneNumber from '@/components/common/PhoneNumber'
 import { useCurrency } from '@/contexts/CurrencyContext'
-import { formatCurrency, toFiniteNumber } from '@/utils/formatCurrency'
+import { formatCurrency } from '@/utils/formatCurrency'
 
 import FinanceReportCharts from './FinanceReportCharts'
 import FinanceReportTable from './FinanceReportTable'
@@ -29,7 +29,7 @@ import LoanReportPdfModal from './LoanReportPdfModal'
 import SalaryReportPdfModal from './SalaryReportPdfModal'
 
 const REPORT_TYPES = ['income', 'expenses', 'salary', 'inventory', 'loans']
-const EMPTY_REPORT = { summary: {}, rows: [], charts: {}, display_currency: 'AFN', report_exchange_rate: 65 }
+const EMPTY_REPORT = { summary: {}, rows: [], charts: {}, display_currency: 'AFN', report_exchange_rate: null }
 const toInputDate = date => date.toISOString().slice(0, 10)
 
 const getPresetRange = preset => {
@@ -75,14 +75,13 @@ const rowCategory = (tab, row) => {
 const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportCsv, canExportPdf, canPrint }) => {
   const initialRange = getPresetRange('this_year')
   const initialCurrency = 'AFN'
-  const { currency: displayCurrency, exchangeRate, setCurrency } = useCurrency()
-  const initialRate = String(toFiniteNumber(setup.usd_afn_exchange_rate) || 65)
+  const { currency: displayCurrency, setCurrency } = useCurrency()
   const [reportType, setReportType] = useState('income')
+  const [incomeSection, setIncomeSection] = useState('billed')
   const [loanPortfolio, setLoanPortfolio] = useState('internal')
   const [datePreset, setDatePreset] = useState('this_year')
   const [startDate, setStartDate] = useState(initialRange.start)
   const [endDate, setEndDate] = useState(initialRange.end)
-  const reportRate = String(exchangeRate || initialRate)
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('')
   const [data, setData] = useState(EMPTY_REPORT)
@@ -102,14 +101,14 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
   const requestIdRef = useRef(0)
 
   useEffect(() => {
-    if (!startDate || !endDate || startDate > endDate || toFiniteNumber(reportRate) <= 0) return undefined
+    if (!startDate || !endDate || startDate > endDate) return undefined
 
     const controller = new AbortController()
     const requestId = ++requestIdRef.current
 
     setLoading(true)
     fetch(
-      `/api/finance/reports/${reportType}?start_date=${encodeURIComponent(startDate)}&end_date=${encodeURIComponent(endDate)}&currency=${displayCurrency}&exchange_rate=${encodeURIComponent(reportRate)}`,
+      `/api/finance/reports/${reportType}?start_date=${encodeURIComponent(startDate)}&end_date=${encodeURIComponent(endDate)}&currency=${displayCurrency}`,
       { signal: controller.signal, cache: 'no-store' }
     )
       .then(async response => {
@@ -130,31 +129,39 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
       })
 
     return () => controller.abort()
-  }, [dictionary.messages.loadFailed, displayCurrency, endDate, reportRate, reportType, startDate])
+  }, [dictionary.messages.loadFailed, displayCurrency, endDate, reportType, startDate])
 
   const activeData =
     reportType === 'loans'
       ? data.portfolios?.[loanPortfolio] || { ...EMPTY_REPORT, display_currency: data.display_currency }
       : data
 
+  const sourceRows = useMemo(() => {
+    if (reportType === 'income') {
+      return incomeSection === 'collections' ? activeData.collection_rows || [] : activeData.billed_rows || []
+    }
+
+    return activeData.rows || []
+  }, [activeData.billed_rows, activeData.collection_rows, activeData.rows, incomeSection, reportType])
+
   const categoryOptions = useMemo(
     () =>
       [
         ...new Set(
-          (Array.isArray(activeData.rows) ? activeData.rows : [])
+          (Array.isArray(sourceRows) ? sourceRows : [])
             .filter(Boolean)
             .map(row => rowCategory(reportType, row))
             .filter(Boolean)
         )
       ].sort(),
-    [activeData.rows, reportType]
+    [reportType, sourceRows]
   )
 
   const rows = useMemo(() => {
-    const sourceRows = Array.isArray(activeData.rows) ? activeData.rows.filter(Boolean) : []
+    const safeSourceRows = Array.isArray(sourceRows) ? sourceRows.filter(Boolean) : []
     const query = search.trim().toLocaleLowerCase(locale)
 
-    return sourceRows.filter(row => {
+    return safeSourceRows.filter(row => {
       const matchesCategory = !category || rowCategory(reportType, row) === category
 
       const matchesSearch =
@@ -163,39 +170,43 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
 
       return matchesCategory && matchesSearch
     })
-  }, [activeData.rows, category, locale, reportType, search])
+  }, [category, locale, reportType, search, sourceRows])
 
   const pageRows = rows.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
   const activeReport = dictionary.tabs[reportType]
 
   const stats = useMemo(() => {
-    const summary = activeData.summary || {}
+    const summary = reportType === 'loans' ? data.summary || {} : activeData.summary || {}
     const currency = value => formatCurrency(value, locale, displayCurrency)
 
     const configurations = {
       income: [
-        { label: dictionary.kpis.grossIncome, value: currency(summary.gross_income), icon: 'tabler-cash' },
-        { label: dictionary.kpis.totalTransactions, value: summary.transaction_count || 0, icon: 'tabler-receipt' },
+        { label: dictionary.kpis.billedRevenue, value: currency(summary.billed_revenue), icon: 'tabler-file-invoice' },
+        { label: dictionary.kpis.cashCollected, value: currency(summary.cash_collected), icon: 'tabler-cash' },
         {
-          label: dictionary.kpis.averageTransaction,
-          value: currency(summary.average_transaction),
-          icon: 'tabler-chart-arrows'
+          label: dictionary.kpis.outstandingBalance,
+          value: currency(summary.outstanding_balance),
+          icon: 'tabler-clock-dollar'
         },
-        { label: dictionary.kpis.incomeSources, value: summary.source_count || 0, icon: 'tabler-category' }
+        { label: dictionary.kpis.billedInvoices, value: summary.billed_count || 0, icon: 'tabler-receipt' }
       ],
       expenses: [
         {
-          label: dictionary.kpis.operationalExpense,
-          value: currency(summary.operational_expense),
+          label: dictionary.kpis.cashOutflow,
+          value: currency(summary.cash_outflow),
           icon: 'tabler-cash-off'
         },
         {
-          label: dictionary.kpis.topExpenseCategory,
+          label: dictionary.kpis.committedExpenses,
+          value: currency(summary.committed_expense),
+          icon: 'tabler-clock-dollar'
+        },
+        {
+          label: dictionary.kpis.topPaidExpenseCategory,
           value: summary.top_expense_category || dictionary.common.notAvailable,
           icon: 'tabler-chart-pie'
         },
-        { label: dictionary.kpis.recordedExpenses, value: summary.approved_count || 0, icon: 'tabler-circle-check' },
-        { label: dictionary.kpis.pendingExpenses, value: summary.pending_count || 0, icon: 'tabler-hourglass' }
+        { label: dictionary.kpis.paidExpenses, value: summary.paid_count || 0, icon: 'tabler-circle-check' }
       ],
       salary: [
         {
@@ -219,26 +230,39 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
         },
         { label: dictionary.kpis.skuCount, value: summary.sku_count || 0, icon: 'tabler-barcode' },
         { label: dictionary.kpis.lowStockCount, value: summary.low_stock_count || 0, icon: 'tabler-alert-triangle' },
-        { label: dictionary.kpis.totalUnits, value: summary.total_units || 0, icon: 'tabler-packages' }
+        { label: dictionary.kpis.totalUnits, value: summary.total_units || 0, icon: 'tabler-packages' },
+        {
+          label: dictionary.kpis.allocatedStockCost,
+          value: currency(summary.allocated_stock_cost),
+          icon: 'tabler-arrow-up-right'
+        }
       ],
       loans: [
         {
-          label: dictionary.kpis.activeLoanBalance,
-          value: currency(summary.active_loan_balance),
+          label: dictionary.kpis.staffReceivables,
+          value: currency(summary.staff_receivable_balance),
+          icon: 'tabler-user-dollar'
+        },
+        {
+          label: dictionary.kpis.companyLiabilities,
+          value: currency(summary.company_liability_balance),
           icon: 'tabler-building-bank'
         },
-        { label: dictionary.kpis.totalRepaid, value: currency(summary.total_repaid), icon: 'tabler-circle-check' },
         {
-          label: dictionary.kpis.monthlyRecovery,
-          value: currency(summary.monthly_recovery),
-          icon: 'tabler-calendar-dollar'
+          label: dictionary.kpis.staffRepaymentsReceived,
+          value: currency(summary.staff_repayments_received),
+          icon: 'tabler-cash-banknote'
         },
-        { label: dictionary.kpis.totalIssued, value: currency(summary.total_issued), icon: 'tabler-cash' }
+        {
+          label: dictionary.kpis.companyRepaymentsPaid,
+          value: currency(summary.company_repayments_paid),
+          icon: 'tabler-cash-off'
+        }
       ]
     }
 
     return configurations[reportType]
-  }, [activeData.summary, dictionary.common.notAvailable, dictionary.kpis, displayCurrency, locale, reportType])
+  }, [activeData.summary, data.summary, dictionary.common.notAvailable, dictionary.kpis, displayCurrency, locale, reportType])
 
   const activeFilterCount =
     Number(Boolean(search.trim())) +
@@ -277,7 +301,7 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
           item.reference,
           item.source,
           item.amount_local,
-          item.amount_usd,
+          item.amount_display,
           item.payment_method,
           item.status
         ]
@@ -594,6 +618,7 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
           className='no-print border-be border-divider px-3'
           onChange={(_, value) => {
             setReportType(value)
+            setIncomeSection('billed')
             setCategory('')
             setData(EMPTY_REPORT)
             setLoading(true)
@@ -611,6 +636,32 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
           ))}
         </Tabs>
         <CardContent className='flex flex-wrap items-center justify-between gap-2'>
+          {reportType === 'income' && (
+            <Tabs
+              value={incomeSection}
+              variant='scrollable'
+              scrollButtons='auto'
+              className='-mx-5 -mt-5 mb-3 w-[calc(100%+40px)] border-be border-divider px-3'
+              onChange={(_, value) => {
+                setIncomeSection(value)
+                setCategory('')
+                setPage(0)
+              }}
+            >
+              <Tab
+                value='billed'
+                icon={<i className='tabler-file-invoice' />}
+                iconPosition='start'
+                label={dictionary.sections.billedRevenue}
+              />
+              <Tab
+                value='collections'
+                icon={<i className='tabler-cash' />}
+                iconPosition='start'
+                label={dictionary.sections.cashCollected}
+              />
+            </Tabs>
+          )}
           {reportType === 'loans' && (
             <Tabs
               value={loanPortfolio}
@@ -639,7 +690,13 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
           )}
           <div>
             <Typography variant='h5'>
-              {reportType === 'loans' ? dictionary.loanPortfolios[`${loanPortfolio}Table`] : activeReport.tableTitle}
+              {reportType === 'income'
+                ? dictionary.sections[incomeSection === 'collections' ? 'cashCollected' : 'billedRevenue']
+                : reportType === 'loans'
+                  ? dictionary.loanPortfolios[`${loanPortfolio}Table`]
+                  : reportType === 'inventory'
+                    ? dictionary.sections.inventorySnapshot
+                  : activeReport.tableTitle}
             </Typography>
             <Typography variant='body2' color='text.secondary'>
               {dictionary.common.records.replace('{count}', String(rows.length))}
@@ -717,6 +774,7 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
         endDate={endDate}
         displayCurrency={displayCurrency}
         generatedAt={incomePdfGeneratedAt || generatedAt}
+        sectionTitle={dictionary.sections[incomeSection === 'collections' ? 'cashCollected' : 'billedRevenue']}
         onClose={() => setIncomePdfOpen(false)}
       />
 

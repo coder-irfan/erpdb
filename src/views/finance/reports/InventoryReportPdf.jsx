@@ -125,8 +125,8 @@ const InventoryReportPdf = ({
       <Page size='A4' orientation='landscape' style={[styles.page, textStyle]}>
         <FinanceReportPdfHeader
           setup={setup}
-          title={report.tabs?.inventory?.tableTitle || 'Inventory Valuation'}
-          subtitle={`${date(startDate, locale)} - ${date(endDate, locale)}`}
+          title={report.sections?.inventorySnapshot || report.tabs?.inventory?.tableTitle || 'Inventory Valuation'}
+          subtitle={`${date(endDate, locale)}`}
           isRtl={isRtl}
         />
         {false && (
@@ -158,7 +158,7 @@ const InventoryReportPdf = ({
           ))}
         </View>
         <Text style={styles.sectionTitle}>
-          {print.inventoryTransactionRegister || report.tabs?.inventory?.tableTitle || 'Inventory Valuation'}
+          {print.inventoryTransactionRegister || report.sections?.inventorySnapshot || report.tabs?.inventory?.tableTitle || 'Inventory Valuation'}
         </Text>
         <View style={styles.table}>
           <View style={[styles.headerRow, rowStyle]} wrap={false}>

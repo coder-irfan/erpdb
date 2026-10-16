@@ -2,7 +2,6 @@ import { revalidatePath } from 'next/cache'
 
 import { getServerSession } from 'next-auth'
 import { safeParse } from 'valibot'
-import { Prisma } from '@prisma/client'
 
 import { SYSTEM_SETTING_ID } from '@/configs/branding'
 import { authOptions } from '@/libs/auth'
@@ -10,7 +9,7 @@ import { USER_DEACTIVATED_CODE, USER_DEACTIVATED_MESSAGE } from '@/libs/authDeac
 import { DEFAULT_COMPANY_SETUP, getCompanySetupRecord } from '@/libs/companySetup'
 import { prisma } from '@/libs/prisma'
 import { createCompanySetupSchema } from '@/schemas/setup'
-import { SYSTEM_BASE_CURRENCY, convertToBaseCurrency, toFiniteNumber } from '@/utils/formatCurrency'
+import { SYSTEM_BASE_CURRENCY, toFiniteNumber } from '@/utils/formatCurrency'
 import { hasAnyPermission, hasPermission } from '@/utils/rbac'
 
 const SETUP_READ_PERMISSIONS = ['setup_company:read']
@@ -50,57 +49,6 @@ const authorizationError = code =>
       )
 
 const nullableText = value => value?.trim() || null
-
-const rebaseStoredAmounts = async (transaction, baseCurrency) => {
-  const models = [
-    ['hrmstaff', 'salary', 'salary_currency', 'salary_exchange_rate'],
-    ['crmlead', 'estimated_value', 'currency', 'exchange_rate'],
-    ['project', 'budget', 'currency', 'exchange_rate'],
-    ['contract', 'total_amount', 'currency', 'exchange_rate'],
-    ['contractinvoice', 'amount', 'currency', 'exchange_rate'],
-    ['financeincome', 'total_amount', 'currency', 'exchange_rate'],
-    ['financeexpense', 'sub_total', 'currency', 'exchange_rate'],
-    ['financesalary', 'payable_amount', 'currency', 'exchange_rate'],
-    ['financeloan', 'total_amount', 'currency', 'exchange_rate'],
-    ['loanrepayment', 'amount', 'currency', 'exchange_rate'],
-    ['inventory', 'unit_price', 'currency', 'exchange_rate']
-  ]
-
-  for (const [model, amountField, currencyField, rateField] of models) {
-    const rows = await transaction[model].findMany({
-      select: { id: true, [amountField]: true, [currencyField]: true, [rateField]: true }
-    })
-
-    for (const row of rows) {
-      await transaction[model].update({
-        where: { id: row.id },
-        data: {
-          amount_base: new Prisma.Decimal(
-            convertToBaseCurrency(row[amountField] || 0, row[currencyField], row[rateField], baseCurrency)
-          )
-        }
-      })
-    }
-  }
-}
-
-const refreshCurrentCompensationRates = async (transaction, baseCurrency, exchangeRate) => {
-  const staff = await transaction.hrmstaff.findMany({
-    select: { id: true, salary: true, salary_currency: true }
-  })
-
-  for (const member of staff) {
-    await transaction.hrmstaff.update({
-      where: { id: member.id },
-      data: {
-        salary_exchange_rate: new Prisma.Decimal(exchangeRate),
-        amount_base: new Prisma.Decimal(
-          convertToBaseCurrency(member.salary, member.salary_currency, exchangeRate, baseCurrency)
-        )
-      }
-    })
-  }
-}
 
 const normalizeLocalPath = (value, pattern) => {
   if (!value) return null
@@ -281,17 +229,6 @@ export async function PUT(request) {
       )
 
       const nextExchangeRate = toFiniteNumber(validation.output.usd_afn_exchange_rate)
-
-      if (previousBaseCurrency !== SYSTEM_BASE_CURRENCY) {
-        await rebaseStoredAmounts(transaction, SYSTEM_BASE_CURRENCY)
-      }
-
-      if (
-        previousBaseCurrency !== SYSTEM_BASE_CURRENCY ||
-        Math.abs(previousExchangeRate - nextExchangeRate) > 0.00005
-      ) {
-        await refreshCurrentCompensationRates(transaction, SYSTEM_BASE_CURRENCY, nextExchangeRate)
-      }
 
       await transaction.auditlog.create({
         data: {

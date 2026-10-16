@@ -76,6 +76,7 @@ export async function PUT(request, routeContext) {
           repaid_amount: true,
           currency: true,
           exchange_rate: true,
+          amount_base: true,
           status: { select: { value: true } }
         }
       }),
@@ -99,6 +100,12 @@ export async function PUT(request, routeContext) {
     const prepared = await prepareLoanData(validation.output, dictionary.validation, setup, current)
 
     if (!prepared.success) return errorResponse(prepared.error, 400, 'VALIDATION_ERROR')
+    if (
+      !prepared.data.total_amount.equals(current.total_amount) ||
+      prepared.data.currency !== current.currency ||
+      !prepared.data.exchange_rate.equals(current.exchange_rate) ||
+      !prepared.data.amount_base.equals(current.amount_base)
+    ) return errorResponse(dictionary.messages.repaymentLocked || dictionary.messages.amountInvalid, 409, 'LOAN_TERMS_LOCKED')
 
     const updated = await prisma.$transaction(async transaction => {
       await transaction.loanrepaymentschedule.deleteMany({ where: { loan_id: id } })

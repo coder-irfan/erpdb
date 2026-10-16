@@ -16,6 +16,9 @@ import tableStyles from '@core/styles/table.module.css'
 
 const STATUS_COLORS = {
   PAID: 'success',
+  BILLED: 'info',
+  COLLECTED: 'success',
+  REVERSED: 'secondary',
   APPROVED: 'success',
   ACTIVE: 'success',
   IN_STOCK: 'success',

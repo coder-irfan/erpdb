@@ -6,10 +6,11 @@ import { safeParse } from 'valibot'
 import { getFinanceLoanDictionary } from '@/data/dictionaries/financeLoan'
 import { authorizeAction } from '@/libs/actionAuthorization'
 import { applyLoanRepayment, LoanLedgerError, LOAN_REPAY_PERMISSIONS, normalizeLoan } from '@/libs/financeLoans'
+import { cashAccountCode, postBalancedJournal } from '@/libs/generalLedger'
 import { prisma } from '@/libs/prisma'
 import { repayFinanceLoanSchema } from '@/schemas/financeLoan'
 import { toUtcDateOnly } from '@/utils/contractDuration'
-import { SYSTEM_BASE_CURRENCY, formatCurrency, normalizeToAfn, toFiniteNumber } from '@/utils/formatCurrency'
+import { SYSTEM_BASE_CURRENCY, formatCurrency, normalizeToAfnDecimal, toFiniteNumber } from '@/utils/formatCurrency'
 
 const localeFrom = value => (['en', 'fa', 'ps'].includes(value) ? value : 'en')
 const errorResponse = (error, status, code) => Response.json({ success: false, error, code }, { status })
@@ -85,11 +86,20 @@ export async function PATCH(request, routeContext) {
           select: { id: true }
         })
 
-        const interestBase = normalizeToAfn(
+        const interestAmount = new Prisma.Decimal(applied.interestAmount)
+
+        const interestBase = normalizeToAfnDecimal(
           applied.interestAmount,
           applied.loan.currency,
           applied.repayment.exchange_rate
         )
+
+        const paymentMethod = await transaction.option.findFirst({
+          where: { id: validation.output.payment_method_id || undefined, category: 'PAYMENT_METHOD', is_active: true },
+          select: { id: true, label: true, value: true }
+        })
+
+        if (!paymentMethod) throw new LoanLedgerError('PAYMENT_METHOD_REQUIRED', 'Select a valid cash wallet or bank account.')
 
         const payee =
           applied.loan.entity_name ||
@@ -108,30 +118,30 @@ export async function PATCH(request, routeContext) {
             details: `Interest component for loan repayment ${applied.loan.loan_number}`,
             expense_type_id: expenseType.id,
             quantity: 1,
-            unit_price: new Prisma.Decimal(applied.interestAmount),
-            sub_total: new Prisma.Decimal(applied.interestAmount),
+            unit_price: interestAmount,
+            sub_total: interestAmount,
             currency: applied.loan.currency,
             exchange_rate: applied.repayment.exchange_rate,
             fx_snapshot_at: executionTimestamp,
-            amount_base: new Prisma.Decimal(interestBase)
+            amount_base: interestBase
           },
           select: { id: true }
         })
 
-        await transaction.generalledgerentry.create({
-          data: {
-            expense_id: expense.id,
-            account_code: 'EXPENSE-LOAN-INTEREST',
-            entry_type: 'DEBIT',
-            transaction_amount: new Prisma.Decimal(applied.interestAmount),
-            transaction_currency: applied.loan.currency,
-            exchange_rate: applied.repayment.exchange_rate,
-            debit_base: new Prisma.Decimal(interestBase),
-            credit_base: new Prisma.Decimal(0),
-            entry_date: repaymentDate,
-            description: `Interest expense for loan ${applied.loan.loan_number}`,
-            posted_by_user_id: authorization.session.user.id
-          }
+        await postBalancedJournal(transaction, {
+          sourceType: 'LOAN_INTEREST_EXPENSE',
+          sourceId: expense.id,
+          currency: applied.loan.currency,
+          exchangeRate: applied.repayment.exchange_rate,
+          entryDate: repaymentDate,
+          description: `Interest expense for loan ${applied.loan.loan_number}`,
+          postedByUserId: authorization.session.user.id,
+          loanId: applied.loan.id,
+          loanRepaymentId: applied.repayment.id,
+          lines: [
+            { expenseId: expense.id, accountCode: 'EXPENSE-LOAN-INTEREST', debitAmount: interestAmount, debitBase: interestBase, description: `Interest expense for loan ${applied.loan.loan_number}` },
+            { expenseId: expense.id, accountCode: cashAccountCode(paymentMethod), creditAmount: interestAmount, creditBase: interestBase, description: `Interest paid via ${paymentMethod.label}` }
+          ]
         })
 
         interestExpenseId = expense.id

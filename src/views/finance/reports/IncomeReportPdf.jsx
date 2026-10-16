@@ -85,7 +85,8 @@ const IncomeReportPdf = ({
   startDate,
   endDate,
   displayCurrency,
-  generatedAt
+  generatedAt,
+  sectionTitle
 }) => {
   const report = dictionary || {}
   const table = report.table || {}
@@ -111,10 +112,10 @@ const IncomeReportPdf = ({
   ]
 
   const metrics = [
-    [report.kpis?.grossIncome, formatCurrency(summary.gross_income, locale, currency)],
-    [report.kpis?.totalTransactions, summary.transaction_count || 0],
-    [report.kpis?.averageTransaction, formatCurrency(summary.average_transaction, locale, currency)],
-    [report.kpis?.incomeSources, summary.source_count || 0]
+    [report.kpis?.billedRevenue, formatCurrency(summary.billed_revenue, locale, currency)],
+    [report.kpis?.cashCollected, formatCurrency(summary.cash_collected, locale, currency)],
+    [report.kpis?.outstandingBalance, formatCurrency(summary.outstanding_balance, locale, currency)],
+    [report.kpis?.billedInvoices, summary.billed_count || 0]
   ]
 
   return (
@@ -155,7 +156,7 @@ const IncomeReportPdf = ({
           ))}
         </View>
         <Text style={styles.sectionTitle}>
-          {print.transactionRegister || report.tabs?.income?.tableTitle || 'Income Transactions'}
+          {sectionTitle || print.transactionRegister || report.tabs?.income?.tableTitle || 'Income Transactions'}
         </Text>
         <View style={styles.table}>
           <View style={[styles.headerRow, rowStyle, { backgroundColor: '#e2e8f0' }]} wrap={false}>

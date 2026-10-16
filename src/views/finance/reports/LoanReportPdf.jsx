@@ -123,10 +123,10 @@ const LoanReportPdf = ({
   ]
 
   const metrics = [
-    [report.kpis?.activeLoanBalance, formatCurrency(summary.active_loan_balance, locale, currency)],
-    [report.kpis?.totalIssued, formatCurrency(summary.total_issued, locale, currency)],
-    [report.kpis?.totalRepaid, formatCurrency(summary.total_repaid, locale, currency)],
-    [report.kpis?.monthlyRecovery, formatCurrency(summary.monthly_recovery, locale, currency)]
+    [report.kpis?.outstandingBalance, formatCurrency(summary.outstanding_balance, locale, currency)],
+    [report.kpis?.repaymentsInPeriod, formatCurrency(summary.repayments_in_period, locale, currency)],
+    [report.kpis?.issuedInPeriod, formatCurrency(summary.issued_in_period, locale, currency)],
+    [report.kpis?.loanRecords, summary.loan_count || 0]
   ]
 
   return (

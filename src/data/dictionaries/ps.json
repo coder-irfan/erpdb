@@ -2343,6 +2343,12 @@
       "internalTable": "د کارکوونکو ترلاسه کېدونکي او د معاش کسرونه",
       "externalTable": "د شرکت مسؤلیتونه او ورکړل کېدونکي پورونه"
     },
+    "sections": {
+      "billedRevenue": "بل شوی / اټکلي عاید",
+      "cashCollected": "ترلاسه شوې نغدې پیسې",
+      "outstandingBalance": "پاتې ترلاسه کېدونکې پیسې (د پای نېټې پورې)",
+      "inventorySnapshot": "د موجودۍ ارزښت انځور (د پای نېټې پورې)"
+    },
     "filters": {
       "search": "راپور لټول",
       "searchPlaceholder": "په اوسني راپور کې لټون...",
@@ -2371,12 +2377,12 @@
     "charts": {
       "titles": {
         "income": {
-          "trend": "د میاشتني عاید بهیر",
-          "distribution": "د کټګورۍ له مخې د عاید وېش"
+          "trend": "بل شوی عاید او ترلاسه شوې نغدې پیسې",
+          "distribution": "د کټګورۍ له مخې ترلاسه شوې نغدې پیسې"
         },
         "expenses": {
-          "trend": "میاشتنی عملیاتي لګښت",
-          "distribution": "د کټګورۍ له مخې لګښتونه"
+          "trend": "نغدي وتل او ژمن لګښتونه",
+          "distribution": "د کټګورۍ له مخې ورکړل شوي لګښتونه"
         },
         "salary": {
           "trend": "د میاشتني معاش جوړښت"
@@ -2392,25 +2398,37 @@
       "series": {
         "income": "عاید",
         "expenses": "لګښتونه",
+        "billedRevenue": "بل شوی عاید",
+        "cashCollected": "ترلاسه شوې نغدې پیسې",
+        "cashOutflow": "نغدي وتل",
+        "committedExpenses": "ژمن لګښتونه",
         "baseSalary": "اساسي معاش",
         "bonuses": "بونسونه",
         "deductions": "کسرونه",
         "stockValue": "د موجودۍ ارزښت"
       },
       "labels": {
-        "issued": "ورکړل شوي",
-        "repaid": "بېرته ورکړل شوي",
-        "remaining": "پاتې"
+        "issued": "په دوره کې ورکړل شوی",
+        "repaid": "په دوره کې بېرته ورکړل شوی",
+        "remaining": "د پای پاتې شونی"
       },
       "total": "ټول",
       "empty": "د ټاکل شوې مودې لپاره د چارټ معلومات نشته."
     },
     "kpis": {
       "grossIncome": "ټول ناخالص عاید",
+      "billedRevenue": "بل شوی / اټکلي عاید",
+      "cashCollected": "ترلاسه شوې نغدې پیسې",
+      "outstandingBalance": "پاتې ترلاسه کېدونکې پیسې",
+      "billedInvoices": "بل شوې رسیدونه",
       "totalTransactions": "ټولې راکړې ورکړې",
       "averageTransaction": "د راکړې ورکړې منځنی ارزښت",
       "incomeSources": "د عاید سرچینې",
       "operationalExpense": "ټول تایید شوي عملیاتي لګښت",
+      "cashOutflow": "نغدي وتل",
+      "committedExpenses": "ژمن / د ورکړې په انتظار لګښتونه",
+      "topPaidExpenseCategory": "د ورکړل شوو لګښتونو لوړه کتګوري",
+      "paidExpenses": "ورکړل شوي لګښتونه",
       "topExpenseCategory": "د لګښت لوړه کټګوري",
       "approvedPending": "ثبت شوي / پاتې",
       "recordedExpenses": "تایید شوي لګښتونه",
@@ -2420,10 +2438,18 @@
       "activeStaffPaid": "معاش اخیستونکي فعال کارکوونکي",
       "payrollRecords": "د معاش ریکارډونه",
       "stockValuation": "د موجودۍ ټول ارزښت",
+      "allocatedStockCost": "له موجودۍ تخصیص شوی لګښت",
       "skuCount": "د توکو ټول شمېر",
       "lowStockCount": "د کمې موجودۍ / بیا فرمایش خبرتیا",
       "totalUnits": "د موجودو واحدونو ټول شمېر",
       "activeLoanBalance": "د فعال پور ټول پاتې شونی",
+      "staffReceivables": "د کارکوونکو پور ترلاسه کېدونکي",
+      "companyLiabilities": "د شرکت پور مسؤلیتونه",
+      "staffRepaymentsReceived": "له کارکوونکو ترلاسه شوې بېرته ورکړه",
+      "companyRepaymentsPaid": "د شرکت ورکړل شوې بېرته ورکړه",
+      "repaymentsInPeriod": "په دوره کې بېرته ورکړه",
+      "issuedInPeriod": "په دوره کې ورکړل شوی",
+      "loanRecords": "د پور ریکارډونه",
       "totalRepaid": "تر اوسه ټول بېرته ورکړل شوي",
       "monthlyRecovery": "د میاشتني وصول اټکل",
       "totalIssued": "ټول ورکړل شوي پورونه"
@@ -2478,11 +2504,15 @@
       "CANCELLED": "لغوه شوی",
       "CLOSED": "تړل شوی",
       "REPAID": "تصفیه شوی",
-      "PAID_OFF": "تصفیه شوی"
+      "PAID_OFF": "تصفیه شوی",
+      "BILLED": "بل شوی",
+      "COLLECTED": "ترلاسه شوی",
+      "REVERSED": "بېرته ګرځول شوی"
     },
     "loanTypes": {
       "STAFF": "کارکوونکی",
       "BANK": "بانک",
+      "CORPORATE": "شرکت / بانک",
       "EXTERNAL": "بهرنی"
     },
     "common": {
@@ -2780,7 +2810,8 @@
         "description": "توضیحات",
         "descriptionPlaceholder": "شرایط، بیلانس یا داخلي لارښود",
         "behavior": "د رخصتۍ چلند",
-        "behaviorHelp": "دا ټاکي چې دا ډول د قرارداد بیلانس کاروي، بې معاشه ده، یا ځانګړې معاش لرونکې رخصتي ده."
+        "behaviorHelp": "دا ټاکي چې دا ډول د قرارداد بیلانس کاروي، بې معاشه ده، یا ځانګړې معاش لرونکې رخصتي ده.",
+        "behaviorLockedHelp": "د دې رخصتۍ ډول چلند ځکه قفل دی چې مخکې کارول شوی. د بل چلند لپاره نوی ډول جوړ کړئ."
       },
       "behaviors": {
         "PAID_BALANCE": "په معاش — د قرارداد بیلانس کاروي",
@@ -2806,6 +2837,7 @@
       "statusUpdated": "د غوراوي حالت په بریالیتوب تازه شو.",
       "deleted": "غوراوی په بریالیتوب ړنګ شو.",
       "inUse": "دا غوراوی له فعالو ریکارډونو سره تړلی دی او نه شي ړنګېدای. پر ځای یې غیرفعال کړئ.",
+      "leaveBehaviorLocked": "د کارول شوي رخصتۍ ډول چلند نه شي بدلېدای. مهرباني وکړئ نوی رخصتۍ ډول جوړ کړئ.",
       "operationFailed": "کړنه بشپړه نه شوه. مهرباني وکړئ بیا هڅه وکړئ."
     },
     "validation": {

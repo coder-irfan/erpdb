@@ -17,9 +17,10 @@ const IncomeReportPdfModal = ({
   endDate,
   displayCurrency,
   generatedAt,
+  sectionTitle,
   onClose
 }) => {
-  const pdfProps = { rows, summary, setup, locale, dictionary, startDate, endDate, displayCurrency, generatedAt }
+  const pdfProps = { rows, summary, setup, locale, dictionary, startDate, endDate, displayCurrency, generatedAt, sectionTitle }
   const print = dictionary.print || {}
   const fileName = `income-report-${startDate || 'report'}-${endDate || 'report'}.pdf`.replace(/[<>:"/\\|?*]+/g, '-')
 

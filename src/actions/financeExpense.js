@@ -12,6 +12,7 @@ import { getFinanceExpenseDictionary } from '@/data/dictionaries/financeExpense'
 import { STATUS_GROUPS } from '@/data/systemStatuses'
 import { authorizeAction } from '@/libs/actionAuthorization'
 import { getCompanySetupRecord } from '@/libs/companySetup'
+import { cashAccountCode, postBalancedJournal } from '@/libs/generalLedger'
 import { prisma } from '@/libs/prisma'
 import { serializeData } from '@/libs/serialize'
 import { createFinanceExpenseSchema } from '@/schemas/financeExpense'
@@ -19,7 +20,7 @@ import { toUtcDateOnly } from '@/utils/contractDuration'
 import {
   SYSTEM_BASE_CURRENCY,
   convertToBaseCurrency,
-  normalizeToAfn,
+  normalizeToAfnDecimal,
   roundMoney,
   toFiniteNumber
 } from '@/utils/formatCurrency'
@@ -202,14 +203,14 @@ const prepareExpenseData = async (values, translations, current = null) => {
   }
 
   const quantity = Number.parseInt(values.quantity, 10)
-  const unitPrice = toFiniteNumber(values.unit_price)
+  const unitPrice = new Prisma.Decimal(values.unit_price)
   const currency = values.currency
-  const exchangeRate = toFiniteNumber(values.exchange_rate)
+  const exchangeRate = new Prisma.Decimal(values.exchange_rate)
 
   const financialSettingsChanged =
-    !current || current.currency !== currency || toFiniteNumber(current.exchange_rate) !== exchangeRate
+    !current || current.currency !== currency || !current.exchange_rate.equals(exchangeRate)
 
-  if (!Number.isSafeInteger(quantity) || quantity <= 0 || unitPrice <= 0 || exchangeRate <= 0) {
+  if (!Number.isSafeInteger(quantity) || quantity <= 0 || !unitPrice.greaterThan(0) || !exchangeRate.greaterThan(0)) {
     return { success: false, error: translations.validation.positiveInvalid }
   }
 
@@ -217,8 +218,8 @@ const prepareExpenseData = async (values, translations, current = null) => {
 
   if (!expenseDate) return { success: false, error: translations.validation.dateInvalid }
 
-  const subTotal = quantity * unitPrice
-  const amountBase = normalizeToAfn(subTotal, currency, exchangeRate)
+  const subTotal = unitPrice.mul(quantity).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP)
+  const amountBase = normalizeToAfnDecimal(subTotal, currency, exchangeRate)
 
   return {
     success: true,
@@ -232,11 +233,11 @@ const prepareExpenseData = async (values, translations, current = null) => {
       details: values.details,
       expense_type_id: typeId,
       quantity,
-      unit_price: new Prisma.Decimal(unitPrice),
-      sub_total: new Prisma.Decimal(subTotal),
-      exchange_rate: new Prisma.Decimal(exchangeRate),
+      unit_price: unitPrice,
+      sub_total: subTotal,
+      exchange_rate: exchangeRate,
       fx_snapshot_at: financialSettingsChanged ? new Date() : current.fx_snapshot_at || new Date(),
-      amount_base: new Prisma.Decimal(amountBase),
+      amount_base: amountBase,
       currency
     }
   }
@@ -461,7 +462,7 @@ export const updateFinanceExpense = async (id, payload = {}) => {
   try {
     const current = await prisma.financeexpense.findUnique({
       where: { id: expenseId },
-      select: { id: true, approval_status: true, currency: true, exchange_rate: true, fx_snapshot_at: true }
+      select: { id: true, approval_status: true, currency: true, exchange_rate: true, sub_total: true, amount_base: true, fx_snapshot_at: true }
     })
 
     if (!current) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
@@ -473,6 +474,12 @@ export const updateFinanceExpense = async (id, payload = {}) => {
     const prepared = await prepareExpenseData(validation.output, context.translations, current)
 
     if (!prepared.success) return { success: false, code: 'VALIDATION_ERROR', error: prepared.error }
+    if (
+      prepared.data.currency !== current.currency ||
+      !prepared.data.exchange_rate.equals(current.exchange_rate) ||
+      !prepared.data.sub_total.equals(current.sub_total) ||
+      !prepared.data.amount_base.equals(current.amount_base)
+    ) return { success: false, code: 'EXPENSE_LOCKED', error: context.translations.messages.locked }
 
     await prisma.$transaction([
       prisma.financeexpense.update({
@@ -660,7 +667,7 @@ export const markFinanceExpensePaid = async (id, payload = {}) => {
       }),
       prisma.option.findFirst({
         where: { id: paymentMethodId, category: 'PAYMENT_METHOD', is_active: true },
-        select: { id: true, label: true }
+        select: { id: true, label: true, value: true }
       }),
       getActiveStaffForUser(context.session.user.id)
     ])
@@ -689,20 +696,30 @@ export const markFinanceExpensePaid = async (id, payload = {}) => {
         }
       })
 
-      await transaction.generalledgerentry.create({
-        data: {
-          expense_id: expense.id,
-          account_code: expense.project_id ? 'EXPENSE-PROJECT' : 'EXPENSE-OVERHEAD',
-          entry_type: 'DEBIT',
-          transaction_amount: expense.sub_total,
-          transaction_currency: expense.currency,
-          exchange_rate: expense.exchange_rate,
-          debit_base: expense.amount_base,
-          credit_base: new Prisma.Decimal(0),
-          entry_date: entryDate,
-          description: `${expense.vendor_payee}: ${expense.details}`,
-          posted_by_user_id: context.session.user.id
-        }
+      await postBalancedJournal(transaction, {
+        sourceType: 'EXPENSE_PAYMENT',
+        sourceId: expense.id,
+        currency: expense.currency,
+        exchangeRate: expense.exchange_rate,
+        entryDate,
+        description: `${expense.vendor_payee}: ${expense.details}`,
+        postedByUserId: context.session.user.id,
+        lines: [
+          {
+            expenseId: expense.id,
+            accountCode: expense.project_id ? 'EXPENSE-PROJECT' : 'EXPENSE-OVERHEAD',
+            debitAmount: expense.sub_total,
+            debitBase: expense.amount_base,
+            description: `${expense.vendor_payee}: ${expense.details}`
+          },
+          {
+            expenseId: expense.id,
+            accountCode: cashAccountCode(paymentMethod),
+            creditAmount: expense.sub_total,
+            creditBase: expense.amount_base,
+            description: `Expense payment via ${paymentMethod.label}`
+          }
+        ]
       })
 
       await transaction.auditlog.create({
@@ -743,13 +760,28 @@ export const reverseFinanceExpense = async (id, payload = {}) => {
 
   try {
     await prisma.$transaction(async transaction => {
-      const expense = await transaction.financeexpense.findUnique({ where: { id: normalizeId(id) }, select: { id: true, voucher_number: true, approval_status: true, project_id: true, vendor_payee: true, details: true, expense_type_id: true, sub_total: true, currency: true, exchange_rate: true, amount_base: true, inventory_movement_id: true } })
+      const expense = await transaction.financeexpense.findUnique({ where: { id: normalizeId(id) }, select: { id: true, voucher_number: true, approval_status: true, project_id: true, vendor_payee: true, details: true, expense_type_id: true, payment_method_id: true, sub_total: true, currency: true, exchange_rate: true, amount_base: true, inventory_movement_id: true } })
 
       if (!expense || expense.approval_status !== 'PAID') throw new Error('NOT_REVERSIBLE')
       if (expense.inventory_movement_id) throw new Error('INVENTORY_ALLOCATION_LOCKED')
-      const reversal = await transaction.financeexpense.create({ data: { voucher_number: `REV-${expense.voucher_number || expense.id.slice(-8)}`, project_id: expense.project_id, vendor_payee: expense.vendor_payee, approval_status: 'REVERSED', approved_at: new Date(), paid_at: new Date(), expense_date: new Date(), details: `Expense refund: ${reason}`, expense_type_id: expense.expense_type_id, quantity: 1, unit_price: new Prisma.Decimal(-toFiniteNumber(expense.sub_total)), sub_total: new Prisma.Decimal(-toFiniteNumber(expense.sub_total)), currency: expense.currency, exchange_rate: expense.exchange_rate, amount_base: new Prisma.Decimal(-toFiniteNumber(expense.amount_base)) }, select: { id: true } })
+      const paymentMethod = await transaction.option.findFirst({ where: { id: expense.payment_method_id || undefined, category: 'PAYMENT_METHOD' }, select: { id: true, value: true, label: true } })
 
-      await transaction.generalledgerentry.create({ data: { expense_id: reversal.id, account_code: expense.project_id ? 'EXPENSE-PROJECT' : 'EXPENSE-OVERHEAD', entry_type: 'CREDIT', transaction_amount: new Prisma.Decimal(-toFiniteNumber(expense.sub_total)), transaction_currency: expense.currency, exchange_rate: expense.exchange_rate, debit_base: new Prisma.Decimal(0), credit_base: expense.amount_base, entry_date: new Date(), description: `Expense refund: ${reason}`, posted_by_user_id: context.session.user.id } })
+      if (!paymentMethod) throw new Error('PAYMENT_METHOD_REQUIRED')
+      const reversal = await transaction.financeexpense.create({ data: { voucher_number: `REV-${expense.voucher_number || expense.id.slice(-8)}`, project_id: expense.project_id, vendor_payee: expense.vendor_payee, approval_status: 'REVERSED', approved_at: new Date(), paid_at: new Date(), expense_date: new Date(), details: `Expense refund: ${reason}`, expense_type_id: expense.expense_type_id, quantity: 1, unit_price: expense.sub_total.negated(), sub_total: expense.sub_total.negated(), currency: expense.currency, exchange_rate: expense.exchange_rate, amount_base: expense.amount_base.negated() }, select: { id: true } })
+
+      await postBalancedJournal(transaction, {
+        sourceType: 'EXPENSE_REFUND',
+        sourceId: reversal.id,
+        currency: expense.currency,
+        exchangeRate: expense.exchange_rate,
+        entryDate: new Date(),
+        description: `Expense refund: ${reason}`,
+        postedByUserId: context.session.user.id,
+        lines: [
+          { expenseId: reversal.id, accountCode: cashAccountCode(paymentMethod), debitAmount: expense.sub_total, debitBase: expense.amount_base, description: `Expense refund via ${paymentMethod.label}` },
+          { expenseId: reversal.id, accountCode: expense.project_id ? 'EXPENSE-PROJECT' : 'EXPENSE-OVERHEAD', creditAmount: expense.sub_total, creditBase: expense.amount_base, description: `Expense refund: ${reason}` }
+        ]
+      })
       await transaction.financeexpense.update({ where: { id: expense.id }, data: { approval_status: 'REVERSED', rejection_reason: reason } })
       await transaction.auditlog.create({ data: { user_id: context.session.user.id, action: 'FINANCE_EXPENSE_REVERSED', module: 'FINANCE', details: { expenseId: expense.id, reversalExpenseId: reversal.id, reason } } })
     })

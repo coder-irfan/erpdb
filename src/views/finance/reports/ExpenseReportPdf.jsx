@@ -112,10 +112,10 @@ const ExpenseReportPdf = ({
   ]
 
   const metrics = [
-    [report.kpis?.operationalExpense, formatCurrency(summary.operational_expense, locale, currency)],
-    [report.kpis?.topExpenseCategory, summary.top_expense_category || report.common?.notAvailable],
-    [report.kpis?.recordedExpenses, summary.approved_count || 0],
-    [report.kpis?.pendingExpenses, summary.pending_count || 0]
+    [report.kpis?.cashOutflow, formatCurrency(summary.cash_outflow, locale, currency)],
+    [report.kpis?.committedExpenses, formatCurrency(summary.committed_expense, locale, currency)],
+    [report.kpis?.topPaidExpenseCategory, summary.top_expense_category || report.common?.notAvailable],
+    [report.kpis?.paidExpenses, summary.paid_count || 0]
   ]
 
   return (

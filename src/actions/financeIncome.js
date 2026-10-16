@@ -13,6 +13,7 @@ import { STATUS_GROUPS } from '@/data/systemStatuses'
 import { authorizeAction } from '@/libs/actionAuthorization'
 import { getCompanySetupRecord } from '@/libs/companySetup'
 import { deriveReceivableStatus, isOverdue } from '@/libs/financialStatuses'
+import { cashAccountCode, postBalancedJournal } from '@/libs/generalLedger'
 import { InvoiceSettlementError, settlementTransactionOptions, syncInvoiceSettlement } from '@/libs/invoiceSettlement'
 import { prisma } from '@/libs/prisma'
 import { serializeData } from '@/libs/serialize'
@@ -246,6 +247,38 @@ const buildReceiptVoucherNumber = () =>
 const buildRefundVoucherNumber = () =>
   `RFD-${new Date().getUTCFullYear()}-${randomUUID().replaceAll('-', '').slice(-8).toUpperCase()}`
 
+const postIncomeJournal = async (transaction, { income, paymentMethod, incomeType, actorUserId, sourceType = 'INCOME_COLLECTION', reversalOfJournalId = null }) => {
+  const amount = income.paid_amount.abs()
+  const totalAmount = income.total_amount.abs()
+
+  const amountBase = totalAmount.greaterThan(0)
+    ? income.amount_base.abs().mul(amount).div(totalAmount).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP)
+    : income.amount_base.abs()
+
+  const isRefund = income.is_reversal || income.paid_amount.lessThan(0)
+  const revenueAccount = `REVENUE-${String(incomeType?.value || 'OPERATING').toUpperCase()}`
+
+  return postBalancedJournal(transaction, {
+    sourceType,
+    sourceId: income.id,
+    currency: income.currency,
+    exchangeRate: income.exchange_rate,
+    entryDate: income.payment_date,
+    description: isRefund ? `Income refund: ${income.name}` : `Income collection: ${income.name}`,
+    postedByUserId: actorUserId,
+    reversalOfJournalId,
+    lines: isRefund
+      ? [
+          { accountCode: revenueAccount, debitAmount: amount, debitBase: amountBase, description: `Income refund: ${income.name}` },
+          { accountCode: cashAccountCode(paymentMethod), creditAmount: amount, creditBase: amountBase, description: `Refund via ${paymentMethod.label}` }
+        ]
+      : [
+          { accountCode: cashAccountCode(paymentMethod), debitAmount: amount, debitBase: amountBase, description: `Collection via ${paymentMethod.label}` },
+          { accountCode: revenueAccount, creditAmount: amount, creditBase: amountBase, description: `Income collection: ${income.name}` }
+        ]
+  })
+}
+
 const prepareIncomeData = async (values, translations, actorUserId, currentIncome = null) => {
   const ids = {
     client: normalizeId(values.client_id),
@@ -294,11 +327,11 @@ const prepareIncomeData = async (values, translations, actorUserId, currentIncom
         }),
     prisma.option.findFirst({
       where: { id: ids.paymentMethod, category: 'PAYMENT_METHOD', is_active: true },
-      select: { id: true, label: true }
+      select: { id: true, label: true, value: true }
     }),
     prisma.option.findFirst({
       where: { id: ids.incomeType, category: 'INCOME_TYPE' },
-      select: { id: true, is_active: true }
+      select: { id: true, value: true, is_active: true }
     })
   ])
 
@@ -659,8 +692,18 @@ export const createFinanceIncome = async (payload = {}) => {
     const created = await prisma.$transaction(async transaction => {
       const income = await transaction.financeincome.create({
         data: { ...prepared.data, receipt_voucher_number: buildReceiptVoucherNumber() },
-        select: { id: true, status: true }
+        select: { id: true, status: true, name: true, total_amount: true, paid_amount: true, amount_base: true, currency: true, exchange_rate: true, payment_date: true, is_reversal: true }
       })
+
+      if (income.paid_amount.greaterThan(0)) {
+        const [paymentMethod, incomeType] = await Promise.all([
+          transaction.option.findUnique({ where: { id: prepared.data.payment_method_id }, select: { id: true, label: true, value: true } }),
+          transaction.option.findUnique({ where: { id: prepared.data.income_type_id }, select: { value: true } })
+        ])
+
+        if (!paymentMethod || !incomeType) throw new Error('INCOME_LEDGER_OPTIONS_NOT_FOUND')
+        await postIncomeJournal(transaction, { income, paymentMethod, incomeType, actorUserId: context.session.user.id })
+      }
 
       const settlement = prepared.data.invoice_id
         ? await syncInvoiceSettlement(transaction, prepared.data.invoice_id)
@@ -723,6 +766,7 @@ export const updateFinanceIncome = async (id, payload = {}) => {
         paid_amount: true,
         currency: true,
         exchange_rate: true,
+        amount_base: true,
         fx_snapshot_at: true,
         is_reversal: true
       }
@@ -737,6 +781,12 @@ export const updateFinanceIncome = async (id, payload = {}) => {
     const prepared = await prepareIncomeData(validation.output, context.translations, context.session.user.id, current)
 
     if (!prepared.success) return { success: false, code: 'VALIDATION_ERROR', error: prepared.error }
+    if (
+      !prepared.data.total_amount.equals(current.total_amount) ||
+      prepared.data.currency !== current.currency ||
+      !prepared.data.exchange_rate.equals(current.exchange_rate) ||
+      !prepared.data.amount_base.equals(current.amount_base)
+    ) return { success: false, code: 'POSTED_INCOME_LOCKED', error: context.translations.messages.postedLocked }
 
     await prisma.$transaction(async transaction => {
       await transaction.financeincome.update({ where: { id: incomeId }, data: prepared.data })
@@ -790,6 +840,9 @@ export const markFinanceIncomePaid = async (id, payload = {}) => {
           contract_id: true,
           currency: true,
           exchange_rate: true,
+          amount_base: true,
+          payment_method_id: true,
+          income_type: { select: { value: true } },
           fx_snapshot_at: true,
           is_reversal: true,
           invoice: {
@@ -838,9 +891,8 @@ export const markFinanceIncomePaid = async (id, payload = {}) => {
 
     const executionTimestamp = new Date()
 
-    const snapshotRate = toFiniteNumber(income.exchange_rate)
-
-    const amountBase = normalizeToAfn(income.total_amount, income.currency, snapshotRate)
+    const snapshotRate = income.exchange_rate
+    const amountBase = income.amount_base
 
     await prisma.$transaction(async transaction => {
       await transaction.financeincome.update({
@@ -849,13 +901,21 @@ export const markFinanceIncomePaid = async (id, payload = {}) => {
           paid_amount: income.total_amount,
           remind_amount: new Prisma.Decimal(0),
           status: 'PAID',
-          exchange_rate: new Prisma.Decimal(snapshotRate),
-          amount_base: new Prisma.Decimal(amountBase),
           fx_snapshot_at: executionTimestamp
         }
       })
 
       if (income.invoice_id) await syncInvoiceSettlement(transaction, income.invoice_id)
+
+      const paymentMethod = await transaction.option.findFirst({ where: { id: income.payment_method_id || undefined, category: 'PAYMENT_METHOD', is_active: true }, select: { id: true, label: true, value: true } })
+
+      if (!paymentMethod) throw new Error('PAYMENT_METHOD_REQUIRED')
+      await postIncomeJournal(transaction, {
+        income: { ...income, paid_amount: income.total_amount, amount_base },
+        paymentMethod,
+        incomeType: income.income_type,
+        actorUserId: context.session.user.id
+      })
 
       await transaction.auditlog.create({
         data: {
@@ -920,9 +980,11 @@ export const reverseFinanceIncome = async (id, payload = {}) => {
           notes: true,
           pay_details: true,
           income_type_id: true,
+          total_amount: true,
           paid_amount: true,
           currency: true,
           exchange_rate: true,
+          amount_base: true,
           status: true,
           is_reversal: true,
           reversal: { select: { id: true } }
@@ -935,8 +997,13 @@ export const reverseFinanceIncome = async (id, payload = {}) => {
         throw new Error('NOT_REVERSIBLE')
       }
 
-      const paidAmount = toFiniteNumber(income.paid_amount)
-      const amountBase = normalizeToAfn(paidAmount, income.currency, income.exchange_rate)
+      const paidAmount = income.paid_amount
+      const amountBase = income.amount_base
+
+      const refundBase = income.total_amount.greaterThan(0)
+        ? amountBase.abs().mul(paidAmount.abs()).div(income.total_amount.abs()).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP)
+        : amountBase.abs()
+
       const paymentDate = toUtcDateOnly(new Date())
 
       const refund = await transaction.financeincome.create({
@@ -957,16 +1024,25 @@ export const reverseFinanceIncome = async (id, payload = {}) => {
           name: `Refund / reversal: ${income.name}`,
           pay_details: income.pay_details,
           income_type_id: income.income_type_id,
-          total_amount: new Prisma.Decimal(-paidAmount),
-          paid_amount: new Prisma.Decimal(-paidAmount),
+          total_amount: paidAmount.negated(),
+          paid_amount: paidAmount.negated(),
           remind_amount: new Prisma.Decimal(0),
           exchange_rate: income.exchange_rate,
           fx_snapshot_at: new Date(),
-          amount_base: new Prisma.Decimal(-amountBase),
+          amount_base: refundBase.negated(),
           currency: income.currency
         },
-        select: { id: true, receipt_voucher_number: true }
+        select: { id: true, receipt_voucher_number: true, name: true, total_amount: true, paid_amount: true, amount_base: true, currency: true, exchange_rate: true, payment_date: true, is_reversal: true }
       })
+
+      const [paymentMethod, incomeType, originalJournal] = await Promise.all([
+        transaction.option.findFirst({ where: { id: income.payment_method_id || undefined, category: 'PAYMENT_METHOD' }, select: { id: true, label: true, value: true } }),
+        transaction.option.findUnique({ where: { id: income.income_type_id }, select: { value: true } }),
+        transaction.generalledgerjournal.findFirst({ where: { source_type: { in: ['INCOME_COLLECTION', 'INVOICE_COLLECTION'] }, source_id: income.id }, select: { id: true }, orderBy: { created_at: 'desc' } })
+      ])
+
+      if (!paymentMethod || !incomeType) throw new Error('INCOME_LEDGER_OPTIONS_NOT_FOUND')
+      await postIncomeJournal(transaction, { income: refund, paymentMethod, incomeType, actorUserId: context.session.user.id, sourceType: 'INCOME_REFUND', reversalOfJournalId: originalJournal?.id || null })
 
       const settlement = income.invoice_id ? await syncInvoiceSettlement(transaction, income.invoice_id) : null
 

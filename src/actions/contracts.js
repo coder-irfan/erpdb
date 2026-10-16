@@ -1164,6 +1164,12 @@ export const updateContract = async (id, payload = {}, moduleContext = 'CUSTOMER
     const prepared = await prepareContractData(validation.output, context.translations, current)
 
     if (!prepared.success) return { success: false, code: 'VALIDATION_ERROR', error: prepared.error }
+    if (
+      !prepared.data.total_amount.equals(current.total_amount) ||
+      prepared.data.currency !== current.currency ||
+      !prepared.data.exchange_rate.equals(current.exchange_rate) ||
+      !prepared.data.amount_base.equals(current.amount_base)
+    ) return { success: false, code: 'CONTRACT_FINANCIALS_LOCKED', error: context.translations.messages.locked }
 
     if (!validateActiveEndDate(prepared.statusValue, prepared.data.end_date)) {
       return {

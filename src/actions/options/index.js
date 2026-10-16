@@ -145,6 +145,7 @@ const normalizeOption = option => ({
   leave_behavior: option.leave_behavior,
   is_active: option.is_active,
   is_default: option.is_default,
+  is_in_use: Boolean(option._count?.leave_types),
   sort_order: option.sort_order,
   created_at: option.created_at.toISOString(),
   updated_at: option.updated_at.toISOString()
@@ -340,6 +341,7 @@ export const getOptionsListPaginated = async (payload = {}) => {
       prisma.option.count({ where }),
       prisma.option.findMany({
         where,
+        include: { _count: { select: { leave_types: true } } },
         orderBy: { label: 'asc' },
         skip: (page - 1) * limit,
         take: limit
@@ -488,7 +490,15 @@ export const updateOption = async (id, payload = {}) => {
 
   try {
     const [currentOption, duplicate] = await Promise.all([
-      prisma.option.findUnique({ where: { id: optionId }, select: { id: true, category: true } }),
+      prisma.option.findUnique({
+        where: { id: optionId },
+        select: {
+          id: true,
+          category: true,
+          leave_behavior: true,
+          _count: { select: { leave_types: true } }
+        }
+      }),
       prisma.option.findFirst({
         where: {
           category: validation.output.category,
@@ -501,6 +511,18 @@ export const updateOption = async (id, payload = {}) => {
 
     if (!currentOption || currentOption.category !== validation.output.category) {
       return { success: false, code: 'OPTION_NOT_FOUND', error: context.translations.messages.notFound }
+    }
+
+    if (
+      currentOption.category === 'LEAVE_TYPE' &&
+      currentOption._count.leave_types > 0 &&
+      validation.output.leave_behavior !== currentOption.leave_behavior
+    ) {
+      return {
+        success: false,
+        code: 'LEAVE_BEHAVIOR_LOCKED',
+        error: context.translations.messages.leaveBehaviorLocked
+      }
     }
 
     if (duplicate) {

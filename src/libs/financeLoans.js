@@ -6,6 +6,7 @@ import { Prisma } from '@prisma/client'
 
 import { SYSTEM_STATUS_VALUES } from '@/data/systemStatuses'
 import { getCompanySetupRecord } from '@/libs/companySetup'
+import { cashAccountCode, postBalancedJournal } from '@/libs/generalLedger'
 import { ACTIVE_LOAN_STATUSES } from '@/libs/financialStatuses'
 import { prisma } from '@/libs/prisma'
 import { serializeData } from '@/libs/serialize'
@@ -309,12 +310,6 @@ export const prepareLoanData = async (values, messages, setup, current = null) =
   }
 }
 
-const moneyDecimal = value => new Prisma.Decimal(roundMoney(value))
-const baseDecimal = value => new Prisma.Decimal(roundMoney(value))
-
-const cashAccountCode = paymentMethod =>
-  `CASH-${paymentMethod.value === 'BANK_TRANSFER' ? 'BANK' : 'PETTY'}-${String(paymentMethod.id).slice(-12).toUpperCase()}`
-
 const requireCashPaymentMethod = paymentMethod => {
   if (!paymentMethod || !LOAN_CASH_PAYMENT_METHOD_VALUES.includes(paymentMethod.value)) {
     throw new LoanLedgerError('PAYMENT_METHOD_REQUIRED', 'Select a valid cash wallet or bank account.')
@@ -323,24 +318,35 @@ const requireCashPaymentMethod = paymentMethod => {
 
 const createLoanLedgerLines = async (
   transaction,
-  { loan, repaymentId = null, entryDate, exchangeRate = loan.exchange_rate, postedByUserId, lines }
+  {
+    loan,
+    repaymentId = null,
+    entryDate,
+    exchangeRate = loan.exchange_rate,
+    postedByUserId,
+    sourceType = repaymentId ? 'LOAN_REPAYMENT' : 'LOAN',
+    reversalOfJournalId = null,
+    lines
+  }
 ) => {
-  const date = toUtcDateOnly(entryDate) || new Date()
-
-  await transaction.generalledgerentry.createMany({
-    data: lines.map(line => ({
-      loan_id: loan.id,
-      ...(repaymentId ? { loan_repayment_id: repaymentId } : {}),
-      account_code: line.accountCode,
-      entry_type: line.entryType,
-      transaction_amount: moneyDecimal(line.amount),
-      transaction_currency: loan.currency,
-      exchange_rate: new Prisma.Decimal(toFiniteNumber(exchangeRate)),
-      debit_base: baseDecimal(line.debitBase),
-      credit_base: baseDecimal(line.creditBase),
-      entry_date: date,
-      description: line.description,
-      posted_by_user_id: postedByUserId || null
+  await postBalancedJournal(transaction, {
+    sourceType,
+    sourceId: repaymentId || loan.id,
+    currency: loan.currency,
+    exchangeRate,
+    entryDate,
+    description: lines[0]?.description || `Loan journal: ${loan.loan_number}`,
+    postedByUserId,
+    reversalOfJournalId,
+    loanId: loan.id,
+    loanRepaymentId: repaymentId,
+    lines: lines.map(line => ({
+      accountCode: line.accountCode,
+      debitAmount: line.entryType === 'DEBIT' ? line.amount : 0,
+      creditAmount: line.entryType === 'CREDIT' ? line.amount : 0,
+      debitBase: line.debitBase,
+      creditBase: line.creditBase,
+      description: line.description
     }))
   })
 }
@@ -361,6 +367,7 @@ export const postLoanFundingLedgerEntries = async (transaction, { loan, paymentM
     loan,
     entryDate: loan.issue_date,
     postedByUserId,
+    sourceType: 'LOAN_FUNDING',
     lines: [
       {
         accountCode: counterAccount,
@@ -393,10 +400,18 @@ export const postLoanCancellationLedgerEntries = async (transaction, { loan, pay
   const cashDirection = isStaffLoan ? 'DEBIT' : 'CREDIT'
   const counterDirection = isStaffLoan ? 'CREDIT' : 'DEBIT'
 
+  const fundingJournal = await transaction.generalledgerjournal.findFirst({
+    where: { source_type: 'LOAN_FUNDING', source_id: loan.id },
+    select: { id: true },
+    orderBy: { created_at: 'desc' }
+  })
+
   await createLoanLedgerLines(transaction, {
     loan,
     entryDate: new Date(),
     postedByUserId,
+    sourceType: 'LOAN_CANCELLATION',
+    reversalOfJournalId: fundingJournal?.id || null,
     lines: [
       {
         accountCode: counterAccount,
@@ -468,6 +483,11 @@ const postLoanRepaymentLedgerEntries = async (
   const counterDirection = isStaffLoan ? 'CREDIT' : 'DEBIT'
   const flowText = isStaffLoan ? 'Staff loan repayment received' : 'Company loan repayment paid'
 
+  // Interest is posted by the caller as a separate balanced expense journal.
+  // This journal therefore contains only the principal settlement.
+  const cashAmount = isStaffLoan ? paidAmount : principal
+  const cashBase = isStaffLoan ? paidBase : principalBase
+
   await createLoanLedgerLines(transaction, {
     loan,
     repaymentId: repayment.id,
@@ -486,17 +506,15 @@ const postLoanRepaymentLedgerEntries = async (
       {
         accountCode: cashAccount,
         entryType: cashDirection,
-        amount: paidAmount,
-        debitBase: cashDirection === 'DEBIT' ? paidBase : 0,
-        creditBase: cashDirection === 'CREDIT' ? paidBase : 0,
+        amount: cashAmount,
+        debitBase: cashDirection === 'DEBIT' ? cashBase : 0,
+        creditBase: cashDirection === 'CREDIT' ? cashBase : 0,
         description: `${flowText} via ${paymentMethod.label}: ${loan.loan_number}`
       }
     ]
   })
 
-  // Corporate interest is posted as an expense by the repayment endpoint. The
-  // cash line above includes it, completing that posting without treating it
-  // as principal.
+  // Corporate interest is posted as an expense by the repayment endpoint.
   void interestAmount
 }
 

@@ -2330,12 +2330,12 @@
     "tabs": {
       "income": {
         "label": "Income",
-        "tableTitle": "Income Transactions",
+        "tableTitle": "Billed Revenue and Cash Collections",
         "icon": "tabler-trending-up"
       },
       "expenses": {
         "label": "Expenses",
-        "tableTitle": "Expense Transactions",
+        "tableTitle": "Cash Outflow and Commitments",
         "icon": "tabler-trending-down"
       },
       "salary": {
@@ -2345,7 +2345,7 @@
       },
       "inventory": {
         "label": "Inventory",
-        "tableTitle": "Inventory Valuation",
+        "tableTitle": "Inventory Valuation Snapshot (As of End Date)",
         "icon": "tabler-packages"
       },
       "loans": {
@@ -2359,6 +2359,12 @@
       "external": "External Corporate Debt",
       "internalTable": "Employee Receivables and Salary Deductions",
       "externalTable": "Corporate Liabilities and Debt Payables"
+    },
+    "sections": {
+      "billedRevenue": "Billed / Expected Revenue",
+      "cashCollected": "Cash Collected",
+      "outstandingBalance": "Outstanding Balance (As of End Date)",
+      "inventorySnapshot": "Inventory Valuation Snapshot (As of End Date)"
     },
     "filters": {
       "search": "Search report",
@@ -2388,12 +2394,12 @@
     "charts": {
       "titles": {
         "income": {
-          "trend": "Monthly Income Trend",
-          "distribution": "Income Distribution by Category"
+          "trend": "Billed Revenue vs. Cash Collected",
+          "distribution": "Cash Collected by Category"
         },
         "expenses": {
-          "trend": "Monthly Operational Cost",
-          "distribution": "Expenses by Category"
+          "trend": "Cash Outflow and Commitments",
+          "distribution": "Paid Expenses by Category"
         },
         "salary": {
           "trend": "Monthly Payroll Composition"
@@ -2409,25 +2415,37 @@
       "series": {
         "income": "Income",
         "expenses": "Expenses",
+        "billedRevenue": "Billed Revenue",
+        "cashCollected": "Cash Collected",
+        "cashOutflow": "Cash Outflow",
+        "committedExpenses": "Committed Expenses",
         "baseSalary": "Base Salary",
         "bonuses": "Bonuses",
         "deductions": "Deductions",
         "stockValue": "Stock Value"
       },
       "labels": {
-        "issued": "Issued",
-        "repaid": "Repaid",
-        "remaining": "Remaining"
+        "issued": "Issued in Period",
+        "repaid": "Repaid in Period",
+        "remaining": "Outstanding at End"
       },
       "total": "Total",
       "empty": "No chart data is available for the selected range."
     },
     "kpis": {
       "grossIncome": "Total Gross Income",
+      "billedRevenue": "Billed / Expected Revenue",
+      "cashCollected": "Cash Collected",
+      "outstandingBalance": "Outstanding Balance",
+      "billedInvoices": "Billed Invoices",
       "totalTransactions": "Total Transactions",
       "averageTransaction": "Average Transaction Value",
       "incomeSources": "Income Sources",
       "operationalExpense": "Approved Operational Expense",
+      "cashOutflow": "Cash Outflow",
+      "committedExpenses": "Committed / Awaiting Payment",
+      "topPaidExpenseCategory": "Top Paid Expense Category",
+      "paidExpenses": "Paid Expenses",
       "topExpenseCategory": "Top Expense Category",
       "approvedPending": "Recorded / Pending",
       "recordedExpenses": "Approved Expenses",
@@ -2437,10 +2455,18 @@
       "activeStaffPaid": "Active Staff Paid",
       "payrollRecords": "Payroll Records",
       "stockValuation": "Total Stock Valuation",
+      "allocatedStockCost": "Stock Cost Allocated Out",
       "skuCount": "Total SKU Count",
       "lowStockCount": "Low Stock / Reorder Alerts",
       "totalUnits": "Total Units in Stock",
       "activeLoanBalance": "Total Active Loan Balance",
+      "staffReceivables": "Staff Loan Receivables",
+      "companyLiabilities": "Company Loan Liabilities",
+      "staffRepaymentsReceived": "Staff Repayments Received",
+      "companyRepaymentsPaid": "Company Repayments Paid",
+      "repaymentsInPeriod": "Repayments in Period",
+      "issuedInPeriod": "Issued in Period",
+      "loanRecords": "Loan Records",
       "totalRepaid": "Total Repaid to Date",
       "monthlyRecovery": "Monthly Recovery Projection",
       "totalIssued": "Total Loans Issued"
@@ -2475,7 +2501,7 @@
       "borrower": "Borrower",
       "loanType": "Type",
       "totalLoan": "Total Loan",
-      "repaid": "Repaid",
+      "repaid": "Repaid in Period",
       "remainingBalance": "Remaining Balance",
       "issueDate": "Issue Date"
     },
@@ -2495,11 +2521,15 @@
       "CANCELLED": "Cancelled",
       "CLOSED": "Closed",
       "REPAID": "Fully Paid",
-      "PAID_OFF": "Fully Paid"
+      "PAID_OFF": "Fully Paid",
+      "BILLED": "Billed",
+      "COLLECTED": "Collected",
+      "REVERSED": "Reversed"
     },
     "loanTypes": {
       "STAFF": "Staff",
       "BANK": "Bank",
+      "CORPORATE": "Company / Bank",
       "EXTERNAL": "External"
     },
     "common": {
@@ -2797,7 +2827,8 @@
         "description": "Description",
         "descriptionPlaceholder": "Eligibility, balance, or internal guidance",
         "behavior": "Leave Behavior",
-        "behaviorHelp": "Defines whether this type uses the contract balance, is unpaid, or is special paid leave."
+        "behaviorHelp": "Defines whether this type uses the contract balance, is unpaid, or is special paid leave.",
+        "behaviorLockedHelp": "Behavior is locked because this leave type has already been used. Create a new leave type to use a different behavior."
       },
       "behaviors": {
         "PAID_BALANCE": "Paid — Uses Contract Balance",
@@ -2823,6 +2854,7 @@
       "statusUpdated": "Option status updated successfully.",
       "deleted": "Option deleted successfully.",
       "inUse": "Cannot delete this option because it is linked to active records. Deactivate it instead.",
+      "leaveBehaviorLocked": "Cannot change behavior for a leave type that is already in use. Please create a new leave type instead.",
       "operationFailed": "The operation could not be completed. Please try again."
     },
     "validation": {

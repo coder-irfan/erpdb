@@ -441,7 +441,7 @@ export const updateProject = async (id, payload = {}) => {
   if (!projectId || !validation.success) return { success: false, code: 'VALIDATION_ERROR', error: validation.issues?.[0]?.message || context.translations.messages.notFound }
 
   try {
-    const current = await prisma.project.findUnique({ where: { id: projectId }, select: { id: true, project_code: true, country_id: true, status_id: true, priority_id: true, actual_hours: true, actual_end_date: true } })
+    const current = await prisma.project.findUnique({ where: { id: projectId }, select: { id: true, project_code: true, country_id: true, status_id: true, priority_id: true, actual_hours: true, actual_end_date: true, budget: true, currency: true, exchange_rate: true, amount_base: true } })
 
     if (!current) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
 
@@ -462,6 +462,12 @@ export const updateProject = async (id, payload = {}) => {
     const prepared = await prepareProjectData(validation.output, context.translations, current)
 
     if (!prepared.success) return { success: false, code: 'VALIDATION_ERROR', error: prepared.error }
+    if (
+      !prepared.data.budget.equals(current.budget) ||
+      prepared.data.currency !== current.currency ||
+      !prepared.data.exchange_rate.equals(current.exchange_rate) ||
+      !prepared.data.amount_base.equals(current.amount_base)
+    ) return { success: false, code: 'PROJECT_FINANCIALS_LOCKED', error: context.translations.messages.locked }
     await prisma.$transaction([
       prisma.project.update({ where: { id: projectId }, data: prepared.data }),
       prisma.auditlog.create({ data: { user_id: context.session.user.id, action: 'PROJECT_UPDATED', module: 'PROJECTS', details: { projectId, projectCode: current.project_code, contractId: prepared.data.contract_id } } })
