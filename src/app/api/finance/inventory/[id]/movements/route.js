@@ -9,6 +9,7 @@ import {
   getInventoryOptions,
   INVENTORY_MOVEMENT_CREATE_PERMISSIONS,
   INVENTORY_MOVEMENT_READ_PERMISSIONS,
+  createInventoryExpenseAllocation,
   inventoryMovementSelect,
   normalizeInventoryItem,
   normalizeInventoryMovement,
@@ -16,6 +17,7 @@ import {
 } from '@/libs/inventory'
 import { prisma } from '@/libs/prisma'
 import { inventoryAdjustmentSchema } from '@/schemas/inventory'
+import { hasAllPermissions } from '@/utils/rbac'
 
 const localeFrom = value => (['en', 'fa', 'ps'].includes(value) ? value : 'en')
 const errorResponse = (error, status, code) => Response.json({ success: false, error, code }, { status })
@@ -62,7 +64,15 @@ export async function POST(request, routeContext) {
   if (!authorization.authorized) return errorResponse(authorization.code === 'FORBIDDEN' ? dictionary.messages.forbidden : dictionary.messages.unauthenticated, authorization.code === 'FORBIDDEN' ? 403 : 401, authorization.code)
 
   const isTransfer = String(payload?.movement_type || '').toUpperCase() === 'TRANSFER_OUT'
+  const createExpenseAllocation = payload?.create_expense_allocation === true
   const direction = isTransfer ? 'OUT' : String(payload?.direction || '').toUpperCase()
+
+  if (
+    createExpenseAllocation &&
+    !hasAllPermissions(authorization.session, ['finance_expense:create', 'finance_expense:pay'])
+  ) {
+    return errorResponse(dictionary.messages.expenseAllocationForbidden, 403, 'EXPENSE_ALLOCATION_FORBIDDEN')
+  }
 
   const signedQuantity = direction === 'OUT'
     ? `-${String(payload?.quantity || payload?.quantity_delta || '').replace(/^-/, '')}`
@@ -88,8 +98,24 @@ export async function POST(request, routeContext) {
     return errorResponse(dictionary.validation.adjustmentInvalid, 400, 'TRANSFER_OUT_REQUIRED')
   }
 
+  if (validation.output.movement_type === 'STOCK_COUNT_ADJUSTMENT') {
+    return errorResponse(dictionary.validation.adjustmentInvalid, 400, 'STOCK_COUNT_WORKFLOW_REQUIRED')
+  }
+
   if (isTransfer && (!validation.output.related_inventory_id || validation.output.related_inventory_id === id)) {
     return errorResponse(dictionary.validation.invalidRelation, 400, 'INVALID_TRANSFER_DESTINATION')
+  }
+
+  const expenseTypeId = String(payload?.expense_type_id || '').trim()
+
+  if (
+    createExpenseAllocation &&
+    (isTransfer ||
+      validation.output.direction !== 'OUT' ||
+      !['CLIENT_PROJECT', 'INTERNAL_OFFICE_USE', 'DAMAGED_LOST_WRITTEN_OFF'].includes(validation.output.reason) ||
+      !expenseTypeId)
+  ) {
+    return errorResponse(dictionary.validation.expenseAllocationInvalid, 400, 'INVALID_INVENTORY_EXPENSE_ALLOCATION')
   }
 
   const occurredAt = validation.output.occurred_at ? new Date(validation.output.occurred_at) : new Date()
@@ -135,6 +161,15 @@ export async function POST(request, routeContext) {
         })
       }
 
+      const allocation = createExpenseAllocation
+        ? await createInventoryExpenseAllocation(transaction, {
+            item: source.item,
+            movement: source.movement,
+            expenseTypeId,
+            createdByUserId: authorization.session.user.id
+          })
+        : null
+
       await transaction.auditlog.create({
         data: {
           user_id: authorization.session.user.id,
@@ -152,12 +187,13 @@ export async function POST(request, routeContext) {
             reason: source.movement.reason,
             staffId: source.movement.assigned_staff_id,
             projectId: source.movement.project_id,
-            vendorName: source.movement.source_vendor
+            vendorName: source.movement.source_vendor,
+            allocationExpenseId: allocation?.id || null
           }
         }
       })
 
-      return { source, destination }
+      return { source, destination, allocation }
     }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
 
     return Response.json({
@@ -170,7 +206,8 @@ export async function POST(request, routeContext) {
               item: normalizeInventoryItem(result.destination.item),
               movement: normalizeInventoryMovement(result.destination.movement)
             }
-          : null
+          : null,
+        allocation_expense_id: result.allocation?.id || null
       },
       message: dictionary.messages.adjusted
     }, { status: 201 })
@@ -188,6 +225,7 @@ export async function POST(request, routeContext) {
     }
 
     if (error?.message === 'STATUS_NOT_CONFIGURED') return errorResponse(dictionary.validation.statusMissing, 409, 'STATUS_NOT_CONFIGURED')
+    if (['INVALID_INVENTORY_EXPENSE_ALLOCATION', 'INVALID_INVENTORY_EXPENSE_TYPE'].includes(error?.message)) return errorResponse(dictionary.validation.expenseAllocationInvalid, 400, error.message)
     if (['INVALID_INVENTORY_MOVEMENT', 'INVALID_INVENTORY_QUANTITY', 'INVALID_INVENTORY_MOVEMENT_DATE', 'BACKDATED_INVENTORY_MOVEMENT', 'INVALID_INVENTORY_REASON', 'INVALID_INVENTORY_ASSIGNEE', 'INVALID_INVENTORY_PROJECT'].includes(error?.message)) return errorResponse(dictionary.validation.adjustmentInvalid, 400, error.message)
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003') return errorResponse(dictionary.validation.invalidRelation, 409, 'INVALID_RELATION')
 

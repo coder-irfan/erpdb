@@ -4205,6 +4205,7 @@
       "save": "بدلونونه ساتل",
       "saving": "ساتل کېږي...",
       "adjust": "شمېر برابرول",
+      "stockCount": "د زېرمې فزیکي شمېرنه",
       "delete": "ړنګول",
       "cancel": "لغوه",
       "view": "تفصیل کتل"
@@ -4259,11 +4260,28 @@
       "notesReference": "یادښت / حواله",
       "notes": "یادښتونه",
       "record": "حرکت ثبتول",
+      "createProjectExpense": "له دې زېرمې د پروژې لګښت جوړول",
+      "createCompanyExpense": "له دې زېرمې د شرکت لګښت جوړول",
+      "expenseType": "د لګښت ډول",
       "reasons": {
         "ASSIGNED_TO_STAFF": "کارکوونکي ته سپارل شوی",
         "CLIENT_PROJECT": "د پېرودونکي لپاره کارول شوی",
         "INTERNAL_OFFICE_USE": "د دفتر داخلي کارونه",
         "DAMAGED_LOST_WRITTEN_OFF": "زیانمن / ورک / له حسابه ایستل شوی"
+      }
+    },
+    "stockCount": {
+      "title": "د زېرمې فزیکي شمېرنه",
+      "description": "هغه شمېر ولیکئ چې واقعاً مو شمېرلی دی. سیستم یوازې توپیر ثبتوي.",
+      "expected": "اټکلي شمېر",
+      "counted": "شمېرل شوی مقدار",
+      "difference": "توپیر",
+      "record": "شمېرنه ثبتول",
+      "movement": "د زېرمې د شمېرنې سمون",
+      "reasons": {
+        "PHYSICAL_AUDIT_DISCREPANCY": "د فزیکي پلټنې توپیر",
+        "DAMAGED": "زیانمن",
+        "LOST": "ورک"
       }
     },
     "audit": {
@@ -4327,6 +4345,8 @@
       "created": "د زېرمې توکی په بریالیتوب جوړ شو.",
       "updated": "د زېرمې توکی په بریالیتوب تازه شو.",
       "adjusted": "د زېرمې شمېر په بریالیتوب برابر شو.",
+      "stockCountAdjusted": "د زېرمې فزیکي شمېرنه په بریالیتوب ثبت شوه.",
+      "stockCountConfirmed": "فزیکي شمېرنه تایید شوه. د شمېر بدلون ته اړتیا نه وه.",
       "deleted": "د زېرمې توکی په بریالیتوب ړنګ شو.",
       "loadFailed": "د زېرمې ریکارډونه پورته نه شول.",
       "operationFailed": "د زېرمې کړنه بشپړه نه شوه.",
@@ -4336,7 +4356,8 @@
       "deleteBlocked": "د زېرمې هغه توکي چې د خوځښت سابقه لري نه شي ړنګېدای.",
       "invalidOptionType": "غوښتل شوی د انتخاب ډول نه ملاتړ کېږي.",
       "unauthenticated": "ننوتل اړین دي.",
-      "forbidden": "تاسو د دې کړنې اجازه نه لرئ."
+      "forbidden": "تاسو د دې کړنې اجازه نه لرئ.",
+      "expenseAllocationForbidden": "تاسو د لګښت تخصیص د جوړولو اجازه نه لرئ."
     },
     "validation": {
       "required": "دا ډګر اړین دی.",
@@ -4348,6 +4369,7 @@
       "currencyInvalid": "AFN یا USD وټاکئ.",
       "rateInvalid": "له صفر لوړ د تبادلې نرخ ولیکئ.",
       "adjustmentInvalid": "له صفر لوړه بشپړه شمېره ولیکئ.",
+      "expenseAllocationInvalid": "د دې زېرمې تخصیص لپاره د لګښت معتبر ډول وټاکئ.",
       "invalidRelation": "سمه کټګوري او حالت وټاکئ.",
       "statusMissing": "د زېرمې اړین حالتونه نه دي تنظیم شوي.",
       "categoryNameInvalid": "۲-۱۰۰ انګلیسي توري، شمېرې، تشې یا ساده نښې وکاروئ.",

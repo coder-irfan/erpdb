@@ -7,8 +7,9 @@ import {
   getInventoryBalances,
   getInventoryOptions,
   INVENTORY_DELETE_PERMISSIONS,
-  INVENTORY_STATUS_PERMISSIONS,
+  INVENTORY_MOVEMENT_CREATE_PERMISSIONS,
   INVENTORY_UPDATE_PERMISSIONS,
+  createInventoryExpenseAllocation,
   inventoryPayload,
   inventorySelect,
   normalizeInventoryItem,
@@ -16,7 +17,8 @@ import {
   recordInventoryMovement
 } from '@/libs/inventory'
 import { prisma } from '@/libs/prisma'
-import { inventoryAdjustmentSchema, inventoryItemSchema } from '@/schemas/inventory'
+import { inventoryAdjustmentSchema, inventoryItemSchema, inventoryStockCountSchema } from '@/schemas/inventory'
+import { hasAllPermissions } from '@/utils/rbac'
 
 const localeFrom = value => (['en', 'fa', 'ps'].includes(value) ? value : 'en')
 const errorResponse = (error, status, code) => Response.json({ success: false, error, code }, { status })
@@ -102,7 +104,7 @@ export async function PATCH(request, routeContext) {
   }
 
   const dictionary = getInventoryDictionary(localeFrom(payload?.locale))
-  const authorization = await authorizeAction(INVENTORY_STATUS_PERMISSIONS)
+  const authorization = await authorizeAction(INVENTORY_MOVEMENT_CREATE_PERMISSIONS)
 
   if (!authorization.authorized)
     return errorResponse(
@@ -110,6 +112,117 @@ export async function PATCH(request, routeContext) {
       authorization.code === 'FORBIDDEN' ? 403 : 401,
       authorization.code
     )
+
+  const isStockCount = payload?.operation === 'STOCK_COUNT'
+  const createExpenseAllocation = payload?.create_expense_allocation === true
+
+  if (
+    createExpenseAllocation &&
+    !hasAllPermissions(authorization.session, ['finance_expense:create', 'finance_expense:pay'])
+  ) {
+    return errorResponse(dictionary.messages.expenseAllocationForbidden, 403, 'EXPENSE_ALLOCATION_FORBIDDEN')
+  }
+
+  if (isStockCount) {
+    const validation = safeParse(inventoryStockCountSchema(dictionary.validation), {
+      counted_quantity: String(payload?.counted_quantity ?? ''),
+      reason: String(payload?.reason || '').toUpperCase(),
+      notes: payload?.notes || ''
+    })
+
+    if (!validation.success) return errorResponse(validation.issues[0]?.message, 400, 'VALIDATION_ERROR')
+
+    const countedQuantity = Number.parseInt(validation.output.counted_quantity, 10)
+
+    if (!Number.isSafeInteger(countedQuantity)) {
+      return errorResponse(dictionary.validation.quantityInvalid, 400, 'INVALID_INVENTORY_QUANTITY')
+    }
+
+    try {
+      const result = await prisma.$transaction(
+        async transaction => {
+          const [item, balances] = await Promise.all([
+            transaction.inventory.findUnique({ where: { id }, select: inventorySelect }),
+            getInventoryBalances(transaction, [id])
+          ])
+
+          if (!item) throw new Error('INVENTORY_NOT_FOUND')
+
+          const expectedQuantity = balances.get(id) || 0
+          const difference = countedQuantity - expectedQuantity
+
+          if (difference === 0) {
+            await transaction.auditlog.create({
+              data: {
+                user_id: authorization.session.user.id,
+                action: 'INVENTORY_STOCK_COUNT_CONFIRMED',
+                module: 'INVENTORY',
+                details: {
+                  inventoryId: id,
+                  expectedQuantity,
+                  countedQuantity,
+                  difference: 0,
+                  reason: validation.output.reason,
+                  notes: validation.output.notes || null
+                }
+              }
+            })
+
+            return { item, movement: null, difference }
+          }
+
+          const recorded = await recordInventoryMovement(transaction, {
+            inventoryId: id,
+            movementType: 'STOCK_COUNT_ADJUSTMENT',
+            direction: difference > 0 ? 'IN' : 'OUT',
+            quantity: Math.abs(difference),
+            occurredAt: new Date(),
+            reason: validation.output.reason,
+            expectedQuantity,
+            countedQuantity,
+            notes: validation.output.notes,
+            createdByUserId: authorization.session.user.id
+          })
+
+          await transaction.auditlog.create({
+            data: {
+              user_id: authorization.session.user.id,
+              action: 'INVENTORY_STOCK_COUNT_ADJUSTED',
+              module: 'INVENTORY',
+              details: {
+                inventoryId: id,
+                movementId: recorded.movement.id,
+                expectedQuantity,
+                countedQuantity,
+                difference,
+                reason: validation.output.reason,
+                notes: validation.output.notes || null
+              }
+            }
+          })
+
+          return { item: recorded.item, movement: recorded.movement, difference }
+        },
+        { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }
+      )
+
+      return Response.json({
+        success: true,
+        data: { item: normalizeInventoryItem(result.item), movement: result.movement?.id || null, difference: result.difference },
+        message: result.movement ? dictionary.messages.stockCountAdjusted : dictionary.messages.stockCountConfirmed
+      })
+    } catch (error) {
+      if (error?.message === 'INVENTORY_NOT_FOUND') {
+        return errorResponse(dictionary.messages.notFound, 404, 'INVENTORY_NOT_FOUND')
+      }
+
+      if (error?.message === 'STATUS_NOT_CONFIGURED') {
+        return errorResponse(dictionary.validation.statusMissing, 409, 'STATUS_NOT_CONFIGURED')
+      }
+
+      return errorResponse(dictionary.messages.operationFailed, 500, 'INVENTORY_STOCK_COUNT_FAILED')
+    }
+  }
 
   const signedDelta =
     payload?.direction === 'OUT'
@@ -140,6 +253,17 @@ export async function PATCH(request, routeContext) {
   })
 
   if (!validation.success) return errorResponse(validation.issues[0]?.message, 400, 'VALIDATION_ERROR')
+
+  const expenseTypeId = String(payload?.expense_type_id || '').trim()
+
+  if (
+    createExpenseAllocation &&
+    (validation.output.direction !== 'OUT' ||
+      !['CLIENT_PROJECT', 'INTERNAL_OFFICE_USE', 'DAMAGED_LOST_WRITTEN_OFF'].includes(validation.output.reason) ||
+      !expenseTypeId)
+  ) {
+    return errorResponse(dictionary.validation.expenseAllocationInvalid, 400, 'INVALID_INVENTORY_EXPENSE_ALLOCATION')
+  }
 
   if (validation.output.movement_type.startsWith('TRANSFER_')) {
     return errorResponse(dictionary.validation.adjustmentInvalid, 400, 'TRANSFER_ENDPOINT_REQUIRED')
@@ -172,6 +296,15 @@ export async function PATCH(request, routeContext) {
           createdByUserId: authorization.session.user.id
         })
 
+        const allocation = createExpenseAllocation
+          ? await createInventoryExpenseAllocation(transaction, {
+              item: movement.item,
+              movement: movement.movement,
+              expenseTypeId,
+              createdByUserId: authorization.session.user.id
+            })
+          : null
+
         await transaction.auditlog.create({
           data: {
             user_id: authorization.session.user.id,
@@ -188,19 +321,23 @@ export async function PATCH(request, routeContext) {
               vendorName: movement.movement.source_vendor,
               reason: movement.movement.reason,
               staffId: movement.movement.assigned_staff_id,
-              projectId: movement.movement.project_id
+              projectId: movement.movement.project_id,
+              allocationExpenseId: allocation?.id || null
             }
           }
         })
 
-        return movement
+        return { ...movement, allocation }
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }
     )
 
     return Response.json({
       success: true,
-      data: normalizeInventoryItem(result.item),
+      data: {
+        ...normalizeInventoryItem(result.item),
+        allocation_expense_id: result.allocation?.id || null
+      },
       message: dictionary.messages.adjusted
     })
   } catch (error) {
@@ -219,6 +356,11 @@ export async function PATCH(request, routeContext) {
 
     if (error?.message === 'STATUS_NOT_CONFIGURED')
       return errorResponse(dictionary.validation.statusMissing, 409, 'STATUS_NOT_CONFIGURED')
+
+    if (['INVALID_INVENTORY_EXPENSE_ALLOCATION', 'INVALID_INVENTORY_EXPENSE_TYPE'].includes(error?.message)) {
+      return errorResponse(dictionary.validation.expenseAllocationInvalid, 400, error.message)
+    }
+
     if (
       [
         'INVALID_INVENTORY_MOVEMENT',

@@ -3,10 +3,12 @@
 import { useEffect, useState } from 'react'
 
 import Button from '@mui/material/Button'
+import Checkbox from '@mui/material/Checkbox'
 import Dialog from '@mui/material/Dialog'
 import DialogActions from '@mui/material/DialogActions'
 import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
+import FormControlLabel from '@mui/material/FormControlLabel'
 import MenuItem from '@mui/material/MenuItem'
 import ToggleButton from '@mui/material/ToggleButton'
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
@@ -22,7 +24,7 @@ const STOCK_OUT_REASONS = ['ASSIGNED_TO_STAFF', 'CLIENT_PROJECT', 'INTERNAL_OFFI
 const interpolate = (message, values) =>
   Object.entries(values).reduce((result, [key, value]) => result.replace(`{${key}}`, String(value)), message)
 
-const InventoryAdjustmentDialog = ({ open, item, options, locale, dictionary, onClose, onSaved }) => {
+const InventoryAdjustmentDialog = ({ open, item, options, locale, dictionary, canAllocateExpense, onClose, onSaved }) => {
   const [direction, setDirection] = useState('IN')
   const [quantity, setQuantity] = useState('1')
   const [sourceVendor, setSourceVendor] = useState('')
@@ -32,6 +34,8 @@ const InventoryAdjustmentDialog = ({ open, item, options, locale, dictionary, on
   const [projects, setProjects] = useState([])
   const [loadingProjects, setLoadingProjects] = useState(false)
   const [notes, setNotes] = useState('')
+  const [createExpenseAllocation, setCreateExpenseAllocation] = useState(false)
+  const [expenseTypeId, setExpenseTypeId] = useState('')
   const [error, setError] = useState(null)
   const [saving, setSaving] = useState(false)
 
@@ -46,8 +50,15 @@ const InventoryAdjustmentDialog = ({ open, item, options, locale, dictionary, on
     setProjectId('')
     setProjects([])
     setNotes('')
+    setCreateExpenseAllocation(false)
+    setExpenseTypeId(options.expenseTypes?.find(option => option.is_default)?.id || options.expenseTypes?.[0]?.id || '')
     setError(null)
-  }, [open])
+  }, [open, options.expenseTypes])
+
+  const canAllocateForReason =
+    direction === 'OUT' && ['CLIENT_PROJECT', 'INTERNAL_OFFICE_USE', 'DAMAGED_LOST_WRITTEN_OFF'].includes(reason)
+
+  const canAllocate = Boolean(canAllocateExpense && canAllocateForReason)
 
   useEffect(() => {
     if (!open || direction !== 'OUT' || reason !== 'CLIENT_PROJECT' || projects.length) return
@@ -109,6 +120,10 @@ const InventoryAdjustmentDialog = ({ open, item, options, locale, dictionary, on
       return setError({ field: 'project', message: dictionary.adjust.projectRequired })
     }
 
+    if (createExpenseAllocation && !expenseTypeId) {
+      return setError({ field: 'expenseType', message: dictionary.validation.expenseAllocationInvalid })
+    }
+
     setSaving(true)
 
     try {
@@ -122,6 +137,8 @@ const InventoryAdjustmentDialog = ({ open, item, options, locale, dictionary, on
           reason: direction === 'OUT' ? reason : '',
           assigned_staff_id: direction === 'OUT' && reason === 'ASSIGNED_TO_STAFF' ? assignedStaffId : '',
           project_id: direction === 'OUT' && reason === 'CLIENT_PROJECT' ? projectId : '',
+          create_expense_allocation: createExpenseAllocation,
+          expense_type_id: createExpenseAllocation ? expenseTypeId : '',
           notes,
           locale
         })
@@ -178,6 +195,7 @@ const InventoryAdjustmentDialog = ({ open, item, options, locale, dictionary, on
           onChange={(_, value) => {
             if (value) {
               setDirection(value)
+              if (value !== 'OUT') setCreateExpenseAllocation(false)
               setError(null)
             }
           }}
@@ -222,6 +240,7 @@ const InventoryAdjustmentDialog = ({ open, item, options, locale, dictionary, on
                 setReason(event.target.value)
                 setAssignedStaffId('')
                 setProjectId('')
+                setCreateExpenseAllocation(false)
                 setError(null)
               }}
             >
@@ -264,6 +283,41 @@ const InventoryAdjustmentDialog = ({ open, item, options, locale, dictionary, on
                   setError(null)
                 }}
               />
+            )}
+            {canAllocate && (
+              <>
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      checked={createExpenseAllocation}
+                      onChange={event => {
+                        setCreateExpenseAllocation(event.target.checked)
+                        setError(null)
+                      }}
+                    />
+                  }
+                  label={
+                    reason === 'CLIENT_PROJECT'
+                      ? dictionary.adjust.createProjectExpense
+                      : dictionary.adjust.createCompanyExpense
+                  }
+                />
+                {createExpenseAllocation && (
+                  <SearchableSelect
+                    error={error?.field === 'expenseType'}
+                    getOptionLabel={option => option.label}
+                    helperText={error?.field === 'expenseType' ? error.message : ''}
+                    label={dictionary.adjust.expenseType}
+                    options={options.expenseTypes || []}
+                    required
+                    value={expenseTypeId}
+                    onChange={value => {
+                      setExpenseTypeId(value)
+                      setError(null)
+                    }}
+                  />
+                )}
+              </>
             )}
           </>
         )}

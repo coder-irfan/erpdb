@@ -13,6 +13,7 @@ import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModa
 import TableFiltersPopover from '@/components/table/TableFiltersPopover'
 
 import InventoryAdjustmentDialog from './InventoryAdjustmentDialog'
+import InventoryStockCountDialog from './InventoryStockCountDialog'
 import InventoryFormDrawer from './InventoryFormDrawer'
 import InventoryDetailDialog from './InventoryDetailDialog'
 import InventoryStatsCards from './InventoryStatsCards'
@@ -22,7 +23,7 @@ const EMPTY_DATA = {
   items: [],
   totalCount: 0,
   summary: { totalItems: 0, totalValue: 0, lowStock: 0, outOfStock: 0 },
-  options: { categories: [], statuses: [], staff: [], baseCurrency: 'AFN', exchangeRate: '65.0000' }
+  options: { categories: [], statuses: [], staff: [], expenseTypes: [], baseCurrency: 'AFN', exchangeRate: '65.0000' }
 }
 
 const InventoryManagementView = ({
@@ -32,6 +33,7 @@ const InventoryManagementView = ({
   canUpdate,
   canCreateMovement,
   canViewMovements,
+  canAllocateExpense,
   canDelete
 }) => {
   const [searchInput, setSearchInput] = useState('')
@@ -47,6 +49,7 @@ const InventoryManagementView = ({
   const [editingItem, setEditingItem] = useState(null)
   const [viewingItem, setViewingItem] = useState(null)
   const [adjustTarget, setAdjustTarget] = useState(null)
+  const [stockCountTarget, setStockCountTarget] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [deleting, setDeleting] = useState(false)
 
@@ -225,6 +228,7 @@ const InventoryManagementView = ({
             setFormOpen(true)
           }}
           onAdjust={setAdjustTarget}
+          onStockCount={setStockCountTarget}
           onDelete={setDeleteTarget}
           onCreate={openCreate}
         />
@@ -235,7 +239,6 @@ const InventoryManagementView = ({
         options={data.options}
         locale={locale}
         dictionary={dictionary}
-        canViewMovements={canViewMovements}
         onClose={() => {
           setFormOpen(false)
           setEditingItem(null)
@@ -247,6 +250,7 @@ const InventoryManagementView = ({
         item={viewingItem}
         locale={locale}
         dictionary={dictionary}
+        canViewMovements={canViewMovements}
         canUpdate={canUpdate}
         onClose={() => setViewingItem(null)}
         onEdit={item => {
@@ -261,7 +265,16 @@ const InventoryManagementView = ({
         options={data.options}
         locale={locale}
         dictionary={dictionary}
+        canAllocateExpense={canAllocateExpense}
         onClose={() => setAdjustTarget(null)}
+        onSaved={loadData}
+      />
+      <InventoryStockCountDialog
+        open={Boolean(stockCountTarget)}
+        item={stockCountTarget}
+        locale={locale}
+        dictionary={dictionary}
+        onClose={() => setStockCountTarget(null)}
         onSaved={loadData}
       />
       <ConfirmationDeleteModal

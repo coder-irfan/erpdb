@@ -29,6 +29,7 @@ const InventoryTable = ({
   onRowsPerPageChange,
   onEdit,
   onAdjust,
+  onStockCount,
   onDelete,
   onCreate,
   onView
@@ -42,6 +43,11 @@ const InventoryTable = ({
           label: dictionary.actions.adjust,
           icon: 'tabler-arrows-exchange',
           onClick: () => onAdjust(item)
+        },
+        canCreateMovement && {
+          label: dictionary.actions.stockCount,
+          icon: 'tabler-clipboard-check',
+          onClick: () => onStockCount(item)
         },
         canDelete && {
           label: dictionary.actions.delete,

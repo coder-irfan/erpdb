@@ -25,6 +25,7 @@ export const INVENTORY_MOVEMENT_TYPES = [
   'DEDUCTION',
   'DAMAGE',
   'RETURN',
+  'STOCK_COUNT_ADJUSTMENT',
   'TRANSFER_IN',
   'TRANSFER_OUT'
 ]
@@ -34,9 +35,11 @@ export const INVENTORY_STOCK_OUT_REASONS = [
   'INTERNAL_OFFICE_USE',
   'DAMAGED_LOST_WRITTEN_OFF'
 ]
+export const INVENTORY_STOCK_COUNT_REASONS = ['PHYSICAL_AUDIT_DISCREPANCY', 'DAMAGED', 'LOST']
 
 const IN_MOVEMENT_TYPES = new Set(['OPENING_BALANCE', 'ADDITION', 'RETURN', 'TRANSFER_IN'])
 const OUT_MOVEMENT_TYPES = new Set(['DEDUCTION', 'DAMAGE', 'TRANSFER_OUT'])
+const STOCK_COUNT_MOVEMENT_TYPE = 'STOCK_COUNT_ADJUSTMENT'
 
 export const optionSelect = { id: true, label: true, value: true, color_code: true, is_active: true, is_default: true }
 
@@ -73,6 +76,8 @@ export const inventoryMovementSelect = {
   reason: true,
   assigned_staff_id: true,
   project_id: true,
+  expected_quantity: true,
+  counted_quantity: true,
   notes: true,
   created_by_user_id: true,
   created_at: true,
@@ -129,6 +134,8 @@ export const normalizeInventoryMovement = movement =>
         }
       : null,
     notes: formatLedgerText(movement.notes),
+    expected_quantity: movement.expected_quantity ?? null,
+    counted_quantity: movement.counted_quantity ?? null,
     occurred_at: iso(movement.occurred_at),
     created_at: iso(movement.created_at)
   })
@@ -228,13 +235,25 @@ export const recordInventoryMovement = async (
     reason = null,
     assignedStaffId = null,
     projectId = null,
+    expectedQuantity = null,
+    countedQuantity = null,
     notes = null,
     createdByUserId = null
   }
 ) => {
   const item = await transaction.inventory.findUnique({
     where: { id: inventoryId },
-    select: { id: true, quantity_in_stock: true, reorder_level: true }
+    select: {
+      id: true,
+      name: true,
+      sku_code: true,
+      quantity_in_stock: true,
+      reorder_level: true,
+      unit_price: true,
+      amount_base: true,
+      currency: true,
+      exchange_rate: true
+    }
   })
 
   if (!item) throw new Error('INVENTORY_NOT_FOUND')
@@ -242,14 +261,15 @@ export const recordInventoryMovement = async (
   const normalizedType = String(movementType || '').toUpperCase()
   const normalizedDirection = String(direction || '').toUpperCase()
   const movementQuantity = Number.parseInt(quantity, 10)
+  const isStockCount = normalizedType === STOCK_COUNT_MOVEMENT_TYPE
 
   if (!INVENTORY_MOVEMENT_TYPES.includes(normalizedType) || !['IN', 'OUT'].includes(normalizedDirection)) {
     throw new Error('INVALID_INVENTORY_MOVEMENT')
   }
 
   if (
-    (normalizedDirection === 'IN' && !IN_MOVEMENT_TYPES.has(normalizedType)) ||
-    (normalizedDirection === 'OUT' && !OUT_MOVEMENT_TYPES.has(normalizedType))
+    (normalizedDirection === 'IN' && !IN_MOVEMENT_TYPES.has(normalizedType) && !isStockCount) ||
+    (normalizedDirection === 'OUT' && !OUT_MOVEMENT_TYPES.has(normalizedType) && !isStockCount)
   ) {
     throw new Error('INVALID_INVENTORY_MOVEMENT')
   }
@@ -260,7 +280,15 @@ export const recordInventoryMovement = async (
 
   const normalizedReason = String(reason || '').toUpperCase()
 
-  if (
+  if (isStockCount) {
+    if (!INVENTORY_STOCK_COUNT_REASONS.includes(normalizedReason) || assignedStaffId || projectId || sourceVendor) {
+      throw new Error('INVALID_INVENTORY_REASON')
+    }
+
+    if (!Number.isSafeInteger(expectedQuantity) || expectedQuantity < 0 || !Number.isSafeInteger(countedQuantity) || countedQuantity < 0) {
+      throw new Error('INVALID_INVENTORY_QUANTITY')
+    }
+  } else if (
     normalizedDirection === 'OUT' &&
     normalizedType !== 'TRANSFER_OUT' &&
     !INVENTORY_STOCK_OUT_REASONS.includes(normalizedReason)
@@ -268,7 +296,7 @@ export const recordInventoryMovement = async (
     throw new Error('INVALID_INVENTORY_REASON')
   }
 
-  if (normalizedDirection === 'IN' && (normalizedReason || assignedStaffId || projectId)) {
+  if (!isStockCount && normalizedDirection === 'IN' && (normalizedReason || assignedStaffId || projectId)) {
     throw new Error('INVALID_INVENTORY_REASON')
   }
 
@@ -359,9 +387,11 @@ export const recordInventoryMovement = async (
         normalizedDirection === 'IN'
           ? sanitizeHtml(sourceVendor || '', { allowedTags: [], allowedAttributes: {} }).trim() || null
           : null,
-      reason: normalizedDirection === 'OUT' ? normalizedReason || null : null,
+      reason: normalizedDirection === 'OUT' || isStockCount ? normalizedReason || null : null,
       assigned_staff_id: normalizedReason === 'ASSIGNED_TO_STAFF' ? assignedStaffId : null,
       project_id: normalizedReason === 'CLIENT_PROJECT' ? projectId : null,
+      expected_quantity: isStockCount ? expectedQuantity : null,
+      counted_quantity: isStockCount ? countedQuantity : null,
       notes: sanitizeHtml(notes || '', { allowedTags: [], allowedAttributes: {} }).trim() || null,
       created_by_user_id: createdByUserId
     },
@@ -375,6 +405,96 @@ export const recordInventoryMovement = async (
   })
 
   return { item: updatedItem, movement }
+}
+
+const toUtcDay = value =>
+  new Date(Date.UTC(value.getUTCFullYear(), value.getUTCMonth(), value.getUTCDate()))
+
+export const createInventoryExpenseAllocation = async (
+  transaction,
+  { item, movement, expenseTypeId, createdByUserId }
+) => {
+  const eligibleReasons = new Set(['CLIENT_PROJECT', 'INTERNAL_OFFICE_USE', 'DAMAGED_LOST_WRITTEN_OFF'])
+
+  if (
+    movement.direction !== 'OUT' ||
+    !eligibleReasons.has(movement.reason) ||
+    !expenseTypeId ||
+    (movement.reason === 'CLIENT_PROJECT' && !movement.project_id)
+  ) {
+    throw new Error('INVALID_INVENTORY_EXPENSE_ALLOCATION')
+  }
+
+  const expenseType = await transaction.option.findFirst({
+    where: { id: expenseTypeId, category: 'EXPENSE_TYPE', is_active: true },
+    select: { id: true }
+  })
+
+  if (!expenseType) throw new Error('INVALID_INVENTORY_EXPENSE_TYPE')
+
+  const unitPrice = toFiniteNumber(item.unit_price)
+  const unitAmountBase = toFiniteNumber(item.amount_base)
+  const subtotal = unitPrice * movement.quantity
+  const amountBase = unitAmountBase * movement.quantity
+  const occurredAt = movement.occurred_at
+  const context = movement.project_id ? `Project ${movement.project_id}` : 'Company use'
+  const description = `Inventory allocation for ${item.sku_code} (${item.name}) — ${context}.`
+
+  const expense = await transaction.financeexpense.create({
+    data: {
+      voucher_number: `INV-ALLOC-${movement.id.slice(-12).toUpperCase()}`,
+      inventory_movement_id: movement.id,
+      project_id: movement.project_id,
+      vendor_payee: `Inventory: ${item.sku_code}`,
+      approval_status: 'PAID',
+      approved_at: occurredAt,
+      paid_at: occurredAt,
+      expense_date: toUtcDay(occurredAt),
+      details: description,
+      expense_type_id: expenseType.id,
+      quantity: movement.quantity,
+      unit_price: new Prisma.Decimal(unitPrice),
+      sub_total: new Prisma.Decimal(subtotal),
+      currency: item.currency,
+      exchange_rate: new Prisma.Decimal(toFiniteNumber(item.exchange_rate)),
+      amount_base: new Prisma.Decimal(amountBase),
+      is_inventory_allocation: true
+    },
+    select: { id: true, voucher_number: true, amount_base: true }
+  })
+
+  await transaction.generalledgerentry.create({
+    data: {
+      expense_id: expense.id,
+      account_code: movement.project_id ? 'EXPENSE-PROJECT' : 'EXPENSE-OVERHEAD',
+      entry_type: 'DEBIT',
+      transaction_amount: new Prisma.Decimal(subtotal),
+      transaction_currency: item.currency,
+      exchange_rate: new Prisma.Decimal(toFiniteNumber(item.exchange_rate)),
+      debit_base: new Prisma.Decimal(amountBase),
+      credit_base: new Prisma.Decimal(0),
+      entry_date: toUtcDay(occurredAt),
+      description,
+      posted_by_user_id: createdByUserId
+    }
+  })
+
+  await transaction.generalledgerentry.create({
+    data: {
+      account_code: 'INVENTORY-ASSET',
+      entry_type: 'CREDIT',
+      transaction_amount: new Prisma.Decimal(subtotal),
+      transaction_currency: item.currency,
+      exchange_rate: new Prisma.Decimal(toFiniteNumber(item.exchange_rate)),
+      debit_base: new Prisma.Decimal(0),
+      credit_base: new Prisma.Decimal(amountBase),
+      entry_date: toUtcDay(occurredAt),
+      description: `Inventory issued: ${item.sku_code} — ${movement.id}`,
+      posted_by_user_id: createdByUserId
+    }
+  })
+
+  return expense
 }
 
 export const inventoryPayload = (payload, setup) => ({
@@ -391,7 +511,7 @@ export const inventoryPayload = (payload, setup) => ({
 })
 
 export const getInventoryOptions = async () => {
-  const [categories, statuses, staff, setup] = await Promise.all([
+  const [categories, statuses, staff, expenseTypes, setup] = await Promise.all([
     prisma.option.findMany({
       where: { category: 'INVENTORY_CATEGORY', is_active: true },
       select: optionSelect,
@@ -408,6 +528,11 @@ export const getInventoryOptions = async () => {
       orderBy: [{ first_name: 'asc' }, { last_name: 'asc' }],
       take: 1000
     }),
+    prisma.option.findMany({
+      where: { category: 'EXPENSE_TYPE', is_active: true },
+      select: optionSelect,
+      orderBy: [{ sort_order: 'asc' }, { label: 'asc' }]
+    }),
     getCompanySetupRecord()
   ])
 
@@ -415,6 +540,7 @@ export const getInventoryOptions = async () => {
     categories,
     statuses,
     staff: staff.map(item => ({ ...item, full_name: `${item.first_name} ${item.last_name}`.trim() })),
+    expenseTypes,
     setup
   }
 }

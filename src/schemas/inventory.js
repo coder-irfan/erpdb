@@ -41,7 +41,10 @@ export const inventoryAdjustmentSchema = messages =>
     ),
     direction: picklist(['IN', 'OUT'], messages.required),
     movement_type: optional(
-      picklist(['ADDITION', 'DEDUCTION', 'DAMAGE', 'RETURN', 'TRANSFER_IN', 'TRANSFER_OUT'], messages.required),
+      picklist(
+        ['ADDITION', 'DEDUCTION', 'DAMAGE', 'RETURN', 'STOCK_COUNT_ADJUSTMENT', 'TRANSFER_IN', 'TRANSFER_OUT'],
+        messages.required
+      ),
       'ADDITION'
     ),
     occurred_at: optional(pipe(string(), trim()), ''),
@@ -52,7 +55,15 @@ export const inventoryAdjustmentSchema = messages =>
       union([
         literal(''),
         picklist(
-          ['ASSIGNED_TO_STAFF', 'CLIENT_PROJECT', 'INTERNAL_OFFICE_USE', 'DAMAGED_LOST_WRITTEN_OFF'],
+          [
+            'ASSIGNED_TO_STAFF',
+            'CLIENT_PROJECT',
+            'INTERNAL_OFFICE_USE',
+            'DAMAGED_LOST_WRITTEN_OFF',
+            'PHYSICAL_AUDIT_DISCREPANCY',
+            'DAMAGED',
+            'LOST'
+          ],
           messages.required
         )
       ]),
@@ -60,6 +71,13 @@ export const inventoryAdjustmentSchema = messages =>
     ),
     assigned_staff_id: optional(pipe(string(), trim()), ''),
     project_id: optional(pipe(string(), trim()), ''),
+    notes: optional(pipe(string(), trim(), maxLength(2000, messages.descriptionTooLong)), '')
+  })
+
+export const inventoryStockCountSchema = messages =>
+  object({
+    counted_quantity: pipe(string(messages.quantityInvalid), trim(), regex(INTEGER_PATTERN, messages.quantityInvalid)),
+    reason: picklist(['PHYSICAL_AUDIT_DISCREPANCY', 'DAMAGED', 'LOST'], messages.required),
     notes: optional(pipe(string(), trim(), maxLength(2000, messages.descriptionTooLong)), '')
   })
 

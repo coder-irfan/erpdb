@@ -4220,9 +4220,10 @@
       "create": "Create Item",
       "edit": "Edit Item",
       "save": "Save Changes",
-      "saving": "Saving...",
-      "adjust": "Adjust Quantity",
-      "delete": "Delete",
+        "saving": "Saving...",
+        "adjust": "Adjust Quantity",
+        "stockCount": "Physical Stock Count",
+        "delete": "Delete",
       "cancel": "Cancel",
       "view": "View details"
     },
@@ -4275,15 +4276,32 @@
       "projectRequired": "Select the client / project using this item.",
       "notesReference": "Notes / Reference",
       "notes": "Notes",
-      "record": "Record Movement",
-      "reasons": {
+        "record": "Record Movement",
+        "createProjectExpense": "Create project cost from this stock",
+        "createCompanyExpense": "Create company expense from this stock",
+        "expenseType": "Expense Type",
+        "reasons": {
         "ASSIGNED_TO_STAFF": "Assigned to Staff",
         "CLIENT_PROJECT": "Used for Client",
         "INTERNAL_OFFICE_USE": "Internal Office Use",
         "DAMAGED_LOST_WRITTEN_OFF": "Damaged / Lost / Written Off"
-      }
-    },
-    "audit": {
+        }
+      },
+      "stockCount": {
+        "title": "Physical Stock Count",
+        "description": "Enter the quantity actually counted. The system will record only the difference.",
+        "expected": "Expected Quantity",
+        "counted": "Counted Quantity",
+        "difference": "Difference",
+        "record": "Record Count",
+        "movement": "Stock Count Adjustment",
+        "reasons": {
+          "PHYSICAL_AUDIT_DISCREPANCY": "Physical Audit Discrepancy",
+          "DAMAGED": "Damaged",
+          "LOST": "Lost"
+        }
+      },
+      "audit": {
       "title": "Stock Movement Audit Trail",
       "currencyRate": "Currency / Locked Rate",
       "date": "Date",
@@ -4343,8 +4361,10 @@
     "messages": {
       "created": "Inventory item created successfully.",
       "updated": "Inventory item updated successfully.",
-      "adjusted": "Inventory quantity adjusted successfully.",
-      "deleted": "Inventory item deleted successfully.",
+        "adjusted": "Inventory quantity adjusted successfully.",
+        "stockCountAdjusted": "Physical stock count recorded successfully.",
+        "stockCountConfirmed": "Physical stock count confirmed. No quantity change was needed.",
+        "deleted": "Inventory item deleted successfully.",
       "loadFailed": "Inventory records could not be loaded.",
       "operationFailed": "The inventory operation could not be completed.",
       "duplicateSku": "An inventory item with this SKU already exists.",
@@ -4353,7 +4373,8 @@
       "deleteBlocked": "Inventory items with stock movement history cannot be deleted.",
       "invalidOptionType": "The requested option type is not supported.",
       "unauthenticated": "Authentication is required.",
-      "forbidden": "You do not have permission for this action."
+        "forbidden": "You do not have permission for this action.",
+        "expenseAllocationForbidden": "You do not have permission to create an expense allocation."
     },
     "validation": {
       "required": "This field is required.",
@@ -4364,7 +4385,8 @@
       "priceInvalid": "Enter a unit price greater than zero.",
       "currencyInvalid": "Select AFN or USD.",
       "rateInvalid": "Enter an exchange rate greater than zero.",
-      "adjustmentInvalid": "Enter a whole quantity greater than zero.",
+        "adjustmentInvalid": "Enter a whole quantity greater than zero.",
+        "expenseAllocationInvalid": "Choose a valid expense type for this stock allocation.",
       "invalidRelation": "Select a valid inventory category and status.",
       "statusMissing": "Required inventory stock statuses are not configured.",
       "categoryNameInvalid": "Use 2-100 English letters, numbers, spaces, or basic punctuation.",

@@ -101,6 +101,7 @@ export async function GET(request) {
           categories: options.categories,
           statuses: options.statuses,
           staff: options.staff,
+          expenseTypes: options.expenseTypes,
           baseCurrency: SYSTEM_BASE_CURRENCY,
           exchangeRate: options.setup.usd_afn_exchange_rate || '65.0000'
         }

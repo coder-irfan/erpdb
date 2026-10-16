@@ -349,6 +349,7 @@ model financeexpense {
   id                String              @id @default(cuid())
   voucher_number    String?             @unique(map: "FinanceExpense_voucher_number_key")
   payroll_salary_id String?             @unique(map: "FinanceExpense_payroll_salary_id_key")
+  inventory_movement_id String?         @unique(map: "FinanceExpense_inventory_movement_id_key")
   project_id        String?
   spent_by_id       String?
   approved_by_id    String?
@@ -372,6 +373,7 @@ model financeexpense {
   updated_at        DateTime            @updatedAt
   amount_base       Decimal             @default(0.00) @db.Decimal(14, 2)
   currency          String              @default("AFN")
+  is_inventory_allocation Boolean       @default(false)
   expense_type      option              @relation(fields: [expense_type_id], references: [id], map: "FinanceExpense_expense_type_id_fkey")
   payment_method    option?             @relation("financeexpense_payment_method_idTooption", fields: [payment_method_id], references: [id], map: "FinanceExpense_payment_method_id_fkey")
   project           project?            @relation(fields: [project_id], references: [id], map: "FinanceExpense_project_id_fkey")
@@ -379,6 +381,7 @@ model financeexpense {
   approved_by       hrmstaff?           @relation("financeexpense_approved_by", fields: [approved_by_id], references: [id], onDelete: SetNull, map: "FinanceExpense_approved_by_id_fkey")
   processed_by      hrmstaff?           @relation("financeexpense_processed_by", fields: [processed_by_id], references: [id], onDelete: SetNull, map: "FinanceExpense_processed_by_id_fkey")
   payroll_salary    financesalary?      @relation(fields: [payroll_salary_id], references: [id], onDelete: Restrict, map: "FinanceExpense_payroll_salary_id_fkey")
+  inventory_movement inventorymovement? @relation("inventorymovement_expense", fields: [inventory_movement_id], references: [id], onDelete: Restrict, map: "FinanceExpense_inventory_movement_id_fkey")
   ledger_entry      generalledgerentry?
 
   @@index([created_at], map: "FinanceExpense_created_at_idx")
@@ -389,6 +392,7 @@ model financeexpense {
   @@index([approved_by_id])
   @@index([processed_by_id])
   @@index([approval_status], map: "FinanceExpense_approval_status_idx")
+  @@index([is_inventory_allocation])
 }
 
 model generalledgerentry {
@@ -818,6 +822,8 @@ model inventorymovement {
   reason               String?
   assigned_staff_id    String?
   project_id           String?
+  expected_quantity    Int?
+  counted_quantity     Int?
   notes                String?   @db.Text
   created_by_user_id   String?
   created_at           DateTime  @default(now())
@@ -825,6 +831,7 @@ model inventorymovement {
   created_by_user      user?     @relation(fields: [created_by_user_id], references: [id], onDelete: SetNull, map: "InventoryMovement_created_by_user_id_fkey")
   assigned_staff       hrmstaff? @relation(fields: [assigned_staff_id], references: [id], onDelete: SetNull, map: "InventoryMovement_assigned_staff_id_fkey")
   project              project?  @relation(fields: [project_id], references: [id], onDelete: SetNull, map: "InventoryMovement_project_id_fkey")
+  allocated_expense    financeexpense? @relation("inventorymovement_expense")
 
   @@index([inventory_id, occurred_at], map: "InventoryMovement_inventory_id_occurred_at_idx")
   @@index([reference_id], map: "InventoryMovement_reference_id_idx")

@@ -73,7 +73,11 @@ const calculateProjectFinanceSummary = (incomes, expenses) => {
     )
   )
 
-  const cashExpenses = roundMoney(expenses.reduce((sum, expense) => sum + toFiniteNumber(expense.amount_base), 0))
+  const cashExpenses = roundMoney(
+    expenses
+      .filter(expense => !expense.is_inventory_allocation)
+      .reduce((sum, expense) => sum + toFiniteNumber(expense.amount_base), 0)
+  )
 
   return {
     cashReceived,
@@ -361,7 +365,7 @@ export const getProjectDetail = async (id, payload = {}) => {
         timesheets: { where: { status: { in: WORK_ATTENDANCE_STATUSES }, hours_worked: { not: null } }, select: { id: true, task_id: true, date: true, status: true, hours_worked: true, notes: true, check_in_time: true, check_out_time: true, staff: { select: staffSelect }, task: { select: { id: true, title: true } } }, orderBy: { date: 'desc' } },
         task_timesheets: { where: { is_reversed: false }, select: { worked_hours: true } },
         tasks: { select: { id: true, title: true }, orderBy: { created_at: 'desc' } },
-        expenses: { where: { approval_status: 'PAID' }, select: { id: true, vendor_payee: true, approval_status: true, expense_date: true, details: true, sub_total: true, currency: true, amount_base: true, expense_type: { select: optionSelect }, spent_by: { select: staffSelect } }, orderBy: { created_at: 'desc' } },
+        expenses: { where: { approval_status: 'PAID' }, select: { id: true, vendor_payee: true, approval_status: true, expense_date: true, details: true, sub_total: true, currency: true, amount_base: true, is_inventory_allocation: true, expense_type: { select: optionSelect }, spent_by: { select: staffSelect } }, orderBy: { created_at: 'desc' } },
         incomes: { select: { id: true, name: true, status: true, total_amount: true, paid_amount: true, currency: true, exchange_rate: true, amount_base: true, created_at: true, income_type: { select: optionSelect }, received_by: { select: staffSelect } }, orderBy: { created_at: 'desc' } }
       }
     })

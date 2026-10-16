@@ -70,6 +70,8 @@ const expenseSelect = {
   id: true,
   voucher_number: true,
   vendor_payee: true,
+  inventory_movement_id: true,
+  is_inventory_allocation: true,
   approval_status: true,
   approved_at: true,
   paid_at: true,
@@ -741,9 +743,10 @@ export const reverseFinanceExpense = async (id, payload = {}) => {
 
   try {
     await prisma.$transaction(async transaction => {
-      const expense = await transaction.financeexpense.findUnique({ where: { id: normalizeId(id) }, select: { id: true, voucher_number: true, approval_status: true, project_id: true, vendor_payee: true, details: true, expense_type_id: true, sub_total: true, currency: true, exchange_rate: true, amount_base: true } })
+      const expense = await transaction.financeexpense.findUnique({ where: { id: normalizeId(id) }, select: { id: true, voucher_number: true, approval_status: true, project_id: true, vendor_payee: true, details: true, expense_type_id: true, sub_total: true, currency: true, exchange_rate: true, amount_base: true, inventory_movement_id: true } })
 
       if (!expense || expense.approval_status !== 'PAID') throw new Error('NOT_REVERSIBLE')
+      if (expense.inventory_movement_id) throw new Error('INVENTORY_ALLOCATION_LOCKED')
       const reversal = await transaction.financeexpense.create({ data: { voucher_number: `REV-${expense.voucher_number || expense.id.slice(-8)}`, project_id: expense.project_id, vendor_payee: expense.vendor_payee, approval_status: 'REVERSED', approved_at: new Date(), paid_at: new Date(), expense_date: new Date(), details: `Expense refund: ${reason}`, expense_type_id: expense.expense_type_id, quantity: 1, unit_price: new Prisma.Decimal(-toFiniteNumber(expense.sub_total)), sub_total: new Prisma.Decimal(-toFiniteNumber(expense.sub_total)), currency: expense.currency, exchange_rate: expense.exchange_rate, amount_base: new Prisma.Decimal(-toFiniteNumber(expense.amount_base)) }, select: { id: true } })
 
       await transaction.generalledgerentry.create({ data: { expense_id: reversal.id, account_code: expense.project_id ? 'EXPENSE-PROJECT' : 'EXPENSE-OVERHEAD', entry_type: 'CREDIT', transaction_amount: new Prisma.Decimal(-toFiniteNumber(expense.sub_total)), transaction_currency: expense.currency, exchange_rate: expense.exchange_rate, debit_base: new Prisma.Decimal(0), credit_base: expense.amount_base, entry_date: new Date(), description: `Expense refund: ${reason}`, posted_by_user_id: context.session.user.id } })
@@ -753,7 +756,11 @@ export const reverseFinanceExpense = async (id, payload = {}) => {
     revalidateExpensePages()
     
 return { success: true, message: context.translations.messages.updated }
-  } catch {
+  } catch (error) {
+    if (error?.message === 'INVENTORY_ALLOCATION_LOCKED') {
+      return { success: false, code: 'INVENTORY_ALLOCATION_LOCKED', error: context.translations.messages.locked }
+    }
+
     return { success: false, code: 'EXPENSE_REVERSAL_FAILED', error: context.translations.messages.operationFailed }
   }
 }
