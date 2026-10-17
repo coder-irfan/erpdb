@@ -651,12 +651,12 @@ export const getContracts = async (payload = {}) => {
     AND: [
       statusWhere,
       scopeWhere,
-      serviceTypeId ? { service_type_id: serviceTypeId } : {},
-      contractTypeId ? { contract_type_id: contractTypeId } : {},
-      clientId ? { client_id: clientId } : {},
+      serviceTypeId && { service_type_id: serviceTypeId },
+      contractTypeId && { contract_type_id: contractTypeId },
+      clientId && { client_id: clientId },
       fromDate || toDate
         ? { end_date: { ...(fromDate ? { gte: fromDate } : {}), ...(toDate ? { lt: toDate } : {}) } }
-        : {},
+        : null,
       search
         ? {
             OR: [
@@ -668,16 +668,16 @@ export const getContracts = async (payload = {}) => {
               { vendor: { is: { email: { contains: search } } } }
             ]
           }
-        : {}
-    ]
+        : null
+    ].filter(Boolean)
   }
 
   const summaryScopeWhere = {
     AND: [
       scopeWhere,
-      serviceTypeId ? { service_type_id: serviceTypeId } : {},
-      contractTypeId ? { contract_type_id: contractTypeId } : {}
-    ]
+      serviceTypeId && { service_type_id: serviceTypeId },
+      contractTypeId && { contract_type_id: contractTypeId }
+    ].filter(Boolean)
   }
 
   const activeWhere = {
@@ -787,7 +787,7 @@ export const getExpiringContracts = async (payload = {}) => {
     AND: [
       baseWhere,
       statusWhere,
-      serviceTypeId ? { service_type_id: serviceTypeId } : {},
+      serviceTypeId && { service_type_id: serviceTypeId },
       search
         ? {
             OR: [
@@ -797,8 +797,8 @@ export const getExpiringContracts = async (payload = {}) => {
               { client: { is: { primary_contact_name: { contains: search } } } }
             ]
           }
-        : {}
-    ]
+        : null
+    ].filter(Boolean)
   }
 
   const overdueWhere = { AND: [baseWhere, { end_date: { lt: today } }] }

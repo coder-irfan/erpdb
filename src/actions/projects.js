@@ -289,10 +289,12 @@ export const getProjects = async (payload = {}) => {
 
   const where = {
     AND: [
-      clientId ? { client_id: clientId } : {}, managerId ? { project_manager_id: managerId } : {},
-      statusId ? { status_id: statusId } : {}, priorityId ? { priority_id: priorityId } : {},
-      search ? { OR: [{ project_code: { contains: search } }, { title: { contains: search } }, { project_sponsor: { contains: search } }] } : {}
-    ]
+      clientId && { client_id: clientId },
+      managerId && { project_manager_id: managerId },
+      statusId && { status_id: statusId },
+      priorityId && { priority_id: priorityId },
+      search && { OR: [{ project_code: { contains: search } }, { title: { contains: search } }, { project_sponsor: { contains: search } }] }
+    ].filter(Boolean)
   }
 
   const activeWhere = { status: { is: { value: { in: ACTIVE_VALUES } } } }
@@ -305,7 +307,7 @@ export const getProjects = async (payload = {}) => {
       prisma.project.count({ where: activeWhere }),
       prisma.project.aggregate({ _sum: { budget: true, amount_base: true } }),
       prisma.hrmstafftimesheet.groupBy({ by: ['project_id'], where: { project_id: { not: null }, status: { in: WORK_ATTENDANCE_STATUSES }, hours_worked: { not: null } }, _sum: { hours_worked: true } }),
-      prisma.tasktimesheet.groupBy({ by: ['project_id'], where: { project_id: { not: null }, is_reversed: false }, _sum: { worked_hours: true } }),
+      prisma.tasktimesheet.groupBy({ by: ['project_id'], where: { is_reversed: false }, _sum: { worked_hours: true } }),
       prisma.hrmstafftimesheet.aggregate({ where: { status: { in: WORK_ATTENDANCE_STATUSES }, hours_worked: { not: null }, project: { is: { status: { is: { value: { in: ACTIVE_VALUES } } } } } }, _sum: { hours_worked: true } }),
       prisma.tasktimesheet.aggregate({ where: { is_reversed: false, project: { is: { status: { is: { value: { in: ACTIVE_VALUES } } } } } }, _sum: { worked_hours: true } }),
       prisma.project.aggregate({ where: activeWhere, _sum: { estimated_hours: true } }),

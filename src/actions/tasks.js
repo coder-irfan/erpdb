@@ -376,10 +376,10 @@ export const getTasks = async (payload = {}) => {
   const filters = {
     AND: [
       visibility,
-      projectId ? { project_id: projectId } : {},
-      priorityId ? { priority_id: priorityId } : {},
-      statusId ? { status_id: statusId } : {},
-      assigneeId ? { assignees: { some: { staff_id: assigneeId } } } : {},
+      projectId && { project_id: projectId },
+      priorityId && { priority_id: priorityId },
+      statusId && { status_id: statusId },
+      assigneeId && { assignees: { some: { staff_id: assigneeId } } },
       search
         ? {
             OR: [
@@ -388,8 +388,8 @@ export const getTasks = async (payload = {}) => {
               { project: { is: { title: { contains: search } } } }
             ]
           }
-        : {}
-    ]
+        : null
+    ].filter(Boolean)
   }
 
   const today = toUtcDateOnly(new Date())

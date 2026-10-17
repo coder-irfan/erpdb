@@ -75,6 +75,7 @@ export async function GET(request) {
       page,
       limit,
       scopeStaffId: canManage ? null : currentStaff.id,
+      locale,
       dictionary
     })
 

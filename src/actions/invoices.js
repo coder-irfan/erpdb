@@ -514,13 +514,13 @@ export const getInvoices = async (payload = {}) => {
 
   const where = {
     AND: [
-      statusId ? { status_id: statusId } : {},
-      invoiceType ? { invoice_type: invoiceType } : {},
-      clientId ? { client_id: clientId } : {},
-      contractId ? { contract_id: contractId } : {},
+      statusId && { status_id: statusId },
+      invoiceType && { invoice_type: invoiceType },
+      clientId && { client_id: clientId },
+      contractId && { contract_id: contractId },
       fromDate || toDate
         ? { due_date: { ...(fromDate ? { gte: fromDate } : {}), ...(toDate ? { lt: toDate } : {}) } }
-        : {},
+        : null,
       search
         ? {
             OR: [
@@ -530,8 +530,8 @@ export const getInvoices = async (payload = {}) => {
               { client: { is: { company_name: { contains: search } } } }
             ]
           }
-        : {}
-    ]
+        : null
+    ].filter(Boolean)
   }
 
   const summaryTypeWhere = invoiceType ? { invoice_type: invoiceType } : {}

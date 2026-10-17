@@ -216,6 +216,7 @@ export const getAttendanceDashboard = async ({
   page = 1,
   limit = 10,
   scopeStaffId = null,
+  locale = 'en',
   dictionary = null
 }) => {
   const selectedDate = date || getKabulToday()

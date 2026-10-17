@@ -258,10 +258,10 @@ export const getFinanceExpenses = async (payload = {}) => {
 
   const where = {
     AND: [
-      typeId ? { expense_type_id: typeId } : {},
-      projectId ? { project_id: projectId } : {},
-      staffId ? { spent_by_id: staffId } : {},
-      approvalStatus ? { approval_status: approvalStatus } : {},
+      typeId && { expense_type_id: typeId },
+      projectId && { project_id: projectId },
+      staffId && { spent_by_id: staffId },
+      approvalStatus && { approval_status: approvalStatus },
       search
         ? {
             OR: [
@@ -271,8 +271,8 @@ export const getFinanceExpenses = async (payload = {}) => {
               { spent_by: { is: { OR: [{ first_name: { contains: search } }, { last_name: { contains: search } }] } } }
             ]
           }
-        : {}
-    ]
+        : null
+    ].filter(Boolean)
   }
 
   const now = new Date()
