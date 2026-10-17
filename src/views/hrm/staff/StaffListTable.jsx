@@ -532,7 +532,7 @@ const StaffListTable = ({
           staff_id: contractStaff?.staff.id || '',
           ...(contractStaff?.mode === 'rehire' && { status_id: activeContractStatusId })
         }}
-        drawerTitle={contractStaff?.mode === 'rehire' ? dictionary.actions.rehire : null}
+        drawerTitle={contractStaff?.mode === 'rehire' ? dictionary.details.rehire : null}
         onClose={() => setContractStaff(null)}
         onSaved={refreshData}
       />
