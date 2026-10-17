@@ -130,6 +130,46 @@ const StaffContractDetailDialog = ({ contract, open, locale, dictionary, onClose
             )}
           </div>
 
+          {relatedContract && (
+            <section className='rounded-2xl border border-divider/70 bg-backgroundPaper p-4 shadow-sm sm:p-5'>
+              <div className='flex items-start justify-between gap-3'>
+                <div className='flex min-is-0 items-start gap-3'>
+                  <span className='flex size-9 shrink-0 items-center justify-center rounded-lg bg-actionHover text-primary'>
+                    <i className='tabler-git-branch text-xl' />
+                  </span>
+                  <div className='min-is-0'>
+                    <Typography variant='subtitle1' className='font-semibold'>
+                      {dictionary.details.renewalTimeline}
+                    </Typography>
+                    <Typography variant='body2' color='text.secondary' className='mt-0.5'>
+                      {relatedLabel}
+                    </Typography>
+                    <div className='mt-2 flex flex-wrap items-center gap-2'>
+                      <Typography className='font-semibold'>{relatedContract.contract_number}</Typography>
+                      <Chip
+                        size='small'
+                        variant='tonal'
+                        color={STATUS_COLORS[relatedContract.status.value] || 'default'}
+                        label={formatStatusLabel(
+                          relatedContract.status.value,
+                          dictionary.status[relatedContract.status.value] || relatedContract.status.label
+                        )}
+                      />
+                    </div>
+                    <Typography variant='body2' color='text.secondary' className='mt-1'>
+                      {formatDisplayDate(relatedContract.start_date, locale)} — {formatDisplayDate(relatedContract.end_date, locale)}
+                    </Typography>
+                  </div>
+                </div>
+                {onViewRelated && (
+                  <Button size='small' variant='tonal' onClick={() => onViewRelated(relatedContract.id)}>
+                    {dictionary.actions.view}
+                  </Button>
+                )}
+              </div>
+            </section>
+          )}
+
           <Tabs
             value={activeTab}
             onChange={(_, value) => setActiveTab(value)}
@@ -171,40 +211,6 @@ const StaffContractDetailDialog = ({ contract, open, locale, dictionary, onClose
                 </div>
               </section>
 
-              {relatedContract && (
-                <section className='rounded-2xl border border-primary/20 bg-primaryLighter/30 p-3.5 shadow-sm sm:p-5'>
-                  <Typography variant='subtitle1' className='font-semibold'>
-                    {dictionary.details.renewalTimeline}
-                  </Typography>
-                  <div className='mt-3 flex flex-col justify-between gap-3 sm:flex-row sm:items-center'>
-                    <div className='min-is-0'>
-                      <Typography variant='body2' color='text.secondary'>
-                        {relatedLabel}
-                      </Typography>
-                      <div className='mt-1 flex flex-wrap items-center gap-2'>
-                        <Typography className='font-semibold'>{relatedContract.contract_number}</Typography>
-                        <Chip
-                          size='small'
-                          variant='tonal'
-                          color={STATUS_COLORS[relatedContract.status.value] || 'default'}
-                          label={formatStatusLabel(
-                            relatedContract.status.value,
-                            dictionary.status[relatedContract.status.value] || relatedContract.status.label
-                          )}
-                        />
-                      </div>
-                      <Typography variant='body2' color='text.secondary' className='mt-1'>
-                        {formatDisplayDate(relatedContract.start_date, locale)} — {formatDisplayDate(relatedContract.end_date, locale)}
-                      </Typography>
-                    </div>
-                    {onViewRelated && (
-                      <Button size='small' variant='tonal' onClick={() => onViewRelated(relatedContract.id)}>
-                        {dictionary.actions.view}
-                      </Button>
-                    )}
-                  </div>
-                </section>
-              )}
             </div>
           ) : (
             <section className='overflow-hidden rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
