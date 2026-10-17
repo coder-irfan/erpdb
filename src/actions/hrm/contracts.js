@@ -534,7 +534,7 @@ const activateRenewalPredecessor = async (
 }
 
 const syncStaffAccess = async (transaction, { staffId, status, terminationDate = null }) => {
-  if (!['ACTIVE', 'EXPIRED', 'TERMINATED'].includes(status)) return null
+  if (!['ACTIVE', 'DRAFT', 'EXPIRED', 'TERMINATED', 'CANCELLED'].includes(status)) return null
 
   const today = toDate(new Date())
 

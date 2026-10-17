@@ -1262,6 +1262,7 @@
       "created": "Staff member created successfully.",
       "updated": "Staff member updated successfully.",
       "statusUpdated": "Staff status updated successfully.",
+      "activeContractRequired": "Cannot activate staff without a current active contract.",
       "deleted": "Staff member deleted successfully.",
       "deleteBlocked": "Cannot delete staff member with existing financial or contract history. Please terminate their account instead.",
       "emailExists": "A staff member with this email already exists.",

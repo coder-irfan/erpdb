@@ -207,6 +207,26 @@ const OFFBOARDING_STATUSES = new Set(STATUS_GROUPS.OFFBOARDING_STAFF)
 const CLOSED_PROJECT_STATUSES = STATUS_GROUPS.CLOSED_ASSIGNMENT
 const CLOSED_TASK_STATUSES = STATUS_GROUPS.CLOSED_ASSIGNMENT
 
+const assertStaffHasCurrentActiveContract = async (transaction, staffId, errorMessage) => {
+  const today = toUtcDateOnly(new Date())
+
+  const activeContractCount = await transaction.hrmstaffcontract.count({
+    where: {
+      staff_id: staffId,
+      status: { is: { value: 'ACTIVE' } },
+      OR: [{ end_date: null }, { end_date: { gte: today } }]
+    }
+  })
+
+  if (activeContractCount > 0) return
+
+  const error = new Error(errorMessage)
+
+  error.code = 'ACTIVE_CONTRACT_REQUIRED'
+
+  throw error
+}
+
 const restoreStaffAccess = async (transaction, { staffId, userId }) => {
   const today = toUtcDateOnly(new Date())
 
@@ -528,9 +548,18 @@ export const updateStaff = async (id, payload = {}) => {
         ? currentStaff.termination_date
         : toUtcDateOnly(new Date())
 
+    const requiresActiveContract = currentStaff.status !== 'ACTIVE' && validation.output.status === 'ACTIVE'
+
     const updatedStaff = await prisma.$transaction(
       async transaction => {
         const isOffboarding = OFFBOARDING_STATUSES.has(validation.output.status)
+
+        if (requiresActiveContract)
+          await assertStaffHasCurrentActiveContract(
+            transaction,
+            staffId,
+            context.translations.messages.activeContractRequired
+          )
 
         const staff = await transaction.hrmstaff.update({
           where: { id: staffId },
@@ -578,6 +607,10 @@ export const updateStaff = async (id, payload = {}) => {
 
     return { success: true, data: normalizeStaff(updatedStaff), message: context.translations.messages.updated }
   } catch (error) {
+    if (error?.code === 'ACTIVE_CONTRACT_REQUIRED') {
+      return { success: false, code: error.code, error: error.message }
+    }
+
     if (error?.code === 'P2002') {
       return { success: false, code: 'EMAIL_EXISTS', error: context.translations.messages.emailExists }
     }
@@ -612,9 +645,18 @@ export const updateStaffStatus = async (id, newStatus, payload = {}) => {
         ? currentStaff.termination_date
         : toUtcDateOnly(new Date())
 
+    const requiresActiveContract = currentStaff.status !== 'ACTIVE' && newStatus === 'ACTIVE'
+
     const updatedStaff = await prisma.$transaction(
       async transaction => {
         const isOffboarding = OFFBOARDING_STATUSES.has(newStatus)
+
+        if (requiresActiveContract)
+          await assertStaffHasCurrentActiveContract(
+            transaction,
+            staffId,
+            context.translations.messages.activeContractRequired
+          )
 
         const staff = await transaction.hrmstaff.update({
           where: { id: staffId },
@@ -658,7 +700,11 @@ export const updateStaffStatus = async (id, newStatus, payload = {}) => {
     revalidateStaffPage()
 
     return { success: true, data: normalizeStaff(updatedStaff), message: context.translations.messages.statusUpdated }
-  } catch {
+  } catch (error) {
+    if (error?.code === 'ACTIVE_CONTRACT_REQUIRED') {
+      return { success: false, code: error.code, error: error.message }
+    }
+
     return { success: false, code: 'STATUS_UPDATE_FAILED', error: context.translations.messages.operationFailed }
   }
 }

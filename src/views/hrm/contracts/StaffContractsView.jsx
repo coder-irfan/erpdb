@@ -535,7 +535,13 @@ const StaffContractsView = ({
         contract={editingContract}
         formOptions={formOptions}
         locale={locale}
-        dictionary={contractDictionary}
+        dictionary={{
+          ...contractDictionary,
+          messages: {
+            ...contractDictionary.messages,
+            terminatedTermsLocked: dictionary.messages.terminatedTermsLocked
+          }
+        }}
         contractContext='HRM'
         onClose={() => setDrawerOpen(false)}
         onSaved={handleSaved}
