@@ -96,6 +96,7 @@ const StaffContractsView = ({
   const [busyId, setBusyId] = useState(null)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [editingContract, setEditingContract] = useState(null)
+  const [rehireContract, setRehireContract] = useState(null)
   const [viewingContract, setViewingContract] = useState(null)
   const [printingContract, setPrintingContract] = useState(null)
   const [terminationTarget, setTerminationTarget] = useState(null)
@@ -104,6 +105,38 @@ const StaffContractsView = ({
 
   const currencyCode = formOptions.setup.currency_code || 'AFN'
   const filterContractTypes = useMemo(() => formOptions.contractTypes || [], [formOptions.contractTypes])
+
+  const activeContractStatusId = useMemo(
+    () => formOptions.statuses.find(status => status.value === 'ACTIVE')?.id || '',
+    [formOptions.statuses]
+  )
+
+  const drawerFormOptions = useMemo(() => {
+    if (!rehireContract?.staff) return formOptions
+
+    return {
+      ...formOptions,
+      staff: [...(formOptions.staff || []).filter(item => item.id !== rehireContract.staff.id), rehireContract.staff]
+    }
+  }, [formOptions, rehireContract])
+
+  const rehireInitialValues = useMemo(() => {
+    if (!rehireContract) return null
+
+    return {
+      staff_id: rehireContract.staff_id,
+      contract_type_id: rehireContract.contract_type_id,
+      template_id: rehireContract.template_id,
+      contract_duration: rehireContract.duration_id,
+      legal_clause_ids: rehireContract.legal_clause_ids || [],
+      start_date: new Date().toISOString().slice(0, 10),
+      end_date: '',
+      status_id: activeContractStatusId,
+      probation_days: rehireContract.probation_days,
+      notice_period_days: rehireContract.notice_period_days,
+      annual_leave_days: rehireContract.annual_leave_days
+    }
+  }, [activeContractStatusId, rehireContract])
 
   const renderContractPeriod = contract => (
     <Tooltip title={getPeriodTooltip(contract, dictionary.table)} arrow placement='top'>
@@ -176,13 +209,28 @@ const StaffContractsView = ({
   const openCreate = () => {
     setPage(0)
     setEditingContract(null)
+    setRehireContract(null)
     setDrawerOpen(true)
   }
 
   const openEdit = contract => {
     setViewingContract(null)
+    setRehireContract(null)
     setEditingContract(contract)
     setDrawerOpen(true)
+  }
+
+  const openRehire = contract => {
+    setViewingContract(null)
+    setEditingContract(null)
+    setRehireContract(contract)
+    setDrawerOpen(true)
+  }
+
+  const closeDrawer = () => {
+    setDrawerOpen(false)
+    setEditingContract(null)
+    setRehireContract(null)
   }
 
   const handleSaved = contract => {
@@ -533,7 +581,7 @@ const StaffContractsView = ({
       <ContractFormDrawer
         open={drawerOpen}
         contract={editingContract}
-        formOptions={formOptions}
+        formOptions={drawerFormOptions}
         locale={locale}
         dictionary={{
           ...contractDictionary,
@@ -543,7 +591,11 @@ const StaffContractsView = ({
           }
         }}
         contractContext='HRM'
-        onClose={() => setDrawerOpen(false)}
+        initialValues={rehireInitialValues}
+        drawerTitle={rehireContract ? dictionary.actions.rehire : null}
+        rehireLabel={dictionary.actions.rehire}
+        onRehire={editingContract?.status?.value === 'TERMINATED' ? openRehire : undefined}
+        onClose={closeDrawer}
         onSaved={handleSaved}
       />
       <StaffContractDetailDialog

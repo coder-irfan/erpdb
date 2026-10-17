@@ -398,9 +398,19 @@ const getValidatedRelations = async (values, currentContract = null) => {
   }
 }
 
-const lifecycleData = ({ status, values, previousStatus = null }) => {
+const lifecycleData = ({ status, values, previousStatus = null, translations = null }) => {
   const today = toDate(new Date())
+  const startDate = toDate(values.start_date)
   const endDate = values.end_date ? toDate(values.end_date) : null
+
+  if (status === 'ACTIVE' && startDate > today) {
+    const error = new Error(
+      translations?.validation.contractStartDateNotReached || 'A contract cannot be activated before its start date.'
+    )
+
+    error.code = 'CONTRACT_START_DATE_NOT_REACHED'
+    throw error
+  }
 
   if (
     status === 'ACTIVE' &&
@@ -422,8 +432,6 @@ const lifecycleData = ({ status, values, previousStatus = null }) => {
       error.code = 'TERMINATION_DETAILS_REQUIRED'
       throw error
     }
-
-    const startDate = toDate(values.start_date)
 
     if (terminationDate < startDate || terminationDate > today) {
       const error = new Error('Termination date must be between the contract start date and today.')
@@ -513,23 +521,6 @@ const activateRenewalPredecessor = async (
     throw error
   }
 
-  const expiredStatus = await transaction.option.findUnique({
-    where: { category_value: { category: 'CONTRACT_STATUS', value: 'EXPIRED' } },
-    select: { id: true }
-  })
-
-  if (!expiredStatus) {
-    const error = new Error(translations.messages.statusNotFound)
-
-    error.code = 'STATUS_NOT_FOUND'
-    throw error
-  }
-
-  await transaction.hrmstaffcontract.update({
-    where: { id: previousContract.id },
-    data: { status_id: expiredStatus.id, payroll_frozen: true, renewal_review_required: false }
-  })
-
   return previousContract
 }
 
@@ -542,6 +533,7 @@ const syncStaffAccess = async (transaction, { staffId, status, terminationDate =
     where: {
       staff_id: staffId,
       status: { is: { value: 'ACTIVE' } },
+      start_date: { lte: today },
       OR: [{ end_date: null }, { end_date: { gte: today } }]
     }
   })
@@ -879,7 +871,7 @@ export const createStaffContract = async (payload = {}) => {
   }
 
   try {
-    const relations = await getValidatedRelations(validation.output)
+    let relations = await getValidatedRelations(validation.output)
 
     if (!relations.staff)
       return { success: false, code: 'STAFF_NOT_FOUND', error: context.translations.messages.staffNotFound }
@@ -889,6 +881,18 @@ export const createStaffContract = async (payload = {}) => {
       return { success: false, code: 'CLAUSE_NOT_FOUND', error: context.translations.validation.invalidSubmission }
     if (!relations.status)
       return { success: false, code: 'STATUS_NOT_FOUND', error: context.translations.messages.statusNotFound }
+
+    if (relations.status.value === 'ACTIVE' && toDate(validation.output.start_date) > toDate(new Date())) {
+      const draftStatus = await prisma.option.findFirst({
+        where: { category: 'CONTRACT_STATUS', value: 'DRAFT', is_active: true },
+        select: { id: true, value: true }
+      })
+
+      if (!draftStatus)
+        return { success: false, code: 'STATUS_NOT_FOUND', error: context.translations.messages.statusNotFound }
+
+      relations = { ...relations, status: draftStatus }
+    }
 
     const previousContract = validation.output.previous_contract_id
       ? await prisma.hrmstaffcontract.findUnique({
@@ -934,7 +938,7 @@ export const createStaffContract = async (payload = {}) => {
       exchange_rate: relations.staff.salary_exchange_rate
     }
 
-    const effects = lifecycleData({ status: relations.status.value, values })
+    const effects = lifecycleData({ status: relations.status.value, values, translations: context.translations })
 
     // Check before entering the serializable transaction so the expected business
     // validation reaches the client as a normal action result. The same check is
@@ -1037,7 +1041,7 @@ export const createStaffContract = async (payload = {}) => {
               end_date: toDate(values.end_date),
               document_url: nullableText(validation.output.document_url),
               content_html: contentHtml,
-              status_id: validation.output.status_id,
+              status_id: relations.status.id,
               probation_days: Math.trunc(validation.output.probation_days),
               notice_period_days: Math.trunc(validation.output.notice_period_days),
               annual_leave_days: Math.trunc(validation.output.annual_leave_days),
@@ -1059,9 +1063,7 @@ export const createStaffContract = async (payload = {}) => {
             data: {
               user_id: context.session.user.id,
               action:
-                previousContract && relations.status.value === 'ACTIVE'
-                  ? 'CONTRACT_RENEWED'
-                  : 'HRM_CONTRACT_CREATED',
+                previousContract ? 'CONTRACT_RENEWED' : 'HRM_CONTRACT_CREATED',
               module: 'HRM',
               details: {
                 contractId: created.id,
@@ -1087,8 +1089,11 @@ export const createStaffContract = async (payload = {}) => {
         'TERMINATION_DETAILS_REQUIRED',
         'INVALID_TERMINATION_DATE',
         'ACTIVE_END_DATE_REQUIRED',
+        'CONTRACT_START_DATE_NOT_REACHED',
         'ACTIVE_CONTRACT_OVERLAP',
         'CONTRACT_ALREADY_RENEWED',
+        'INVALID_RENEWAL_SOURCE',
+        'INVALID_RENEWAL_START_DATE',
         'STATUS_NOT_FOUND'
       ].includes(error?.code)
     ) {
@@ -1206,7 +1211,8 @@ export const updateStaffContract = async (id, payload = {}) => {
     const effects = lifecycleData({
       status: relations.status.value,
       values,
-      previousStatus: existing.status.value
+      previousStatus: existing.status.value,
+      translations: context.translations
     })
 
     const contentHtml = compileTemplate({
@@ -1304,6 +1310,7 @@ export const updateStaffContract = async (id, payload = {}) => {
         'TERMINATION_DETAILS_REQUIRED',
         'INVALID_TERMINATION_DATE',
         'ACTIVE_END_DATE_REQUIRED',
+        'CONTRACT_START_DATE_NOT_REACHED',
         'EXTENSION_REQUIRED',
         'INVALID_RENEWAL_SOURCE',
         'INVALID_RENEWAL_START_DATE',
@@ -1374,7 +1381,8 @@ export const updateStaffContractStatus = async (id, statusId, payload = {}) => {
         end_date: existing.end_date,
         termination_date: payload?.termination_date,
         termination_reason: payload?.termination_reason
-      }
+      },
+      translations: context.translations
     })
 
     const contract = await prisma.$transaction(async transaction => {
@@ -1445,6 +1453,7 @@ export const updateStaffContractStatus = async (id, statusId, payload = {}) => {
         'TERMINATION_DETAILS_REQUIRED',
         'INVALID_TERMINATION_DATE',
         'ACTIVE_END_DATE_REQUIRED',
+        'CONTRACT_START_DATE_NOT_REACHED',
         'EXTENSION_REQUIRED',
         'INVALID_RENEWAL_SOURCE',
         'INVALID_RENEWAL_START_DATE',

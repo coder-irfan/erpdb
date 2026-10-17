@@ -993,6 +993,7 @@
       "create": "ایجاد قرارداد",
       "saveChanges": "ذخیره تغییرات",
       "saving": "در حال ذخیره...",
+      "rehire": "قرارداد جدید / استخدام دوباره",
       "cancel": "لغو",
       "close": "بستن",
       "back": "بازگشت به قراردادها"
@@ -1119,14 +1120,15 @@
       "salaryPositive": "معاش باید بیشتر از صفر باشد.",
       "dateInvalid": "تاریخ معتبر وارد کنید.",
       "endDateBeforeStart": "تاریخ پایان نمی‌تواند پیش از تاریخ شروع باشد.",
+      "contractStartDateNotReached": "این قرارداد پیش از تاریخ شروع فعال نمی‌شود.",
       "statusInvalid": "وضعیت معتبر قرارداد را انتخاب کنید.",
       "statusTransitionInvalid": "تغییر این وضعیت قرارداد مجاز نیست."
     }
   },
   "hrmStaff": {
     "delete": {
-      "title": "Delete Staff Member",
-      "description": "Delete {name}? This permanently removes the staff profile and linked login account. This action cannot be undone."
+      "title": "حذف کارمند",
+      "description": "حذف {name}؟ این کار پروفایل کارمند و حساب ورود مربوط را برای همیشه حذف می‌کند. این عمل قابل بازگشت نیست."
     },
     "stats": {
       "total": "مجموع کارمندان",
@@ -1255,6 +1257,7 @@
       "noContractsTitle": "سابقه قرارداد یافت نشد",
       "noContracts": "هیچ سابقه قراردادی به این کارمند مرتبط نیست.",
       "assignContract": "تخصیص قرارداد",
+      "rehire": "قرارداد جدید / استخدام دوباره",
       "printContract": "چاپ قرارداد"
     },
     "messages": {

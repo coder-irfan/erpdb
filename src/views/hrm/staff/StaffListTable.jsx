@@ -75,6 +75,23 @@ const StaffListTable = ({
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [deleteLoading, setDeleteLoading] = useState(false)
 
+  const activeContractStatusId = useMemo(
+    () => contractFormOptions.options.CONTRACT_STATUS?.find(option => option.value === 'ACTIVE')?.id || '',
+    [contractFormOptions.options.CONTRACT_STATUS]
+  )
+
+  const selectedStaffContractOptions = useMemo(() => {
+    if (!contractStaff?.staff) return contractFormOptions
+
+    return {
+      ...contractFormOptions,
+      staff: [
+        ...(contractFormOptions.staff || []).filter(item => item.id !== contractStaff.staff.id),
+        contractStaff.staff
+      ]
+    }
+  }, [contractFormOptions, contractStaff])
+
   useEffect(() => {
     const timeout = setTimeout(() => {
       setSearch(searchInput.trim())
@@ -489,7 +506,11 @@ const StaffListTable = ({
         canDelete={canDelete}
         onDelete={employee => setDeleteTarget(employee)}
         onAssignContract={employee => {
-          setPendingContractStaff(employee)
+          setPendingContractStaff({ staff: employee, mode: 'create' })
+          setDetailStaffId(null)
+        }}
+        onRehire={employee => {
+          setPendingContractStaff({ staff: employee, mode: 'rehire' })
           setDetailStaffId(null)
         }}
         onExited={() => {
@@ -503,11 +524,15 @@ const StaffListTable = ({
       <ContractFormDrawer
         open={Boolean(contractStaff)}
         contract={null}
-        formOptions={contractFormOptions}
+        formOptions={selectedStaffContractOptions}
         locale={locale}
         dictionary={contractFormDictionary}
         contractContext='HRM'
-        initialValues={{ staff_id: contractStaff?.id || '' }}
+        initialValues={{
+          staff_id: contractStaff?.staff.id || '',
+          ...(contractStaff?.mode === 'rehire' && { status_id: activeContractStatusId })
+        }}
+        drawerTitle={contractStaff?.mode === 'rehire' ? dictionary.actions.rehire : null}
         onClose={() => setContractStaff(null)}
         onSaved={refreshData}
       />

@@ -93,8 +93,10 @@ const ContractFormDrawer = ({
   contractContext = 'CUSTOMER',
   initialValues = null,
   drawerTitle = null,
+  rehireLabel = '',
   onClose,
-  onSaved
+  onSaved,
+  onRehire
 }) => {
   const statusOptions = useMemo(() => {
     const configured = formOptions.options.CONTRACT_STATUS || []
@@ -436,7 +438,22 @@ const ContractFormDrawer = ({
                 {selectField('status_id', dictionary.fields.status, statusOptions, { disabled: isTerminatedHrmContract })}
               </div>
               {isTerminatedHrmContract && (
-                <Alert severity='info' className='col-span-12'>
+                <Alert
+                  severity='info'
+                  className='col-span-12'
+                  action={
+                    onRehire ? (
+                      <Button
+                        color='inherit'
+                        size='small'
+                        startIcon={<i className='tabler-user-plus' />}
+                        onClick={() => onRehire(contract)}
+                      >
+                        {rehireLabel}
+                      </Button>
+                    ) : null
+                  }
+                >
                   {dictionary.messages.terminatedTermsLocked}
                 </Alert>
               )}

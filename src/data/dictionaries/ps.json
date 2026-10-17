@@ -993,6 +993,7 @@
       "create": "قرارداد جوړول",
       "saveChanges": "بدلونونه خوندي کول",
       "saving": "خوندي کېږي...",
+      "rehire": "نوی قرارداد / بیا ګمارنه",
       "cancel": "لغوه کول",
       "close": "تړل",
       "back": "قراردادونو ته ستنېدل"
@@ -1119,14 +1120,15 @@
       "salaryPositive": "معاش باید له صفر څخه زیات وي.",
       "dateInvalid": "سمه نېټه ولیکئ.",
       "endDateBeforeStart": "د پای نېټه د پیل له نېټې مخکې نه شي کېدای.",
+      "contractStartDateNotReached": "دا قرارداد د پیل له نېټې مخکې نه شي فعالېدای.",
       "statusInvalid": "د قرارداد سم حالت وټاکئ.",
       "statusTransitionInvalid": "د قرارداد د حالت دا بدلون اجازه نه لري."
     }
   },
   "hrmStaff": {
     "delete": {
-      "title": "Delete Staff Member",
-      "description": "Delete {name}? This permanently removes the staff profile and linked login account. This action cannot be undone."
+      "title": "د کارکوونکي حذف",
+      "description": "ایا {name} حذف کړئ؟ دا کار د کارکوونکي پېژندپاڼه او تړلی د ننوتلو حساب د تل لپاره حذف کوي. دا عمل بېرته نه شي راګرځېدلی."
     },
     "stats": {
       "total": "ټول کارکوونکي",
@@ -1255,6 +1257,7 @@
       "noContractsTitle": "د قرارداد تاریخ ونه موندل شو",
       "noContracts": "له دې کارکوونکي سره د قرارداد تاریخ نشته.",
       "assignContract": "قرارداد ټاکل",
+      "rehire": "نوی قرارداد / بیا ګمارنه",
       "printContract": "قرارداد چاپول"
     },
     "messages": {

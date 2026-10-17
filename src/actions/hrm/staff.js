@@ -214,6 +214,7 @@ const assertStaffHasCurrentActiveContract = async (transaction, staffId, errorMe
     where: {
       staff_id: staffId,
       status: { is: { value: 'ACTIVE' } },
+      start_date: { lte: today },
       OR: [{ end_date: null }, { end_date: { gte: today } }]
     }
   })
@@ -234,6 +235,7 @@ const restoreStaffAccess = async (transaction, { staffId, userId }) => {
     where: {
       staff_id: staffId,
       status: { is: { value: 'ACTIVE' } },
+      start_date: { lte: today },
       OR: [{ end_date: null }, { end_date: { gte: today } }]
     }
   })

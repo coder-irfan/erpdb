@@ -69,6 +69,7 @@ const StaffDetailModal = ({
   detailPermissions,
   canDelete,
   onAssignContract,
+  onRehire,
   onDelete,
   onExited,
   onClose
@@ -185,8 +186,21 @@ const StaffDetailModal = ({
                 </div>
                 </div>
               </div>
-              {canDelete && (
-                <div className='flex shrink-0 items-start'>
+              {(canDelete || (staff.status === 'TERMINATED' && detailPermissions.assignContracts)) && (
+                <div className='flex shrink-0 flex-wrap items-start justify-end gap-2'>
+                  {staff.status === 'TERMINATED' && detailPermissions.assignContracts && (
+                    <Button
+                      size='small'
+                      color='primary'
+                      variant='tonal'
+                      startIcon={<i className='tabler-user-plus' />}
+                      onClick={() => onRehire?.(staff)}
+                      className='detail-dialog-action !min-h-9 !px-3 !py-1.5 text-xs sm:!min-h-10 sm:!px-4 sm:text-sm'
+                    >
+                      {dictionary.actions.rehire}
+                    </Button>
+                  )}
+                  {canDelete && (
                   <Button
                     size='small'
                     color='error'
@@ -197,6 +211,7 @@ const StaffDetailModal = ({
                   >
                     {dictionary.actions.delete || 'Delete'}
                   </Button>
+                  )}
                 </div>
               )}
             </div>

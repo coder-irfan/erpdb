@@ -993,6 +993,7 @@
       "create": "Create Contract",
       "saveChanges": "Save Changes",
       "saving": "Saving...",
+      "rehire": "New Contract / Rehire",
       "cancel": "Cancel",
       "close": "Close",
       "back": "Back to Contracts"
@@ -1119,6 +1120,7 @@
       "salaryPositive": "Salary must be greater than zero.",
       "dateInvalid": "Enter a valid date.",
       "endDateBeforeStart": "End date cannot be earlier than start date.",
+      "contractStartDateNotReached": "This contract cannot be active before its start date.",
       "statusInvalid": "Select a valid contract status.",
       "statusTransitionInvalid": "This contract status change is not allowed."
     }
@@ -1256,6 +1258,7 @@
       "noContractsTitle": "No Contract History Found",
       "noContracts": "No contract history is linked to this employee.",
       "assignContract": "Assign Contract",
+      "rehire": "New Contract / Rehire",
       "printContract": "Print Contract"
     },
     "messages": {
