@@ -39,7 +39,7 @@ const annualLeaveValue = (days, used, usedLabel) => (
   </>
 )
 
-const StaffContractDetailDialog = ({ contract, open, locale, dictionary, onClose, onEdit }) => {
+const StaffContractDetailDialog = ({ contract, open, locale, dictionary, onClose, onEdit, onViewRelated }) => {
   const [activeTab, setActiveTab] = useState('details')
 
   useEffect(() => {
@@ -56,6 +56,9 @@ const StaffContractDetailDialog = ({ contract, open, locale, dictionary, onClose
         : contract.remaining_days === 0
           ? dictionary.table.dueToday
           : dictionary.table.daysRemaining.replace('{count}', contract.remaining_days)
+
+  const relatedContract = contract.renewed_contract || contract.previous_contract
+  const relatedLabel = contract.renewed_contract ? dictionary.details.scheduledRenewal : dictionary.details.currentContract
 
   return (
     <Dialog
@@ -167,6 +170,41 @@ const StaffContractDetailDialog = ({ contract, open, locale, dictionary, onClose
                   />
                 </div>
               </section>
+
+              {relatedContract && (
+                <section className='rounded-2xl border border-primary/20 bg-primaryLighter/30 p-3.5 shadow-sm sm:p-5'>
+                  <Typography variant='subtitle1' className='font-semibold'>
+                    {dictionary.details.renewalTimeline}
+                  </Typography>
+                  <div className='mt-3 flex flex-col justify-between gap-3 sm:flex-row sm:items-center'>
+                    <div className='min-is-0'>
+                      <Typography variant='body2' color='text.secondary'>
+                        {relatedLabel}
+                      </Typography>
+                      <div className='mt-1 flex flex-wrap items-center gap-2'>
+                        <Typography className='font-semibold'>{relatedContract.contract_number}</Typography>
+                        <Chip
+                          size='small'
+                          variant='tonal'
+                          color={STATUS_COLORS[relatedContract.status.value] || 'default'}
+                          label={formatStatusLabel(
+                            relatedContract.status.value,
+                            dictionary.status[relatedContract.status.value] || relatedContract.status.label
+                          )}
+                        />
+                      </div>
+                      <Typography variant='body2' color='text.secondary' className='mt-1'>
+                        {formatDisplayDate(relatedContract.start_date, locale)} — {formatDisplayDate(relatedContract.end_date, locale)}
+                      </Typography>
+                    </div>
+                    {onViewRelated && (
+                      <Button size='small' variant='tonal' onClick={() => onViewRelated(relatedContract.id)}>
+                        {dictionary.actions.view}
+                      </Button>
+                    )}
+                  </div>
+                </section>
+              )}
             </div>
           ) : (
             <section className='overflow-hidden rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>

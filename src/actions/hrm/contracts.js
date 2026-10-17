@@ -221,7 +221,25 @@ const contractSelect = {
   contract_type: { select: { id: true, label: true, value: true, category: true, is_active: true } },
   template: { select: { id: true, label: true, value: true, description: true, is_active: true } },
   duration: { select: { id: true, label: true, value: true, description: true, duration_amount: true, duration_unit: true, is_active: true } },
-  status: { select: { id: true, label: true, value: true, color_code: true, is_active: true } }
+  status: { select: { id: true, label: true, value: true, color_code: true, is_active: true } },
+  previous_contract: {
+    select: {
+      id: true,
+      contract_number: true,
+      start_date: true,
+      end_date: true,
+      status: { select: { id: true, label: true, value: true, color_code: true, is_active: true } }
+    }
+  },
+  renewed_contract: {
+    select: {
+      id: true,
+      contract_number: true,
+      start_date: true,
+      end_date: true,
+      status: { select: { id: true, label: true, value: true, color_code: true, is_active: true } }
+    }
+  }
 }
 
 const getPaidLeaveDaysUsed = (leaves = [], contract) => {
@@ -241,6 +259,15 @@ const getPaidLeaveDaysUsed = (leaves = [], contract) => {
   )
 }
 
+const normalizeRelatedContract = contract =>
+  contract
+    ? {
+        ...contract,
+        start_date: contract.start_date.toISOString(),
+        end_date: contract.end_date?.toISOString() ?? null
+      }
+    : null
+
 const normalizeContract = contract => ({
   ...contract,
   lifecycle_classification:
@@ -253,6 +280,8 @@ const normalizeContract = contract => ({
           : 'ACTIVE_EMPLOYEE',
   start_date: contract.start_date.toISOString(),
   end_date: contract.end_date?.toISOString() ?? null,
+  previous_contract: normalizeRelatedContract(contract.previous_contract),
+  renewed_contract: normalizeRelatedContract(contract.renewed_contract),
   termination_date: contract.termination_date?.toISOString() ?? null,
   remaining_days: contract.end_date ? getRemainingDays(contract.end_date) : null,
   duration_label: formatDateRangeDuration(contract.start_date, contract.end_date),

@@ -1054,7 +1054,10 @@
     "details": {
       "title": "د قرارداد تفصیل",
       "documentSnapshot": "جوړ شوی قراردادي سند",
-      "noContent": "د قرارداد د سند منځپانګه نشته."
+      "noContent": "د قرارداد د سند منځپانګه نشته.",
+      "renewalTimeline": "د قرارداد مهالویش",
+      "currentContract": "اوسنی قرارداد",
+      "scheduledRenewal": "ټاکل شوی تمدید"
     },
     "termination": {
       "title": "د کارکوونکي قرارداد فسخ کول",

@@ -17,7 +17,7 @@ import Typography from '@mui/material/Typography'
 import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
-import { getStaffContracts, updateStaffContractStatus } from '@/actions/hrm/contracts'
+import { getStaffContractById, getStaffContracts, updateStaffContractStatus } from '@/actions/hrm/contracts'
 import UserAvatar from '@/components/common/UserAvatar'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
@@ -51,6 +51,8 @@ const STATUS_COLORS = {
   TERMINATED: 'error',
   CANCELLED: 'secondary'
 }
+
+const CONTRACT_DISPLAY_ORDER = { ACTIVE: 0, DRAFT: 1, EXPIRED: 2, TERMINATED: 3, CANCELLED: 4 }
 
 const formatDate = (value, locale) => (value ? formatDisplayDate(value, locale) : EMPTY_TABLE_CELL)
 
@@ -106,6 +108,19 @@ const StaffContractsView = ({
 
   const currencyCode = formOptions.setup.currency_code || 'AFN'
   const filterContractTypes = useMemo(() => formOptions.contractTypes || [], [formOptions.contractTypes])
+
+  const displayedContracts = useMemo(
+    () =>
+      [...contracts].sort((first, second) => {
+        const statusDifference =
+          (CONTRACT_DISPLAY_ORDER[first.status.value] ?? 99) - (CONTRACT_DISPLAY_ORDER[second.status.value] ?? 99)
+
+        if (statusDifference) return statusDifference
+
+        return new Date(second.start_date) - new Date(first.start_date)
+      }),
+    [contracts]
+  )
 
   const activeContractStatusId = useMemo(
     () => formOptions.statuses.find(status => status.value === 'ACTIVE')?.id || '',
@@ -246,6 +261,25 @@ const StaffContractsView = ({
     setRehireContract(null)
     setRenewalContract(contract)
     setDrawerOpen(true)
+  }
+
+  const openRelatedContract = async contractId => {
+    const loadedContract = contracts.find(contract => contract.id === contractId)
+
+    if (loadedContract) {
+      setViewingContract(loadedContract)
+
+      return
+    }
+
+    try {
+      const result = await getStaffContractById(contractId, { locale })
+
+      if (result.success) setViewingContract(result.data.contract)
+      else toast.error(result.error)
+    } catch {
+      toast.error(dictionary.messages.loadFailed)
+    }
   }
 
   const closeDrawer = () => {
@@ -455,7 +489,7 @@ const StaffContractsView = ({
         </CardContent>
         {initialError && <Alert severity='error'>{initialError}</Alert>}
         <ResponsiveDataTable
-          mobileRows={contracts}
+          mobileRows={displayedContracts}
           loading={loading}
           getMobileRowId={contract => contract.id}
           renderMobilePrimary={contract => (
@@ -543,7 +577,7 @@ const StaffContractsView = ({
                     onAction={canWrite ? openCreate : undefined}
                   />
                 ) : (
-                  contracts.map(contract => (
+                  displayedContracts.map(contract => (
                     <tr key={contract.id}>
                       <td className='cursor-pointer' onClick={() => setViewingContract(contract)}>
                         <div className='flex min-is-[170px] items-center gap-3'>
@@ -638,6 +672,7 @@ const StaffContractsView = ({
         dictionary={{ ...dictionary, currencyCode }}
         onClose={() => setViewingContract(null)}
         onEdit={canWrite ? openEdit : undefined}
+        onViewRelated={openRelatedContract}
       />
       <ContractPrintModal
         open={Boolean(printingContract)}
