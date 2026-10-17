@@ -97,6 +97,7 @@ const StaffContractsView = ({
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [editingContract, setEditingContract] = useState(null)
   const [rehireContract, setRehireContract] = useState(null)
+  const [renewalContract, setRenewalContract] = useState(null)
   const [viewingContract, setViewingContract] = useState(null)
   const [printingContract, setPrintingContract] = useState(null)
   const [terminationTarget, setTerminationTarget] = useState(null)
@@ -112,31 +113,40 @@ const StaffContractsView = ({
   )
 
   const drawerFormOptions = useMemo(() => {
-    if (!rehireContract?.staff) return formOptions
+    const sourceContract = rehireContract || renewalContract
+
+    if (!sourceContract?.staff) return formOptions
 
     return {
       ...formOptions,
-      staff: [...(formOptions.staff || []).filter(item => item.id !== rehireContract.staff.id), rehireContract.staff]
+      staff: [...(formOptions.staff || []).filter(item => item.id !== sourceContract.staff.id), sourceContract.staff]
     }
-  }, [formOptions, rehireContract])
+  }, [formOptions, rehireContract, renewalContract])
 
-  const rehireInitialValues = useMemo(() => {
-    if (!rehireContract) return null
+  const newContractInitialValues = useMemo(() => {
+    const sourceContract = rehireContract || renewalContract
+
+    if (!sourceContract) return null
+
+    const renewalStartDate = renewalContract ? new Date(renewalContract.end_date) : new Date()
+
+    if (renewalContract) renewalStartDate.setUTCDate(renewalStartDate.getUTCDate() + 1)
 
     return {
-      staff_id: rehireContract.staff_id,
-      contract_type_id: rehireContract.contract_type_id,
-      template_id: rehireContract.template_id,
-      contract_duration: rehireContract.duration_id,
-      legal_clause_ids: rehireContract.legal_clause_ids || [],
-      start_date: new Date().toISOString().slice(0, 10),
+      ...(renewalContract && { previous_contract_id: renewalContract.id }),
+      staff_id: sourceContract.staff_id,
+      contract_type_id: sourceContract.contract_type_id,
+      template_id: sourceContract.template_id,
+      contract_duration: sourceContract.duration_id,
+      legal_clause_ids: sourceContract.legal_clause_ids || [],
+      start_date: renewalStartDate.toISOString().slice(0, 10),
       end_date: '',
       status_id: activeContractStatusId,
-      probation_days: rehireContract.probation_days,
-      notice_period_days: rehireContract.notice_period_days,
-      annual_leave_days: rehireContract.annual_leave_days
+      probation_days: sourceContract.probation_days,
+      notice_period_days: sourceContract.notice_period_days,
+      annual_leave_days: sourceContract.annual_leave_days
     }
-  }, [activeContractStatusId, rehireContract])
+  }, [activeContractStatusId, rehireContract, renewalContract])
 
   const renderContractPeriod = contract => (
     <Tooltip title={getPeriodTooltip(contract, dictionary.table)} arrow placement='top'>
@@ -210,12 +220,14 @@ const StaffContractsView = ({
     setPage(0)
     setEditingContract(null)
     setRehireContract(null)
+    setRenewalContract(null)
     setDrawerOpen(true)
   }
 
   const openEdit = contract => {
     setViewingContract(null)
     setRehireContract(null)
+    setRenewalContract(null)
     setEditingContract(contract)
     setDrawerOpen(true)
   }
@@ -223,7 +235,16 @@ const StaffContractsView = ({
   const openRehire = contract => {
     setViewingContract(null)
     setEditingContract(null)
+    setRenewalContract(null)
     setRehireContract(contract)
+    setDrawerOpen(true)
+  }
+
+  const openRenewal = contract => {
+    setViewingContract(null)
+    setEditingContract(null)
+    setRehireContract(null)
+    setRenewalContract(contract)
     setDrawerOpen(true)
   }
 
@@ -231,6 +252,7 @@ const StaffContractsView = ({
     setDrawerOpen(false)
     setEditingContract(null)
     setRehireContract(null)
+    setRenewalContract(null)
   }
 
   const handleSaved = contract => {
@@ -300,6 +322,19 @@ const StaffContractsView = ({
           icon: 'tabler-printer',
           onClick: () => setPrintingContract(contract)
         },
+        canWrite &&
+          ['ACTIVE', 'EXPIRED'].includes(contract.status.value) &&
+          contract.end_date && {
+            label: dictionary.actions.renewContract,
+            icon: 'tabler-refresh',
+            onClick: () => openRenewal(contract)
+          },
+        canWrite &&
+          contract.status.value === 'TERMINATED' && {
+            label: dictionary.actions.rehire,
+            icon: 'tabler-user-plus',
+            onClick: () => openRehire(contract)
+          },
         canWrite && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => openEdit(contract) }
       ]}
       statusOptions={
@@ -591,10 +626,8 @@ const StaffContractsView = ({
           }
         }}
         contractContext='HRM'
-        initialValues={rehireInitialValues}
-        drawerTitle={rehireContract ? dictionary.actions.rehire : null}
-        rehireLabel={dictionary.actions.rehire}
-        onRehire={editingContract?.status?.value === 'TERMINATED' ? openRehire : undefined}
+        initialValues={newContractInitialValues}
+        drawerTitle={rehireContract ? dictionary.actions.rehire : renewalContract ? dictionary.actions.renewContract : null}
         onClose={closeDrawer}
         onSaved={handleSaved}
       />

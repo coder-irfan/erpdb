@@ -993,6 +993,7 @@
       "create": "Create Contract",
       "saveChanges": "Save Changes",
       "saving": "Saving...",
+      "renewContract": "Renew Contract",
       "rehire": "New Contract / Rehire",
       "cancel": "Cancel",
       "close": "Close",
