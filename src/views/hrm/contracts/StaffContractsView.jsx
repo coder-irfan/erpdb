@@ -52,8 +52,6 @@ const STATUS_COLORS = {
   CANCELLED: 'secondary'
 }
 
-const CONTRACT_DISPLAY_ORDER = { ACTIVE: 0, DRAFT: 1, EXPIRED: 2, TERMINATED: 3, CANCELLED: 4 }
-
 const formatDate = (value, locale) => (value ? formatDisplayDate(value, locale) : EMPTY_TABLE_CELL)
 
 const getPeriodTooltip = (contract, labels) => {
@@ -108,19 +106,6 @@ const StaffContractsView = ({
 
   const currencyCode = formOptions.setup.currency_code || 'AFN'
   const filterContractTypes = useMemo(() => formOptions.contractTypes || [], [formOptions.contractTypes])
-
-  const displayedContracts = useMemo(
-    () =>
-      [...contracts].sort((first, second) => {
-        const statusDifference =
-          (CONTRACT_DISPLAY_ORDER[first.status.value] ?? 99) - (CONTRACT_DISPLAY_ORDER[second.status.value] ?? 99)
-
-        if (statusDifference) return statusDifference
-
-        return new Date(second.start_date) - new Date(first.start_date)
-      }),
-    [contracts]
-  )
 
   const activeContractStatusId = useMemo(
     () => formOptions.statuses.find(status => status.value === 'ACTIVE')?.id || '',
@@ -489,7 +474,7 @@ const StaffContractsView = ({
         </CardContent>
         {initialError && <Alert severity='error'>{initialError}</Alert>}
         <ResponsiveDataTable
-          mobileRows={displayedContracts}
+          mobileRows={contracts}
           loading={loading}
           getMobileRowId={contract => contract.id}
           renderMobilePrimary={contract => (
@@ -577,7 +562,7 @@ const StaffContractsView = ({
                     onAction={canWrite ? openCreate : undefined}
                   />
                 ) : (
-                  displayedContracts.map(contract => (
+                  contracts.map(contract => (
                     <tr key={contract.id}>
                       <td className='cursor-pointer' onClick={() => setViewingContract(contract)}>
                         <div className='flex min-is-[170px] items-center gap-3'>

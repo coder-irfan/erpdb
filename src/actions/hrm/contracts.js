@@ -712,7 +712,7 @@ export const getStaffContracts = async (payload = {}) => {
         prisma.hrmstaffcontract.findMany({
           where,
           select: contractSelect,
-          orderBy: { created_at: 'desc' },
+          orderBy: [{ status: { value: 'asc' } }, { start_date: 'desc' }, { created_at: 'desc' }],
           skip: (page - 1) * limit,
           take: limit
         }),
