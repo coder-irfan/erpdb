@@ -46,7 +46,7 @@ const EMPTY_DATA = {
 }
 
 const localeMap = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
-const STATUS_COLORS = { APPROVED: 'success', REJECTED: 'error', PENDING: 'warning', EXPIRED: 'secondary' }
+const STATUS_COLORS = { APPROVED: 'success', REJECTED: 'error', PENDING: 'warning', EXPIRED: 'secondary', CANCELLED: 'error' }
 
 const formatDate = (value, locale) =>
   new Intl.DateTimeFormat(localeMap[locale] || 'en-US', { dateStyle: 'medium', timeZone: 'UTC' }).format(
