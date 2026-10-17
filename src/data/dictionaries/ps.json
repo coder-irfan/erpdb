@@ -834,6 +834,8 @@
       "actions": "کړنې",
       "emptyTitle": "د حاضرۍ ریکارډ نشته",
       "emptyDescription": "د یوه فعال کارکوونکي حاضري ثبت کړئ.",
+      "fridayLockedTitle": "د جمعې حاضرۍ بنده ده",
+      "fridayLockedDescription": "جمعه غیرکاري ورځ ده او حاضري نه شي ثبتېدای.",
       "rowsPerPage": "په پاڼه کې کتارونه:",
       "of": "له"
     },

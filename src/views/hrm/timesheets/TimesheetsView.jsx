@@ -162,6 +162,11 @@ const TimesheetsView = ({
   }
 
   const attendanceBlocked = loading || effectiveGuard.blocked
+  const fridayAttendanceLocked = data.guard?.nonWorkingReason === 'FRIDAY'
+  const emptyStateTitle = fridayAttendanceLocked ? dictionary.table.fridayLockedTitle : dictionary.table.emptyTitle
+  const emptyStateDescription = fridayAttendanceLocked
+    ? dictionary.table.fridayLockedDescription
+    : dictionary.table.emptyDescription
 
   const renderCheckIn = record => {
     const value = formatTableCellValue(record.check_in_time)
@@ -545,9 +550,9 @@ const TimesheetsView = ({
             }
           ]}
           emptyState={{
-            icon: 'tabler-calendar-time',
-            title: dictionary.table.emptyTitle,
-            description: dictionary.table.emptyDescription,
+            icon: fridayAttendanceLocked ? 'tabler-calendar-off' : 'tabler-calendar-time',
+            title: emptyStateTitle,
+            description: emptyStateDescription,
             actionLabel:
               canBulkUpdate && !attendanceBlocked && data.attendanceStaff.length > 0
                 ? dictionary.actions.mark
@@ -574,9 +579,9 @@ const TimesheetsView = ({
                 ) : data.records.length === 0 ? (
                   <TableEmptyStateRow
                     colSpan={6}
-                    icon='tabler-calendar-time'
-                    title={dictionary.table.emptyTitle}
-                    description={dictionary.table.emptyDescription}
+                    icon={fridayAttendanceLocked ? 'tabler-calendar-off' : 'tabler-calendar-time'}
+                    title={emptyStateTitle}
+                    description={emptyStateDescription}
                     actionLabel={
                       canBulkUpdate && !attendanceBlocked && data.attendanceStaff.length > 0
                         ? dictionary.actions.mark

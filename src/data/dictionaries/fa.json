@@ -834,6 +834,8 @@
       "actions": "عملیات",
       "emptyTitle": "سابقه حاضری یافت نشد",
       "emptyDescription": "با ثبت حاضری یک کارمند فعال آغاز کنید.",
+      "fridayLockedTitle": "حاضری روز جمعه قفل است",
+      "fridayLockedDescription": "جمعه روز غیرکاری است و ثبت حاضری امکان ندارد.",
       "rowsPerPage": "تعداد سطر در صفحه:",
       "of": "از"
     },

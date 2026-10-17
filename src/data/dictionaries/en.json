@@ -834,6 +834,8 @@
       "actions": "Actions",
       "emptyTitle": "No Attendance Records Found",
       "emptyDescription": "Start by marking attendance for an active staff member.",
+      "fridayLockedTitle": "Attendance Is Locked on Friday",
+      "fridayLockedDescription": "Friday is a non-working day. Attendance cannot be marked.",
       "rowsPerPage": "Rows per page:",
       "of": "of"
     },
