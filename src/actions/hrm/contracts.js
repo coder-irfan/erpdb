@@ -1137,6 +1137,8 @@ export const updateStaffContract = async (id, payload = {}) => {
         template_id: true,
         duration_id: true,
         status_id: true,
+        termination_date: true,
+        termination_reason: true,
         status: { select: { value: true } }
       }
     })
@@ -1180,10 +1182,25 @@ export const updateStaffContract = async (id, payload = {}) => {
       ...validation.output,
       end_date:
         calculateContractEndDate(validation.output.start_date, relations.duration) || validation.output.end_date,
+      termination_date: validation.output.termination_date || existing.termination_date,
+      termination_reason: validation.output.termination_reason || existing.termination_reason,
       position_title: relations.staff.position,
       base_salary: relations.staff.salary,
       currency: relations.staff.salary_currency,
       exchange_rate: relations.staff.salary_exchange_rate
+    }
+
+    if (
+      existing.status.value === 'TERMINATED' &&
+      (existing.duration_id !== (validation.output.contract_duration || null) ||
+        (existing.end_date ? toDate(existing.end_date).getTime() : null) !==
+          (values.end_date ? toDate(values.end_date).getTime() : null))
+    ) {
+      return {
+        success: false,
+        code: 'TERMINATED_TERMS_LOCKED',
+        error: context.translations.messages.terminatedTermsLocked
+      }
     }
 
     const effects = lifecycleData({

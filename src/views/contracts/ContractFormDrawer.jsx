@@ -4,6 +4,7 @@ import { useEffect, useMemo } from 'react'
 
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import Button from '@mui/material/Button'
+import Alert from '@mui/material/Alert'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import IconButton from '@mui/material/IconButton'
 import MenuItem from '@mui/material/MenuItem'
@@ -152,6 +153,7 @@ const ContractFormDrawer = ({
 
   const durations = useMemo(() => configuredDurations || [], [configuredDurations])
   const selectedStatus = statusOptions.find(option => option.id === statusId)
+  const isTerminatedHrmContract = targetCategory === 'HRM' && contract?.status?.value === 'TERMINATED'
 
   const selectedStaff = useMemo(
     () =>
@@ -293,14 +295,14 @@ const ContractFormDrawer = ({
     )
   }
 
-  const selectField = (name, label, options) => (
+  const selectField = (name, label, options, { disabled = false } = {}) => (
     <Controller
       name={name}
       control={control}
       render={({ field }) =>
         SEARCHABLE_SELECT_FIELDS.has(name) ? (
           <SearchableSelect
-            disabled={isSubmitting}
+            disabled={isSubmitting || disabled}
             error={Boolean(errors[name])}
             getOptionDisabled={option => Boolean(option.disabled)}
             getOptionLabel={option => option.label}
@@ -319,6 +321,7 @@ const ContractFormDrawer = ({
           <CustomTextField
             {...field}
             select
+            disabled={isSubmitting || disabled}
             value={field.value || ''}
             label={label}
             required={
@@ -430,8 +433,13 @@ const ContractFormDrawer = ({
                   (formOptions.staff || []).map(person => ({ ...person, label: person.full_name }))
                 )}
                 {selectField('contract_type_id', dictionary.fields.contractType, typeOptions)}
-                {selectField('status_id', dictionary.fields.status, statusOptions)}
+                {selectField('status_id', dictionary.fields.status, statusOptions, { disabled: isTerminatedHrmContract })}
               </div>
+              {isTerminatedHrmContract && (
+                <Alert severity='info' className='col-span-12'>
+                  {dictionary.messages.terminatedTermsLocked}
+                </Alert>
+              )}
               {selectedStaff && (
                 <div className='col-span-12 w-full grid grid-cols-12 gap-3 rounded border border-primary/20 bg-primaryLighter p-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
                   <div>
@@ -466,11 +474,13 @@ const ContractFormDrawer = ({
                   durationId={durationId}
                   durationOptions={durations}
                   locale={locale}
+                  disabled={isTerminatedHrmContract || isSubmitting}
                   onDurationChange={value => setValue('contract_duration', value, { shouldDirty: true })}
                   onEndDateChange={value => setValue('end_date', value, { shouldDirty: true, shouldValidate: true })}
                 />
                 {field('end_date', dictionary.fields.endDate, {
                   type: 'date',
+                  disabled: isTerminatedHrmContract || isSubmitting,
                   slotProps: { inputLabel: { shrink: true } }
                 })}
               </div>
@@ -725,8 +735,7 @@ const ContractFormDrawer = ({
                 slotProps: { inputLabel: { shrink: true } }
               })}
               {field('termination_reason', dictionary.fields.terminationReason, {
-                multiline: true,
-                minRows: 3
+                inputProps: { maxLength: 2000 }
               })}
             </div>
           )}

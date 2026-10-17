@@ -14,6 +14,7 @@ const DateDurationHelper = ({
   durationOptions = [],
   locale = 'en',
   labels,
+  disabled = false,
   onDurationChange,
   onEndDateChange
 }) => {
@@ -57,7 +58,7 @@ const DateDurationHelper = ({
       fullWidth
       label={labels.title}
       value={durationId || ''}
-      disabled={!startDate}
+      disabled={disabled || !startDate}
       onChange={selectDuration}
     >
       <MenuItem value=''>{labels.manualEndDate}</MenuItem>

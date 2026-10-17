@@ -112,6 +112,10 @@ const HrmReportsView = ({
   const [payrollPdfGeneratedAt, setPayrollPdfGeneratedAt] = useState(null)
   const requestIdRef = useRef(0)
   const { formatCurrency } = useCurrency()
+  const activeContractStatusId = useMemo(
+    () => (contractFormOptions.options?.CONTRACT_STATUS || []).find(status => status.value === 'ACTIVE')?.id || '',
+    [contractFormOptions.options?.CONTRACT_STATUS]
+  )
 
   const formatDate = useCallback(
     value =>
@@ -321,10 +325,46 @@ const HrmReportsView = ({
       contract_duration: row.duration_id,
       start_date: toInputDate(nextStart),
       end_date: '',
-      status_id: '',
+      status_id: activeContractStatusId,
       probation_days: row.probation_days,
       notice_period_days: row.notice_period_days
     })
+  }
+
+  const openRehire = async row => {
+    setRenewalLoading(true)
+
+    try {
+      const result = await getStaffById(row.staff_id, { locale })
+
+      if (!result.success) {
+        toast.error(result.error || dictionary.messages.loadFailed)
+
+        return
+      }
+
+      const staff = result.data
+
+      setRenewalFormOptions(current => ({
+        ...current,
+        staff: [...current.staff.filter(item => item.id !== staff.id), staff]
+      }))
+      setRenewalValues({
+        staff_id: row.staff_id,
+        contract_type_id: row.contract_type_id,
+        template_id: row.template_id,
+        contract_duration: row.duration_id,
+        start_date: toInputDate(new Date()),
+        end_date: '',
+        status_id: activeContractStatusId,
+        probation_days: row.probation_days,
+        notice_period_days: row.notice_period_days
+      })
+    } catch {
+      toast.error(dictionary.messages.loadFailed)
+    } finally {
+      setRenewalLoading(false)
+    }
   }
 
   const archiveStaff = async () => {
@@ -582,10 +622,12 @@ const HrmReportsView = ({
     if (!canManageContracts && !canArchiveStaff) return null
 
     const alreadyArchived = ['INACTIVE', 'TERMINATED'].includes(row.staff_status)
+    const canRenew = ['ACTIVE', 'EXPIRED'].includes(row.status)
+    const canRehire = row.status === 'TERMINATED'
 
     return (
       <div className='flex flex-wrap justify-end gap-1' data-row-action>
-        {canManageContracts && (
+        {canManageContracts && canRenew && (
           <Button
             size='small'
             variant='tonal'
@@ -594,6 +636,17 @@ const HrmReportsView = ({
             onClick={() => openRenewal(row)}
           >
             {dictionary.actions.renewContract}
+          </Button>
+        )}
+        {canManageContracts && canRehire && (
+          <Button
+            size='small'
+            variant='tonal'
+            disabled={renewalLoading}
+            startIcon={<i className='tabler-user-plus' />}
+            onClick={() => openRehire(row)}
+          >
+            {dictionary.actions.rehire}
           </Button>
         )}
         {canArchiveStaff && (
@@ -1206,7 +1259,7 @@ const HrmReportsView = ({
         open={Boolean(renewalValues)}
         contract={null}
         initialValues={renewalValues}
-        drawerTitle={dictionary.actions.renewContract}
+        drawerTitle={renewalValues?.previous_contract_id ? dictionary.actions.renewContract : dictionary.actions.rehire}
         formOptions={renewalFormOptions}
         locale={locale}
         dictionary={contractDictionary}

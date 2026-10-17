@@ -1045,7 +1045,7 @@
       "selectStatus": "Select contract status"
     },
     "durationHelper": {
-      "title": "Renewal Term",
+      "title": "Contract Term",
       "manualEndDate": "Manual end date",
       "invalidDuration": "invalid - use manual end date"
     },
@@ -1107,6 +1107,7 @@
       "statusNotFound": "The selected contract status could not be found.",
       "numberConflict": "A contract-number conflict occurred. Please submit again.",
       "operationFailed": "The operation could not be completed. Please try again.",
+      "terminatedTermsLocked": "Term and end date are locked after termination.",
       "unauthenticated": "Sign in to access staff contracts.",
       "forbidden": "You do not have permission to access staff contracts."
     },
@@ -2206,6 +2207,7 @@
       "exportCsv": "Export CSV",
       "print": "Print Report",
       "renewContract": "Renew Contract",
+      "rehire": "New Contract / Rehire",
       "archiveStaff": "Archive Staff",
       "cancel": "Cancel",
       "confirmArchive": "Confirm Archive"

@@ -574,8 +574,6 @@ const StaffContractsView = ({
             className='form-field-pair'
           />
           <CustomTextField
-            multiline
-            minRows={3}
             label={dictionary.fields.terminationReason}
             value={terminationReason}
             onChange={event => setTerminationReason(event.target.value)}
