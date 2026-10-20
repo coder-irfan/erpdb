@@ -185,12 +185,17 @@ const ContractsView = ({
     loadOptions()
   }
 
-  const performStatusChange = async (contract, statusId, reason = '') => {
+  const performStatusChange = async (contract, statusId, reason = '', effectiveDate = '') => {
     if (statusId === contract.status_id) return
     setStatusUpdating(contract.id)
 
     try {
-      const result = await updateContractStatus(contract.id, statusId, { locale, reason, scope })
+      const result = await updateContractStatus(contract.id, statusId, {
+        locale,
+        reason,
+        effective_date: effectiveDate,
+        scope
+      })
 
       if (!result.success) {
         toast.error(result.error || dictionary.messages.operationFailed)
@@ -520,9 +525,12 @@ const ContractsView = ({
         open={Boolean(terminationTarget)}
         contract={terminationTarget?.contract}
         dictionary={dictionary}
+        locale={locale}
         loading={Boolean(terminationTarget && statusUpdating === terminationTarget.contract.id)}
         onClose={() => setTerminationTarget(null)}
-        onConfirm={reason => performStatusChange(terminationTarget.contract, terminationTarget.statusId, reason)}
+        onConfirm={(reason, effectiveDate) =>
+          performStatusChange(terminationTarget.contract, terminationTarget.statusId, reason, effectiveDate)
+        }
       />
       <ContractReportPrintModal
         open={reportOpen}

@@ -2296,9 +2296,9 @@
         "icon": "tabler-calendar-stats"
       },
       "leaves": {
-        "label": "? ????? ??????",
-        "tableTitle": "?? ????? ???? ?? ? ????? ??????",
-        "description": "?? ????? ???? ?? ??? ??? ????? ??? ?? ?????? ?????.",
+        "label": "د رخصتۍ کارول",
+        "tableTitle": "په ټاکل شوې موده کې د رخصتۍ کارول",
+        "description": "په ټاکل شوې نېټه کې ثبت شوې منظورې او پاتې رخصتۍ.",
         "icon": "tabler-calendar-off"
       },
       "contracts": {
@@ -2328,18 +2328,18 @@
       "renewContract": "قرارداد نوي کړئ",
       "rehire": "نوی قرارداد / بیا ګمارنه",
       "archiveStaff": "کارکوونکی آرشیف کړئ",
-      "terminate": "???? ?????",
+      "terminate": "دنده پای ته رسول",
       "cancel": "لغوه",
       "confirmArchive": "آرشیف تایید کړئ",
-      "confirmTerminate": "? ???? ????? ????? ???"
+      "confirmTerminate": "د دندې پای تایید"
     },
     "kpis": {
       "baseSalary": "ټول بنسټیز معاش",
       "allowances": "ټولې امتیازې",
       "deductions": "ټولې کسرونې",
       "netPayout": "ټوله خالصه تادیه",
-      "paidCash": "????? ??? ???? ????",
-      "pendingLiability": "? ???? ???? ???????",
+      "paidCash": "تادیه شوې نغدې پیسې",
+      "pendingLiability": "د معاش پاتې مسؤولیت",
       "workingDays": "کاري ورځې",
       "presenceRate": "د حاضرۍ کچه",
       "hoursLogged": "ثبت شوي ساعتونه",
@@ -2352,13 +2352,13 @@
       "expiring30": "په ۳۰ ورځو کې پای",
       "expiring90": "په ۳۱–۹۰ ورځو کې پای",
       "expiredInRange": "په موده کې پای ته رسېدلي",
-      "endingInSelectedRange": "?? ????? ???? ?? ??? ?? ?????"
+      "endingInSelectedRange": "په ټاکل شوې موده کې پای ته رسېدل"
     },
     "chart": {
       "title": "د {report} بهیر",
       "netPayout": "خالصه تادیه",
-      "paidCash": "????? ??? ???? ????",
-      "pendingLiability": "? ???? ???? ???????",
+      "paidCash": "تادیه شوې نغدې پیسې",
+      "pendingLiability": "د معاش پاتې مسؤولیت",
       "deductions": "کسرونې",
       "approvedDays": "منظورې ورځې",
       "expirations": "پای نېټې",
@@ -2410,9 +2410,9 @@
       "daysOverdue": "{count} ورځې له مودې تېرې",
       "daysRemaining": "{count} ورځې پاتې",
       "archiveConfirmation": "ایا {name} آرشیف شي؟ دا به تړلی کارن حساب غیرفعال او فعالې ناستې حذف کړي، فعال قراردادونه پای ته ورسوي او پاتې رخصتۍ غوښتنې رد کړي.",
-      "terminateConfirmation": "? {name} ???? ???? ???? ?? ?? ???? ???? ???? ??? ???? ???? ????? ???? ???? ???? ?????????? ??? ???? ? ????? ?????? ?????? ?? ??? ?? ????? ???? ??? ???.",
-      "effectiveDate": "? ??? ???? ????",
-      "terminationReason": "? ???? ?????? ????",
+      "terminateConfirmation": "ایا غواړئ چې د {name} دنده پای ته ورسوئ؟ د اغېز موده او دلیل ثبتېږي او د تنظیماتو سابقه به محفوظه پاتې شي.",
+      "effectiveDate": "د اغېزمنې نېټه",
+      "terminationReason": "د دندې پای دلیل",
       "archiveDisabledReason": "کارکوونکی لا دمخه غیرفعال یا دنده یې پای ته رسېدلې ده."
     },
     "pagination": {
@@ -2433,19 +2433,19 @@
       "confidentiality": "محرمانه او ځانګړی",
       "page": "پاڼه",
       "of": "له",
-      "taxId": "جواز / مالیاتي شمېره"
-    },
-    "pdf": {
-      "totalRecords": "ټول ریکارډونه",
-      "totalStaff": "ټول کارکوونکي",
-      "total": "ټول",
-      "close": "بندول",
-      "downloadPdf": "PDF ډاونلوډ",
-      "preparingPdf": "PDF چمتو کېږي…",
-      "signatureDate": "لاسلیک / نېټه",
-      "preparedByHrAdmin": "چمتو کوونکی (د بشري سرچینو اډمن)",
-      "reviewedByHrManager": "بیاکتل شوی (د بشري سرچینو مدیر)",
-      "approvedByManagement": "تایید شوی (مدیریت / مجاز لاسلیکوونکی)"
+      "taxId": "جواز / مالیاتي شمېره",
+      "pdf": {
+        "totalRecords": "ټول ریکارډونه",
+        "totalStaff": "ټول کارکوونکي",
+        "total": "ټول",
+        "close": "بندول",
+        "downloadPdf": "PDF ډاونلوډ",
+        "preparingPdf": "PDF چمتو کېږي…",
+        "signatureDate": "لاسلیک / نېټه",
+        "preparedByHrAdmin": "چمتو کوونکی (د بشري سرچینو اډمن)",
+        "reviewedByHrManager": "بیاکتل شوی (د بشري سرچینو مدیر)",
+        "approvedByManagement": "تایید شوی (مدیریت / مجاز لاسلیکوونکی)"
+      }
     },
     "messages": {
       "csvReady": "د CSV راپور په بریالیتوب ډاونلوډ شو.",
@@ -2457,7 +2457,7 @@
       "dateRangeTooLarge": "ټاکل شوې نېټې موده ډېره لویه ده.",
       "staffNotFound": "ټاکل شوی کارکوونکی ونه موندل شو.",
       "staffArchived": "کارکوونکی په بریالیتوب آرشیف شو.",
-      "staffTerminated": "? ????????? ???? ?? ????????? ???? ???.",
+      "staffTerminated": "د کارکوونکي دنده په بریالیتوب پای ته ورسېده.",
       "actionFailed": "غوښتل شوی د بشري سرچینو عمل بشپړ نه شو."
     }
   },
@@ -3408,7 +3408,8 @@
       "DRAFT": "مسوده",
       "ACTIVE": "فعال",
       "EXPIRED": "پای ته رسېدلی",
-      "TERMINATED": "ختم شوی"
+      "TERMINATED": "ختم شوی",
+      "CANCELLED": "لغوه شوی"
     },
     "filters": {
       "search": "لټون",
@@ -3519,7 +3520,8 @@
       "internalOwnerContact": "د مسئول اړیکه",
       "contractAmount": "اندازه",
       "terminationDate": "د فسخ نېټه",
-      "terminationReason": "د فسخ دلیل"
+      "terminationReason": "د فسخ دلیل",
+      "terminationEffectiveDate": "د فسخ اغېزمنه نېټه"
     },
     "placeholders": {
       "client": "پېرودونکی ولټوئ او وټاکئ",
@@ -3622,7 +3624,9 @@
       "forbidden": "د قراردادونو د ادارې اجازه نه لرئ.",
       "auditComplete": "د پای نېټې کتنه بشپړه شوه.",
       "auditFailed": "د پای نېټې کتنه بشپړه نه شوه.",
-      "auditResult": "کتنه بشپړه شوه: {sent} لېږل، {skipped} پرېښودل، {failed} ناکام."
+      "auditResult": "کتنه بشپړه شوه: {sent} لېږل، {skipped} پرېښودل، {failed} ناکام.",
+      "deleteNotAllowed": "یوازې نه‌صادر شوی مسوده قرارداد چې عملیاتي سابقه نه لري حذف کېدای شي.",
+      "pdfPreviewFailed": "د قرارداد مخکتنه جوړه نه شوه. د نښان یا سرلیک انځور وګورئ او بیا هڅه وکړئ."
     },
     "validation": {
       "required": "دا برخه اړینه ده.",
@@ -3639,7 +3643,12 @@
       "contractOverlap": "دا کارکوونکی له مخکې فعال قرارداد لري.",
       "contractAlreadyRenewed": "دا قرارداد لا دمخه نوی شوی دی.",
       "terminationReasonRequired": "د قرارداد له ختمولو مخکې دلیل ولیکئ.",
-      "activeClientRequired": "د نوي قرارداد لپاره فعال پېرودونکی وټاکئ."
+      "activeClientRequired": "د نوي قرارداد لپاره فعال پېرودونکی وټاکئ.",
+      "newContractMustBeDraft": "نوی قرارداد باید لومړی د مسودې په توګه جوړ شي.",
+      "statusChangeRequiresAction": "د وضعیت د بدلولو لپاره د وضعیت بدلون اقدام وکاروئ.",
+      "invalidStatusTransition": "د قرارداد لپاره دا د وضعیت لېږد اجازه نه لري.",
+      "terminationEffectiveDateInvalid": "د فسخ اغېزمنه نېټه د قرارداد د پیل او نن ترمنځ وټاکئ.",
+      "contractNotYetExpired": "دا قرارداد د پای نېټې له رارسېدو مخکې منقضي نشي نښه کېدای."
     }
   },
   "contractWorkspace": {

@@ -93,10 +93,15 @@ const ExpiringContractsView = ({
     setDetailRefresh(value => value + 1)
   }
 
-  const performStatusChange = async (contract, statusId, reason = '') => {
+  const performStatusChange = async (contract, statusId, reason = '', effectiveDate = '') => {
     if (statusId === contract.status_id) return
     setStatusUpdating(contract.id)
-    const result = await updateContractStatus(contract.id, statusId, { locale, reason, scope: 'CUSTOMER' })
+    const result = await updateContractStatus(contract.id, statusId, {
+      locale,
+      reason,
+      effective_date: effectiveDate,
+      scope: 'CUSTOMER'
+    })
 
     setStatusUpdating(null)
     if (!result.success) return toast.error(result.error || dictionary.messages.operationFailed)
@@ -147,7 +152,7 @@ const ExpiringContractsView = ({
       </Card>
       <ContractDetailModal open={Boolean(detailId)} contractId={detailId} locale={locale} baseCurrency={data.baseCurrency} dictionary={dictionary} canUpdate={false} deliverableLabels={deliverableLabels} refreshKey={detailRefresh} contractContext='CUSTOMER' onClose={() => setDetailId(null)} />
       {printType === 'HOSTING_DOMAIN' ? <HostingContractPrintModal open contractId={printTarget.id} setup={setup} locale={locale} dictionary={dictionary} hostingDictionary={serviceDictionaries.hosting} planLabels={planLabels} onClose={() => setPrintTarget(null)} /> : printType === 'GRAPHIC_DESIGN' ? <GraphicDesignContractPrintModal open contractId={printTarget.id} setup={setup} locale={locale} dictionary={dictionary} technicalDictionary={serviceDictionaries.graphic} deliverableLabels={deliverableLabels} onClose={() => setPrintTarget(null)} /> : <ContractPrintModal open={Boolean(printTarget)} contractId={printTarget?.id} setup={setup} locale={locale} dictionary={dictionary} technicalDictionary={printType === 'DATABASE' ? serviceDictionaries.database : printType === 'WEBSITE_DEVELOPMENT' ? serviceDictionaries.website : undefined} onClose={() => setPrintTarget(null)} />}
-      <ContractTerminationDialog open={Boolean(terminationTarget)} contract={terminationTarget?.contract} dictionary={dictionary} loading={Boolean(terminationTarget && statusUpdating === terminationTarget.contract.id)} onClose={() => setTerminationTarget(null)} onConfirm={reason => performStatusChange(terminationTarget.contract, terminationTarget.statusId, reason)} />
+      <ContractTerminationDialog open={Boolean(terminationTarget)} contract={terminationTarget?.contract} dictionary={dictionary} locale={locale} loading={Boolean(terminationTarget && statusUpdating === terminationTarget.contract.id)} onClose={() => setTerminationTarget(null)} onConfirm={(reason, effectiveDate) => performStatusChange(terminationTarget.contract, terminationTarget.statusId, reason, effectiveDate)} />
     </div>
   )
 }

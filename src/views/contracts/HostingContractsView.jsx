@@ -76,10 +76,15 @@ return }
   const refresh = async () => { await Promise.all([loadOptions(), loadData()]); setDetailRefresh(value => value + 1) }
   const openCreate = () => { setEditing(null); setFormOpen(true) }
 
-  const performStatusChange = async (contract, statusId, reason = '') => {
+  const performStatusChange = async (contract, statusId, reason = '', effectiveDate = '') => {
     if (statusId === contract.status_id) return
     setStatusUpdating(contract.id)
-    const result = await updateContractStatus(contract.id, statusId, { locale, reason, scope: 'CUSTOMER' })
+    const result = await updateContractStatus(contract.id, statusId, {
+      locale,
+      reason,
+      effective_date: effectiveDate,
+      scope: 'CUSTOMER'
+    })
 
     setStatusUpdating(null)
     if (!result.success) return toast.error(result.error || dictionary.messages.operationFailed)
@@ -115,7 +120,7 @@ return }
     <ContractDetailModal open={Boolean(detailId)} contractId={detailId} locale={locale} baseCurrency={data.baseCurrency} dictionary={dictionary} canUpdate={canUpdate} refreshKey={detailRefresh} contractContext='CUSTOMER' onClose={() => setDetailId(null)} onEdit={row => { setEditing(row); setFormOpen(true) }} />
     <HostingContractPrintModal open={Boolean(printId)} contractId={printId} setup={setup} locale={locale} dictionary={dictionary} hostingDictionary={hostingDictionary} planLabels={planLabels} onClose={() => setPrintId(null)} />
     <ConfirmationDeleteModal open={Boolean(deleteTarget)} title={dictionary.delete.title} description={dictionary.delete.description} itemName={deleteTarget?.contract_number} confirmText={dictionary.actions.delete} cancelText={dictionary.actions.cancel} loading={deleting} onConfirm={remove} onClose={() => setDeleteTarget(null)} />
-    <ContractTerminationDialog open={Boolean(terminationTarget)} contract={terminationTarget?.contract} dictionary={dictionary} loading={Boolean(terminationTarget && statusUpdating === terminationTarget.contract.id)} onClose={() => setTerminationTarget(null)} onConfirm={reason => performStatusChange(terminationTarget.contract, terminationTarget.statusId, reason)} />
+    <ContractTerminationDialog open={Boolean(terminationTarget)} contract={terminationTarget?.contract} dictionary={dictionary} locale={locale} loading={Boolean(terminationTarget && statusUpdating === terminationTarget.contract.id)} onClose={() => setTerminationTarget(null)} onConfirm={(reason, effectiveDate) => performStatusChange(terminationTarget.contract, terminationTarget.statusId, reason, effectiveDate)} />
   </div>
 }
 

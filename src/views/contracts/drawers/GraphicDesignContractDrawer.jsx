@@ -28,6 +28,7 @@ import {
 } from '@/utils/graphicDesignContractMetadata'
 
 const firstOption = options => options.find(item => item.is_default)?.id || options[0]?.id || ''
+const draftStatusId = options => options.find(item => item.value === 'DRAFT')?.id || firstOption(options)
 const newDesignItem = () => ({ deliverableId: '', quantity: 1, unitPrice: '' })
 
 const compactMultiSelectSx = {
@@ -47,7 +48,7 @@ const emptyValues = options => ({
   end_date: '',
   currency: options.baseCurrency || 'AFN',
   exchange_rate: String(options.exchangeRate || '65'),
-  status_id: firstOption(options.options.CONTRACT_STATUS || []),
+  status_id: draftStatusId(options.options.CONTRACT_STATUS || []),
   design_items: [newDesignItem()],
   design_tools: [],
   extend_fee: '',
@@ -169,7 +170,13 @@ const GraphicDesignContractDrawer = ({
       return toast.error(error.message)
     }
 
-    const payload = { ...values, service_type_id: serviceType.id, service_metadata: metadata, locale }
+    const payload = {
+      ...values,
+      status_id: contract?.status_id || draftStatusId(formOptions.options.CONTRACT_STATUS || []),
+      service_type_id: serviceType.id,
+      service_metadata: metadata,
+      locale
+    }
 
     ;['design_items', 'design_tools', 'extend_fee', 'note', 'end_date_mode', 'total_amount'].forEach(
       key => delete payload[key]
@@ -302,7 +309,6 @@ const GraphicDesignContractDrawer = ({
             />
             {text('title', g.contractTitle, { required: true })}
             <CommercialFields />
-            {select('status_id', g.status, formOptions.options.CONTRACT_STATUS || [])}
           </div>
         </Section>
         <Section title={g.deliverablesSection}>

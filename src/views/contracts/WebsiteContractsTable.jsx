@@ -15,6 +15,7 @@ import TableSkeletonRows from '@/components/table/TableSkeletonRows'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
 import { formatDisplayDate } from '@/utils/afghanDate'
 import { getTechnologyIcon, parseWebsiteContractMetadata } from '@/utils/websiteContractMetadata'
+import { canTransitionCustomerContractStatus } from '@/data/contracts'
 
 import tableStyles from '@core/styles/table.module.css'
 
@@ -24,10 +25,20 @@ const colors = {
   PENDING: 'warning',
   PENDING_APPROVAL: 'warning',
   EXPIRED: 'error',
-  TERMINATED: 'error'
+  TERMINATED: 'error',
+  CANCELLED: 'secondary'
 }
 
 const domainHref = domain => (/^https?:\/\//i.test(domain) ? domain : `https://${domain}`)
+
+const hasEnded = endDate => {
+  const end = new Date(endDate)
+  const today = new Date()
+
+  today.setHours(0, 0, 0, 0)
+
+  return !Number.isNaN(end.getTime()) && end < today
+}
 
 const expirationTone = days => {
   if (days <= 7) return 'error'
@@ -72,7 +83,8 @@ const WebsiteContractsTable = ({
           onClick: () => onPrint(contract)
         },
         canUpdate && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => onEdit(contract) },
-        canDelete && {
+        canDelete &&
+          contract.can_delete && {
           label: dictionary.actions.delete,
           icon: 'tabler-trash',
           color: 'error',
@@ -81,7 +93,11 @@ const WebsiteContractsTable = ({
       ]}
       statusOptions={
         canChangeStatus
-          ? data.statuses.map(status => ({ ...status, skipConfirmation: status.value === 'TERMINATED' }))
+          ? data.statuses
+              .filter(status => canTransitionCustomerContractStatus(contract.status?.value, status.value))
+              .filter(status => status.value !== 'EXPIRED' || hasEnded(contract.end_date))
+              .filter(status => status.id !== contract.status_id)
+              .map(status => ({ ...status, skipConfirmation: status.value === 'TERMINATED' }))
           : []
       }
       currentStatus={contract.status_id}

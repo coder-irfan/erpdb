@@ -6,7 +6,7 @@ import { Prisma } from '@prisma/client'
 import { safeParse } from 'valibot'
 
 import { i18n } from '@/configs/i18n'
-import { CONTRACT_STATUS_VALUES } from '@/data/contracts'
+import { CONTRACT_STATUS_VALUES, canTransitionCustomerContractStatus } from '@/data/contracts'
 import { CONTRACT_TYPE_DOMAINS } from '@/data/contractTypes'
 import { STATUS_GROUPS } from '@/data/systemStatuses'
 import { authorizeAction } from '@/libs/actionAuthorization'
@@ -169,8 +169,14 @@ const contractSelect = {
       user: { select: { image: true } }
     }
   },
-  _count: { select: { projects: true, invoices: true, notifications: true } }
+  _count: { select: { projects: true, invoices: true, incomes: true, notifications: true } }
 }
+
+const canHardDeleteContract = contract =>
+  contract?.status?.value === 'DRAFT' &&
+  !contract.signed_date &&
+  !contract.document_url &&
+  ['projects', 'invoices', 'incomes', 'notifications'].every(key => Number(contract?._count?.[key] || 0) === 0)
 
 const normalizeContract = (contract, durationOptions = new Map()) => ({
   ...contract,
@@ -231,7 +237,12 @@ const getTabWhere = tab => {
   if (tab === 'DRAFT') return { status: { is: { value: { in: DRAFT_VALUES } } } }
 
   if (tab === 'EXPIRED') {
-    return { OR: [{ end_date: { lt: today } }, { status: { is: { value: 'EXPIRED' } } }] }
+    return {
+      OR: [
+        { status: { is: { value: 'EXPIRED' } } },
+        { AND: [{ status: { is: { value: 'ACTIVE' } } }, { end_date: { lt: today } }] }
+      ]
+    }
   }
 
   return {}
@@ -739,7 +750,14 @@ export const getContracts = async (payload = {}) => {
       success: true,
       data: {
         contracts: contracts.map(contract =>
-          localizeContractStatus(normalizeContract(contract, durationMap), context.translations.statusLabels)
+          {
+            const normalized = localizeContractStatus(
+              normalizeContract(contract, durationMap),
+              context.translations.statusLabels
+            )
+
+            return { ...normalized, can_delete: canHardDeleteContract(contract) }
+          }
         ),
         totalCount,
         page,
@@ -1013,8 +1031,8 @@ export const getContractDetail = async (id, payload = {}) => {
   if (!contractId) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
 
   try {
-    const contract = await prisma.contract.findUnique({
-      where: { id: contractId },
+    const contract = await prisma.contract.findFirst({
+      where: { AND: [{ id: contractId }, getContractScopeWhere(contractContext)] },
       select: {
         ...contractSelect,
         notifications: {
@@ -1037,6 +1055,7 @@ export const getContractDetail = async (id, payload = {}) => {
       success: true,
       data: {
         ...normalized,
+        can_delete: canHardDeleteContract(contract),
         notifications: contract.notifications.map(notification => ({
           ...notification,
           sent_at: notification.sent_at.toISOString()
@@ -1070,6 +1089,14 @@ export const createContract = async (payload = {}, moduleContext = 'CUSTOMER') =
   const prepared = await prepareContractData(validation.output, context.translations)
 
   if (!prepared.success) return { success: false, code: 'VALIDATION_ERROR', error: prepared.error }
+
+  if (contractContext === 'CUSTOMER' && prepared.statusValue !== 'DRAFT') {
+    return {
+      success: false,
+      code: 'INVALID_STATUS_TRANSITION',
+      error: context.translations.validation.newContractMustBeDraft
+    }
+  }
 
   if (!validateActiveEndDate(prepared.statusValue, prepared.data.end_date)) {
     return {
@@ -1162,17 +1189,24 @@ export const updateContract = async (id, payload = {}, moduleContext = 'CUSTOMER
   }
 
   try {
-    const current = await prisma.contract.findUnique({ where: { id: contractId }, select: contractSelect })
+    const current = await prisma.contract.findFirst({
+      where: { AND: [{ id: contractId }, getContractScopeWhere(contractContext)] },
+      select: contractSelect
+    })
 
     if (!current) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
-
-    if (!getContextTypeCategories(contractContext).includes(current.contract_type.category)) {
-      return { success: false, code: 'CONTRACT_CONTEXT_MISMATCH', error: context.translations.validation.invalidOption }
-    }
 
     const prepared = await prepareContractData(validation.output, context.translations, current)
 
     if (!prepared.success) return { success: false, code: 'VALIDATION_ERROR', error: prepared.error }
+
+    if (contractContext === 'CUSTOMER' && prepared.statusValue !== current.status.value) {
+      return {
+        success: false,
+        code: 'STATUS_CHANGE_REQUIRES_ACTION',
+        error: context.translations.validation.statusChangeRequiresAction
+      }
+    }
     if (
       !prepared.data.total_amount.equals(current.total_amount) ||
       prepared.data.currency !== current.currency ||
@@ -1191,12 +1225,26 @@ export const updateContract = async (id, payload = {}, moduleContext = 'CUSTOMER
     const isTermination = current.status.value !== 'TERMINATED' && prepared.statusValue === 'TERMINATED'
     const isActivation = current.status.value !== 'ACTIVE' && prepared.statusValue === 'ACTIVE'
     const terminationReason = validation.output.termination_reason.trim()
+    const terminationEffectiveDate = isTermination ? toUtcDateOnly(payload.effective_date) : null
 
     if (isTermination && !terminationReason) {
       return {
         success: false,
         code: 'TERMINATION_REASON_REQUIRED',
         error: context.translations.validation.terminationReasonRequired
+      }
+    }
+
+    if (
+      isTermination &&
+      (!terminationEffectiveDate ||
+        terminationEffectiveDate < current.start_date ||
+        terminationEffectiveDate > toUtcDateOnly(new Date()))
+    ) {
+      return {
+        success: false,
+        code: 'TERMINATION_EFFECTIVE_DATE_INVALID',
+        error: context.translations.validation.terminationEffectiveDateInvalid
       }
     }
 
@@ -1239,7 +1287,12 @@ export const updateContract = async (id, payload = {}, moduleContext = 'CUSTOMER
             vendorId: vendor?.id || null,
             internalOwnerId: prepared.data.account_manager_id,
             ...(isTermination
-              ? { reason: terminationReason, billingFrozen: true, terminatedAt: new Date().toISOString() }
+              ? {
+                  reason: terminationReason,
+                  effectiveDate: terminationEffectiveDate.toISOString(),
+                  billingFrozen: true,
+                  terminatedAt: new Date().toISOString()
+                }
               : {}),
             ...(isActivation
               ? {
@@ -1275,11 +1328,12 @@ export const updateContractStatus = async (id, statusId, payload = {}) => {
 
   try {
     const [contract, status] = await Promise.all([
-      prisma.contract.findUnique({
-        where: { id: contractId },
+      prisma.contract.findFirst({
+        where: { AND: [{ id: contractId }, getContractScopeWhere(contractContext)] },
         select: {
           id: true,
           contract_number: true,
+          start_date: true,
           end_date: true,
           auto_renew: true,
           status_id: true,
@@ -1305,6 +1359,29 @@ export const updateContractStatus = async (id, statusId, payload = {}) => {
       return { success: true, message: context.translations.messages.statusUpdated }
     }
 
+    if (
+      contractContext === 'CUSTOMER' &&
+      !canTransitionCustomerContractStatus(contract.status.value, status.value)
+    ) {
+      return {
+        success: false,
+        code: 'INVALID_STATUS_TRANSITION',
+        error: context.translations.validation.invalidStatusTransition
+      }
+    }
+
+    if (
+      contractContext === 'CUSTOMER' &&
+      status.value === 'EXPIRED' &&
+      contract.end_date >= toUtcDateOnly(new Date())
+    ) {
+      return {
+        success: false,
+        code: 'CONTRACT_NOT_YET_EXPIRED',
+        error: context.translations.validation.contractNotYetExpired
+      }
+    }
+
     if (!validateActiveEndDate(status.value, contract.end_date)) {
       return {
         success: false,
@@ -1315,12 +1392,26 @@ export const updateContractStatus = async (id, statusId, payload = {}) => {
 
     const isTermination = contract.status.value !== 'TERMINATED' && status.value === 'TERMINATED'
     const terminationReason = typeof payload.reason === 'string' ? payload.reason.trim() : ''
+    const terminationEffectiveDate = isTermination ? toUtcDateOnly(payload.effective_date) : null
 
     if (isTermination && !terminationReason) {
       return {
         success: false,
         code: 'TERMINATION_REASON_REQUIRED',
         error: context.translations.validation.terminationReasonRequired
+      }
+    }
+
+    if (
+      isTermination &&
+      (!terminationEffectiveDate ||
+        terminationEffectiveDate < contract.start_date ||
+        terminationEffectiveDate > toUtcDateOnly(new Date()))
+    ) {
+      return {
+        success: false,
+        code: 'TERMINATION_EFFECTIVE_DATE_INVALID',
+        error: context.translations.validation.terminationEffectiveDateInvalid
       }
     }
 
@@ -1352,7 +1443,12 @@ export const updateContractStatus = async (id, statusId, payload = {}) => {
             fromStatus: contract.status.value,
             toStatus: status.value,
             ...(isTermination
-              ? { reason: terminationReason, billingFrozen: true, terminatedAt: new Date().toISOString() }
+              ? {
+                  reason: terminationReason,
+                  effectiveDate: terminationEffectiveDate.toISOString(),
+                  billingFrozen: true,
+                  terminatedAt: new Date().toISOString()
+                }
               : {}),
             ...(isActivation
               ? {
@@ -1384,15 +1480,22 @@ export const deleteContract = async (id, payload = {}) => {
   if (!contractId) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
 
   try {
-    const contract = await prisma.contract.findUnique({
-      where: { id: contractId },
-      select: { id: true, contract_number: true, _count: { select: { projects: true, invoices: true } } }
+    const contract = await prisma.contract.findFirst({
+      where: { AND: [{ id: contractId }, getContractScopeWhere(contractContext)] },
+      select: {
+        id: true,
+        contract_number: true,
+        signed_date: true,
+        document_url: true,
+        status: { select: { value: true } },
+        _count: { select: { projects: true, invoices: true, incomes: true, notifications: true } }
+      }
     })
 
     if (!contract) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
 
-    if (contract._count.projects + contract._count.invoices > 0) {
-      return { success: false, code: 'IN_USE', error: context.translations.messages.inUse }
+    if (!canHardDeleteContract(contract)) {
+      return { success: false, code: 'DELETE_NOT_ALLOWED', error: context.translations.messages.deleteNotAllowed }
     }
 
     await prisma.$transaction(async transaction => {

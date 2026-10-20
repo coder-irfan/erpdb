@@ -8,6 +8,19 @@ export const CONTRACT_STATUSES = Object.freeze([
 
 export const CONTRACT_STATUS_VALUES = Object.freeze(CONTRACT_STATUSES.map(status => status.value))
 
+// Customer agreements are commercial records. Their lifecycle is deliberately
+// one-way so a closed agreement cannot be silently made operational again.
+export const CUSTOMER_CONTRACT_STATUS_TRANSITIONS = Object.freeze({
+  DRAFT: Object.freeze(['ACTIVE', 'CANCELLED']),
+  ACTIVE: Object.freeze(['EXPIRED', 'TERMINATED']),
+  EXPIRED: Object.freeze([]),
+  TERMINATED: Object.freeze([]),
+  CANCELLED: Object.freeze([])
+})
+
+export const canTransitionCustomerContractStatus = (currentStatus, nextStatus) =>
+  currentStatus === nextStatus || Boolean(CUSTOMER_CONTRACT_STATUS_TRANSITIONS[currentStatus]?.includes(nextStatus))
+
 // A cancellation is for a mistaken draft; it is intentionally terminal and
 // cannot replace the termination workflow for an active employment contract.
 export const STAFF_CONTRACT_STATUS_TRANSITIONS = Object.freeze({

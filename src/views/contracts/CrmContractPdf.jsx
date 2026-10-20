@@ -53,7 +53,6 @@ const styles = StyleSheet.create({
   letterheadBackground: { position: 'absolute', objectFit: 'fill' },
   body: { flex: 1 },
   titleIdentity: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 12 },
-  titleLogo: { display: 'none' },
   title: { width: '62%', fontSize: 14, fontWeight: 700, letterSpacing: 0.4 },
   titleMeta: { fontSize: 8, color: colors.muted, textAlign: 'right', marginBottom: 2 },
   titleContractNumber: { fontSize: 9, fontWeight: 700, textAlign: 'right', marginBottom: 3 },
@@ -134,6 +133,13 @@ const resolveAssetUrl = value => {
   return baseUrl ? `${baseUrl.replace(/\/$/, '')}${value}` : value
 }
 
+const isPdfRasterAsset = value =>
+  typeof value === 'string' &&
+  (/^data:image\/(png|jpeg|jpg);base64,/i.test(value) || /\.(png|jpe?g)(?:[?#].*)?$/i.test(value.trim()))
+
+const resolvePdfRasterAsset = (value, fallback = DEFAULT_LETTERHEAD_PATH) =>
+  resolveAssetUrl(isPdfRasterAsset(value) ? value : fallback)
+
 const formatDate = (value, locale) => {
   if (!value) return EMPTY_VALUE
 
@@ -194,7 +200,8 @@ export default function CrmContractPdf({
   dictionary,
   technicalDictionary = {},
   other = false,
-  onRender
+  onRender,
+  onError
 }) {
   const isRtl = RTL_LOCALES.has(locale)
   const direction = isRtl ? 'row-reverse' : 'row'
@@ -215,7 +222,7 @@ export default function CrmContractPdf({
   const duration = formatContractDuration(contract.duration_option, contract.contract_duration) || EMPTY_VALUE
   const content = splitContractContent(contract.content_html)
   const contentLabels = CONTENT_LABELS[locale] || CONTENT_LABELS.en
-  const letterheadUrl = resolveAssetUrl(setup.letterhead_url || setup.company_letterhead_url || DEFAULT_LETTERHEAD_PATH)
+  const letterheadUrl = resolvePdfRasterAsset(setup.letterhead_url || setup.company_letterhead_url)
   const totalAmount = formatCurrency(contract.total_amount, locale, normalizeCurrency(contract.currency))
   const branding = getPdfBranding(setup)
 
@@ -263,7 +270,7 @@ export default function CrmContractPdf({
   }
 
   return (
-    <Document title={title} author={setup.company_name} language={locale} onRender={onRender}>
+    <Document title={title} author={setup.company_name} language={locale} onRender={onRender} onError={onError}>
       <Page size='A4' style={styles.page}>
         <Image
           fixed
@@ -273,7 +280,6 @@ export default function CrmContractPdf({
         <View fixed style={{ height: 88 }} />
         <View style={styles.body}>
           <View style={[styles.titleIdentity, { flexDirection: direction }]}>
-            <Image src={branding.logoUrl} style={styles.titleLogo} />
             <Text style={textStyle(isRtl, [styles.title, { color: branding.primary }])}>{title}</Text>
             <View style={{ width: '35%' }}>
               <Text style={textStyle(isRtl, [styles.titleContractNumber, { color: branding.primary }])}>{contract.contract_number}</Text>
@@ -394,14 +400,15 @@ export default function CrmContractPdf({
   )
 }
 
-export const CrmContractPdfPreview = ({ viewerStyle, onLoad, ...props }) => (
+export const CrmContractPdfPreview = ({ viewerStyle, onLoad, onError, ...props }) => (
   <PDFViewer
     title={props.dictionary?.print?.customerAgreement || 'Contract'}
     showToolbar
     onLoad={onLoad}
+    onError={onError}
     style={{ width: '100%', height: '100%', border: 0, ...viewerStyle }}
   >
-    <CrmContractPdf {...props} onRender={onLoad} />
+    <CrmContractPdf {...props} onRender={onLoad} onError={onError} />
   </PDFViewer>
 )
 

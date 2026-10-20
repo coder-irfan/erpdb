@@ -170,10 +170,16 @@ const WebsiteContractsView = ({
     setFormOpen(true)
   }
 
-  const performStatusChange = async (contract, statusId, reason = '') => {
+  const performStatusChange = async (contract, statusId, reason = '', effectiveDate = '') => {
     if (statusId === contract.status_id) return
     setStatusUpdating(contract.id)
-    const result = await updateContractStatus(contract.id, statusId, { locale, reason, scope: 'CUSTOMER' })
+
+    const result = await updateContractStatus(contract.id, statusId, {
+      locale,
+      reason,
+      effective_date: effectiveDate,
+      scope: 'CUSTOMER'
+    })
 
     setStatusUpdating(null)
     if (!result.success) return toast.error(result.error || dictionary.messages.operationFailed)
@@ -397,9 +403,13 @@ const WebsiteContractsView = ({
         open={Boolean(terminationTarget)}
         contract={terminationTarget?.contract}
         dictionary={dictionary}
+        locale={locale}
+        maxWidth='xs'
         loading={Boolean(terminationTarget && statusUpdating === terminationTarget.contract.id)}
         onClose={() => setTerminationTarget(null)}
-        onConfirm={reason => performStatusChange(terminationTarget.contract, terminationTarget.statusId, reason)}
+        onConfirm={(reason, effectiveDate) =>
+          performStatusChange(terminationTarget.contract, terminationTarget.statusId, reason, effectiveDate)
+        }
       />
     </div>
   )

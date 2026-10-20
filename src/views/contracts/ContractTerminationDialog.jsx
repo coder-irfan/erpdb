@@ -11,15 +11,28 @@ import Typography from '@mui/material/Typography'
 
 import CustomTextField from '@core/components/mui/TextField'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
+import CustomDatePicker from '@/components/inputs/CustomDatePicker'
+import { toDateInputValue } from '@/utils/contractDuration'
 
-const ContractTerminationDialog = ({ open, contract, dictionary, loading, onClose, onConfirm }) => {
+const ContractTerminationDialog = ({
+  open,
+  contract,
+  dictionary,
+  locale = 'en',
+  loading,
+  maxWidth = 'sm',
+  onClose,
+  onConfirm
+}) => {
   const [reason, setReason] = useState('')
+  const [effectiveDate, setEffectiveDate] = useState('')
   const [attempted, setAttempted] = useState(false)
 
   useEffect(() => {
     if (!open) return
 
     setReason('')
+    setEffectiveDate(toDateInputValue(new Date()))
     setAttempted(false)
   }, [open])
 
@@ -27,12 +40,12 @@ const ContractTerminationDialog = ({ open, contract, dictionary, loading, onClos
     event.preventDefault()
     setAttempted(true)
 
-    if (!reason.trim()) return
-    await onConfirm(reason.trim())
+    if (!reason.trim() || !effectiveDate) return
+    await onConfirm(reason.trim(), effectiveDate)
   }
 
   return (
-    <Dialog open={open} onClose={loading ? undefined : onClose} fullWidth maxWidth='sm'>
+    <Dialog open={open} onClose={loading ? undefined : onClose} fullWidth maxWidth={maxWidth}>
       <form onSubmit={submit}>
         <DialogTitle>{dictionary.termination.title}</DialogTitle>
         <DialogContent dividers className='form-dialog-grid grid grid-cols-12 gap-4'>
@@ -55,6 +68,17 @@ const ContractTerminationDialog = ({ open, contract, dictionary, loading, onClos
                 : dictionary.termination.auditHelp
             }
             onChange={event => setReason(event.target.value)}
+          />
+          <CustomDatePicker
+            required
+            locale={locale}
+            label={dictionary.fields.terminationEffectiveDate || dictionary.fields.terminationDate}
+            value={effectiveDate}
+            minDate={contract?.start_date}
+            maxDate={new Date()}
+            error={attempted && !effectiveDate}
+            helperText={attempted && !effectiveDate ? dictionary.validation.terminationEffectiveDateInvalid : undefined}
+            onChange={setEffectiveDate}
           />
         </DialogContent>
         <DialogActions>

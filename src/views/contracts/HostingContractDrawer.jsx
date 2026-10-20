@@ -23,6 +23,7 @@ import { calculateContractEndDate, formatContractDuration, toDateInputValue } fr
 import { parseHostingContractMetadata, serializeHostingContractMetadata } from '@/utils/hostingContractMetadata'
 
 const firstOption = options => options.find(item => item.is_default)?.id || options[0]?.id || ''
+const draftStatusId = options => options.find(item => item.value === 'DRAFT')?.id || firstOption(options)
 const newHostingItem = () => ({ planId: '', storageGb: '', emailAccounts: '', quantity: 1, unitPrice: '' })
 const newDomainItem = () => ({ domainName: '', tld: '', quantity: 1, unitPrice: '' })
 
@@ -37,7 +38,7 @@ const emptyValues = options => ({
   end_date: '',
   currency: options.baseCurrency || 'AFN',
   exchange_rate: String(options.exchangeRate || '65'),
-  status_id: firstOption(options.options.CONTRACT_STATUS || []),
+  status_id: draftStatusId(options.options.CONTRACT_STATUS || []),
   include_hosting: true,
   include_domain: true,
   hosting_items: [newHostingItem()],
@@ -175,7 +176,13 @@ const HostingContractDrawer = ({
       return toast.error(error.message)
     }
 
-    const payload = { ...values, service_type_id: serviceType.id, service_metadata: metadata, locale }
+    const payload = {
+      ...values,
+      status_id: contract?.status_id || draftStatusId(formOptions.options.CONTRACT_STATUS || []),
+      service_type_id: serviceType.id,
+      service_metadata: metadata,
+      locale
+    }
 
     ;[
       'include_hosting',
@@ -285,7 +292,6 @@ const HostingContractDrawer = ({
                 />
               )}
             />
-            {select('status_id', h.status, formOptions.options.CONTRACT_STATUS || [])}
           </div>
         </Section>
 

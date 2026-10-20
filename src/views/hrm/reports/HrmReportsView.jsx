@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import Button from '@mui/material/Button'
+import Alert from '@mui/material/Alert'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Chip from '@mui/material/Chip'
@@ -43,6 +44,15 @@ const PAYROLL_STATUS_COLORS = { PAID: 'success', FINALIZED: 'info', PENDING: 'wa
 const localeMap = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
 const EMPTY_REPORT = { summary: {}, trend: [], rows: [], staff: [] }
 const REPORT_BASE_CURRENCY = 'AFN'
+
+const normalizeReport = report => ({
+  ...EMPTY_REPORT,
+  ...(report && typeof report === 'object' ? report : {}),
+  summary: report?.summary && typeof report.summary === 'object' ? report.summary : {},
+  trend: Array.isArray(report?.trend) ? report.trend : [],
+  rows: Array.isArray(report?.rows) ? report.rows : [],
+  staff: Array.isArray(report?.staff) ? report.staff : []
+})
 
 const toInputDate = date => date.toISOString().slice(0, 10)
 
@@ -93,6 +103,7 @@ const HrmReportsView = ({
   const [data, setData] = useState(EMPTY_REPORT)
   const [staffOptions, setStaffOptions] = useState([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
   const [page, setPage] = useState(0)
   const [rowsPerPage, setRowsPerPage] = useState(10)
   const [dataVersion, setDataVersion] = useState(0)
@@ -113,6 +124,7 @@ const HrmReportsView = ({
   const [payrollPdfGeneratedAt, setPayrollPdfGeneratedAt] = useState(null)
   const requestIdRef = useRef(0)
   const { formatCurrency } = useCurrency()
+
   const activeContractStatusId = useMemo(
     () => (contractFormOptions.options?.CONTRACT_STATUS || []).find(status => status.value === 'ACTIVE')?.id || '',
     [contractFormOptions.options?.CONTRACT_STATUS]
@@ -164,6 +176,7 @@ const HrmReportsView = ({
 
     requestIdRef.current = requestId
     setLoading(true)
+    setLoadError('')
     setData(EMPTY_REPORT)
 
     try {
@@ -182,16 +195,24 @@ const HrmReportsView = ({
       if (requestId !== requestIdRef.current) return
 
       if (!response.ok || !result.success) {
-        toast.error(result.error || dictionary.messages.loadFailed)
+        const error = result.error || dictionary.messages.loadFailed
+
+        setLoadError(error)
+        toast.error(error)
 
         return
       }
 
-      setData(result.data)
-      setStaffOptions(result.data.staff)
+      const report = normalizeReport(result.data)
+
+      setData(report)
+      setStaffOptions(report.staff)
       setDataVersion(version => version + 1)
     } catch {
-      if (requestId === requestIdRef.current) toast.error(dictionary.messages.loadFailed)
+      if (requestId === requestIdRef.current) {
+        setLoadError(dictionary.messages.loadFailed)
+        toast.error(dictionary.messages.loadFailed)
+      }
     } finally {
       if (requestId === requestIdRef.current) setLoading(false)
     }
@@ -1152,6 +1173,11 @@ const HrmReportsView = ({
             )}
           </div>
         </CardContent>
+        {loadError ? (
+          <div className='px-4 pb-4'>
+            <Alert severity='error'>{loadError}</Alert>
+          </div>
+        ) : null}
         <ResponsiveDataTable
           mobileRows={paginatedRows}
           loading={loading}

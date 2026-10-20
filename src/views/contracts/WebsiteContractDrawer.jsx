@@ -29,6 +29,7 @@ import {
 } from '@/utils/websiteContractMetadata'
 
 const defaultOption = options => options.find(item => item.is_default)?.id || options[0]?.id || ''
+const draftStatusId = options => options.find(item => item.value === 'DRAFT')?.id || defaultOption(options)
 
 const emptyValues = options => ({
   client_id: '',
@@ -42,7 +43,7 @@ const emptyValues = options => ({
   total_amount: '',
   currency: options.baseCurrency || 'AFN',
   exchange_rate: String(options.exchangeRate || '65'),
-  status_id: defaultOption(options.options.CONTRACT_STATUS || []),
+  status_id: draftStatusId(options.options.CONTRACT_STATUS || []),
   technologies: [],
   page_count: '',
   languages: [],
@@ -168,7 +169,13 @@ const WebsiteContractDrawer = ({
       return toast.error(error.message)
     }
 
-    const payload = { ...values, service_type_id: serviceType.id, service_metadata: metadata, locale }
+    const payload = {
+      ...values,
+      status_id: contract?.status_id || draftStatusId(formOptions.options.CONTRACT_STATUS || []),
+      service_type_id: serviceType.id,
+      service_metadata: metadata,
+      locale
+    }
 
     ;['technologies', 'page_count', 'languages', 'host', 'domain', 'extend_fee', 'note', 'end_date_mode'].forEach(
       key => delete payload[key]
@@ -286,9 +293,6 @@ const WebsiteContractDrawer = ({
                 />
               )}
             />
-            {select('status_id', w.status || 'Status', formOptions.options.CONTRACT_STATUS || [], {
-              className: 'md:!col-span-6'
-            })}
           </div>
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             <Controller

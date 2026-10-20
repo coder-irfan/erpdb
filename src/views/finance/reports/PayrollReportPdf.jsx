@@ -148,16 +148,20 @@ export default function PayrollReportPdf({
   const report = dictionary || {}
   const table = report.table || {}
   const print = report.print || {}
+  const pdf = print.pdf || report.pdf || {}
   const totalBaseSalary = totalFor(safeRows, 'base_salary')
   const totalBonuses = totalFor(safeRows, 'bonus', 'allowances')
   const totalDeductions = totalFor(safeRows, 'deductions')
   const totalNetPayout = totalFor(safeRows, 'net_paid', 'net_payout')
+
   const totalPaidCash = safeRows
     .filter(row => row.status === 'PAID')
     .reduce((total, row) => total + toFiniteNumber(row.net_paid ?? row.net_payout), 0)
+
   const totalPendingLiability = safeRows
     .filter(row => ['DRAFT', 'FINALIZED'].includes(row.status))
     .reduce((total, row) => total + toFiniteNumber(row.net_paid ?? row.net_payout), 0)
+
   const money = amount => formatCurrency(amount, locale, currency)
 
   const columns = [
@@ -192,7 +196,7 @@ export default function PayrollReportPdf({
     }
   ]
 
-  const headerTitle = report.tabs?.payroll?.tableTitle || report.tabs?.salary?.tableTitle || 'Payroll & Financials Report'
+  const headerTitle = report.tabs?.payroll?.label || report.tabs?.salary?.label || 'Payroll & Financials Report'
 
   const Header = ({ pageNumber, totalPages }) => (
     <View
@@ -252,9 +256,9 @@ export default function PayrollReportPdf({
   )
 
   const metadata = [
-    [print.reportPeriod || 'Filter Date Range', `${formatDate(startDate, locale)} - ${formatDate(endDate, locale)}`],
+    [report.filters?.dateRange || print.reportPeriod || 'Filter Date Range', `${formatDate(startDate, locale)} - ${formatDate(endDate, locale)}`],
     [print.generated || 'Generated Date & Time', formatDateTime(generatedAt, locale)],
-    ['Total Records', safeRows.length]
+    [pdf.totalRecords || 'Total Records', safeRows.length]
   ]
 
   const metrics = [
@@ -266,7 +270,7 @@ export default function PayrollReportPdf({
   ]
 
   return (
-    <Document title='Payroll & Financials Report' language={locale} onRender={onRender}>
+    <Document title={report.tabs?.payroll?.label || 'Payroll & Financials Report'} language={locale} onRender={onRender}>
       <Page size='A4' orientation='landscape' style={styles.page} layout={reportLayout}>
         <View style={styles.body}>
           {false && (
@@ -303,7 +307,7 @@ export default function PayrollReportPdf({
           </View>
 
           <Text style={textStyle(isRtl, [styles.sectionTitle, { color: branding.primary }])}>
-            {report.tabs?.salary?.tableTitle || 'Payroll Financial Register'}
+            {report.tabs?.payroll?.tableTitle || report.tabs?.salary?.tableTitle || 'Payroll Financial Register'}
           </Text>
           <View style={[styles.table, { borderColor: branding.primary }]}>
             <TableHeader style={styles.headerRow} />
@@ -326,13 +330,13 @@ export default function PayrollReportPdf({
             ) : (
               <View style={styles.row}>
                 <Text style={textStyle(isRtl, styles.empty)}>
-                  {print.noRecords || 'No payroll records for the selected report period.'}
+                  {report.empty?.description || print.noRecords || 'No payroll records for the selected report period.'}
                 </Text>
               </View>
             )}
             <View style={[styles.row, styles.alternateRow, { flexDirection: direction }]} wrap={false}>
               <View style={[styles.cell, { width: '35%' }]}>
-                <Text style={textStyle(isRtl, styles.totalText)}>TOTAL</Text>
+                <Text style={textStyle(isRtl, styles.totalText)}>{pdf.total || 'Total'}</Text>
               </View>
               <View style={[styles.cell, { width: '13%' }]}>
                 <Text style={textStyle(isRtl, styles.totalText)}>{money(totalBaseSalary)}</Text>
@@ -355,18 +359,18 @@ export default function PayrollReportPdf({
           <View style={styles.signatures} wrap={false}>
             <View style={[styles.signatureRow, { flexDirection: direction }]}>
               <View style={styles.signatureColumn}>
-                <Text style={textStyle(isRtl, styles.signatureLabel)}>Prepared By (HR/Payroll Admin)</Text>
-                <Text style={textStyle(isRtl, styles.signatureLine)}>Signature / Date</Text>
+                <Text style={textStyle(isRtl, styles.signatureLabel)}>{pdf.preparedByHrAdmin || 'Prepared By (HR/Payroll Admin)'}</Text>
+                <Text style={textStyle(isRtl, styles.signatureLine)}>{pdf.signatureDate || 'Signature / Date'}</Text>
               </View>
               <View style={styles.signatureColumnMiddle}>
-                <Text style={textStyle(isRtl, styles.signatureLabel)}>Reviewed By (Finance Manager)</Text>
-                <Text style={textStyle(isRtl, styles.signatureLine)}>Signature / Date</Text>
+                <Text style={textStyle(isRtl, styles.signatureLabel)}>{pdf.reviewedByHrManager || 'Reviewed By (Finance Manager)'}</Text>
+                <Text style={textStyle(isRtl, styles.signatureLine)}>{pdf.signatureDate || 'Signature / Date'}</Text>
               </View>
               <View style={styles.signatureColumnLast}>
                 <Text style={textStyle(isRtl, styles.signatureLabel)}>
-                  Approved By (Management / Authorized Signatory)
+                  {pdf.approvedByManagement || 'Approved By (Management / Authorized Signatory)'}
                 </Text>
-                <Text style={textStyle(isRtl, styles.signatureLine)}>Signature / Date</Text>
+                <Text style={textStyle(isRtl, styles.signatureLine)}>{pdf.signatureDate || 'Signature / Date'}</Text>
               </View>
             </View>
           </View>

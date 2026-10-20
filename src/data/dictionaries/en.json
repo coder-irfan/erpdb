@@ -3425,7 +3425,8 @@
       "DRAFT": "Draft",
       "ACTIVE": "Active",
       "EXPIRED": "Expired",
-      "TERMINATED": "Terminated"
+      "TERMINATED": "Terminated",
+      "CANCELLED": "Cancelled"
     },
     "filters": {
       "search": "Search",
@@ -3536,7 +3537,8 @@
       "internalOwnerContact": "Owner Contact",
       "contractAmount": "Amount",
       "terminationDate": "Termination Date",
-      "terminationReason": "Termination Reason"
+      "terminationReason": "Termination Reason",
+      "terminationEffectiveDate": "Effective termination date"
     },
     "placeholders": {
       "client": "Search and select a client",
@@ -3639,7 +3641,9 @@
       "forbidden": "You do not have permission to manage contracts.",
       "auditComplete": "Expiration check completed.",
       "auditFailed": "The expiration check could not be completed.",
-      "auditResult": "Expiration check complete: {sent} sent, {skipped} skipped, {failed} failed."
+      "auditResult": "Expiration check complete: {sent} sent, {skipped} skipped, {failed} failed.",
+      "deleteNotAllowed": "Only an unissued draft with no operational history can be deleted.",
+      "pdfPreviewFailed": "The contract preview could not be generated. Check the branding image and try again."
     },
     "validation": {
       "required": "This field is required.",
@@ -3656,7 +3660,12 @@
       "renewalStartInvalid": "The renewed contract must start after the previous contract ends.",
       "contractOverlap": "This staff member already has an active contract.",
       "contractAlreadyRenewed": "This contract has already been renewed.",
-      "terminationReasonRequired": "Enter a termination reason before terminating this contract."
+      "terminationReasonRequired": "Enter a termination reason before terminating this contract.",
+      "newContractMustBeDraft": "A new contract must be created as a draft first.",
+      "statusChangeRequiresAction": "Use the contract status action to change this status.",
+      "invalidStatusTransition": "This contract status transition is not allowed.",
+      "terminationEffectiveDateInvalid": "Choose an effective date from the contract start date through today.",
+      "contractNotYetExpired": "This contract cannot be marked expired before its end date."
     }
   },
   "contractWorkspace": {

@@ -2296,9 +2296,9 @@
         "icon": "tabler-calendar-stats"
       },
       "leaves": {
-        "label": "??????? ?????",
-        "tableTitle": "??????? ????? ?? ???? ??????????",
-        "description": "????????? ???????? ? ?? ?????? ?? ????????? ??????????.",
+        "label": "استفاده از رخصتی",
+        "tableTitle": "استفاده از رخصتی در دوره انتخاب‌شده",
+        "description": "رخصتی‌های تأییدشده و در انتظار در محدوده انتخاب‌شده.",
         "icon": "tabler-calendar-off"
       },
       "contracts": {
@@ -2328,18 +2328,18 @@
       "renewContract": "تمدید قرارداد",
       "rehire": "قرارداد جدید / استخدام دوباره",
       "archiveStaff": "آرشیف کارمند",
-      "terminate": "????? ???",
+      "terminate": "خاتمه دادن",
       "cancel": "لغو",
       "confirmArchive": "تأیید آرشیف",
-      "confirmTerminate": "????? ????? ???"
+      "confirmTerminate": "تأیید خاتمه"
     },
     "kpis": {
       "baseSalary": "مجموع معاش پایه",
       "allowances": "مجموع امتیازات",
       "deductions": "مجموع کسورات",
       "netPayout": "مجموع پرداخت خالص",
-      "paidCash": "?????? ????????",
-      "pendingLiability": "???? ?????? ????",
+      "paidCash": "وجه پرداخت‌شده",
+      "pendingLiability": "تعهد معاش در انتظار",
       "workingDays": "روزهای کاری",
       "presenceRate": "نرخ حاضری",
       "hoursLogged": "ساعات ثبت‌شده",
@@ -2352,13 +2352,13 @@
       "expiring30": "انقضا در ۳۰ روز",
       "expiring90": "انقضا در ۳۱–۹۰ روز",
       "expiredInRange": "منقضی در محدوده",
-      "endingInSelectedRange": "????? ?? ???? ??????????"
+      "endingInSelectedRange": "پایان در محدوده انتخاب‌شده"
     },
     "chart": {
       "title": "روند {report}",
       "netPayout": "پرداخت خالص",
-      "paidCash": "?????? ????????",
-      "pendingLiability": "???? ?????? ????",
+      "paidCash": "وجه پرداخت‌شده",
+      "pendingLiability": "تعهد معاش در انتظار",
       "deductions": "کسورات",
       "approvedDays": "روزهای تأییدشده",
       "expirations": "انقضاها",
@@ -2410,9 +2410,9 @@
       "daysOverdue": "{count} روز از موعد گذشته",
       "daysRemaining": "{count} روز باقی‌مانده",
       "archiveConfirmation": "آیا {name} آرشیف شود؟ این کار حساب کاربری مرتبط را غیرفعال و نشست‌های فعال را حذف می‌کند، قراردادهای فعال را خاتمه می‌دهد و درخواست‌های رخصتی در انتظار را رد می‌کند.",
-      "terminateConfirmation": "????? ??? {name}? ??? ??? ???? ????? ????? ?? ??????? ??????? ??????? ?? ??? ??????? ?????????? ???? ?? ????? ??????? ??????????? ????? ?? ?????? ?? ?? ?????? ? ????? ???? ?? ??? ??????.",
-      "effectiveDate": "????? ????",
-      "terminationReason": "???? ????? ???",
+      "terminateConfirmation": "آیا می‌خواهید کارمند {name} را خاتمه دهید؟ تاریخ اجرا و دلیل ثبت می‌شود و سابقه تنظیمات محفوظ می‌ماند.",
+      "effectiveDate": "تاریخ اجرا",
+      "terminationReason": "دلیل خاتمه",
       "archiveDisabledReason": "کارمند از قبل غیرفعال یا خاتمه‌یافته است."
     },
     "pagination": {
@@ -2457,7 +2457,7 @@
       "dateRangeTooLarge": "محدوده تاریخ انتخاب‌شده بسیار بزرگ است.",
       "staffNotFound": "کارمند انتخاب‌شده یافت نشد.",
       "staffArchived": "کارمند با موفقیت آرشیف شد.",
-      "staffTerminated": "?????? ?? ?????? ????? ???? ??.",
+      "staffTerminated": "کارمند با موفقیت خاتمه شد.",
       "actionFailed": "عملیات درخواستی منابع بشری تکمیل نشد."
     }
   },
@@ -3408,7 +3408,8 @@
       "DRAFT": "پیش‌نویس",
       "ACTIVE": "فعال",
       "EXPIRED": "منقضی",
-      "TERMINATED": "خاتمه‌یافته"
+      "TERMINATED": "خاتمه‌یافته",
+      "CANCELLED": "لغو شده"
     },
     "filters": {
       "search": "جستجو",
@@ -3519,7 +3520,8 @@
       "internalOwnerContact": "تماس مسئول",
       "contractAmount": "مبلغ",
       "terminationDate": "تاریخ فسخ",
-      "terminationReason": "دلیل فسخ"
+      "terminationReason": "دلیل فسخ",
+      "terminationEffectiveDate": "تاریخ مؤثر فسخ"
     },
     "placeholders": {
       "client": "مشتری را جستجو و انتخاب کنید",
@@ -3622,7 +3624,9 @@
       "forbidden": "اجازه مدیریت قراردادها را ندارید.",
       "auditComplete": "بررسی انقضا تکمیل شد.",
       "auditFailed": "بررسی انقضا انجام نشد.",
-      "auditResult": "بررسی تکمیل شد: {sent} ارسال، {skipped} رد، {failed} ناموفق."
+      "auditResult": "بررسی تکمیل شد: {sent} ارسال، {skipped} رد، {failed} ناموفق.",
+      "deleteNotAllowed": "فقط پیش‌نویس صادرنشده و بدون سوابق عملیاتی قابل حذف است.",
+      "pdfPreviewFailed": "پیش‌نمایش قرارداد ایجاد نشد. تصویر سربرگ یا نشان را بررسی کرده و دوباره تلاش کنید."
     },
     "validation": {
       "required": "این فیلد الزامی است.",
@@ -3639,7 +3643,12 @@
       "contractOverlap": "این کارمند از قبل قرارداد فعال دارد.",
       "contractAlreadyRenewed": "این قرارداد قبلاً تمدید شده است.",
       "terminationReasonRequired": "پیش از فسخ قرارداد، دلیل فسخ را وارد کنید.",
-      "activeClientRequired": "برای ایجاد قرارداد جدید یک مشتری فعال انتخاب کنید."
+      "activeClientRequired": "برای ایجاد قرارداد جدید یک مشتری فعال انتخاب کنید.",
+      "newContractMustBeDraft": "قرارداد جدید باید ابتدا به‌صورت پیش‌نویس ایجاد شود.",
+      "statusChangeRequiresAction": "برای تغییر وضعیت، از اقدام تغییر وضعیت قرارداد استفاده کنید.",
+      "invalidStatusTransition": "این انتقال وضعیت برای قرارداد مجاز نیست.",
+      "terminationEffectiveDateInvalid": "تاریخ مؤثر فسخ را از تاریخ آغاز قرارداد تا امروز انتخاب کنید.",
+      "contractNotYetExpired": "این قرارداد پیش از تاریخ پایان آن نمی‌تواند منقضی علامت‌گذاری شود."
     }
   },
   "contractWorkspace": {
