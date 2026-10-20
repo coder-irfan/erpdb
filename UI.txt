@@ -1,12 +1,14 @@
-then moving to /crm?tab=clients
-here tell me the logic and its relations are correct?
-can we delete a client with no contract invoice...? 
-what about with having them? currently delete button is shown but when we click it, it say client with contract invoice... cnat be deleted, instead what do you think by completely removing Delete button once the logic becomes like a client has contract invoice or projects...?
-what about changing statues? can we normally change any client status to Active and Inactive? what will happen if we do so?
-here also Log activity
-is the logic correct? or same as Leads it is partially correct?
+then moving to /contracts?tab=website-development page 
+see why for each contract print view it shows blank white page instead of showing print view, see what the issue is and tell me
+then moving to its logic 
+is the logic for /contracts?tab=website-development correct?
+its relation and also same here about deleting a contract should it be allowed or not?
+then changing its statuses 
+can we manually change each contract of /contracts?tab=website-development to draft, active, expired or terminated and mixing them?? like once it is terminated then we make it active or so...
+what happens if we do this and is it allowed?
 
 
+for making a contract inside /contracts?tab=website-development terminated, chnage popup model that asks for reason from being wider in width to small like around xs not wider.
 
 and one critical thing inside /hrm/reports 
 see why each tab reports not showing when we click on report it only shows white section

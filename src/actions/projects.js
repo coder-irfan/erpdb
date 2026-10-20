@@ -213,7 +213,7 @@ const validationPayload = payload => ({
 
 const prepareProjectData = async (values, translations, current = null) => {
   const [client, contract, manager, country, status, priority, setup] = await Promise.all([
-    prisma.crmclient.findUnique({ where: { id: values.client_id }, select: { id: true } }),
+    prisma.crmclient.findUnique({ where: { id: values.client_id }, select: { id: true, status: true } }),
     values.contract_id
       ? prisma.contract.findUnique({
           where: { id: values.contract_id },
@@ -229,6 +229,9 @@ const prepareProjectData = async (values, translations, current = null) => {
 
   if (!client || !status || !priority || (values.project_manager_id && !manager) || (values.country_id && !country)) {
     return { success: false, error: translations.validation.invalidRelation }
+  }
+  if (client.status !== 'ACTIVE' && (!current || current.client_id !== values.client_id)) {
+    return { success: false, error: translations.validation.activeClientRequired }
   }
 
   const startDate = toUtcDateOnly(values.start_date)
@@ -443,7 +446,7 @@ export const updateProject = async (id, payload = {}) => {
   if (!projectId || !validation.success) return { success: false, code: 'VALIDATION_ERROR', error: validation.issues?.[0]?.message || context.translations.messages.notFound }
 
   try {
-    const current = await prisma.project.findUnique({ where: { id: projectId }, select: { id: true, project_code: true, country_id: true, status_id: true, priority_id: true, actual_hours: true, actual_end_date: true, budget: true, currency: true, exchange_rate: true, amount_base: true } })
+    const current = await prisma.project.findUnique({ where: { id: projectId }, select: { id: true, client_id: true, project_code: true, country_id: true, status_id: true, priority_id: true, actual_hours: true, actual_end_date: true, budget: true, currency: true, exchange_rate: true, amount_base: true } })
 
     if (!current) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
 

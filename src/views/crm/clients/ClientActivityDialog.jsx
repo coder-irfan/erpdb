@@ -35,6 +35,7 @@ const EMPTY = { activity_type: 'CALL', title: '', description: '', due_date: '',
 const ClientActivityDialog = ({ open, client, locale, dictionary, onClose, onSaved }) => {
   const [detail, setDetail] = useState(null)
   const [loadingTimeline, setLoadingTimeline] = useState(false)
+  const [completingId, setCompletingId] = useState(null)
 
   const {
     control,
@@ -92,6 +93,27 @@ const ClientActivityDialog = ({ open, client, locale, dictionary, onClose, onSav
     new Intl.DateTimeFormat(localeMap[locale] || localeMap.en, { dateStyle: 'medium', timeStyle: 'short' }).format(
       new Date(value)
     )
+
+  const setCompletion = async activity => {
+    setCompletingId(activity.id)
+
+    try {
+      const response = await fetch(`/api/crm/clients/${client.id}/activities/${activity.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ is_completed: true, locale })
+      })
+      const result = await response.json()
+
+      if (!response.ok || !result.success) return toast.error(result.error || dictionary.messages.operationFailed)
+      toast.success(result.message)
+      await Promise.all([onSaved(), loadClient()])
+    } catch {
+      toast.error(dictionary.messages.operationFailed)
+    } finally {
+      setCompletingId(null)
+    }
+  }
 
   const activities = detail?.activities || []
 
@@ -216,6 +238,12 @@ const ClientActivityDialog = ({ open, client, locale, dictionary, onClose, onSav
                           color='primary'
                           label={dictionary.activity.types[activity.activity_type] || activity.activity_type}
                         />
+                        <Chip
+                          size='small'
+                          variant='tonal'
+                          color={activity.is_completed ? 'success' : 'warning'}
+                          label={activity.is_completed ? dictionary.activity.completed : dictionary.activity.pending}
+                        />
                       </div>
                       <Typography variant='body2' color='text.secondary'>
                         <bdi dir='auto'>{activity.staff?.full_name || EMPTY_TABLE_CELL}</bdi> <span aria-hidden='true'>&middot;</span>{' '}
@@ -228,6 +256,18 @@ const ClientActivityDialog = ({ open, client, locale, dictionary, onClose, onSav
                         <Typography variant='body2' className='mt-2 text-warning'>
                           {dictionary.activity.dueDate}: {formatDate(activity.due_date)}
                         </Typography>
+                      )}
+                      {activity.activity_origin === 'CLIENT' && !activity.is_completed && (
+                        <Button
+                          size='small'
+                          variant='tonal'
+                          color='success'
+                          className='mt-3'
+                          disabled={completingId === activity.id}
+                          onClick={() => setCompletion(activity)}
+                        >
+                          {dictionary.activity.markCompleted}
+                        </Button>
                       )}
                     </div>
                   </div>

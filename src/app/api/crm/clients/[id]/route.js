@@ -3,7 +3,7 @@ import sanitizeHtml from 'sanitize-html'
 import { safeParse } from 'valibot'
 
 import { authorizeAction } from '@/libs/actionAuthorization'
-import { CRM_CLIENT_DELETE_PERMISSIONS, CRM_CLIENT_READ_PERMISSIONS, CRM_CLIENT_UPDATE_PERMISSIONS, normalizeClientDetail } from '@/libs/crmClients'
+import { canHardDeleteClient, CRM_CLIENT_DELETE_PERMISSIONS, CRM_CLIENT_READ_PERMISSIONS, CRM_CLIENT_UPDATE_PERMISSIONS, normalizeClientDetail } from '@/libs/crmClients'
 import { prisma } from '@/libs/prisma'
 import { createClientSchema } from '@/schemas/crm/clients'
 import { getDictionary } from '@/utils/getDictionary'
@@ -33,6 +33,7 @@ export async function GET(request, context) {
     const client = await prisma.crmclient.findUnique({
       where: { id },
       include: {
+        _count: { select: { projects: true, contracts: true, invoices: true, incomes: true, activities: true } },
         country: { select: { id: true, label: true, value: true } },
         account_manager: {
           select: {
@@ -57,6 +58,8 @@ export async function GET(request, context) {
 
     const normalizedClient = normalizeClientDetail(client)
 
+    normalizedClient.can_delete = canHardDeleteClient(client)
+
     if (!hasPermission(authorization.session, 'crm_client_projects:read')) normalizedClient.projects = []
     if (!hasPermission(authorization.session, 'crm_client_contracts:read')) normalizedClient.contracts = []
     if (!hasPermission(authorization.session, 'crm_client_invoices:read')) normalizedClient.invoices = []
@@ -77,8 +80,13 @@ export async function PUT(request, context) {
 
   try {
     const { id } = await context.params
-    const payload = await request.json()
-    const parsed = safeParse(createClientSchema(dictionary.validation), payload)
+    const payload = await request.json().catch(() => ({}))
+
+    if (!payload || typeof payload !== 'object' || Object.hasOwn(payload, 'status')) {
+      return errorResponse(dictionary.validation.invalid, 400, 'STATUS_CHANGE_REQUIRES_ACTION')
+    }
+
+    const parsed = safeParse(createClientSchema(dictionary.validation, { includeStatus: false }), payload)
 
     if (!parsed.success) return errorResponse(parsed.issues[0]?.message || dictionary.validation.invalid, 400, 'VALIDATION_ERROR')
 
@@ -107,7 +115,6 @@ export async function PUT(request, context) {
         country_id: values.country_id || null,
         tax_id: cleanText(values.tax_number) || null,
         account_manager_id: values.account_manager_id || null,
-        status: values.status,
         notes: cleanText(values.notes) || null
       } }),
       prisma.auditlog.create({ data: { user_id: authorization.session.user.id, action: 'CRM_CLIENT_UPDATED', module: 'CRM', details: { clientId: id } } })
@@ -132,14 +139,28 @@ export async function PATCH(request, context) {
     const { id } = await context.params
     const payload = await request.json()
     const status = typeof payload?.status === 'string' ? payload.status.trim().toUpperCase() : ''
+    const reason = cleanText(payload?.reason)
 
     if (!['ACTIVE', 'INACTIVE'].includes(status)) {
       return errorResponse(dictionary.validation.invalid, 400, 'INVALID_STATUS')
     }
+    if (!reason) return errorResponse(dictionary.validation.reasonRequired, 400, 'REASON_REQUIRED')
+    if (reason.length > 2000) return errorResponse(dictionary.validation.reasonTooLong, 400, 'REASON_TOO_LONG')
 
-    const client = await prisma.crmclient.findUnique({ where: { id }, select: { id: true, status: true } })
+    const client = await prisma.crmclient.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        status: true,
+        projects: { where: { status: { value: 'ACTIVE' } }, select: { id: true }, take: 1 },
+        contracts: { where: { status: { value: 'ACTIVE' } }, select: { id: true }, take: 1 }
+      }
+    })
 
     if (!client) return errorResponse(dictionary.messages.notFound, 404, 'CLIENT_NOT_FOUND')
+    if (status === 'INACTIVE' && client.status === 'ACTIVE' && (client.projects.length || client.contracts.length)) {
+      return errorResponse(dictionary.messages.inactivationBlocked, 409, 'ACTIVE_DEPENDENCIES')
+    }
 
     if (client.status !== status) {
       await prisma.$transaction([
@@ -147,15 +168,15 @@ export async function PATCH(request, context) {
         prisma.auditlog.create({
           data: {
             user_id: authorization.session.user.id,
-            action: 'CRM_CLIENT_STATUS_UPDATED',
+            action: status === 'INACTIVE' ? 'CRM_CLIENT_INACTIVATED' : 'CRM_CLIENT_REACTIVATED',
             module: 'CRM',
-            details: { clientId: id, fromStatus: client.status, toStatus: status }
+            details: { clientId: id, fromStatus: client.status, toStatus: status, reason }
           }
         })
       ])
     }
 
-    return Response.json({ success: true, message: dictionary.messages.statusUpdated })
+    return Response.json({ success: true, message: status === 'INACTIVE' ? dictionary.messages.inactivated : dictionary.messages.reactivated })
   } catch (error) {
     console.error('CRM client status update failed', error)
 
@@ -175,13 +196,17 @@ export async function DELETE(request, context) {
       where: { id },
       select: {
         id: true,
-        projects: { where: { status: { value: 'ACTIVE' } }, select: { id: true }, take: 1 },
-        contracts: { where: { status: { value: 'ACTIVE' } }, select: { id: true }, take: 1 }
+        lead_id: true,
+        projects: { select: { id: true }, take: 1 },
+        contracts: { select: { id: true }, take: 1 },
+        invoices: { select: { id: true }, take: 1 },
+        incomes: { select: { id: true }, take: 1 },
+        activities: { select: { id: true }, take: 1 }
       }
     })
 
     if (!client) return errorResponse(dictionary.messages.notFound, 404, 'CLIENT_NOT_FOUND')
-    if (client.projects.length || client.contracts.length) return errorResponse(dictionary.messages.deleteBlocked, 409, 'ACTIVE_DEPENDENCIES')
+    if (!canHardDeleteClient(client)) return errorResponse(dictionary.messages.deleteBlocked, 409, 'CLIENT_HISTORY_EXISTS')
 
     await prisma.$transaction([
       prisma.crmclient.delete({ where: { id } }),

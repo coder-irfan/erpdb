@@ -90,6 +90,8 @@ const CrmClientsView = ({
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [deleting, setDeleting] = useState(false)
   const [statusUpdating, setStatusUpdating] = useState(null)
+  const [statusTarget, setStatusTarget] = useState(null)
+  const [statusReason, setStatusReason] = useState('')
   const [printOpen, setPrintOpen] = useState(false)
   const [printLoading, setPrintLoading] = useState(false)
   const [printData, setPrintData] = useState(EMPTY)
@@ -219,15 +221,18 @@ const CrmClientsView = ({
     setFormOpen(true)
   }
 
-  const changeStatus = async (client, nextStatus) => {
-    if (!nextStatus || nextStatus === client.status) return
-    setStatusUpdating(client.id)
+  const changeStatus = async () => {
+    if (!statusTarget || !statusReason.trim()) return false
+
+    const nextStatus = statusTarget.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE'
+
+    setStatusUpdating(statusTarget.id)
 
     try {
-      const response = await fetch(`/api/crm/clients/${client.id}?locale=${locale}`, {
+      const response = await fetch(`/api/crm/clients/${statusTarget.id}?locale=${locale}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: nextStatus })
+        body: JSON.stringify({ status: nextStatus, reason: statusReason })
       })
 
       const result = await response.json()
@@ -239,6 +244,8 @@ const CrmClientsView = ({
       }
 
       toast.success(result.message)
+      setStatusTarget(null)
+      setStatusReason('')
       await refresh()
 
       return result
@@ -413,7 +420,14 @@ const CrmClientsView = ({
           onActivity={setActivityClient}
           onEdit={edit}
           onDelete={setDeleteTarget}
-          onStatusChange={changeStatus}
+          onInactivate={client => {
+            setStatusTarget(client)
+            setStatusReason('')
+          }}
+          onReactivate={client => {
+            setStatusTarget(client)
+            setStatusReason('')
+          }}
           onAdd={() => {
             setPage(0)
             setEditingClient(null)
@@ -460,10 +474,50 @@ const CrmClientsView = ({
         itemName={deleteTarget?.company_name}
         confirmText={dictionary.actions.delete}
         cancelText={dictionary.actions.cancel}
+        locale={locale}
         loading={deleting}
         onConfirm={remove}
         onClose={() => setDeleteTarget(null)}
       />
+      <ConfirmationDeleteModal
+        open={Boolean(statusTarget)}
+        title={
+          statusTarget?.status === 'ACTIVE'
+            ? dictionary.confirmInactivate.title
+            : dictionary.confirmReactivate.title
+        }
+        message={
+          statusTarget?.status === 'ACTIVE'
+            ? dictionary.confirmInactivate.message
+            : dictionary.confirmReactivate.message
+        }
+        itemName={statusTarget?.company_name}
+        confirmText={
+          statusTarget?.status === 'ACTIVE'
+            ? dictionary.confirmInactivate.confirm
+            : dictionary.confirmReactivate.confirm
+        }
+        cancelText={dictionary.actions.cancel}
+        locale={locale}
+        color={statusTarget?.status === 'ACTIVE' ? 'warning' : 'success'}
+        confirmDisabled={!statusReason.trim()}
+        onConfirm={changeStatus}
+        onClose={() => {
+          setStatusTarget(null)
+          setStatusReason('')
+        }}
+      >
+        <CustomTextField
+          required
+          fullWidth
+          multiline
+          minRows={3}
+          label={dictionary.fields.statusReason}
+          value={statusReason}
+          onChange={event => setStatusReason(event.target.value)}
+          slotProps={{ htmlInput: { maxLength: 2000 } }}
+        />
+      </ConfirmationDeleteModal>
       <ClientReportPrintModal
         open={printOpen}
         loading={printLoading}

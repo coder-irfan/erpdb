@@ -158,6 +158,7 @@ const translations = {
       dateInvalid: 'Enter a valid date.',
       dateRangeInvalid: 'End date must be on or after start date.',
       activeContractRequired: 'Choose an active contract.',
+      activeClientRequired: 'Choose an active client.',
       contractDateRange: 'Project dates must be within the contract dates.',
       invalidRelation: 'One or more selected records are invalid.',
       duplicateMember: 'This staff member is already assigned to the project.'
@@ -342,6 +343,7 @@ const fa = {
     dateInvalid: 'یک تاریخ معتبر وارد کنید.',
     dateRangeInvalid: 'تاریخ پایان باید برابر یا بعد از تاریخ آغاز باشد.',
     activeContractRequired: 'یک قرارداد فعال انتخاب کنید.',
+      activeClientRequired: 'یک مشتری فعال انتخاب کنید.',
     contractDateRange: 'تاریخ‌های پروژه باید داخل تاریخ قرارداد باشد.',
     invalidRelation: 'یک یا چند رکورد انتخاب‌شده معتبر نیست.',
     duplicateMember: 'این کارمند قبلاً به پروژه تعیین شده است.'
@@ -525,6 +527,7 @@ const ps = {
     dateInvalid: 'یوه سمه نېټه ولیکئ.',
     dateRangeInvalid: 'د پای نېټه باید د پیل له نېټې سره برابره یا وروسته وي.',
     activeContractRequired: 'فعال قرارداد وټاکئ.',
+      activeClientRequired: 'فعال پېرودونکی وټاکئ.',
     contractDateRange: 'د پروژې نېټې باید د قرارداد دننه وي.',
     invalidRelation: 'یو یا څو ټاکل شوي ریکارډونه سم نه دي.',
     duplicateMember: 'دا کارکوونکی مخکې پروژې ته ټاکل شوی دی.'

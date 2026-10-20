@@ -5,7 +5,6 @@ import { useEffect, useMemo } from 'react'
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import Button from '@mui/material/Button'
 import IconButton from '@mui/material/IconButton'
-import MenuItem from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
 import { Controller, useForm } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -29,7 +28,6 @@ const EMPTY = {
   country_id: '',
   tax_number: '',
   account_manager_id: '',
-  status: 'ACTIVE',
   notes: ''
 }
 
@@ -51,7 +49,7 @@ const ClientFormDrawer = ({ open, client, staff, countries = [], locale, diction
     handleSubmit,
     reset,
     formState: { errors, isSubmitting }
-  } = useForm({ resolver: valibotResolver(createClientSchema(dictionary.validation)), defaultValues: EMPTY })
+  } = useForm({ resolver: valibotResolver(createClientSchema(dictionary.validation, { includeStatus: false })), defaultValues: EMPTY })
 
   useEffect(() => {
     reset(
@@ -65,7 +63,6 @@ const ClientFormDrawer = ({ open, client, staff, countries = [], locale, diction
             country_id: client.country_id || '',
             tax_number: client.tax_id || '',
             account_manager_id: client.account_manager_id || '',
-            status: client.status || 'ACTIVE',
             notes: client.notes || ''
           }
         : EMPTY
@@ -133,7 +130,7 @@ const ClientFormDrawer = ({ open, client, staff, countries = [], locale, diction
             {field('address', dictionary.fields.address)}
           </div>
 
-          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>:not(:last-child)]:col-span-4'>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>:not(:last-child)]:col-span-6'>
             <Controller
               name='account_manager_id'
               control={control}
@@ -147,24 +144,6 @@ const ClientFormDrawer = ({ open, client, staff, countries = [], locale, diction
                   value={controllerField.value || ''}
                   onChange={controllerField.onChange}
                 />
-              )}
-            />
-            <Controller
-              name='status'
-              control={control}
-              render={({ field: controllerField }) => (
-                <CustomTextField
-                  {...controllerField}
-                  select
-                  required
-                  value={controllerField.value || 'ACTIVE'}
-                  label={dictionary.fields.status}
-                  error={Boolean(errors.status)}
-                  helperText={errors.status?.message}
-                >
-                  <MenuItem value='ACTIVE'>{dictionary.status.ACTIVE}</MenuItem>
-                  <MenuItem value='INACTIVE'>{dictionary.status.INACTIVE}</MenuItem>
-                </CustomTextField>
               )}
             />
             <Controller

@@ -40,7 +40,8 @@ const ClientTableView = ({
   onActivity,
   onEdit,
   onDelete,
-  onStatusChange,
+  onInactivate,
+  onReactivate,
   onAdd
 }) => {
   const { formatCurrency } = useCurrency()
@@ -56,26 +57,31 @@ const ClientTableView = ({
           onClick: () => onActivity(client)
         },
         canUpdate && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => onEdit(client) },
-        canDelete && {
+        canUpdate &&
+          client.status === 'ACTIVE' && {
+            label: dictionary.actions.inactivate,
+            icon: 'tabler-user-off',
+            color: 'warning',
+            disabled: statusUpdating === client.id,
+            onClick: () => onInactivate(client)
+          },
+        canUpdate &&
+          client.status === 'INACTIVE' && {
+            label: dictionary.actions.reactivate,
+            icon: 'tabler-user-check',
+            color: 'success',
+            disabled: statusUpdating === client.id,
+            onClick: () => onReactivate(client)
+          },
+        canDelete &&
+          client.can_delete && {
           label: dictionary.actions.delete,
           icon: 'tabler-trash',
           color: 'error',
           onClick: () => onDelete(client)
         }
       ]}
-      statusOptions={
-        canUpdate
-          ? [
-              { id: 'ACTIVE', label: dictionary.status.ACTIVE },
-              { id: 'INACTIVE', label: dictionary.status.INACTIVE }
-            ]
-          : []
-      }
-      currentStatus={client.status}
-      statusDisabled={statusUpdating === client.id}
-      changeStatusLabel={dictionary.actions.changeStatus}
       moreActionsLabel={dictionary.table.actions}
-      onStatusChange={nextStatus => onStatusChange(client, nextStatus)}
     />
   )
 

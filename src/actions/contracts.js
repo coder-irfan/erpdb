@@ -259,7 +259,8 @@ const validateRelations = async (values, currentContract = null) => {
               email: true,
               phone: true,
               address: true,
-              tax_id: true
+              tax_id: true,
+              status: true
             }
           })
         : null,
@@ -383,6 +384,14 @@ const prepareContractData = async (values, translations, currentContract = null)
     relations.clauses.length !== new Set(values.legal_clause_ids).size
   ) {
     return { success: false, error: translations.validation.invalidOption }
+  }
+
+  if (
+    isCustomer &&
+    relations.client.status !== 'ACTIVE' &&
+    (!currentContract || currentContract.client_id !== values.client_id)
+  ) {
+    return { success: false, error: translations.validation.activeClientRequired }
   }
 
   const serviceTypeId = values.service_type_id || currentContract?.service_type_id || null

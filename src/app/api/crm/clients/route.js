@@ -4,7 +4,7 @@ import { safeParse } from 'valibot'
 
 import { authorizeAction } from '@/libs/actionAuthorization'
 import { getCrmDateRange } from '@/libs/crmDateRange'
-import { CRM_CLIENT_CREATE_PERMISSIONS, CRM_CLIENT_READ_PERMISSIONS, normalizeClientListItem } from '@/libs/crmClients'
+import { canHardDeleteClient, CRM_CLIENT_CREATE_PERMISSIONS, CRM_CLIENT_READ_PERMISSIONS, normalizeClientListItem } from '@/libs/crmClients'
 import { prisma } from '@/libs/prisma'
 import { createClientSchema } from '@/schemas/crm/clients'
 import { toFiniteNumber } from '@/utils/formatCurrency'
@@ -63,7 +63,7 @@ export async function GET(request) {
           },
           lead: { select: { id: true, title: true, source: { select: { id: true, label: true, value: true } } } },
           invoices: { select: { amount_base: true, status: { select: { value: true } } } },
-          _count: { select: { projects: true, contracts: true, invoices: true, activities: true } }
+          _count: { select: { projects: true, contracts: true, invoices: true, incomes: true, activities: true } }
         },
         orderBy: { created_at: 'desc' },
         ...(reportMode ? {} : { skip: (page - 1) * limit, take: limit })
@@ -83,7 +83,10 @@ export async function GET(request) {
     return Response.json({
       success: true,
       data: {
-        clients: clients.map(normalizeClientListItem),
+        clients: clients.map(client => ({
+          ...normalizeClientListItem(client),
+          can_delete: canHardDeleteClient(client)
+        })),
         totalCount,
         page,
         totalPages: Math.max(1, Math.ceil(totalCount / limit)),
@@ -114,7 +117,7 @@ export async function POST(request) {
 
   try {
     const payload = await request.json()
-    const parsed = safeParse(createClientSchema(dictionary.validation), payload)
+    const parsed = safeParse(createClientSchema(dictionary.validation, { includeStatus: false }), payload)
 
     if (!parsed.success) return errorResponse(parsed.issues[0]?.message || dictionary.validation.invalid, 400, 'VALIDATION_ERROR')
 
@@ -140,7 +143,7 @@ export async function POST(request) {
         country_id: values.country_id || null,
         tax_id: cleanText(values.tax_number) || null,
         account_manager_id: values.account_manager_id || null,
-        status: values.status,
+        status: 'ACTIVE',
         notes: cleanText(values.notes) || null
       } })
 

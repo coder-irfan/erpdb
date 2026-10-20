@@ -9,6 +9,18 @@ export const CRM_CLIENT_UPDATE_PERMISSIONS = ['crm_client:update']
 export const CRM_CLIENT_DELETE_PERMISSIONS = ['crm_client:delete']
 export const CRM_CLIENT_ACTIVITY_CREATE_PERMISSIONS = ['crm_client_activities:create']
 
+const PROTECTED_CLIENT_RELATIONS = ['projects', 'contracts', 'invoices', 'incomes', 'activities']
+
+export const canHardDeleteClient = client => {
+  if (client?.lead_id) return false
+
+  return PROTECTED_CLIENT_RELATIONS.every(relation => {
+    const value = client?.[relation] ?? client?._count?.[relation] ?? 0
+
+    return Array.isArray(value) ? value.length === 0 : Number(value) === 0
+  })
+}
+
 const normalizeStaff = staff =>
   staff ? { ...staff, full_name: `${staff.first_name} ${staff.last_name}`.trim() } : null
 
@@ -35,7 +47,10 @@ export const normalizeClientListItem = client => serializeData({
 export const normalizeClientDetail = client => {
   const leadActivities = client.lead?.activities || []
 
-  const activities = [...client.activities, ...leadActivities]
+  const activities = [
+    ...client.activities.map(activity => ({ ...activity, activity_origin: 'CLIENT' })),
+    ...leadActivities.map(activity => ({ ...activity, activity_origin: 'LEAD' }))
+  ]
     .filter((activity, index, all) => all.findIndex(item => item.id === activity.id) === index)
     .sort((left, right) => right.activity_date.getTime() - left.activity_date.getTime())
     .map(normalizeActivity)

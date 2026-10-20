@@ -343,6 +343,7 @@ const prepareInvoiceData = async (values, translations, currentInvoice = null) =
   if (
     isDirect &&
     ((!newClient && (!client || (client.status !== 'ACTIVE' && currentInvoice?.client_id !== client.id))) ||
+      (newClient && newClient.status !== 'ACTIVE') ||
       (newClient?.account_manager_id && !manager) ||
       (newClient?.country_id && !country))
   ) {

@@ -2134,6 +2134,7 @@
       "tax": "Tax ID / Registration Number",
       "manager": "Account Manager",
       "status": "Status",
+      "statusReason": "Reason",
       "notes": "Notes",
       "created": "Client Since"
     },
@@ -2176,6 +2177,7 @@
       "dueDate": "Follow-up Due Date",
       "add": "Add Activity",
       "timeline": "Activity Timeline",
+      "markCompleted": "Mark Completed",
       "types": {
         "CALL": "Call",
         "MEETING": "Meeting",
@@ -2193,6 +2195,8 @@
       "edit": "Edit",
       "delete": "Delete",
       "changeStatus": "Change Status",
+      "inactivate": "Inactivate Client",
+      "reactivate": "Reactivate Client",
       "cancel": "Cancel",
       "close": "Close",
       "create": "Create Client",
@@ -2243,7 +2247,12 @@
       "emailExists": "A client with this email address already exists.",
       "invalidManager": "Select a valid active account manager.",
       "staffProfileRequired": "Your account must be linked to a staff profile to log client activity.",
-      "deleteBlocked": "This client has active projects or contracts. Deactivate the client or close those records before deletion."
+      "deleteBlocked": "Clients with linked business or activity history cannot be deleted.",
+      "inactivationBlocked": "Close or complete all active contracts and projects before inactivating this client.",
+      "inactivated": "Client inactivated successfully.",
+      "reactivated": "Client reactivated successfully.",
+      "activityUpdated": "Client activity status updated successfully.",
+      "activityNotFound": "Client activity was not found."
     },
     "validation": {
       "invalid": "Review the submitted client information.",
@@ -2252,7 +2261,19 @@
       "statusInvalid": "Select a valid client status.",
       "tooLong": "This value is too long.",
       "activityTypeInvalid": "Select a valid activity type.",
-      "dateInvalid": "Enter a valid follow-up date."
+      "dateInvalid": "Enter a valid follow-up date.",
+      "reasonRequired": "Enter a reason for this client status change.",
+      "reasonTooLong": "The reason must not exceed 2,000 characters."
+    },
+    "confirmInactivate": {
+      "title": "Inactivate Client",
+      "message": "Inactivate this client? New contracts, projects, and direct invoices will be blocked. Enter a reason for the audit trail.",
+      "confirm": "Inactivate Client"
+    },
+    "confirmReactivate": {
+      "title": "Reactivate Client",
+      "message": "Reactivate this client for new business records? Enter a reason for the audit trail.",
+      "confirm": "Reactivate Client"
     }
   },
   "crmLeadOptions": {
@@ -3627,6 +3648,7 @@
       "dateInvalid": "Enter a valid start date.",
       "titleTooLong": "The contract title must not exceed 191 characters.",
       "invalidOption": "Select valid contract options.",
+      "activeClientRequired": "Select an active client to create a new contract.",
       "invalidManager": "Select a valid account manager.",
       "durationInvalid": "The selected duration must include a number and a day, week, month, or year unit.",
       "activeEndDateRequired": "Extend the contract end date into the future before activating it.",
