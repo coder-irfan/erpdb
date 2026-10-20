@@ -44,6 +44,7 @@ const FORM_PERMISSIONS = [
 const DEFAULT_PAGE_SIZE = 10
 const MAX_PAGE_SIZE = 100
 const DRAFT_VALUES = STATUS_GROUPS.DRAFT_CONTRACT
+const ACTIVE_PROJECT_STATUS_VALUES = STATUS_GROUPS.ACTIVE_PROJECT
 const CONTRACT_CONTEXTS = ['CUSTOMER', 'OTHERS']
 
 const SERVICE_NUMBER_PREFIXES = {
@@ -612,7 +613,9 @@ const validateActiveEndDate = (statusValue, endDate) => statusValue !== 'ACTIVE'
 const revalidateContracts = () => {
   revalidatePath('/[lang]/contracts', 'page')
   revalidatePath('/[lang]/contracts/others', 'page')
+  revalidatePath('/[lang]/contracts/invoices', 'page')
   revalidatePath('/[lang]/crm/clients', 'page')
+  revalidatePath('/[lang]/projects', 'page')
 }
 
 const upsertContractVendor = (transaction, values) =>
@@ -1207,6 +1210,7 @@ export const updateContract = async (id, payload = {}, moduleContext = 'CUSTOMER
         error: context.translations.validation.statusChangeRequiresAction
       }
     }
+
     if (
       !prepared.data.total_amount.equals(current.total_amount) ||
       prepared.data.currency !== current.currency ||
@@ -1327,7 +1331,7 @@ export const updateContractStatus = async (id, statusId, payload = {}) => {
   }
 
   try {
-    const [contract, status] = await Promise.all([
+    const [contract, status, cancelledProjectStatus, activeLinkedProjects] = await Promise.all([
       prisma.contract.findFirst({
         where: { AND: [{ id: contractId }, getContractScopeWhere(contractContext)] },
         select: {
@@ -1348,6 +1352,17 @@ export const updateContractStatus = async (id, statusId, payload = {}) => {
           is_active: true
         },
         select: { id: true, value: true }
+      }),
+      prisma.option.findFirst({
+        where: { category: 'PROJECT_STATUS', value: 'CANCELLED', is_active: true },
+        select: { id: true }
+      }),
+      prisma.project.findMany({
+        where: {
+          contract_id: contractId,
+          status: { is: { value: { in: ACTIVE_PROJECT_STATUS_VALUES } } }
+        },
+        select: { id: true, project_code: true }
       })
     ])
 
@@ -1415,9 +1430,48 @@ export const updateContractStatus = async (id, statusId, payload = {}) => {
       }
     }
 
+    if (isTermination && activeLinkedProjects.length > 0 && !cancelledProjectStatus) {
+      return {
+        success: false,
+        code: 'PROJECT_CANCELLATION_STATUS_UNAVAILABLE',
+        error: context.translations.validation.projectCancellationStatusUnavailable
+      }
+    }
+
     const isActivation = contract.status.value !== 'ACTIVE' && status.value === 'ACTIVE'
+    let terminatedProjectCount = 0
 
     await prisma.$transaction(async transaction => {
+      if (isTermination && activeLinkedProjects.length > 0) {
+        const result = await transaction.project.updateMany({
+          where: {
+            id: { in: activeLinkedProjects.map(project => project.id) },
+            status: { is: { value: { in: ACTIVE_PROJECT_STATUS_VALUES } } }
+          },
+          data: { status_id: cancelledProjectStatus.id }
+        })
+
+        terminatedProjectCount = result.count
+
+        if (terminatedProjectCount > 0) {
+          await transaction.auditlog.create({
+            data: {
+              user_id: context.session.user.id,
+              action: 'CONTRACT_TERMINATION_PROJECTS_CANCELLED',
+              module: 'CONTRACTS',
+              details: {
+                contractId,
+                contractNumber: contract.contract_number,
+                projectIds: activeLinkedProjects.map(project => project.id),
+                projectCodes: activeLinkedProjects.map(project => project.project_code),
+                reason: terminationReason,
+                effectiveDate: terminationEffectiveDate.toISOString()
+              }
+            }
+          })
+        }
+      }
+
       await transaction.contract.update({
         where: { id: contractId },
         data: {
@@ -1447,6 +1501,8 @@ export const updateContractStatus = async (id, statusId, payload = {}) => {
                   reason: terminationReason,
                   effectiveDate: terminationEffectiveDate.toISOString(),
                   billingFrozen: true,
+                  futureInvoiceGenerationLocked: true,
+                  terminatedProjectCount,
                   terminatedAt: new Date().toISOString()
                 }
               : {}),
@@ -1464,7 +1520,11 @@ export const updateContractStatus = async (id, statusId, payload = {}) => {
 
     revalidateContracts()
 
-    return { success: true, message: context.translations.messages.statusUpdated }
+    return {
+      success: true,
+      data: { terminatedProjectCount },
+      message: context.translations.messages.statusUpdated
+    }
   } catch {
     return { success: false, code: 'STATUS_FAILED', error: context.translations.messages.operationFailed }
   }

@@ -71,6 +71,7 @@ const ContractPrintModal = ({ open, contractId, setup, locale, dictionary, techn
   const pdfProps = { contract, setup, locale, dictionary, technicalDictionary, other }
   const previewError = error || pdfError
   const handlePdfError = () => setPdfError(dictionary.messages.pdfPreviewFailed || dictionary.messages.operationFailed)
+
   const handlePdfLoad = onLoad => () => {
     setPdfReady(true)
     onLoad?.()
@@ -88,6 +89,7 @@ const ContractPrintModal = ({ open, contractId, setup, locale, dictionary, techn
       pageSize='A4'
       orientation='portrait'
       previewKey={contract?.id || contractId}
+      onPreviewError={handlePdfError}
       renderPreview={({ onLoad }) =>
         contract && !pdfError ? (
           <PdfRenderBoundary onError={handlePdfError}>
@@ -110,7 +112,7 @@ const ContractPrintModal = ({ open, contractId, setup, locale, dictionary, techn
                 disabled={loading}
                 startIcon={<i className='tabler-download' />}
               >
-                {loading ? 'Preparing PDF...' : dictionary.actions.printSavePdf || dictionary.actions.printDocument}
+                {loading ? dictionary.common.loading : dictionary.actions.printSavePdf || dictionary.actions.printDocument}
               </Button>
             )}
           </CrmContractPdfDownloadLink>

@@ -29,6 +29,14 @@ const expirationTone = days => {
   return null
 }
 
+const hasEndDatePassed = endDate => {
+  if (!endDate) return false
+
+  const date = new Date(endDate)
+
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) < new Date().toISOString().slice(0, 10)
+}
+
 const GraphicDesignContractsTable = ({
   data,
   loading,
@@ -53,6 +61,32 @@ const GraphicDesignContractsTable = ({
   onStatusChange,
   onAdd
 }) => {
+  const statusOptions = contract => {
+    if (!canChangeStatus) return []
+
+    const actionLabels = {
+      ACTIVE: dictionary.actions.markActive,
+      CANCELLED: dictionary.actions.cancelContract,
+      EXPIRED: dictionary.actions.markExpired,
+      TERMINATED: dictionary.actions.terminateContract
+    }
+
+    const allowedStatuses =
+      contract.status?.value === 'DRAFT'
+        ? ['ACTIVE', 'CANCELLED']
+        : contract.status?.value === 'ACTIVE'
+          ? ['EXPIRED', 'TERMINATED'].filter(value => value !== 'EXPIRED' || hasEndDatePassed(contract.end_date))
+          : []
+
+    return data.statuses
+      .filter(status => allowedStatuses.includes(status.value))
+      .map(status => ({
+        ...status,
+        label: actionLabels[status.value] || status.label,
+        skipConfirmation: status.value === 'TERMINATED'
+      }))
+  }
+
   const actions = contract => (
     <EntityActionsMenu
       locale={locale}
@@ -60,9 +94,15 @@ const GraphicDesignContractsTable = ({
         { label: dictionary.actions.view, icon: 'tabler-eye', onClick: () => onView(contract) },
         canPrint && { label: dictionary.actions.printDocument, icon: 'tabler-printer', onClick: () => onPrint(contract) },
         canUpdate && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => onEdit(contract) },
-        canDelete && { label: dictionary.actions.delete, icon: 'tabler-trash', color: 'error', onClick: () => onDelete(contract) }
+        canDelete &&
+          contract.can_delete && {
+            label: dictionary.actions.delete,
+            icon: 'tabler-trash',
+            color: 'error',
+            onClick: () => onDelete(contract)
+          }
       ]}
-      statusOptions={canChangeStatus ? data.statuses.map(status => ({ ...status, skipConfirmation: status.value === 'TERMINATED' })) : []}
+      statusOptions={statusOptions(contract)}
       currentStatus={contract.status_id}
       statusDisabled={statusUpdating === contract.id}
       changeStatusLabel={dictionary.actions.changeStatus}

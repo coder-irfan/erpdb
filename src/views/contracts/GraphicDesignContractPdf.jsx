@@ -80,6 +80,13 @@ const resolveAssetUrl = value => {
   return baseUrl ? `${baseUrl.replace(/\/$/, '')}${value}` : value
 }
 
+const isPdfRasterAsset = value =>
+  typeof value === 'string' &&
+  (/^data:image\/(png|jpeg|jpg);base64,/i.test(value) || /\.(png|jpe?g)(?:[?#].*)?$/i.test(value.trim()))
+
+const resolvePdfRasterAsset = (value, fallback = DEFAULT_LETTERHEAD_PATH) =>
+  resolveAssetUrl(isPdfRasterAsset(value) ? value : fallback)
+
 const formatDate = (value, locale) => {
   if (!value) return EMPTY_VALUE
   const date = new Date(value)
@@ -136,7 +143,7 @@ export const GraphicDesignContractDocument = ({ contract, setup = {}, labels = {
   const direction = isRtl ? 'row-reverse' : 'row'
   const branding = getPdfBranding(setup)
   const metadata = parseGraphicDesignContractMetadata(contract.service_metadata)
-  const letterheadUrl = resolveAssetUrl(setup.letterhead_url || setup.company_letterhead_url || DEFAULT_LETTERHEAD_PATH)
+  const letterheadUrl = resolvePdfRasterAsset(setup.letterhead_url || setup.company_letterhead_url)
   const client = contract.client || {}
   const representativeName = setup.signatory_name || contract.account_manager?.full_name || EMPTY_VALUE
   const representativeTitle = setup.signatory_title || contract.account_manager?.position || EMPTY_VALUE
@@ -266,8 +273,14 @@ export const GraphicDesignContractDocument = ({ contract, setup = {}, labels = {
   )
 }
 
-export const GraphicDesignContractPdfPreview = ({ viewerStyle, onLoad, ...props }) => (
-  <PDFViewer width='100%' height='100%' onLoad={onLoad} style={viewerStyle}>
+export const GraphicDesignContractPdfPreview = ({ viewerStyle, onLoad, onError, ...props }) => (
+  <PDFViewer
+    title={props.labels?.documentTitle || 'Graphic Design Agreement'}
+    showToolbar
+    onLoad={onLoad}
+    onError={onError}
+    style={{ width: '100%', height: '100%', border: 0, ...viewerStyle }}
+  >
     <GraphicDesignContractDocument {...props} onRender={onLoad} />
   </PDFViewer>
 )

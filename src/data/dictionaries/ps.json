@@ -3460,7 +3460,11 @@
       "cancel": "لغوه",
       "runAudit": "د پای نېټه وګورئ",
       "runningAudit": "کتل کېږي…",
-      "changeStatus": "حالت بدل کړئ"
+      "changeStatus": "حالت بدل کړئ",
+      "markActive": "فعال نښه کول",
+      "cancelContract": "قرارداد لغوه کول",
+      "markExpired": "منقضي نښه کول",
+      "terminateContract": "قرارداد فسخ کول"
     },
     "form": {
       "addTitle": "قرارداد جوړ کړئ",
@@ -3589,7 +3593,7 @@
     },
     "termination": {
       "title": "قرارداد فسخ کول",
-      "description": "د {contract} فسخ کول نوي بلونه او د نوي کولو بهیر بندوي.",
+      "description": "د {contract} فسخ کول تړلې فعالې پروژې لغوه کوي، د نوو بلونو مخه نیسي او د نوي کولو بهیر بندوي.",
       "thisContract": "دا قرارداد",
       "auditHelp": "دا دلیل د پلټنې په راپور کې ساتل کېږي.",
       "terminating": "د فسخ کېدو په حال کې…",
@@ -3626,7 +3630,8 @@
       "auditFailed": "د پای نېټې کتنه بشپړه نه شوه.",
       "auditResult": "کتنه بشپړه شوه: {sent} لېږل، {skipped} پرېښودل، {failed} ناکام.",
       "deleteNotAllowed": "یوازې نه‌صادر شوی مسوده قرارداد چې عملیاتي سابقه نه لري حذف کېدای شي.",
-      "pdfPreviewFailed": "د قرارداد مخکتنه جوړه نه شوه. د نښان یا سرلیک انځور وګورئ او بیا هڅه وکړئ."
+      "pdfPreviewFailed": "د قرارداد مخکتنه جوړه نه شوه. د نښان یا سرلیک انځور وګورئ او بیا هڅه وکړئ.",
+      "terminatedWithOperationalLocks": "قرارداد فسخ شو. {count} تړلې پروژې لغوه شوې او د قرارداد راتلونکی بل جوړول بند شول."
     },
     "validation": {
       "required": "دا برخه اړینه ده.",
@@ -3648,7 +3653,8 @@
       "statusChangeRequiresAction": "د وضعیت د بدلولو لپاره د وضعیت بدلون اقدام وکاروئ.",
       "invalidStatusTransition": "د قرارداد لپاره دا د وضعیت لېږد اجازه نه لري.",
       "terminationEffectiveDateInvalid": "د فسخ اغېزمنه نېټه د قرارداد د پیل او نن ترمنځ وټاکئ.",
-      "contractNotYetExpired": "دا قرارداد د پای نېټې له رارسېدو مخکې منقضي نشي نښه کېدای."
+      "contractNotYetExpired": "دا قرارداد د پای نېټې له رارسېدو مخکې منقضي نشي نښه کېدای.",
+      "projectCancellationStatusUnavailable": "له دې قرارداد د فسخ کولو مخکې باید د پروژې «لغوه شوی» حالت تنظیم شوی وي."
     }
   },
   "contractWorkspace": {

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { Component, useEffect, useState } from 'react'
 
 import Button from '@mui/material/Button'
 import CircularProgress from '@mui/material/CircularProgress'
@@ -23,6 +23,22 @@ const getPreviewWidth = (pageSize, orientation) =>
   PREVIEW_WIDTHS[`${String(pageSize || 'A4').toUpperCase()}-${orientation || 'portrait'}`] ||
   PREVIEW_WIDTHS['A4-portrait']
 
+class PdfPreviewBoundary extends Component {
+  state = { failed: false }
+
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  componentDidCatch(error) {
+    this.props.onError?.(error)
+  }
+
+  render() {
+    return this.state.failed ? null : this.props.children
+  }
+}
+
 const PdfPreviewModal = ({
   open,
   title,
@@ -35,7 +51,9 @@ const PdfPreviewModal = ({
   onClose,
   previewKey,
   renderPreview,
-  actions
+  actions,
+  onPreviewError,
+  previewTimeout = 30000
 }) => {
   const theme = useTheme()
   const [previewLoading, setPreviewLoading] = useState(true)
@@ -44,6 +62,22 @@ const PdfPreviewModal = ({
   useEffect(() => {
     if (open) setPreviewLoading(true)
   }, [open, previewKey])
+
+  useEffect(() => {
+    if (!open || loading || error || !previewLoading || !previewTimeout) return undefined
+
+    const timeout = setTimeout(() => {
+      setPreviewLoading(false)
+      onPreviewError?.()
+    }, previewTimeout)
+
+    return () => clearTimeout(timeout)
+  }, [error, loading, onPreviewError, open, previewLoading, previewTimeout, previewKey])
+
+  const handlePreviewError = error => {
+    setPreviewLoading(false)
+    onPreviewError?.(error)
+  }
 
   return (
     <Dialog
@@ -77,9 +111,14 @@ const PdfPreviewModal = ({
         ) : (
           <div className='relative min-h-0 flex-1 overflow-hidden rounded border border-divider bg-white shadow-sm'>
             {!loading &&
-              renderPreview?.({
-                onLoad: () => setPreviewLoading(false)
-              })}
+              renderPreview && (
+                <PdfPreviewBoundary key={`${previewKey || 'preview'}-${open ? 'open' : 'closed'}`} onError={handlePreviewError}>
+                  {renderPreview({
+                    onLoad: () => setPreviewLoading(false),
+                    onError: handlePreviewError
+                  })}
+                </PdfPreviewBoundary>
+              )}
             {(loading || previewLoading) && (
               <div className='absolute inset-0 z-10 flex items-center justify-center bg-white/85' aria-live='polite'>
                 <CircularProgress size={36} />

@@ -3477,7 +3477,11 @@
       "cancel": "Cancel",
       "runAudit": "Run Expiration Check",
       "runningAudit": "Checking…",
-      "changeStatus": "Change Status"
+      "changeStatus": "Change Status",
+      "markActive": "Mark Active",
+      "cancelContract": "Cancel Contract",
+      "markExpired": "Mark Expired",
+      "terminateContract": "Terminate Contract"
     },
     "form": {
       "addTitle": "Create Contract",
@@ -3606,7 +3610,7 @@
     },
     "termination": {
       "title": "Terminate Contract",
-      "description": "Terminating {contract} prevents new invoices and stops renewal processing.",
+      "description": "Terminating {contract} cancels linked active projects, prevents new invoices, and stops renewal processing.",
       "thisContract": "this contract",
       "auditHelp": "This reason is stored in the audit log.",
       "terminating": "Terminating…",
@@ -3643,7 +3647,8 @@
       "auditFailed": "The expiration check could not be completed.",
       "auditResult": "Expiration check complete: {sent} sent, {skipped} skipped, {failed} failed.",
       "deleteNotAllowed": "Only an unissued draft with no operational history can be deleted.",
-      "pdfPreviewFailed": "The contract preview could not be generated. Check the branding image and try again."
+      "pdfPreviewFailed": "The contract preview could not be generated. Check the branding image and try again.",
+      "terminatedWithOperationalLocks": "Contract terminated. {count} linked project(s) were cancelled; future contract billing is locked."
     },
     "validation": {
       "required": "This field is required.",
@@ -3665,7 +3670,8 @@
       "statusChangeRequiresAction": "Use the contract status action to change this status.",
       "invalidStatusTransition": "This contract status transition is not allowed.",
       "terminationEffectiveDateInvalid": "Choose an effective date from the contract start date through today.",
-      "contractNotYetExpired": "This contract cannot be marked expired before its end date."
+      "contractNotYetExpired": "This contract cannot be marked expired before its end date.",
+      "projectCancellationStatusUnavailable": "The Cancelled project status must be configured before this contract can be terminated."
     }
   },
   "contractWorkspace": {

@@ -67,6 +67,13 @@ const resolveAssetUrl = value => {
   return baseUrl ? `${baseUrl.replace(/\/$/, '')}${value}` : value
 }
 
+const isPdfRasterAsset = value =>
+  typeof value === 'string' &&
+  (/^data:image\/(png|jpeg|jpg);base64,/i.test(value) || /\.(png|jpe?g)(?:[?#].*)?$/i.test(value.trim()))
+
+const resolvePdfRasterAsset = (value, fallback = DEFAULT_LETTERHEAD_PATH) =>
+  resolveAssetUrl(isPdfRasterAsset(value) ? value : fallback)
+
 const formatDate = (value, locale) => {
   if (!value) return EMPTY_VALUE
   const date = new Date(value)
@@ -104,12 +111,12 @@ const TableRow = ({ values, widths, isRtl, head = false, primary, tint }) => (
   </View>
 )
 
-export const HostingContractDocument = ({ contract, setup = {}, labels = {}, planLabels = {}, locale = 'en' }) => {
+export const HostingContractDocument = ({ contract, setup = {}, labels = {}, planLabels = {}, locale = 'en', onRender }) => {
   const isRtl = RTL_LOCALES.has(locale)
   const direction = isRtl ? 'row-reverse' : 'row'
   const branding = getPdfBranding(setup)
   const metadata = parseHostingContractMetadata(contract.service_metadata)
-  const letterheadUrl = resolveAssetUrl(setup.letterhead_url || setup.company_letterhead_url || DEFAULT_LETTERHEAD_PATH)
+  const letterheadUrl = resolvePdfRasterAsset(setup.letterhead_url || setup.company_letterhead_url)
   const client = contract.client || {}
   const representativeName = setup.signatory_name || contract.account_manager?.full_name || EMPTY_VALUE
   const representativeTitle = setup.signatory_title || contract.account_manager?.position || EMPTY_VALUE
@@ -126,7 +133,7 @@ export const HostingContractDocument = ({ contract, setup = {}, labels = {}, pla
     [labels.extendFee || 'Extension fee', metadata.extendFee ? `${metadata.extendFee} ${contract.currency}` : EMPTY_VALUE]
   ]
 
-  return <Document title={labels.documentTitle || 'Hosting & Domain Agreement'} author={setup.company_name || ''} language={locale}>
+  return <Document title={labels.documentTitle || 'Hosting & Domain Agreement'} author={setup.company_name || ''} language={locale} onRender={onRender}>
     <Page size='A4' style={styles.page}>
       {letterheadUrl && <Image fixed src={letterheadUrl} style={[styles.letterhead, { top: 0, left: 0, width: 595.28, height: 841.89 }]} />}
       <View fixed style={{ height: 88 }} />
@@ -184,5 +191,15 @@ export const HostingContractDocument = ({ contract, setup = {}, labels = {}, pla
   </Document>
 }
 
-export const HostingContractPdfPreview = ({ viewerProps, ...props }) => <PDFViewer width='100%' height='100%' {...viewerProps}><HostingContractDocument {...props} /></PDFViewer>
+export const HostingContractPdfPreview = ({ viewerStyle, onLoad, onError, ...props }) => (
+  <PDFViewer
+    title={props.labels?.documentTitle || 'Hosting & Domain Agreement'}
+    showToolbar
+    onLoad={onLoad}
+    onError={onError}
+    style={{ width: '100%', height: '100%', border: 0, ...viewerStyle }}
+  >
+    <HostingContractDocument {...props} onRender={onLoad} />
+  </PDFViewer>
+)
 export const HostingContractPdfDownloadLink = ({ fileName, children, ...props }) => <PDFDownloadLink document={<HostingContractDocument {...props} />} fileName={fileName}>{children}</PDFDownloadLink>

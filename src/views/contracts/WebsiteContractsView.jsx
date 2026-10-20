@@ -183,7 +183,14 @@ const WebsiteContractsView = ({
 
     setStatusUpdating(null)
     if (!result.success) return toast.error(result.error || dictionary.messages.operationFailed)
-    toast.success(result.message)
+    toast.success(
+      result.data?.terminatedProjectCount
+        ? dictionary.messages.terminatedWithOperationalLocks.replace(
+            '{count}',
+            String(result.data.terminatedProjectCount)
+          )
+        : result.message
+    )
     setTerminationTarget(null)
     await refresh()
   }

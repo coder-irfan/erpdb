@@ -72,6 +72,27 @@ const WebsiteContractsTable = ({
   onStatusChange,
   onAdd
 }) => {
+  const statusOptions = contract => {
+    if (!canChangeStatus) return []
+
+    const actionLabels = {
+      ACTIVE: dictionary.actions.markActive,
+      CANCELLED: dictionary.actions.cancelContract,
+      EXPIRED: dictionary.actions.markExpired,
+      TERMINATED: dictionary.actions.terminateContract
+    }
+
+    return data.statuses
+      .filter(status => canTransitionCustomerContractStatus(contract.status?.value, status.value))
+      .filter(status => status.value !== 'EXPIRED' || hasEnded(contract.end_date))
+      .filter(status => status.id !== contract.status_id)
+      .map(status => ({
+        ...status,
+        label: actionLabels[status.value] || status.label,
+        skipConfirmation: status.value === 'TERMINATED'
+      }))
+  }
+
   const actions = contract => (
     <EntityActionsMenu
       locale={locale}
@@ -91,15 +112,7 @@ const WebsiteContractsTable = ({
           onClick: () => onDelete(contract)
         }
       ]}
-      statusOptions={
-        canChangeStatus
-          ? data.statuses
-              .filter(status => canTransitionCustomerContractStatus(contract.status?.value, status.value))
-              .filter(status => status.value !== 'EXPIRED' || hasEnded(contract.end_date))
-              .filter(status => status.id !== contract.status_id)
-              .map(status => ({ ...status, skipConfirmation: status.value === 'TERMINATED' }))
-          : []
-      }
+      statusOptions={statusOptions(contract)}
       currentStatus={contract.status_id}
       statusDisabled={statusUpdating === contract.id}
       changeStatusLabel={dictionary.actions.changeStatus}

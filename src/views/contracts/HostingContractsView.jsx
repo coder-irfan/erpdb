@@ -79,6 +79,7 @@ return }
   const performStatusChange = async (contract, statusId, reason = '', effectiveDate = '') => {
     if (statusId === contract.status_id) return
     setStatusUpdating(contract.id)
+
     const result = await updateContractStatus(contract.id, statusId, {
       locale,
       reason,
@@ -88,7 +89,16 @@ return }
 
     setStatusUpdating(null)
     if (!result.success) return toast.error(result.error || dictionary.messages.operationFailed)
-    toast.success(result.message); setTerminationTarget(null); await refresh()
+    toast.success(
+      result.data?.terminatedProjectCount
+        ? dictionary.messages.terminatedWithOperationalLocks.replace(
+            '{count}',
+            String(result.data.terminatedProjectCount)
+          )
+        : result.message
+    )
+    setTerminationTarget(null)
+    await refresh()
   }
 
   const changeStatus = (contract, statusId) => data.statuses.find(item => item.id === statusId)?.value === 'TERMINATED' ? setTerminationTarget({ contract, statusId }) : performStatusChange(contract, statusId)

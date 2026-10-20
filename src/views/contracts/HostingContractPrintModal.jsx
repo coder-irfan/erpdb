@@ -12,27 +12,84 @@ import { HostingContractPdfDownloadLink, HostingContractPdfPreview } from './Hos
 
 const HostingContractPrintModal = ({ open, contractId, setup, locale, dictionary, hostingDictionary, planLabels, onClose }) => {
   const [contract, setContract] = useState(null)
-  const [error, setError] = useState('')
+  const [loadError, setLoadError] = useState('')
+  const [pdfError, setPdfError] = useState('')
+  const [pdfReady, setPdfReady] = useState(false)
 
   useEffect(() => {
     if (!open || !contractId) return undefined
     let active = true
 
     setContract(null)
-    setError('')
+    setLoadError('')
+    setPdfError('')
+    setPdfReady(false)
     getContractDetail(contractId, { locale, scope: 'CUSTOMER', intent: 'print' }).then(result => {
       if (!active) return
       if (result.success) setContract(result.data)
-      else setError(result.error || dictionary.messages.loadFailed)
+      else setLoadError(result.error || dictionary.messages.loadFailed)
     })
 
     return () => { active = false }
   }, [contractId, dictionary.messages.loadFailed, locale, open])
 
+  useEffect(() => {
+    if (!open || !contract || pdfError || pdfReady) return undefined
+
+    const timeout = setTimeout(
+      () => setPdfError(dictionary.messages.pdfPreviewFailed || dictionary.messages.operationFailed),
+      20000
+    )
+
+    return () => clearTimeout(timeout)
+  }, [contract, dictionary.messages.operationFailed, dictionary.messages.pdfPreviewFailed, open, pdfError, pdfReady])
+
   const fileName = `${contract?.contract_number || 'hosting-domain-contract'}.pdf`.replace(/[<>:"/\\|?*]+/g, '-')
   const pdfProps = { contract, setup, labels: hostingDictionary, planLabels, locale }
+  const previewError = loadError || pdfError
+  const handlePdfError = () => setPdfError(dictionary.messages.pdfPreviewFailed || dictionary.messages.operationFailed)
 
-  return <PdfPreviewModal open={open} onClose={onClose} title={hostingDictionary.documentTitle} icon='tabler-server' loading={!contract && !error} error={error ? <Alert severity='error'>{error}</Alert> : null} closeLabel={dictionary.actions.close || dictionary.actions.cancel} pageSize='A4' orientation='portrait' previewKey={contract?.id || contractId} renderPreview={() => contract ? <HostingContractPdfPreview {...pdfProps} viewerProps={{ style: { backgroundColor: '#fff' } }} /> : null} actions={contract ? <HostingContractPdfDownloadLink {...pdfProps} fileName={fileName}>{({ loading }) => <Button component='span' variant='contained' disabled={loading} startIcon={<i className='tabler-download' />}>{loading ? hostingDictionary.preparingPdf : dictionary.actions.printSavePdf}</Button>}</HostingContractPdfDownloadLink> : null} />
+  const handlePdfLoad = onLoad => () => {
+    setPdfReady(true)
+    onLoad?.()
+  }
+
+  return (
+    <PdfPreviewModal
+      open={open}
+      onClose={onClose}
+      title={hostingDictionary.documentTitle}
+      icon='tabler-server'
+      loading={!contract && !previewError}
+      error={previewError ? <Alert severity='error'>{previewError}</Alert> : null}
+      closeLabel={dictionary.actions.close || dictionary.actions.cancel}
+      pageSize='A4'
+      orientation='portrait'
+      previewKey={contract?.id || contractId}
+      onPreviewError={handlePdfError}
+      renderPreview={({ onLoad, onError }) =>
+        contract && !pdfError ? (
+          <HostingContractPdfPreview
+            {...pdfProps}
+            onLoad={handlePdfLoad(onLoad)}
+            onError={onError}
+            viewerStyle={{ backgroundColor: '#fff' }}
+          />
+        ) : null
+      }
+      actions={
+        contract && !pdfError ? (
+          <HostingContractPdfDownloadLink {...pdfProps} fileName={fileName}>
+            {({ loading }) => (
+              <Button component='span' variant='contained' disabled={loading} startIcon={<i className='tabler-download' />}>
+                {loading ? hostingDictionary.preparingPdf : dictionary.actions.printSavePdf}
+              </Button>
+            )}
+          </HostingContractPdfDownloadLink>
+        ) : null
+      }
+    />
+  )
 }
 
 export default HostingContractPrintModal
