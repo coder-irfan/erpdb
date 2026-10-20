@@ -166,8 +166,17 @@ const getIncomeReport = async ({ start, end, displayCurrency, reportRate }) => {
     .filter(invoice => invoice.created_at >= start && invoice.created_at <= end)
     .map(invoice => {
       const converted = convertAmount(invoice.amount, invoice.currency, invoice.exchange_rate, displayCurrency, invoice.amount_base)
+      const collectedToEnd = invoice.payment_incomes
+        .filter(income => !income.is_reversal && income.status !== 'REVERSED')
+        .reduce(
+          (total, income) =>
+            total + convertAmount(income.paid_amount, income.currency, income.exchange_rate, displayCurrency, income.amount_base).display,
+          0
+        )
+      const outstanding = Math.max(0, converted.display - collectedToEnd)
 
       billedAfn += converted.usd
+      outstandingAfn += outstanding
       addToMap(billedMonthly, dateKey(invoice.created_at).slice(0, 7), converted.display)
 
       return {
@@ -182,19 +191,12 @@ const getIncomeReport = async ({ start, end, displayCurrency, reportRate }) => {
         exchange_rate: money(invoice.exchange_rate),
         amount_base: converted.afn,
         amount_display: converted.display,
+        collected_to_end_display: money(collectedToEnd),
+        outstanding_display: money(outstanding),
         payment_method: '',
         status: 'BILLED'
       }
     })
-
-  for (const invoice of eligibleInvoices) {
-    const invoiceDisplay = convertAmount(invoice.amount, invoice.currency, invoice.exchange_rate, displayCurrency, invoice.amount_base).display
-
-    const collectedToEnd = invoice.payment_incomes.reduce((total, income) =>
-      total + convertAmount(income.paid_amount, income.currency, income.exchange_rate, displayCurrency, income.amount_base).display, 0)
-
-    outstandingAfn += Math.max(0, invoiceDisplay - collectedToEnd)
-  }
 
   const collectionRows = collections.map(record => {
     const collectionBase = toMoneyDecimal(record.total_amount).greaterThan(0)
@@ -555,7 +557,6 @@ const getInventoryReport = async ({ end, displayCurrency, reportRate }) => {
     summary: {
       stock_valuation: money(usdToDisplay(valuationUsd, displayCurrency, reportRate)),
       allocated_stock_cost: money(usdToDisplay(allocatedCostAfn, displayCurrency, reportRate)),
-      sku_count: rows.length,
       low_stock_count: lowStockCount,
       total_units: money(totalUnits)
     },

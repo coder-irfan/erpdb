@@ -170,6 +170,24 @@ export const syncProjectActualHours = async (transaction, projectIds) => {
 
 const leaveRequestPattern = /^Approved leave request (.+)$/i
 
+export const isLinkedLeaveAttendance = record => Boolean(record?.leave_id || record?.notes?.match(leaveRequestPattern))
+
+export const attendanceAuditSnapshot = record => record ? {
+  id: record.id,
+  staff_id: record.staff_id,
+  date: dateToString(record.date),
+  status: record.status,
+  check_in_time: record.check_in_time?.toISOString() ?? null,
+  check_out_time: record.check_out_time?.toISOString() ?? null,
+  hours_worked: record.hours_worked?.toString() ?? null,
+  notes: record.notes ?? null,
+  project_id: record.project_id ?? null,
+  task_id: record.task_id ?? null,
+  leave_id: record.leave_id ?? null,
+  created_at: record.created_at?.toISOString() ?? null,
+  updated_at: record.updated_at?.toISOString() ?? null
+} : null
+
 export const normalizeAttendance = (record, leaveLabels = new Map(), approvedLeaveTemplate = 'Approved Leave Request ({details})') => {
   const leaveMatch = record.notes?.match(leaveRequestPattern)
   const leaveId = record.leave_id || leaveMatch?.[1] || null

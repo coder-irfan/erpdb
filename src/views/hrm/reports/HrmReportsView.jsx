@@ -9,7 +9,6 @@ import Chip from '@mui/material/Chip'
 import MenuItem from '@mui/material/MenuItem'
 import Tab from '@mui/material/Tab'
 import Tabs from '@mui/material/Tabs'
-import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 import { toast } from 'sonner'
 
@@ -100,7 +99,9 @@ const HrmReportsView = ({
   const [renewalValues, setRenewalValues] = useState(null)
   const [renewalFormOptions, setRenewalFormOptions] = useState(contractFormOptions)
   const [renewalLoading, setRenewalLoading] = useState(false)
-  const [archiveTarget, setArchiveTarget] = useState(null)
+  const [terminationTarget, setTerminationTarget] = useState(null)
+  const [terminationDate, setTerminationDate] = useState(() => new Date().toISOString().slice(0, 10))
+  const [terminationReason, setTerminationReason] = useState('')
   const [actionBusy, setActionBusy] = useState(false)
   const [attendancePdfOpen, setAttendancePdfOpen] = useState(false)
   const [attendancePdfGeneratedAt, setAttendancePdfGeneratedAt] = useState(null)
@@ -331,49 +332,17 @@ const HrmReportsView = ({
     })
   }
 
-  const openRehire = async row => {
-    setRenewalLoading(true)
-
-    try {
-      const result = await getStaffById(row.staff_id, { locale })
-
-      if (!result.success) {
-        toast.error(result.error || dictionary.messages.loadFailed)
-
-        return
-      }
-
-      const staff = result.data
-
-      setRenewalFormOptions(current => ({
-        ...current,
-        staff: [...current.staff.filter(item => item.id !== staff.id), staff]
-      }))
-      setRenewalValues({
-        staff_id: row.staff_id,
-        contract_type_id: row.contract_type_id,
-        template_id: row.template_id,
-        contract_duration: row.duration_id,
-        start_date: toInputDate(new Date()),
-        end_date: '',
-        status_id: activeContractStatusId,
-        probation_days: row.probation_days,
-        notice_period_days: row.notice_period_days
-      })
-    } catch {
-      toast.error(dictionary.messages.loadFailed)
-    } finally {
-      setRenewalLoading(false)
-    }
-  }
-
-  const archiveStaff = async () => {
-    if (!archiveTarget) return
+  const terminateStaff = async () => {
+    if (!terminationTarget) return
 
     setActionBusy(true)
 
     try {
-      const result = await updateStaffStatus(archiveTarget.staff_id, 'INACTIVE', { locale })
+      const result = await updateStaffStatus(terminationTarget.staff_id, 'INACTIVE', {
+        locale,
+        termination_date: terminationDate,
+        termination_reason: terminationReason
+      })
 
       if (!result.success) {
         toast.error(result.error || dictionary.messages.actionFailed)
@@ -381,8 +350,9 @@ const HrmReportsView = ({
         return
       }
 
-      toast.success(dictionary.messages.staffArchived)
-      setArchiveTarget(null)
+      toast.success(dictionary.messages.staffTerminated)
+      setTerminationTarget(null)
+      setTerminationReason('')
       await loadReport()
     } catch {
       toast.error(dictionary.messages.actionFailed)
@@ -399,7 +369,8 @@ const HrmReportsView = ({
         { label: dictionary.kpis.baseSalary, value: currency(summary.total_base_salary), icon: 'tabler-wallet' },
         { label: dictionary.kpis.allowances, value: currency(summary.total_allowances), icon: 'tabler-circle-plus' },
         { label: dictionary.kpis.deductions, value: currency(summary.total_deductions), icon: 'tabler-circle-minus' },
-        { label: dictionary.kpis.netPayout, value: currency(summary.total_net_payout), icon: 'tabler-cash-banknote' }
+        { label: dictionary.kpis.paidCash, value: currency(summary.total_paid_cash), icon: 'tabler-cash-banknote' },
+        { label: dictionary.kpis.pendingLiability, value: currency(summary.total_pending_liability), icon: 'tabler-clock-dollar' }
       ]
     }
 
@@ -428,7 +399,12 @@ const HrmReportsView = ({
           value: summary.pending_requests_count || 0,
           icon: 'tabler-hourglass'
         },
-        { label: dictionary.kpis.leaveTypesUsed, value: summary.leave_types_used || 0, icon: 'tabler-category' }
+        { label: dictionary.kpis.leaveTypesUsed, value: summary.leave_types_used || 0, icon: 'tabler-category' },
+        {
+          label: dictionary.kpis.rejectedRequests,
+          value: summary.rejected_requests_count || 0,
+          icon: 'tabler-calendar-x'
+        }
       ]
     }
 
@@ -436,7 +412,7 @@ const HrmReportsView = ({
       { label: dictionary.kpis.activeContracts, value: summary.active_contracts_count || 0, icon: 'tabler-file-check' },
       { label: dictionary.kpis.expiring30, value: summary.expiring_30_days || 0, icon: 'tabler-calendar-exclamation' },
       { label: dictionary.kpis.expiring90, value: summary.expiring_60_90_days || 0, icon: 'tabler-calendar-time' },
-      { label: dictionary.kpis.expiredInRange, value: summary.expired_in_range || 0, icon: 'tabler-file-off' }
+      { label: dictionary.kpis.endingInSelectedRange, value: summary.ending_in_selected_range || 0, icon: 'tabler-calendar-check' }
     ]
   }, [currency, data.summary, dictionary.kpis, reportType])
 
@@ -446,8 +422,8 @@ const HrmReportsView = ({
         type: 'line',
         categories: data.trend.map(item => formatMonth(item.period)),
         series: [
-          { name: dictionary.chart.netPayout, data: data.trend.map(item => item.net_payout) },
-          { name: dictionary.chart.deductions, data: data.trend.map(item => item.deductions) }
+          { name: dictionary.chart.paidCash, data: data.trend.map(item => item.paid_cash) },
+          { name: dictionary.chart.pendingLiability, data: data.trend.map(item => item.pending_liability) }
         ],
         formatter: currency
       }
@@ -541,18 +517,14 @@ const HrmReportsView = ({
           dictionary.table.position,
           dictionary.table.approvedDays,
           dictionary.table.pending,
-          dictionary.table.leaveBreakdown,
-          dictionary.table.allowance,
-          dictionary.table.remaining
+          dictionary.table.leaveBreakdown
         ],
         values: row => [
           row.staff_name,
           row.position,
           row.approved_days,
           row.pending_requests,
-          row.leave_types.map(item => `${item.name}: ${item.days}`).join('; '),
-          row.allowance_days,
-          row.remaining_days
+          row.leave_types.map(item => `${item.name}: ${item.days}`).join('; ')
         ]
       }
     }
@@ -621,9 +593,10 @@ const HrmReportsView = ({
   const contractActions = row => {
     if (!canManageContracts && !canArchiveStaff) return null
 
-    const alreadyArchived = ['INACTIVE', 'TERMINATED'].includes(row.staff_status)
-    const canRenew = ['ACTIVE', 'EXPIRED'].includes(row.status)
-    const canRehire = row.status === 'TERMINATED'
+    if (!row.is_current_contract) return null
+
+    const canRenew = row.status === 'ACTIVE'
+    const canTerminate = row.staff_status === 'ACTIVE' && row.status === 'ACTIVE'
 
     return (
       <div className='flex flex-wrap justify-end gap-1' data-row-action>
@@ -638,32 +611,21 @@ const HrmReportsView = ({
             {dictionary.actions.renewContract}
           </Button>
         )}
-        {canManageContracts && canRehire && (
+        {canArchiveStaff && canTerminate && (
           <Button
             size='small'
-            variant='tonal'
-            disabled={renewalLoading}
-            startIcon={<i className='tabler-user-plus' />}
-            onClick={() => openRehire(row)}
+            variant='text'
+            color='error'
+            disabled={actionBusy}
+            startIcon={<i className='tabler-user-off' />}
+            onClick={() => {
+              setTerminationDate(new Date().toISOString().slice(0, 10))
+              setTerminationReason('')
+              setTerminationTarget(row)
+            }}
           >
-            {dictionary.actions.rehire}
+            {dictionary.actions.terminate}
           </Button>
-        )}
-        {canArchiveStaff && (
-          <Tooltip title={alreadyArchived ? dictionary.common.archiveDisabledReason : ''}>
-            <span>
-              <Button
-                size='small'
-                variant='text'
-                color='error'
-                disabled={alreadyArchived || actionBusy}
-                startIcon={<i className='tabler-user-off' />}
-                onClick={() => setArchiveTarget(row)}
-              >
-                {dictionary.actions.archiveStaff}
-              </Button>
-            </span>
-          </Tooltip>
         )}
       </div>
     )
@@ -789,8 +751,6 @@ const HrmReportsView = ({
               ? row.leave_types.map(item => `${item.name}: ${item.days}`).join(', ')
               : EMPTY_TABLE_CELL
         },
-        { id: 'allowance', label: dictionary.table.allowance, render: row => row.allowance_days },
-        { id: 'remaining', label: dictionary.table.remaining, render: row => row.remaining_days }
       ]
     }
 
@@ -907,16 +867,14 @@ const HrmReportsView = ({
               <th className='text-end'>{dictionary.table.approvedDays}</th>
               <th className='text-end'>{dictionary.table.pending}</th>
               <th>{dictionary.table.leaveBreakdown}</th>
-              <th className='text-end'>{dictionary.table.allowance}</th>
-              <th className='text-end'>{dictionary.table.remaining}</th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
-              <TableSkeletonRows columns={6} />
+              <TableSkeletonRows columns={4} />
             ) : paginatedRows.length === 0 ? (
               <TableEmptyStateRow
-                colSpan={6}
+                colSpan={4}
                 icon='tabler-calendar-off'
                 title={dictionary.empty.title}
                 description={dictionary.empty.description}
@@ -935,12 +893,6 @@ const HrmReportsView = ({
                           ))
                         : EMPTY_TABLE_CELL}
                     </div>
-                  </td>
-                  <td className='text-end'>
-                    <Typography className='font-medium'>{row.allowance_days}</Typography>
-                  </td>
-                  <td className='text-end'>
-                    <Typography className='font-medium'>{row.remaining_days}</Typography>
                   </td>
                 </tr>
               ))
@@ -1026,8 +978,68 @@ const HrmReportsView = ({
 
   return (
     <div className='hrm-report-print flex flex-col gap-6'>
-      <Card className='no-print'>
-        <CardContent className='flex flex-wrap items-center justify-between gap-3'>
+
+      <div className='report-print-header hidden border-b-2 border-black pb-5 text-black'>
+        <div className='flex items-start justify-between gap-6'>
+          <div>
+            {setup.company_logo ? (
+              <img src={setup.company_logo} alt={setup.company_name} className='max-h-16 max-w-44 object-contain' />
+            ) : null}
+          </div>
+          <div className='text-end'>
+            <Typography className='text-xl font-bold text-black'>{setup.company_name}</Typography>
+            <Typography className='whitespace-pre-line text-sm text-black'>{setup.company_address}</Typography>
+            <Typography className='text-sm text-black'>
+              {setup.company_phone && <PhoneNumber value={setup.company_phone} withActions={false} />}
+              {setup.company_phone && setup.company_email ? ' - ' : null}
+              {setup.company_email}
+            </Typography>
+          </div>
+        </div>
+        <div className='mt-6 text-center'>
+          <Typography component='h1' className='text-2xl font-bold text-black'>
+            {activeReport.label}
+          </Typography>
+          <Typography className='text-black'>
+            {formatDate(`${startDate}T00:00:00.000Z`)} <>&mdash;</> {formatDate(`${endDate}T00:00:00.000Z`)}
+          </Typography>
+          {selectedStaff && (
+            <Typography className='text-sm text-black'>
+              {dictionary.filters.staff}: {selectedStaff.full_name}
+            </Typography>
+          )}
+          <Typography className='text-xs text-black'>
+            {dictionary.print.generated}: {formatDateTime(generatedAt)}
+          </Typography>
+        </div>
+      </div>
+
+      <ReportStatsCards items={stats} loading={loading} className='print:hidden' />
+
+      <Card className='report-table-card print:hidden border border-divider/70 shadow-sm'>
+        <Tabs
+          value={reportType}
+          variant='scrollable'
+          scrollButtons='auto'
+          className='border-be border-divider px-3'
+          onChange={(_, value) => {
+            setLoading(true)
+            setData(EMPTY_REPORT)
+            setReportType(value)
+            setPage(0)
+          }}
+        >
+          {REPORT_TYPES.map(type => (
+            <Tab
+              key={type}
+              value={type}
+              icon={<i className={dictionary.tabs[type].icon} />}
+              iconPosition='start'
+              label={dictionary.tabs[type].label}
+            />
+          ))}
+        </Tabs>
+        <CardContent className='no-print flex flex-wrap items-center justify-between gap-3 border-be border-divider'>
           <CustomTextField
             label={dictionary.filters.search}
             placeholder={dictionary.filters.searchPlaceholder}
@@ -1140,76 +1152,6 @@ const HrmReportsView = ({
             )}
           </div>
         </CardContent>
-      </Card>
-
-      <div className='report-print-header hidden border-b-2 border-black pb-5 text-black'>
-        <div className='flex items-start justify-between gap-6'>
-          <div>
-            {setup.company_logo ? (
-              <img src={setup.company_logo} alt={setup.company_name} className='max-h-16 max-w-44 object-contain' />
-            ) : null}
-          </div>
-          <div className='text-end'>
-            <Typography className='text-xl font-bold text-black'>{setup.company_name}</Typography>
-            <Typography className='whitespace-pre-line text-sm text-black'>{setup.company_address}</Typography>
-            <Typography className='text-sm text-black'>
-              {setup.company_phone && <PhoneNumber value={setup.company_phone} withActions={false} />}
-              {setup.company_phone && setup.company_email ? ' - ' : null}
-              {setup.company_email}
-            </Typography>
-          </div>
-        </div>
-        <div className='mt-6 text-center'>
-          <Typography component='h1' className='text-2xl font-bold text-black'>
-            {activeReport.label}
-          </Typography>
-          <Typography className='text-black'>
-            {formatDate(`${startDate}T00:00:00.000Z`)} <>&mdash;</> {formatDate(`${endDate}T00:00:00.000Z`)}
-          </Typography>
-          {selectedStaff && (
-            <Typography className='text-sm text-black'>
-              {dictionary.filters.staff}: {selectedStaff.full_name}
-            </Typography>
-          )}
-          <Typography className='text-xs text-black'>
-            {dictionary.print.generated}: {formatDateTime(generatedAt)}
-          </Typography>
-        </div>
-      </div>
-
-      <ReportStatsCards items={stats} loading={loading} className='print:hidden' />
-
-      <Card className='report-table-card print:hidden border border-divider/70 shadow-sm'>
-        <Tabs
-          value={reportType}
-          variant='scrollable'
-          scrollButtons='auto'
-          className='border-be border-divider px-3'
-          onChange={(_, value) => {
-            setLoading(true)
-            setData(EMPTY_REPORT)
-            setReportType(value)
-            setPage(0)
-          }}
-        >
-          {REPORT_TYPES.map(type => (
-            <Tab
-              key={type}
-              value={type}
-              icon={<i className={dictionary.tabs[type].icon} />}
-              iconPosition='start'
-              label={dictionary.tabs[type].label}
-            />
-          ))}
-        </Tabs>
-        <CardContent className='flex flex-wrap items-center justify-between gap-2 border-be border-divider'>
-          <div>
-            <Typography variant='h5'>{activeReport.tableTitle}</Typography>
-            <Typography variant='body2' color='text.secondary'>
-              {dictionary.common.records.replace('{count}', String(rows.length))}
-            </Typography>
-          </div>
-        </CardContent>
         <ResponsiveDataTable
           mobileRows={paginatedRows}
           loading={loading}
@@ -1259,7 +1201,7 @@ const HrmReportsView = ({
         open={Boolean(renewalValues)}
         contract={null}
         initialValues={renewalValues}
-        drawerTitle={renewalValues?.previous_contract_id ? dictionary.actions.renewContract : dictionary.actions.rehire}
+        drawerTitle={dictionary.actions.renewContract}
         formOptions={renewalFormOptions}
         locale={locale}
         dictionary={contractDictionary}
@@ -1322,17 +1264,43 @@ const HrmReportsView = ({
         onClose={() => setPayrollPdfOpen(false)}
       />
       <ConfirmationDeleteModal
-        open={Boolean(archiveTarget)}
-        title={dictionary.actions.archiveStaff}
-        description={dictionary.common.archiveConfirmation}
-        itemName={archiveTarget?.staff_name}
-        confirmText={dictionary.actions.confirmArchive}
+        open={Boolean(terminationTarget)}
+        title={dictionary.actions.terminate}
+        description={dictionary.common.terminateConfirmation}
+        itemName={terminationTarget?.staff_name}
+        confirmText={dictionary.actions.confirmTerminate}
         cancelText={dictionary.actions.cancel}
         color='warning'
         loading={actionBusy}
-        onClose={() => setArchiveTarget(null)}
-        onConfirm={archiveStaff}
-      />
+        confirmDisabled={!terminationDate || !terminationReason.trim()}
+        onClose={() => setTerminationTarget(null)}
+        onConfirm={terminateStaff}
+      >
+        <div className='flex flex-col gap-3'>
+          <NativeDateTimeInput
+            mode='date'
+            locale={locale}
+            required
+            label={dictionary.common.effectiveDate}
+            value={terminationDate}
+            onChange={event => setTerminationDate(event.target.value)}
+            slotProps={{
+              inputLabel: { shrink: true },
+              htmlInput: { min: terminationTarget?.start_date?.slice(0, 10), max: new Date().toISOString().slice(0, 10) }
+            }}
+          />
+          <CustomTextField
+            required
+            fullWidth
+            multiline
+            minRows={3}
+            label={dictionary.common.terminationReason}
+            value={terminationReason}
+            onChange={event => setTerminationReason(event.target.value)}
+            slotProps={{ htmlInput: { maxLength: 2000 } }}
+          />
+        </div>
+      </ConfirmationDeleteModal>
     </div>
   )
 }

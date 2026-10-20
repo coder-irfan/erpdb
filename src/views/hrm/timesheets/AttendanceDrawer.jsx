@@ -18,6 +18,7 @@ import FormModal from '@/components/dialogs/FormModal'
 import NativeDateTimeInput from '@/components/inputs/NativeDateTimeInput'
 import UserAvatar from '@/components/common/UserAvatar'
 import { EMPTY_TABLE_CELL } from '@/libs/tableCell'
+import AttendanceVoidDialog from './AttendanceVoidDialog'
 
 const getEntries = (attendanceStaff, defaultWorkHours) =>
   attendanceStaff.map(staff => ({
@@ -26,8 +27,9 @@ const getEntries = (attendanceStaff, defaultWorkHours) =>
     position: staff.position,
     profile_image: staff.profile_image,
     has_record: Boolean(staff.record),
+    record_id: staff.record?.id,
     locked: Boolean(staff.record?.leave_request_id || staff.record?.leave_id),
-    status: staff.record?.status || (staff.record?.leave_request_id || staff.record?.leave_id ? 'LEAVE' : 'PRESENT'),
+    status: staff.record?.status || 'PRESENT',
     check_in_time: staff.record?.check_in_time || defaultWorkHours.start,
     check_out_time: staff.record?.check_out_time || defaultWorkHours.end,
     notes: staff.record?.notes || ''
@@ -65,12 +67,14 @@ const AttendanceDrawer = ({
   loading = false,
   locale,
   dictionary,
+  canVoid,
   onClose,
   onSaved
 }) => {
   const [entries, setEntries] = useState([])
   const [search, setSearch] = useState('')
   const [saving, setSaving] = useState(false)
+  const [voidTarget, setVoidTarget] = useState(null)
 
   const blockedMessage = guard.isFuture
     ? dictionary.messages.futureDateBlocked
@@ -94,13 +98,13 @@ const AttendanceDrawer = ({
     return entries.filter(entry => `${entry.full_name} ${entry.position || ''}`.toLocaleLowerCase().includes(query))
   }, [entries, search])
 
-  const editableEntries = entries.filter(entry => !entry.locked)
+  const editableEntries = entries.filter(entry => !entry.locked && ['PRESENT', 'ABSENT'].includes(entry.status))
   const controlsDisabled = saving || guard.blocked
   const attendanceComplete = entries.length > 0 && entries.every(entry => entry.has_record)
 
   const statusSummary = useMemo(
     () =>
-      ['PRESENT', 'ABSENT', 'LEAVE'].map(status => ({
+      ['PRESENT', 'ABSENT', 'UNMARKED'].map(status => ({
         status,
         count: entries.filter(entry => entry.status === status).length
       })),
@@ -113,6 +117,12 @@ const AttendanceDrawer = ({
 
   const changeStatus = (entry, status) => {
     if (!status) return
+
+    if (status === 'UNMARKED' && entry.has_record) {
+      if (canVoid) setVoidTarget({ id: entry.record_id, staff_id: entry.staff_id, full_name: entry.full_name })
+
+      return
+    }
 
     updateEntry(entry.staff_id, {
       status,
@@ -235,11 +245,13 @@ const AttendanceDrawer = ({
                         </Typography>
                         <Typography variant='body2' color='text.secondary' className='truncate'>
                           {entry.position || EMPTY_TABLE_CELL}
-                          {entry.locked ? ` · ${dictionary.status.LEAVE}` : ''}
+                          {entry.locked || entry.status?.startsWith('LEAVE') ? ` · ${dictionary.status[entry.status] || dictionary.status.LEAVE}` : ''}
                         </Typography>
                       </div>
                     </div>
-                    <ToggleButtonGroup
+                      {entry.locked ? (
+                        <Typography variant='body2'>{dictionary.status[entry.status] || entry.status}</Typography>
+                      ) : <ToggleButtonGroup
                       exclusive
                       size='small'
                       value={entry.status}
@@ -260,12 +272,13 @@ const AttendanceDrawer = ({
                         {dictionary.status.ABSENT}
                       </ToggleButton>
                       <ToggleButton
-                        value='LEAVE'
+                        value='UNMARKED'
+                        disabled={entry.has_record && !canVoid}
                         className='rounded-md! border-0! px-3! py-1.5! text-xs! text-textSecondary! [&.Mui-selected]:bg-info/10! [&.Mui-selected]:text-info! [&.Mui-selected]:shadow-sm!'
                       >
-                        {dictionary.status.LEAVE}
+                        {dictionary.status.UNMARKED}
                       </ToggleButton>
-                    </ToggleButtonGroup>
+                    </ToggleButtonGroup>}
                   </div>
 
                   <div className='mt-4 border-bs border-divider pt-4'>
@@ -296,7 +309,7 @@ const AttendanceDrawer = ({
                           onChange={event => updateEntry(entry.staff_id, { check_out_time: event.target.value })}
                         />
                       </div>
-                    ) : (
+                    ) : entry.status === 'ABSENT' ? (
                       <CustomTextField
                         fullWidth
                         size='small'
@@ -306,7 +319,7 @@ const AttendanceDrawer = ({
                         onChange={event => updateEntry(entry.staff_id, { notes: event.target.value })}
                         sx={{ '& .MuiInputBase-root': { minHeight: 40 } }}
                       />
-                    )}
+                    ) : null}
                   </div>
                 </div>
               )
@@ -356,6 +369,9 @@ const AttendanceDrawer = ({
           </div>
         </div>
       </div>
+      <AttendanceVoidDialog record={voidTarget} locale={locale} dictionary={dictionary} payrollOverride={guard.payrollOverride}
+        onClose={() => setVoidTarget(null)}
+        onVoided={record => updateEntry(record.staff_id, { has_record: false, record_id: null, status: 'UNMARKED', check_in_time: '', check_out_time: '', notes: '' })} />
     </FormModal>
   )
 }

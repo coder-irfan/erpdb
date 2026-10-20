@@ -24,6 +24,7 @@ const serializeAuditLog = log => ({
   category: categoryForModule(log.module),
   details: log.details && typeof log.details === 'object' ? log.details : {},
   actor: log.user?.name || log.user?.email || null,
+  actorId: log.user_id,
   timestamp: log.created_at.toISOString()
 })
 

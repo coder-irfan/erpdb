@@ -409,6 +409,12 @@ const ClientProfileModal = ({
                                 color='primary'
                                 label={dictionary.activity.types[activity.activity_type] || activity.activity_type}
                               />
+                              <Chip
+                                size='small'
+                                variant='tonal'
+                                color={activity.is_completed ? 'success' : 'warning'}
+                                label={activity.is_completed ? dictionary.activity.completed : dictionary.activity.pending}
+                              />
                             </div>
                             <Typography variant='body2' color='text.secondary'>
                               <bdi dir='auto'>{activity.staff?.full_name || '—'}</bdi> <span aria-hidden='true'>·</span>{' '}

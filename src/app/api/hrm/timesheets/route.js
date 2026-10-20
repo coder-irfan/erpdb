@@ -20,9 +20,10 @@ import { getCurrentStaff } from '@/libs/hrmLeaves'
 import { activeStaffContractRelation } from '@/libs/hrmContractAccess'
 import { prisma } from '@/libs/prisma'
 import { syncTaskActualHours } from '@/libs/taskTimeTracking'
-import { ATTENDANCE_STATUSES, createTimesheetSchema, DATE_PATTERN } from '@/schemas/hrm/timesheets'
+import { createTimesheetSchema, DATE_PATTERN } from '@/schemas/hrm/timesheets'
 import { getDictionary } from '@/utils/getDictionary'
 import { hasAnyPermission, hasAttendancePayrollOverrideRole } from '@/utils/rbac'
+import { ATTENDANCE_STATUS_VALUES } from '@/data/systemStatuses'
 
 const responseError = (error, status, code) => Response.json({ success: false, error, code }, { status })
 const localeFrom = value => (['en', 'fa', 'ps'].includes(value) ? value : 'en')
@@ -55,7 +56,7 @@ export async function GET(request) {
   const month = Number.isInteger(monthValue) && monthValue >= 1 && monthValue <= 12 ? monthValue : null
   const year = Number.isInteger(yearValue) && yearValue >= 2000 && yearValue <= 2200 ? yearValue : null
   const staffId = params.get('staff_id')?.trim() || ''
-  const status = ATTENDANCE_STATUSES.includes(params.get('status')) ? params.get('status') : ''
+  const status = ATTENDANCE_STATUS_VALUES.includes(params.get('status')) ? params.get('status') : ''
   const search = params.get('search')?.trim() || ''
   const page = Math.max(1, Number.parseInt(params.get('page') || '1', 10) || 1)
   const limit = Math.min(MAX_PAGE_SIZE, Math.max(1, Number.parseInt(params.get('limit') || '10', 10) || 10))

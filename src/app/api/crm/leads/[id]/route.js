@@ -37,7 +37,17 @@ export async function PUT(request, context) {
 
     const values = parsed.output
 
-    const existing = await prisma.crmlead.findUnique({ where: { id }, select: { id: true, country_id: true, currency: true, exchange_rate: true } })
+    const existing = await prisma.crmlead.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        country_id: true,
+        currency: true,
+        exchange_rate: true,
+        status_id: true,
+        converted_client: { select: { id: true } }
+      }
+    })
 
     const [source, status, assignedStaff, country, setup] = await Promise.all([
       prisma.option.findFirst({ where: { id: values.source_id, category: 'LEAD_SOURCE', is_active: true }, select: { id: true } }),
@@ -48,6 +58,9 @@ export async function PUT(request, context) {
     ])
 
     if (!existing) return errorResponse(dictionary.messages.notFound, 404, 'LEAD_NOT_FOUND')
+    if (existing.converted_client) return errorResponse(dictionary.messages.leadLocked, 409, 'LEAD_LOCKED')
+    if (values.status_id !== existing.status_id)
+      return errorResponse(dictionary.messages.invalidTransition, 409, 'INVALID_LEAD_TRANSITION')
     if (!source || !status || (values.assigned_to_id && !assignedStaff) || (values.country_id && !country)) return errorResponse(dictionary.messages.invalidRelations, 400, 'INVALID_RELATIONS')
 
     const lead = await prisma.$transaction(async transaction => {
@@ -99,10 +112,20 @@ export async function DELETE(request, context) {
   if (!authorization.authorized) return errorResponse(dictionary.messages.forbidden, authorization.code === 'FORBIDDEN' ? 403 : 401, authorization.code)
 
   try {
-    const lead = await prisma.crmlead.findUnique({ where: { id }, select: { id: true, converted_client: { select: { id: true } }, contracts: { select: { id: true }, take: 1 } } })
+    const lead = await prisma.crmlead.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        converted_client: { select: { id: true } },
+        contracts: { select: { id: true }, take: 1 },
+        activities: { select: { id: true }, take: 1 },
+        status: { select: { value: true } }
+      }
+    })
 
     if (!lead) return errorResponse(dictionary.messages.notFound, 404, 'LEAD_NOT_FOUND')
-    if (lead.converted_client || lead.contracts.length) return errorResponse(dictionary.messages.deleteBlocked, 409, 'LEAD_IN_USE')
+    if (lead.converted_client || lead.contracts.length || lead.activities.length || lead.status.value !== 'NEW')
+      return errorResponse(dictionary.messages.deleteBlocked, 409, 'LEAD_IN_USE')
 
     await prisma.$transaction([
       prisma.crmlead.delete({ where: { id } }),

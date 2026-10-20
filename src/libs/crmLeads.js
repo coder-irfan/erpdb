@@ -1,5 +1,6 @@
 import 'server-only'
 
+import { canReopenLead, canTransitionLead, CLOSED_LEAD_STATUSES, LEAD_PIPELINE_TRANSITIONS } from '@/data/crmLeadPipeline'
 import { prisma } from '@/libs/prisma'
 import { serializeData } from '@/libs/serialize'
 
@@ -11,6 +12,7 @@ export const CRM_CONVERT_PERMISSIONS = ['crm_lead:convert']
 export const CRM_ACTIVITY_CREATE_PERMISSIONS = ['crm_lead_activities:create']
 export const CRM_DELETE_PERMISSIONS = ['crm_lead:delete']
 export const CRM_ACTIVITY_TYPES = ['CALL', 'MEETING', 'EMAIL', 'NOTE', 'FOLLOW_UP']
+export { canReopenLead, canTransitionLead, CLOSED_LEAD_STATUSES, LEAD_PIPELINE_TRANSITIONS }
 
 export const getCurrentStaffId = async userId => {
   const staff = await prisma.hrmstaff.findUnique({ where: { user_id: userId }, select: { id: true } })

@@ -224,18 +224,42 @@
         "description": "{number} · installment {installment} · {amount}"
       },
       "userActivationPending": "User activation pending",
-      "leaveApproved": { "title": "Leave approved" },
-      "leaveRejected": { "title": "Leave rejected" },
-      "leaveCancelled": { "title": "Leave cancelled" },
-      "leaveExpired": { "title": "Leave request expired" },
-      "leaveCorrected": { "title": "Leave corrected" },
-      "leaveStatus": { "description": "{type} · {date}" },
-      "staffContractCreated": { "title": "Staff contract created" },
-      "staffContractActivated": { "title": "Staff contract activated" },
-      "staffContractRenewed": { "title": "Staff contract renewed" },
-      "staffContractTerminated": { "title": "Staff contract terminated" },
-      "staffContractExpired": { "title": "Staff contract expired" },
-      "staffContractEvent": { "description": "{number} · {employee}" },
+      "leaveApproved": {
+        "title": "Leave approved"
+      },
+      "leaveRejected": {
+        "title": "Leave rejected"
+      },
+      "leaveCancelled": {
+        "title": "Leave cancelled"
+      },
+      "leaveExpired": {
+        "title": "Leave request expired"
+      },
+      "leaveCorrected": {
+        "title": "Leave corrected"
+      },
+      "leaveStatus": {
+        "description": "{type} · {date}"
+      },
+      "staffContractCreated": {
+        "title": "Staff contract created"
+      },
+      "staffContractActivated": {
+        "title": "Staff contract activated"
+      },
+      "staffContractRenewed": {
+        "title": "Staff contract renewed"
+      },
+      "staffContractTerminated": {
+        "title": "Staff contract terminated"
+      },
+      "staffContractExpired": {
+        "title": "Staff contract expired"
+      },
+      "staffContractEvent": {
+        "description": "{number} · {employee}"
+      },
       "attendanceMissing": {
         "title": "Attendance missing",
         "description": "{employee} has no attendance for {date}."
@@ -244,15 +268,33 @@
         "title": "Late attendance",
         "description": "{employee} checked in at {time}."
       },
-      "payslipGenerated": { "title": "Payslip generated" },
-      "payrollFinalized": { "title": "Payroll finalized" },
-      "payrollPaid": { "title": "Salary payment completed" },
-      "payrollEvent": { "description": "Payroll period {month}" },
-      "expenseSubmitted": { "title": "Expense submitted" },
-      "expenseApproved": { "title": "Expense approved" },
-      "expenseRejected": { "title": "Expense rejected" },
-      "expensePaid": { "title": "Expense paid" },
-      "expenseEvent": { "description": "{reference}" },
+      "payslipGenerated": {
+        "title": "Payslip generated"
+      },
+      "payrollFinalized": {
+        "title": "Payroll finalized"
+      },
+      "payrollPaid": {
+        "title": "Salary payment completed"
+      },
+      "payrollEvent": {
+        "description": "Payroll period {month}"
+      },
+      "expenseSubmitted": {
+        "title": "Expense submitted"
+      },
+      "expenseApproved": {
+        "title": "Expense approved"
+      },
+      "expenseRejected": {
+        "title": "Expense rejected"
+      },
+      "expensePaid": {
+        "title": "Expense paid"
+      },
+      "expenseEvent": {
+        "description": "{reference}"
+      },
       "taskAssigned": {
         "title": "Task assigned",
         "description": "You were assigned to {title}."
@@ -261,11 +303,21 @@
         "title": "New task comment",
         "description": "{author} commented on {title}."
       },
-      "userInvited": { "title": "User invited" },
-      "userRoleChanged": { "title": "User role changed" },
-      "userActivated": { "title": "User account activated" },
-      "userDeactivated": { "title": "User account deactivated" },
-      "userEvent": { "description": "{user}" },
+      "userInvited": {
+        "title": "User invited"
+      },
+      "userRoleChanged": {
+        "title": "User role changed"
+      },
+      "userActivated": {
+        "title": "User account activated"
+      },
+      "userDeactivated": {
+        "title": "User account deactivated"
+      },
+      "userEvent": {
+        "description": "{user}"
+      },
       "supportTicketSubmitted": {
         "title": "Support ticket submitted",
         "description": "Reference {reference}"
@@ -766,6 +818,27 @@
     }
   },
   "hrmTimesheets": {
+    "audit": {
+      "view": "View attendance changes",
+      "created": "Attendance recorded",
+      "updated": "Attendance updated",
+      "voided": "Attendance voided",
+      "title": "Attendance change details",
+      "previous": "Previous values",
+      "new": "New values",
+      "staffId": "Staff ID",
+      "projectId": "Project ID",
+      "taskId": "Task ID"
+    },
+    "void": {
+      "action": "Void Record",
+      "title": "Void Attendance Record",
+      "description": "The record will be voided and the staff member will be unmarked for this day. The original values and reason are kept in the audit log.",
+      "reason": "Reason for voiding",
+      "reasonHint": "Explain why this attendance record must be voided.",
+      "reasonRequired": "Enter a reason of up to 2,000 characters.",
+      "success": "Attendance record voided successfully."
+    },
     "date": {
       "today": "Today",
       "date": "Attendance Date",
@@ -794,6 +867,7 @@
       "email": "Email"
     },
     "status": {
+      "UNMARKED": "Unmarked",
       "PRESENT": "Present",
       "ABSENT": "Absent",
       "LEAVE": "Leave",
@@ -906,6 +980,7 @@
       ]
     },
     "messages": {
+      "leaveLocked": "Attendance linked to an approved leave request must be corrected through the leave request.",
       "created": "Attendance saved successfully.",
       "updated": "Attendance updated successfully.",
       "deleted": "Attendance entry deleted successfully.",
@@ -1269,6 +1344,10 @@
       "created": "Staff member created successfully.",
       "updated": "Staff member updated successfully.",
       "statusUpdated": "Staff status updated successfully.",
+      "terminationDetailsRequired": "An effective termination date and reason are required.",
+      "terminationDateFuture": "Termination date cannot be in the future.",
+      "terminationDateBeforeEmployment": "Termination date cannot be before the staff member joined.",
+      "terminationDateBeforeContract": "Termination date cannot be before the current contract begins.",
       "activeContractRequired": "Cannot activate staff without a current active contract.",
       "deleted": "Staff member deleted successfully.",
       "deleteBlocked": "Cannot delete staff member with existing financial or contract history. Please terminate their account instead.",
@@ -1694,7 +1773,8 @@
       "value": "Estimated Value",
       "currency": "Currency",
       "followUp": "Next Follow-up",
-      "notes": "Notes"
+      "notes": "Notes",
+      "reopenReason": "Reason for reopening"
     },
     "placeholders": {
       "source": "Select lead source...",
@@ -1726,7 +1806,9 @@
       "create": "Create Lead",
       "save": "Save Changes",
       "saving": "Saving...",
-      "print": "Print"
+      "print": "Print",
+      "changeStatus": "Change Stage",
+      "reopenLead": "Reopen Lead"
     },
     "print": {
       "title": "Leads Report",
@@ -1756,12 +1838,16 @@
         "EMAIL": "Email",
         "NOTE": "Note",
         "FOLLOW_UP": "Follow-up"
-      }
+      },
+      "markCompleted": "Mark Completed",
+      "completed": "Completed",
+      "pending": "Open"
     },
     "activities": {
       "leadCreated": "Lead Created",
       "converted": "Converted to Active Client",
-      "statusChanged": "Status changed to {status}"
+      "statusChanged": "Status changed to {status}",
+      "reopened": "Lead Reopened"
     },
     "kanban": {
       "empty": "No leads in this stage"
@@ -1801,7 +1887,14 @@
       "alreadyConverted": "This lead has already been converted.",
       "wonStatusMissing": "Configure an active WON lead status before conversion.",
       "clientEmailExists": "A client with this email address already exists.",
-      "deleteBlocked": "Converted leads or leads linked to contracts cannot be deleted."
+      "deleteBlocked": "Converted leads or leads linked to contracts cannot be deleted.",
+      "leadLocked": "This converted lead is read-only.",
+      "conversionRequiresWon": "Only leads in the WON stage can be converted to clients.",
+      "invalidTransition": "This stage change is not allowed by the sales pipeline.",
+      "newLeadStatusRequired": "New leads must start in the NEW stage.",
+      "reopened": "Lead reopened successfully.",
+      "activityUpdated": "Activity completion updated successfully.",
+      "activityNotFound": "The selected activity was not found."
     },
     "validation": {
       "invalid": "Review the submitted lead information.",
@@ -1810,7 +1903,15 @@
       "valueInvalid": "Enter a valid estimated value.",
       "dateInvalid": "Enter a valid follow-up date.",
       "tooLong": "This value is too long.",
-      "activityTypeInvalid": "Select a valid activity type."
+      "activityTypeInvalid": "Select a valid activity type.",
+      "reasonRequired": "Enter a reason for reopening the lead.",
+      "reasonTooLong": "The reason must not exceed 2,000 characters."
+    },
+    "confirmReopen": {
+      "title": "Reopen Lead",
+      "message": "Reopen this closed lead to the New stage? Enter the reason for the audit trail.",
+      "confirm": "Reopen Lead",
+      "cancel": "Cancel"
     }
   },
   "crmHub": {
@@ -1972,7 +2073,10 @@
       "alreadyCheckedOut": "This visitor has already checked out.",
       "alreadyConverted": "This visitor has already been converted to a lead.",
       "emailRequiredForLead": "Add an email address to the visitor before converting to a lead.",
-      "pipelineOptionsMissing": "Configure active NEW lead status and WALK_IN source options before conversion."
+      "pipelineOptionsMissing": "Configure active NEW lead status and WALK_IN source options before conversion.",
+      "visitorLocked": "This converted visitor record is read-only.",
+      "deletionBlocked": "Completed or converted visitor records cannot be deleted.",
+      "checkoutRequiredForConversion": "Check out the visitor before converting them to a lead."
     },
     "validation": {
       "invalid": "Review the submitted visitor information.",
@@ -2078,7 +2182,9 @@
         "EMAIL": "Email",
         "NOTE": "Note",
         "FOLLOW_UP": "Follow-up"
-      }
+      },
+      "completed": "Completed",
+      "pending": "Open"
     },
     "actions": {
       "add": "Add Client",
@@ -2186,8 +2292,9 @@
         "icon": "tabler-calendar-stats"
       },
       "leaves": {
-        "label": "Leave Balances",
-        "tableTitle": "Staff Leave Usage",
+        "label": "Leave Usage",
+        "tableTitle": "Leave Usage for Selected Period",
+        "description": "Approved and pending leave recorded within the selected dates.",
         "icon": "tabler-calendar-off"
       },
       "contracts": {
@@ -2217,14 +2324,18 @@
       "renewContract": "Renew Contract",
       "rehire": "New Contract / Rehire",
       "archiveStaff": "Archive Staff",
+      "terminate": "Terminate",
       "cancel": "Cancel",
-      "confirmArchive": "Confirm Archive"
+      "confirmArchive": "Confirm Archive",
+      "confirmTerminate": "Confirm Termination"
     },
     "kpis": {
       "baseSalary": "Total Base Salary",
       "allowances": "Total Bonuses",
       "deductions": "Total Deductions",
       "netPayout": "Total Net Payout",
+      "paidCash": "Paid Cash",
+      "pendingLiability": "Pending Payroll Liability",
       "workingDays": "Working Days",
       "presenceRate": "Presence Rate",
       "hoursLogged": "Hours Logged",
@@ -2232,14 +2343,18 @@
       "approvedLeaveDays": "Approved Leave Days",
       "pendingRequests": "Pending Requests",
       "leaveTypesUsed": "Leave Types Used",
+      "rejectedRequests": "Rejected Requests",
       "activeContracts": "Active Contracts",
       "expiring30": "Expiring in 30 Days",
       "expiring90": "Expiring in 31–90 Days",
-      "expiredInRange": "Expired in Range"
+      "expiredInRange": "Expired in Range",
+      "endingInSelectedRange": "Ending in Selected Range"
     },
     "chart": {
       "title": "{report} Trend",
       "netPayout": "Net Payout",
+      "paidCash": "Paid Cash",
+      "pendingLiability": "Pending Payroll Liability",
       "deductions": "Deductions",
       "approvedDays": "Approved Days",
       "expirations": "Expirations",
@@ -2291,6 +2406,9 @@
       "daysOverdue": "{count} Days Overdue",
       "daysRemaining": "{count} Days Remaining",
       "archiveConfirmation": "Archive {name}? This will deactivate the linked user account and delete active sessions, terminate active contracts, and reject pending leave requests.",
+      "terminateConfirmation": "Terminate {name}? This will deactivate the linked user account, revoke sessions, terminate active contracts, reject pending leave requests, and remove active assignments.",
+      "effectiveDate": "Effective Date",
+      "terminationReason": "Termination Reason",
       "archiveDisabledReason": "Staff is already inactive or terminated."
     },
     "pagination": {
@@ -2335,6 +2453,7 @@
       "dateRangeTooLarge": "The selected date range is too large.",
       "staffNotFound": "The selected staff member could not be found.",
       "staffArchived": "Staff member archived successfully.",
+      "staffTerminated": "Staff member terminated successfully.",
       "actionFailed": "The requested HRM action could not be completed."
     }
   },
@@ -2468,7 +2587,6 @@
       "payrollRecords": "Payroll Records",
       "stockValuation": "Total Stock Valuation",
       "allocatedStockCost": "Stock Cost Allocated Out",
-      "skuCount": "Total SKU Count",
       "lowStockCount": "Low Stock / Reorder Alerts",
       "totalUnits": "Total Units in Stock",
       "activeLoanBalance": "Total Active Loan Balance",
@@ -3219,6 +3337,7 @@
       "HRM_CONTRACT_STATUS_UPDATED": "Staff contract status updated",
       "ATTENDANCE_CREATED": "Attendance recorded",
       "ATTENDANCE_UPDATED": "Attendance updated",
+      "ATTENDANCE_VOIDED": "Attendance voided",
       "ATTENDANCE_DELETED": "Attendance deleted",
       "ATTENDANCE_BULK_ABSENT": "Remaining staff marked absent",
       "BRANDING_UPDATED": "Branding updated",
@@ -3682,7 +3801,6 @@
     "inProduction": "In Production",
     "retainerValue": "Retainer Value",
     "contractTitleColumn": "Contract & Title",
-    "client": "Client",
     "scopeDeliverables": "Scope / Deliverables",
     "financials": "Financials",
     "statusExpiration": "Status & Expiration",
@@ -4264,10 +4382,10 @@
       "create": "Create Item",
       "edit": "Edit Item",
       "save": "Save Changes",
-        "saving": "Saving...",
-        "adjust": "Adjust Quantity",
-        "stockCount": "Physical Stock Count",
-        "delete": "Delete",
+      "saving": "Saving...",
+      "adjust": "Adjust Quantity",
+      "stockCount": "Physical Stock Count",
+      "delete": "Delete",
       "cancel": "Cancel",
       "view": "View details"
     },
@@ -4320,32 +4438,32 @@
       "projectRequired": "Select the client / project using this item.",
       "notesReference": "Notes / Reference",
       "notes": "Notes",
-        "record": "Record Movement",
-        "createProjectExpense": "Create project cost from this stock",
-        "createCompanyExpense": "Create company expense from this stock",
-        "expenseType": "Expense Type",
-        "reasons": {
+      "record": "Record Movement",
+      "createProjectExpense": "Create project cost from this stock",
+      "createCompanyExpense": "Create company expense from this stock",
+      "expenseType": "Expense Type",
+      "reasons": {
         "ASSIGNED_TO_STAFF": "Assigned to Staff",
         "CLIENT_PROJECT": "Used for Client",
         "INTERNAL_OFFICE_USE": "Internal Office Use",
         "DAMAGED_LOST_WRITTEN_OFF": "Damaged / Lost / Written Off"
-        }
-      },
-      "stockCount": {
-        "title": "Physical Stock Count",
-        "description": "Enter the quantity actually counted. The system will record only the difference.",
-        "expected": "Expected Quantity",
-        "counted": "Counted Quantity",
-        "difference": "Difference",
-        "record": "Record Count",
-        "movement": "Stock Count Adjustment",
-        "reasons": {
-          "PHYSICAL_AUDIT_DISCREPANCY": "Physical Audit Discrepancy",
-          "DAMAGED": "Damaged",
-          "LOST": "Lost"
-        }
-      },
-      "audit": {
+      }
+    },
+    "stockCount": {
+      "title": "Physical Stock Count",
+      "description": "Enter the quantity actually counted. The system will record only the difference.",
+      "expected": "Expected Quantity",
+      "counted": "Counted Quantity",
+      "difference": "Difference",
+      "record": "Record Count",
+      "movement": "Stock Count Adjustment",
+      "reasons": {
+        "PHYSICAL_AUDIT_DISCREPANCY": "Physical Audit Discrepancy",
+        "DAMAGED": "Damaged",
+        "LOST": "Lost"
+      }
+    },
+    "audit": {
       "title": "Stock Movement Audit Trail",
       "currencyRate": "Currency / Locked Rate",
       "date": "Date",
@@ -4405,10 +4523,10 @@
     "messages": {
       "created": "Inventory item created successfully.",
       "updated": "Inventory item updated successfully.",
-        "adjusted": "Inventory quantity adjusted successfully.",
-        "stockCountAdjusted": "Physical stock count recorded successfully.",
-        "stockCountConfirmed": "Physical stock count confirmed. No quantity change was needed.",
-        "deleted": "Inventory item deleted successfully.",
+      "adjusted": "Inventory quantity adjusted successfully.",
+      "stockCountAdjusted": "Physical stock count recorded successfully.",
+      "stockCountConfirmed": "Physical stock count confirmed. No quantity change was needed.",
+      "deleted": "Inventory item deleted successfully.",
       "loadFailed": "Inventory records could not be loaded.",
       "operationFailed": "The inventory operation could not be completed.",
       "duplicateSku": "An inventory item with this SKU already exists.",
@@ -4417,8 +4535,8 @@
       "deleteBlocked": "Inventory items with stock movement history cannot be deleted.",
       "invalidOptionType": "The requested option type is not supported.",
       "unauthenticated": "Authentication is required.",
-        "forbidden": "You do not have permission for this action.",
-        "expenseAllocationForbidden": "You do not have permission to create an expense allocation."
+      "forbidden": "You do not have permission for this action.",
+      "expenseAllocationForbidden": "You do not have permission to create an expense allocation."
     },
     "validation": {
       "required": "This field is required.",
@@ -4429,8 +4547,8 @@
       "priceInvalid": "Enter a unit price greater than zero.",
       "currencyInvalid": "Select AFN or USD.",
       "rateInvalid": "Enter an exchange rate greater than zero.",
-        "adjustmentInvalid": "Enter a whole quantity greater than zero.",
-        "expenseAllocationInvalid": "Choose a valid expense type for this stock allocation.",
+      "adjustmentInvalid": "Enter a whole quantity greater than zero.",
+      "expenseAllocationInvalid": "Choose a valid expense type for this stock allocation.",
       "invalidRelation": "Select a valid inventory category and status.",
       "statusMissing": "Required inventory stock statuses are not configured.",
       "categoryNameInvalid": "Use 2-100 English letters, numbers, spaces, or basic punctuation.",

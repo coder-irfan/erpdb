@@ -152,6 +152,12 @@ export default function PayrollReportPdf({
   const totalBonuses = totalFor(safeRows, 'bonus', 'allowances')
   const totalDeductions = totalFor(safeRows, 'deductions')
   const totalNetPayout = totalFor(safeRows, 'net_paid', 'net_payout')
+  const totalPaidCash = safeRows
+    .filter(row => row.status === 'PAID')
+    .reduce((total, row) => total + toFiniteNumber(row.net_paid ?? row.net_payout), 0)
+  const totalPendingLiability = safeRows
+    .filter(row => ['DRAFT', 'FINALIZED'].includes(row.status))
+    .reduce((total, row) => total + toFiniteNumber(row.net_paid ?? row.net_payout), 0)
   const money = amount => formatCurrency(amount, locale, currency)
 
   const columns = [
@@ -186,7 +192,7 @@ export default function PayrollReportPdf({
     }
   ]
 
-  const headerTitle = report.tabs?.salary?.tableTitle || 'Payroll & Financials Report'
+  const headerTitle = report.tabs?.payroll?.tableTitle || report.tabs?.salary?.tableTitle || 'Payroll & Financials Report'
 
   const Header = ({ pageNumber, totalPages }) => (
     <View
@@ -252,10 +258,11 @@ export default function PayrollReportPdf({
   ]
 
   const metrics = [
-    ['Total Base Salary', money(totalBaseSalary), `${safeRows.length} record${safeRows.length === 1 ? '' : 's'}`],
+    [report.kpis?.baseSalary || 'Total Base Salary', money(totalBaseSalary), `${safeRows.length} record${safeRows.length === 1 ? '' : 's'}`],
     [table.bonuses || table.allowances || 'Total Bonuses', money(totalBonuses)],
     [table.deductions || 'Total Deductions', money(totalDeductions)],
-    ['Total Net Payout', money(totalNetPayout)]
+    [report.kpis?.paidCash || 'Paid Cash', money(totalPaidCash)],
+    [report.kpis?.pendingLiability || 'Pending Payroll Liability', money(totalPendingLiability)]
   ]
 
   return (
@@ -286,7 +293,7 @@ export default function PayrollReportPdf({
             {metrics.map(([label, value, note]) => (
               <View
                 key={label}
-                style={[styles.metric, { backgroundColor: branding.secondaryTint, borderColor: branding.primary }]}
+                style={[styles.metric, { width: `${100 / metrics.length}%`, backgroundColor: branding.secondaryTint, borderColor: branding.primary }]}
               >
                 <Text style={textStyle(isRtl, styles.metricLabel)}>{label}</Text>
                 <Text style={textStyle(isRtl, styles.metricValue)}>{value}</Text>

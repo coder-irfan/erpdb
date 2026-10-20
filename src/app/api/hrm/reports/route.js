@@ -10,7 +10,7 @@ import { getDictionary } from '@/utils/getDictionary'
 import { toFiniteNumber } from '@/utils/formatCurrency'
 import { hasAnyPermission } from '@/utils/rbac'
 import { parseUtcDate, utcDateKey, utcMonthKey } from '@/utils/utcDate'
-import { countAfghanistanWorkingDays } from '@/utils/payrollCalendar'
+import { countAfghanistanWorkingDays, getAfghanistanWorkingDateKeys } from '@/utils/payrollCalendar'
 
 const REPORT_TYPES = ['payroll', 'attendance', 'leaves', 'contracts']
 const REPORT_PERMISSIONS = ['hrm_reports:read']
@@ -73,7 +73,7 @@ const getPayrollReport = async ({ start, end, staffId, months }) => {
   const trendMap = new Map(
     months.map(period => [
       period,
-      { period, base_salary: 0, allowances: 0, deductions: 0, net_payout: 0 }
+      { period, base_salary: 0, allowances: 0, deductions: 0, net_payout: 0, paid_cash: 0, pending_liability: 0 }
     ])
   )
 
@@ -86,17 +86,21 @@ const getPayrollReport = async ({ start, end, staffId, months }) => {
       totals.total_allowances += amounts.allowances
       totals.total_deductions += amounts.deductions
       totals.total_net_payout += amounts.netPayout
+      if (record.status === 'PAID') totals.total_paid_cash += amounts.netPayout
+      else if (['DRAFT', 'FINALIZED'].includes(record.status)) totals.total_pending_liability += amounts.netPayout
 
       if (trend) {
         trend.base_salary += amounts.baseSalary
         trend.allowances += amounts.allowances
         trend.deductions += amounts.deductions
         trend.net_payout += amounts.netPayout
+        if (record.status === 'PAID') trend.paid_cash += amounts.netPayout
+        else if (['DRAFT', 'FINALIZED'].includes(record.status)) trend.pending_liability += amounts.netPayout
       }
 
       return totals
     },
-    { total_base_salary: 0, total_allowances: 0, total_deductions: 0, total_net_payout: 0 }
+    { total_base_salary: 0, total_allowances: 0, total_deductions: 0, total_net_payout: 0, total_paid_cash: 0, total_pending_liability: 0 }
   )
 
   return {
@@ -106,7 +110,9 @@ const getPayrollReport = async ({ start, end, staffId, months }) => {
       base_salary: Number(money(item.base_salary)),
       allowances: Number(money(item.allowances)),
       deductions: Number(money(item.deductions)),
-      net_payout: Number(money(item.net_payout))
+      net_payout: Number(money(item.net_payout)),
+      paid_cash: Number(money(item.paid_cash)),
+      pending_liability: Number(money(item.pending_liability))
     })),
     base_currency: HRM_REPORT_BASE_CURRENCY,
     rows: records.map(record => {
@@ -139,6 +145,31 @@ const getPayrollReport = async ({ start, end, staffId, months }) => {
   }
 }
 
+const EMPLOYMENT_CONTRACT_STATUSES = ['ACTIVE', 'EXPIRED', 'TERMINATED']
+
+const getEligibleWorkingDays = ({ staff, start, end, holidays }) => {
+  const lowerBound = staff.join_date > start ? staff.join_date : start
+  const staffEnd = staff.termination_date && staff.termination_date < end ? staff.termination_date : end
+
+  if (lowerBound > staffEnd) return 0
+
+  const eligibleDates = new Set()
+
+  for (const contract of staff.contracts) {
+    if (!EMPLOYMENT_CONTRACT_STATUSES.includes(contract.status.value)) continue
+
+    const contractStart = contract.start_date > lowerBound ? contract.start_date : lowerBound
+    const contractEndSource = contract.termination_date || contract.end_date || staffEnd
+    const contractEnd = contractEndSource < staffEnd ? contractEndSource : staffEnd
+
+    if (contractStart <= contractEnd) {
+      getAfghanistanWorkingDateKeys(contractStart, contractEnd, holidays).forEach(date => eligibleDates.add(date))
+    }
+  }
+
+  return eligibleDates.size
+}
+
 const getAttendanceReport = async ({ start, end, staffId, months }) => {
   const [records, holidays, reportStaff] = await Promise.all([
     prisma.hrmstafftimesheet.findMany({
@@ -157,8 +188,29 @@ const getAttendanceReport = async ({ start, end, staffId, months }) => {
       select: { date: true }
     }),
     prisma.hrmstaff.findMany({
-      where: staffId ? { id: staffId } : { status: 'ACTIVE' },
-      select: { id: true, first_name: true, last_name: true, profile_image: true, position: true }
+      where: staffId
+        ? { id: staffId }
+        : {
+            contracts: {
+              some: {
+                status: { is: { value: { in: EMPLOYMENT_CONTRACT_STATUSES } } },
+                start_date: { lte: end },
+                OR: [{ end_date: null }, { end_date: { gte: start } }]
+              }
+            }
+          },
+      select: {
+        id: true,
+        first_name: true,
+        last_name: true,
+        profile_image: true,
+        position: true,
+        join_date: true,
+        termination_date: true,
+        contracts: {
+          select: { start_date: true, end_date: true, termination_date: true, status: { select: { value: true } } }
+        }
+      }
     })
   ])
 
@@ -167,6 +219,7 @@ const getAttendanceReport = async ({ start, end, staffId, months }) => {
   const presentCount = records.filter(record => record.status === 'PRESENT').length
   const totalHours = records.reduce((total, record) => total + Number(record.hours_worked || 0), 0)
 
+  const holidayDates = holidays.map(item => item.date)
   const staffMap = new Map(
     reportStaff.map(staff => [
       staff.id,
@@ -179,7 +232,8 @@ const getAttendanceReport = async ({ start, end, staffId, months }) => {
         present: 0,
         absent: 0,
         leave: 0,
-        total_hours: 0
+        total_hours: 0,
+        eligible_working_days: getEligibleWorkingDays({ staff, start, end, holidays: holidayDates })
       }
     ])
   )
@@ -198,7 +252,8 @@ const getAttendanceReport = async ({ start, end, staffId, months }) => {
       present: 0,
       absent: 0,
       leave: 0,
-      total_hours: 0
+      total_hours: 0,
+      eligible_working_days: 0
     }
 
     const statusKey = record.status.toUpperCase().startsWith('LEAVE') ? 'leave' : record.status.toLowerCase()
@@ -219,7 +274,10 @@ const getAttendanceReport = async ({ start, end, staffId, months }) => {
   return {
     summary: {
       total_working_days: workingDays,
-      presence_rate: calculateReportPresenceRate(presentCount, workingDays * staffMap.size),
+      presence_rate: calculateReportPresenceRate(
+        presentCount,
+        [...staffMap.values()].reduce((total, staff) => total + staff.eligible_working_days, 0)
+      ),
       total_hours_logged: Number(totalHours.toFixed(2)),
       total_absences: records.filter(record => record.status === 'ABSENT').length
     },
@@ -228,7 +286,7 @@ const getAttendanceReport = async ({ start, end, staffId, months }) => {
       ...item,
       working_days: workingDays,
       total_hours: item.total_hours.toFixed(2),
-      presence_rate: calculateReportPresenceRate(item.present, workingDays)
+      presence_rate: calculateReportPresenceRate(item.present, item.eligible_working_days)
     }))
   }
 }
@@ -265,16 +323,6 @@ const getLeaveReport = async ({ start, end, staffId }) => {
         last_name: true,
         profile_image: true,
         position: true,
-        contracts: {
-          where: {
-            status: { is: { category: 'CONTRACT_STATUS', value: 'ACTIVE' } },
-            start_date: { lte: start },
-            OR: [{ end_date: null }, { end_date: { gte: end } }]
-          },
-          select: { annual_leave_days: true },
-          orderBy: { start_date: 'desc' },
-          take: 1
-        }
       },
       orderBy: [{ first_name: 'asc' }, { last_name: 'asc' }]
     })
@@ -294,8 +342,6 @@ const getLeaveReport = async ({ start, end, staffId }) => {
         position: staff.position,
         approved_days: 0,
         pending_days: 0,
-        paid_balance_days: 0,
-        paid_balance_pending: 0,
         pending_requests: 0,
         rejected_requests: 0,
         leave_types: new Map()
@@ -306,6 +352,7 @@ const getLeaveReport = async ({ start, end, staffId }) => {
   const typeMap = new Map()
   let totalApprovedDays = 0
   let pendingRequests = 0
+  let rejectedRequests = 0
 
   records.forEach(record => {
     const staff = staffById.get(record.staff_id)
@@ -333,13 +380,12 @@ const getLeaveReport = async ({ start, end, staffId }) => {
         name: record.leave_type.label,
         value: (typeMap.get(record.leave_type.value)?.value || 0) + recordDays
       })
-      if (record.leave_type.leave_behavior === 'PAID_BALANCE') current.paid_balance_days += recordDays
     } else if (record.status.value === 'PENDING') {
       pendingRequests += 1
       current.pending_requests += 1
       current.pending_days += recordDays
-      if (record.leave_type.leave_behavior === 'PAID_BALANCE') current.paid_balance_pending += recordDays
     } else if (record.status.value === 'REJECTED') {
+      rejectedRequests += 1
       current.rejected_requests += 1
     }
 
@@ -350,21 +396,13 @@ const getLeaveReport = async ({ start, end, staffId }) => {
     summary: {
       total_leaves_taken: totalApprovedDays,
       pending_requests_count: pendingRequests,
+      rejected_requests_count: rejectedRequests,
       leave_types_used: typeMap.size
     },
     trend: [...typeMap.values()],
     rows: [...staffMap.values()].map(item => ({
       ...item,
-      leave_types: [...item.leave_types.entries()].map(([name, days]) => ({ name, days })),
-      allowance_days: Number((staffById.get(item.id)?.contracts?.[0]?.annual_leave_days || 0).toFixed(1)),
-      remaining_days: Number(
-        Math.max(
-          0,
-          (staffById.get(item.id)?.contracts?.[0]?.annual_leave_days || 0) -
-            item.paid_balance_days -
-            item.paid_balance_pending
-        ).toFixed(1)
-      ),
+      leave_types: [...item.leave_types.entries()].map(([name, days]) => ({ name, days }))
     }))
   }
 }
@@ -376,9 +414,16 @@ const getContractReport = async ({ start, end, staffId, months }) => {
   const ninetyDays = new Date(today.getTime() + 90 * DAY_IN_MS)
 
   const contracts = await prisma.hrmstaffcontract.findMany({
-    where: { ...(staffId && { staff_id: staffId }) },
+    where: {
+      ...(staffId && { staff_id: staffId }),
+      status: { is: { value: 'ACTIVE' } },
+      staff: { is: { status: 'ACTIVE' } },
+      start_date: { lte: today },
+      end_date: { not: null, gte: today }
+    },
     select: {
       id: true,
+      staff_id: true,
       contract_number: true,
       contract_type_id: true,
       template_id: true,
@@ -426,22 +471,23 @@ const getContractReport = async ({ start, end, staffId, months }) => {
     }
   })
 
-  const nextNinetyDayContracts = contracts.filter(
-    contract => contract.end_date && contract.end_date >= today && contract.end_date <= ninetyDays
-  )
+  const nextNinetyDayContracts = contracts.filter(contract => contract.end_date <= ninetyDays)
 
-  const expiringContracts = contracts.filter(
-    contract => contract.end_date && contract.end_date >= start && contract.end_date <= end
-  )
+  const expiringContracts = contracts.filter(contract => contract.end_date >= start && contract.end_date <= end)
+  const currentContractByStaff = new Map()
+
+  for (const contract of contracts) {
+    const current = currentContractByStaff.get(contract.staff_id)
+
+    if (!current || contract.start_date > current.start_date) currentContractByStaff.set(contract.staff_id, contract)
+  }
 
   return {
     summary: {
       active_contracts_count: contracts.filter(contract => contract.status.value === 'ACTIVE').length,
       expiring_30_days: nextNinetyDayContracts.filter(contract => contract.end_date <= thirtyDays).length,
       expiring_60_90_days: nextNinetyDayContracts.filter(contract => contract.end_date > thirtyDays).length,
-      expired_in_range: contracts.filter(
-        contract => contract.status.value === 'EXPIRED' && contract.end_date && contract.end_date >= start && contract.end_date <= end
-      ).length
+      ending_in_selected_range: expiringContracts.length
     },
     trend: [...trendMap.values()],
     rows: expiringContracts.map(contract => {
@@ -476,7 +522,8 @@ const getContractReport = async ({ start, end, staffId, months }) => {
         expiration_days: expiration.count,
         renewal_status: expiration.status,
         status: contract.status.value,
-        status_label: contract.status.label
+        status_label: contract.status.label,
+        is_current_contract: currentContractByStaff.get(contract.staff_id)?.id === contract.id
       }
     })
   }

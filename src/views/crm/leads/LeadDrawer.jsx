@@ -49,7 +49,7 @@ const getDefaults = (lead, options, baseCurrency) =>
         country_id: lead.country_id || '',
         next_follow_up_date: lead.next_follow_up_date?.slice(0, 16) || ''
       }
-    : { ...EMPTY_FORM, currency: baseCurrency, status_id: options.statuses[0]?.id || '' }
+    : { ...EMPTY_FORM, currency: baseCurrency, status_id: options.statuses.find(item => item.value === 'NEW')?.id || '' }
 
 const LeadDrawer = ({ open, lead, options, baseCurrency, locale, dictionary, onClose, onSaved }) => {
   const countries = useActiveCountries(open, options.countries || [])
@@ -209,6 +209,7 @@ const LeadDrawer = ({ open, lead, options, baseCurrency, locale, dictionary, onC
                   label={dictionary.fields.source}
                   options={options.sources}
                   required
+                  disabled={Boolean(lead)}
                   value={controllerField.value || ''}
                   onChange={controllerField.onChange}
                 />
@@ -227,7 +228,7 @@ const LeadDrawer = ({ open, lead, options, baseCurrency, locale, dictionary, onC
                   error={Boolean(errors.status_id)}
                   helperText={errors.status_id?.message}
                 >
-                  {options.statuses.map(item => (
+                  {(lead ? options.statuses : options.statuses.filter(item => item.value === 'NEW')).map(item => (
                     <MenuItem key={item.id} value={item.id}>
                       {dictionary.statuses?.[item.value] || item.label}
                     </MenuItem>

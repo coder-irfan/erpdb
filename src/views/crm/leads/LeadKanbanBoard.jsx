@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 
+import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Chip from '@mui/material/Chip'
@@ -12,6 +13,7 @@ import UserAvatar from '@/components/common/UserAvatar'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import KanbanCardSkeleton from '@/components/common/KanbanCardSkeleton'
 import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
+import { canReopenLead, canTransitionLead } from '@/data/crmLeadPipeline'
 import CustomTextField from '@core/components/mui/TextField'
 import { formatCurrency } from '@/utils/formatCurrency'
 
@@ -45,6 +47,7 @@ const LeadKanbanBoard = ({
   canLogActivity,
   loading,
   onStatusChange,
+  onReopen,
   onActivity
 }) => {
   const now = new Date()
@@ -60,7 +63,13 @@ const LeadKanbanBoard = ({
 
     setDraggingId(null)
     setDropStatusId(null)
-    if (!lead || lead.status_id === status.id) return
+    if (
+      !lead ||
+      lead.status_id === status.id ||
+      lead.converted_client ||
+      !canTransitionLead(lead.status?.value, status.value)
+    )
+      return
     setPendingChange({ lead, status })
   }
 
@@ -70,13 +79,19 @@ const LeadKanbanBoard = ({
         {statuses.map(status => {
           const columnLeads = leads.filter(lead => lead.status_id === status.id)
           const color = COLOR_MAP[status.color_code] || 'primary'
+          const draggingLead = leads.find(lead => lead.id === draggingId)
+          const acceptsDraggingLead =
+            canChangeStatus &&
+            draggingLead &&
+            !draggingLead.converted_client &&
+            canTransitionLead(draggingLead.status?.value, status.value)
 
           return (
             <section
               key={status.id}
               className={`flex h-full min-h-0 min-bs-0 flex-col overflow-hidden rounded-xl p-3 transition-colors ${dropStatusId === status.id ? 'bg-primaryLighter ring-2 ring-primary' : 'bg-actionHover'}`}
               onDragOver={event => {
-                if (canChangeStatus) {
+                if (acceptsDraggingLead) {
                   event.preventDefault()
                   setDropStatusId(status.id)
                 }
@@ -103,12 +118,15 @@ const LeadKanbanBoard = ({
                   columnLeads.map(lead => {
                     const overdue =
                       lead.next_follow_up_date && new Date(lead.next_follow_up_date) < now && !lead.converted_client
+                    const nextStatuses = statuses.filter(status => canTransitionLead(lead.status?.value, status.value))
+                    const canMove = canChangeStatus && !lead.converted_client && nextStatuses.length > 0
+                    const canReopen = canChangeStatus && !lead.converted_client && canReopenLead(lead.status?.value)
 
                     return (
                       <Card
                         key={lead.id}
                         variant='outlined'
-                        draggable={canChangeStatus}
+                        draggable={canMove}
                         className={`h-auto shrink-0 cursor-pointer transition-all duration-200 hover:shadow-md ${draggingId === lead.id ? 'opacity-40' : ''}`}
                         onDragStart={event => {
                           event.dataTransfer.effectAllowed = 'move'
@@ -118,7 +136,7 @@ const LeadKanbanBoard = ({
                           setDraggingId(null)
                           setDropStatusId(null)
                         }}
-                        onClick={() => canLogActivity && onActivity(lead)}
+                        onClick={() => canLogActivity && !lead.converted_client && onActivity(lead)}
                       >
                         <CardContent className='flex flex-col gap-3'>
                           <div>
@@ -128,6 +146,16 @@ const LeadKanbanBoard = ({
                             <Typography variant='body2' color='text.secondary'>
                               {lead.company_name || lead.contact_name}
                             </Typography>
+                            {lead.converted_client && (
+                              <Chip
+                                className='mt-2'
+                                size='small'
+                                variant='tonal'
+                                color='success'
+                                icon={<i className='tabler-user-check' />}
+                                label={dictionary.activities.converted}
+                              />
+                            )}
                           </div>
                           <DualCurrencyAmount
                             amount={lead.estimated_value}
@@ -167,11 +195,11 @@ const LeadKanbanBoard = ({
                               label={lead.activities.length}
                             />
                           </div>
-                          {canChangeStatus && (
+                          {canMove && (
                             <CustomTextField
                               select
                               size='small'
-                              value={lead.status_id}
+                              value=''
                               onClick={event => event.stopPropagation()}
                               onChange={event =>
                                 setPendingChange({
@@ -180,12 +208,29 @@ const LeadKanbanBoard = ({
                                 })
                               }
                             >
-                              {statuses.map(item => (
+                              <MenuItem value='' disabled>
+                                {dictionary.actions.changeStatus}
+                              </MenuItem>
+                              {nextStatuses.map(item => (
                                 <MenuItem key={item.id} value={item.id}>
                                   {dictionary.statuses?.[item.value] || item.label}
                                 </MenuItem>
                               ))}
                             </CustomTextField>
+                          )}
+                          {canReopen && (
+                            <Button
+                              size='small'
+                              variant='tonal'
+                              color='warning'
+                              startIcon={<i className='tabler-refresh' />}
+                              onClick={event => {
+                                event.stopPropagation()
+                                onReopen(lead)
+                              }}
+                            >
+                              {dictionary.actions.reopenLead}
+                            </Button>
                           )}
                         </CardContent>
                       </Card>
@@ -203,6 +248,7 @@ const LeadKanbanBoard = ({
         message={replaceToken(dictionary.confirmStatusChange.message, 'status', pendingChange?.status?.label || '')}
         confirmText={dictionary.confirmStatusChange.confirm}
         cancelText={dictionary.confirmStatusChange.cancel}
+        locale={locale}
         onClose={() => setPendingChange(null)}
         onConfirm={async () => {
           const result = await onStatusChange(pendingChange.lead, pendingChange.status.id)

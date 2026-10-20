@@ -105,6 +105,12 @@ const LeadDetailDialog = ({ lead, open, locale, currencyCode, dictionary, canRea
                   <div className='flex flex-wrap items-center justify-between gap-2'>
                     <Typography className='text-sm font-medium'>{activity.title}</Typography>
                     <Chip size='small' variant='tonal' label={activity.activity_type} />
+                    <Chip
+                      size='small'
+                      variant='tonal'
+                      color={activity.is_completed ? 'success' : 'warning'}
+                      label={activity.is_completed ? dictionary.activity.completed : dictionary.activity.pending}
+                    />
                   </div>
                   <Typography color='text.secondary' className='mt-1 whitespace-pre-wrap text-sm'>
                     {formatMetadata(activity.description) || '—'}
@@ -118,7 +124,7 @@ const LeadDetailDialog = ({ lead, open, locale, currencyCode, dictionary, canRea
             </div>
           ) : (
             <Typography color='text.secondary' className='text-sm'>
-              No activity has been recorded.
+              {dictionary.activity.empty}
             </Typography>
           )}
         </section>}

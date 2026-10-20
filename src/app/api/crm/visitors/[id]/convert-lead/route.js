@@ -21,10 +21,15 @@ export async function POST(request, context) {
   try {
     const { id } = await context.params
     const payload = await request.json().catch(() => ({}))
-    const visitor = await prisma.crmvisitor.findUnique({ where: { id }, include: { converted_lead: { select: { id: true } } } })
+    const visitor = await prisma.crmvisitor.findUnique({
+      where: { id },
+      include: { converted_lead: { select: { id: true } } }
+    })
 
     if (!visitor) return errorResponse(dictionary.messages.notFound, 404, 'VISITOR_NOT_FOUND')
     if (visitor.converted_lead) return errorResponse(dictionary.messages.alreadyConverted, 409, 'ALREADY_CONVERTED')
+    if (visitor.status !== 'COMPLETED' || !visitor.check_out_time)
+      return errorResponse(dictionary.messages.checkoutRequiredForConversion, 409, 'VISITOR_CHECKOUT_REQUIRED')
     const submittedEmail = typeof payload?.email === 'string' ? payload.email : ''
     const email = cleanText(submittedEmail || visitor.email).toLowerCase()
 

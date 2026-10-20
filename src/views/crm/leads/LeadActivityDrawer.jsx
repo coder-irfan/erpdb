@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import Button from '@mui/material/Button'
@@ -30,13 +30,14 @@ const ICONS = {
 const localeMap = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
 const EMPTY = { activity_type: 'CALL', title: '', description: '', due_date: '', is_completed: false }
 
-const LeadActivityDrawer = ({ open, lead, locale, dictionary, onClose, onSaved }) => {
+const LeadActivityDrawer = ({ open, lead, locale, dictionary, canComplete, onClose, onSaved }) => {
   const {
     control,
     handleSubmit,
     reset,
     formState: { errors, isSubmitting }
   } = useForm({ resolver: valibotResolver(createActivitySchema(dictionary.validation)), defaultValues: EMPTY })
+  const [completingId, setCompletingId] = useState(null)
 
   useEffect(() => {
     if (open) reset(EMPTY)
@@ -67,6 +68,27 @@ const LeadActivityDrawer = ({ open, lead, locale, dictionary, onClose, onSaved }
     new Intl.DateTimeFormat(localeMap[locale] || localeMap.en, { dateStyle: 'medium', timeStyle: 'short' }).format(
       new Date(value)
     )
+
+  const setCompletion = async (activity, isCompleted) => {
+    setCompletingId(activity.id)
+
+    try {
+      const response = await fetch(`/api/crm/leads/${lead.id}/activities/${activity.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ is_completed: isCompleted, locale })
+      })
+      const result = await response.json()
+
+      if (!response.ok || !result.success) return toast.error(result.error || dictionary.messages.operationFailed)
+      toast.success(result.message)
+      await onSaved()
+    } catch {
+      toast.error(dictionary.messages.operationFailed)
+    } finally {
+      setCompletingId(null)
+    }
+  }
 
   return (
     <FormModal
@@ -190,6 +212,12 @@ const LeadActivityDrawer = ({ open, lead, locale, dictionary, onClose, onSaved }
                         color='primary'
                         label={dictionary.activity.types[activity.activity_type] || activity.activity_type}
                       />
+                      <Chip
+                        size='small'
+                        variant='tonal'
+                        color={activity.is_completed ? 'success' : 'warning'}
+                        label={activity.is_completed ? dictionary.activity.completed : dictionary.activity.pending}
+                      />
                     </div>
                     <Typography variant='body2' color='text.secondary'>
                       <bdi dir='auto'>{activity.staff.full_name}</bdi> <span aria-hidden='true'>&middot;</span>{' '}
@@ -202,6 +230,18 @@ const LeadActivityDrawer = ({ open, lead, locale, dictionary, onClose, onSaved }
                       <Typography variant='body2' className='mt-2 text-warning'>
                         {dictionary.activity.dueDate}: {formatDate(activity.due_date)}
                       </Typography>
+                    )}
+                    {canComplete && !activity.is_completed && (
+                      <Button
+                        size='small'
+                        variant='tonal'
+                        color='success'
+                        className='mt-3'
+                        disabled={completingId === activity.id}
+                        onClick={() => setCompletion(activity, true)}
+                      >
+                        {dictionary.activity.markCompleted}
+                      </Button>
                     )}
                   </div>
                 </div>

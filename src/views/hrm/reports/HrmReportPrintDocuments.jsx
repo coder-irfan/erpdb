@@ -110,8 +110,8 @@ export const LeaveBalanceReportPrint = props => {
   return (
     <ReportLayout {...props} reportType='leaves'>
       <Table>
-        <thead><tr><Head>{dictionary.table.staff}</Head><Head>{dictionary.table.position}</Head><Head>{dictionary.table.approvedDays}</Head><Head>{dictionary.table.pending}</Head><Head>{dictionary.table.leaveBreakdown}</Head><Head>{dictionary.table.allowance}</Head><Head>{dictionary.table.remaining}</Head></tr></thead>
-        <tbody>{rows.length ? rows.map((row, index) => <tr key={row.id} className={index % 2 ? 'bg-gray-50' : ''}><Cell>{row.staff_name}</Cell><Cell>{row.position}</Cell><Cell>{row.approved_days}</Cell><Cell>{row.pending_requests}</Cell><Cell>{row.leave_types.length ? row.leave_types.map(item => `${item.name}: ${item.days}`).join(', ') : '—'}</Cell><Cell>{row.allowance_days}</Cell><Cell>{row.remaining_days}</Cell></tr>) : <Empty colSpan={7} message={dictionary.empty.description} />}</tbody>
+        <thead><tr><Head>{dictionary.table.staff}</Head><Head>{dictionary.table.position}</Head><Head>{dictionary.table.approvedDays}</Head><Head>{dictionary.table.pending}</Head><Head>{dictionary.table.leaveBreakdown}</Head></tr></thead>
+        <tbody>{rows.length ? rows.map((row, index) => <tr key={row.id} className={index % 2 ? 'bg-gray-50' : ''}><Cell>{row.staff_name}</Cell><Cell>{row.position}</Cell><Cell>{row.approved_days}</Cell><Cell>{row.pending_requests}</Cell><Cell>{row.leave_types.length ? row.leave_types.map(item => `${item.name}: ${item.days}`).join(', ') : '—'}</Cell></tr>) : <Empty colSpan={5} message={dictionary.empty.description} />}</tbody>
       </Table>
     </ReportLayout>
   )

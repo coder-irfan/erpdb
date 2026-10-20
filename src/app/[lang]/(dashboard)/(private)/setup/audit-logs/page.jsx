@@ -21,6 +21,7 @@ const AuditLogsPage = async props => {
       initialError={result.success ? null : result.error}
       locale={lang}
       dictionary={dictionary.notifications}
+      attendanceDictionary={dictionary.hrmTimesheets}
     />
   )
 }

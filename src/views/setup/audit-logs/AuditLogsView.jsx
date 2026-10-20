@@ -8,6 +8,10 @@ import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Checkbox from '@mui/material/Checkbox'
 import Chip from '@mui/material/Chip'
+import Dialog from '@mui/material/Dialog'
+import DialogActions from '@mui/material/DialogActions'
+import DialogContent from '@mui/material/DialogContent'
+import DialogTitle from '@mui/material/DialogTitle'
 import IconButton from '@mui/material/IconButton'
 import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
@@ -26,7 +30,7 @@ import tableStyles from '@core/styles/table.module.css'
 
 const CATEGORY_COLORS = { CONTRACT: 'primary', HRM: 'success', FINANCE: 'warning', CRM: 'info', SYSTEM: 'secondary' }
 
-const AuditLogsView = ({ initialResult, initialError, locale, dictionary }) => {
+const AuditLogsView = ({ initialResult, initialError, locale, dictionary, attendanceDictionary }) => {
   const [logs, setLogs] = useState(initialResult.logs)
   const [totalCount, setTotalCount] = useState(initialResult.totalCount)
   const [canDelete, setCanDelete] = useState(initialResult.canDelete)
@@ -36,6 +40,7 @@ const AuditLogsView = ({ initialResult, initialError, locale, dictionary }) => {
   const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState(null)
+  const [attendanceDetail, setAttendanceDetail] = useState(null)
   const [deleting, setDeleting] = useState(false)
   const [selectedIds, setSelectedIds] = useState(new Set())
 
@@ -103,6 +108,35 @@ const AuditLogsView = ({ initialResult, initialError, locale, dictionary }) => {
   }
 
   const formatDate = timestamp => formatAfghanDateTime(timestamp, locale, { dateStyle: 'medium' })
+
+  const actionLabel = item => ({
+    ATTENDANCE_CREATED: attendanceDictionary.audit.created,
+    ATTENDANCE_UPDATED: attendanceDictionary.audit.updated,
+    ATTENDANCE_VOIDED: attendanceDictionary.audit.voided
+  })[item.action] || item.action.replaceAll('_', ' ').toLowerCase()
+
+  const attendanceDetailButton = item => item.action.startsWith('ATTENDANCE_') && Object.hasOwn(item.details, 'previousValues') ? (
+    <Button size='small' onClick={() => setAttendanceDetail(item)}>{attendanceDictionary.audit.view}</Button>
+  ) : null
+
+  const attendanceSnapshot = (snapshot, title) => (
+    <div className='rounded-xl border border-divider p-4'>
+      <Typography className='font-semibold'>{title}</Typography>
+      {!snapshot ? <Typography color='text.secondary'>{attendanceDictionary.status.UNMARKED}</Typography> : (
+        <div className='mt-2 space-y-1'>
+          {[
+            [attendanceDictionary.fields.status, attendanceDictionary.status[snapshot.status] || snapshot.status],
+            [attendanceDictionary.fields.checkIn, snapshot.check_in_time?.slice(11, 16)],
+            [attendanceDictionary.fields.checkOut, snapshot.check_out_time?.slice(11, 16)],
+            [attendanceDictionary.fields.hours, snapshot.hours_worked],
+            [attendanceDictionary.fields.notes, snapshot.notes],
+            [attendanceDictionary.audit.projectId, snapshot.project_id],
+            [attendanceDictionary.audit.taskId, snapshot.task_id]
+          ].map(([label, value]) => <Typography key={label} variant='body2'>{label}: {value || '—'}</Typography>)}
+        </div>
+      )}
+    </div>
+  )
 
   const categoryBadge = item => (
     <Chip size='small' variant='tonal' color={CATEGORY_COLORS[item.category] || 'secondary'} label={item.category} />
@@ -212,7 +246,8 @@ const AuditLogsView = ({ initialResult, initialError, locale, dictionary }) => {
           getMobileRowId={item => item.id}
           renderMobilePrimary={item => (
             <div className='min-is-0'>
-              <Typography className='truncate font-medium'>{item.action.replaceAll('_', ' ')}</Typography>
+              <Typography className='truncate font-medium'>{actionLabel(item)}</Typography>
+              {attendanceDetailButton(item)}
               <Typography variant='body2' color='text.secondary' className='truncate'>
                 {item.actor || dictionary.systemActor}
               </Typography>
@@ -274,8 +309,9 @@ const AuditLogsView = ({ initialResult, initialError, locale, dictionary }) => {
                       )}
                       <td>
                         <Typography className='font-medium capitalize!'>
-                          {item.action.replaceAll('_', ' ').toLowerCase()}
+                          {actionLabel(item)}
                         </Typography>
+                        {attendanceDetailButton(item)}
                       </td>
                       <td>{item.actor || dictionary.systemActor}</td>
                       <td>{item.module}</td>
@@ -314,6 +350,18 @@ const AuditLogsView = ({ initialResult, initialError, locale, dictionary }) => {
         onConfirm={removeLogs}
         onClose={() => setDeleteTarget(null)}
       />
+      <Dialog open={Boolean(attendanceDetail)} onClose={() => setAttendanceDetail(null)} fullWidth maxWidth='sm'>
+        <DialogTitle>{attendanceDictionary.audit.title}</DialogTitle>
+        <DialogContent className='flex flex-col gap-4'>
+          <Typography variant='body2'>{dictionary.actor}: {attendanceDetail?.actor || dictionary.systemActor} ({attendanceDetail?.actorId || '—'})</Typography>
+          <Typography variant='body2'>{attendanceDictionary.audit.staffId}: {attendanceDetail?.details?.staffId || '—'}</Typography>
+          <Typography variant='body2'>{attendanceDictionary.fields.date}: {attendanceDetail?.details?.date || '—'}</Typography>
+          {attendanceDetail?.details?.reason && <Typography variant='body2'>{attendanceDictionary.void.reason}: {attendanceDetail.details.reason}</Typography>}
+          {attendanceSnapshot(attendanceDetail?.details?.previousValues, attendanceDictionary.audit.previous)}
+          {attendanceSnapshot(attendanceDetail?.details?.newValues, attendanceDictionary.audit.new)}
+        </DialogContent>
+        <DialogActions><Button onClick={() => setAttendanceDetail(null)}>{dictionary.cancel}</Button></DialogActions>
+      </Dialog>
     </div>
   )
 }

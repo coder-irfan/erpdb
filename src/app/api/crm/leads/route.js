@@ -9,7 +9,6 @@ import { getCompanySetupRecord } from '@/libs/companySetup'
 import {
   CRM_CREATE_PERMISSIONS,
   CRM_READ_PERMISSIONS,
-  getCurrentStaffId,
   leadInclude,
   normalizeLead,
   parseOptionalDate
@@ -110,6 +109,7 @@ export async function GET(request) {
         leads: leads.map(lead => {
           const normalizedLead = normalizeLead(lead)
 
+          normalizedLead.has_activity_history = lead.activities.length > 0
           if (!hasPermission(authorization.session, 'crm_lead_activities:read')) normalizedLead.activities = []
 
           return normalizedLead
@@ -164,20 +164,16 @@ export async function POST(request) {
 
     const values = parsed.output
 
-    const [source, status, assignedStaff, country, currentStaffId, setup] = await Promise.all([
+    const [source, status, assignedStaff, country, setup] = await Promise.all([
       prisma.option.findFirst({ where: { id: values.source_id, category: 'LEAD_SOURCE', is_active: true }, select: { id: true } }),
-      prisma.option.findFirst({ where: { id: values.status_id, category: 'LEAD_STATUS', value: { in: LEAD_STATUS_VALUES }, is_active: true }, select: { id: true } }),
+      prisma.option.findFirst({ where: { id: values.status_id, category: 'LEAD_STATUS', value: { in: LEAD_STATUS_VALUES }, is_active: true }, select: { id: true, value: true } }),
       values.assigned_to_id ? prisma.hrmstaff.findFirst({ where: { id: values.assigned_to_id, status: 'ACTIVE' }, select: { id: true } }) : null,
       values.country_id ? prisma.option.findFirst({ where: { id: values.country_id, category: 'COUNTRY', is_active: true }, select: { id: true } }) : null,
-      getCurrentStaffId(authorization.session.user.id),
       getCompanySetupRecord()
     ])
 
     if (!source || !status || (values.assigned_to_id && !assignedStaff) || (values.country_id && !country)) return errorResponse(dictionary.messages.invalidRelations, 400, 'INVALID_RELATIONS')
-
-    const activityStaffId = currentStaffId || assignedStaff?.id
-
-    if (!activityStaffId) return errorResponse(dictionary.messages.staffProfileRequired, 409, 'STAFF_PROFILE_REQUIRED')
+    if (status.value !== 'NEW') return errorResponse(dictionary.messages.newLeadStatusRequired, 409, 'NEW_STATUS_REQUIRED')
 
     const lead = await prisma.$transaction(async transaction => {
       const created = await transaction.crmlead.create({
@@ -203,8 +199,7 @@ export async function POST(request) {
             )
           ),
           next_follow_up_date: parseOptionalDate(values.next_follow_up_date),
-          notes: cleanText(values.notes) || null,
-          activities: { create: { staff_id: activityStaffId, activity_type: 'NOTE', title: dictionary.activities.leadCreated } }
+          notes: cleanText(values.notes) || null
         },
         include: leadInclude
       })

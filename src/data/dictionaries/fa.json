@@ -224,18 +224,42 @@
         "description": "{number} · قسط {installment} · {amount}"
       },
       "userActivationPending": "فعال‌سازی کاربر در انتظار است",
-      "leaveApproved": { "title": "رخصتی تأیید شد" },
-      "leaveRejected": { "title": "رخصتی رد شد" },
-      "leaveCancelled": { "title": "رخصتی لغو شد" },
-      "leaveExpired": { "title": "درخواست رخصتی منقضی شد" },
-      "leaveCorrected": { "title": "رخصتی اصلاح شد" },
-      "leaveStatus": { "description": "{type} · {date}" },
-      "staffContractCreated": { "title": "قرارداد کارمند ایجاد شد" },
-      "staffContractActivated": { "title": "قرارداد کارمند فعال شد" },
-      "staffContractRenewed": { "title": "قرارداد کارمند تمدید شد" },
-      "staffContractTerminated": { "title": "قرارداد کارمند خاتمه یافت" },
-      "staffContractExpired": { "title": "قرارداد کارمند منقضی شد" },
-      "staffContractEvent": { "description": "{number} · {employee}" },
+      "leaveApproved": {
+        "title": "رخصتی تأیید شد"
+      },
+      "leaveRejected": {
+        "title": "رخصتی رد شد"
+      },
+      "leaveCancelled": {
+        "title": "رخصتی لغو شد"
+      },
+      "leaveExpired": {
+        "title": "درخواست رخصتی منقضی شد"
+      },
+      "leaveCorrected": {
+        "title": "رخصتی اصلاح شد"
+      },
+      "leaveStatus": {
+        "description": "{type} · {date}"
+      },
+      "staffContractCreated": {
+        "title": "قرارداد کارمند ایجاد شد"
+      },
+      "staffContractActivated": {
+        "title": "قرارداد کارمند فعال شد"
+      },
+      "staffContractRenewed": {
+        "title": "قرارداد کارمند تمدید شد"
+      },
+      "staffContractTerminated": {
+        "title": "قرارداد کارمند خاتمه یافت"
+      },
+      "staffContractExpired": {
+        "title": "قرارداد کارمند منقضی شد"
+      },
+      "staffContractEvent": {
+        "description": "{number} · {employee}"
+      },
       "attendanceMissing": {
         "title": "حاضری ثبت نشده",
         "description": "حاضری {employee} برای {date} ثبت نشده است."
@@ -244,15 +268,33 @@
         "title": "حاضری ناوقت",
         "description": "{employee} ساعت {time} وارد شد."
       },
-      "payslipGenerated": { "title": "فیش معاش ایجاد شد" },
-      "payrollFinalized": { "title": "معاش نهایی شد" },
-      "payrollPaid": { "title": "پرداخت معاش تکمیل شد" },
-      "payrollEvent": { "description": "دوره معاش {month}" },
-      "expenseSubmitted": { "title": "مصرف ثبت شد" },
-      "expenseApproved": { "title": "مصرف تأیید شد" },
-      "expenseRejected": { "title": "مصرف رد شد" },
-      "expensePaid": { "title": "مصرف پرداخت شد" },
-      "expenseEvent": { "description": "{reference}" },
+      "payslipGenerated": {
+        "title": "فیش معاش ایجاد شد"
+      },
+      "payrollFinalized": {
+        "title": "معاش نهایی شد"
+      },
+      "payrollPaid": {
+        "title": "پرداخت معاش تکمیل شد"
+      },
+      "payrollEvent": {
+        "description": "دوره معاش {month}"
+      },
+      "expenseSubmitted": {
+        "title": "مصرف ثبت شد"
+      },
+      "expenseApproved": {
+        "title": "مصرف تأیید شد"
+      },
+      "expenseRejected": {
+        "title": "مصرف رد شد"
+      },
+      "expensePaid": {
+        "title": "مصرف پرداخت شد"
+      },
+      "expenseEvent": {
+        "description": "{reference}"
+      },
       "taskAssigned": {
         "title": "وظیفه تعیین شد",
         "description": "وظیفه {title} به شما تعیین شد."
@@ -261,11 +303,21 @@
         "title": "نظر جدید در وظیفه",
         "description": "{author} در {title} نظر داد."
       },
-      "userInvited": { "title": "کاربر دعوت شد" },
-      "userRoleChanged": { "title": "نقش کاربر تغییر کرد" },
-      "userActivated": { "title": "حساب کاربر فعال شد" },
-      "userDeactivated": { "title": "حساب کاربر غیرفعال شد" },
-      "userEvent": { "description": "{user}" },
+      "userInvited": {
+        "title": "کاربر دعوت شد"
+      },
+      "userRoleChanged": {
+        "title": "نقش کاربر تغییر کرد"
+      },
+      "userActivated": {
+        "title": "حساب کاربر فعال شد"
+      },
+      "userDeactivated": {
+        "title": "حساب کاربر غیرفعال شد"
+      },
+      "userEvent": {
+        "description": "{user}"
+      },
       "supportTicketSubmitted": {
         "title": "درخواست پشتیبانی ثبت شد",
         "description": "شماره پیگیری {reference}"
@@ -766,6 +818,27 @@
     }
   },
   "hrmTimesheets": {
+    "audit": {
+      "view": "مشاهده تغییرات حاضری",
+      "created": "حاضری ثبت شد",
+      "updated": "حاضری به‌روزرسانی شد",
+      "voided": "ثبت حاضری باطل شد",
+      "title": "جزئیات تغییر حاضری",
+      "previous": "اطلاعات قبلی",
+      "new": "اطلاعات جدید",
+      "staffId": "شناسه کارمند",
+      "projectId": "شناسه پروژه",
+      "taskId": "شناسه وظیفه"
+    },
+    "void": {
+      "action": "ابطال ثبت",
+      "title": "ابطال ثبت حاضری",
+      "description": "این ثبت باطل می‌شود و وضعیت کارمند در این روز ثبت‌نشده خواهد بود. اطلاعات اصلی و دلیل ابطال در گزارش ثبت می‌شوند.",
+      "reason": "دلیل ابطال",
+      "reasonHint": "دلیل ابطال این ثبت حاضری را توضیح دهید.",
+      "reasonRequired": "دلیلی با حداکثر ۲۰۰۰ حرف وارد کنید.",
+      "success": "ثبت حاضری با موفقیت باطل شد."
+    },
     "date": {
       "today": "امروز",
       "date": "تاریخ حاضری",
@@ -794,6 +867,7 @@
       "email": "ایمیل"
     },
     "status": {
+      "UNMARKED": "ثبت‌نشده",
       "PRESENT": "حاضر",
       "ABSENT": "غایب",
       "LEAVE": "رخصتی",
@@ -906,6 +980,7 @@
       ]
     },
     "messages": {
+      "leaveLocked": "حاضری مرتبط با درخواست رخصتی تأییدشده باید از طریق درخواست رخصتی اصلاح شود.",
       "created": "حاضری با موفقیت ذخیره شد.",
       "updated": "حاضری با موفقیت به‌روزرسانی شد.",
       "deleted": "سابقه حاضری حذف شد.",
@@ -1268,6 +1343,10 @@
       "created": "کارمند با موفقیت ایجاد شد.",
       "updated": "معلومات کارمند با موفقیت به‌روزرسانی شد.",
       "statusUpdated": "وضعیت کارمند با موفقیت به‌روزرسانی شد.",
+      "terminationDetailsRequired": "????? ???? ? ???? ????? ??? ?????? ???.",
+      "terminationDateFuture": "????? ????? ??? ????????? ?? ????? ????.",
+      "terminationDateBeforeEmployment": "????? ????? ??? ????????? ??? ?? ????? ??????? ????.",
+      "terminationDateBeforeContract": "????? ????? ??? ????????? ??? ?? ???? ??????? ???? ????.",
       "activeContractRequired": "کارمند بدون قرارداد فعال فعلی فعال نمی‌شود.",
       "emailExists": "کارمندی با این ایمیل از قبل موجود است.",
       "userUnavailable": "این حساب ورود قبلاً وصل شده یا در دسترس نیست.",
@@ -1677,7 +1756,8 @@
       "value": "ارزش تخمینی",
       "currency": "ارز",
       "followUp": "پیگیری بعدی",
-      "notes": "یادداشت‌ها"
+      "notes": "یادداشت‌ها",
+      "reopenReason": "دلیل بازگشایی"
     },
     "placeholders": {
       "source": "منبع را انتخاب کنید...",
@@ -1709,7 +1789,9 @@
       "create": "ایجاد سرنخ",
       "save": "ذخیره تغییرات",
       "saving": "در حال ذخیره...",
-      "print": "چاپ"
+      "print": "چاپ",
+      "changeStatus": "تغییر وضعیت",
+      "reopenLead": "بازگشایی سرنخ"
     },
     "print": {
       "title": "گزارش سرنخ‌ها",
@@ -1739,12 +1821,16 @@
         "EMAIL": "ایمیل",
         "NOTE": "یادداشت",
         "FOLLOW_UP": "پیگیری"
-      }
+      },
+      "markCompleted": "علامت‌گذاری به‌عنوان تکمیل‌شده",
+      "completed": "تکمیل‌شده",
+      "pending": "باز"
     },
     "activities": {
       "leadCreated": "سرنخ ایجاد شد",
       "converted": "به مشتری فعال تبدیل شد",
-      "statusChanged": "وضعیت به {status} تغییر کرد"
+      "statusChanged": "وضعیت به {status} تغییر کرد",
+      "reopened": "سرنخ بازگشایی شد"
     },
     "kanban": {
       "empty": "در این مرحله سرنخی نیست"
@@ -1784,7 +1870,14 @@
       "alreadyConverted": "این سرنخ قبلاً تبدیل شده است.",
       "wonStatusMissing": "پیش از تبدیل وضعیت فعال WON را تنظیم کنید.",
       "clientEmailExists": "مشتری با این ایمیل وجود دارد.",
-      "deleteBlocked": "سرنخ تبدیل‌شده یا مرتبط با قرارداد حذف نمی‌شود."
+      "deleteBlocked": "سرنخ تبدیل‌شده یا مرتبط با قرارداد حذف نمی‌شود.",
+      "leadLocked": "این سرنخ پس از تبدیل به مشتری فقط خواندنی است.",
+      "conversionRequiresWon": "تنها سرنخ‌های با وضعیت «برنده» قابل تبدیل به مشتری هستند.",
+      "invalidTransition": "این تغییر مرحله برای وضعیت فعلی سرنخ مجاز نیست.",
+      "newLeadStatusRequired": "سرنخ جدید باید با وضعیت «جدید» ایجاد شود.",
+      "reopened": "سرنخ با موفقیت بازگشایی شد.",
+      "activityUpdated": "وضعیت فعالیت به‌روزرسانی شد.",
+      "activityNotFound": "فعالیت سرنخ پیدا نشد."
     },
     "validation": {
       "invalid": "اطلاعات ارسال‌شده را بررسی کنید.",
@@ -1793,7 +1886,15 @@
       "valueInvalid": "ارزش معتبر وارد کنید.",
       "dateInvalid": "تاریخ معتبر وارد کنید.",
       "tooLong": "این مقدار بیش از حد طولانی است.",
-      "activityTypeInvalid": "نوع فعالیت معتبر انتخاب کنید."
+      "activityTypeInvalid": "نوع فعالیت معتبر انتخاب کنید.",
+      "reasonRequired": "دلیل بازگشایی سرنخ را وارد کنید.",
+      "reasonTooLong": "دلیل نمی‌تواند بیش از ۲٬۰۰۰ نویسه باشد."
+    },
+    "confirmReopen": {
+      "title": "بازگشایی سرنخ",
+      "message": "این سرنخ بسته را به مرحله جدید بازگشایی می‌کنید. دلیل برای ثبت حسابرسی الزامی است.",
+      "confirm": "بازگشایی سرنخ",
+      "cancel": "انصراف"
     }
   },
   "crmHub": {
@@ -1847,7 +1948,7 @@
     },
     "table": {
       "visitor": "اطلاعات بازدیدکننده",
-      "contact": "\u062a\u0645\u0627\u0633",
+      "contact": "تماس",
       "purpose": "هدف بازدید",
       "host": "کارمند میزبان",
       "times": "ورود و خروج",
@@ -1955,7 +2056,10 @@
       "alreadyCheckedOut": "خروج این بازدیدکننده قبلاً ثبت شده است.",
       "alreadyConverted": "این بازدیدکننده قبلاً به سرنخ تبدیل شده است.",
       "emailRequiredForLead": "پیش از تبدیل، برای بازدیدکننده ایمیل اضافه کنید.",
-      "pipelineOptionsMissing": "پیش از تبدیل، وضعیت NEW و منبع WALK_IN فعال را تنظیم کنید."
+      "pipelineOptionsMissing": "پیش از تبدیل، وضعیت NEW و منبع WALK_IN فعال را تنظیم کنید.",
+      "visitorLocked": "سابقه بازدیدکننده تبدیل‌شده فقط خواندنی است.",
+      "deletionBlocked": "سابقه بازدیدکننده تکمیل‌شده یا تبدیل‌شده قابل حذف نیست.",
+      "checkoutRequiredForConversion": "پیش از تبدیل بازدیدکننده به سرنخ، او را خروج ثبت کنید."
     },
     "validation": {
       "invalid": "اطلاعات بازدیدکننده را بررسی کنید.",
@@ -2061,7 +2165,9 @@
         "EMAIL": "ایمیل",
         "NOTE": "یادداشت",
         "FOLLOW_UP": "پیگیری"
-      }
+      },
+      "completed": "تکمیل‌شده",
+      "pending": "باز"
     },
     "actions": {
       "add": "افزودن مشتری",
@@ -2169,8 +2275,9 @@
         "icon": "tabler-calendar-stats"
       },
       "leaves": {
-        "label": "بیلانس رخصتی",
-        "tableTitle": "استفاده رخصتی کارمندان",
+        "label": "??????? ?????",
+        "tableTitle": "??????? ????? ?? ???? ??????????",
+        "description": "????????? ???????? ? ?? ?????? ?? ????????? ??????????.",
         "icon": "tabler-calendar-off"
       },
       "contracts": {
@@ -2200,14 +2307,18 @@
       "renewContract": "تمدید قرارداد",
       "rehire": "قرارداد جدید / استخدام دوباره",
       "archiveStaff": "آرشیف کارمند",
+      "terminate": "????? ???",
       "cancel": "لغو",
-      "confirmArchive": "تأیید آرشیف"
+      "confirmArchive": "تأیید آرشیف",
+      "confirmTerminate": "????? ????? ???"
     },
     "kpis": {
       "baseSalary": "مجموع معاش پایه",
       "allowances": "مجموع امتیازات",
       "deductions": "مجموع کسورات",
       "netPayout": "مجموع پرداخت خالص",
+      "paidCash": "?????? ????????",
+      "pendingLiability": "???? ?????? ????",
       "workingDays": "روزهای کاری",
       "presenceRate": "نرخ حاضری",
       "hoursLogged": "ساعات ثبت‌شده",
@@ -2215,14 +2326,18 @@
       "approvedLeaveDays": "روزهای رخصتی تأییدشده",
       "pendingRequests": "درخواست‌های در انتظار",
       "leaveTypesUsed": "انواع رخصتی استفاده‌شده",
+      "rejectedRequests": "درخواست‌های ردشده",
       "activeContracts": "قراردادهای فعال",
       "expiring30": "انقضا در ۳۰ روز",
       "expiring90": "انقضا در ۳۱–۹۰ روز",
-      "expiredInRange": "منقضی در محدوده"
+      "expiredInRange": "منقضی در محدوده",
+      "endingInSelectedRange": "????? ?? ???? ??????????"
     },
     "chart": {
       "title": "روند {report}",
       "netPayout": "پرداخت خالص",
+      "paidCash": "?????? ????????",
+      "pendingLiability": "???? ?????? ????",
       "deductions": "کسورات",
       "approvedDays": "روزهای تأییدشده",
       "expirations": "انقضاها",
@@ -2274,6 +2389,9 @@
       "daysOverdue": "{count} روز از موعد گذشته",
       "daysRemaining": "{count} روز باقی‌مانده",
       "archiveConfirmation": "آیا {name} آرشیف شود؟ این کار حساب کاربری مرتبط را غیرفعال و نشست‌های فعال را حذف می‌کند، قراردادهای فعال را خاتمه می‌دهد و درخواست‌های رخصتی در انتظار را رد می‌کند.",
+      "terminateConfirmation": "????? ??? {name}? ??? ??? ???? ????? ????? ?? ??????? ??????? ??????? ?? ??? ??????? ?????????? ???? ?? ????? ??????? ??????????? ????? ?? ?????? ?? ?? ?????? ? ????? ???? ?? ??? ??????.",
+      "effectiveDate": "????? ????",
+      "terminationReason": "???? ????? ???",
       "archiveDisabledReason": "کارمند از قبل غیرفعال یا خاتمه‌یافته است."
     },
     "pagination": {
@@ -2318,6 +2436,7 @@
       "dateRangeTooLarge": "محدوده تاریخ انتخاب‌شده بسیار بزرگ است.",
       "staffNotFound": "کارمند انتخاب‌شده یافت نشد.",
       "staffArchived": "کارمند با موفقیت آرشیف شد.",
+      "staffTerminated": "?????? ?? ?????? ????? ???? ??.",
       "actionFailed": "عملیات درخواستی منابع بشری تکمیل نشد."
     }
   },
@@ -2451,7 +2570,6 @@
       "payrollRecords": "سوابق معاش",
       "stockValuation": "مجموع ارزش موجودی",
       "allocatedStockCost": "بهای موجودی تخصیص‌شده",
-      "skuCount": "مجموع اقلام",
       "lowStockCount": "هشدار موجودی کم / سفارش مجدد",
       "totalUnits": "مجموع واحدهای موجود",
       "activeLoanBalance": "مجموع مانده قرضه فعال",
@@ -3202,6 +3320,7 @@
       "HRM_CONTRACT_STATUS_UPDATED": "وضعیت قرارداد کارمند به‌روزرسانی شد",
       "ATTENDANCE_CREATED": "حاضری ثبت شد",
       "ATTENDANCE_UPDATED": "حاضری به‌روزرسانی شد",
+      "ATTENDANCE_VOIDED": "ثبت حاضری باطل شد",
       "ATTENDANCE_DELETED": "حاضری حذف شد",
       "ATTENDANCE_BULK_ABSENT": "کارمندان باقی‌مانده غایب ثبت شدند",
       "BRANDING_UPDATED": "برند به‌روزرسانی شد",
@@ -3617,10 +3736,10 @@
     "newTitle": "قرارداد جدید طراحی گرافیک",
     "editTitle": "ویرایش قرارداد طراحی گرافیک",
     "documentTitle": "قرارداد طراحی گرافیک",
-    "parties": "\u0637\u0631\u0641\u200c\u0647\u0627\u06cc \u0642\u0631\u0627\u0631\u062f\u0627\u062f",
-    "serviceProvider": "\u0627\u0631\u0627\u0626\u0647\u200c\u062f\u0647\u0646\u062f\u0647 \u062e\u062f\u0645\u0627\u062a",
-    "client": "\u0645\u0634\u062a\u0631\u06cc",
-    "contractSummary": "\u0634\u0631\u0627\u06cc\u0637 \u0648 \u062e\u0644\u0627\u0635\u0647 \u0642\u0631\u0627\u0631\u062f\u0627\u062f",
+    "parties": "طرف‌های قرارداد",
+    "serviceProvider": "ارائه‌دهنده خدمات",
+    "client": "مشتری",
+    "contractSummary": "شرایط و خلاصه قرارداد",
     "description": "تحویلی‌های طراحی، ابزارهای تولید، شرایط مالی و جزئیات قرارداد.",
     "clientAgreement": "مشتری و امور مالی",
     "deliverablesSection": "تحویلی‌های تفکیک‌شده",
@@ -3665,7 +3784,6 @@
     "inProduction": "در حال تولید",
     "retainerValue": "ارزش قراردادهای دوامدار",
     "contractTitleColumn": "قرارداد و عنوان",
-    "client": "مشتری",
     "scopeDeliverables": "دامنه / تحویلی‌ها",
     "financials": "امور مالی",
     "statusExpiration": "وضعیت و انقضا",
@@ -3816,9 +3934,9 @@
     "emptyTitle": "قرارداد هاست/دامنه موجود نیست",
     "emptyDescription": "اولین قرارداد هاست یا دامنه را ایجاد کنید.",
     "documentTitle": "قرارداد هاست و دامنه",
-    "parties": "\u0637\u0631\u0641\u200c\u0647\u0627\u06cc \u0642\u0631\u0627\u0631\u062f\u0627\u062f",
-    "contractSummary": "\u0634\u0631\u0627\u06cc\u0637 \u0648 \u062e\u0644\u0627\u0635\u0647 \u0642\u0631\u0627\u0631\u062f\u0627\u062f",
-    "contractDescription": "\u0634\u0631\u062d \u0642\u0631\u0627\u0631\u062f\u0627\u062f",
+    "parties": "طرف‌های قرارداد",
+    "contractSummary": "شرایط و خلاصه قرارداد",
+    "contractDescription": "شرح قرارداد",
     "hostingItems": "مشخصات هاست",
     "domainItems": "ثبت دامنه‌ها",
     "legalTerms": "قرارداد و بندهای حقوقی",

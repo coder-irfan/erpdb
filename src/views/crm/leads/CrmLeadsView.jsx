@@ -15,6 +15,7 @@ import CustomTextField from '@core/components/mui/TextField'
 import CustomDatePicker from '@/components/inputs/CustomDatePicker'
 import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
 import TableFiltersPopover from '@/components/table/TableFiltersPopover'
+import { canTransitionLead } from '@/data/crmLeadPipeline'
 
 import LeadActivityDrawer from './LeadActivityDrawer'
 import LeadDrawer from './LeadDrawer'
@@ -98,6 +99,10 @@ const CrmLeadsView = ({
   const [viewingLead, setViewingLead] = useState(null)
   const [activityLeadId, setActivityLeadId] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
+  const [statusTarget, setStatusTarget] = useState(null)
+  const [nextStatusId, setNextStatusId] = useState('')
+  const [reopenTarget, setReopenTarget] = useState(null)
+  const [reopenReason, setReopenReason] = useState('')
   const [busy, setBusy] = useState(false)
   const [printOpen, setPrintOpen] = useState(false)
   const [printLoading, setPrintLoading] = useState(false)
@@ -193,6 +198,58 @@ const CrmLeadsView = ({
       return { success: false, error: dictionary.messages.operationFailed }
     }
   }
+
+  const openStatusChange = lead => {
+    setStatusTarget(lead)
+    setNextStatusId('')
+  }
+
+  const confirmStatusChange = async () => {
+    if (!statusTarget || !nextStatusId) return false
+
+    const result = await statusChange(statusTarget, nextStatusId)
+
+    if (result?.success !== false) {
+      setStatusTarget(null)
+      setNextStatusId('')
+    }
+
+    return result
+  }
+
+  const reopen = async () => {
+    if (!reopenTarget || !reopenReason.trim()) return false
+
+    try {
+      const response = await fetch(`/api/crm/leads/${reopenTarget.id}/reopen`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ locale, reason: reopenReason })
+      })
+      const result = await response.json()
+
+      if (!response.ok || !result.success) {
+        toast.error(result.error || dictionary.messages.operationFailed)
+
+        return { success: false, error: result.error || dictionary.messages.operationFailed }
+      }
+
+      toast.success(result.message)
+      setReopenTarget(null)
+      setReopenReason('')
+      await loadData()
+
+      return result
+    } catch {
+      toast.error(dictionary.messages.operationFailed)
+
+      return { success: false, error: dictionary.messages.operationFailed }
+    }
+  }
+
+  const availableNextStatuses = statusTarget
+    ? data.options.statuses.filter(status => canTransitionLead(statusTarget.status?.value, status.value))
+    : []
 
   const convert = async lead => {
     setBusy(true)
@@ -470,6 +527,7 @@ const CrmLeadsView = ({
             dictionary={dictionary}
             canCreate={canCreate}
             canUpdate={canUpdate}
+            canChangeStatus={canChangeStatus}
             canConvert={canConvert}
             canLogActivity={canLogActivity}
             canDelete={canDelete}
@@ -480,6 +538,11 @@ const CrmLeadsView = ({
             }}
             onActivity={lead => setActivityLeadId(lead.id)}
             onConvert={convert}
+            onStatusChange={openStatusChange}
+            onReopen={lead => {
+              setReopenTarget(lead)
+              setReopenReason('')
+            }}
             onEdit={lead => {
               setEditingLead(lead)
               setDrawerOpen(true)
@@ -504,6 +567,10 @@ const CrmLeadsView = ({
               canChangeStatus={canChangeStatus}
               canLogActivity={canLogActivity}
               onStatusChange={statusChange}
+              onReopen={lead => {
+                setReopenTarget(lead)
+                setReopenReason('')
+              }}
               onActivity={lead => setActivityLeadId(lead.id)}
             />
           </CardContent>
@@ -526,6 +593,7 @@ const CrmLeadsView = ({
         locale={locale}
         currencyCode={currencyCode}
         dictionary={dictionary}
+        canReadActivities={canReadActivities}
         onClose={() => setViewingLead(null)}
       />
       <LeadActivityDrawer
@@ -533,6 +601,7 @@ const CrmLeadsView = ({
         lead={activityLead}
         locale={locale}
         dictionary={dictionary}
+        canComplete={canLogActivity}
         onClose={() => setActivityLeadId(null)}
         onSaved={loadData}
       />
@@ -543,10 +612,70 @@ const CrmLeadsView = ({
         itemName={deleteTarget?.title}
         confirmText={dictionary.actions.delete}
         cancelText={dictionary.actions.cancel}
+        locale={locale}
         loading={busy}
         onConfirm={remove}
         onClose={() => setDeleteTarget(null)}
       />
+      <ConfirmationDeleteModal
+        open={Boolean(statusTarget)}
+        title={dictionary.confirmStatusChange.title}
+        message={dictionary.confirmStatusChange.message.replace(
+          '{status}',
+          data.options.statuses.find(status => status.id === nextStatusId)?.label || ''
+        )}
+        confirmText={dictionary.confirmStatusChange.confirm}
+        cancelText={dictionary.confirmStatusChange.cancel}
+        locale={locale}
+        color='primary'
+        confirmDisabled={!nextStatusId}
+        onConfirm={confirmStatusChange}
+        onClose={() => {
+          setStatusTarget(null)
+          setNextStatusId('')
+        }}
+      >
+        <CustomTextField
+          select
+          fullWidth
+          label={dictionary.actions.changeStatus}
+          value={nextStatusId}
+          onChange={event => setNextStatusId(event.target.value)}
+        >
+          {availableNextStatuses.map(status => (
+            <MenuItem key={status.id} value={status.id}>
+              {dictionary.statuses?.[status.value] || status.label}
+            </MenuItem>
+          ))}
+        </CustomTextField>
+      </ConfirmationDeleteModal>
+      <ConfirmationDeleteModal
+        open={Boolean(reopenTarget)}
+        title={dictionary.confirmReopen.title}
+        message={dictionary.confirmReopen.message}
+        itemName={reopenTarget?.title}
+        confirmText={dictionary.confirmReopen.confirm}
+        cancelText={dictionary.confirmReopen.cancel}
+        locale={locale}
+        color='warning'
+        confirmDisabled={!reopenReason.trim()}
+        onConfirm={reopen}
+        onClose={() => {
+          setReopenTarget(null)
+          setReopenReason('')
+        }}
+      >
+        <CustomTextField
+          required
+          fullWidth
+          multiline
+          minRows={3}
+          label={dictionary.fields.reopenReason}
+          value={reopenReason}
+          onChange={event => setReopenReason(event.target.value)}
+          slotProps={{ htmlInput: { maxLength: 2000 } }}
+        />
+      </ConfirmationDeleteModal>
       <LeadReportPrintModal
         open={printOpen}
         loading={printLoading}

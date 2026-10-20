@@ -224,18 +224,42 @@
         "description": "{number} · قسط {installment} · {amount}"
       },
       "userActivationPending": "د کارن فعالول پاتې دي",
-      "leaveApproved": { "title": "رخصتي تایید شوه" },
-      "leaveRejected": { "title": "رخصتي رد شوه" },
-      "leaveCancelled": { "title": "رخصتي لغوه شوه" },
-      "leaveExpired": { "title": "د رخصتۍ غوښتنه منقضي شوه" },
-      "leaveCorrected": { "title": "رخصتي اصلاح شوه" },
-      "leaveStatus": { "description": "{type} · {date}" },
-      "staffContractCreated": { "title": "د کارکوونکي قرارداد جوړ شو" },
-      "staffContractActivated": { "title": "د کارکوونکي قرارداد فعال شو" },
-      "staffContractRenewed": { "title": "د کارکوونکي قرارداد تمدید شو" },
-      "staffContractTerminated": { "title": "د کارکوونکي قرارداد ختم شو" },
-      "staffContractExpired": { "title": "د کارکوونکي قرارداد منقضي شو" },
-      "staffContractEvent": { "description": "{number} · {employee}" },
+      "leaveApproved": {
+        "title": "رخصتي تایید شوه"
+      },
+      "leaveRejected": {
+        "title": "رخصتي رد شوه"
+      },
+      "leaveCancelled": {
+        "title": "رخصتي لغوه شوه"
+      },
+      "leaveExpired": {
+        "title": "د رخصتۍ غوښتنه منقضي شوه"
+      },
+      "leaveCorrected": {
+        "title": "رخصتي اصلاح شوه"
+      },
+      "leaveStatus": {
+        "description": "{type} · {date}"
+      },
+      "staffContractCreated": {
+        "title": "د کارکوونکي قرارداد جوړ شو"
+      },
+      "staffContractActivated": {
+        "title": "د کارکوونکي قرارداد فعال شو"
+      },
+      "staffContractRenewed": {
+        "title": "د کارکوونکي قرارداد تمدید شو"
+      },
+      "staffContractTerminated": {
+        "title": "د کارکوونکي قرارداد ختم شو"
+      },
+      "staffContractExpired": {
+        "title": "د کارکوونکي قرارداد منقضي شو"
+      },
+      "staffContractEvent": {
+        "description": "{number} · {employee}"
+      },
       "attendanceMissing": {
         "title": "حاضري نشته",
         "description": "د {employee} حاضري د {date} لپاره نشته."
@@ -244,15 +268,33 @@
         "title": "ناوخته حاضري",
         "description": "{employee} په {time} بجو حاضر شو."
       },
-      "payslipGenerated": { "title": "د معاش پاڼه جوړه شوه" },
-      "payrollFinalized": { "title": "معاش نهایی شو" },
-      "payrollPaid": { "title": "د معاش ورکړه بشپړه شوه" },
-      "payrollEvent": { "description": "د معاش موده {month}" },
-      "expenseSubmitted": { "title": "لګښت ثبت شو" },
-      "expenseApproved": { "title": "لګښت تایید شو" },
-      "expenseRejected": { "title": "لګښت رد شو" },
-      "expensePaid": { "title": "لګښت ورکړل شو" },
-      "expenseEvent": { "description": "{reference}" },
+      "payslipGenerated": {
+        "title": "د معاش پاڼه جوړه شوه"
+      },
+      "payrollFinalized": {
+        "title": "معاش نهایی شو"
+      },
+      "payrollPaid": {
+        "title": "د معاش ورکړه بشپړه شوه"
+      },
+      "payrollEvent": {
+        "description": "د معاش موده {month}"
+      },
+      "expenseSubmitted": {
+        "title": "لګښت ثبت شو"
+      },
+      "expenseApproved": {
+        "title": "لګښت تایید شو"
+      },
+      "expenseRejected": {
+        "title": "لګښت رد شو"
+      },
+      "expensePaid": {
+        "title": "لګښت ورکړل شو"
+      },
+      "expenseEvent": {
+        "description": "{reference}"
+      },
       "taskAssigned": {
         "title": "دنده وټاکل شوه",
         "description": "د {title} دنده تاسو ته وټاکل شوه."
@@ -261,11 +303,21 @@
         "title": "د دندې نوی نظر",
         "description": "{author} په {title} کې نظر ولیکه."
       },
-      "userInvited": { "title": "کارن دعوت شو" },
-      "userRoleChanged": { "title": "د کارن رول بدل شو" },
-      "userActivated": { "title": "د کارن حساب فعال شو" },
-      "userDeactivated": { "title": "د کارن حساب غیرفعال شو" },
-      "userEvent": { "description": "{user}" },
+      "userInvited": {
+        "title": "کارن دعوت شو"
+      },
+      "userRoleChanged": {
+        "title": "د کارن رول بدل شو"
+      },
+      "userActivated": {
+        "title": "د کارن حساب فعال شو"
+      },
+      "userDeactivated": {
+        "title": "د کارن حساب غیرفعال شو"
+      },
+      "userEvent": {
+        "description": "{user}"
+      },
       "supportTicketSubmitted": {
         "title": "د ملاتړ غوښتنه ثبت شوه",
         "description": "د تعقیب شمېره {reference}"
@@ -766,6 +818,27 @@
     }
   },
   "hrmTimesheets": {
+    "audit": {
+      "view": "د حاضرۍ بدلونونه وګورئ",
+      "created": "حاضري ثبت شوه",
+      "updated": "حاضري تازه شوه",
+      "voided": "د حاضرۍ ریکارډ باطل شو",
+      "title": "د حاضرۍ د بدلون تفصیل",
+      "previous": "پخواني معلومات",
+      "new": "نوي معلومات",
+      "staffId": "د کارکوونکي پېژندشمېره",
+      "projectId": "د پروژې پېژندشمېره",
+      "taskId": "د دندې پېژندشمېره"
+    },
+    "void": {
+      "action": "ریکارډ باطلول",
+      "title": "د حاضرۍ ریکارډ باطلول",
+      "description": "دا ریکارډ باطلېږي او د کارکوونکي د دې ورځې حاضري به نا ثبت شوې وي. اصلي معلومات او دلیل د پلټنې په راپور کې ساتل کېږي.",
+      "reason": "د باطلولو دلیل",
+      "reasonHint": "د دې حاضرۍ ریکارډ د باطلولو دلیل ولیکئ.",
+      "reasonRequired": "تر ۲۰۰۰ تورو پورې دلیل ولیکئ.",
+      "success": "د حاضرۍ ریکارډ په بریالیتوب باطل شو."
+    },
     "date": {
       "today": "نن",
       "date": "د حاضرۍ نېټه",
@@ -794,6 +867,7 @@
       "email": "برېښنالیک"
     },
     "status": {
+      "UNMARKED": "نا ثبت شوی",
       "PRESENT": "حاضر",
       "ABSENT": "غیر حاضر",
       "LEAVE": "رخصتي",
@@ -906,6 +980,7 @@
       ]
     },
     "messages": {
+      "leaveLocked": "له تایید شوې رخصتۍ غوښتنې سره تړلې حاضري باید د رخصتۍ له لارې اصلاح شي.",
       "created": "حاضري په بریالیتوب خوندي شوه.",
       "updated": "حاضري په بریالیتوب تازه شوه.",
       "deleted": "د حاضرۍ ریکارډ ړنګ شو.",
@@ -1268,6 +1343,10 @@
       "created": "کارکوونکی په بریالیتوب سره جوړ شو.",
       "updated": "د کارکوونکي معلومات په بریالیتوب سره تازه شول.",
       "statusUpdated": "د کارکوونکي حالت په بریالیتوب سره تازه شو.",
+      "terminationDetailsRequired": "? ???? ? ?????? ? ??? ???? ???? ?? ???? ???? ??.",
+      "terminationDateFuture": "? ???? ? ?????? ???? ???????? ?? ?? ?????.",
+      "terminationDateBeforeEmployment": "? ???? ? ?????? ???? ? ??? ? ??? ?? ???? ???? ?? ?? ?????.",
+      "terminationDateBeforeContract": "? ???? ? ?????? ???? ? ????? ??????? ? ??? ?? ???? ???? ?? ?? ?????.",
       "activeContractRequired": "کارکوونکی له اوسني فعال قرارداد پرته نه شي فعالېدای.",
       "emailExists": "په دې برېښنالیک یو کارکوونکی له مخکې شته.",
       "userUnavailable": "دا د ننوتلو حساب له مخکې تړل شوی یا شتون نه لري.",
@@ -1677,7 +1756,8 @@
       "value": "اټکلی ارزښت",
       "currency": "اسعار",
       "followUp": "راتلونکی تعقیب",
-      "notes": "یادښتونه"
+      "notes": "یادښتونه",
+      "reopenReason": "د بیاپرانیستلو دلیل"
     },
     "placeholders": {
       "source": "سرچینه وټاکئ...",
@@ -1709,7 +1789,9 @@
       "create": "فرصت جوړول",
       "save": "بدلونونه ساتل",
       "saving": "ساتل کېږي...",
-      "print": "چاپ"
+      "print": "چاپ",
+      "changeStatus": "حالت بدلول",
+      "reopenLead": "مخکښ بیا پرانیستل"
     },
     "print": {
       "title": "د فرصتونو راپور",
@@ -1739,12 +1821,16 @@
         "EMAIL": "برېښنالیک",
         "NOTE": "یادښت",
         "FOLLOW_UP": "تعقیب"
-      }
+      },
+      "markCompleted": "د بشپړ شوي په توګه نښه کول",
+      "completed": "بشپړ شوی",
+      "pending": "پرانیستی"
     },
     "activities": {
       "leadCreated": "فرصت جوړ شو",
       "converted": "فعال پېرېدونکي ته واوښت",
-      "statusChanged": "حالت {status} ته بدل شو"
+      "statusChanged": "حالت {status} ته بدل شو",
+      "reopened": "مخکښ بیا پرانیستل شو"
     },
     "kanban": {
       "empty": "په دې پړاو کې فرصت نشته"
@@ -1784,7 +1870,14 @@
       "alreadyConverted": "دا فرصت مخکې بدل شوی.",
       "wonStatusMissing": "له بدلولو مخکې فعال WON حالت تنظیم کړئ.",
       "clientEmailExists": "په دې برېښنالیک پېرېدونکی شته.",
-      "deleteBlocked": "بدل شوی یا له قرارداد سره تړلی فرصت نه ړنګېږي."
+      "deleteBlocked": "بدل شوی یا له قرارداد سره تړلی فرصت نه ړنګېږي.",
+      "leadLocked": "دا مخکښ له پېرودونکي ته د بدلېدو وروسته یوازې د لوستلو لپاره دی.",
+      "conversionRequiresWon": "یوازې د «ګټل شوی» حالت مخکښ پېرودونکي ته بدلېدلی شي.",
+      "invalidTransition": "د مخکښ د اوسني حالت لپاره دا پړاو بدلون اجازه نه لري.",
+      "newLeadStatusRequired": "نوی مخکښ باید د «نوی» حالت سره جوړ شي.",
+      "reopened": "مخکښ په بریالیتوب بیا پرانیستل شو.",
+      "activityUpdated": "د فعالیت حالت تازه شو.",
+      "activityNotFound": "د مخکښ فعالیت ونه موندل شو."
     },
     "validation": {
       "invalid": "لېږل شوي معلومات وګورئ.",
@@ -1793,7 +1886,15 @@
       "valueInvalid": "سم ارزښت ولیکئ.",
       "dateInvalid": "سمه نېټه ولیکئ.",
       "tooLong": "دا ارزښت ډېر اوږد دی.",
-      "activityTypeInvalid": "سم فعالیت ډول وټاکئ."
+      "activityTypeInvalid": "سم فعالیت ډول وټاکئ.",
+      "reasonRequired": "د مخکښ د بیاپرانیستلو دلیل ولیکئ.",
+      "reasonTooLong": "دلیل باید له ۲٬۰۰۰ تورو زیات نه وي."
+    },
+    "confirmReopen": {
+      "title": "مخکښ بیا پرانیستل",
+      "message": "دا تړلی مخکښ بېرته نوې مرحلې ته پرانیزئ. د پلټنې ثبت لپاره دلیل اړین دی.",
+      "confirm": "مخکښ بیا پرانیستل",
+      "cancel": "لغوه"
     }
   },
   "crmHub": {
@@ -1847,7 +1948,7 @@
     },
     "table": {
       "visitor": "د لیدونکي معلومات",
-      "contact": "\u0627\u0693\u06cc\u06a9\u0647",
+      "contact": "اړیکه",
       "purpose": "د لیدنې موخه",
       "host": "کوربه کارکوونکی",
       "times": "ننوتل او وتل",
@@ -1955,7 +2056,10 @@
       "alreadyCheckedOut": "د دې لیدونکي وتل مخکې ثبت شوي دي.",
       "alreadyConverted": "دا لیدونکی مخکې فرصت ته بدل شوی دی.",
       "emailRequiredForLead": "له بدلولو مخکې لیدونکي ته برېښنالیک زیات کړئ.",
-      "pipelineOptionsMissing": "له بدلولو مخکې فعال NEW حالت او WALK_IN سرچینه تنظیم کړئ."
+      "pipelineOptionsMissing": "له بدلولو مخکې فعال NEW حالت او WALK_IN سرچینه تنظیم کړئ.",
+      "visitorLocked": "د بدل شوي لیدونکي ریکارډ یوازې د لوستلو لپاره دی.",
+      "deletionBlocked": "بشپړ یا بدل شوی لیدونکی ریکارډ ړنګول کېدای نه شي.",
+      "checkoutRequiredForConversion": "لیدونکی له مخکښ ته تر بدلون مخکې چک آوټ کړئ."
     },
     "validation": {
       "invalid": "د لیدونکي معلومات وګورئ.",
@@ -2061,7 +2165,9 @@
         "EMAIL": "برېښنالیک",
         "NOTE": "یادښت",
         "FOLLOW_UP": "تعقیب"
-      }
+      },
+      "completed": "بشپړ شوی",
+      "pending": "پرانیستی"
     },
     "actions": {
       "add": "پېرودونکی زیات کړئ",
@@ -2169,8 +2275,9 @@
         "icon": "tabler-calendar-stats"
       },
       "leaves": {
-        "label": "د رخصتۍ بیلانس",
-        "tableTitle": "د کارکوونکو د رخصتۍ کارونه",
+        "label": "? ????? ??????",
+        "tableTitle": "?? ????? ???? ?? ? ????? ??????",
+        "description": "?? ????? ???? ?? ??? ??? ????? ??? ?? ?????? ?????.",
         "icon": "tabler-calendar-off"
       },
       "contracts": {
@@ -2200,14 +2307,18 @@
       "renewContract": "قرارداد نوي کړئ",
       "rehire": "نوی قرارداد / بیا ګمارنه",
       "archiveStaff": "کارکوونکی آرشیف کړئ",
+      "terminate": "???? ?????",
       "cancel": "لغوه",
-      "confirmArchive": "آرشیف تایید کړئ"
+      "confirmArchive": "آرشیف تایید کړئ",
+      "confirmTerminate": "? ???? ????? ????? ???"
     },
     "kpis": {
       "baseSalary": "ټول بنسټیز معاش",
       "allowances": "ټولې امتیازې",
       "deductions": "ټولې کسرونې",
       "netPayout": "ټوله خالصه تادیه",
+      "paidCash": "????? ??? ???? ????",
+      "pendingLiability": "? ???? ???? ???????",
       "workingDays": "کاري ورځې",
       "presenceRate": "د حاضرۍ کچه",
       "hoursLogged": "ثبت شوي ساعتونه",
@@ -2215,14 +2326,18 @@
       "approvedLeaveDays": "منظورې رخصتۍ ورځې",
       "pendingRequests": "پاتې غوښتنې",
       "leaveTypesUsed": "کارول شوي رخصتي ډولونه",
+      "rejectedRequests": "رد شوې غوښتنې",
       "activeContracts": "فعال قراردادونه",
       "expiring30": "په ۳۰ ورځو کې پای",
       "expiring90": "په ۳۱–۹۰ ورځو کې پای",
-      "expiredInRange": "په موده کې پای ته رسېدلي"
+      "expiredInRange": "په موده کې پای ته رسېدلي",
+      "endingInSelectedRange": "?? ????? ???? ?? ??? ?? ?????"
     },
     "chart": {
       "title": "د {report} بهیر",
       "netPayout": "خالصه تادیه",
+      "paidCash": "????? ??? ???? ????",
+      "pendingLiability": "? ???? ???? ???????",
       "deductions": "کسرونې",
       "approvedDays": "منظورې ورځې",
       "expirations": "پای نېټې",
@@ -2274,6 +2389,9 @@
       "daysOverdue": "{count} ورځې له مودې تېرې",
       "daysRemaining": "{count} ورځې پاتې",
       "archiveConfirmation": "ایا {name} آرشیف شي؟ دا به تړلی کارن حساب غیرفعال او فعالې ناستې حذف کړي، فعال قراردادونه پای ته ورسوي او پاتې رخصتۍ غوښتنې رد کړي.",
+      "terminateConfirmation": "? {name} ???? ???? ???? ?? ?? ???? ???? ???? ??? ???? ???? ????? ???? ???? ???? ?????????? ??? ???? ? ????? ?????? ?????? ?? ??? ?? ????? ???? ??? ???.",
+      "effectiveDate": "? ??? ???? ????",
+      "terminationReason": "? ???? ?????? ????",
       "archiveDisabledReason": "کارکوونکی لا دمخه غیرفعال یا دنده یې پای ته رسېدلې ده."
     },
     "pagination": {
@@ -2318,6 +2436,7 @@
       "dateRangeTooLarge": "ټاکل شوې نېټې موده ډېره لویه ده.",
       "staffNotFound": "ټاکل شوی کارکوونکی ونه موندل شو.",
       "staffArchived": "کارکوونکی په بریالیتوب آرشیف شو.",
+      "staffTerminated": "? ????????? ???? ?? ????????? ???? ???.",
       "actionFailed": "غوښتل شوی د بشري سرچینو عمل بشپړ نه شو."
     }
   },
@@ -2451,7 +2570,6 @@
       "payrollRecords": "د معاش ریکارډونه",
       "stockValuation": "د موجودۍ ټول ارزښت",
       "allocatedStockCost": "له موجودۍ تخصیص شوی لګښت",
-      "skuCount": "د توکو ټول شمېر",
       "lowStockCount": "د کمې موجودۍ / بیا فرمایش خبرتیا",
       "totalUnits": "د موجودو واحدونو ټول شمېر",
       "activeLoanBalance": "د فعال پور ټول پاتې شونی",
@@ -3202,6 +3320,7 @@
       "HRM_CONTRACT_STATUS_UPDATED": "د کارکوونکي د قرارداد حالت تازه شو",
       "ATTENDANCE_CREATED": "حاضري ثبت شوه",
       "ATTENDANCE_UPDATED": "حاضري تازه شوه",
+      "ATTENDANCE_VOIDED": "د حاضرۍ ریکارډ باطل شو",
       "ATTENDANCE_DELETED": "حاضري ړنګه شوه",
       "ATTENDANCE_BULK_ABSENT": "پاتې کارکوونکي غیر حاضر ثبت شول",
       "BRANDING_UPDATED": "نښه تازه شوه",
@@ -3617,10 +3736,10 @@
     "newTitle": "نوی د ګرافیک ډیزاین تړون",
     "editTitle": "د ګرافیک ډیزاین تړون سمول",
     "documentTitle": "د ګرافیک ډیزاین تړون",
-    "parties": "\u062f \u062a\u0693\u0648\u0646 \u0627\u0693\u062e\u0648\u0646\u0647",
-    "serviceProvider": "\u062f \u062e\u062f\u0645\u062a \u0648\u0693\u0627\u0646\u062f\u06d0 \u06a9\u0648\u0648\u0646\u06a9\u06cc",
-    "client": "\u067e\u06d0\u0631\u0648\u062f\u0648\u0646\u06a9\u06cc",
-    "contractSummary": "\u0634\u0631\u0627\u06cc\u0637 \u0627\u0648 \u062f \u062a\u0693\u0648\u0646 \u0644\u0646\u0689\u06cc\u0632",
+    "parties": "د تړون اړخونه",
+    "serviceProvider": "د خدمت وړاندې کوونکی",
+    "client": "پېرودونکی",
+    "contractSummary": "شرایط او د تړون لنډیز",
     "description": "د ډیزاین سپارنې، د تولید وسایل، مالي شرایط او د تړون جزئیات.",
     "clientAgreement": "پېرودونکی او مالي چارې",
     "deliverablesSection": "توکي شوي سپارنې",
@@ -3665,7 +3784,6 @@
     "inProduction": "د تولید په حال کې",
     "retainerValue": "د دوامدار تړون ارزښت",
     "contractTitleColumn": "تړون او سرلیک",
-    "client": "پېرودونکی",
     "scopeDeliverables": "ساحه / سپارنې",
     "financials": "مالي چارې",
     "statusExpiration": "حالت او پای",
@@ -3816,9 +3934,9 @@
     "emptyTitle": "د کوربه‌توب/ډومېن تړون نشته",
     "emptyDescription": "لومړی د کوربه‌توب یا ډومېن تړون جوړ کړئ.",
     "documentTitle": "د کوربه‌توب او ډومېن تړون",
-    "parties": "\u062f \u062a\u0693\u0648\u0646 \u0627\u0693\u062e\u0648\u0646\u0647",
-    "contractSummary": "\u062f \u0634\u0631\u0627\u06cc\u0637\u0648 \u0627\u0648 \u062a\u0693\u0648\u0646 \u0644\u0646\u0689\u06cc\u0632",
-    "contractDescription": "\u062f \u062a\u0693\u0648\u0646 \u062a\u0634\u0631\u06cc\u062d",
+    "parties": "د تړون اړخونه",
+    "contractSummary": "د شرایطو او تړون لنډیز",
+    "contractDescription": "د تړون تشریح",
     "hostingItems": "د کوربه‌توب ځانګړنې",
     "domainItems": "د ډومېن ثبتونه",
     "legalTerms": "تړون او حقوقي مادې",

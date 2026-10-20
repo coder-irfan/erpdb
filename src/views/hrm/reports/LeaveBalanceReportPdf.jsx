@@ -162,13 +162,11 @@ export default function LeaveBalanceReportPdf({
   const companyLogo = branding.logoUrl
 
   const columns = [
-    { width: '22%', label: table.staff || 'Staff Member', value: row => row.staff_name || EMPTY_VALUE },
-    { width: '15%', label: table.position || 'Designation', value: row => row.position || EMPTY_VALUE },
-    { width: '11%', label: table.approvedDays || 'Approved Days', value: row => row.approved_days || 0 },
-    { width: '10%', label: table.pending || 'Pending', value: row => row.pending_requests || 0 },
-    { width: '22%', label: table.leaveBreakdown || 'Leave Breakdown', value: leaveBreakdown },
-    { width: '10%', label: table.allowance || 'Allowance', value: row => row.allowance_days || 0 },
-    { width: '10%', label: table.remaining || 'Remaining', value: row => row.remaining_days || 0 }
+    { width: '28%', label: table.staff || 'Staff Member', value: row => row.staff_name || EMPTY_VALUE },
+    { width: '18%', label: table.position || 'Designation', value: row => row.position || EMPTY_VALUE },
+    { width: '14%', label: table.approvedDays || 'Approved Days', value: row => row.approved_days || 0 },
+    { width: '12%', label: table.pending || 'Pending', value: row => row.pending_requests || 0 },
+    { width: '28%', label: table.leaveBreakdown || 'Leave Breakdown', value: leaveBreakdown }
   ]
 
   const headerTitle = report.tabs?.leaves?.label || 'LEAVE BALANCES REPORT'
@@ -287,28 +285,22 @@ export default function LeaveBalanceReportPdf({
             ) : (
               <View style={styles.row}>
                 <Text style={textStyle(isRtl, styles.empty)}>
-                  {report.empty?.description || 'No leave balances for the selected report period.'}
+                  {report.empty?.description || 'No leave usage for the selected report period.'}
                 </Text>
               </View>
             )}
             <View style={[styles.row, styles.alternateRow, { flexDirection: direction }]} wrap={false}>
-              <View style={[styles.cell, { width: '37%' }]}>
+              <View style={[styles.cell, { width: '46%' }]}>
                 <Text style={textStyle(isRtl, styles.totalText)}>{pdf.total || 'Total'}</Text>
               </View>
-              <View style={[styles.cell, { width: '11%' }]}>
+              <View style={[styles.cell, { width: '14%' }]}>
                 <Text style={textStyle(isRtl, styles.totalText)}>{totalFor(safeRows, 'approved_days')}</Text>
               </View>
-              <View style={[styles.cell, { width: '10%' }]}>
+              <View style={[styles.cell, { width: '12%' }]}>
                 <Text style={textStyle(isRtl, styles.totalText)}>{totalFor(safeRows, 'pending_requests')}</Text>
               </View>
-              <View style={[styles.cell, { width: '22%' }]}>
+              <View style={[styles.cell, { width: '28%' }]}>
                 <Text style={textStyle(isRtl, styles.totalText)} />
-              </View>
-              <View style={[styles.cell, { width: '10%' }]}>
-                <Text style={textStyle(isRtl, styles.totalText)}>{totalFor(safeRows, 'allowance_days')}</Text>
-              </View>
-              <View style={[styles.cell, { width: '10%' }]}>
-                <Text style={textStyle(isRtl, styles.totalText)}>{totalFor(safeRows, 'remaining_days')}</Text>
               </View>
             </View>
           </View>

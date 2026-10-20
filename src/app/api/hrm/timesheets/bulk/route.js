@@ -1,12 +1,15 @@
 import { safeParse } from 'valibot'
+import { Prisma } from '@prisma/client'
 
 import { authorizeAction } from '@/libs/actionAuthorization'
 import { activeStaffContractRelation } from '@/libs/hrmContractAccess'
 import { getCurrentStaff } from '@/libs/hrmLeaves'
 import {
   ATTENDANCE_BULK_UPDATE_PERMISSIONS,
+  attendanceAuditSnapshot,
   calculateHours,
   getAttendanceDateGuard,
+  isLinkedLeaveAttendance,
   normalizeAttendanceInput,
   parseDate,
   resolveOpenProjectTimeTarget,
@@ -113,7 +116,7 @@ export async function POST(request) {
     }
 
     staffIds.add(validation.output.staff_id)
-    records.push(validation.output)
+    records.push({ ...validation.output, preserveTarget: !Object.hasOwn(item, 'project_id') && !Object.hasOwn(item, 'task_id') })
   }
 
   if (!canManage && records.some(record => record.staff_id !== currentStaff.id)) {
@@ -137,7 +140,6 @@ export async function POST(request) {
       }),
       prisma.hrmstafftimesheet.findMany({
         where: { date: day, staff_id: { in: ids } },
-        select: { staff_id: true, project_id: true, task_id: true, leave_id: true }
       })
     ])
 
@@ -146,7 +148,7 @@ export async function POST(request) {
     }
 
     const existingByStaffId = new Map(existing.map(item => [item.staff_id, item]))
-    const editableRecords = records.filter(item => !existingByStaffId.get(item.staff_id)?.leave_id)
+    const editableRecords = records.filter(item => !isLinkedLeaveAttendance(existingByStaffId.get(item.staff_id)))
     const createdCount = editableRecords.filter(item => !existingByStaffId.has(item.staff_id)).length
 
     const targetByStaff = new Map(records.map((record, index) => [record.staff_id, timeTargets[index]]))
@@ -162,25 +164,54 @@ export async function POST(request) {
     ]
 
     await prisma.$transaction(async transaction => {
-      await Promise.all(
-        editableRecords.map(item =>
-          transaction.hrmstafftimesheet.upsert({
+      const currentRecords = await transaction.hrmstafftimesheet.findMany({ where: { date: day, staff_id: { in: ids } } })
+      const currentByStaff = new Map(currentRecords.map(record => [record.staff_id, record]))
+      const auditEntries = []
+
+      for (const item of editableRecords) {
+        const before = currentByStaff.get(item.staff_id)
+
+        if (isLinkedLeaveAttendance(before)) throw new Error('APPROVED_LEAVE_LOCKED')
+        if (before?.project_id) affectedProjectIds.push(before.project_id)
+        if (before?.task_id) affectedTaskIds.push(before.task_id)
+
+        const target = item.preserveTarget && before
+          ? { project_id: before.project_id, task_id: before.task_id }
+          : targetByStaff.get(item.staff_id)
+
+        const updated = await transaction.hrmstafftimesheet.upsert({
             where: { staff_id_date: { staff_id: item.staff_id, date: day } },
             create: {
               staff_id: item.staff_id,
               date: day,
-              project_id: targetByStaff.get(item.staff_id).project_id,
-              task_id: targetByStaff.get(item.staff_id).task_id,
+              project_id: target.project_id,
+              task_id: target.task_id,
               ...normalizeAttendanceInput(item, date)
             },
             update: {
-              project_id: targetByStaff.get(item.staff_id).project_id,
-              task_id: targetByStaff.get(item.staff_id).task_id,
+              project_id: target.project_id,
+              task_id: target.task_id,
               ...normalizeAttendanceInput(item, date)
             }
           })
-        )
-      )
+
+        const previousValues = attendanceAuditSnapshot(before)
+        const newValues = attendanceAuditSnapshot(updated)
+
+        const comparableBefore = previousValues && { ...previousValues, updated_at: null }
+        const comparableAfter = { ...newValues, updated_at: null }
+
+        if (JSON.stringify(comparableBefore) !== JSON.stringify(comparableAfter)) {
+          auditEntries.push({
+            user_id: authorization.session.user.id,
+            action: before ? 'ATTENDANCE_UPDATED' : 'ATTENDANCE_CREATED',
+            module: 'HRM',
+            details: { timesheetId: updated.id, staffId: updated.staff_id, date, previousValues, newValues, payrollOverride: guard.payrollLocked && payrollOverride }
+          })
+        }
+      }
+
+      if (auditEntries.length) await transaction.auditlog.createMany({ data: auditEntries })
 
       await syncProjectActualHours(transaction, affectedProjectIds)
       await syncTaskActualHours(transaction, affectedTaskIds)
@@ -199,7 +230,7 @@ export async function POST(request) {
           }
         }
       })
-    })
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, timeout: 60000 })
 
     return Response.json({
       success: true,
@@ -208,7 +239,8 @@ export async function POST(request) {
         dictionary.messages.bulkSaved?.replace('{count}', String(editableRecords.length)) ||
         `${editableRecords.length} attendance records saved.`
     })
-  } catch {
+  } catch (error) {
+    if (error.message === 'APPROVED_LEAVE_LOCKED') return responseError(dictionary.messages.leaveLocked, 409, 'APPROVED_LEAVE_LOCKED')
     return responseError(dictionary.messages.operationFailed, 500, 'BULK_ATTENDANCE_FAILED')
   }
 }

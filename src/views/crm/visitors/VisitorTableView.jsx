@@ -73,19 +73,23 @@ const VisitorTableView = ({
             onClick: () => onCheckout(visitor)
           },
         canConvert &&
+          visitor.status === 'COMPLETED' &&
           !visitor.converted_lead && {
             label: dictionary.actions.convert,
             icon: 'tabler-user-share',
             disabled: busyId === visitor.id,
             onClick: () => onConvert(visitor)
           },
-        canUpdate && {
+        canUpdate &&
+          !visitor.converted_lead && {
           label: dictionary.actions.edit,
           icon: 'tabler-edit',
           disabled: busyId === visitor.id,
           onClick: () => onEdit(visitor)
         },
-        canDelete && {
+        canDelete &&
+          visitor.status === 'CHECKED_IN' &&
+          !visitor.converted_lead && {
           label: dictionary.actions.delete,
           icon: 'tabler-trash',
           color: 'error',

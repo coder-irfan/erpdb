@@ -43,7 +43,7 @@ export const ATTENDANCE_STATUS_VALUES = Object.freeze([
   'APPROVED'
 ])
 
-export const MANUAL_ATTENDANCE_STATUS_VALUES = Object.freeze(['PRESENT', 'ABSENT', 'LEAVE'])
+export const MANUAL_ATTENDANCE_STATUS_VALUES = Object.freeze(['PRESENT', 'ABSENT'])
 export const WORK_ATTENDANCE_STATUS_VALUES = Object.freeze(['PRESENT', 'APPROVED'])
 
 export const SYSTEM_STATUS_CATEGORIES = Object.freeze(Object.keys(SYSTEM_STATUS_VALUES))

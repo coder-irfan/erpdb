@@ -1,0 +1,13 @@
+then moving to /crm?tab=clients
+here tell me the logic and its relations are correct?
+can we delete a client with no contract invoice...? 
+what about with having them? currently delete button is shown but when we click it, it say client with contract invoice... cnat be deleted, instead what do you think by completely removing Delete button once the logic becomes like a client has contract invoice or projects...?
+what about changing statues? can we normally change any client status to Active and Inactive? what will happen if we do so?
+here also Log activity
+is the logic correct? or same as Leads it is partially correct?
+
+
+
+and one critical thing inside /hrm/reports 
+see why each tab reports not showing when we click on report it only shows white section
+and also see if any of 4 tabs miss translations  for each print view in dari pashto (since it is hardcoded soem of them)

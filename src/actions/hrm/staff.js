@@ -250,7 +250,7 @@ const restoreStaffAccess = async (transaction, { staffId, userId }) => {
   return { activeContractCount, accountActivated: true, assignmentEligible: activeContractCount > 0 }
 }
 
-const applyStaffOffboarding = async (transaction, { staffId, userIds, effectiveDate }) => {
+const applyStaffOffboarding = async (transaction, { staffId, userIds, effectiveDate, terminationReason }) => {
   const linkedUserIds = [...new Set(userIds.filter(Boolean))]
 
   const [expiredContractStatus, rejectedLeaveStatus, activeProjects, activeTasks] = await Promise.all([
@@ -299,7 +299,7 @@ const applyStaffOffboarding = async (transaction, { staffId, userIds, effectiveD
         status_id: expiredContractStatus.id,
         end_date: effectiveDate,
         termination_date: effectiveDate,
-        termination_reason: 'Staff member was offboarded from the HRM staff record.',
+        termination_reason: terminationReason || 'Staff member was offboarded from the HRM staff record.',
         payroll_frozen: true,
         renewal_review_required: false,
         final_settlement_required: true
@@ -635,17 +635,48 @@ export const updateStaffStatus = async (id, newStatus, payload = {}) => {
   try {
     const currentStaff = await prisma.hrmstaff.findUnique({
       where: { id: staffId },
-      select: { id: true, user_id: true, status: true, termination_date: true }
+      select: { id: true, user_id: true, status: true, join_date: true, termination_date: true }
     })
 
     if (!currentStaff) {
       return { success: false, code: 'STAFF_NOT_FOUND', error: context.translations.messages.notFound }
     }
 
+    const suppliedEffectiveDate = payload?.termination_date ? toUtcDateOnly(payload.termination_date) : null
+    const suppliedReason = typeof payload?.termination_reason === 'string' ? payload.termination_reason.trim() : ''
+    const isRequestedOffboarding = OFFBOARDING_STATUSES.has(newStatus)
+
+    if (isRequestedOffboarding && (!suppliedEffectiveDate || !suppliedReason || suppliedReason.length > 2000)) {
+      return { success: false, code: 'TERMINATION_DETAILS_REQUIRED', error: context.translations.messages.terminationDetailsRequired }
+    }
+
+    if (isRequestedOffboarding && suppliedEffectiveDate > toUtcDateOnly(new Date())) {
+      return { success: false, code: 'INVALID_TERMINATION_DATE', error: context.translations.messages.terminationDateFuture }
+    }
+
+    if (isRequestedOffboarding && suppliedEffectiveDate < currentStaff.join_date) {
+      return { success: false, code: 'INVALID_TERMINATION_DATE', error: context.translations.messages.terminationDateBeforeEmployment }
+    }
+
+    if (isRequestedOffboarding) {
+      const laterActiveContract = await prisma.hrmstaffcontract.findFirst({
+        where: {
+          staff_id: staffId,
+          status: { is: { value: 'ACTIVE' } },
+          start_date: { gt: suppliedEffectiveDate }
+        },
+        select: { id: true }
+      })
+
+      if (laterActiveContract) {
+        return { success: false, code: 'INVALID_TERMINATION_DATE', error: context.translations.messages.terminationDateBeforeContract }
+      }
+    }
+
     const effectiveDate =
       OFFBOARDING_STATUSES.has(currentStaff.status) && currentStaff.termination_date
         ? currentStaff.termination_date
-        : toUtcDateOnly(new Date())
+        : suppliedEffectiveDate || toUtcDateOnly(new Date())
 
     const requiresActiveContract = currentStaff.status !== 'ACTIVE' && newStatus === 'ACTIVE'
 
@@ -670,7 +701,8 @@ export const updateStaffStatus = async (id, newStatus, payload = {}) => {
           ? await applyStaffOffboarding(transaction, {
               staffId,
               userIds: [currentStaff.user_id],
-              effectiveDate
+              effectiveDate,
+              terminationReason: suppliedReason
             })
           : null
 
@@ -688,6 +720,7 @@ export const updateStaffStatus = async (id, newStatus, payload = {}) => {
               staffName: `${staff.first_name} ${staff.last_name}`.trim(),
               previousStatus: currentStaff.status,
               status: newStatus,
+              ...(isOffboarding && { effectiveDate: effectiveDate.toISOString(), terminationReason: suppliedReason }),
               offboarding,
               reactivation
             }
@@ -703,7 +736,7 @@ export const updateStaffStatus = async (id, newStatus, payload = {}) => {
 
     return { success: true, data: normalizeStaff(updatedStaff), message: context.translations.messages.statusUpdated }
   } catch (error) {
-    if (error?.code === 'ACTIVE_CONTRACT_REQUIRED') {
+    if (['ACTIVE_CONTRACT_REQUIRED', 'TERMINATION_DETAILS_REQUIRED', 'INVALID_TERMINATION_DATE'].includes(error?.code)) {
       return { success: false, code: error.code, error: error.message }
     }
 

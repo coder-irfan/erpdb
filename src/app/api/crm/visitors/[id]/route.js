@@ -33,11 +33,12 @@ export async function PUT(request, context) {
     const values = parsed.output
 
     const [visitor, host] = await Promise.all([
-      prisma.crmvisitor.findUnique({ where: { id }, select: { id: true } }),
+      prisma.crmvisitor.findUnique({ where: { id }, select: { id: true, converted_lead_id: true } }),
       prisma.hrmstaff.findFirst({ where: { id: values.host_staff_id, status: 'ACTIVE' }, select: { id: true } })
     ])
 
     if (!visitor) return errorResponse(dictionary.messages.notFound, 404, 'VISITOR_NOT_FOUND')
+    if (visitor.converted_lead_id) return errorResponse(dictionary.messages.visitorLocked, 409, 'VISITOR_LOCKED')
     if (!host) return errorResponse(dictionary.messages.invalidHost, 400, 'INVALID_HOST')
 
     const updated = await prisma.$transaction(async transaction => {
@@ -71,9 +72,14 @@ export async function DELETE(request, context) {
 
   try {
     const { id } = await context.params
-    const visitor = await prisma.crmvisitor.findUnique({ where: { id }, select: { id: true } })
+    const visitor = await prisma.crmvisitor.findUnique({
+      where: { id },
+      select: { id: true, status: true, converted_lead_id: true }
+    })
 
     if (!visitor) return errorResponse(dictionary.messages.notFound, 404, 'VISITOR_NOT_FOUND')
+    if (visitor.status === 'COMPLETED' || visitor.converted_lead_id)
+      return errorResponse(dictionary.messages.deletionBlocked, 409, 'VISITOR_DELETE_BLOCKED')
 
     await prisma.$transaction([
       prisma.crmvisitor.delete({ where: { id } }),

@@ -12,6 +12,7 @@ import EntityActionsMenu from '@/components/table/EntityActionsMenu'
 import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 import TableSkeletonRows from '@/components/table/TableSkeletonRows'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
+import { canReopenLead, canTransitionLead } from '@/data/crmLeadPipeline'
 import { formatCurrency } from '@/utils/formatCurrency'
 
 import tableStyles from '@core/styles/table.module.css'
@@ -37,6 +38,7 @@ const LeadTableView = ({
   dictionary,
   canCreate,
   canUpdate,
+  canChangeStatus,
   canConvert,
   canLogActivity,
   canDelete,
@@ -44,6 +46,8 @@ const LeadTableView = ({
   onRowsPerPageChange,
   onActivity,
   onConvert,
+  onStatusChange,
+  onReopen,
   onEdit,
   onDelete,
   onAdd,
@@ -56,33 +60,58 @@ const LeadTableView = ({
 
   const now = new Date()
 
-  const renderActions = lead => (
-    <EntityActionsMenu
-      actions={[
+  const renderActions = lead => {
+    const statusValue = lead.status?.value
+    const canAdvance = data.options.statuses?.some(status => canTransitionLead(statusValue, status.value))
+    const hasActivityHistory = lead.has_activity_history ?? Boolean(lead.activities?.length)
+
+    return (
+      <EntityActionsMenu
+        actions={[
         { label: dictionary.actions.view || 'View details', icon: 'tabler-eye', onClick: () => onView(lead) },
-        canLogActivity && {
+        canLogActivity &&
+          !lead.converted_client && {
           label: dictionary.actions.activity,
           icon: 'tabler-activity',
           onClick: () => onActivity(lead)
         },
         canConvert &&
-          !lead.converted_client && {
+          !lead.converted_client &&
+          statusValue === 'WON' && {
             label: dictionary.actions.convert,
             icon: 'tabler-user-check',
             onClick: () => onConvert(lead)
           },
-        canUpdate && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => onEdit(lead) },
+        canChangeStatus &&
+          !lead.converted_client &&
+          canAdvance && {
+            label: dictionary.actions.changeStatus,
+            icon: 'tabler-arrows-exchange',
+            onClick: () => onStatusChange(lead)
+          },
+        canChangeStatus &&
+          !lead.converted_client &&
+          canReopenLead(statusValue) && {
+            label: dictionary.actions.reopenLead,
+            icon: 'tabler-refresh',
+            color: 'warning',
+            onClick: () => onReopen(lead)
+          },
+        canUpdate && !lead.converted_client && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => onEdit(lead) },
         canDelete &&
-          !lead.converted_client && {
+          !lead.converted_client &&
+          statusValue === 'NEW' &&
+          !hasActivityHistory && {
             label: dictionary.actions.delete,
             icon: 'tabler-trash',
             color: 'error',
             onClick: () => onDelete(lead)
           }
-      ]}
-      moreActionsLabel={dictionary.table.actions}
-    />
-  )
+        ]}
+        moreActionsLabel={dictionary.table.actions}
+      />
+    )
+  }
 
   return (
     <>

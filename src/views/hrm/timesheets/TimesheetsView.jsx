@@ -15,7 +15,6 @@ import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
 import UserAvatar from '@/components/common/UserAvatar'
-import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
 import DashboardTablePagination from '@/components/table/DashboardTablePagination'
 import EntityActionsMenu from '@/components/table/EntityActionsMenu'
 import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
@@ -28,6 +27,7 @@ import { formatAttendanceLateness } from '@/utils/attendanceLateness'
 import { EMPTY_TABLE_CELL, formatTableCellValue } from '@/libs/tableCell'
 
 import AttendanceDrawer from './AttendanceDrawer'
+import AttendanceVoidDialog from './AttendanceVoidDialog'
 import AttendanceStatsCards from './AttendanceStatsCards'
 import TimesheetDetailDialog from './TimesheetDetailDialog'
 import TimesheetPrintModal from './TimesheetPrintModal'
@@ -88,7 +88,6 @@ const TimesheetsView = ({
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [viewingRecord, setViewingRecord] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
-  const [deleteLoading, setDeleteLoading] = useState(false)
   const [printData, setPrintData] = useState(null)
   const [printLoadingId, setPrintLoadingId] = useState(null)
   const [printSummaryLoading, setPrintSummaryLoading] = useState(false)
@@ -185,32 +184,6 @@ const TimesheetsView = ({
     : data.guard?.payrollLocked && !canOverridePayrollLock
       ? dictionary.messages.payrollLocked
       : ''
-
-  const confirmDelete = async () => {
-    if (!deleteTarget) return
-
-    setDeleteLoading(true)
-
-    try {
-      const params = new URLSearchParams({ locale })
-
-      if (payrollOverrideActive) params.set('payroll_override', 'true')
-
-      const response = await fetch(`/api/hrm/timesheets/${deleteTarget.id}?${params.toString()}`, { method: 'DELETE' })
-      const result = await response.json()
-
-      if (!response.ok || !result.success) toast.error(result.error || dictionary.messages.operationFailed)
-      else {
-        toast.success(result.message)
-        setDeleteTarget(null)
-        await loadData()
-      }
-    } catch {
-      toast.error(dictionary.messages.operationFailed)
-    } finally {
-      setDeleteLoading(false)
-    }
-  }
 
   const exportCsv = () => {
     const rows = [
@@ -343,9 +316,9 @@ const TimesheetsView = ({
           disabled: attendanceBlocked,
           onClick: openCreate
         },
-        canDelete && {
-          label: dictionary.actions.delete,
-          icon: 'tabler-trash',
+        canDelete && !record.leave_id && !record.leave_request_id && {
+          label: dictionary.void.action,
+          icon: 'tabler-ban',
           color: 'error',
           disabled: attendanceBlocked,
           onClick: () => setDeleteTarget(record)
@@ -656,7 +629,8 @@ const TimesheetsView = ({
         loading={loading}
         locale={locale}
         dictionary={dictionary}
-        onClose={() => setDrawerOpen(false)}
+        canVoid={canDelete}
+        onClose={() => { setDrawerOpen(false); loadData() }}
         onSaved={loadData}
       />
       <TimesheetDetailDialog
@@ -666,15 +640,12 @@ const TimesheetsView = ({
         workStartTime={defaultWorkHours.start}
         onClose={() => setViewingRecord(null)}
       />
-      <ConfirmationDeleteModal
-        open={Boolean(deleteTarget)}
-        title={dictionary.messages.deleteTitle}
-        description={dictionary.messages.deleteDescription}
-        itemName={deleteTarget?.staff.full_name}
-        confirmText={dictionary.actions.delete}
-        cancelText={dictionary.actions.cancel}
-        loading={deleteLoading}
-        onConfirm={confirmDelete}
+      <AttendanceVoidDialog
+        record={deleteTarget}
+        locale={locale}
+        dictionary={dictionary}
+        payrollOverride={payrollOverrideActive}
+        onVoided={loadData}
         onClose={() => setDeleteTarget(null)}
       />
       <TimesheetPrintModal

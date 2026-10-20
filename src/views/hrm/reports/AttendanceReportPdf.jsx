@@ -256,7 +256,7 @@ export function AttendanceReportPdf({
         [report.kpis?.activeContracts || 'Active Contracts', summary.active_contracts_count || 0],
         [report.kpis?.expiring30 || 'Expiring in 30 Days', summary.expiring_30_days || 0],
         [report.kpis?.expiring90 || 'Expiring in 31–90 Days', summary.expiring_60_90_days || 0],
-        [report.kpis?.expiredInRange || 'Expired in Range', summary.expired_in_range || 0]
+        [report.kpis?.endingInSelectedRange || 'Ending in Selected Range', summary.ending_in_selected_range || 0]
       ]
     : [
         [report.kpis?.workingDays || 'Working Days', summary.total_working_days || 0],

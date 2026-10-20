@@ -29,7 +29,7 @@ const PayrollReportPdfModal = ({
     <PdfPreviewModal
       open={open}
       onClose={onClose}
-      title={dictionary.tabs?.salary?.label || 'Payroll & Financials Report'}
+      title={dictionary.tabs?.payroll?.label || dictionary.tabs?.salary?.label || 'Payroll & Financials Report'}
       icon='tabler-report-money'
       pageSize='A4'
       orientation='landscape'
