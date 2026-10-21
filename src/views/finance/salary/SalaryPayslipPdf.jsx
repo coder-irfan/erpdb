@@ -85,6 +85,18 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     color: '#64748b',
     fontSize: 7.8
+  },
+  watermark: {
+    position: 'absolute',
+    top: 370,
+    left: 42,
+    width: 510,
+    color: '#b45309',
+    opacity: 0.16,
+    fontSize: 29,
+    fontWeight: 700,
+    textAlign: 'center',
+    transform: 'rotate(-32deg)'
   }
 })
 
@@ -120,6 +132,8 @@ const SalaryPayslipPdf = ({ salary, company = {}, locale = 'en', dictionary = {}
   const fields = dictionary.fields || {}
   const branding = getPdfBranding(company)
   const isRtl = RTL.has(locale)
+  const isOfficial = ['FINALIZED', 'PAID'].includes(salary.status)
+  const isProvisional = !isOfficial
   const rowStyle = { flexDirection: isRtl ? 'row-reverse' : 'row' }
 
   const bodyStyle = {
@@ -157,19 +171,26 @@ const SalaryPayslipPdf = ({ salary, company = {}, locale = 'en', dictionary = {}
 
   return (
     <Document
-      title={`${print.title || 'Salary Payslip'} ${salary.timesheet_month || ''}`}
+      title={`${isProvisional ? print.provisionalTitle || 'Provisional Payroll Preview' : print.title || 'Salary Payslip'} ${salary.timesheet_month || ''}`}
       author={company.company_name || 'Company'}
       language={locale}
     >
       <Page size='A4' orientation='portrait' style={[styles.page, bodyStyle]}>
         <Image fixed src={asset(company.letterhead_url || company.company_letterhead_url)} style={styles.letterhead} />
+        {isProvisional && (
+          <Text fixed style={[styles.watermark, { direction: isRtl ? 'rtl' : 'ltr' }]}>
+            {print.provisionalWatermark || 'PROVISIONAL — NOT AN OFFICIAL PAYSLIP'}
+          </Text>
+        )}
         <View fixed style={{ height: 112 }} />
         <View style={styles.body}>
           <View style={[styles.header, rowStyle]} wrap={false}>
             <View style={[styles.titleGroup, rowStyle]}>
               <Image src={branding.logoUrl} style={styles.logo} />
               <Text style={[styles.title, { color: branding.primary }]}>
-                {print.title || 'OFFICIAL SALARY PAYSLIP'}
+                {isProvisional
+                  ? print.provisionalTitle || 'PROVISIONAL PAYROLL PREVIEW'
+                  : print.title || 'OFFICIAL SALARY PAYSLIP'}
               </Text>
             </View>
             <Text style={[styles.status, { backgroundColor: branding.secondary, color: '#ffffff' }]}>
@@ -357,7 +378,11 @@ export const SalaryPayslipPdfDownloadLink = ({ children, fileName = 'salary-pays
 
 export const SalaryPayslipPdfPreview = ({ viewerStyle, onLoad, ...props }) => (
   <PDFViewer
-    title={props.dictionary?.payslip?.print?.title || 'Salary Payslip'}
+    title={
+      !['FINALIZED', 'PAID'].includes(props.salary?.status)
+        ? props.dictionary?.payslip?.print?.provisionalTitle || 'Provisional Payroll Preview'
+        : props.dictionary?.payslip?.print?.title || 'Salary Payslip'
+    }
     showToolbar
     onLoad={onLoad}
     style={{ width: '100%', height: '100%', border: 0, ...viewerStyle }}

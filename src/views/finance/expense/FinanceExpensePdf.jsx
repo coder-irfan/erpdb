@@ -120,7 +120,10 @@ const FinanceExpensePdf = ({ expense, setup = {}, locale = 'en', dictionary = {}
 
   const currency = normalizeCurrency(expense.currency)
   const baseCurrency = normalizeCurrency(setup.currency_code)
-  const year = new Date(expense.expense_date || expense.created_at || Date.now()).getUTCFullYear()
+
+  const year = String(new Date(expense.expense_date || expense.created_at || Date.now()).getUTCFullYear())
+    .slice(-2)
+    .padStart(2, '0')
 
   const voucherNumber =
     expense.voucher_number ||

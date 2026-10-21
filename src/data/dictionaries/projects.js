@@ -12,8 +12,8 @@ const translations = {
     },
     metrics: {
       active: 'Active Projects',
-      budget: 'Total Budget',
-      hours: 'Hours Overview',
+      budget: 'Active Portfolio Budget',
+      hours: 'Active Portfolio Hours',
       overdue: 'Overdue Projects'
     },
     filters: {
@@ -55,6 +55,8 @@ const translations = {
       link: 'Update Contract',
       unlink: 'Unlink Contract',
       changeStatus: 'Change Status',
+      cancelProject: 'Cancel Project',
+      reopenProject: 'Reopen Project',
       close: 'Close'
     },
     form: {
@@ -143,6 +145,7 @@ const translations = {
       completed: 'Completed',
       unassigned: 'Unassigned',
       noTeam: 'No team',
+      noEstimate: 'No estimate',
       noActiveOptions: 'No active options available',
       loading: 'Loading...',
       of: 'of',
@@ -161,7 +164,14 @@ const translations = {
       activeClientRequired: 'Choose an active client.',
       contractDateRange: 'Project dates must be within the contract dates.',
       invalidRelation: 'One or more selected records are invalid.',
-      duplicateMember: 'This staff member is already assigned to the project.'
+      duplicateMember: 'This staff member is already assigned to the project.',
+      planningStatusUnavailable: 'The Planning project status is unavailable.',
+      inProgressStatusUnavailable: 'The In Progress project status is unavailable.',
+      invalidStatusTransition: 'This project status change is not allowed.',
+      cancellationReasonRequired: 'Enter a reason for cancelling the project.',
+      reopenReasonRequired: 'Enter a reason for reopening the project.',
+      reasonTooLong: 'The reason must not exceed 1,000 characters.',
+      openTasksMustBeClosed: 'Complete or cancel all project tasks before completing the project.'
     },
     messages: {
       unauthenticated: 'Authentication is required.',
@@ -179,7 +189,30 @@ const translations = {
       contractUpdated: 'Linked contract updated successfully.',
       operationFailed: 'The operation could not be completed.',
       duplicate: 'A conflicting project record already exists.',
-      inUse: 'This project has linked operational or financial records and cannot be deleted.'
+      inUse: 'Only an untouched Planning project with no linked contract or operational history can be deleted.',
+      reopened: 'Project reopened successfully.'
+    },
+    cancellation: {
+      title: 'Cancel Project',
+      description: 'Enter a reason for cancelling {project}.',
+      thisProject: 'this project',
+      reasonLabel: 'Cancellation reason',
+      reasonPlaceholder: 'Explain why this project is being cancelled.',
+      reasonHelp: 'The reason is saved in the audit trail.',
+      reasonRequired: 'Enter a cancellation reason.',
+      processing: 'Cancelling...',
+      confirm: 'Cancel Project'
+    },
+    reopen: {
+      title: 'Reopen Project',
+      description: 'Enter a reason for reopening {project}.',
+      thisProject: 'this project',
+      reasonLabel: 'Reopen reason',
+      reasonPlaceholder: 'Explain why this project needs to be reopened.',
+      reasonHelp: 'The reason is saved in the audit trail.',
+      reasonRequired: 'Enter a reopen reason.',
+      processing: 'Reopening...',
+      confirm: 'Reopen Project'
     }
   }
 }
@@ -550,6 +583,55 @@ const ps = {
     duplicate: 'د پروژې متضاد ریکارډ مخکې شته.',
     inUse: 'دا پروژه تړلي عملیاتي یا مالي ریکارډونه لري او نه شي ړنګېدای.'
   }
+}
+
+
+Object.assign(fa.actions, {
+  cancelProject: '\u0644\u063a\u0648 \u067e\u0631\u0648\u0698\u0647',
+  reopenProject: '\u0628\u0627\u0632\u06af\u0634\u0627\u06cc\u06cc \u067e\u0631\u0648\u0698\u0647'
+})
+Object.assign(fa.metrics, { budget: '\u0628\u0648\u062f\u062c\u0647 \u067e\u0631\u0648\u0698\u0647\u200c\u0647\u0627\u06cc \u0641\u0639\u0627\u0644', hours: '\u0633\u0627\u0639\u0627\u062a \u067e\u0631\u0648\u0698\u0647\u200c\u0647\u0627\u06cc \u0641\u0639\u0627\u0644' })
+Object.assign(fa.common, { noEstimate: '\u0628\u062f\u0648\u0646 \u0628\u0631\u0622\u0648\u0631\u062f' })
+Object.assign(fa.validation, {
+  planningStatusUnavailable: '\u0648\u0636\u0639\u06cc\u062a \u00ab\u0628\u0631\u0646\u0627\u0645\u0647\u200c\u0631\u06cc\u0632\u06cc\u00bb \u067e\u0631\u0648\u0698\u0647 \u062f\u0631 \u062f\u0633\u062a\u0631\u0633 \u0646\u06cc\u0633\u062a.',
+  inProgressStatusUnavailable: '\u0648\u0636\u0639\u06cc\u062a \u00ab\u062f\u0631 \u062d\u0627\u0644 \u0627\u0646\u062c\u0627\u0645\u00bb \u067e\u0631\u0648\u0698\u0647 \u062f\u0631 \u062f\u0633\u062a\u0631\u0633 \u0646\u06cc\u0633\u062a.',
+  invalidStatusTransition: '\u0627\u06cc\u0646 \u062a\u063a\u06cc\u06cc\u0631 \u0648\u0636\u0639\u06cc\u062a \u067e\u0631\u0648\u0698\u0647 \u0645\u062c\u0627\u0632 \u0646\u06cc\u0633\u062a.',
+  cancellationReasonRequired: '\u062f\u0644\u06cc\u0644 \u0644\u063a\u0648 \u067e\u0631\u0648\u0698\u0647 \u0631\u0627 \u0648\u0627\u0631\u062f \u06a9\u0646\u06cc\u062f.',
+  reopenReasonRequired: '\u062f\u0644\u06cc\u0644 \u0628\u0627\u0632\u06af\u0634\u0627\u06cc\u06cc \u067e\u0631\u0648\u0698\u0647 \u0631\u0627 \u0648\u0627\u0631\u062f \u06a9\u0646\u06cc\u062f.',
+  reasonTooLong: '\u062f\u0644\u06cc\u0644 \u0646\u0628\u0627\u06cc\u062f \u0628\u06cc\u0634\u062a\u0631 \u0627\u0632 \u06f1\u060c\u06f0\u06f0\u06f0 \u0646\u0648\u06cc\u0633\u0647 \u0628\u0627\u0634\u062f.',
+  openTasksMustBeClosed: '\u067e\u06cc\u0634 \u0627\u0632 \u062a\u06a9\u0645\u06cc\u0644 \u067e\u0631\u0648\u0698\u0647\u060c \u062a\u0645\u0627\u0645 \u0648\u0638\u0627\u06cc\u0641 \u0631\u0627 \u062a\u06a9\u0645\u06cc\u0644 \u06cc\u0627 \u0644\u063a\u0648 \u06a9\u0646\u06cc\u062f.'
+})
+fa.messages.reopened = '\u067e\u0631\u0648\u0698\u0647 \u0628\u0627 \u0645\u0648\u0641\u0642\u06cc\u062a \u0628\u0627\u0632\u06af\u0634\u0627\u06cc\u06cc \u0634\u062f.'
+fa.messages.inUse = '\u062a\u0646\u0647\u0627 \u067e\u0631\u0648\u0698\u0647 \u0628\u0631\u0646\u0627\u0645\u0647\u200c\u0631\u06cc\u0632\u06cc\u200c\u0634\u062f\u0647\u0654 \u0628\u062f\u0648\u0646 \u0642\u0631\u0627\u0631\u062f\u0627\u062f \u06cc\u0627 \u0633\u0648\u0627\u0628\u0642 \u0639\u0645\u0644\u06cc\u0627\u062a\u06cc \u0642\u0627\u0628\u0644 \u062d\u0630\u0641 \u0627\u0633\u062a.'
+fa.cancellation = {
+  title: '\u0644\u063a\u0648 \u067e\u0631\u0648\u0698\u0647', description: '\u0628\u0631\u0627\u06cc \u0644\u063a\u0648 {project}\u060c \u062f\u0644\u06cc\u0644 \u0631\u0627 \u0648\u0627\u0631\u062f \u06a9\u0646\u06cc\u062f.', thisProject: '\u0627\u06cc\u0646 \u067e\u0631\u0648\u0698\u0647', reasonLabel: '\u062f\u0644\u06cc\u0644 \u0644\u063a\u0648', reasonPlaceholder: '\u062f\u0644\u06cc\u0644 \u0644\u063a\u0648 \u067e\u0631\u0648\u0698\u0647 \u0631\u0627 \u0628\u0646\u0648\u06cc\u0633\u06cc\u062f.', reasonHelp: '\u062f\u0644\u06cc\u0644 \u062f\u0631 \u0633\u0648\u0627\u0628\u0642 \u0645\u0645\u06cc\u0632\u06cc \u0630\u062e\u06cc\u0631\u0647 \u0645\u06cc\u200c\u0634\u0648\u062f.', reasonRequired: '\u062f\u0644\u06cc\u0644 \u0644\u063a\u0648 \u0631\u0627 \u0648\u0627\u0631\u062f \u06a9\u0646\u06cc\u062f.', processing: '\u062f\u0631 \u062d\u0627\u0644 \u0644\u063a\u0648...', confirm: '\u0644\u063a\u0648 \u067e\u0631\u0648\u0698\u0647'
+}
+fa.reopen = {
+  title: '\u0628\u0627\u0632\u06af\u0634\u0627\u06cc\u06cc \u067e\u0631\u0648\u0698\u0647', description: '\u0628\u0631\u0627\u06cc \u0628\u0627\u0632\u06af\u0634\u0627\u06cc\u06cc {project}\u060c \u062f\u0644\u06cc\u0644 \u0631\u0627 \u0648\u0627\u0631\u062f \u06a9\u0646\u06cc\u062f.', thisProject: '\u0627\u06cc\u0646 \u067e\u0631\u0648\u0698\u0647', reasonLabel: '\u062f\u0644\u06cc\u0644 \u0628\u0627\u0632\u06af\u0634\u0627\u06cc\u06cc', reasonPlaceholder: '\u062f\u0644\u06cc\u0644 \u0628\u0627\u0632\u06af\u0634\u0627\u06cc\u06cc \u067e\u0631\u0648\u0698\u0647 \u0631\u0627 \u0628\u0646\u0648\u06cc\u0633\u06cc\u062f.', reasonHelp: '\u062f\u0644\u06cc\u0644 \u062f\u0631 \u0633\u0648\u0627\u0628\u0642 \u0645\u0645\u06cc\u0632\u06cc \u0630\u062e\u06cc\u0631\u0647 \u0645\u06cc\u200c\u0634\u0648\u062f.', reasonRequired: '\u062f\u0644\u06cc\u0644 \u0628\u0627\u0632\u06af\u0634\u0627\u06cc\u06cc \u0631\u0627 \u0648\u0627\u0631\u062f \u06a9\u0646\u06cc\u062f.', processing: '\u062f\u0631 \u062d\u0627\u0644 \u0628\u0627\u0632\u06af\u0634\u0627\u06cc\u06cc...', confirm: '\u0628\u0627\u0632\u06af\u0634\u0627\u06cc\u06cc \u067e\u0631\u0648\u0698\u0647'
+}
+
+Object.assign(ps.actions, {
+  cancelProject: '\u067e\u0631\u0648\u0698\u0647 \u0644\u063a\u0648\u0647 \u06a9\u0693\u0626',
+  reopenProject: '\u067e\u0631\u0648\u0698\u0647 \u0628\u06cc\u0627 \u067e\u0631\u0627\u0646\u06cc\u0632\u0626'
+})
+Object.assign(ps.metrics, { budget: '\u062f \u0641\u0639\u0627\u0644\u0648 \u067e\u0631\u0648\u0698\u0648 \u0628\u0648\u062f\u06cc\u062c\u0647', hours: '\u062f \u0641\u0639\u0627\u0644\u0648 \u067e\u0631\u0648\u0698\u0648 \u0633\u0627\u0639\u062a\u0648\u0646\u0647' })
+Object.assign(ps.common, { noEstimate: '\u0627\u067c\u06a9\u0644 \u0646\u0634\u062a\u0647' })
+Object.assign(ps.validation, {
+  planningStatusUnavailable: '\u062f \u067e\u0631\u0648\u0698\u06d0 \u062f \u067e\u0644\u0627\u0646 \u062d\u0627\u0644\u062a \u0634\u062a\u0648\u0646 \u0646\u0647 \u0644\u0631\u064a.',
+  inProgressStatusUnavailable: '\u062f \u067e\u0631\u0648\u0698\u06d0 \u062f \u062f \u062a\u0631\u0633\u0631\u0647 \u06a9\u06d0\u062f\u0648 \u067e\u0647 \u062d\u0627\u0644 \u06a9\u06d0 \u062d\u0627\u0644\u062a \u0634\u062a\u0648\u0646 \u0646\u0647 \u0644\u0631\u064a.',
+  invalidStatusTransition: '\u062f \u067e\u0631\u0648\u0698\u06d0 \u062f \u062d\u0627\u0644\u062a \u062f\u0627 \u0628\u062f\u0644\u0648\u0646 \u0627\u062c\u0627\u0632\u0647 \u0646\u0647 \u0644\u0631\u064a.',
+  cancellationReasonRequired: '\u062f \u067e\u0631\u0648\u0698\u06d0 \u062f \u0644\u063a\u0648\u0647 \u06a9\u0648\u0644\u0648 \u062f\u0644\u06cc\u0644 \u0648\u0644\u06cc\u06a9\u0626.',
+  reopenReasonRequired: '\u062f \u067e\u0631\u0648\u0698\u06d0 \u062f \u0628\u06cc\u0627 \u067e\u0631\u0627\u0646\u06cc\u0633\u062a\u0644\u0648 \u062f\u0644\u06cc\u0644 \u0648\u0644\u06cc\u06a9\u0626.',
+  reasonTooLong: '\u062f\u0644\u06cc\u0644 \u0628\u0627\u06cc\u062f \u0644\u0647 \u06f1\u060c\u06f0\u06f0\u06f0 \u062a\u0648\u0631\u0648 \u0685\u062e\u0647 \u0689\u06cc\u0631 \u0646\u0647 \u0648\u064a.',
+  openTasksMustBeClosed: '\u062f \u067e\u0631\u0648\u0698\u06d0 \u0644\u0647 \u0628\u0634\u067e\u0693\u0648\u0644\u0648 \u0645\u062e\u06a9\u06d0 \u067c\u0648\u0644\u06d0 \u062f\u0646\u062f\u06d0 \u0628\u0634\u067e\u0693\u06d0 \u06cc\u0627 \u0644\u063a\u0648\u0647 \u06a9\u0693\u0626.'
+})
+ps.messages.reopened = '\u067e\u0631\u0648\u0698\u0647 \u067e\u0647 \u0628\u0631\u06cc\u0627 \u0628\u06cc\u0627 \u067e\u0631\u0627\u0646\u06cc\u0633\u062a\u0644 \u0634\u0648\u0647.'
+ps.messages.inUse = '\u06cc\u0648\u0627\u0632\u06d0 \u0647\u063a\u0647 \u067e\u0644\u0627\u0646 \u0634\u0648\u06cc \u067e\u0631\u0648\u0698\u0647 \u0685\u0646\u06ab\u0647\u062f\u0644\u0627\u06cc \u0634\u064a \u0686\u06d0 \u0642\u0631\u0627\u0631\u062f\u0627\u062f \u0627\u0648 \u0639\u0645\u0644\u06cc\u0627\u062a\u064a \u0633\u0627\u0628\u0642\u0647 \u0648 \u0646\u0647 \u0644\u0631\u064a.'
+ps.cancellation = {
+  title: '\u067e\u0631\u0648\u0698\u0647 \u0644\u063a\u0648\u0647 \u06a9\u0693\u0626', description: '\u062f {project} \u062f \u0644\u063a\u0648\u0647 \u06a9\u0648\u0644\u0648 \u062f\u0644\u06cc\u0644 \u0648\u0644\u06cc\u06a9\u0626.', thisProject: '\u062f\u06d0 \u067e\u0631\u0648\u0698\u0647', reasonLabel: '\u062f \u0644\u063a\u0648\u0647 \u06a9\u0648\u0644\u0648 \u062f\u0644\u06cc\u0644', reasonPlaceholder: '\u062f \u067e\u0631\u0648\u0698\u06d0 \u062f \u0644\u063a\u0648\u0647 \u06a9\u0648\u0644\u0648 \u062f\u0644\u06cc\u0644 \u0648\u0644\u06cc\u06a9\u0626.', reasonHelp: '\u062f\u0644\u06cc\u0644 \u062f \u0627\u0648\u0689\u06cc\u067c \u067e\u0647 \u0633\u0627\u0628\u0642\u0647 \u06a9\u06d0 \u0633\u0627\u062a\u0644 \u06a9\u06d0\u0696\u064a.', reasonRequired: '\u062f \u0644\u063a\u0648\u0647 \u06a9\u0648\u0644\u0648 \u062f\u0644\u06cc\u0644 \u0648\u0644\u06cc\u06a9\u0626.', processing: '\u062f \u0644\u063a\u0648\u0647 \u06a9\u0648\u0644\u0648 \u067e\u0647 \u062d\u0627\u0644 \u06a9\u06d0...', confirm: '\u067e\u0631\u0648\u0698\u0647 \u0644\u063a\u0648\u0647 \u06a9\u0693\u0626'
+}
+ps.reopen = {
+  title: '\u067e\u0631\u0648\u0698\u0647 \u0628\u06cc\u0627 \u067e\u0631\u0627\u0646\u06cc\u0632\u0626', description: '\u062f {project} \u062f \u0628\u06cc\u0627 \u067e\u0631\u0627\u0646\u06cc\u0633\u062a\u0644\u0648 \u062f\u0644\u06cc\u0644 \u0648\u0644\u06cc\u06a9\u0626.', thisProject: '\u062f\u06d0 \u067e\u0631\u0648\u0698\u0647', reasonLabel: '\u062f \u0628\u06cc\u0627 \u067e\u0631\u0627\u0646\u06cc\u0633\u062a\u0644\u0648 \u062f\u0644\u06cc\u0644', reasonPlaceholder: '\u062f \u067e\u0631\u0648\u0698\u06d0 \u062f \u0628\u06cc\u0627 \u067e\u0631\u0627\u0646\u06cc\u0633\u062a\u0644\u0648 \u062f\u0644\u06cc\u0644 \u0648\u0644\u06cc\u06a9\u0626.', reasonHelp: '\u062f\u0644\u06cc\u0644 \u062f \u0627\u0648\u0689\u06cc\u067c \u067e\u0647 \u0633\u0627\u0628\u0642\u0647 \u06a9\u06d0 \u0633\u0627\u062a\u0644 \u06a9\u06d0\u0696\u064a.', reasonRequired: '\u062f \u0628\u06cc\u0627 \u067e\u0631\u0627\u0646\u06cc\u0633\u062a\u0644\u0648 \u062f\u0644\u06cc\u0644 \u0648\u0644\u06cc\u06a9\u0626.', processing: '\u062f \u0628\u06cc\u0627 \u067e\u0631\u0627\u0646\u06cc\u0633\u062a\u0644\u0648 \u067e\u0647 \u062d\u0627\u0644 \u06a9\u06d0...', confirm: '\u067e\u0631\u0648\u0698\u0647 \u0628\u06cc\u0627 \u067e\u0631\u0627\u0646\u06cc\u0632\u0626'
 }
 
 translations.fa = fa

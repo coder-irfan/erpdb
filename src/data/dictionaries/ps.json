@@ -1526,7 +1526,7 @@
       "reasonRequired": "د تایید شوې رخصتۍ له لغوه کولو مخکې دلیل ولیکئ.",
       "confirm": "رخصتي لغوه کړئ",
       "windowClosed": "دا رخصتي نور نه شي لغوه کېدای. که اجازه وي د رخصتۍ اصلاح وکاروئ.",
-      "cancelled": "د رخصتۍ غوښتنه لغوه شوه."
+      "cancelled": "\u062f \u0631\u062e\u0635\u062a\u06cd \u063a\u0648\u069a\u062a\u0646\u0647 \u0644\u063a\u0648\u0647 \u0634\u0648\u0647."
     },
     "leaveCorrection": {
       "action": "د رخصتۍ اصلاح",
@@ -3650,7 +3650,7 @@
       "terminationReasonRequired": "د قرارداد له ختمولو مخکې دلیل ولیکئ.",
       "activeClientRequired": "د نوي قرارداد لپاره فعال پېرودونکی وټاکئ.",
       "newContractMustBeDraft": "نوی قرارداد باید لومړی د مسودې په توګه جوړ شي.",
-      "statusChangeRequiresAction": "د وضعیت د بدلولو لپاره د وضعیت بدلون اقدام وکاروئ.",
+      "statusChangeRequiresAction": "\u062f \u0648\u0636\u0639\u06cc\u062a \u062f \u0628\u062f\u0644\u0648\u0644\u0648 \u0644\u067e\u0627\u0631\u0647 \u062f \u0648\u0636\u0639\u06cc\u062a \u0628\u062f\u0644\u0648\u0646 \u0627\u0642\u062f\u0627\u0645 \u0648\u06a9\u0627\u0631\u0648\u0626.",
       "invalidStatusTransition": "د قرارداد لپاره دا د وضعیت لېږد اجازه نه لري.",
       "terminationEffectiveDateInvalid": "د فسخ اغېزمنه نېټه د قرارداد د پیل او نن ترمنځ وټاکئ.",
       "contractNotYetExpired": "دا قرارداد د پای نېټې له رارسېدو مخکې منقضي نشي نښه کېدای.",
@@ -4181,7 +4181,18 @@
       "cancel": "لغوه",
       "close": "تړل",
       "confirmPayment": "ورکړه تایید کړئ",
-      "printDownload": "چاپ / PDF ښکته کول"
+      "printDownload": "چاپ / PDF ښکته کول",
+      "cancelInvoice": "\u0644\u063a\u0648\u0647 \u0628\u0644"
+    },
+    "cancellation": {
+      "title": "\u0644\u063a\u0648\u0647 \u0628\u0644",
+      "description": "\u0644\u063a\u0648\u0647 \u0628\u0644. \u062f\u0627 \u062f\u0644\u06cc\u0644 \u062f \u067e\u0644\u067c\u0646\u06d0 \u067e\u0647 \u0631\u0627\u067e\u0648\u0631 \u06a9\u06d0 \u0633\u0627\u062a\u0644 \u06a9\u06d0\u0696\u064a.",
+      "thisInvoice": "\u0628\u0644",
+      "reasonLabel": "\u062f \u0644\u063a\u0648\u0647 \u06a9\u0648\u0644\u0648 \u062f\u0644\u06cc\u0644",
+      "reasonPlaceholder": "\u062a\u0634\u0631\u06cc\u062d \u06a9\u0693\u0626 \u0686\u06d0 \u0648\u0644\u06d0 \u0628\u0644 \u0644\u063a\u0648\u0647 \u06a9\u06d0\u0696\u064a.",
+      "reasonHelp": "\u062f\u0627 \u062f\u0644\u06cc\u0644 \u062f \u067e\u0644\u067c\u0646\u06d0 \u067e\u0647 \u0631\u0627\u067e\u0648\u0631 \u06a9\u06d0 \u0633\u0627\u062a\u0644 \u06a9\u06d0\u0696\u064a.",
+      "cancelling": "\u0644\u063a\u0648\u0647 \u0628\u0644",
+      "confirm": "\u0644\u063a\u0648\u0647 \u0628\u0644"
     },
     "details": {
       "title": "د بل جزیات",
@@ -4337,7 +4348,9 @@
       "paymentOptionsMissing": "ورکړل شوی حالت، د ورکړې لارې او د قرارداد د ورکړې عاید ډول تنظیم کړئ.",
       "unauthenticated": "د بلونو د ادارې لپاره ننوځئ.",
       "forbidden": "د بلونو د ادارې اجازه نه لرئ.",
-      "quickClientForbidden": "د پېرودونکي د چټک زیاتولو لپاره د CRM پېرودونکي جوړولو اجازې ته اړتیا لرئ."
+      "quickClientForbidden": "د پېرودونکي د چټک زیاتولو لپاره د CRM پېرودونکي جوړولو اجازې ته اړتیا لرئ.",
+      "cancelled": "\u0628\u0644 \u067e\u0647 \u0628\u0631\u06cc\u0627\u0644\u06cc\u062a\u0648\u0628 \u0644\u063a\u0648\u0647 \u0634\u0648.",
+      "immutableStatus": "\u062f\u0627 \u062d\u0627\u0644\u062a \u0646\u0647 \u0634\u064a \u0628\u062f\u0644\u06d0\u062f\u0627\u06cc."
     },
     "validation": {
       "required": "دا برخه اړینه ده.",
@@ -4353,7 +4366,11 @@
       "fullPaymentRequired": "د ورکړې اندازه د بل له پاتې اندازې زیاته نه شي کېدای.",
       "itemsRequired": "لږ تر لږه یو د صورتحساب توکی ورزیات کړئ.",
       "descriptionTooLong": "د توکي تشریح باید له ۱۹۱ تورو زیاته نه وي.",
-      "quickClientEmailExists": "د دې برېښنالیک پتې CRM پېرودونکی مخکې شتون لري."
+      "quickClientEmailExists": "د دې برېښنالیک پتې CRM پېرودونکی مخکې شتون لري.",
+      "newInvoiceMustBeUnpaid": "\u062d\u0627\u0644\u062a: \u0646\u0627\u067e\u0631\u062f\u0627\u062e\u062a.",
+      "statusChangeRequiresAction": "\u062f \u062d\u0627\u0644\u062a \u0628\u062f\u0644\u0648\u0644\u0648 \u0644\u067e\u0627\u0631\u0647 \u062f \u0628\u0644 \u0644\u063a\u0648\u0647 \u06a9\u0648\u0644\u0648 \u06a9\u0693\u0646\u0647 \u0648\u06a9\u0627\u0631\u0648\u0626.",
+      "cancellationReasonRequired": "\u062f \u0644\u063a\u0648\u0647 \u06a9\u0648\u0644\u0648 \u062f\u0644\u06cc\u0644 \u0648\u0644\u06cc\u06a9\u0626.",
+      "cancellationReasonTooLong": "\u062f \u0644\u063a\u0648\u0647 \u06a9\u0648\u0644\u0648 \u062f\u0644\u06cc\u0644 \u0628\u0627\u06cc\u062f \u062a\u0631 \u06f1\u06f0\u06f0\u06f0 \u062a\u0648\u0631\u0648 \u0632\u06cc\u0627\u062a \u0646\u0647 \u0648\u064a."
     }
   },
   "inventoryManagement": {
@@ -4595,6 +4612,7 @@
       "paid": "ورکړل شوي معاشونه",
       "pending": "پاتې معاشونه",
       "loans": "د پور ټول کسر",
+      "reversed": "????? ????? ??? ????",
       "baseCurrency": "په {currency} راپور",
       "paidHint": "د دې میاشتې اجرا شوي معاشونه",
       "pendingHint": "د ورکړې په تمه مسوده معاشونه",
@@ -4636,6 +4654,7 @@
       "save": "سمونونه ساتل",
       "saving": "ساتل کېږي...",
       "close": "تړل",
+      "preview": "? ???? ??????",
       "print": "د معاش پاڼه چاپول"
     },
     "fields": {
@@ -4643,6 +4662,7 @@
       "offDays": "رخصت ورځې",
       "bonus": "امتیاز / اضافي",
       "loanDeduction": "د پور کسر",
+      "adjustmentReason": "? ???? ????",
       "notes": "د حاضري لنډیز یادښت",
       "currency": "اسعار",
       "exchangeRate": "د ډالر / افغانۍ د تبادلې نرخ",
@@ -4676,6 +4696,8 @@
       "notProcessed": "نه دی اجرا شوی",
       "print": {
         "title": "د معاش رسمي پاڼه",
+        "provisionalTitle": "? ???? ????? ??????",
+        "provisionalWatermark": "????? ? ???? ???? ???? ?? ??",
         "payPeriod": "د معاش دوره / میاشت",
         "paymentDate": "د تادیې نېټه",
         "pending": "په تمه",
@@ -4716,13 +4738,15 @@
         "taxId": "جواز / مالیاتي شمېره",
         "transactionDetails": "د ورکړې جزئیات",
         "preparingPdf": "PDF چمتو کېږي…",
-        "downloadPdf": "PDF ډاونلوډ کړئ"
+        "downloadPdf": "PDF ډاونلوډ کړئ",
+        "downloadPreview": "?????? ??????? ???"
       }
     },
     "status": {
       "DRAFT": "مسوده",
       "FINALIZED": "نهایي شوی",
-      "PAID": "ورکړل شوی"
+      "PAID": "ورکړل شوی",
+      "REVERSED": "????? ????? ???"
     },
     "common": {
       "notAvailable": "-",
@@ -4761,6 +4785,8 @@
     },
     "validation": {
       "required": "دا ډګر اړین دی.",
+      "adjustmentReasonRequired": "? ???? ? ???? ???? ?????.",
+      "adjustmentReasonTooLong": "? ???? ???? ???? ?? ???? ???? ???? ?? ??.",
       "monthInvalid": "د معاش سمه میاشت وټاکئ.",
       "daysInvalid": "د ورځو سمه بشپړه شمېره ولیکئ.",
       "numberInvalid": "سم نامنفي مبلغ ولیکئ.",

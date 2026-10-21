@@ -129,31 +129,35 @@ export const syncProjectActualHours = async (transaction, projectIds) => {
 
   if (ids.length === 0) return 0
 
-  const [attendanceTotals, directTaskTotals] = await Promise.all([
-    transaction.hrmstafftimesheet.groupBy({
-      by: ['project_id'],
+  const [attendanceEntries, directTaskEntries] = await Promise.all([
+    transaction.hrmstafftimesheet.findMany({
       where: {
         project_id: { in: ids },
         status: { in: WORK_ATTENDANCE_STATUSES },
         hours_worked: { not: null }
       },
-      _sum: { hours_worked: true }
+      select: { project_id: true, task_id: true, staff_id: true, date: true, hours_worked: true }
     }),
-    transaction.tasktimesheet.groupBy({
-      by: ['project_id'],
+    transaction.tasktimesheet.findMany({
       where: { project_id: { in: ids }, is_reversed: false },
-      _sum: { worked_hours: true }
+      select: { project_id: true, task_id: true, staff_id: true, work_date: true, worked_hours: true }
     })
   ])
 
   const hoursByProject = new Map(ids.map(id => [id, new Prisma.Decimal(0)]))
+  const attendanceKeys = new Set()
 
-  for (const row of attendanceTotals) {
-    hoursByProject.set(row.project_id, (hoursByProject.get(row.project_id) || new Prisma.Decimal(0)).plus(row._sum.hours_worked || 0))
+  const sourceKey = (projectId, taskId, staffId, date) =>
+    `${projectId}:${taskId || 'PROJECT'}:${staffId}:${date?.toISOString?.().slice(0, 10) || ''}`
+
+  for (const row of attendanceEntries) {
+    attendanceKeys.add(sourceKey(row.project_id, row.task_id, row.staff_id, row.date))
+    hoursByProject.set(row.project_id, (hoursByProject.get(row.project_id) || new Prisma.Decimal(0)).plus(row.hours_worked || 0))
   }
 
-  for (const row of directTaskTotals) {
-    hoursByProject.set(row.project_id, (hoursByProject.get(row.project_id) || new Prisma.Decimal(0)).plus(row._sum.worked_hours || 0))
+  for (const row of directTaskEntries) {
+    if (attendanceKeys.has(sourceKey(row.project_id, row.task_id, row.staff_id, row.work_date))) continue
+    hoursByProject.set(row.project_id, (hoursByProject.get(row.project_id) || new Prisma.Decimal(0)).plus(row.worked_hours || 0))
   }
 
   await Promise.all(

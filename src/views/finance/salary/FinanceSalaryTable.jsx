@@ -24,7 +24,7 @@ const initials = name =>
     .slice(0, 2)
     .toUpperCase() || '?'
 
-const STATUS_COLORS = { DRAFT: 'warning', FINALIZED: 'info', PAID: 'success' }
+const STATUS_COLORS = { DRAFT: 'warning', FINALIZED: 'info', PAID: 'success', REVERSED: 'error' }
 
 const FinanceSalaryTable = ({
   data,
@@ -56,7 +56,12 @@ const FinanceSalaryTable = ({
       moreActionsLabel={dictionary.table.actions}
       actions={[
         { label: dictionary.actions.view, icon: 'tabler-eye', onClick: () => onView(salary) },
-        canPrint && { label: dictionary.actions.print, icon: 'tabler-printer', onClick: () => onPrint(salary) },
+        canPrint &&
+          salary.status !== 'REVERSED' && {
+          label: salary.status === 'DRAFT' ? dictionary.actions.preview : dictionary.actions.print,
+          icon: salary.status === 'DRAFT' ? 'tabler-file-search' : 'tabler-printer',
+          onClick: () => onPrint(salary)
+        },
         canUpdate &&
           salary.status === 'DRAFT' && {
             label: dictionary.actions.edit,

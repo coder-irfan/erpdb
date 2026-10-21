@@ -31,7 +31,6 @@ const emptyValues = (options, defaultProjectId = '') => ({
   project_id: defaultProjectId,
   description: '',
   assignee_ids: [],
-  status_id: defaultOption(options.statuses),
   priority_id: defaultOption(options.priorities),
   estimated_hours: '0',
   actual_hours: '0',
@@ -96,7 +95,6 @@ const TaskFormDrawer = ({
             project_id: task.project_id || '',
             description: task.description || '',
             assignee_ids: task.assignees.map(assignee => assignee.staff.id),
-            status_id: task.status_id || defaultOption(options.statuses),
             priority_id: task.priority_id || defaultOption(options.priorities),
             estimated_hours: String(task.estimated_hours || '0'),
             actual_hours: String(task.actual_hours || '0'),
@@ -139,7 +137,7 @@ const TaskFormDrawer = ({
     await onSaved(result.data?.id)
   }
 
-  const requiredFields = new Set(['title', 'status_id', 'priority_id'])
+  const requiredFields = new Set(['title', 'priority_id'])
 
   const field = (name, label, props = {}) => {
     const FieldComponent = props.type === 'date' ? CustomDatePicker : CustomTextField

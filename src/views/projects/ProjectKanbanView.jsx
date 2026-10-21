@@ -14,6 +14,7 @@ import UserAvatar from '@/components/common/UserAvatar'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
 import EntityActionsMenu from '@/components/table/EntityActionsMenu'
+import { canReopenProject, getProjectNextStatuses } from '@/libs/projectLifecycle'
 import { formatDisplayDate } from '@/utils/afghanDate'
 
 const PALETTE_COLORS = new Set(['primary', 'secondary', 'success', 'error', 'warning', 'info'])
@@ -27,7 +28,7 @@ const optionChipProps = option => {
   return { color: 'default' }
 }
 
-const ProjectKanbanView = ({ data, locale, dictionary, canUpdate, canChangeStatus, canManageMembers, canDelete, loading, statusUpdating, onView, onEdit, onMembers, onDelete, onStatusChange }) => {
+const ProjectKanbanView = ({ data, locale, dictionary, canUpdate, canChangeStatus, canManageMembers, canDelete, loading, statusUpdating, onView, onEdit, onMembers, onDelete, onCancel, onReopen, onStatusChange }) => {
   const [draggingId, setDraggingId] = useState(null)
   const [dropStatusId, setDropStatusId] = useState(null)
   const [pendingMove, setPendingMove] = useState(null)
@@ -40,7 +41,7 @@ const ProjectKanbanView = ({ data, locale, dictionary, canUpdate, canChangeStatu
 
     setDraggingId(null)
     setDropStatusId(null)
-    if (!project || project.status_id === destination.id) return
+    if (!project || project.status_id === destination.id || !getProjectNextStatuses(project.status?.value).includes(destination.value) || destination.value === 'CANCELLED') return
     setPendingMove({ project, destination })
   }
 
@@ -55,7 +56,14 @@ const ProjectKanbanView = ({ data, locale, dictionary, canUpdate, canChangeStatu
             <section
               key={status.id}
               className={`flex h-full min-h-0 min-w-[300px] max-w-[330px] flex-1 flex-col overflow-hidden rounded-xl p-3 transition-colors ${dropStatusId === status.id ? 'bg-primaryLighter ring-2 ring-primary' : 'bg-actionHover'}`}
-              onDragOver={event => { if (canChangeStatus) { event.preventDefault(); setDropStatusId(status.id) } }}
+              onDragOver={event => {
+                const draggingProject = data.projects.find(project => project.id === draggingId)
+
+                if (canChangeStatus && draggingProject && getProjectNextStatuses(draggingProject.status?.value).includes(status.value) && status.value !== 'CANCELLED') {
+                  event.preventDefault()
+                  setDropStatusId(status.id)
+                }
+              }}
               onDragLeave={() => setDropStatusId(current => current === status.id ? null : current)}
               onDrop={event => dropProject(event, status)}
             >
@@ -72,7 +80,7 @@ const ProjectKanbanView = ({ data, locale, dictionary, canUpdate, canChangeStatu
                   <Card
                     key={project.id}
                     variant='outlined'
-                    draggable={canChangeStatus && statusUpdating !== project.id}
+                    draggable={canChangeStatus && statusUpdating !== project.id && getProjectNextStatuses(project.status?.value).some(value => value !== 'CANCELLED')}
                     className={`h-auto shrink-0 cursor-pointer transition-opacity ${draggingId === project.id ? 'opacity-40' : ''}`}
                     onDragStart={event => { event.dataTransfer.effectAllowed = 'move'; setDraggingId(project.id) }}
                     onDragEnd={() => { setDraggingId(null); setDropStatusId(null) }}
@@ -95,9 +103,11 @@ const ProjectKanbanView = ({ data, locale, dictionary, canUpdate, canChangeStatu
                               { label: dictionary.actions.view, icon: 'tabler-eye', onClick: () => onView(project) },
                               canUpdate && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => onEdit(project) },
                               canManageMembers && { label: dictionary.actions.manageMembers, icon: 'tabler-users-plus', onClick: () => onMembers(project) },
-                              canDelete && { label: dictionary.actions.delete, icon: 'tabler-trash', color: 'error', onClick: () => onDelete(project) }
+                              canChangeStatus && getProjectNextStatuses(project.status?.value).includes('CANCELLED') && { label: dictionary.actions.cancelProject, icon: 'tabler-ban', color: 'error', skipConfirmation: true, onClick: () => onCancel(project) },
+                              canChangeStatus && canReopenProject(project.status?.value) && { label: dictionary.actions.reopenProject, icon: 'tabler-refresh', skipConfirmation: true, onClick: () => onReopen(project) },
+                              canDelete && project.can_delete && { label: dictionary.actions.delete, icon: 'tabler-trash', color: 'error', onClick: () => onDelete(project) }
                             ]}
-                            statusOptions={canChangeStatus ? data.statuses : []}
+                            statusOptions={canChangeStatus ? data.statuses.filter(option => getProjectNextStatuses(project.status?.value).includes(option.value) && option.value !== 'CANCELLED') : []}
                             currentStatus={project.status_id}
                             statusDisabled={statusUpdating === project.id}
                             changeStatusLabel={dictionary.actions.changeStatus}
@@ -113,10 +123,14 @@ const ProjectKanbanView = ({ data, locale, dictionary, canUpdate, canChangeStatu
                       </div>
                       <div>
                         <div className='mb-1 flex justify-between gap-2'>
-                          <Typography variant='caption'>{Number(project.logged_hours || 0).toFixed(2)} / {Number(project.estimated_hours || 0).toFixed(2)}h</Typography>
-                          <Typography variant='caption' color='text.secondary'>{project.progress}%</Typography>
+                          <Typography variant='caption'>
+                            {Number(project.estimated_hours || 0) > 0
+                              ? `${Number(project.logged_hours || 0).toFixed(2)} / ${Number(project.estimated_hours || 0).toFixed(2)}h`
+                              : `${Number(project.logged_hours || 0).toFixed(2)}h`}
+                          </Typography>
+                          <Typography variant='caption' color='text.secondary'>{project.progress == null ? dictionary.common.noEstimate : `${project.progress}%`}</Typography>
                         </div>
-                        <LinearProgress variant='determinate' value={project.progress} color={project.progress > 100 ? 'error' : 'primary'} className='bs-1.5 rounded' />
+                        {Number(project.estimated_hours || 0) > 0 && <LinearProgress variant='determinate' value={Math.min(project.progress || 0, 100)} color={project.progress > 100 ? 'error' : 'primary'} className='bs-1.5 rounded' />}
                       </div>
                       <div className='flex items-end justify-between gap-2'>
                         <div>

@@ -14,6 +14,7 @@ import KanbanCardSkeleton from '@/components/common/KanbanCardSkeleton'
 import EntityActionsMenu from '@/components/table/EntityActionsMenu'
 import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
 import { formatDisplayDate } from '@/utils/afghanDate'
+import { canReopenTask, getTaskNextStatuses } from '@/libs/taskLifecycle'
 
 import { optionChipProps } from './taskUi'
 
@@ -32,7 +33,8 @@ const TaskKanbanView = ({
   onEdit,
   onLogHours,
   onDelete,
-  onStatusChange
+  onStatusChange,
+  onReopen
 }) => {
   const [draggingId, setDraggingId] = useState(null)
   const [dropStatusId, setDropStatusId] = useState(null)
@@ -47,6 +49,7 @@ const TaskKanbanView = ({
     setDraggingId(null)
     setDropStatusId(null)
     if (!task || task.status_id === destination.id) return
+    if (!getTaskNextStatuses(task.status.value).includes(destination.value)) return
 
     const guardedMove =
       ['TO_DO', 'TODO'].includes(task.status.value) &&
@@ -67,7 +70,9 @@ const TaskKanbanView = ({
               key={status.id}
               className={`flex h-full min-h-0 min-w-[290px] max-w-[320px] flex-1 flex-col overflow-hidden rounded p-3 transition-colors ${dropStatusId === status.id ? 'bg-primaryLighter ring-2 ring-primary' : 'bg-actionHover'}`}
               onDragOver={event => {
-                if (canChangeStatus) {
+                const task = data.tasks.find(item => item.id === draggingId)
+
+                if (canChangeStatus && task && getTaskNextStatuses(task.status.value).includes(status.value)) {
                   event.preventDefault()
                   setDropStatusId(status.id)
                 }
@@ -93,7 +98,7 @@ const TaskKanbanView = ({
                     <Card
                       key={task.id}
                       variant='outlined'
-                      draggable={canChangeStatus && statusUpdating !== task.id}
+                      draggable={canChangeStatus && getTaskNextStatuses(task.status.value).length > 0 && statusUpdating !== task.id}
                       className={`h-auto shrink-0 cursor-pointer transition-opacity ${draggingId === task.id ? 'opacity-40' : ''}`}
                       onDragStart={event => {
                         event.dataTransfer.effectAllowed = 'move'
@@ -135,6 +140,11 @@ const TaskKanbanView = ({
                                   icon: 'tabler-clock-plus',
                                   onClick: () => onLogHours(task)
                                 },
+                                canChangeStatus && canReopenTask(task.status.value) && {
+                                  label: dictionary.actions.reopenTask,
+                                  icon: 'tabler-refresh',
+                                  onClick: () => onReopen(task)
+                                },
                                 canDelete && task.can_hard_delete && {
                                   label: dictionary.actions.delete,
                                   icon: 'tabler-trash',
@@ -143,11 +153,7 @@ const TaskKanbanView = ({
                                 }
                               ]}
                               statusOptions={
-                                canChangeStatus
-                                  ? canUpdate
-                                    ? data.statuses
-                                    : data.statuses.filter(option => ['COMPLETED', 'DONE'].includes(option.value))
-                                  : []
+                                canChangeStatus ? data.statuses.filter(option => getTaskNextStatuses(task.status.value).includes(option.value)) : []
                               }
                               currentStatus={task.status_id}
                               statusDisabled={statusUpdating === task.id}
@@ -174,18 +180,16 @@ const TaskKanbanView = ({
                         <div>
                           <div className='mb-1 flex justify-between gap-2'>
                             <Typography variant='caption'>
-                              {task.actual_hours || 0} / {task.estimated_hours || 0}h
+                              {task.has_estimate ? `${task.actual_hours || 0} / ${task.estimated_hours || 0}h` : `${task.actual_hours || 0}h · ${dictionary.common.noEstimate}`}
                             </Typography>
-                            <Typography variant='caption' color='text.secondary'>
-                              {task.progress}%
-                            </Typography>
+                            {task.has_estimate && <Typography variant='caption' color='text.secondary'>{task.progress}%</Typography>}
                           </div>
-                          <LinearProgress
+                          {task.has_estimate && <LinearProgress
                             variant='determinate'
                             value={Math.min(100, task.progress)}
                             color={task.progress > 100 ? 'error' : 'primary'}
                             className='bs-1.5 rounded'
-                          />
+                          />}
                         </div>
                         {task.subtask_summary.total > 0 && (
                           <div>

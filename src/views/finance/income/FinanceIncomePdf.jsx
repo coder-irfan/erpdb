@@ -145,7 +145,10 @@ const FinanceIncomePdf = ({ income, setup = {}, locale = 'en', dictionary = {} }
   const currency = normalizeCurrency(income.currency)
   const baseCurrency = normalizeCurrency(setup.currency_code)
   const paymentDate = income.payment_date || legacyDetails.payment_date || income.created_at
-  const voucherYear = new Date(income.created_at || Date.now()).getUTCFullYear()
+
+  const voucherYear = String(new Date(income.created_at || Date.now()).getUTCFullYear())
+    .slice(-2)
+    .padStart(2, '0')
 
   const voucherNumber =
     income.receipt_voucher_number ||
@@ -163,7 +166,7 @@ const FinanceIncomePdf = ({ income, setup = {}, locale = 'en', dictionary = {} }
 
   const invoiceReference = income.invoice?.invoice_number || EMPTY_VALUE
 
-  const paymentReference = `#${String(income.id || '')
+  const systemReference = `#${String(income.id || '')
     .slice(-6)
     .toUpperCase()}`
 
@@ -183,7 +186,7 @@ const FinanceIncomePdf = ({ income, setup = {}, locale = 'en', dictionary = {} }
   const metadata = [
     [labels.receiptNumber, voucherNumber],
     [labels.invoiceReference, invoiceReference],
-    [labels.paymentReference, paymentReference],
+    [labels.systemReference, systemReference],
     [fields.status, dictionary.status?.[income.status] || income.status]
   ]
 

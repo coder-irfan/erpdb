@@ -28,6 +28,7 @@ import TableFiltersPopover from '@/components/table/TableFiltersPopover'
 import FinanceExpenseDetailModal from './FinanceExpenseDetailModal'
 import FinanceExpenseFormDrawer from './FinanceExpenseFormDrawer'
 import FinanceExpensePrintModal from './FinanceExpensePrintModal'
+import FinanceExpenseRefundDialog from './FinanceExpenseRefundDialog'
 import FinanceExpenseStatsCards from './FinanceExpenseStatsCards'
 import FinanceExpenseTable from './FinanceExpenseTable'
 
@@ -56,6 +57,7 @@ const FinanceExpenseView = ({
   canApprove,
   canReject,
   canPay,
+  canReverse,
   canPrint,
   canDownloadAttachment,
   setup
@@ -65,6 +67,9 @@ const FinanceExpenseView = ({
   const [typeId, setTypeId] = useState('')
   const [projectId, setProjectId] = useState('')
   const [staffId, setStaffId] = useState('')
+  const [approvalStatus, setApprovalStatus] = useState('')
+  const [startDate, setStartDate] = useState('')
+  const [endDate, setEndDate] = useState('')
   const [page, setPage] = useState(0)
   const [rowsPerPage, setRowsPerPage] = useState(10)
   const [data, setData] = useState(EMPTY_DATA)
@@ -81,6 +86,7 @@ const FinanceExpenseView = ({
   const [transitionType, setTransitionType] = useState('')
   const [transitionValue, setTransitionValue] = useState('')
   const [transitioning, setTransitioning] = useState(false)
+  const [refundTarget, setRefundTarget] = useState(null)
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -101,13 +107,28 @@ const FinanceExpenseView = ({
       typeId,
       projectId,
       staffId,
+      approvalStatus,
+      startDate,
+      endDate,
       locale
     })
 
     if (result.success) setData(result.data)
     else toast.error(result.error || dictionary.messages.loadFailed)
     setLoading(false)
-  }, [dictionary.messages.loadFailed, locale, page, projectId, rowsPerPage, search, staffId, typeId])
+  }, [
+    approvalStatus,
+    dictionary.messages.loadFailed,
+    endDate,
+    locale,
+    page,
+    projectId,
+    rowsPerPage,
+    search,
+    staffId,
+    startDate,
+    typeId
+  ])
 
   const loadOptions = useCallback(async () => {
     const [result, categoryResponse] = await Promise.all([
@@ -213,7 +234,9 @@ const FinanceExpenseView = ({
     setTransitioning(false)
   }
 
-  const activeFilters = [searchInput.trim(), typeId, projectId, staffId].filter(Boolean).length
+  const activeFilters = [searchInput.trim(), typeId, projectId, staffId, approvalStatus, startDate, endDate].filter(
+    Boolean
+  ).length
 
   const resetFilters = () => {
     setSearchInput('')
@@ -221,6 +244,9 @@ const FinanceExpenseView = ({
     setTypeId('')
     setProjectId('')
     setStaffId('')
+    setApprovalStatus('')
+    setStartDate('')
+    setEndDate('')
     setPage(0)
   }
 
@@ -283,6 +309,45 @@ const FinanceExpenseView = ({
                 isOptionEqualToValue={(option, value) => option.id === value.id}
                 renderInput={params => <CustomTextField {...params} label={dictionary.filters.staff} />}
               />
+              <CustomTextField
+                select
+                label={dictionary.filters.status}
+                value={approvalStatus}
+                onChange={event => {
+                  setApprovalStatus(event.target.value)
+                  setPage(0)
+                }}
+                className='is-full'
+              >
+                <MenuItem value=''>{dictionary.filters.allStatuses}</MenuItem>
+                {Object.entries(dictionary.status).map(([value, label]) => (
+                  <MenuItem key={value} value={value}>
+                    {label}
+                  </MenuItem>
+                ))}
+              </CustomTextField>
+              <CustomTextField
+                type='date'
+                label={dictionary.filters.startDate}
+                value={startDate}
+                onChange={event => {
+                  setStartDate(event.target.value)
+                  setPage(0)
+                }}
+                slotProps={{ inputLabel: { shrink: true } }}
+                className='is-full'
+              />
+              <CustomTextField
+                type='date'
+                label={dictionary.filters.endDate}
+                value={endDate}
+                onChange={event => {
+                  setEndDate(event.target.value)
+                  setPage(0)
+                }}
+                slotProps={{ inputLabel: { shrink: true } }}
+                className='is-full'
+              />
               {activeFilters > 0 && (
                 <Button variant='tonal' color='secondary' onClick={resetFilters}>
                   {dictionary.filters.clear}
@@ -314,6 +379,7 @@ const FinanceExpenseView = ({
           canApprove={canApprove}
           canReject={canReject}
           canPay={canPay}
+          canReverse={canReverse}
           canPrint={canPrint}
           onPageChange={(_, value) => setPage(value)}
           onRowsPerPageChange={event => {
@@ -327,6 +393,7 @@ const FinanceExpenseView = ({
           onApprove={expense => openTransition(expense, 'APPROVE')}
           onReject={expense => openTransition(expense, 'REJECT')}
           onPay={expense => openTransition(expense, 'PAY')}
+          onRefund={setRefundTarget}
           onAdd={openCreate}
         />
       </Card>
@@ -350,6 +417,7 @@ const FinanceExpenseView = ({
         canApprove={canApprove}
         canReject={canReject}
         canPay={canPay}
+        canReverse={canReverse}
         canDownloadAttachment={canDownloadAttachment}
         refreshKey={detailRefresh}
         onClose={() => setDetailId(null)}
@@ -360,6 +428,16 @@ const FinanceExpenseView = ({
         onApprove={expense => openTransition(expense, 'APPROVE')}
         onReject={expense => openTransition(expense, 'REJECT')}
         onPay={expense => openTransition(expense, 'PAY')}
+        onRefund={setRefundTarget}
+      />
+      <FinanceExpenseRefundDialog
+        open={Boolean(refundTarget)}
+        expense={refundTarget}
+        paymentMethods={options.paymentMethods}
+        locale={locale}
+        dictionary={dictionary}
+        onClose={() => setRefundTarget(null)}
+        onSaved={refresh}
       />
       <FinanceExpensePrintModal
         open={Boolean(printTarget)}
@@ -405,16 +483,20 @@ const FinanceExpenseView = ({
         cancelText={dictionary.actions.cancel}
         color='error'
         loading={transitioning}
+        confirmDisabled={!transitionValue.trim()}
         onConfirm={runTransition}
         onClose={() => setTransitionTarget(null)}
       >
         <CustomTextField
+          required
           fullWidth
           multiline
           minRows={3}
           label={dictionary.fields.rejectionReason}
           value={transitionValue}
           onChange={event => setTransitionValue(event.target.value)}
+          error={Boolean(transitionValue && !transitionValue.trim())}
+          helperText={transitionValue && !transitionValue.trim() ? dictionary.validation.required : undefined}
         />
       </ConfirmationDeleteModal>
       <Dialog

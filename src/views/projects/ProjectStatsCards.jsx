@@ -24,7 +24,9 @@ const ProjectStatsCards = ({ summary, locale, currency, dictionary }) => {
     },
     {
       title: dictionary.metrics.hours,
-      value: `${Number(summary.actualHours || 0).toFixed(2)} / ${Number(summary.estimatedHours || 0).toFixed(2)}h`,
+      value: Number(summary.estimatedHours || 0) > 0
+        ? `${Number(summary.actualHours || 0).toFixed(2)} / ${Number(summary.estimatedHours || 0).toFixed(2)}h`
+        : `${Number(summary.actualHours || 0).toFixed(2)}h · ${dictionary.common.noEstimate}`,
       icon: 'tabler-clock-hour-4',
       iconClass: 'bg-infoLighter text-info'
     },

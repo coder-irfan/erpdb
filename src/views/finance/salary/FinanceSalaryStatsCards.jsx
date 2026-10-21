@@ -29,6 +29,12 @@ const FinanceSalaryStatsCards = ({ summary, locale, currency, dictionary }) => {
       tone: 'bg-secondaryLighter text-warning'
     },
     {
+      label: dictionary.metrics.reversed,
+      value: summary.reversed,
+      icon: 'tabler-arrow-back-up',
+      tone: 'bg-errorLighter text-error'
+    },
+    {
       label: dictionary.metrics.loans,
       value: summary.loanDeductions,
       icon: 'tabler-building-bank',
@@ -39,7 +45,7 @@ const FinanceSalaryStatsCards = ({ summary, locale, currency, dictionary }) => {
   return (
     <div
       data-tour='stats'
-      className='no-scrollbar flex w-full snap-x items-center gap-4 overflow-x-auto xl:grid xl:grid-cols-4 xl:overflow-visible pb-3 md:pb-0'
+      className='no-scrollbar flex w-full snap-x items-center gap-4 overflow-x-auto 2xl:grid 2xl:grid-cols-5 2xl:overflow-visible pb-3 md:pb-0'
     >
       {cards.map(card => (
         <Card

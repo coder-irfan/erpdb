@@ -25,11 +25,13 @@ const FinanceSalaryPayslipModal = ({ open, salaryId, locale, dictionary, refresh
     '-'
   )
 
+  const isProvisional = !['FINALIZED', 'PAID'].includes(salary?.status)
+
   return (
     <PdfPreviewModal
       open={open}
       onClose={onClose}
-      title={dictionary.payslip.print.title}
+      title={isProvisional ? dictionary.payslip.print.provisionalTitle : dictionary.payslip.print.title}
       icon='tabler-file-invoice'
       pageSize='A4'
       orientation='portrait'
@@ -66,7 +68,9 @@ const FinanceSalaryPayslipModal = ({ open, salaryId, locale, dictionary, refresh
               >
                 {preparing
                   ? dictionary.payslip.print.preparingPdf || 'Preparing PDF…'
-                  : dictionary.payslip.print.downloadPdf || dictionary.actions.print}
+                  : isProvisional
+                    ? dictionary.payslip.print.downloadPreview || dictionary.actions.preview
+                    : dictionary.payslip.print.downloadPdf || dictionary.actions.print}
               </Button>
             )}
           </SalaryPayslipPdfDownloadLink>

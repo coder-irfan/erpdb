@@ -13,8 +13,8 @@ import TableDateRange from '@/components/table/TableDateRange'
 import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 import TableSkeletonRows from '@/components/table/TableSkeletonRows'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
+import { canReopenProject, getProjectNextStatuses } from '@/libs/projectLifecycle'
 import { formatDisplayDate } from '@/utils/afghanDate'
-import { formatCurrency } from '@/utils/formatCurrency'
 
 import tableStyles from '@core/styles/table.module.css'
 
@@ -61,6 +61,17 @@ const timelineRemainingLabel = (project, dictionary) => {
 
 const projectClientName = (project, dictionary) => project.client?.company_name || dictionary.common.notAvailable
 
+const projectHoursAmountLabel = project => {
+  const actualHours = Number(project.logged_hours || 0).toFixed(2)
+  const estimatedHours = Number(project.estimated_hours || 0)
+
+  if (estimatedHours <= 0) return `${actualHours}h`
+
+  return `${actualHours} / ${estimatedHours.toFixed(2)}h`
+}
+
+const projectHoursLabel = (project, dictionary) => `${projectHoursAmountLabel(project)} \u00b7 ${project.progress == null ? dictionary.common.noEstimate : `${project.progress}%`}`
+
 const ProjectTableView = ({
   data,
   loading,
@@ -81,10 +92,19 @@ const ProjectTableView = ({
   onEdit,
   onMembers,
   onDelete,
+  onCancel,
+  onReopen,
   onStatusChange,
   onAdd
 }) => {
-  const renderActions = project => (
+  const renderActions = project => {
+    const nextStatusValues = getProjectNextStatuses(project.status?.value)
+
+    const nextStatusOptions = canChangeStatus
+      ? statusOptions.filter(status => nextStatusValues.includes(status.value) && status.value !== 'CANCELLED')
+      : []
+
+    return (
     <EntityActionsMenu
       locale={locale}
       moreActionsLabel={dictionary.table.actions}
@@ -96,20 +116,34 @@ const ProjectTableView = ({
           icon: 'tabler-users-plus',
           onClick: () => onMembers(project)
         },
-        canDelete && {
+        canChangeStatus && nextStatusValues.includes('CANCELLED') && {
+          label: dictionary.actions.cancelProject,
+          icon: 'tabler-ban',
+          color: 'error',
+          skipConfirmation: true,
+          onClick: () => onCancel(project)
+        },
+        canChangeStatus && canReopenProject(project.status?.value) && {
+          label: dictionary.actions.reopenProject,
+          icon: 'tabler-refresh',
+          skipConfirmation: true,
+          onClick: () => onReopen(project)
+        },
+        canDelete && project.can_delete && {
           label: dictionary.actions.delete,
           icon: 'tabler-trash',
           color: 'error',
           onClick: () => onDelete(project)
         }
       ]}
-      statusOptions={canChangeStatus ? statusOptions : []}
+      statusOptions={nextStatusOptions}
       currentStatus={project.status_id}
       statusDisabled={statusUpdating === project.id}
       changeStatusLabel={dictionary.actions.changeStatus}
       onStatusChange={statusId => onStatusChange(project, statusId)}
     />
-  )
+    )
+  }
 
   return (
     <>
@@ -152,8 +186,7 @@ const ProjectTableView = ({
           {
             id: 'hours',
             label: dictionary.table.hours,
-            render: project =>
-              `${Number(project.logged_hours || 0).toFixed(2)} / ${Number(project.estimated_hours || 0).toFixed(2)}h · ${project.progress}%`
+            render: project => projectHoursLabel(project, dictionary)
           },
           {
             id: 'budget',
@@ -303,20 +336,19 @@ const ProjectTableView = ({
                     <td>
                       <div className='min-is-[145px]'>
                         <div className='mb-1 flex justify-between gap-3'>
-                          <Typography variant='caption'>
-                            {Number(project.logged_hours || 0).toFixed(2)} /{' '}
-                            {Number(project.estimated_hours || 0).toFixed(2)}h
-                          </Typography>
+                          <Typography variant='caption'>{projectHoursAmountLabel(project)}</Typography>
                           <Typography variant='caption' color='text.secondary'>
-                            {project.progress}%
+                            {project.progress == null ? dictionary.common.noEstimate : `${project.progress}%`}
                           </Typography>
                         </div>
-                        <LinearProgress
-                          variant='determinate'
-                          value={project.progress}
-                          color={project.progress > 100 ? 'error' : 'primary'}
-                          className='bs-1.5 rounded'
-                        />
+                        {Number(project.estimated_hours || 0) > 0 && (
+                          <LinearProgress
+                            variant='determinate'
+                            value={Math.min(project.progress || 0, 100)}
+                            color={project.progress > 100 ? 'error' : 'primary'}
+                            className='bs-1.5 rounded'
+                          />
+                        )}
                       </div>
                     </td>
                     <td className='text-end'>

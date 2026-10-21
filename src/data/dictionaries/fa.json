@@ -1526,7 +1526,7 @@
       "reasonRequired": "پیش از لغو رخصتی تأییدشده، دلیل را وارد کنید.",
       "confirm": "لغو رخصتی",
       "windowClosed": "این رخصتی دیگر قابل لغو نیست. در صورت مجاز بودن از اصلاح رخصتی استفاده کنید.",
-      "cancelled": "درخواست رخصتی لغو شد."
+      "cancelled": "\u062f\u0631\u062e\u0648\u0627\u0633\u062a \u0631\u062e\u0635\u062a\u06cc \u0644\u063a\u0648 \u0634\u062f."
     },
     "leaveCorrection": {
       "action": "اصلاح رخصتی",
@@ -3650,7 +3650,7 @@
       "terminationReasonRequired": "پیش از فسخ قرارداد، دلیل فسخ را وارد کنید.",
       "activeClientRequired": "برای ایجاد قرارداد جدید یک مشتری فعال انتخاب کنید.",
       "newContractMustBeDraft": "قرارداد جدید باید ابتدا به‌صورت پیش‌نویس ایجاد شود.",
-      "statusChangeRequiresAction": "برای تغییر وضعیت، از اقدام تغییر وضعیت قرارداد استفاده کنید.",
+      "statusChangeRequiresAction": "\u0628\u0631\u0627\u06cc \u062a\u063a\u06cc\u06cc\u0631 \u0648\u0636\u0639\u06cc\u062a\u060c \u0627\u0632 \u0627\u0642\u062f\u0627\u0645 \u062a\u063a\u06cc\u06cc\u0631 \u0648\u0636\u0639\u06cc\u062a \u0642\u0631\u0627\u0631\u062f\u0627\u062f \u0627\u0633\u062a\u0641\u0627\u062f\u0647 \u06a9\u0646\u06cc\u062f.",
       "invalidStatusTransition": "این انتقال وضعیت برای قرارداد مجاز نیست.",
       "terminationEffectiveDateInvalid": "تاریخ مؤثر فسخ را از تاریخ آغاز قرارداد تا امروز انتخاب کنید.",
       "contractNotYetExpired": "این قرارداد پیش از تاریخ پایان آن نمی‌تواند منقضی علامت‌گذاری شود.",
@@ -4181,7 +4181,18 @@
       "cancel": "لغو",
       "close": "بستن",
       "confirmPayment": "تأیید پرداخت",
-      "printDownload": "چاپ / دانلود PDF"
+      "printDownload": "چاپ / دانلود PDF",
+      "cancelInvoice": "\u0644\u063a\u0648 \u0635\u0648\u0631\u062a\u062d\u0633\u0627\u0628"
+    },
+    "cancellation": {
+      "title": "\u0644\u063a\u0648 \u0635\u0648\u0631\u062a\u062d\u0633\u0627\u0628",
+      "description": "\u0644\u063a\u0648 \u0635\u0648\u0631\u062a\u062d\u0633\u0627\u0628. \u0627\u06cc\u0646 \u062f\u0644\u06cc\u0644 \u062f\u0631 \u06af\u0632\u0627\u0631\u0634 \u0645\u0645\u06cc\u0632\u06cc \u0630\u062e\u06cc\u0631\u0647 \u0645\u06cc\u200c\u0634\u0648\u062f.",
+      "thisInvoice": "\u0635\u0648\u0631\u062a\u062d\u0633\u0627\u0628",
+      "reasonLabel": "\u062f\u0644\u06cc\u0644 \u0644\u063a\u0648",
+      "reasonPlaceholder": "\u062a\u0648\u0636\u06cc\u062d \u062f\u0647\u06cc\u062f \u0686\u0631\u0627 \u0635\u0648\u0631\u062a\u062d\u0633\u0627\u0628 \u0644\u063a\u0648 \u0645\u06cc\u200c\u0634\u0648\u062f.",
+      "reasonHelp": "\u0627\u06cc\u0646 \u062f\u0644\u06cc\u0644 \u062f\u0631 \u06af\u0632\u0627\u0631\u0634 \u0645\u0645\u06cc\u0632\u06cc \u0630\u062e\u06cc\u0631\u0647 \u0645\u06cc\u200c\u0634\u0648\u062f.",
+      "cancelling": "\u0644\u063a\u0648 \u0635\u0648\u0631\u062a\u062d\u0633\u0627\u0628",
+      "confirm": "\u0644\u063a\u0648 \u0635\u0648\u0631\u062a\u062d\u0633\u0627\u0628"
     },
     "details": {
       "title": "جزئیات صورتحساب",
@@ -4337,7 +4348,9 @@
       "paymentOptionsMissing": "وضعیت پرداخت‌شده، روش پرداخت و نوع درآمد پرداخت قرارداد را تنظیم کنید.",
       "unauthenticated": "برای مدیریت صورتحساب وارد شوید.",
       "forbidden": "اجازه مدیریت صورتحساب را ندارید.",
-      "quickClientForbidden": "برای افزودن سریع مشتری به اجازه ایجاد مشتری CRM نیاز دارید."
+      "quickClientForbidden": "برای افزودن سریع مشتری به اجازه ایجاد مشتری CRM نیاز دارید.",
+      "cancelled": "\u0635\u0648\u0631\u062a\u062d\u0633\u0627\u0628 \u0628\u0627 \u0645\u0648\u0641\u0642\u06cc\u062a \u0644\u063a\u0648 \u0634\u062f.",
+      "immutableStatus": "\u0627\u06cc\u0646 \u0648\u0636\u0639\u06cc\u062a \u0642\u0627\u0628\u0644 \u062a\u063a\u06cc\u06cc\u0631 \u0646\u06cc\u0633\u062a."
     },
     "validation": {
       "required": "این فیلد الزامی است.",
@@ -4353,7 +4366,11 @@
       "fullPaymentRequired": "مبلغ پرداخت نمی‌تواند بیشتر از مانده صورتحساب باشد.",
       "itemsRequired": "حداقل یک قلم صورتحساب اضافه کنید.",
       "descriptionTooLong": "شرح قلم نباید بیشتر از ۱۹۱ نویسه باشد.",
-      "quickClientEmailExists": "مشتری CRM با این آدرس ایمیل از قبل وجود دارد."
+      "quickClientEmailExists": "مشتری CRM با این آدرس ایمیل از قبل وجود دارد.",
+      "newInvoiceMustBeUnpaid": "\u0648\u0636\u0639\u06cc\u062a: \u067e\u0631\u062f\u0627\u062e\u062a\u200c\u0646\u0634\u062f\u0647.",
+      "statusChangeRequiresAction": "\u0628\u0631\u0627\u06cc \u062a\u063a\u06cc\u06cc\u0631 \u0648\u0636\u0639\u06cc\u062a \u0627\u0632 \u0627\u0642\u062f\u0627\u0645 \u0644\u063a\u0648 \u0635\u0648\u0631\u062a\u062d\u0633\u0627\u0628 \u0627\u0633\u062a\u0641\u0627\u062f\u0647 \u06a9\u0646\u06cc\u062f.",
+      "cancellationReasonRequired": "\u062f\u0644\u06cc\u0644 \u0644\u063a\u0648 \u0631\u0627 \u0648\u0627\u0631\u062f \u06a9\u0646\u06cc\u062f.",
+      "cancellationReasonTooLong": "\u062f\u0644\u06cc\u0644 \u0644\u063a\u0648 \u0646\u0628\u0627\u06cc\u062f \u0628\u06cc\u0634\u062a\u0631 \u0627\u0632 \u06f1\u06f0\u06f0\u06f0 \u0646\u0648\u06cc\u0633\u0647 \u0628\u0627\u0634\u062f."
     }
   },
   "inventoryManagement": {
@@ -4595,6 +4612,7 @@
       "paid": "معاشات پرداخت‌شده",
       "pending": "معاشات در انتظار",
       "loans": "مجموع کسر قرضه",
+      "reversed": "?????? ?????????",
       "baseCurrency": "گزارش به {currency}",
       "paidHint": "معاشات اجراشده این ماه",
       "pendingHint": "معاشات پیش‌نویس در انتظار پرداخت",
@@ -4636,6 +4654,7 @@
       "save": "ذخیره تعدیلات",
       "saving": "در حال ذخیره...",
       "close": "بستن",
+      "preview": "????????? ????",
       "print": "چاپ فیش معاش"
     },
     "fields": {
@@ -4643,6 +4662,7 @@
       "offDays": "روزهای رخصتی",
       "bonus": "امتیاز / مزایا",
       "loanDeduction": "کسر قرضه",
+      "adjustmentReason": "???? ?????",
       "notes": "یادداشت خلاصه حضور",
       "currency": "واحد پول",
       "exchangeRate": "نرخ تبادله دالر / افغانی",
@@ -4676,6 +4696,8 @@
       "notProcessed": "اجرا نشده",
       "print": {
         "title": "فیش رسمی معاش",
+        "provisionalTitle": "????????? ???? ????",
+        "provisionalWatermark": "???? ? ??? ???? ???? ????",
         "payPeriod": "دوره / ماه معاش",
         "paymentDate": "تاریخ پرداخت",
         "pending": "در انتظار",
@@ -4716,13 +4738,15 @@
         "taxId": "جواز / شماره مالیاتی",
         "transactionDetails": "جزئیات پرداخت",
         "preparingPdf": "در حال آماده‌سازی PDF…",
-        "downloadPdf": "دانلود PDF"
+        "downloadPdf": "دانلود PDF",
+        "downloadPreview": "?????? ?????????"
       }
     },
     "status": {
       "DRAFT": "پیش‌نویس",
       "FINALIZED": "نهایی‌شده",
-      "PAID": "پرداخت‌شده"
+      "PAID": "پرداخت‌شده",
+      "REVERSED": "?????????"
     },
     "common": {
       "notAvailable": "-",
@@ -4761,6 +4785,8 @@
     },
     "validation": {
       "required": "این فیلد الزامی است.",
+      "adjustmentReasonRequired": "???? ????? ???? ?? ???? ????.",
+      "adjustmentReasonTooLong": "???? ????? ????? ????? ?? ???? ??? ????.",
       "monthInvalid": "ماه معتبر معاش را انتخاب کنید.",
       "daysInvalid": "تعداد صحیح روزها را وارد کنید.",
       "numberInvalid": "مبلغ نامنفی معتبر وارد کنید.",

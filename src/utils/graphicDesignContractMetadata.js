@@ -62,6 +62,25 @@ export const DESIGN_TOOL_ICONS = {
   Penpot: 'simple-icons:penpot'
 }
 
+// `simple-icons` glyphs intentionally use `currentColor`, so provide the
+// corresponding product color when they are rendered alongside full-color logos.
+export const DESIGN_TOOL_COLORS = {
+  'Adobe InDesign': '#FF3366',
+  Canva: '#00C4CC',
+  CorelDRAW: '#73C72C',
+  'Affinity Designer': '#1B72BE',
+  'Adobe XD': '#FF61F6',
+  'Adobe Lightroom': '#31A8FF',
+  'Adobe Premiere Pro': '#9999FF',
+  'DaVinci Resolve': '#F15A24',
+  'Cinema 4D': '#011A6A',
+  Procreate: '#6A5ACD',
+  Krita: '#3BABD2',
+  GIMP: '#5C5543',
+  Inkscape: '#3E3E3E',
+  Penpot: '#7E57C2'
+}
+
 const DEFAULT_METADATA = Object.freeze({
   designItems: [],
   designTools: [],

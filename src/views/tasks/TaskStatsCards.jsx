@@ -26,7 +26,7 @@ const TaskStatsCards = ({ summary, dictionary }) => {
     },
     {
       title: dictionary.metrics.hours,
-      value: `${summary.actualHours} / ${summary.estimatedHours}`,
+      value: summary.estimatedHours > 0 ? `${summary.actualHours} / ${summary.estimatedHours}` : `${summary.actualHours} · ${dictionary.common.noEstimate}`,
       icon: 'tabler-clock-hour-4',
       classes: 'bg-successLighter text-success'
     }

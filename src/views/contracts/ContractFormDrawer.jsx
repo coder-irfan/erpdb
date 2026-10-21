@@ -49,7 +49,7 @@ const getDefaultStatus = statuses =>
 
 const getDefaultOption = options => options.find(option => option.is_default)?.id || options[0]?.id || ''
 
-const getEmptyValues = formOptions => ({
+const getEmptyValues = (formOptions, contractContext = 'CUSTOMER') => ({
   client_id: '',
   vendor_id: '',
   vendor_name: '',
@@ -74,7 +74,11 @@ const getEmptyValues = formOptions => ({
   exchange_rate: String(formOptions.exchangeRate || '65'),
   start_date: toDateInputValue(new Date()),
   end_date: '',
-  status_id: getDefaultStatus(formOptions.options.CONTRACT_STATUS || []),
+  status_id:
+    contractContext === 'HRM'
+      ? getDefaultStatus(formOptions.options.CONTRACT_STATUS || [])
+      : formOptions.options.CONTRACT_STATUS?.find(option => option.value === 'DRAFT')?.id ||
+        getDefaultStatus(formOptions.options.CONTRACT_STATUS || []),
   country_id: '',
   level_id: '',
   account_manager_id: '',
@@ -132,7 +136,7 @@ const ContractFormDrawer = ({
     reset,
     setValue,
     formState: { errors, isSubmitting }
-  } = useForm({ resolver, defaultValues: getEmptyValues(formOptions) })
+  } = useForm({ resolver, defaultValues: getEmptyValues(formOptions, contractContext) })
 
   const targetCategory = contractContext
   const startDate = useWatch({ control, name: 'start_date' })
@@ -180,7 +184,7 @@ const ContractFormDrawer = ({
 
     const resetValues = contract
       ? {
-          ...getEmptyValues(formOptions),
+          ...getEmptyValues(formOptions, targetCategory),
           client_id: contract.client_id || '',
           vendor_id: contract.vendor_id || '',
           vendor_name:
@@ -217,7 +221,7 @@ const ContractFormDrawer = ({
         }
       : initialValues
         ? {
-            ...getEmptyValues(formOptions),
+            ...getEmptyValues(formOptions, targetCategory),
             ...initialValues,
             staff_id: initialValues.staff_id || '',
             contract_type_id: initialValues.contract_type_id || '',
@@ -230,7 +234,7 @@ const ContractFormDrawer = ({
             end_date: toDateInputValue(initialValues.end_date),
             status_id: initialValues.status_id || getDefaultStatus(formOptions.options.CONTRACT_STATUS || [])
           }
-        : getEmptyValues(formOptions)
+        : getEmptyValues(formOptions, targetCategory)
 
     reset(resetValues)
   }, [contract, formOptions, initialValues, open, reset, targetCategory])
@@ -728,7 +732,7 @@ const ContractFormDrawer = ({
             </>
           )}
 
-          {selectedStatus?.value === 'TERMINATED' && (
+          {targetCategory === 'HRM' && selectedStatus?.value === 'TERMINATED' && (
             <div className='col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
               {field('termination_date', dictionary.fields.terminationDate, {
                 type: 'date',

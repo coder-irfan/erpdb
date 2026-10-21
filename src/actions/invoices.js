@@ -16,7 +16,6 @@ import { cashAccountCode, postBalancedJournal } from '@/libs/generalLedger'
 import { InvoiceSettlementError, settlementTransactionOptions, syncInvoiceSettlement } from '@/libs/invoiceSettlement'
 import { prisma } from '@/libs/prisma'
 import { serializeData } from '@/libs/serialize'
-import { authorizeStatusChange } from '@/libs/statusChangeAuthorization'
 import { nextSequentialNumber, withSequentialNumberRetry } from '@/libs/sequentialNumbers'
 import { resolveInvoicePaymentSystemOptions } from '@/libs/systemOptions'
 import { createInvoiceSchema, recordInvoicePaymentSchema } from '@/schemas/invoices'
@@ -549,22 +548,21 @@ export const getInvoices = async (payload = {}) => {
   }
 
   try {
-    const [totalCount, invoices, statuses] =
-      await prisma.$transaction([
-        prisma.contractinvoice.count({ where }),
-        prisma.contractinvoice.findMany({
-          where,
-          select: invoiceSelect,
-          orderBy: { created_at: 'desc' },
-          skip: (page - 1) * limit,
-          take: limit
-        }),
-        prisma.option.findMany({
-          where: { category: 'INVOICE_STATUS', value: { in: INVOICE_STATUS_VALUES }, is_active: true },
-          select: { id: true, label: true, value: true, color_code: true },
-          orderBy: [{ sort_order: 'asc' }, { label: 'asc' }]
-        })
-      ])
+    const [totalCount, invoices, statuses] = await prisma.$transaction([
+      prisma.contractinvoice.count({ where }),
+      prisma.contractinvoice.findMany({
+        where,
+        select: invoiceSelect,
+        orderBy: { created_at: 'desc' },
+        skip: (page - 1) * limit,
+        take: limit
+      }),
+      prisma.option.findMany({
+        where: { category: 'INVOICE_STATUS', value: { in: INVOICE_STATUS_VALUES }, is_active: true },
+        select: { id: true, label: true, value: true, color_code: true },
+        orderBy: [{ sort_order: 'asc' }, { label: 'asc' }]
+      })
+    ])
 
     const baseCurrency = SYSTEM_BASE_CURRENCY
 
@@ -808,6 +806,14 @@ export const createInvoice = async (payload = {}) => {
 
   if (!prepared.success) return { success: false, code: 'VALIDATION_ERROR', error: prepared.error }
 
+  if (prepared.statusValue !== 'UNPAID') {
+    return {
+      success: false,
+      code: 'INVALID_STATUS_TRANSITION',
+      error: context.translations.validation.newInvoiceMustBeUnpaid
+    }
+  }
+
   if (prepared.newClient && !hasAnyPermission(context.session, QUICK_CLIENT_PERMISSIONS)) {
     return { success: false, code: 'FORBIDDEN', error: context.translations.messages.quickClientForbidden }
   }
@@ -907,18 +913,12 @@ export const updateInvoice = async (id, payload = {}) => {
 
     if (!current) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
 
-    const statusAuthorized = await authorizeStatusChange({
-      session: context.session,
-      currentStatus: current.status_id,
-      requestedStatus: validation.output.status_id,
-      permission: STATUS_PERMISSIONS[0],
-      action: 'INVOICE_STATUS_CHANGE_DENIED',
-      module: 'CONTRACTS',
-      details: { invoiceId, invoiceNumber: current.invoice_number }
-    })
-
-    if (!statusAuthorized) {
-      return { success: false, status: 403, code: 'FORBIDDEN', error: context.translations.messages.forbidden }
+    if (validation.output.status_id !== current.status_id) {
+      return {
+        success: false,
+        code: 'STATUS_CHANGE_REQUIRES_ACTION',
+        error: context.translations.validation.statusChangeRequiresAction
+      }
     }
 
     const prepared = await prepareInvoiceData(validation.output, context.translations, current)
@@ -932,10 +932,6 @@ export const updateInvoice = async (id, payload = {}) => {
     // Currency, FX rate, base value, and invoice amount become a historical
     // snapshot at creation; settlements only add append-only receipts.
     const accountingLocked = true
-
-    if (accountingLocked && prepared.statusValue === 'CANCELLED' && current.status.value !== 'CANCELLED') {
-      return { success: false, code: 'ACCOUNTING_REVERSAL_REQUIRED', error: context.translations.messages.paidLocked }
-    }
 
     if (
       accountingLocked &&
@@ -1063,6 +1059,7 @@ export const updateInvoiceStatus = async (id, statusId, payload = {}) => {
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
   const invoiceId = normalizeId(id)
   const nextStatusId = normalizeId(statusId)
+  const cancellationReason = cleanText(payload.reason)
 
   if (!invoiceId || !nextStatusId) {
     return { success: false, code: 'VALIDATION_ERROR', error: context.translations.messages.notFound }
@@ -1098,21 +1095,45 @@ export const updateInvoiceStatus = async (id, statusId, payload = {}) => {
       return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
     }
 
-    if (hasPostedSettlement(invoice) && invoice.status_id !== nextStatus.id) {
+    if (invoice.status_id === nextStatus.id) {
+      return { success: true, message: context.translations.messages.statusUpdated }
+    }
+
+    // Payment settlement is the only path into PARTIALLY_PAID or PAID. The
+    // only manual lifecycle action is cancelling a fully unpaid invoice.
+    if (invoice.status.value !== 'UNPAID' || nextStatus.value !== 'CANCELLED') {
       return {
         success: false,
-        code: nextStatus.value === 'CANCELLED' ? 'ACCOUNTING_REVERSAL_REQUIRED' : 'PAID_LOCKED',
+        code: 'IMMUTABLE_STATUS',
+        error: context.translations.messages.immutableStatus
+      }
+    }
+
+    if (!cancellationReason) {
+      return {
+        success: false,
+        code: 'CANCELLATION_REASON_REQUIRED',
+        error: context.translations.validation.cancellationReasonRequired
+      }
+    }
+
+    if (cancellationReason.length > 1000) {
+      return {
+        success: false,
+        code: 'CANCELLATION_REASON_TOO_LONG',
+        error: context.translations.validation.cancellationReasonTooLong
+      }
+    }
+
+    if (hasPostedSettlement(invoice)) {
+      return {
+        success: false,
+        code: 'ACCOUNTING_REVERSAL_REQUIRED',
         error: context.translations.messages.paidLocked
       }
     }
 
-    if (SYSTEM_SETTLEMENT_STATUSES.includes(nextStatus.value) && invoice.status_id !== nextStatus.id) {
-      return { success: false, code: 'PAYMENT_REQUIRED', error: context.translations.messages.paymentRequired }
-    }
-
-    if (invoice.status_id === nextStatus.id) {
-      return { success: true, message: context.translations.messages.statusUpdated }
-    }
+    const cancelledAt = new Date()
 
     await prisma.$transaction(async transaction => {
       const latest = await transaction.contractinvoice.findUnique({
@@ -1135,29 +1156,22 @@ export const updateInvoiceStatus = async (id, statusId, payload = {}) => {
         throw error
       }
 
-      if (hasPostedSettlement(latest) && latest.status_id !== nextStatus.id) {
-        const error = new Error('ACCOUNTING_REVERSAL_REQUIRED')
+      if (latest.status.value !== 'UNPAID' || hasPostedSettlement(latest)) {
+        const error = new Error('IMMUTABLE_STATUS')
 
-        error.code = 'ACCOUNTING_REVERSAL_REQUIRED'
+        error.code = 'IMMUTABLE_STATUS'
         throw error
       }
 
       await transaction.contractinvoice.update({
         where: { id: latest.id },
-        data:
-          nextStatus.value === 'CANCELLED'
-            ? { status_id: nextStatus.id, remaining_balance: new Prisma.Decimal(0) }
-            : {
-                status_id: nextStatus.id,
-                paid_amount: new Prisma.Decimal(0),
-                remaining_balance: latest.amount
-              }
+        data: { status_id: nextStatus.id, remaining_balance: new Prisma.Decimal(0) }
       })
 
       await transaction.auditlog.create({
         data: {
           user_id: context.session.user.id,
-          action: 'INVOICE_STATUS_UPDATED',
+          action: 'INVOICE_CANCELLED',
           module: 'CONTRACTS',
           details: {
             invoiceId: invoice.id,
@@ -1165,7 +1179,10 @@ export const updateInvoiceStatus = async (id, statusId, payload = {}) => {
             fromStatus: invoice.status.value,
             toStatus: nextStatus.value,
             paidAmount: invoice.paid_amount.toString(),
-            voidedOutstanding: nextStatus.value === 'CANCELLED' ? invoice.remaining_balance.toString() : null
+            voidedOutstanding: invoice.remaining_balance.toString(),
+            reason: cancellationReason,
+            cancelledByUserId: context.session.user.id,
+            cancelledAt: cancelledAt.toISOString()
           }
         }
       })
@@ -1173,10 +1190,14 @@ export const updateInvoiceStatus = async (id, statusId, payload = {}) => {
 
     revalidateInvoices()
 
-    return { success: true, message: context.translations.messages.statusUpdated }
+    return { success: true, message: context.translations.messages.cancelled }
   } catch (error) {
     if (error?.code === 'ACCOUNTING_REVERSAL_REQUIRED') {
       return { success: false, code: error.code, error: context.translations.messages.paidLocked }
+    }
+
+    if (error?.code === 'IMMUTABLE_STATUS') {
+      return { success: false, code: error.code, error: context.translations.messages.immutableStatus }
     }
 
     return { success: false, code: 'STATUS_UPDATE_FAILED', error: context.translations.messages.operationFailed }
@@ -1329,7 +1350,7 @@ export const recordInvoicePayment = async (id, payload = {}) => {
 
       const createdIncome = await transaction.financeincome.create({
         data: {
-          receipt_voucher_number: `RCT-${executionTimestamp.getUTCFullYear()}-${randomUUID().replaceAll('-', '').slice(-8).toUpperCase()}`,
+          receipt_voucher_number: `RCT-${String(executionTimestamp.getUTCFullYear()).slice(-2).padStart(2, '0')}-${randomUUID().replaceAll('-', '').slice(-8).toUpperCase()}`,
           invoice_id: invoice.id,
           client_id: invoice.client_id,
           contract_id: invoice.contract_id,
@@ -1366,8 +1387,18 @@ export const recordInvoicePayment = async (id, payload = {}) => {
         description: `Invoice collection: ${invoice.invoice_number}`,
         postedByUserId: context.session.user.id,
         lines: [
-          { accountCode: cashAccountCode(paymentMethod), debitAmount: paymentAmount, debitBase: paymentBaseAfn, description: `Invoice collection via ${paymentMethod.label}` },
-          { accountCode: `REVENUE-${incomeType.value}`, creditAmount: paymentAmount, creditBase: paymentBaseAfn, description: `Invoice collection: ${invoice.invoice_number}` }
+          {
+            accountCode: cashAccountCode(paymentMethod),
+            debitAmount: paymentAmount,
+            debitBase: paymentBaseAfn,
+            description: `Invoice collection via ${paymentMethod.label}`
+          },
+          {
+            accountCode: `REVENUE-${incomeType.value}`,
+            creditAmount: paymentAmount,
+            creditBase: paymentBaseAfn,
+            description: `Invoice collection: ${invoice.invoice_number}`
+          }
         ]
       })
 

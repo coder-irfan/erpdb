@@ -19,6 +19,7 @@ import { prisma } from '@/libs/prisma'
 import { serializeData } from '@/libs/serialize'
 import { createFinanceIncomeSchema, reverseFinanceIncomeSchema } from '@/schemas/financeIncome'
 import { toUtcDateOnly } from '@/utils/contractDuration'
+import { getDictionary } from '@/utils/getDictionary'
 import {
   SYSTEM_BASE_CURRENCY,
   convertToBaseCurrency,
@@ -38,6 +39,7 @@ const REVERSE_PERMISSIONS = ['finance_income:reverse']
 const DEFAULT_PAGE_SIZE = 10
 const MAX_PAGE_SIZE = 100
 const STATUSES = new Set(STATUS_GROUPS.FINANCE_INCOME)
+const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 
 const optionSelect = {
   id: true,
@@ -143,6 +145,9 @@ const iso = value => value?.toISOString() || null
 const numberString = (value, scale = 2) => (value == null ? null : toFiniteNumber(value).toFixed(scale))
 const withFullName = staff => (staff ? { ...staff, full_name: `${staff.first_name} ${staff.last_name}`.trim() } : null)
 
+const invoiceSettlementErrorMessage = (error, invoiceTranslations) =>
+  error?.code === 'INVOICE_STATUS_IMMUTABLE' ? invoiceTranslations.messages.immutableStatus : error.message
+
 const missingIncomeType = incomeTypeId => ({
   id: incomeTypeId || null,
   label: 'Uncategorized',
@@ -190,8 +195,9 @@ const normalizeIncome = (income, incomeTypesById = new Map()) =>
 
 const getContext = async (payload, permissions) => {
   const locale = normalizeLocale(payload?.locale)
+  const [dictionary, authorization] = await Promise.all([getDictionary(locale), authorizeAction(permissions)])
   const translations = getFinanceIncomeDictionary(locale)
-  const authorization = await authorizeAction(permissions)
+  const invoiceTranslations = dictionary.contractInvoices
 
   if (!authorization.authorized) {
     return {
@@ -201,11 +207,12 @@ const getContext = async (payload, permissions) => {
         authorization.code === 'UNAUTHENTICATED'
           ? translations.messages.unauthenticated
           : translations.messages.forbidden,
-      translations
+      translations,
+      invoiceTranslations
     }
   }
 
-  return { authorized: true, session: authorization.session, translations, locale }
+  return { authorized: true, session: authorization.session, translations, invoiceTranslations, locale }
 }
 
 const revalidateIncomePages = () => {
@@ -241,13 +248,24 @@ const derivePaymentValues = (totalAmount, paidAmount) => {
   return { remaining, status }
 }
 
-const buildReceiptVoucherNumber = () =>
-  `RCT-${new Date().getUTCFullYear()}-${randomUUID().replaceAll('-', '').slice(-8).toUpperCase()}`
+const voucherYear = date =>
+  String((date || new Date()).getUTCFullYear())
+    .slice(-2)
+    .padStart(2, '0')
 
-const buildRefundVoucherNumber = () =>
-  `RFD-${new Date().getUTCFullYear()}-${randomUUID().replaceAll('-', '').slice(-8).toUpperCase()}`
+const voucherSuffix = () => randomUUID().replaceAll('-', '').slice(-8).toUpperCase()
 
-const postIncomeJournal = async (transaction, { income, paymentMethod, incomeType, actorUserId, sourceType = 'INCOME_COLLECTION', reversalOfJournalId = null }) => {
+const buildReceiptVoucherNumber = () => `RCT-${voucherYear()}-${voucherSuffix()}`
+
+const buildRefundVoucherNumber = () => `RFD-${voucherYear()}-${voucherSuffix()}`
+
+const parseFilterDate = value =>
+  typeof value === 'string' && DATE_ONLY_PATTERN.test(value) ? toUtcDateOnly(value) : null
+
+const postIncomeJournal = async (
+  transaction,
+  { income, paymentMethod, incomeType, actorUserId, sourceType = 'INCOME_COLLECTION', reversalOfJournalId = null }
+) => {
   const amount = income.paid_amount.abs()
   const totalAmount = income.total_amount.abs()
 
@@ -269,12 +287,32 @@ const postIncomeJournal = async (transaction, { income, paymentMethod, incomeTyp
     reversalOfJournalId,
     lines: isRefund
       ? [
-          { accountCode: revenueAccount, debitAmount: amount, debitBase: amountBase, description: `Income refund: ${income.name}` },
-          { accountCode: cashAccountCode(paymentMethod), creditAmount: amount, creditBase: amountBase, description: `Refund via ${paymentMethod.label}` }
+          {
+            accountCode: revenueAccount,
+            debitAmount: amount,
+            debitBase: amountBase,
+            description: `Income refund: ${income.name}`
+          },
+          {
+            accountCode: cashAccountCode(paymentMethod),
+            creditAmount: amount,
+            creditBase: amountBase,
+            description: `Refund via ${paymentMethod.label}`
+          }
         ]
       : [
-          { accountCode: cashAccountCode(paymentMethod), debitAmount: amount, debitBase: amountBase, description: `Collection via ${paymentMethod.label}` },
-          { accountCode: revenueAccount, creditAmount: amount, creditBase: amountBase, description: `Income collection: ${income.name}` }
+          {
+            accountCode: cashAccountCode(paymentMethod),
+            debitAmount: amount,
+            debitBase: amountBase,
+            description: `Collection via ${paymentMethod.label}`
+          },
+          {
+            accountCode: revenueAccount,
+            creditAmount: amount,
+            creditBase: amountBase,
+            description: `Income collection: ${income.name}`
+          }
         ]
   })
 }
@@ -352,14 +390,15 @@ const prepareIncomeData = async (values, translations, actorUserId, currentIncom
     return { success: false, error: translations.validation.invalidRelation }
   }
 
-  const project = invoice?.invoice_type === 'CONTRACT'
-    ? selectedProject ||
-      (await prisma.project.findFirst({
-        where: { contract_id: invoice.contract_id, client_id: invoice.client_id },
-        select: { id: true, client_id: true, contract_id: true },
-        orderBy: { created_at: 'desc' }
-      }))
-    : selectedProject
+  const project =
+    invoice?.invoice_type === 'CONTRACT'
+      ? selectedProject ||
+        (await prisma.project.findFirst({
+          where: { contract_id: invoice.contract_id, client_id: invoice.client_id },
+          select: { id: true, client_id: true, contract_id: true },
+          orderBy: { created_at: 'desc' }
+        }))
+      : selectedProject
 
   // Contract invoices retain their project relationship. Direct invoices may
   // settle without either a contract or a project.
@@ -475,15 +514,32 @@ export const getFinanceIncomes = async (payload = {}) => {
   const projectId = normalizeId(payload.projectId)
   const typeId = normalizeId(payload.typeId)
   const status = STATUSES.has(payload.status) ? payload.status : ''
+  const startDate = parseFilterDate(payload.startDate)
+  const endDate = parseFilterDate(payload.endDate)
+
+  if (
+    (payload.startDate && !startDate) ||
+    (payload.endDate && !endDate) ||
+    (startDate && endDate && startDate > endDate)
+  ) {
+    return { success: false, code: 'INVALID_DATE_RANGE', error: context.translations.validation.dateRangeInvalid }
+  }
 
   const where = {
     ...(clientId && { client_id: clientId }),
     ...(projectId && { project_id: projectId }),
     ...(typeId && { income_type_id: typeId }),
     ...(status && { status }),
+    ...((startDate || endDate) && {
+      payment_date: {
+        ...(startDate && { gte: startDate }),
+        ...(endDate && { lte: endDate })
+      }
+    }),
     ...(search && {
       OR: [
         { name: { contains: search } },
+        { receipt_voucher_number: { contains: search } },
         { pay_details: { contains: search } },
         { client: { is: { company_name: { contains: search } } } },
         { project: { is: { title: { contains: search } } } }
@@ -502,6 +558,7 @@ export const getFinanceIncomes = async (payload = {}) => {
         take: limit
       }),
       prisma.financeincome.findMany({
+        where,
         select: {
           amount_base: true,
           paid_amount: true,
@@ -692,17 +749,36 @@ export const createFinanceIncome = async (payload = {}) => {
     const created = await prisma.$transaction(async transaction => {
       const income = await transaction.financeincome.create({
         data: { ...prepared.data, receipt_voucher_number: buildReceiptVoucherNumber() },
-        select: { id: true, status: true, name: true, total_amount: true, paid_amount: true, amount_base: true, currency: true, exchange_rate: true, payment_date: true, is_reversal: true }
+        select: {
+          id: true,
+          status: true,
+          name: true,
+          total_amount: true,
+          paid_amount: true,
+          amount_base: true,
+          currency: true,
+          exchange_rate: true,
+          payment_date: true,
+          is_reversal: true
+        }
       })
 
       if (income.paid_amount.greaterThan(0)) {
         const [paymentMethod, incomeType] = await Promise.all([
-          transaction.option.findUnique({ where: { id: prepared.data.payment_method_id }, select: { id: true, label: true, value: true } }),
+          transaction.option.findUnique({
+            where: { id: prepared.data.payment_method_id },
+            select: { id: true, label: true, value: true }
+          }),
           transaction.option.findUnique({ where: { id: prepared.data.income_type_id }, select: { value: true } })
         ])
 
         if (!paymentMethod || !incomeType) throw new Error('INCOME_LEDGER_OPTIONS_NOT_FOUND')
-        await postIncomeJournal(transaction, { income, paymentMethod, incomeType, actorUserId: context.session.user.id })
+        await postIncomeJournal(transaction, {
+          income,
+          paymentMethod,
+          incomeType,
+          actorUserId: context.session.user.id
+        })
       }
 
       const settlement = prepared.data.invoice_id
@@ -732,7 +808,11 @@ export const createFinanceIncome = async (payload = {}) => {
     return { success: true, data: created, message: context.translations.messages.created }
   } catch (error) {
     if (error instanceof InvoiceSettlementError) {
-      return { success: false, code: error.code, error: error.message }
+      return {
+        success: false,
+        code: error.code,
+        error: invoiceSettlementErrorMessage(error, context.invoiceTranslations)
+      }
     }
 
     return { success: false, code: 'INCOME_CREATE_FAILED', error: context.translations.messages.operationFailed }
@@ -774,7 +854,11 @@ export const updateFinanceIncome = async (id, payload = {}) => {
 
     if (!current) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
 
-    if (current.is_reversal || toFiniteNumber(current.paid_amount) > 0.005 || ['PAID', 'PARTIAL', 'REVERSED'].includes(current.status)) {
+    if (
+      current.is_reversal ||
+      toFiniteNumber(current.paid_amount) > 0.005 ||
+      ['PAID', 'PARTIAL', 'REVERSED'].includes(current.status)
+    ) {
       return { success: false, code: 'POSTED_INCOME_LOCKED', error: context.translations.messages.postedLocked }
     }
 
@@ -786,7 +870,8 @@ export const updateFinanceIncome = async (id, payload = {}) => {
       prepared.data.currency !== current.currency ||
       !prepared.data.exchange_rate.equals(current.exchange_rate) ||
       !prepared.data.amount_base.equals(current.amount_base)
-    ) return { success: false, code: 'POSTED_INCOME_LOCKED', error: context.translations.messages.postedLocked }
+    )
+      return { success: false, code: 'POSTED_INCOME_LOCKED', error: context.translations.messages.postedLocked }
 
     await prisma.$transaction(async transaction => {
       await transaction.financeincome.update({ where: { id: incomeId }, data: prepared.data })
@@ -812,7 +897,11 @@ export const updateFinanceIncome = async (id, payload = {}) => {
     return { success: true, data: { id: incomeId }, message: context.translations.messages.updated }
   } catch (error) {
     if (error instanceof InvoiceSettlementError) {
-      return { success: false, code: error.code, error: error.message }
+      return {
+        success: false,
+        code: error.code,
+        error: invoiceSettlementErrorMessage(error, context.invoiceTranslations)
+      }
     }
 
     return { success: false, code: 'INCOME_UPDATE_FAILED', error: context.translations.messages.operationFailed }
@@ -828,35 +917,35 @@ export const markFinanceIncomePaid = async (id, payload = {}) => {
 
   try {
     const income = await prisma.financeincome.findUnique({
-        where: { id: incomeId },
-        select: {
-          id: true,
-          invoice_id: true,
-          total_amount: true,
-          paid_amount: true,
-          status: true,
-          payment_date: true,
-          client_id: true,
-          contract_id: true,
-          currency: true,
-          exchange_rate: true,
-          amount_base: true,
-          payment_method_id: true,
-          income_type: { select: { value: true } },
-          fx_snapshot_at: true,
-          is_reversal: true,
-          invoice: {
-            select: {
-              id: true,
-              invoice_type: true,
-              client_id: true,
-              contract_id: true,
-              issued_date: true,
-              status: { select: { value: true } }
-            }
+      where: { id: incomeId },
+      select: {
+        id: true,
+        invoice_id: true,
+        total_amount: true,
+        paid_amount: true,
+        status: true,
+        payment_date: true,
+        client_id: true,
+        contract_id: true,
+        currency: true,
+        exchange_rate: true,
+        amount_base: true,
+        payment_method_id: true,
+        income_type: { select: { value: true } },
+        fx_snapshot_at: true,
+        is_reversal: true,
+        invoice: {
+          select: {
+            id: true,
+            invoice_type: true,
+            client_id: true,
+            contract_id: true,
+            issued_date: true,
+            status: { select: { value: true } }
           }
         }
-      })
+      }
+    })
 
     if (!income) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
 
@@ -886,7 +975,11 @@ export const markFinanceIncomePaid = async (id, payload = {}) => {
             ? income.contract_id !== null
             : income.contract_id !== income.invoice.contract_id)))
     ) {
-      return { success: false, code: 'INVALID_PAYMENT_RELATION', error: context.translations.validation.invalidRelation }
+      return {
+        success: false,
+        code: 'INVALID_PAYMENT_RELATION',
+        error: context.translations.validation.invalidRelation
+      }
     }
 
     const executionTimestamp = new Date()
@@ -907,7 +1000,10 @@ export const markFinanceIncomePaid = async (id, payload = {}) => {
 
       if (income.invoice_id) await syncInvoiceSettlement(transaction, income.invoice_id)
 
-      const paymentMethod = await transaction.option.findFirst({ where: { id: income.payment_method_id || undefined, category: 'PAYMENT_METHOD', is_active: true }, select: { id: true, label: true, value: true } })
+      const paymentMethod = await transaction.option.findFirst({
+        where: { id: income.payment_method_id || undefined, category: 'PAYMENT_METHOD', is_active: true },
+        select: { id: true, label: true, value: true }
+      })
 
       if (!paymentMethod) throw new Error('PAYMENT_METHOD_REQUIRED')
       await postIncomeJournal(transaction, {
@@ -940,7 +1036,11 @@ export const markFinanceIncomePaid = async (id, payload = {}) => {
     return { success: true, message: context.translations.messages.markedPaid }
   } catch (error) {
     if (error instanceof InvoiceSettlementError) {
-      return { success: false, code: error.code, error: error.message }
+      return {
+        success: false,
+        code: error.code,
+        error: invoiceSettlementErrorMessage(error, context.invoiceTranslations)
+      }
     }
 
     return { success: false, code: 'INCOME_PAYMENT_FAILED', error: context.translations.messages.operationFailed }
@@ -953,7 +1053,10 @@ export const reverseFinanceIncome = async (id, payload = {}) => {
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
   const incomeId = normalizeId(id)
-  const validation = safeParse(reverseFinanceIncomeSchema(context.translations.validation), { reason: payload?.reason ?? '' })
+
+  const validation = safeParse(reverseFinanceIncomeSchema(context.translations.validation), {
+    reason: payload?.reason ?? ''
+  })
 
   if (!incomeId || !validation.success) {
     return {
@@ -993,7 +1096,12 @@ export const reverseFinanceIncome = async (id, payload = {}) => {
 
       if (!income) throw new Error('NOT_FOUND')
 
-      if (income.is_reversal || income.reversal || !['PAID', 'PARTIAL'].includes(income.status) || toFiniteNumber(income.paid_amount) <= 0.005) {
+      if (
+        income.is_reversal ||
+        income.reversal ||
+        !['PAID', 'PARTIAL'].includes(income.status) ||
+        toFiniteNumber(income.paid_amount) <= 0.005
+      ) {
         throw new Error('NOT_REVERSIBLE')
       }
 
@@ -1001,7 +1109,11 @@ export const reverseFinanceIncome = async (id, payload = {}) => {
       const amountBase = income.amount_base
 
       const refundBase = income.total_amount.greaterThan(0)
-        ? amountBase.abs().mul(paidAmount.abs()).div(income.total_amount.abs()).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP)
+        ? amountBase
+            .abs()
+            .mul(paidAmount.abs())
+            .div(income.total_amount.abs())
+            .toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP)
         : amountBase.abs()
 
       const paymentDate = toUtcDateOnly(new Date())
@@ -1032,17 +1144,42 @@ export const reverseFinanceIncome = async (id, payload = {}) => {
           amount_base: refundBase.negated(),
           currency: income.currency
         },
-        select: { id: true, receipt_voucher_number: true, name: true, total_amount: true, paid_amount: true, amount_base: true, currency: true, exchange_rate: true, payment_date: true, is_reversal: true }
+        select: {
+          id: true,
+          receipt_voucher_number: true,
+          name: true,
+          total_amount: true,
+          paid_amount: true,
+          amount_base: true,
+          currency: true,
+          exchange_rate: true,
+          payment_date: true,
+          is_reversal: true
+        }
       })
 
       const [paymentMethod, incomeType, originalJournal] = await Promise.all([
-        transaction.option.findFirst({ where: { id: income.payment_method_id || undefined, category: 'PAYMENT_METHOD' }, select: { id: true, label: true, value: true } }),
+        transaction.option.findFirst({
+          where: { id: income.payment_method_id || undefined, category: 'PAYMENT_METHOD' },
+          select: { id: true, label: true, value: true }
+        }),
         transaction.option.findUnique({ where: { id: income.income_type_id }, select: { value: true } }),
-        transaction.generalledgerjournal.findFirst({ where: { source_type: { in: ['INCOME_COLLECTION', 'INVOICE_COLLECTION'] }, source_id: income.id }, select: { id: true }, orderBy: { created_at: 'desc' } })
+        transaction.generalledgerjournal.findFirst({
+          where: { source_type: { in: ['INCOME_COLLECTION', 'INVOICE_COLLECTION'] }, source_id: income.id },
+          select: { id: true },
+          orderBy: { created_at: 'desc' }
+        })
       ])
 
       if (!paymentMethod || !incomeType) throw new Error('INCOME_LEDGER_OPTIONS_NOT_FOUND')
-      await postIncomeJournal(transaction, { income: refund, paymentMethod, incomeType, actorUserId: context.session.user.id, sourceType: 'INCOME_REFUND', reversalOfJournalId: originalJournal?.id || null })
+      await postIncomeJournal(transaction, {
+        income: refund,
+        paymentMethod,
+        incomeType,
+        actorUserId: context.session.user.id,
+        sourceType: 'INCOME_REFUND',
+        reversalOfJournalId: originalJournal?.id || null
+      })
 
       const settlement = income.invoice_id ? await syncInvoiceSettlement(transaction, income.invoice_id) : null
 
@@ -1071,8 +1208,16 @@ export const reverseFinanceIncome = async (id, payload = {}) => {
 
     return { success: true, data: reversed, message: context.translations.messages.reversed }
   } catch (error) {
-    if (error instanceof InvoiceSettlementError) return { success: false, code: error.code, error: error.message }
-    if (error.message === 'NOT_FOUND') return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
+    if (error instanceof InvoiceSettlementError) {
+      return {
+        success: false,
+        code: error.code,
+        error: invoiceSettlementErrorMessage(error, context.invoiceTranslations)
+      }
+    }
+
+    if (error.message === 'NOT_FOUND')
+      return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
 
     if (error.message === 'NOT_REVERSIBLE') {
       return { success: false, code: 'NOT_REVERSIBLE', error: context.translations.messages.alreadyReversed }
@@ -1106,7 +1251,11 @@ export const deleteFinanceIncome = async (id, payload = {}) => {
 
     if (!income) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
 
-    if (income.is_reversal || toFiniteNumber(income.paid_amount) > 0.005 || ['PAID', 'PARTIAL', 'REVERSED'].includes(income.status)) {
+    if (
+      income.is_reversal ||
+      toFiniteNumber(income.paid_amount) > 0.005 ||
+      ['PAID', 'PARTIAL', 'REVERSED'].includes(income.status)
+    ) {
       return { success: false, code: 'ACCOUNTING_REVERSAL_REQUIRED', error: context.translations.messages.postedLocked }
     }
 

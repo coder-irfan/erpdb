@@ -218,7 +218,9 @@ const InvoicePdf = ({ invoice, setup = {}, locale = 'en', dictionary = {} }) => 
               [fields.invoiceNumber, invoice.invoice_number],
               [fields.issueDate, date(invoice.issued_date, locale)],
               [fields.dueDate, date(invoice.due_date, locale)],
-              ...(invoiceType === 'CONTRACT' ? [[labels.associatedContract, invoice.contract?.contract_number]] : [])
+              invoiceType === 'CONTRACT'
+                ? [labels.associatedContract, invoice.contract?.contract_number]
+                : [labels.amountDue || fields.remainingBalance, formatCurrency(remaining, locale, documentCurrency)]
             ].map(([label, value]) => (
               <View
                 key={label}

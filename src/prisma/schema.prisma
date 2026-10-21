@@ -350,6 +350,7 @@ model financeexpense {
   voucher_number    String?             @unique(map: "FinanceExpense_voucher_number_key")
   payroll_salary_id String?             @unique(map: "FinanceExpense_payroll_salary_id_key")
   inventory_movement_id String?         @unique(map: "FinanceExpense_inventory_movement_id_key")
+  reversal_of_id    String?             @unique(map: "FinanceExpense_reversal_of_id_key")
   project_id        String?
   spent_by_id       String?
   approved_by_id    String?
@@ -360,6 +361,7 @@ model financeexpense {
   approved_at       DateTime?
   paid_at           DateTime?
   rejection_reason  String?             @db.Text
+  reversal_reason   String?             @db.Text
   receipt_url       String?             @db.Text
   expense_date      DateTime            @db.Date
   details           String              @db.Text
@@ -374,6 +376,7 @@ model financeexpense {
   amount_base       Decimal             @default(0.00) @db.Decimal(14, 2)
   currency          String              @default("AFN")
   is_inventory_allocation Boolean       @default(false)
+  is_reversal       Boolean             @default(false)
   expense_type      option              @relation(fields: [expense_type_id], references: [id], map: "FinanceExpense_expense_type_id_fkey")
   payment_method    option?             @relation("financeexpense_payment_method_idTooption", fields: [payment_method_id], references: [id], map: "FinanceExpense_payment_method_id_fkey")
   project           project?            @relation(fields: [project_id], references: [id], map: "FinanceExpense_project_id_fkey")
@@ -382,6 +385,8 @@ model financeexpense {
   processed_by      hrmstaff?           @relation("financeexpense_processed_by", fields: [processed_by_id], references: [id], onDelete: SetNull, map: "FinanceExpense_processed_by_id_fkey")
   payroll_salary    financesalary?      @relation(fields: [payroll_salary_id], references: [id], onDelete: Restrict, map: "FinanceExpense_payroll_salary_id_fkey")
   inventory_movement inventorymovement? @relation("inventorymovement_expense", fields: [inventory_movement_id], references: [id], onDelete: Restrict, map: "FinanceExpense_inventory_movement_id_fkey")
+  reversal_of       financeexpense?     @relation("financeexpense_reversal", fields: [reversal_of_id], references: [id], onDelete: Restrict, map: "FinanceExpense_reversal_of_id_fkey")
+  reversal          financeexpense?     @relation("financeexpense_reversal")
   ledger_entry      generalledgerentry?
 
   @@index([created_at], map: "FinanceExpense_created_at_idx")
@@ -393,6 +398,7 @@ model financeexpense {
   @@index([processed_by_id])
   @@index([approval_status], map: "FinanceExpense_approval_status_idx")
   @@index([is_inventory_allocation])
+  @@index([is_reversal])
 }
 
 model generalledgerentry {

@@ -17,7 +17,7 @@ export const createTaskSchema = customMessages => {
     project_id: optional(pipe(string(), trim()), ''),
     description: optional(pipe(string(), trim()), ''),
     assignee_ids: optional(array(pipe(string(), trim(), nonEmpty(messages.required))), []),
-    status_id: pipe(string(messages.required), trim(), nonEmpty(messages.required)),
+    status_id: optional(pipe(string(), trim()), ''),
     priority_id: pipe(string(messages.required), trim(), nonEmpty(messages.required)),
     migrate_time_records: optional(boolean(), false),
     estimated_hours: optional(
@@ -67,3 +67,4 @@ export const correctTaskTimeLogSchema = customMessages => {
     reason: pipe(string(messages.correctionReasonRequired), trim(), nonEmpty(messages.correctionReasonRequired), maxLength(2000, messages.notesTooLong))
   })
 }
+

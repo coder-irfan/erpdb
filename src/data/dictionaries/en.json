@@ -4198,7 +4198,18 @@
       "cancel": "Cancel",
       "close": "Close",
       "confirmPayment": "Confirm Payment",
-      "printDownload": "Print / Download PDF"
+      "printDownload": "Print / Download PDF",
+      "cancelInvoice": "Cancel Invoice"
+    },
+    "cancellation": {
+      "title": "Cancel Invoice",
+      "description": "Cancelling {invoice} permanently closes this unpaid invoice. The reason is kept in the audit history.",
+      "thisInvoice": "this invoice",
+      "reasonLabel": "Cancellation reason",
+      "reasonPlaceholder": "Explain why this invoice is being cancelled",
+      "reasonHelp": "The reason is required and will be recorded in the audit history.",
+      "cancelling": "Cancelling...",
+      "confirm": "Cancel Invoice"
     },
     "details": {
       "title": "Invoice Details",
@@ -4354,7 +4365,9 @@
       "paymentOptionsMissing": "Configure Paid status, payment methods, and Contract Payment income type first.",
       "unauthenticated": "Sign in to manage invoices.",
       "forbidden": "You do not have permission to manage invoices.",
-      "quickClientForbidden": "You need permission to create CRM clients before using Quick Add Client."
+      "quickClientForbidden": "You need permission to create CRM clients before using Quick Add Client.",
+      "cancelled": "Invoice cancelled successfully.",
+      "immutableStatus": "Cancelled, partially paid, and paid invoices cannot be reopened."
     },
     "validation": {
       "required": "This field is required.",
@@ -4370,7 +4383,11 @@
       "fullPaymentRequired": "Payment amount cannot exceed the remaining invoice balance.",
       "itemsRequired": "Add at least one invoice item.",
       "descriptionTooLong": "Item descriptions must not exceed 191 characters.",
-      "quickClientEmailExists": "A CRM client with this email address already exists."
+      "quickClientEmailExists": "A CRM client with this email address already exists.",
+      "newInvoiceMustBeUnpaid": "New invoices must start as unpaid.",
+      "statusChangeRequiresAction": "Use the Cancel Invoice action to cancel an unpaid invoice.",
+      "cancellationReasonRequired": "Enter a cancellation reason.",
+      "cancellationReasonTooLong": "The cancellation reason must not exceed 1,000 characters."
     }
   },
   "inventoryManagement": {
@@ -4612,6 +4629,7 @@
       "paid": "Paid Salaries",
       "pending": "Pending Payroll",
       "loans": "Total Loan Deductions",
+      "reversed": "Reversed Payroll",
       "baseCurrency": "Reported in {currency}",
       "paidHint": "Processed salaries this month",
       "pendingHint": "Draft salaries awaiting payment",
@@ -4653,6 +4671,7 @@
       "save": "Save Adjustments",
       "saving": "Saving...",
       "close": "Close",
+      "preview": "Preview Payroll",
       "print": "Print Payslip"
     },
     "fields": {
@@ -4660,6 +4679,7 @@
       "offDays": "Off Days",
       "bonus": "Bonus / Allowances",
       "loanDeduction": "Loan Deduction",
+      "adjustmentReason": "Adjustment Reason",
       "notes": "Timesheet Summary Notes",
       "currency": "Currency",
       "exchangeRate": "USD / AFN Exchange Rate",
@@ -4693,6 +4713,8 @@
       "notProcessed": "Not processed",
       "print": {
         "title": "OFFICIAL SALARY PAYSLIP",
+        "provisionalTitle": "PROVISIONAL PAYROLL PREVIEW",
+        "provisionalWatermark": "PROVISIONAL ? NOT AN OFFICIAL PAYSLIP",
         "payPeriod": "Pay Period / Month",
         "paymentDate": "Payment Date",
         "pending": "Pending",
@@ -4733,13 +4755,15 @@
         "taxId": "License / TIN",
         "transactionDetails": "Payment Details",
         "preparingPdf": "Preparing PDF…",
-        "downloadPdf": "Download PDF"
+        "downloadPdf": "Download PDF",
+        "downloadPreview": "Download Preview"
       }
     },
     "status": {
       "DRAFT": "Draft",
       "FINALIZED": "Finalized",
-      "PAID": "Paid"
+      "PAID": "Paid",
+      "REVERSED": "Reversed"
     },
     "common": {
       "notAvailable": "-",
@@ -4778,6 +4802,8 @@
     },
     "validation": {
       "required": "This field is required.",
+      "adjustmentReasonRequired": "Provide a reason for this payroll adjustment.",
+      "adjustmentReasonTooLong": "Adjustment reason must not exceed 2,000 characters.",
       "monthInvalid": "Select a valid payroll month.",
       "daysInvalid": "Enter a valid whole number of days.",
       "numberInvalid": "Enter a valid non-negative amount.",

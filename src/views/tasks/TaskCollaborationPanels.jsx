@@ -31,6 +31,7 @@ import {
 } from '@/actions/tasks'
 import UserAvatar from '@/components/common/UserAvatar'
 import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
+import { TASK_TERMINAL_STATUSES } from '@/libs/taskLifecycle'
 
 const relativeTime = (value, locale) => {
   const seconds = Math.round((new Date(value).getTime() - Date.now()) / 1000)
@@ -268,6 +269,7 @@ const TaskCollaborationPanels = ({
   const showAttachments = showResources && detailPermissions.attachments
   const showComments = showDiscussion && detailPermissions.comments
   const canManageSubtasks = collaborationPermissions.subtasks
+  const subtasksLocked = TASK_TERMINAL_STATUSES.includes(task.status?.value)
   const canManageAttachments = collaborationPermissions.attachments
   const canManageComments = collaborationPermissions.comments
 
@@ -457,7 +459,7 @@ const TaskCollaborationPanels = ({
               />
               <SubtaskRows
                 items={task.subtasks}
-                disabled={!canManageSubtasks || working}
+                disabled={!canManageSubtasks || subtasksLocked || working}
                 onToggle={id => run(() => toggleTaskSubtask(task.id, id, { locale }))}
                 onAddChild={setSubtaskParent}
                 onEdit={(id, title) => run(() => updateTaskSubtask(task.id, id, { title, locale }))}
@@ -469,7 +471,7 @@ const TaskCollaborationPanels = ({
                   {dictionary.collaboration.noSubtasks || 'No sub-tasks yet.'}
                 </Typography>
               )}
-              {canManageSubtasks && (
+              {canManageSubtasks && !subtasksLocked && (
                 <div className='mt-3 flex items-end gap-2'>
                   <CustomTextField
                     className='grow'

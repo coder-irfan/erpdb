@@ -11,7 +11,6 @@ import { i18n } from '@/configs/i18n'
 import { getFinanceExpenseDictionary } from '@/data/dictionaries/financeExpense'
 import { STATUS_GROUPS } from '@/data/systemStatuses'
 import { authorizeAction } from '@/libs/actionAuthorization'
-import { getCompanySetupRecord } from '@/libs/companySetup'
 import { cashAccountCode, postBalancedJournal } from '@/libs/generalLedger'
 import { prisma } from '@/libs/prisma'
 import { serializeData } from '@/libs/serialize'
@@ -38,6 +37,7 @@ const DEFAULT_PAGE_SIZE = 10
 const MAX_PAGE_SIZE = 100
 const RECEIPT_PATH_PATTERN = /^\/uploads\/(?:images|expense-receipts)\/[a-zA-Z0-9._-]+$/
 const APPROVAL_STATUSES = new Set(STATUS_GROUPS.EXPENSE_APPROVAL)
+const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 
 const optionSelect = {
   id: true,
@@ -77,6 +77,9 @@ const expenseSelect = {
   approved_at: true,
   paid_at: true,
   rejection_reason: true,
+  reversal_reason: true,
+  reversal_of_id: true,
+  is_reversal: true,
   project_id: true,
   spent_by_id: true,
   payment_method_id: true,
@@ -98,11 +101,17 @@ const expenseSelect = {
   project: { select: projectSelect },
   spent_by: { select: staffSelect },
   approved_by: { select: staffSelect },
-  processed_by: { select: staffSelect }
+  processed_by: { select: staffSelect },
+  reversal: { select: { id: true, voucher_number: true, reversal_reason: true, expense_date: true } },
+  reversal_of: { select: { id: true, voucher_number: true } }
 }
 
 const normalizeLocale = locale => (i18n.locales.includes(locale) ? locale : i18n.defaultLocale)
 const normalizeId = value => (typeof value === 'string' ? value.trim() : '')
+
+const parseFilterDate = value =>
+  typeof value === 'string' && DATE_ONLY_PATTERN.test(value) ? toUtcDateOnly(value) : null
+
 const iso = value => value?.toISOString() || null
 const numberString = (value, scale = 2) => (value == null ? null : toFiniteNumber(value).toFixed(scale))
 const withFullName = staff => (staff ? { ...staff, full_name: `${staff.first_name} ${staff.last_name}`.trim() } : null)
@@ -150,6 +159,9 @@ const revalidateExpensePages = () => {
   revalidatePath('/[lang]/finance/expenses', 'page')
   revalidatePath('/[lang]/projects', 'page')
 }
+
+const buildExpenseVoucherNumber = () =>
+  `EXP-${String(new Date().getUTCFullYear()).slice(-2).padStart(2, '0')}-${randomUUID().replaceAll('-', '').slice(-8).toUpperCase()}`
 
 const validationPayload = payload => ({
   vendor_payee: payload?.vendor_payee ?? '',
@@ -255,6 +267,16 @@ export const getFinanceExpenses = async (payload = {}) => {
   const projectId = normalizeId(payload.projectId)
   const staffId = normalizeId(payload.staffId)
   const approvalStatus = APPROVAL_STATUSES.has(payload.approvalStatus) ? payload.approvalStatus : ''
+  const startDate = parseFilterDate(payload.startDate)
+  const endDate = parseFilterDate(payload.endDate)
+
+  if (
+    (payload.startDate && !startDate) ||
+    (payload.endDate && !endDate) ||
+    (startDate && endDate && startDate > endDate)
+  ) {
+    return { success: false, code: 'INVALID_DATE_RANGE', error: context.translations.validation.dateRangeInvalid }
+  }
 
   const where = {
     AND: [
@@ -262,11 +284,18 @@ export const getFinanceExpenses = async (payload = {}) => {
       projectId && { project_id: projectId },
       staffId && { spent_by_id: staffId },
       approvalStatus && { approval_status: approvalStatus },
+      (startDate || endDate) && {
+        expense_date: {
+          ...(startDate && { gte: startDate }),
+          ...(endDate && { lte: endDate })
+        }
+      },
       search
         ? {
             OR: [
               { details: { contains: search } },
               { vendor_payee: { contains: search } },
+              { voucher_number: { contains: search } },
               { project: { is: { title: { contains: search } } } },
               { spent_by: { is: { OR: [{ first_name: { contains: search } }, { last_name: { contains: search } }] } } }
             ]
@@ -278,10 +307,14 @@ export const getFinanceExpenses = async (payload = {}) => {
   const now = new Date()
   const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1))
   const nextMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1))
+  const paidWhere = { AND: [...where.AND, { approval_status: 'PAID' }] }
+
+  const currentMonthWhere = {
+    AND: [...where.AND, { approval_status: 'PAID' }, { expense_date: { gte: monthStart, lt: nextMonth } }]
+  }
 
   try {
-    const [setup, totalCount, expenses, total, project, overhead, month] = await Promise.all([
-      getCompanySetupRecord(),
+    const [totalCount, expenses, total, project, overhead, month] = await Promise.all([
       prisma.financeexpense.count({ where }),
       prisma.financeexpense.findMany({
         where,
@@ -290,17 +323,17 @@ export const getFinanceExpenses = async (payload = {}) => {
         skip: (page - 1) * limit,
         take: limit
       }),
-      prisma.financeexpense.aggregate({ where: { approval_status: 'PAID' }, _sum: { amount_base: true } }),
+      prisma.financeexpense.aggregate({ where: paidWhere, _sum: { amount_base: true } }),
       prisma.financeexpense.aggregate({
-        where: { project_id: { not: null }, approval_status: 'PAID' },
+        where: { AND: [...paidWhere.AND, { project_id: { not: null } }] },
         _sum: { amount_base: true }
       }),
       prisma.financeexpense.aggregate({
-        where: { project_id: null, approval_status: 'PAID' },
+        where: { AND: [...paidWhere.AND, { project_id: null }] },
         _sum: { amount_base: true }
       }),
       prisma.financeexpense.aggregate({
-        where: { expense_date: { gte: monthStart, lt: nextMonth }, approval_status: 'PAID' },
+        where: currentMonthWhere,
         _sum: { amount_base: true }
       })
     ])
@@ -413,7 +446,7 @@ export const createFinanceExpense = async (payload = {}) => {
         data: {
           ...prepared.data,
           approval_status: 'PENDING_APPROVAL',
-          voucher_number: `EXP-${new Date().getUTCFullYear()}-${randomUUID().replaceAll('-', '').slice(-8).toUpperCase()}`
+          voucher_number: buildExpenseVoucherNumber()
         },
         select: { id: true, approval_status: true }
       })
@@ -462,12 +495,20 @@ export const updateFinanceExpense = async (id, payload = {}) => {
   try {
     const current = await prisma.financeexpense.findUnique({
       where: { id: expenseId },
-      select: { id: true, approval_status: true, currency: true, exchange_rate: true, sub_total: true, amount_base: true, fx_snapshot_at: true }
+      select: {
+        id: true,
+        approval_status: true,
+        currency: true,
+        exchange_rate: true,
+        sub_total: true,
+        amount_base: true,
+        fx_snapshot_at: true
+      }
     })
 
     if (!current) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
 
-    if (['APPROVED', 'PAID'].includes(current.approval_status)) {
+    if (['APPROVED', 'PAID', 'REVERSED'].includes(current.approval_status)) {
       return { success: false, code: 'EXPENSE_LOCKED', error: context.translations.messages.locked }
     }
 
@@ -479,7 +520,8 @@ export const updateFinanceExpense = async (id, payload = {}) => {
       !prepared.data.exchange_rate.equals(current.exchange_rate) ||
       !prepared.data.sub_total.equals(current.sub_total) ||
       !prepared.data.amount_base.equals(current.amount_base)
-    ) return { success: false, code: 'EXPENSE_LOCKED', error: context.translations.messages.locked }
+    )
+      return { success: false, code: 'EXPENSE_LOCKED', error: context.translations.messages.locked }
 
     await prisma.$transaction([
       prisma.financeexpense.update({
@@ -591,6 +633,8 @@ export const rejectFinanceExpense = async (id, payload = {}) => {
   const expenseId = normalizeId(id)
   const reason = typeof payload.reason === 'string' ? payload.reason.trim().slice(0, 2000) : ''
 
+  if (!reason) return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.required }
+
   try {
     const [expense, staff] = await Promise.all([
       prisma.financeexpense.findUnique({
@@ -614,7 +658,7 @@ export const rejectFinanceExpense = async (id, payload = {}) => {
         where: { id: expense.id },
         data: {
           approval_status: 'REJECTED',
-          rejection_reason: reason || null,
+          rejection_reason: reason,
           approved_by_id: staff?.id || null,
           approved_at: new Date()
         }
@@ -628,7 +672,7 @@ export const rejectFinanceExpense = async (id, payload = {}) => {
             expenseId: expense.id,
             rejectedByStaffId: staff?.id || null,
             rejectedByUserId: context.session.user.id,
-            reason: reason || null
+            reason
           }
         }
       })
@@ -755,42 +799,140 @@ export const reverseFinanceExpense = async (id, payload = {}) => {
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
   const reason = typeof payload.reason === 'string' ? payload.reason.trim().slice(0, 2000) : ''
+  const refundDate = parseFilterDate(payload.refund_date)
+  const paymentMethodId = normalizeId(payload.payment_method_id)
 
   if (!reason) return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.required }
 
-  try {
-    await prisma.$transaction(async transaction => {
-      const expense = await transaction.financeexpense.findUnique({ where: { id: normalizeId(id) }, select: { id: true, voucher_number: true, approval_status: true, project_id: true, vendor_payee: true, details: true, expense_type_id: true, payment_method_id: true, sub_total: true, currency: true, exchange_rate: true, amount_base: true, inventory_movement_id: true } })
+  if (!refundDate || !paymentMethodId || refundDate > toUtcDateOnly(new Date())) {
+    return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.invalidRefund }
+  }
 
-      if (!expense || expense.approval_status !== 'PAID') throw new Error('NOT_REVERSIBLE')
+  try {
+    const reversal = await prisma.$transaction(async transaction => {
+      const expense = await transaction.financeexpense.findUnique({
+        where: { id: normalizeId(id) },
+        select: {
+          id: true,
+          voucher_number: true,
+          approval_status: true,
+          project_id: true,
+          vendor_payee: true,
+          details: true,
+          expense_type_id: true,
+          sub_total: true,
+          currency: true,
+          exchange_rate: true,
+          amount_base: true,
+          inventory_movement_id: true,
+          paid_at: true,
+          reversal: { select: { id: true } }
+        }
+      })
+
+      if (!expense || expense.approval_status !== 'PAID' || expense.reversal) throw new Error('NOT_REVERSIBLE')
       if (expense.inventory_movement_id) throw new Error('INVENTORY_ALLOCATION_LOCKED')
-      const paymentMethod = await transaction.option.findFirst({ where: { id: expense.payment_method_id || undefined, category: 'PAYMENT_METHOD' }, select: { id: true, value: true, label: true } })
+      if (expense.paid_at && refundDate < toUtcDateOnly(expense.paid_at)) throw new Error('INVALID_REFUND_DATE')
+
+      const paymentMethod = await transaction.option.findFirst({
+        where: { id: paymentMethodId, category: 'PAYMENT_METHOD', is_active: true },
+        select: { id: true, value: true, label: true }
+      })
 
       if (!paymentMethod) throw new Error('PAYMENT_METHOD_REQUIRED')
-      const reversal = await transaction.financeexpense.create({ data: { voucher_number: `REV-${expense.voucher_number || expense.id.slice(-8)}`, project_id: expense.project_id, vendor_payee: expense.vendor_payee, approval_status: 'REVERSED', approved_at: new Date(), paid_at: new Date(), expense_date: new Date(), details: `Expense refund: ${reason}`, expense_type_id: expense.expense_type_id, quantity: 1, unit_price: expense.sub_total.negated(), sub_total: expense.sub_total.negated(), currency: expense.currency, exchange_rate: expense.exchange_rate, amount_base: expense.amount_base.negated() }, select: { id: true } })
+      const postedAt = new Date()
+
+      const reversal = await transaction.financeexpense.create({
+        data: {
+          voucher_number: buildExpenseVoucherNumber(),
+          reversal_of_id: expense.id,
+          reversal_reason: reason,
+          is_reversal: true,
+          project_id: expense.project_id,
+          vendor_payee: expense.vendor_payee,
+          approval_status: 'REVERSED',
+          approved_at: postedAt,
+          paid_at: postedAt,
+          payment_method_id: paymentMethod.id,
+          expense_date: refundDate,
+          details: `Expense refund: ${reason}`,
+          expense_type_id: expense.expense_type_id,
+          quantity: 1,
+          unit_price: expense.sub_total.negated(),
+          sub_total: expense.sub_total.negated(),
+          currency: expense.currency,
+          exchange_rate: expense.exchange_rate,
+          amount_base: expense.amount_base.negated()
+        },
+        select: { id: true, voucher_number: true }
+      })
+
+      const originalJournal = await transaction.generalledgerjournal.findFirst({
+        where: { source_type: 'EXPENSE_PAYMENT', source_id: expense.id },
+        select: { id: true },
+        orderBy: { created_at: 'desc' }
+      })
 
       await postBalancedJournal(transaction, {
         sourceType: 'EXPENSE_REFUND',
         sourceId: reversal.id,
         currency: expense.currency,
         exchangeRate: expense.exchange_rate,
-        entryDate: new Date(),
+        entryDate: refundDate,
         description: `Expense refund: ${reason}`,
         postedByUserId: context.session.user.id,
+        reversalOfJournalId: originalJournal?.id || null,
         lines: [
-          { expenseId: reversal.id, accountCode: cashAccountCode(paymentMethod), debitAmount: expense.sub_total, debitBase: expense.amount_base, description: `Expense refund via ${paymentMethod.label}` },
-          { expenseId: reversal.id, accountCode: expense.project_id ? 'EXPENSE-PROJECT' : 'EXPENSE-OVERHEAD', creditAmount: expense.sub_total, creditBase: expense.amount_base, description: `Expense refund: ${reason}` }
+          {
+            expenseId: reversal.id,
+            accountCode: cashAccountCode(paymentMethod),
+            debitAmount: expense.sub_total,
+            debitBase: expense.amount_base,
+            description: `Expense refund via ${paymentMethod.label}`
+          },
+          {
+            expenseId: reversal.id,
+            accountCode: expense.project_id ? 'EXPENSE-PROJECT' : 'EXPENSE-OVERHEAD',
+            creditAmount: expense.sub_total,
+            creditBase: expense.amount_base,
+            description: `Expense refund: ${reason}`
+          }
         ]
       })
-      await transaction.financeexpense.update({ where: { id: expense.id }, data: { approval_status: 'REVERSED', rejection_reason: reason } })
-      await transaction.auditlog.create({ data: { user_id: context.session.user.id, action: 'FINANCE_EXPENSE_REVERSED', module: 'FINANCE', details: { expenseId: expense.id, reversalExpenseId: reversal.id, reason } } })
+      await transaction.financeexpense.update({ where: { id: expense.id }, data: { approval_status: 'REVERSED' } })
+      await transaction.auditlog.create({
+        data: {
+          user_id: context.session.user.id,
+          action: 'FINANCE_EXPENSE_REFUNDED',
+          module: 'FINANCE',
+          details: {
+            expenseId: expense.id,
+            originalVoucherNumber: expense.voucher_number,
+            reversalExpenseId: reversal.id,
+            refundVoucherNumber: reversal.voucher_number,
+            reason,
+            refundDate: refundDate.toISOString(),
+            paymentMethodId: paymentMethod.id,
+            paymentMethod: paymentMethod.label,
+            refundedAmount: expense.sub_total.toFixed(2),
+            currency: expense.currency
+          }
+        }
+      })
+
+      return reversal
     })
+
     revalidateExpensePages()
-    
-return { success: true, message: context.translations.messages.updated }
+
+    return { success: true, data: reversal, message: context.translations.messages.refunded }
   } catch (error) {
     if (error?.message === 'INVENTORY_ALLOCATION_LOCKED') {
       return { success: false, code: 'INVENTORY_ALLOCATION_LOCKED', error: context.translations.messages.locked }
+    }
+
+    if (['INVALID_REFUND_DATE', 'PAYMENT_METHOD_REQUIRED', 'NOT_REVERSIBLE'].includes(error?.message)) {
+      return { success: false, code: error.message, error: context.translations.validation.invalidRefund }
     }
 
     return { success: false, code: 'EXPENSE_REVERSAL_FAILED', error: context.translations.messages.operationFailed }

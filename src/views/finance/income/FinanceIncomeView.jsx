@@ -46,13 +46,25 @@ const EMPTY_OPTIONS = {
   exchangeRate: '65.0000'
 }
 
-const FinanceIncomeView = ({ locale, dictionary, canCreate, canUpdate, canMarkPaid, canReverse, canDelete, canPrint, setup }) => {
+const FinanceIncomeView = ({
+  locale,
+  dictionary,
+  canCreate,
+  canUpdate,
+  canMarkPaid,
+  canReverse,
+  canDelete,
+  canPrint,
+  setup
+}) => {
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const [clientId, setClientId] = useState('')
   const [projectId, setProjectId] = useState('')
   const [typeId, setTypeId] = useState('')
   const [status, setStatus] = useState('')
+  const [startDate, setStartDate] = useState('')
+  const [endDate, setEndDate] = useState('')
   const [page, setPage] = useState(0)
   const [rowsPerPage, setRowsPerPage] = useState(10)
   const [data, setData] = useState(EMPTY_DATA)
@@ -88,13 +100,27 @@ const FinanceIncomeView = ({ locale, dictionary, canCreate, canUpdate, canMarkPa
       projectId,
       typeId,
       status,
+      startDate,
+      endDate,
       locale
     })
 
     if (result.success) setData(result.data)
     else toast.error(result.error || dictionary.messages.loadFailed)
     setLoading(false)
-  }, [clientId, dictionary.messages.loadFailed, locale, page, projectId, rowsPerPage, search, status, typeId])
+  }, [
+    clientId,
+    dictionary.messages.loadFailed,
+    endDate,
+    locale,
+    page,
+    projectId,
+    rowsPerPage,
+    search,
+    startDate,
+    status,
+    typeId
+  ])
 
   const loadOptions = useCallback(async () => {
     const result = await getFinanceIncomeFormOptions({ locale })
@@ -154,7 +180,9 @@ const FinanceIncomeView = ({ locale, dictionary, canCreate, canUpdate, canMarkPa
     setDeleting(false)
   }
 
-  const activeFilters = [searchInput.trim(), clientId, projectId, typeId, status].filter(Boolean).length
+  const activeFilters = [searchInput.trim(), clientId, projectId, typeId, status, startDate, endDate].filter(
+    Boolean
+  ).length
 
   const resetFilters = () => {
     setSearchInput('')
@@ -163,6 +191,8 @@ const FinanceIncomeView = ({ locale, dictionary, canCreate, canUpdate, canMarkPa
     setProjectId('')
     setTypeId('')
     setStatus('')
+    setStartDate('')
+    setEndDate('')
     setPage(0)
   }
 
@@ -256,6 +286,28 @@ const FinanceIncomeView = ({ locale, dictionary, canCreate, canUpdate, canMarkPa
                   </MenuItem>
                 ))}
               </CustomTextField>
+              <CustomTextField
+                type='date'
+                label={dictionary.filters.startDate}
+                value={startDate}
+                onChange={event => {
+                  setStartDate(event.target.value)
+                  setPage(0)
+                }}
+                slotProps={{ inputLabel: { shrink: true } }}
+                className='is-full'
+              />
+              <CustomTextField
+                type='date'
+                label={dictionary.filters.endDate}
+                value={endDate}
+                onChange={event => {
+                  setEndDate(event.target.value)
+                  setPage(0)
+                }}
+                slotProps={{ inputLabel: { shrink: true } }}
+                className='is-full'
+              />
               {activeFilters > 0 && (
                 <Button variant='tonal' color='secondary' onClick={resetFilters}>
                   {dictionary.filters.clear}

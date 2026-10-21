@@ -20,7 +20,7 @@ export const createProjectSchema = customMessages => {
     contract_id: optional(pipe(string(), trim()), ''),
     project_manager_id: optional(pipe(string(), trim()), ''),
     country_id: optional(pipe(string(), trim()), ''),
-    status_id: pipe(string(messages.required), trim(), nonEmpty(messages.required)),
+    status_id: optional(pipe(string(), trim()), ''),
     priority_id: pipe(string(messages.required), trim(), nonEmpty(messages.required)),
     project_area: optional(pipe(string(), trim(), maxLength(191)), ''),
     project_sponsor: optional(pipe(string(), trim(), maxLength(191)), ''),

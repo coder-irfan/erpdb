@@ -11,7 +11,7 @@ import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
-import { deleteTask, getTaskFormOptions, getTasks, updateTaskStatus } from '@/actions/tasks'
+import { deleteTask, getTaskFormOptions, getTasks, reopenTask, updateTaskStatus } from '@/actions/tasks'
 import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
 import TableFiltersPopover from '@/components/table/TableFiltersPopover'
 
@@ -19,6 +19,7 @@ import TaskDetailModal from './TaskDetailModal'
 import TaskFormDrawer from './TaskFormDrawer'
 import TaskHoursDialog from './TaskHoursDialog'
 import TaskKanbanView from './TaskKanbanView'
+import TaskLifecycleDialog from './TaskLifecycleDialog'
 import TaskStatsCards from './TaskStatsCards'
 import TaskTableView from './TaskTableView'
 
@@ -68,6 +69,8 @@ const TasksView = ({
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [deleting, setDeleting] = useState(false)
   const [statusUpdating, setStatusUpdating] = useState(null)
+  const [reopenTarget, setReopenTarget] = useState(null)
+  const [completionOverrideTarget, setCompletionOverrideTarget] = useState(null)
   const [refreshKey, setRefreshKey] = useState(0)
   const scopedProjectId = fixedProjectId || projectId
 
@@ -148,11 +151,17 @@ const TasksView = ({
     setFormOpen(true)
   }
 
-  const changeStatus = async (task, nextStatusId) => {
+  const changeStatus = async (task, nextStatusId, options = {}) => {
     if (task.status_id === nextStatusId) return
     const nextStatus = data.statuses.find(status => status.id === nextStatusId)
 
     if (!nextStatus) return false
+
+    if (nextStatus.value === 'COMPLETED' && task.subtask_summary?.total > task.subtask_summary?.completed && !options.overrideSubtasks) {
+      setCompletionOverrideTarget({ task, nextStatusId })
+
+      return { success: true }
+    }
 
     setStatusUpdating(task.id)
     setData(current => ({
@@ -161,7 +170,11 @@ const TasksView = ({
         item.id === task.id ? { ...item, status_id: nextStatus.id, status: nextStatus } : item
       )
     }))
-    const result = await updateTaskStatus(task.id, nextStatusId, { locale })
+
+    const result = await updateTaskStatus(task.id, nextStatusId, {
+      locale,
+      ...(options.overrideSubtasks ? { override_subtasks: true, override_reason: options.reason } : {})
+    })
 
     if (result.success) {
       toast.success(result.message)
@@ -174,6 +187,22 @@ const TasksView = ({
     setStatusUpdating(null)
 
     return result.success
+  }
+
+  const reopen = async reason => {
+    if (!reopenTarget) return { success: false }
+    setStatusUpdating(reopenTarget.id)
+    const result = await reopenTask(reopenTarget.id, { locale, reason })
+
+    if (result.success) {
+      toast.success(result.message)
+      setReopenTarget(null)
+      await refresh()
+    } else toast.error(result.error || dictionary.messages.operationFailed)
+
+    setStatusUpdating(null)
+
+    return result
   }
 
   const remove = async () => {
@@ -238,7 +267,8 @@ const TasksView = ({
     onEdit: openEdit,
     onLogHours: setHoursTask,
     onDelete: setDeleteTarget,
-    onStatusChange: changeStatus
+    onStatusChange: changeStatus,
+    onReopen: setReopenTarget
   }
 
   return (
@@ -371,13 +401,7 @@ const TasksView = ({
         canUpdate={canUpdate}
         canLogHours={canLogHours}
         canCorrectTimeLogs={canCorrectTimeLogs}
-        statusOptions={
-          canChangeStatus
-            ? canUpdate
-              ? data.statuses
-              : data.statuses.filter(status => ['COMPLETED', 'DONE'].includes(status.value))
-            : []
-        }
+        statusOptions={canChangeStatus ? data.statuses : []}
         statusUpdating={statusUpdating}
         detailPermissions={detailPermissions}
         collaborationPermissions={collaborationPermissions}
@@ -392,6 +416,7 @@ const TasksView = ({
           setHoursTask(task)
         }}
         onStatusChange={changeStatus}
+        onReopen={setReopenTarget}
         onTimeLogChanged={refresh}
       />
       <TaskHoursDialog
@@ -401,6 +426,33 @@ const TasksView = ({
         dictionary={dictionary}
         onClose={() => setHoursTask(null)}
         onSaved={refresh}
+      />
+      <TaskLifecycleDialog
+        open={Boolean(reopenTarget)}
+        task={reopenTarget}
+        mode='reopen'
+        dictionary={dictionary}
+        loading={Boolean(statusUpdating)}
+        onClose={() => setReopenTarget(null)}
+        onConfirm={reopen}
+      />
+      <TaskLifecycleDialog
+        open={Boolean(completionOverrideTarget)}
+        task={completionOverrideTarget?.task}
+        mode='complete'
+        dictionary={dictionary}
+        loading={Boolean(statusUpdating)}
+        onClose={() => setCompletionOverrideTarget(null)}
+        onConfirm={async reason => {
+          const target = completionOverrideTarget
+
+          if (!target) return { success: false }
+          const result = await changeStatus(target.task, target.nextStatusId, { overrideSubtasks: true, reason })
+
+          if (result.success) setCompletionOverrideTarget(null)
+
+          return result
+        }}
       />
       <ConfirmationDeleteModal
         open={Boolean(deleteTarget)}

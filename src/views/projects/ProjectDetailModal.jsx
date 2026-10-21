@@ -24,6 +24,7 @@ import DetailSkeleton from '@/components/dialogs/DetailSkeleton'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import ResponsiveDetailTabs from '@/components/tabs/ResponsiveDetailTabs'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
+import { PROJECT_TERMINAL_STATUSES } from '@/libs/projectLifecycle'
 import { formatDisplayDate } from '@/utils/afghanDate'
 import { formatCurrency, toFiniteNumber } from '@/utils/formatCurrency'
 import { sanitizeRichText } from '@/utils/richText'
@@ -309,6 +310,9 @@ const ProjectDetailModal = ({
   }
 
   const timesheetHours = toFiniteNumber(project?.logged_hours)
+  const estimatedHours = toFiniteNumber(project?.estimated_hours)
+  const hasEstimate = estimatedHours > 0
+  const hoursProgress = hasEstimate ? Math.round((timesheetHours / estimatedHours) * 100) : null
   const profit = project?.financeSummary.netCashProfit || 0
 
   const financeCards = project
@@ -431,10 +435,19 @@ const ProjectDetailModal = ({
                       <Item label={dictionary.fields.actualEndDate} value={formatDisplayDate(project.actual_end_date, locale)} />
                       <Item
                         label={dictionary.fields.estimatedHours}
-                        value={`${formatHours(timesheetHours)} / ${formatHours(project.estimated_hours)}h`}
+                        value={hasEstimate
+                          ? `${formatHours(timesheetHours)} / ${formatHours(project.estimated_hours)}h · ${hoursProgress}%`
+                          : `${formatHours(timesheetHours)}h · ${dictionary.common.noEstimate}`}
                       />
                     </div>
-                    <LinearProgress variant='determinate' value={project.progress} className='mt-5 bs-2 rounded' />
+                    {hasEstimate && (
+                      <LinearProgress
+                        variant='determinate'
+                        value={Math.min(hoursProgress || 0, 100)}
+                        color={hoursProgress > 100 ? 'error' : 'primary'}
+                        className='mt-5 bs-2 rounded'
+                      />
+                    )}
                   </CardContent>
                 </Card>
                 <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm lg:col-span-2'>
@@ -605,29 +618,27 @@ const ProjectDetailModal = ({
                       <div>
                         <Typography variant='h6'>{dictionary.detail.timesheets}</Typography>
                         <Typography color='text.secondary'>
-                          {formatHours(timesheetHours)} / {formatHours(project.estimated_hours)}h
+                          {hasEstimate
+                            ? `${formatHours(timesheetHours)} / ${formatHours(project.estimated_hours)}h`
+                            : `${formatHours(timesheetHours)}h · ${dictionary.common.noEstimate}`}
                         </Typography>
                       </div>
-                      <Chip
-                        variant='tonal'
-                        color='primary'
-                        label={`${Math.min(100, Math.round((timesheetHours / Math.max(toFiniteNumber(project.estimated_hours), 1)) * 100))}%`}
-                      />
+                      {hasEstimate && <Chip variant='tonal' color={hoursProgress > 100 ? 'error' : 'primary'} label={`${hoursProgress}%`} />}
                     </div>
-                    <LinearProgress
-                      variant='determinate'
-                      value={Math.min(
-                        100,
-                        (timesheetHours / Math.max(toFiniteNumber(project.estimated_hours), 1)) * 100
-                      )}
-                      className='mt-4 bs-2 rounded'
-                    />
+                    {hasEstimate && (
+                      <LinearProgress
+                        variant='determinate'
+                        value={Math.min(hoursProgress || 0, 100)}
+                        color={hoursProgress > 100 ? 'error' : 'primary'}
+                        className='mt-4 bs-2 rounded'
+                      />
+                    )}
                   </CardContent>
                 </Card>
                 {project.timesheets.length === 0 ? (
                   <EmptyPanel icon='tabler-clock-off' text={dictionary.detail.noTimesheets} />
                 ) : (
-                  <ProjectTimesheetTable rows={project.timesheets} tasks={project.tasks} dictionary={dictionary} canAttach={canAttachTimesheet} locked={project.status.value === 'COMPLETED'} working={working} onAttach={attachTimesheet} />
+                  <ProjectTimesheetTable rows={project.timesheets} tasks={project.tasks} dictionary={dictionary} canAttach={canAttachTimesheet} locked={PROJECT_TERMINAL_STATUSES.includes(project.status.value)} working={working} onAttach={attachTimesheet} />
                 )}
               </div>
             )}

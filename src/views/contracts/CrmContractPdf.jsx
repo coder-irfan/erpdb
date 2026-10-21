@@ -13,6 +13,13 @@ const DATE_LOCALES = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
 const EMPTY_VALUE = '—'
 const DEFAULT_LETTERHEAD_PATH = '/images/letterhead.png'
 
+const resolveLocalFontUrl = path => {
+  const origin =
+    typeof window !== 'undefined' ? window.location.origin : process.env.NEXT_PUBLIC_APP_URL || process.env.NEXTAUTH_URL || ''
+
+  return origin ? `${origin.replace(/\/$/, '')}${path}` : path
+}
+
 const PAGE_LABELS = { en: 'Page', fa: 'صفحه', ps: 'پاڼه' }
 
 const CONTENT_LABELS = {
@@ -30,8 +37,8 @@ const CONTENT_LABELS = {
 Font.register({
   family: 'Vazirmatn',
   fonts: [
-    { src: 'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Regular.ttf' },
-    { src: 'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Bold.ttf', fontWeight: 700 }
+    { src: resolveLocalFontUrl('/fonts/Vazirmatn-Regular.ttf') },
+    { src: resolveLocalFontUrl('/fonts/Vazirmatn-Bold.ttf'), fontWeight: 700 }
   ]
 })
 
@@ -402,7 +409,7 @@ export default function CrmContractPdf({
 
 export const CrmContractPdfPreview = ({ viewerStyle, onLoad, onError, ...props }) => (
   <PDFViewer
-    title={props.dictionary?.print?.customerAgreement || 'Contract'}
+    title={props.other ? props.dictionary?.print?.officialAgreement || 'Contract' : props.dictionary?.print?.customerAgreement || 'Contract'}
     showToolbar
     onLoad={onLoad}
     onError={onError}

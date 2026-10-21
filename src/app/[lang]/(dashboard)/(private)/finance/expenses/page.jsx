@@ -21,6 +21,7 @@ const ExpensesPage = async props => {
       canApprove={hasAnyPermission(session, ['finance_expense:approve'])}
       canReject={hasAnyPermission(session, ['finance_expense:reject'])}
       canPay={hasAnyPermission(session, ['finance_expense:pay'])}
+      canReverse={hasAnyPermission(session, ['finance_expense:reverse'])}
       canPrint={hasAnyPermission(session, ['finance_expense:print'])}
       canDownloadAttachment={hasAnyPermission(session, ['finance_expense:download_attachment'])}
       setup={serializeData(setup)}

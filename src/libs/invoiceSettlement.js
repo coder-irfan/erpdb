@@ -137,6 +137,16 @@ export const syncInvoiceSettlement = async (transaction, invoiceId) => {
     })
   }
 
+  // Once money has been recorded, an invoice cannot be reopened to UNPAID by
+  // editing, deleting, or reversing its linked income entry. Corrections need
+  // a dedicated accounting reversal rather than a silent lifecycle rollback.
+  if (['PARTIALLY_PAID', 'PAID'].includes(invoice.status.value) && statusValue === 'UNPAID') {
+    throw new InvoiceSettlementError(
+      'INVOICE_STATUS_IMMUTABLE',
+      'A partially paid or paid invoice cannot be reopened to unpaid.'
+    )
+  }
+
   const status = await getSystemOption(transaction, 'INVOICE_STATUS', statusValue)
 
   if (!status) {

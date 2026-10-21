@@ -21,7 +21,8 @@ const STATUS_COLORS = {
   PENDING_APPROVAL: 'warning',
   APPROVED: 'info',
   PAID: 'success',
-  REJECTED: 'error'
+  REJECTED: 'error',
+  REVERSED: 'secondary'
 }
 
 const typeChipProps = option => {
@@ -51,6 +52,7 @@ const FinanceExpenseTable = ({
   canApprove,
   canReject,
   canPay,
+  canReverse,
   canPrint,
   onPageChange,
   onRowsPerPageChange,
@@ -61,6 +63,7 @@ const FinanceExpenseTable = ({
   onApprove,
   onReject,
   onPay,
+  onRefund,
   onAdd
 }) => {
   const { formatCurrency } = useCurrency()
@@ -72,7 +75,7 @@ const FinanceExpenseTable = ({
         { label: dictionary.actions.view, icon: 'tabler-eye', onClick: () => onView(expense) },
         canPrint && { label: dictionary.actions.printVoucher, icon: 'tabler-printer', onClick: () => onPrint(expense) },
         canUpdate &&
-          !['APPROVED', 'PAID'].includes(expense.approval_status) && {
+          ['DRAFT', 'PENDING_APPROVAL', 'REJECTED'].includes(expense.approval_status) && {
             label: dictionary.actions.edit,
             icon: 'tabler-edit',
             onClick: () => onEdit(expense)
@@ -101,8 +104,16 @@ const FinanceExpenseTable = ({
             skipConfirmation: true,
             onClick: () => onPay(expense)
           },
+        canReverse &&
+          expense.approval_status === 'PAID' && {
+            label: dictionary.actions.refund,
+            icon: 'tabler-cash-refund',
+            color: 'warning',
+            skipConfirmation: true,
+            onClick: () => onRefund(expense)
+          },
         canDelete &&
-          !['APPROVED', 'PAID'].includes(expense.approval_status) && {
+          ['PENDING_APPROVAL', 'REJECTED'].includes(expense.approval_status) && {
             label: dictionary.actions.delete,
             icon: 'tabler-trash',
             color: 'error',

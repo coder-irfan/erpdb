@@ -26,6 +26,7 @@ const valuesFor = salary => ({
   off_days: String(salary?.off_days ?? 0),
   bonus_amount: String(salary?.bonus_amount ?? 0),
   loan_deduction: String(salary?.loan_deduction ?? 0),
+  adjustment_reason: '',
   currency: salary?.currency || 'AFN',
   exchange_rate: String(salary?.exchange_rate || '65')
 })
@@ -119,6 +120,14 @@ const FinanceSalaryAdjustmentDrawer = ({ open, salary, baseCurrency, locale, dic
               type: 'number',
               inputProps: { min: 0, step: '0.01' }
             })}
+            <div className='md:col-span-12'>
+              {field('adjustment_reason', dictionary.fields.adjustmentReason, {
+                required: true,
+                multiline: true,
+                minRows: 3,
+                inputProps: { maxLength: 2000 }
+              })}
+            </div>
             <Controller
               name='currency'
               control={control}

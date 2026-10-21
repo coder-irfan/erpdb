@@ -21,6 +21,7 @@ import SearchableSelect from '@/components/ui/SearchableSelect'
 import { createContractSchema } from '@/schemas/contracts'
 import { calculateContractEndDate, formatContractDuration, toDateInputValue } from '@/utils/contractDuration'
 import {
+  DESIGN_TOOL_COLORS,
   DESIGN_TOOL_ICONS,
   DESIGN_TOOLS,
   parseGraphicDesignContractMetadata,
@@ -432,6 +433,7 @@ const GraphicDesignContractDrawer = ({
                     <Icon
                       icon={DESIGN_TOOL_ICONS[item] || 'tabler:palette'}
                       className='me-2 size-5 shrink-0 object-contain'
+                      style={DESIGN_TOOL_COLORS[item] ? { color: DESIGN_TOOL_COLORS[item] } : undefined}
                     />
                     {item}
                   </li>
@@ -445,6 +447,7 @@ const GraphicDesignContractDrawer = ({
                         <Icon
                           icon={DESIGN_TOOL_ICONS[item] || 'tabler:palette'}
                           className='size-4 shrink-0 object-contain'
+                          style={DESIGN_TOOL_COLORS[item] ? { color: DESIGN_TOOL_COLORS[item] } : undefined}
                         />
                       }
                       label={item}

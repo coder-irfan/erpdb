@@ -298,34 +298,6 @@ const InvoiceFormDrawer = ({
 
   const submitDisabled = isSubmitting || (isDirect ? !selectedClientId && !quickAddClient : !selectedClientId)
 
-  const statusField = className => (
-    <Controller
-      name='status_id'
-      control={control}
-      render={({ field: statusField }) => (
-        <CustomTextField
-          {...statusField}
-          select
-          required
-          className={className}
-          disabled={hasPayments}
-          value={statusField.value || defaultStatus(options.statuses)}
-          label={dictionary.fields.status}
-          error={Boolean(errors.status_id)}
-          helperText={errors.status_id?.message}
-        >
-          {options.statuses
-            .filter(status => !['PAID', 'PARTIALLY_PAID'].includes(status.value) || status.id === invoice?.status_id)
-            .map(status => (
-              <MenuItem key={status.id} value={status.id}>
-                {dictionary.statusLabels?.[status.value] || status.label}
-              </MenuItem>
-            ))}
-        </CustomTextField>
-      )}
-    />
-  )
-
   return (
     <FormModal size='4xl' open={open} onClose={isSubmitting ? undefined : onClose}>
       <div className='form-surface-header flex items-start justify-between gap-4 border-be border-divider p-5'>
@@ -369,6 +341,14 @@ const InvoiceFormDrawer = ({
                     options={clientOptions}
                     placeholder={dictionary.direct.searchClient}
                     required={!quickAddClient}
+                    textFieldProps={{
+                      sx: {
+                        '& .MuiInputBase-input': {
+                          direction: 'ltr',
+                          textAlign: 'left'
+                        }
+                      }
+                    }}
                     value={clientField.value || ''}
                     onChange={clientField.onChange}
                     filterOptions={(clientOptions, state) => {
@@ -383,7 +363,7 @@ const InvoiceFormDrawer = ({
                       )
                     }}
                     renderOption={(props, option) => (
-                      <li {...props} key={option.id}>
+                      <li {...props} key={option.id} dir='ltr' className={`${props.className || ''} text-left`}>
                         <Typography variant='body2' className='truncate font-medium'>
                           {[option.company_name, option.contact_person || option.primary_contact_name]
                             .filter(Boolean)
@@ -430,7 +410,7 @@ const InvoiceFormDrawer = ({
                 </div>
               )}
               {showClientDetails && (
-                <div className='rounded-lg border border-divider bg-paper p-4 shadow-sm'>
+                <div className='rounded-lg border border-divider bg-paper p-4 shadow-sm' dir='ltr'>
                   <Typography variant='subtitle2' className='mb-3'>
                     {dictionary.direct.clientDetails}
                   </Typography>
@@ -445,10 +425,10 @@ const InvoiceFormDrawer = ({
                       [dictionary.direct.phone, displayedClient.phone]
                     ].map(([label, value]) => (
                       <div key={label} className='min-is-0'>
-                        <Typography variant='caption' color='text.secondary' className='block'>
+                        <Typography variant='caption' color='text.secondary' className='block text-left'>
                           {label}
                         </Typography>
-                        <Typography variant='body2' className='truncate font-medium' dir='auto'>
+                        <Typography variant='body2' className='bidi-ltr truncate font-medium text-left'>
                           {value || '—'}
                         </Typography>
                       </div>
@@ -489,7 +469,6 @@ const InvoiceFormDrawer = ({
                 )}
               />
               <CustomTextField label={dictionary.fields.client} value={client?.company_name || ''} disabled />
-              {statusField()}
             </div>
           )}
 
@@ -519,7 +498,6 @@ const InvoiceFormDrawer = ({
                 disabled: hasPayments,
                 inputProps: { min: 0, step: '0.0001' }
               })}
-              {statusField()}
             </div>
           )}
 

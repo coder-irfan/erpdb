@@ -1,0 +1,56 @@
+moving to /finance/income and /finance/expense
+see if the logic in both places are fine and accurate and not wrong
+also tellme is RECEIPT NUMBER: RFD-2026-9FED852F and PAYMENT REFERENCE: #XJ99K8 ok, same as expense (since in other places they are short)?
+or should we make them something shorter?
+besides about refund action, is it correct?
+are kpis showing corrrect logic?
+also about expense do we need to add refund?
+
+
+moving to finance/salary
+is the logic there correct?
+can we generate payroll / payslip for current month even if it is not yet reached the end of month?
+all in all its relation and logic is fine?
+what about kpis?
+
+
+moving to finance/loans
+are both tabs correct? their kpis, logics and relations?
+tell me both tabs logics if they are wrong or correct.
+
+fix print view for staff loans.
+currently it shows generic print view
+instead see other pages print view and according to that fix staff loan print too
+to be same ui and logic not different ui.
+
+
+moving to /finance/inventory
+is the logic correct? relations, kpis...?
+what deos Physical Stock Count do?
+
+fix Physical Stock Count popup UI better, currently it is messy and poor ui.
+
+
+moving to /finance/reports
+see if logics are correct, kpis...
+for all currrent tabs.
+are they showing current reports?
+
+
+inside /setup/roles 
+see if logics are both for creating permissions and assigning are fully correct, their logic, relations...
+
+add missing translations for permissions
+currently permissions form has hardocded english for each permissions check so add their pashto and dari translations.
+
+
+are /setup/audit-logs correct?
+in both ui and logic?
+
+/setup/support is correct logic or not?
+
+
+read only:
+another is regarding of Automatically renew this contract toggle button inside many forms for contracts, see if this is currently actually correct and doenst have any wrong logic
+because we need to be sure toggling this is acutally somehting useful and tell me logic of it
+also about adding Status field inside Dialog form, is it good practice or we should not add it inside any forms?

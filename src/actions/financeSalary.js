@@ -187,6 +187,8 @@ const revalidateSalaryPages = () => {
 
 const getMonthRange = getPayrollMonthCalendar
 
+const PAYROLL_STATUS_VALUES = ['DRAFT', 'FINALIZED', 'PAID', 'REVERSED']
+
 const payrollPeriodContractWhere = range => ({
   start_date: { lt: range.end },
   AND: [
@@ -215,6 +217,67 @@ const payrollPeriodStaffWhere = range => ({
 })
 
 const dateKey = date => date.toISOString().slice(0, 10)
+
+const contractEndKey = contract => {
+  const dates = [contract?.end_date, contract?.termination_date].filter(Boolean).map(dateKey)
+
+  return dates.length ? dates.sort()[0] : null
+}
+
+const payrollCurrencyFor = contract => (contract?.salary_currency === 'USD' ? 'USD' : SYSTEM_BASE_CURRENCY)
+
+/**
+ * Assign every payable calendar day to exactly one contract. Where a renewal
+ * overlaps its predecessor, the later-starting contract wins from its start
+ * date onward. This prevents double pay and lets a salary change take effect
+ * on its actual contract date.
+ */
+const buildContractCoverage = ({ staff, contracts, workingDates }) => {
+  const joinKey = dateKey(staff.join_date)
+  const terminationKey = staff.termination_date ? dateKey(staff.termination_date) : null
+  const orderedContracts = [...contracts].sort((left, right) => right.start_date.getTime() - left.start_date.getTime())
+
+  return workingDates.flatMap(date => {
+    const key = dateKey(date)
+
+    if (key < joinKey || (terminationKey && key > terminationKey)) return []
+
+    const contract = orderedContracts.find(candidate => {
+      const startKey = dateKey(candidate.start_date)
+      const endKey = contractEndKey(candidate)
+
+      return key >= startKey && (!endKey || key <= endKey)
+    })
+
+    return contract ? [{ key, date, contract }] : []
+  })
+}
+
+const roundHalfDay = value => Math.round(toFiniteNumber(value) * 2) / 2
+
+const addLeavePortions = ({ leaves, range, coveredDateKeys, excludedDateKeys = new Set() }) => {
+  const portions = new Map()
+
+  for (const leave of leaves) {
+    const leaveDates = new Set()
+
+    addLeaveDates(leaveDates, leave, range)
+    const perDate = leave.duration_type === 'HALF_DAY' ? 0.5 : 1
+
+    for (const key of leaveDates) {
+      if (!coveredDateKeys.has(key) || excludedDateKeys.has(key)) continue
+
+      // A leave request cannot pay or deduct more than one day per date.
+      portions.set(key, Math.min(1, Math.max(portions.get(key) || 0, perDate)))
+
+      // A half-day request represents one half-day even if the stored range
+      // spans multiple dates because of legacy data.
+      if (leave.duration_type === 'HALF_DAY') break
+    }
+  }
+
+  return portions
+}
 
 const addLeaveDates = (target, leave, range) => {
   const start = leave.start_date > range.start ? leave.start_date : range.start
@@ -260,9 +323,7 @@ const calculateSalary = ({
   const earnedSalary = roundMoney(dailyRate * Math.min(totalDays, Math.max(0, workedDays + normalizedUnpaidLeaveDays)))
   const availableForLoan = Math.max(0, subtractMoney(earnedSalary, unpaidLeaveDeduction))
 
-  const appliedLoanDeduction = roundMoney(
-    Math.min(Math.max(0, toFiniteNumber(loanDeduction)), availableForLoan)
-  )
+  const appliedLoanDeduction = roundMoney(Math.min(Math.max(0, toFiniteNumber(loanDeduction)), availableForLoan))
 
   const grossPay = roundMoney(earnedSalary + bonusAmount)
   const totalDeductions = roundMoney(appliedLoanDeduction + unpaidLeaveDeduction)
@@ -311,10 +372,7 @@ const applyPayrollLoanDeductions = async (transaction, salary, userId, execution
     }
   }
 
-  const salaryRate = effectiveAfnExchangeRate(
-    salary.currency,
-    toFiniteNumber(salary.exchange_rate) || 1
-  )
+  const salaryRate = effectiveAfnExchangeRate(salary.currency, toFiniteNumber(salary.exchange_rate) || 1)
 
   const salaryCeiling = Math.max(
     0,
@@ -332,9 +390,7 @@ const applyPayrollLoanDeductions = async (transaction, salary, userId, execution
   const salaryRange = getMonthRange(salary.timesheet_month)
 
   const loans =
-    remainingDeductionBase > 0.005
-      ? await getActiveLoans(transaction, [salary.staff_id], salaryRange.end)
-      : []
+    remainingDeductionBase > 0.005 ? await getActiveLoans(transaction, [salary.staff_id], salaryRange.end) : []
 
   const appliedLoans = []
 
@@ -345,20 +401,12 @@ const applyPayrollLoanDeductions = async (transaction, salary, userId, execution
     const loanRemaining = toFiniteNumber(loan.remaining_balance)
     const scheduledInstallment = Math.min(toFiniteNumber(loan.monthly_deduction), loanRemaining)
 
-    const installmentBase = convertToBaseCurrency(
-      scheduledInstallment,
-      loan.currency,
-      loanRate,
-      SYSTEM_BASE_CURRENCY
-    )
+    const installmentBase = convertToBaseCurrency(scheduledInstallment, loan.currency, loanRate, SYSTEM_BASE_CURRENCY)
 
     const appliedBase = Math.min(remainingDeductionBase, installmentBase)
 
     const appliedLoanCurrency = roundMoney(
-      Math.min(
-        scheduledInstallment,
-        fromBaseCurrency(appliedBase, loan.currency, loanRate, SYSTEM_BASE_CURRENCY)
-      )
+      Math.min(scheduledInstallment, fromBaseCurrency(appliedBase, loan.currency, loanRate, SYSTEM_BASE_CURRENCY))
     )
 
     if (appliedLoanCurrency <= 0) continue
@@ -404,10 +452,7 @@ const applyPayrollLoanDeductions = async (transaction, salary, userId, execution
   const appliedDeductionBase = Math.max(0, subtractMoney(requestedDeductionBase, remainingDeductionBase))
 
   const appliedDeduction = roundMoney(
-    Math.min(
-      salaryCeiling,
-      fromBaseCurrency(appliedDeductionBase, salary.currency, salaryRate, SYSTEM_BASE_CURRENCY)
-    )
+    Math.min(salaryCeiling, fromBaseCurrency(appliedDeductionBase, salary.currency, salaryRate, SYSTEM_BASE_CURRENCY))
   )
 
   return { appliedDeduction, appliedLoans }
@@ -419,8 +464,25 @@ const adjustmentPayload = payload => ({
   bonus_amount: String(payload?.bonus_amount ?? '0'),
   loan_deduction: String(payload?.loan_deduction ?? '0'),
   timesheet_summary: payload?.timesheet_summary,
+  adjustment_reason: payload?.adjustment_reason ?? '',
   currency: payload?.currency ?? 'AFN',
   exchange_rate: String(payload?.exchange_rate ?? '65')
+})
+
+const salaryAuditSnapshot = salary => ({
+  workedDays: moneyString(salary.worked_days, 1),
+  offDays: moneyString(salary.off_days, 1),
+  baseSalary: moneyString(salary.base_salary),
+  dailyRate: moneyString(salary.base_daily_rate),
+  earnedSalary: moneyString(salary.earned_salary),
+  bonusAmount: moneyString(salary.bonus_amount),
+  loanDeduction: moneyString(salary.loan_deduction),
+  unpaidLeaveDays: moneyString(salary.unpaid_leave_days, 1),
+  unpaidLeaveDeduction: moneyString(salary.unpaid_leave_deduction),
+  payableAmount: moneyString(salary.payable_amount),
+  currency: salary.currency,
+  exchangeRate: moneyString(salary.exchange_rate, 4),
+  amountBase: moneyString(salary.amount_base)
 })
 
 const getPreparedAdjustment = async (salary, values, translations) => {
@@ -497,7 +559,7 @@ export const getFinanceSalaries = async (payload = {}) => {
   const page = Math.max(1, Number.parseInt(payload.page, 10) || 1)
   const limit = Math.min(MAX_PAGE_SIZE, Math.max(1, Number.parseInt(payload.limit, 10) || DEFAULT_PAGE_SIZE))
   const search = typeof payload.search === 'string' ? payload.search.trim() : ''
-  const status = ['DRAFT', 'FINALIZED', 'PAID'].includes(payload.status) ? payload.status : ''
+  const status = PAYROLL_STATUS_VALUES.includes(payload.status) ? payload.status : ''
 
   const where = {
     timesheet_month: month,
@@ -519,7 +581,7 @@ export const getFinanceSalaries = async (payload = {}) => {
     const range = getMonthRange(month)
     const currentDate = getDateKeyInTimeZone('Asia/Kabul')
 
-    const [setup, totalCount, salaries, summaryRows, holidays, payableContracts] = await Promise.all([
+    const [setup, totalCount, salaries, summaryRows, periodRows, holidays, payableContracts] = await Promise.all([
       getCompanySetupRecord(),
       prisma.financesalary.count({ where }),
       prisma.financesalary.findMany({
@@ -530,7 +592,7 @@ export const getFinanceSalaries = async (payload = {}) => {
         take: limit
       }),
       prisma.financesalary.findMany({
-        where: { timesheet_month: month },
+        where,
         select: {
           staff_id: true,
           status: true,
@@ -539,6 +601,10 @@ export const getFinanceSalaries = async (payload = {}) => {
           currency: true,
           exchange_rate: true
         }
+      }),
+      prisma.financesalary.findMany({
+        where: { timesheet_month: month },
+        select: { staff_id: true, status: true }
       }),
       prisma.companyholiday.findMany({
         where: { is_active: true, date: { gte: range.start, lt: range.end } },
@@ -561,14 +627,20 @@ export const getFinanceSalaries = async (payload = {}) => {
         const baseAmount = toFiniteNumber(row.amount_base)
         const loanBase = convertToBaseCurrency(row.loan_deduction, row.currency, row.exchange_rate, baseCurrency)
 
+        if (row.status === 'REVERSED') {
+          totals.reversed += baseAmount
+
+          return totals
+        }
+
         totals.total += baseAmount
         totals.loanDeductions += loanBase
         if (row.status === 'PAID') totals.paid += baseAmount
-        else totals.pending += baseAmount
+        else if (['DRAFT', 'FINALIZED'].includes(row.status)) totals.pending += baseAmount
 
         return totals
       },
-      { total: 0, paid: 0, pending: 0, loanDeductions: 0 }
+      { total: 0, paid: 0, pending: 0, reversed: 0, loanDeductions: 0 }
     )
 
     Object.keys(summary).forEach(key => {
@@ -583,16 +655,15 @@ export const getFinanceSalaries = async (payload = {}) => {
           contract_payable: payableStaffIds.has(salary.staff_id)
         })),
         totalCount,
-        payoutCount: summaryRows.length,
-        payableCount: summaryRows.filter(row => row.status === 'FINALIZED' && payableStaffIds.has(row.staff_id)).length,
-        blockedPaymentCount: summaryRows.filter(
-          row => row.status === 'FINALIZED' && !payableStaffIds.has(row.staff_id)
-        ).length,
-        hasGeneratedPayroll: summaryRows.length > 0,
-        hasDraftPayroll: summaryRows.some(row => row.status === PAYROLL_EDITABLE_STATUS),
-        allSalariesFinalized: summaryRows.length > 0 && summaryRows.every(row => row.status === 'FINALIZED'),
+        payoutCount: periodRows.length,
+        payableCount: periodRows.filter(row => row.status === 'FINALIZED' && payableStaffIds.has(row.staff_id)).length,
+        blockedPaymentCount: periodRows.filter(row => row.status === 'FINALIZED' && !payableStaffIds.has(row.staff_id))
+          .length,
+        hasGeneratedPayroll: periodRows.length > 0,
+        hasDraftPayroll: periodRows.some(row => row.status === PAYROLL_EDITABLE_STATUS),
+        allSalariesFinalized: periodRows.length > 0 && periodRows.every(row => row.status === 'FINALIZED'),
         isPayrollFinalized:
-          summaryRows.length > 0 && summaryRows.every(row => PAYROLL_LOCKED_STATUSES.includes(row.status)),
+          periodRows.length > 0 && periodRows.every(row => PAYROLL_LOCKED_STATUSES.includes(row.status)),
         page,
         baseCurrency: SYSTEM_BASE_CURRENCY,
         summary,
@@ -627,7 +698,11 @@ export const getFinanceSalaryOptions = async (payload = {}) => {
         take: 500
       }),
       getCompanySetupRecord(),
-      prisma.option.findMany({ where: { category: 'PAYMENT_METHOD', is_active: true }, select: { id: true, label: true, is_default: true }, orderBy: [{ sort_order: 'asc' }, { label: 'asc' }] })
+      prisma.option.findMany({
+        where: { category: 'PAYMENT_METHOD', is_active: true },
+        select: { id: true, label: true, is_default: true },
+        orderBy: [{ sort_order: 'asc' }, { label: 'asc' }]
+      })
     ])
 
     return {
@@ -750,12 +825,21 @@ export const generateMonthlyPayroll = async (month, payload = {}) => {
         where: { is_active: true, date: { gte: range.start, lt: range.end } },
         select: { date: true }
       }),
-      getCompanySetupRecord()
-      ,
+      getCompanySetupRecord(),
       prisma.hrmstaffcontract.findMany({
         where: payrollPeriodContractWhere(range),
-        select: { staff_id: true, start_date: true, end_date: true, base_salary: true, salary_currency: true, salary_exchange_rate: true },
-        orderBy: { start_date: 'desc' }
+        select: {
+          id: true,
+          staff_id: true,
+          contract_number: true,
+          start_date: true,
+          end_date: true,
+          termination_date: true,
+          base_salary: true,
+          salary_currency: true,
+          salary_exchange_rate: true
+        },
+        orderBy: [{ start_date: 'desc' }, { created_at: 'desc' }]
       })
     ])
 
@@ -822,88 +906,117 @@ export const generateMonthlyPayroll = async (month, payload = {}) => {
       let count = 0
 
       for (const staff of eligible) {
-        const contractSnapshot = contractSnapshots.find(contract => contract.staff_id === staff.id)
-        const salaryAmount = toFiniteNumber(contractSnapshot?.base_salary ?? staff.salary)
-        const currency = contractSnapshot?.salary_currency || staff.salary_currency || SYSTEM_BASE_CURRENCY
-
-        const exchangeRate =
-          toFiniteNumber(contractSnapshot?.salary_exchange_rate ?? staff.salary_exchange_rate) ||
-          toFiniteNumber(setup.usd_afn_exchange_rate) ||
-          65
-
         const staffAttendance = attendance.get(staff.id) || {
           presentDates: new Set(),
           hours: 0
         }
 
-        const joinKey = dateKey(staff.join_date)
-        const terminationKey = staff.termination_date ? dateKey(staff.termination_date) : null
-
-        const eligibleWorkingDates = workingDates.filter(date => {
-          const key = dateKey(date)
-
-          return key >= joinKey && (!terminationKey || key <= terminationKey)
+        const coverage = buildContractCoverage({
+          staff,
+          contracts: contractSnapshots.filter(contract => contract.staff_id === staff.id),
+          workingDates
         })
 
-        const recordedPresentDates = new Set(
-          [...staffAttendance.presentDates].filter(
-            key => workingDateKeys.has(key) && key >= joinKey && (!terminationKey || key <= terminationKey)
+        // A staff member may have a contract which intersects a month but no
+        // payable working date in it. Do not create a zero-value payroll row.
+        if (!coverage.length) continue
+
+        const latestCoverage = coverage[coverage.length - 1]
+        const currency = payrollCurrencyFor(latestCoverage.contract)
+
+        const exchangeRate =
+          currency === 'USD'
+            ? toFiniteNumber(latestCoverage.contract.salary_exchange_rate) || toFiniteNumber(setup.usd_afn_exchange_rate) || 65
+            : 1
+
+        const coveredDateKeys = new Set(coverage.map(item => item.key))
+        const coverageByDate = new Map(coverage.map(item => [item.key, item]))
+        const contractSegments = new Map()
+
+        for (const item of coverage) {
+          const contractCurrency = payrollCurrencyFor(item.contract)
+
+          const contractExchangeRate =
+            contractCurrency === 'USD'
+              ? toFiniteNumber(item.contract.salary_exchange_rate) || toFiniteNumber(setup.usd_afn_exchange_rate) || 65
+              : 1
+
+          const nativeDailyRate = toFiniteNumber(item.contract.base_salary) / workingDates.length
+
+          const payrollDailyRate = convertCurrency(
+            nativeDailyRate,
+            contractCurrency,
+            contractExchangeRate,
+            currency,
+            exchangeRate,
+            SYSTEM_BASE_CURRENCY
           )
+
+          const segment = contractSegments.get(item.contract.id) || {
+            contractId: item.contract.id,
+            contractNumber: item.contract.contract_number,
+            startDate: dateKey(item.contract.start_date),
+            endDate: contractEndKey(item.contract),
+            days: 0,
+            nativeSalary: toFiniteNumber(item.contract.base_salary),
+            nativeCurrency: contractCurrency,
+            nativeExchangeRate: contractExchangeRate,
+            nativeDailyRate,
+            payrollDailyRate
+          }
+
+          segment.days += 1
+          contractSegments.set(item.contract.id, segment)
+          coverageByDate.set(item.key, { ...item, payrollDailyRate })
+        }
+
+        const recordedPresentDates = new Set(
+          [...staffAttendance.presentDates].filter(key => workingDateKeys.has(key) && coveredDateKeys.has(key))
         )
 
-        const paidHolidayDates = new Set(
-          [...holidayDateKeys].filter(key => key >= joinKey && (!terminationKey || key <= terminationKey))
-        )
+        const paidHolidayDates = new Set([...holidayDateKeys].filter(key => coveredDateKeys.has(key)))
 
         const presentPayableDates = new Set([...recordedPresentDates, ...paidHolidayDates])
 
-        let paidLeaveDays = 0
+        const paidLeavePortions = addLeavePortions({
+          leaves: paidLeavesByStaff.get(staff.id) || [],
+          range,
+          coveredDateKeys,
+          excludedDateKeys: presentPayableDates
+        })
 
-        for (const leave of paidLeavesByStaff.get(staff.id) || []) {
-          const leaveDates = new Set()
+        const unpaidLeavePortions = addLeavePortions({
+          leaves: unpaidLeavesByStaff.get(staff.id) || [],
+          range,
+          coveredDateKeys,
+          excludedDateKeys: presentPayableDates
+        })
 
-          addLeaveDates(leaveDates, leave, range)
-
-          const availableLeaveDates = [...leaveDates].filter(
-            key =>
-              workingDateKeys.has(key) &&
-              key >= joinKey &&
-              (!terminationKey || key <= terminationKey) &&
-              !presentPayableDates.has(key)
+        const amountForPortions = portions =>
+          roundMoney(
+            [...portions.entries()].reduce(
+              (total, [key, portion]) => total + toFiniteNumber(coverageByDate.get(key)?.payrollDailyRate) * portion,
+              0
+            )
           )
 
-          paidLeaveDays +=
-            leave.duration_type === 'HALF_DAY' ? Math.min(0.5, availableLeaveDates.length) : availableLeaveDates.length
-        }
-
-        paidLeaveDays = Math.round(paidLeaveDays * 2) / 2
-
-        let unpaidLeaveDays = 0
-
-        for (const leave of unpaidLeavesByStaff.get(staff.id) || []) {
-          const leaveDates = new Set()
-
-          addLeaveDates(leaveDates, leave, range)
-
-          const eligibleLeaveDates = [...leaveDates].filter(
-            key =>
-              workingDateKeys.has(key) &&
-              key >= joinKey &&
-              (!terminationKey || key <= terminationKey)
+        const amountForFullDates = dates =>
+          roundMoney(
+            [...dates].reduce((total, key) => total + toFiniteNumber(coverageByDate.get(key)?.payrollDailyRate), 0)
           )
 
-          unpaidLeaveDays +=
-            leave.duration_type === 'HALF_DAY' ? Math.min(0.5, eligibleLeaveDates.length) : eligibleLeaveDates.length
-        }
+        const paidLeaveDays = roundHalfDay([...paidLeavePortions.values()].reduce((total, value) => total + value, 0))
+        const unpaidLeaveDays = roundHalfDay([...unpaidLeavePortions.values()].reduce((total, value) => total + value, 0))
+        const payableDays = roundHalfDay(presentPayableDates.size + paidLeaveDays)
+        const absentDays = Math.max(0, roundHalfDay(coverage.length - payableDays))
+        const coverageSalary = amountForFullDates(coveredDateKeys)
+        const averageDailyRate = coverage.length ? coverageSalary / coverage.length : 0
+        const payableEarnings = roundMoney(amountForFullDates(presentPayableDates) + amountForPortions(paidLeavePortions))
+        const unpaidLeaveDeduction = amountForPortions(unpaidLeavePortions)
 
-        unpaidLeaveDays = Math.round(unpaidLeaveDays * 2) / 2
-
-        const payableDays = Math.min(eligibleWorkingDates.length, presentPayableDates.size + paidLeaveDays)
-
-        const absentDays = Math.max(0, eligibleWorkingDates.length - payableDays)
-        const dailyRate = workingDates.length > 0 ? salaryAmount / workingDates.length : 0
-        const unpaidLeaveDeduction = roundMoney(dailyRate * unpaidLeaveDays)
-        const maximumGross = roundMoney(dailyRate * Math.min(workingDates.length, payableDays + unpaidLeaveDays))
+        // Keep the gross earning and unpaid-leave deduction separate on the
+        // payslip while preserving the exact net pay for every contract day.
+        const earnedSalary = roundMoney(payableEarnings + unpaidLeaveDeduction)
 
         const scheduledLoanDeduction = (loansByStaff.get(staff.id) || []).reduce((total, loan) => {
           const loanAmount = Math.min(toFiniteNumber(loan.monthly_deduction), toFiniteNumber(loan.remaining_balance))
@@ -914,49 +1027,43 @@ export const generateMonthlyPayroll = async (month, payload = {}) => {
           )
         }, 0)
 
-        const loanDeduction = Math.min(scheduledLoanDeduction, Math.max(0, maximumGross - unpaidLeaveDeduction))
-
-        const calculation = calculateSalary({
-          baseSalary: salaryAmount,
-          totalDays: workingDates.length,
-          workedDays: payableDays,
-          unpaidLeaveDays,
-          contractSalarySource: contractSnapshot ? 'CONTRACT' : 'STAFF_LEGACY',
-          bonusAmount: 0,
-          loanDeduction,
-          currency,
-          exchangeRate,
-          baseCurrency: SYSTEM_BASE_CURRENCY
-        })
+        const loanDeduction = roundMoney(Math.min(scheduledLoanDeduction, Math.max(0, payableEarnings)))
+        const payableAmount = Math.max(0, roundMoney(earnedSalary - unpaidLeaveDeduction - loanDeduction))
+        const amountBase = convertToBaseCurrency(payableAmount, currency, exchangeRate, SYSTEM_BASE_CURRENCY)
 
         const timesheetSummary = JSON.stringify({
-          workingDays: workingDates.length,
+          workingDays: coverage.length,
           payableDays,
           absentDays,
           paidLeaveDays,
           unpaidLeaveDays,
-          loggedHours: Number(staffAttendance.hours.toFixed(2))
+          loggedHours: Number(staffAttendance.hours.toFixed(2)),
+          contractSegments: [...contractSegments.values()].map(segment => ({
+            ...segment,
+            payrollDailyRate: roundMoney(segment.payrollDailyRate),
+            nativeDailyRate: roundMoney(segment.nativeDailyRate)
+          }))
         })
 
         await transaction.financesalary.create({
           data: {
             staff_id: staff.id,
             timesheet_month: validation.output.month,
-            total_month_days: workingDates.length,
+            total_month_days: coverage.length,
             worked_days: new Prisma.Decimal(payableDays),
             off_days: new Prisma.Decimal(absentDays),
-            base_salary: new Prisma.Decimal(salaryAmount),
-            base_daily_rate: new Prisma.Decimal(calculation.dailyRate),
-            earned_salary: new Prisma.Decimal(calculation.earnedSalary),
+            base_salary: new Prisma.Decimal(coverageSalary),
+            base_daily_rate: new Prisma.Decimal(averageDailyRate),
+            earned_salary: new Prisma.Decimal(earnedSalary),
             bonus_amount: new Prisma.Decimal(0),
-            loan_deduction: new Prisma.Decimal(calculation.loanDeduction),
-            unpaid_leave_days: new Prisma.Decimal(calculation.unpaidLeaveDays),
-            unpaid_leave_deduction: new Prisma.Decimal(calculation.unpaidLeaveDeduction),
-            payable_amount: new Prisma.Decimal(calculation.payableAmount),
+            loan_deduction: new Prisma.Decimal(loanDeduction),
+            unpaid_leave_days: new Prisma.Decimal(unpaidLeaveDays),
+            unpaid_leave_deduction: new Prisma.Decimal(unpaidLeaveDeduction),
+            payable_amount: new Prisma.Decimal(payableAmount),
             exchange_rate: new Prisma.Decimal(exchangeRate),
             fx_snapshot_at: generationTimestamp,
-            loan_status: calculation.loanDeduction > 0 ? 'PENDING' : 'NOT_APPLICABLE',
-            amount_base: new Prisma.Decimal(calculation.amountBase),
+            loan_status: loanDeduction > 0 ? 'PENDING' : 'NOT_APPLICABLE',
+            amount_base: new Prisma.Decimal(amountBase),
             currency,
             status: 'DRAFT',
             timesheet_summary: timesheetSummary
@@ -1098,10 +1205,22 @@ export const updateFinanceSalary = async (id, payload = {}) => {
       select: {
         id: true,
         status: true,
+        staff_id: true,
+        timesheet_month: true,
         total_month_days: true,
+        worked_days: true,
+        off_days: true,
         base_salary: true,
+        base_daily_rate: true,
+        earned_salary: true,
+        bonus_amount: true,
+        loan_deduction: true,
+        unpaid_leave_days: true,
+        unpaid_leave_deduction: true,
+        payable_amount: true,
         currency: true,
         exchange_rate: true,
+        amount_base: true,
         timesheet_summary: true
       }
     })
@@ -1133,7 +1252,14 @@ export const updateFinanceSalary = async (id, payload = {}) => {
             user_id: context.session.user.id,
             action: 'FINANCE_SALARY_UPDATED',
             module: 'FINANCE',
-            details: { salaryId: salary.id, staffId: salary.staff_id, timesheetMonth: salary.timesheet_month }
+            details: {
+              salaryId: salary.id,
+              staffId: salary.staff_id,
+              timesheetMonth: salary.timesheet_month,
+              adjustmentReason: validation.output.adjustment_reason,
+              previousValues: salaryAuditSnapshot(current),
+              newValues: salaryAuditSnapshot(salary)
+            }
           }
         })
 
@@ -1257,7 +1383,17 @@ const ensurePayrollExpenseType = transaction =>
 
 const settleSalaryPayment = async (
   transaction,
-  { salary, processor, context, executionTimestamp, currentDate, expenseTypeId, paymentMethodId, paymentMethod, contractVerified = false }
+  {
+    salary,
+    processor,
+    context,
+    executionTimestamp,
+    currentDate,
+    expenseTypeId,
+    paymentMethodId,
+    paymentMethod,
+    contractVerified = false
+  }
 ) => {
   const earlyExecution = isEarlyPayrollExecution(salary.timesheet_month, currentDate)
 
@@ -1275,12 +1411,7 @@ const settleSalaryPayment = async (
     if (!payableContract) return { error: 'CONTRACT_PAYROLL_FROZEN', salary }
   }
 
-  const settlement = await applyPayrollLoanDeductions(
-    transaction,
-    salary,
-    context.session.user.id,
-    executionTimestamp
-  )
+  const settlement = await applyPayrollLoanDeductions(transaction, salary, context.session.user.id, executionTimestamp)
 
   const appliedDeduction = settlement.appliedDeduction
 
@@ -1305,7 +1436,7 @@ const settleSalaryPayment = async (
 
   const expense = await transaction.financeexpense.create({
     data: {
-      voucher_number: `EXP-${executionTimestamp.getUTCFullYear()}-${salary.id.slice(-8).toUpperCase()}`,
+      voucher_number: `EXP-${String(executionTimestamp.getUTCFullYear()).slice(-2).padStart(2, '0')}-${salary.id.slice(-8).toUpperCase()}`,
       payroll_salary_id: salary.id,
       spent_by_id: processor?.id || null,
       approved_by_id: processor?.id || null,
@@ -1338,8 +1469,20 @@ const settleSalaryPayment = async (
     description: `Payroll disbursement for ${fullName(salary.staff)}`,
     postedByUserId: context.session.user.id,
     lines: [
-      { expenseId: expense.id, accountCode: 'EXPENSE-OVERHEAD', debitAmount: afnPayout, debitBase: afnPayout, description: `Payroll disbursement for ${fullName(salary.staff)}` },
-      { expenseId: expense.id, accountCode: cashAccountCode(paymentMethod), creditAmount: afnPayout, creditBase: afnPayout, description: `Payroll paid via ${paymentMethod?.label || 'payment method'}` }
+      {
+        expenseId: expense.id,
+        accountCode: 'EXPENSE-OVERHEAD',
+        debitAmount: afnPayout,
+        debitBase: afnPayout,
+        description: `Payroll disbursement for ${fullName(salary.staff)}`
+      },
+      {
+        expenseId: expense.id,
+        accountCode: cashAccountCode(paymentMethod),
+        creditAmount: afnPayout,
+        creditBase: afnPayout,
+        description: `Payroll paid via ${paymentMethod?.label || 'payment method'}`
+      }
     ]
   })
 
@@ -1377,15 +1520,20 @@ export const markSalaryPaid = async (salaryId, payload = {}) => {
   const id = normalizeId(salaryId)
   const paymentMethodId = normalizeId(payload.payment_method_id)
 
-  if (!paymentMethodId) return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.invalidRelation }
+  if (!paymentMethodId)
+    return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.invalidRelation }
 
   try {
     const [processor, paymentMethod] = await Promise.all([
       prisma.hrmstaff.findUnique({ where: { user_id: context.session.user.id }, select: { id: true } }),
-      prisma.option.findFirst({ where: { id: paymentMethodId, category: 'PAYMENT_METHOD', is_active: true }, select: { id: true, label: true, value: true } })
+      prisma.option.findFirst({
+        where: { id: paymentMethodId, category: 'PAYMENT_METHOD', is_active: true },
+        select: { id: true, label: true, value: true }
+      })
     ])
 
-    if (!paymentMethod) return { success: false, code: 'INVALID_RELATION', error: context.translations.validation.invalidRelation }
+    if (!paymentMethod)
+      return { success: false, code: 'INVALID_RELATION', error: context.translations.validation.invalidRelation }
 
     const result = await prisma.$transaction(
       async transaction => {
@@ -1406,8 +1554,7 @@ export const markSalaryPaid = async (salaryId, payload = {}) => {
           context,
           executionTimestamp,
           currentDate,
-          expenseTypeId: expenseType.id
-          ,
+          expenseTypeId: expenseType.id,
           paymentMethodId: paymentMethod.id,
           paymentMethod
         })
@@ -1456,15 +1603,20 @@ export const markAllSalariesPaid = async (month, payload = {}) => {
   if (isActiveOrFuturePayrollMonth(validation.output.month)) return activePayrollPeriodError(context.translations)
   const paymentMethodId = normalizeId(payload.payment_method_id)
 
-  if (!paymentMethodId) return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.invalidRelation }
+  if (!paymentMethodId)
+    return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.invalidRelation }
 
   try {
     const [processor, paymentMethod] = await Promise.all([
       prisma.hrmstaff.findUnique({ where: { user_id: context.session.user.id }, select: { id: true } }),
-      prisma.option.findFirst({ where: { id: paymentMethodId, category: 'PAYMENT_METHOD', is_active: true }, select: { id: true, label: true, value: true } })
+      prisma.option.findFirst({
+        where: { id: paymentMethodId, category: 'PAYMENT_METHOD', is_active: true },
+        select: { id: true, label: true, value: true }
+      })
     ])
 
-    if (!paymentMethod) return { success: false, code: 'INVALID_RELATION', error: context.translations.validation.invalidRelation }
+    if (!paymentMethod)
+      return { success: false, code: 'INVALID_RELATION', error: context.translations.validation.invalidRelation }
 
     const result = await prisma.$transaction(
       async transaction => {
@@ -1594,9 +1746,27 @@ export const reverseSalaryPayment = async (salaryId, payload = {}) => {
 
       if (!salary || salary.status !== 'PAID') throw new Error('NOT_REVERSIBLE')
 
+      const originalExpense = await transaction.financeexpense.findUnique({
+        where: { payroll_salary_id: salary.id },
+        select: { id: true }
+      })
+
+      // A paid salary must always have its original payroll expense. Refuse a
+      // partial reversal rather than creating an unlinked accounting record.
+      if (!originalExpense) throw new Error('PAYROLL_EXPENSE_NOT_FOUND')
+
       const repayments = await transaction.loanrepayment.findMany({
         where: { source: 'SALARY_DEDUCTION', reference_id: salary.id },
-        select: { id: true, loan_id: true, amount: true, currency: true, exchange_rate: true, amount_base: true, payment_method_id: true, loan: { select: { status: { select: { value: true } } } } }
+        select: {
+          id: true,
+          loan_id: true,
+          amount: true,
+          currency: true,
+          exchange_rate: true,
+          amount_base: true,
+          payment_method_id: true,
+          loan: { select: { status: { select: { value: true } } } }
+        }
       })
 
       const activeLoanStatus = repayments.length
@@ -1655,10 +1825,13 @@ export const reverseSalaryPayment = async (salaryId, payload = {}) => {
       const reversalExpense = await transaction.financeexpense.create({
         data: {
           voucher_number: `REV-SAL-${salary.id.slice(-8).toUpperCase()}`,
+          reversal_of_id: originalExpense.id,
           vendor_payee: fullName(salary.staff),
           approval_status: 'PAID',
           approved_at: new Date(),
           paid_at: new Date(),
+          reversal_reason: reason,
+          is_reversal: true,
           expense_date: new Date(),
           details: `Salary reversal for ${salary.timesheet_month}: ${reason}`,
           expense_type_id: (await ensurePayrollExpenseType(transaction)).id,
@@ -1672,8 +1845,16 @@ export const reverseSalaryPayment = async (salaryId, payload = {}) => {
         select: { id: true }
       })
 
-      const paymentMethod = await transaction.option.findFirst({ where: { id: salary.payment_method_id || undefined, category: 'PAYMENT_METHOD' }, select: { id: true, label: true, value: true } })
-      const originalJournal = await transaction.generalledgerjournal.findFirst({ where: { source_type: 'PAYROLL_DISBURSEMENT', source_id: salary.id }, select: { id: true }, orderBy: { created_at: 'desc' } })
+      const paymentMethod = await transaction.option.findFirst({
+        where: { id: salary.payment_method_id || undefined, category: 'PAYMENT_METHOD' },
+        select: { id: true, label: true, value: true }
+      })
+
+      const originalJournal = await transaction.generalledgerjournal.findFirst({
+        where: { source_type: 'PAYROLL_DISBURSEMENT', source_id: salary.id },
+        select: { id: true },
+        orderBy: { created_at: 'desc' }
+      })
 
       if (!paymentMethod) throw new Error('PAYMENT_METHOD_REQUIRED')
       await postBalancedJournal(transaction, {
@@ -1689,13 +1870,40 @@ export const reverseSalaryPayment = async (salaryId, payload = {}) => {
         postedByUserId: context.session.user.id,
         reversalOfJournalId: originalJournal?.id || null,
         lines: [
-          { expenseId: reversalExpense.id, accountCode: cashAccountCode(paymentMethod), debitAmount: salary.amount_base, debitBase: salary.amount_base, description: `Salary refund via ${paymentMethod.label}` },
-          { expenseId: reversalExpense.id, accountCode: PAYROLL_LEDGER_ACCOUNT, creditAmount: salary.amount_base, creditBase: salary.amount_base, description: `Salary reversal for ${fullName(salary.staff)}: ${reason}` }
+          {
+            expenseId: reversalExpense.id,
+            accountCode: cashAccountCode(paymentMethod),
+            debitAmount: salary.amount_base,
+            debitBase: salary.amount_base,
+            description: `Salary refund via ${paymentMethod.label}`
+          },
+          {
+            expenseId: reversalExpense.id,
+            accountCode: PAYROLL_LEDGER_ACCOUNT,
+            creditAmount: salary.amount_base,
+            creditBase: salary.amount_base,
+            description: `Salary reversal for ${fullName(salary.staff)}: ${reason}`
+          }
         ]
       })
 
-      await transaction.financesalary.update({ where: { id: salary.id }, data: { status: 'REVERSED', reversal_reason: reason } })
-      await transaction.auditlog.create({ data: { user_id: context.session.user.id, action: 'FINANCE_SALARY_REVERSED', module: 'FINANCE', details: { salaryId: salary.id, reason, reversalExpenseId: reversalExpense.id } } })
+      await transaction.financesalary.update({
+        where: { id: salary.id },
+        data: { status: 'REVERSED', reversal_reason: reason }
+      })
+      await transaction.auditlog.create({
+        data: {
+          user_id: context.session.user.id,
+          action: 'FINANCE_SALARY_REVERSED',
+          module: 'FINANCE',
+          details: {
+            salaryId: salary.id,
+            reason,
+            originalExpenseId: originalExpense.id,
+            reversalExpenseId: reversalExpense.id
+          }
+        }
+      })
     })
 
     revalidateSalaryPages()

@@ -32,7 +32,6 @@ const emptyValues = options => ({
   contract_id: '',
   project_manager_id: '',
   country_id: '',
-  status_id: defaultOption(options.statuses),
   priority_id: defaultOption(options.priorities),
   project_area: '',
   project_sponsor: '',
@@ -121,7 +120,6 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
             contract_id: project.contract_id || '',
             project_manager_id: project.project_manager_id || '',
             country_id: project.country_id || '',
-            status_id: project.status_id || defaultOption(options.statuses),
             priority_id: project.priority_id || defaultOption(options.priorities),
             project_area: project.project_area || '',
             project_sponsor: project.project_sponsor || '',
@@ -302,7 +300,6 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
                 />
               )}
             />
-            {select('status_id', dictionary.fields.status, options.statuses, true)}
             {select('priority_id', dictionary.fields.priority, options.priorities, true)}
             {select('country_id', dictionary.fields.country, countryOptions)}
             {field('start_date', dictionary.fields.startDate, {

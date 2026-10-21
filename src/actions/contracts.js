@@ -59,6 +59,8 @@ const normalizeId = value => (typeof value === 'string' ? value.trim() : '')
 
 const normalizeContractContext = value => (CONTRACT_CONTEXTS.includes(value) ? value : null)
 
+const hasControlledLifecycle = contractContext => ['CUSTOMER', 'OTHERS'].includes(contractContext)
+
 const getContractPermission = (contractContext, action) =>
   `${contractContext === 'OTHERS' ? 'contracts_other' : 'contracts'}:${action}`
 
@@ -800,17 +802,26 @@ export const getExpiringContracts = async (payload = {}) => {
     AND: [
       getContractScopeWhere('CUSTOMER'),
       { end_date: { lte: threshold } },
-      { status: { is: { value: { not: 'CANCELLED' } } } }
+
+      // The renewal queue is for live agreements approaching their end date
+      // and agreements that have genuinely expired.  Closed, cancelled, and
+      // draft records must never affect renewal work or its KPIs.
+      { status: { is: { value: { in: ['ACTIVE', 'EXPIRED'] } } } }
     ]
   }
 
   const statusWhere =
     statusFilter === 'ACTIVE'
-      ? { status: { is: { value: 'ACTIVE' } } }
+      ? { status: { is: { value: 'ACTIVE' } }, end_date: { gte: today } }
       : statusFilter === 'EXPIRING'
-        ? { end_date: { gte: today, lte: threshold }, status: { is: { value: { not: 'EXPIRED' } } } }
+        ? { end_date: { gte: today, lte: threshold }, status: { is: { value: 'ACTIVE' } } }
         : statusFilter === 'EXPIRED'
-          ? { OR: [{ end_date: { lt: today } }, { status: { is: { value: 'EXPIRED' } } }] }
+          ? {
+              OR: [
+                { status: { is: { value: 'EXPIRED' } } },
+                { status: { is: { value: 'ACTIVE' } }, end_date: { lt: today } }
+              ]
+            }
           : {}
 
   const where = {
@@ -1093,7 +1104,7 @@ export const createContract = async (payload = {}, moduleContext = 'CUSTOMER') =
 
   if (!prepared.success) return { success: false, code: 'VALIDATION_ERROR', error: prepared.error }
 
-  if (contractContext === 'CUSTOMER' && prepared.statusValue !== 'DRAFT') {
+  if (hasControlledLifecycle(contractContext) && prepared.statusValue !== 'DRAFT') {
     return {
       success: false,
       code: 'INVALID_STATUS_TRANSITION',
@@ -1203,7 +1214,7 @@ export const updateContract = async (id, payload = {}, moduleContext = 'CUSTOMER
 
     if (!prepared.success) return { success: false, code: 'VALIDATION_ERROR', error: prepared.error }
 
-    if (contractContext === 'CUSTOMER' && prepared.statusValue !== current.status.value) {
+    if (hasControlledLifecycle(contractContext) && prepared.statusValue !== current.status.value) {
       return {
         success: false,
         code: 'STATUS_CHANGE_REQUIRES_ACTION',
@@ -1375,7 +1386,7 @@ export const updateContractStatus = async (id, statusId, payload = {}) => {
     }
 
     if (
-      contractContext === 'CUSTOMER' &&
+      hasControlledLifecycle(contractContext) &&
       !canTransitionCustomerContractStatus(contract.status.value, status.value)
     ) {
       return {
@@ -1386,7 +1397,7 @@ export const updateContractStatus = async (id, statusId, payload = {}) => {
     }
 
     if (
-      contractContext === 'CUSTOMER' &&
+      hasControlledLifecycle(contractContext) &&
       status.value === 'EXPIRED' &&
       contract.end_date >= toUtcDateOnly(new Date())
     ) {

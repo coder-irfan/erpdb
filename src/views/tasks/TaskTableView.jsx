@@ -12,6 +12,7 @@ import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 import TableSkeletonRows from '@/components/table/TableSkeletonRows'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
 import { formatDisplayDate } from '@/utils/afghanDate'
+import { canReopenTask, getTaskNextStatuses } from '@/libs/taskLifecycle'
 
 import { optionChipProps } from './taskUi'
 
@@ -37,6 +38,7 @@ const TaskTableView = ({
   onLogHours,
   onDelete,
   onStatusChange,
+  onReopen,
   onAdd
 }) => {
   const renderActions = task => (
@@ -51,6 +53,11 @@ const TaskTableView = ({
           icon: 'tabler-clock-plus',
           onClick: () => onLogHours(task)
         },
+        canChangeStatus && canReopenTask(task.status.value) && {
+          label: dictionary.actions.reopenTask,
+          icon: 'tabler-refresh',
+          onClick: () => onReopen(task)
+        },
         canDelete && task.can_hard_delete && {
           label: dictionary.actions.delete,
           icon: 'tabler-trash',
@@ -59,11 +66,7 @@ const TaskTableView = ({
         }
       ]}
       statusOptions={
-        canChangeStatus
-          ? canUpdate
-            ? data.statuses
-            : data.statuses.filter(status => ['COMPLETED', 'DONE'].includes(status.value))
-          : []
+        canChangeStatus ? data.statuses.filter(status => getTaskNextStatuses(task.status.value).includes(status.value)) : []
       }
       currentStatus={task.status_id}
       statusDisabled={statusUpdating === task.id}
@@ -116,7 +119,9 @@ const TaskTableView = ({
           {
             id: 'hours',
             label: dictionary.table.hours,
-            render: task => `${task.actual_hours || 0} / ${task.estimated_hours || 0}h · ${task.progress}%`
+            render: task => task.has_estimate
+              ? `${task.actual_hours || 0} / ${task.estimated_hours || 0}h · ${task.progress}%`
+              : `${task.actual_hours || 0}h · ${dictionary.common.noEstimate}`
           }
         ]}
         emptyState={{
@@ -225,18 +230,16 @@ const TaskTableView = ({
                       <div className='min-is-[150px]'>
                         <div className='mb-1 flex justify-between gap-2'>
                           <Typography variant='caption'>
-                            {task.actual_hours || 0} / {task.estimated_hours || 0}h
+                            {task.has_estimate ? `${task.actual_hours || 0} / ${task.estimated_hours || 0}h` : `${task.actual_hours || 0}h · ${dictionary.common.noEstimate}`}
                           </Typography>
-                          <Typography variant='caption' color='text.secondary'>
-                            {task.progress}%
-                          </Typography>
+                          {task.has_estimate && <Typography variant='caption' color='text.secondary'>{task.progress}%</Typography>}
                         </div>
-                        <LinearProgress
+                        {task.has_estimate && <LinearProgress
                           variant='determinate'
                           value={Math.min(100, task.progress)}
                           color={task.progress > 100 ? 'error' : 'primary'}
                           className='bs-1.5 rounded'
-                        />
+                        />}
                       </div>
                     </td>
                     <td>

@@ -12,26 +12,38 @@ export const syncTaskActualHours = async (transaction, taskIds) => {
   if (ids.length === 0) return new Map()
 
   const [directLogs, attendanceLogs] = await Promise.all([
-    transaction.tasktimesheet.groupBy({
-      by: ['task_id'],
+    transaction.tasktimesheet.findMany({
       where: { task_id: { in: ids }, is_reversed: false },
-      _sum: { worked_hours: true }
+      select: { task_id: true, staff_id: true, work_date: true, worked_hours: true }
     }),
-    transaction.hrmstafftimesheet.groupBy({
-      by: ['task_id'],
+    transaction.hrmstafftimesheet.findMany({
       where: {
         task_id: { in: ids },
         status: { in: WORK_ATTENDANCE_STATUS_VALUES },
         hours_worked: { not: null }
       },
-      _sum: { hours_worked: true }
+      select: { task_id: true, staff_id: true, date: true, hours_worked: true }
     })
   ])
 
   const totals = new Map(ids.map(id => [id, new Prisma.Decimal(0)]))
+  const attendanceKeys = new Set()
+  const sourceKey = (taskId, staffId, date) => `${taskId}:${staffId}:${date?.toISOString?.().slice(0, 10) || ''}`
 
-  for (const row of [...directLogs, ...attendanceLogs]) {
-    const hours = row._sum.worked_hours || row._sum.hours_worked || new Prisma.Decimal(0)
+  for (const row of attendanceLogs) {
+    const key = sourceKey(row.task_id, row.staff_id, row.date)
+
+    attendanceKeys.add(key)
+    const hours = row.hours_worked || new Prisma.Decimal(0)
+
+    totals.set(row.task_id, (totals.get(row.task_id) || new Prisma.Decimal(0)).plus(hours))
+  }
+
+  // An approved HRM timesheet is the authoritative source for the same staff/day/task.
+  // Ignore its matching direct logs so corrections cannot inflate actual hours.
+  for (const row of directLogs) {
+    if (attendanceKeys.has(sourceKey(row.task_id, row.staff_id, row.work_date))) continue
+    const hours = row.worked_hours || new Prisma.Decimal(0)
 
     totals.set(row.task_id, (totals.get(row.task_id) || new Prisma.Decimal(0)).plus(hours))
   }

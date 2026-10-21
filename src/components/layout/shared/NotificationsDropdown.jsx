@@ -28,19 +28,17 @@ import { getClientDictionary } from '@/data/dictionaries/shared'
 import { getAppLocale } from '@/utils/afghanDate'
 import { getLocalizedUrl } from '@/utils/i18n'
 
-const CATEGORY = {
-  CONTRACT: { icon: 'tabler-file-time', color: 'primary' },
-  CRM: { icon: 'tabler-user-search', color: 'primary' },
-  HRM: { icon: 'tabler-users', color: 'success' },
-  TASK: { icon: 'tabler-list-check', color: 'info' },
-  PROJECT: { icon: 'tabler-briefcase', color: 'info' },
-  FINANCE: { icon: 'tabler-cash-banknote', color: 'warning' },
-  PAYROLL: { icon: 'tabler-receipt', color: 'warning' },
-  INVENTORY: { icon: 'tabler-package', color: 'error' },
-  SYSTEM: { icon: 'tabler-settings-exclamation', color: 'error' }
+const CATEGORY_ICONS = {
+  CONTRACT: 'tabler-file-time',
+  CRM: 'tabler-user-search',
+  HRM: 'tabler-users',
+  TASK: 'tabler-list-check',
+  PROJECT: 'tabler-briefcase',
+  FINANCE: 'tabler-cash-banknote',
+  PAYROLL: 'tabler-receipt',
+  INVENTORY: 'tabler-package',
+  SYSTEM: 'tabler-settings-exclamation'
 }
-
-const PRIORITY_COLORS = { CRITICAL: 'error', URGENT: 'error', WARNING: 'warning', INFO: 'info' }
 
 const ScrollWrapper = ({ children }) => (
   <div
@@ -202,24 +200,22 @@ const NotificationDropdown = ({ dictionary: providedDictionary }) => {
                       </div>
                     ) : (
                       notifications.map((notification, index) => {
-                        const appearance = CATEGORY[notification.category] || { icon: 'tabler-bell', color: 'primary' }
+                        const icon = CATEGORY_ICONS[notification.category] || 'tabler-bell'
 
                         return (
                           <button
                             type='button'
                             key={notification.id}
                             className={classnames(
-                              'flex w-full cursor-pointer gap-3 pli-4 plb-3 text-start hover:bg-actionHover',
+                              'flex w-full cursor-pointer gap-3 border-b border-divider pli-4 plb-3 text-start transition-colors duration-200 ease-out hover:bg-actionHover',
                               {
-                                'border-be': index !== notifications.length - 1,
-                                'bg-primary/5 hover:bg-primary/10 dark:bg-primary/15 dark:hover:bg-primary/20':
-                                  notification.unread
+                                'border-b-0': index === notifications.length - 1
                               }
                             )}
                             onClick={() => openNotification(notification)}
                           >
-                            <CustomAvatar color={appearance.color} skin='light-static'>
-                              <i className={appearance.icon} />
+                            <CustomAvatar className='bg-actionHover text-textPrimary' skin='light-static'>
+                              <i className={icon} />
                             </CustomAvatar>
                             <span className='min-is-0 flex-auto'>
                               <span className='flex items-start gap-2'>
@@ -231,13 +227,6 @@ const NotificationDropdown = ({ dictionary: providedDictionary }) => {
                                 >
                                   {notification.title}
                                 </Typography>
-                                <Chip
-                                  size='small'
-                                  variant='tonal'
-                                  color={PRIORITY_COLORS[notification.priority] || 'info'}
-                                  label={dictionary.card.priorities[notification.priority] || notification.priority}
-                                  className='h-5 text-[9px]'
-                                />
                               </span>
                               <Typography
                                 component='span'
@@ -256,11 +245,6 @@ const NotificationDropdown = ({ dictionary: providedDictionary }) => {
                                 {relativeTime(notification.timestamp, locale)}
                               </Typography>
                             </span>
-                            <Badge
-                              variant='dot'
-                              color={notification.unread ? 'primary' : 'secondary'}
-                              className='mt-2'
-                            />
                           </button>
                         )
                       })

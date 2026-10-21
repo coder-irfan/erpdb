@@ -51,7 +51,7 @@ const InvoiceTableView = ({
   onPay,
   onEdit,
   onDelete,
-  onStatusChange,
+  onCancel,
   onAdd
 }) => {
   const { formatCurrency } = useCurrency()
@@ -86,6 +86,15 @@ const InvoiceTableView = ({
           icon: 'tabler-edit',
           onClick: () => onEdit(invoice)
         },
+        canChangeStatus &&
+          invoice.status.value === 'UNPAID' && {
+            label: dictionary.actions.cancelInvoice,
+            icon: 'tabler-file-x',
+            color: 'error',
+            disabled: statusUpdating === invoice.id,
+            skipConfirmation: true,
+            onClick: () => onCancel(invoice)
+          },
         canDelete &&
           !invoice.payment_income &&
           invoice.status.value !== 'PAID' && {
@@ -95,23 +104,7 @@ const InvoiceTableView = ({
             onClick: () => onDelete(invoice)
           }
       ]}
-      statusOptions={
-        canChangeStatus
-          ? data.statuses.filter(status => {
-              if (['PAID', 'PARTIALLY_PAID'].includes(status.value)) return false
-              if (invoice.status.value === 'CANCELLED') return false
-              if (invoice.payment_income || ['PAID', 'PARTIALLY_PAID'].includes(invoice.status.value))
-                return status.value === 'CANCELLED'
-
-              return true
-            })
-          : []
-      }
-      currentStatus={invoice.status_id}
-      statusDisabled={statusUpdating === invoice.id}
-      changeStatusLabel={dictionary.actions.changeStatus}
       moreActionsLabel={dictionary.table.actions}
-      onStatusChange={statusId => onStatusChange(invoice, statusId)}
     />
   )
 

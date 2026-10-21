@@ -36,7 +36,8 @@ const STATUS_COLORS = {
   PENDING_APPROVAL: 'warning',
   APPROVED: 'info',
   PAID: 'success',
-  REJECTED: 'error'
+  REJECTED: 'error',
+  REVERSED: 'secondary'
 }
 
 const FinanceExpenseDetailModal = ({
@@ -49,13 +50,15 @@ const FinanceExpenseDetailModal = ({
   canApprove,
   canReject,
   canPay,
+  canReverse,
   canDownloadAttachment,
   refreshKey,
   onClose,
   onEdit,
   onApprove,
   onReject,
-  onPay
+  onPay,
+  onRefund
 }) => {
   const [expense, setExpense] = useState(null)
   const [loading, setLoading] = useState(false)
@@ -63,7 +66,17 @@ const FinanceExpenseDetailModal = ({
   const [receiptPreviewOpen, setReceiptPreviewOpen] = useState(false)
   const [activeTab, setActiveTab] = useState('overview')
   const receiptUrl = resolveUploadUrl(expense?.receipt_url)
-  const voucherNumber = expense?.voucher_number || (expense?.id ? `EXP-${expense.id.replaceAll('-', '').slice(-8).toUpperCase()}` : '')
+
+  const voucherYear =
+    expense?.expense_date || expense?.created_at
+      ? String(new Date(expense.expense_date || expense.created_at).getUTCFullYear())
+          .slice(-2)
+          .padStart(2, '0')
+      : ''
+
+  const voucherNumber =
+    expense?.voucher_number ||
+    (expense?.id ? `EXP-${voucherYear}-${expense.id.replaceAll('-', '').slice(-8).toUpperCase()}` : '')
 
   useEffect(() => {
     if (!open || !expenseId) return
@@ -88,15 +101,30 @@ const FinanceExpenseDetailModal = ({
   }, [dictionary.messages.detailLoadFailed, expenseId, locale, open, refreshKey])
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth='md' slotProps={{ paper: { className: 'flex max-h-[calc(100dvh-1.5rem)] flex-col sm:max-h-[calc(100dvh-3rem)]' } }}>
+    <Dialog
+      open={open}
+      onClose={onClose}
+      fullWidth
+      maxWidth='md'
+      slotProps={{ paper: { className: 'flex max-h-[calc(100dvh-1.5rem)] flex-col sm:max-h-[calc(100dvh-3rem)]' } }}
+    >
       <DialogTitle className='flex items-start justify-between gap-3 px-4 py-4 sm:px-6 sm:py-5'>
         <div className='min-is-0'>
-          <Typography variant='h6' className='font-semibold'>{dictionary.detail.title}</Typography>
-          <Typography variant='body2' color='text.secondary' className='mt-0.5'>{dictionary.form.description}</Typography>
+          <Typography variant='h6' className='font-semibold'>
+            {dictionary.detail.title}
+          </Typography>
+          <Typography variant='body2' color='text.secondary' className='mt-0.5'>
+            {dictionary.form.description}
+          </Typography>
         </div>
-        <IconButton onClick={onClose} aria-label={dictionary.actions.close}><i className='tabler-x' /></IconButton>
+        <IconButton onClick={onClose} aria-label={dictionary.actions.close}>
+          <i className='tabler-x' />
+        </IconButton>
       </DialogTitle>
-      <DialogContent dividers className='min-h-0 flex-1 overflow-y-auto overscroll-contain bg-backgroundDefault/40 px-3 py-4 sm:px-6 sm:py-5'>
+      <DialogContent
+        dividers
+        className='min-h-0 flex-1 overflow-y-auto overscroll-contain bg-backgroundDefault/40 px-3 py-4 sm:px-6 sm:py-5'
+      >
         {loading ? (
           <DetailSkeleton />
         ) : error ? (
@@ -105,24 +133,101 @@ const FinanceExpenseDetailModal = ({
           <div className='flex flex-col gap-4 sm:gap-5'>
             <div className='flex items-start justify-between gap-3 rounded-2xl border border-divider/70 bg-backgroundPaper p-4 shadow-sm sm:p-5'>
               <div className='flex min-is-0 flex-1 items-center gap-3'>
-                <span className='flex size-14 shrink-0 items-center justify-center rounded-2xl bg-errorLighter text-error sm:size-16'><i className='tabler-receipt-tax text-3xl' /></span>
+                <span className='flex size-14 shrink-0 items-center justify-center rounded-2xl bg-errorLighter text-error sm:size-16'>
+                  <i className='tabler-receipt-tax text-3xl' />
+                </span>
                 <div className='min-is-0'>
-                  <Typography variant='h5' className='truncate font-semibold sm:text-2xl'>{expense.vendor_payee}</Typography>
-                  <Typography variant='body2' color='text.secondary' className='mt-0.5 truncate'>{expense.expense_type?.label}</Typography>
-                  <div className='mt-2 flex flex-wrap gap-2'><Chip size='small' variant='tonal' color={STATUS_COLORS[expense.approval_status]} label={dictionary.status[expense.approval_status]} />{voucherNumber && <Chip size='small' variant='tonal' color='primary' label={voucherNumber} />}</div>
+                  <Typography variant='h5' className='truncate font-semibold sm:text-2xl'>
+                    {expense.vendor_payee}
+                  </Typography>
+                  <Typography variant='body2' color='text.secondary' className='mt-0.5 truncate'>
+                    {expense.expense_type?.label}
+                  </Typography>
+                  <div className='mt-2 flex flex-wrap gap-2'>
+                    <Chip
+                      size='small'
+                      variant='tonal'
+                      color={STATUS_COLORS[expense.approval_status]}
+                      label={dictionary.status[expense.approval_status]}
+                    />
+                    {voucherNumber && <Chip size='small' variant='tonal' color='primary' label={voucherNumber} />}
+                  </div>
                 </div>
               </div>
               <div className='flex shrink-0 items-start gap-1'>
-                {canUpdate && !['APPROVED', 'PAID'].includes(expense.approval_status) && <Button className='detail-dialog-action !min-w-8 !px-2 [&_.MuiButton-startIcon]:!m-0 sm:!px-3 sm:[&_.MuiButton-startIcon]:mie-2' size='small' variant='tonal' aria-label={dictionary.actions.edit} startIcon={<i className='tabler-edit' />} onClick={() => onEdit(expense)}><span className='hidden sm:inline'>{dictionary.actions.edit}</span></Button>}
-                {canApprove && expense.approval_status === 'PENDING_APPROVAL' && <Button className='detail-dialog-action !min-w-8 !px-2 sm:!px-3' size='small' color='success' variant='tonal' onClick={() => onApprove(expense)}><span className='hidden sm:inline'>{dictionary.actions.approve}</span><i className='tabler-check sm:hidden' /></Button>}
-                {canReject && expense.approval_status === 'PENDING_APPROVAL' && <Button className='detail-dialog-action !min-w-8 !px-2 sm:!px-3' size='small' color='error' variant='tonal' onClick={() => onReject(expense)}><span className='hidden sm:inline'>{dictionary.actions.reject}</span><i className='tabler-x sm:hidden' /></Button>}
-                {canPay && expense.approval_status === 'APPROVED' && <Button className='detail-dialog-action !min-w-8 !px-2 sm:!px-3' size='small' color='success' variant='contained' onClick={() => onPay(expense)}><span className='hidden sm:inline'>{dictionary.actions.markPaid}</span><i className='tabler-cash sm:hidden' /></Button>}
+                {canUpdate && ['DRAFT', 'PENDING_APPROVAL', 'REJECTED'].includes(expense.approval_status) && (
+                  <Button
+                    className='detail-dialog-action !min-w-8 !px-2 [&_.MuiButton-startIcon]:!m-0 sm:!px-3 sm:[&_.MuiButton-startIcon]:mie-2'
+                    size='small'
+                    variant='tonal'
+                    aria-label={dictionary.actions.edit}
+                    startIcon={<i className='tabler-edit' />}
+                    onClick={() => onEdit(expense)}
+                  >
+                    <span className='hidden sm:inline'>{dictionary.actions.edit}</span>
+                  </Button>
+                )}
+                {canApprove && expense.approval_status === 'PENDING_APPROVAL' && (
+                  <Button
+                    className='detail-dialog-action !min-w-8 !px-2 sm:!px-3'
+                    size='small'
+                    color='success'
+                    variant='tonal'
+                    onClick={() => onApprove(expense)}
+                  >
+                    <span className='hidden sm:inline'>{dictionary.actions.approve}</span>
+                    <i className='tabler-check sm:hidden' />
+                  </Button>
+                )}
+                {canReject && expense.approval_status === 'PENDING_APPROVAL' && (
+                  <Button
+                    className='detail-dialog-action !min-w-8 !px-2 sm:!px-3'
+                    size='small'
+                    color='error'
+                    variant='tonal'
+                    onClick={() => onReject(expense)}
+                  >
+                    <span className='hidden sm:inline'>{dictionary.actions.reject}</span>
+                    <i className='tabler-x sm:hidden' />
+                  </Button>
+                )}
+                {canPay && expense.approval_status === 'APPROVED' && (
+                  <Button
+                    className='detail-dialog-action !min-w-8 !px-2 sm:!px-3'
+                    size='small'
+                    color='success'
+                    variant='contained'
+                    onClick={() => onPay(expense)}
+                  >
+                    <span className='hidden sm:inline'>{dictionary.actions.markPaid}</span>
+                    <i className='tabler-cash sm:hidden' />
+                  </Button>
+                )}
+                {canReverse && expense.approval_status === 'PAID' && (
+                  <Button
+                    className='detail-dialog-action !min-w-8 !px-2 sm:!px-3'
+                    size='small'
+                    color='warning'
+                    variant='tonal'
+                    onClick={() => onRefund(expense)}
+                  >
+                    <span className='hidden sm:inline'>{dictionary.actions.refund}</span>
+                    <i className='tabler-cash-refund sm:hidden' />
+                  </Button>
+                )}
               </div>
             </div>
             <ResponsiveDetailTabs
               value={activeTab}
               onChange={setActiveTab}
-              tabs={[{ value: 'overview', icon: <i className='tabler-layout-dashboard' />, label: dictionary.detail.overviewTab }, { value: 'audit', icon: <i className='tabler-shield-check' />, label: dictionary.detail.auditTab }]}
+              tabs={[
+                {
+                  value: 'overview',
+                  icon: <i className='tabler-layout-dashboard' />,
+                  label: dictionary.detail.overviewTab
+                },
+                { value: 'audit', icon: <i className='tabler-shield-check' />, label: dictionary.detail.auditTab }
+              ]}
             />
             <div>
               {activeTab === 'overview' ? (
@@ -301,6 +406,10 @@ const FinanceExpenseDetailModal = ({
                       <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
                         <InfoItem label={dictionary.fields.approvedBy} value={expense.approved_by?.full_name} />
                         <InfoItem label={dictionary.fields.processedBy} value={expense.processed_by?.full_name} />
+                        <InfoItem
+                          label={dictionary.fields.systemReference}
+                          value={expense.id ? `#${expense.id.slice(-6).toUpperCase()}` : null}
+                        />
                         <InfoItem label={dictionary.fields.paidAt} value={formatDisplayDate(expense.paid_at, locale)} />
                         <InfoItem
                           label={dictionary.fields.paymentMethod}
@@ -312,6 +421,18 @@ const FinanceExpenseDetailModal = ({
                           {expense.rejection_reason}
                         </Typography>
                       )}
+                      {expense.reversal_reason && (
+                        <InfoItem label={dictionary.fields.refundReason} value={expense.reversal_reason} />
+                      )}
+                      {expense.reversal && (
+                        <InfoItem label={dictionary.detail.refundVoucher} value={expense.reversal.voucher_number} />
+                      )}
+                      {expense.reversal_of && (
+                        <InfoItem
+                          label={dictionary.detail.originalVoucher}
+                          value={expense.reversal_of.voucher_number}
+                        />
+                      )}
                     </CardContent>
                   </Card>
                   <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
@@ -320,8 +441,14 @@ const FinanceExpenseDetailModal = ({
                         {dictionary.detail.systemTimestamps}
                       </Typography>
                       <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
-                        <InfoItem label={dictionary.detail.createdAt} value={formatDisplayDate(expense.created_at, locale)} />
-                        <InfoItem label={dictionary.detail.updatedAt} value={formatDisplayDate(expense.updated_at, locale)} />
+                        <InfoItem
+                          label={dictionary.detail.createdAt}
+                          value={formatDisplayDate(expense.created_at, locale)}
+                        />
+                        <InfoItem
+                          label={dictionary.detail.updatedAt}
+                          value={formatDisplayDate(expense.updated_at, locale)}
+                        />
                       </div>
                     </CardContent>
                   </Card>

@@ -68,7 +68,7 @@ const EMPTY_DATA = {
   allSalariesFinalized: false,
   isPayrollFinalized: false,
   baseCurrency: 'AFN',
-  summary: { total: 0, paid: 0, pending: 0, loanDeductions: 0 },
+  summary: { total: 0, paid: 0, pending: 0, reversed: 0, loanDeductions: 0 },
   payoutContext: {
     currentDate: null,
     isEarlyExecution: false,
@@ -352,6 +352,7 @@ const FinanceSalaryView = ({
                 <MenuItem value='DRAFT'>{dictionary.status.DRAFT}</MenuItem>
                 <MenuItem value='FINALIZED'>{dictionary.status.FINALIZED}</MenuItem>
                 <MenuItem value='PAID'>{dictionary.status.PAID}</MenuItem>
+                <MenuItem value='REVERSED'>{dictionary.status.REVERSED}</MenuItem>
               </CustomTextField>
               {status && (
                 <Button

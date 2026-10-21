@@ -9,6 +9,7 @@ import EntityActionsMenu from '@/components/table/EntityActionsMenu'
 import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 import TableSkeletonRows from '@/components/table/TableSkeletonRows'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
+import { canTransitionCustomerContractStatus } from '@/data/contracts'
 import { formatDisplayDate } from '@/utils/afghanDate'
 import tableStyles from '@core/styles/table.module.css'
 
@@ -32,6 +33,36 @@ const ExpiringContractsTable = ({
   onPrint,
   onStatusChange
 }) => {
+  const hasEnded = endDate => {
+    const end = new Date(endDate)
+    const today = new Date()
+
+    today.setHours(0, 0, 0, 0)
+
+    return !Number.isNaN(end.getTime()) && end < today
+  }
+
+  const statusOptions = contract => {
+    if (!canChangeStatus) return []
+
+    const actionLabels = {
+      ACTIVE: dictionary.actions.markActive,
+      CANCELLED: dictionary.actions.cancelContract,
+      EXPIRED: dictionary.actions.markExpired,
+      TERMINATED: dictionary.actions.terminateContract
+    }
+
+    return data.statuses
+      .filter(status => canTransitionCustomerContractStatus(contract.status?.value, status.value))
+      .filter(status => status.value !== 'EXPIRED' || hasEnded(contract.end_date))
+      .filter(status => status.id !== contract.status_id)
+      .map(status => ({
+        ...status,
+        label: actionLabels[status.value] || status.label,
+        skipConfirmation: status.value === 'TERMINATED'
+      }))
+  }
+
   const urgency = contract =>
     contract.remaining_days < 0
       ? { color: 'error', label: e.expired }
@@ -46,7 +77,7 @@ const ExpiringContractsTable = ({
         { label: dictionary.actions.view, icon: 'tabler-eye', onClick: () => onView(contract) },
         canPrint && { label: dictionary.actions.printDocument, icon: 'tabler-printer', onClick: () => onPrint(contract) }
       ]}
-      statusOptions={canChangeStatus ? data.statuses.map(status => ({ ...status, skipConfirmation: status.value === 'TERMINATED' })) : []}
+      statusOptions={statusOptions(contract)}
       currentStatus={contract.status_id}
       statusDisabled={statusUpdating === contract.id}
       changeStatusLabel={e.changeStatusRenew}

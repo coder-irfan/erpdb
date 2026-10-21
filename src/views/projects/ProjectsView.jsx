@@ -11,13 +11,14 @@ import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
-import { deleteProject, getProjectFormOptions, getProjects, updateProjectStatus } from '@/actions/projects'
+import { deleteProject, getProjectFormOptions, getProjects, reopenProject, updateProjectStatus } from '@/actions/projects'
 import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
 import TableFiltersPopover from '@/components/table/TableFiltersPopover'
 
 import ProjectDetailModal from './ProjectDetailModal'
 import ProjectFormDrawer from './ProjectFormDrawer'
 import ProjectKanbanView from './ProjectKanbanView'
+import ProjectLifecycleDialog from './ProjectLifecycleDialog'
 import ProjectStatsCards from './ProjectStatsCards'
 import ProjectTableView from './ProjectTableView'
 
@@ -75,6 +76,8 @@ const ProjectsView = ({
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [deleting, setDeleting] = useState(false)
   const [statusUpdating, setStatusUpdating] = useState(null)
+  const [cancellationTarget, setCancellationTarget] = useState(null)
+  const [reopenTarget, setReopenTarget] = useState(null)
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -159,7 +162,7 @@ const ProjectsView = ({
     setDeleting(false)
   }
 
-  const changeStatus = async (project, nextStatusId) => {
+  const changeStatus = async (project, nextStatusId, reason = '') => {
     if (nextStatusId === project.status_id) return
     const nextStatus = options.statuses.find(option => option.id === nextStatusId)
 
@@ -173,7 +176,7 @@ const ProjectsView = ({
     }))
 
     try {
-      const result = await updateProjectStatus(project.id, nextStatusId, { locale })
+      const result = await updateProjectStatus(project.id, nextStatusId, { locale, reason })
 
       if (!result.success) {
         setData(current => ({
@@ -198,6 +201,51 @@ const ProjectsView = ({
         ...current,
         projects: current.projects.map(item => (item.id === project.id ? project : item))
       }))
+      toast.error(dictionary.messages.operationFailed)
+
+      return { success: false, error: dictionary.messages.operationFailed }
+    } finally {
+      setStatusUpdating(null)
+    }
+  }
+
+  const cancelProject = async reason => {
+    const cancelledStatus = options.statuses.find(option => option.value === 'CANCELLED') || data.statuses.find(option => option.value === 'CANCELLED')
+
+    if (!cancellationTarget || !cancelledStatus) {
+      return { success: false, error: dictionary.messages.operationFailed }
+    }
+
+    const result = await changeStatus(cancellationTarget, cancelledStatus.id, reason)
+
+    if (result?.success) setCancellationTarget(null)
+
+    return result
+  }
+
+  const reopen = async reason => {
+    if (!reopenTarget) return { success: false, error: dictionary.messages.operationFailed }
+    setStatusUpdating(reopenTarget.id)
+
+    try {
+      const result = await reopenProject(reopenTarget.id, { locale, reason })
+
+      if (!result.success) {
+        toast.error(result.error || dictionary.messages.operationFailed)
+
+        return result
+      }
+
+      setData(current => ({
+        ...current,
+        projects: current.projects.map(item => (item.id === reopenTarget.id ? result.data : item))
+      }))
+      toast.success(result.message)
+      setReopenTarget(null)
+      await loadData(false)
+
+      return result
+    } catch {
       toast.error(dictionary.messages.operationFailed)
 
       return { success: false, error: dictionary.messages.operationFailed }
@@ -335,6 +383,8 @@ const ProjectsView = ({
               onEdit={openEdit}
               onMembers={project => openDetail(project, 'members')}
               onDelete={setDeleteTarget}
+              onCancel={setCancellationTarget}
+              onReopen={setReopenTarget}
               onStatusChange={changeStatus}
             />
           </CardContent>
@@ -362,6 +412,8 @@ const ProjectsView = ({
             onEdit={openEdit}
             onMembers={project => openDetail(project, 'members')}
             onDelete={setDeleteTarget}
+            onCancel={setCancellationTarget}
+            onReopen={setReopenTarget}
             onStatusChange={changeStatus}
             onAdd={openCreate}
           />
@@ -409,6 +461,24 @@ const ProjectsView = ({
         loading={deleting}
         onConfirm={remove}
         onClose={() => setDeleteTarget(null)}
+      />
+      <ProjectLifecycleDialog
+        open={Boolean(cancellationTarget)}
+        project={cancellationTarget}
+        mode='cancel'
+        dictionary={dictionary}
+        loading={statusUpdating === cancellationTarget?.id}
+        onClose={() => setCancellationTarget(null)}
+        onConfirm={cancelProject}
+      />
+      <ProjectLifecycleDialog
+        open={Boolean(reopenTarget)}
+        project={reopenTarget}
+        mode='reopen'
+        dictionary={dictionary}
+        loading={statusUpdating === reopenTarget?.id}
+        onClose={() => setReopenTarget(null)}
+        onConfirm={reopen}
       />
     </div>
   )

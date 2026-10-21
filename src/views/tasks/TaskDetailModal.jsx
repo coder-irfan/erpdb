@@ -24,6 +24,7 @@ import DetailSkeleton from '@/components/dialogs/DetailSkeleton'
 import ResponsiveDetailTabs from '@/components/tabs/ResponsiveDetailTabs'
 import { formatDisplayDate } from '@/utils/afghanDate'
 import { sanitizeRichText } from '@/utils/richText'
+import { canReopenTask, getTaskNextStatuses } from '@/libs/taskLifecycle'
 
 import { optionChipProps } from './taskUi'
 import TaskCollaborationPanels from './TaskCollaborationPanels'
@@ -55,6 +56,7 @@ const TaskDetailModal = ({
   onEdit,
   onLogHours,
   onStatusChange,
+  onReopen,
   onTimeLogChanged
 }) => {
   const [loading, setLoading] = useState(false)
@@ -99,9 +101,13 @@ const TaskDetailModal = ({
   }, [collaborationVersion, dictionary.messages.detailLoadFailed, locale, open, refreshKey, taskId])
 
   const tabs = dictionary.detail.tabs || {}
-  const canChangeStatus = statusOptions.length > 0
+  const nextStatusOptions = task ? statusOptions.filter(status => getTaskNextStatuses(task.status?.value).includes(status.value)) : []
+  const canChangeStatus = nextStatusOptions.length > 0
   const isStatusUpdating = statusUpdating === task?.id
-  const effortText = `${task?.actual_hours || '0.00'} / ${task?.estimated_hours || '0.00'}h`
+
+  const effortText = task?.has_estimate
+    ? `${task.actual_hours || '0.00'} / ${task.estimated_hours || '0.00'}h`
+    : `${task?.actual_hours || '0.00'}h · ${dictionary.common.noEstimate}`
 
   const changeStatus = async statusId => {
     setStatusAnchor(null)
@@ -170,6 +176,19 @@ const TaskDetailModal = ({
                     <span className='hidden sm:inline'>{dictionary.actions.changeStatus}</span>
                   </Button>
                 )}
+                {canReopenTask(task.status.value) && onReopen && (
+                  <Button
+                    className='detail-dialog-action !min-w-8 !px-2 [&_.MuiButton-startIcon]:!m-0 sm:!px-3 sm:[&_.MuiButton-startIcon]:mie-2'
+                    size='small'
+                    variant='tonal'
+                    color='secondary'
+                    aria-label={dictionary.actions.reopenTask}
+                    startIcon={<i className='tabler-refresh' />}
+                    onClick={() => onReopen(task)}
+                  >
+                    <span className='hidden sm:inline'>{dictionary.actions.reopenTask}</span>
+                  </Button>
+                )}
                 {canLogHours && task.project && !['COMPLETED', 'CANCELLED', 'ARCHIVED'].includes(task.status.value) && ['PLANNING', 'IN_PROGRESS', 'ON_HOLD'].includes(task.project.status?.value) && (
                   <Button className='detail-dialog-action !min-w-8 !px-2 [&_.MuiButton-startIcon]:!m-0 sm:!px-3 sm:[&_.MuiButton-startIcon]:mie-2' size='small' variant='tonal' aria-label={dictionary.actions.logHours} startIcon={<i className='tabler-clock-plus' />} onClick={() => onLogHours(task)}>
                     <span className='hidden sm:inline'>{dictionary.actions.logHours}</span>
@@ -184,7 +203,7 @@ const TaskDetailModal = ({
             </div>
 
             <Menu anchorEl={statusAnchor} open={Boolean(statusAnchor)} onClose={() => setStatusAnchor(null)}>
-              {statusOptions.map(status => (
+              {nextStatusOptions.map(status => (
                 <MenuItem key={status.id} selected={status.id === task.status_id} onClick={() => changeStatus(status.id)}>
                   <Chip size='small' variant='tonal' label={status.label} {...optionChipProps(status)} />
                 </MenuItem>
@@ -298,11 +317,11 @@ const TaskDetailModal = ({
                       </div>
                       <div className='mb-2 flex items-center justify-between gap-3'>
                         <Typography variant='body2' className='font-medium'>{dictionary.fields.actualHours}</Typography>
-                        <Typography variant='body2' color={task.progress > 100 ? 'error' : 'text.secondary'}>{task.progress}%</Typography>
+                        {task.has_estimate && <Typography variant='body2' color={task.progress > 100 ? 'error' : 'text.secondary'}>{task.progress}%</Typography>}
                       </div>
-                      <LinearProgress variant='determinate' value={Math.min(100, task.progress)} color={task.progress > 100 ? 'error' : 'primary'} className='bs-2 rounded' />
+                      {task.has_estimate && <LinearProgress variant='determinate' value={Math.min(100, task.progress)} color={task.progress > 100 ? 'error' : 'primary'} className='bs-2 rounded' />}
                       <div className='mt-4 grid grid-cols-2 gap-3'>
-                        <DetailItem label={dictionary.fields.estimatedHours} value={`${task.estimated_hours || 0}h`} />
+                        <DetailItem label={dictionary.fields.estimatedHours} value={task.has_estimate ? `${task.estimated_hours || 0}h` : dictionary.common.noEstimate} />
                         <DetailItem label={dictionary.fields.actualHours} value={`${task.actual_hours || 0}h`} />
                       </div>
                     </CardContent>

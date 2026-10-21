@@ -21,6 +21,7 @@ import TableFiltersPopover from '@/components/table/TableFiltersPopover'
 import NativeDateTimeInput from '@/components/inputs/NativeDateTimeInput'
 
 import InvoiceFormDrawer from './InvoiceFormDrawer'
+import InvoiceCancellationDialog from './InvoiceCancellationDialog'
 import InvoiceDetailModal from './InvoiceDetailModal'
 import InvoicePaymentDialog from './InvoicePaymentDialog'
 import InvoicePrintModal from './InvoicePrintModal'
@@ -72,6 +73,7 @@ const InvoicesView = ({ locale, dictionary, setup, canCreate, canUpdate, canChan
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [deleting, setDeleting] = useState(false)
   const [statusUpdating, setStatusUpdating] = useState(null)
+  const [cancellationTarget, setCancellationTarget] = useState(null)
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -169,12 +171,20 @@ const InvoicesView = ({ locale, dictionary, setup, canCreate, canUpdate, canChan
     setDeleting(false)
   }
 
-  const changeStatus = async (invoice, nextStatusId) => {
-    if (!nextStatusId || nextStatusId === invoice.status_id) return
+  const cancelInvoice = async reason => {
+    if (!cancellationTarget) return { success: false, error: dictionary.messages.operationFailed }
+
+    const invoice = cancellationTarget
+    const cancelledStatusId = data.statuses.find(status => status.value === 'CANCELLED')?.id
+
+    if (!cancelledStatusId) {
+      return { success: false, error: dictionary.validation.invalidStatus || dictionary.messages.operationFailed }
+    }
+
     setStatusUpdating(invoice.id)
 
     try {
-      const result = await updateInvoiceStatus(invoice.id, nextStatusId, { locale })
+      const result = await updateInvoiceStatus(invoice.id, cancelledStatusId, { locale, reason })
 
       if (!result.success) {
         toast.error(result.error || dictionary.messages.operationFailed)
@@ -182,7 +192,8 @@ const InvoicesView = ({ locale, dictionary, setup, canCreate, canUpdate, canChan
         return result
       }
 
-      toast.success(result.message)
+      toast.success(dictionary.messages.cancelled)
+      setCancellationTarget(null)
       await loadData()
 
       return result
@@ -355,7 +366,7 @@ const InvoicesView = ({ locale, dictionary, setup, canCreate, canUpdate, canChan
           onPay={setPaymentInvoice}
           onEdit={edit}
           onDelete={setDeleteTarget}
-          onStatusChange={changeStatus}
+          onCancel={setCancellationTarget}
           onAdd={openCreate}
         />
       </Card>
@@ -440,6 +451,14 @@ const InvoicesView = ({ locale, dictionary, setup, canCreate, canUpdate, canChan
         dictionary={dictionary}
         onClose={() => setPaymentInvoice(null)}
         onSaved={refresh}
+      />
+      <InvoiceCancellationDialog
+        open={Boolean(cancellationTarget)}
+        invoice={cancellationTarget}
+        dictionary={dictionary}
+        loading={Boolean(cancellationTarget && statusUpdating === cancellationTarget.id)}
+        onClose={() => setCancellationTarget(null)}
+        onConfirm={cancelInvoice}
       />
       <InvoiceDetailModal
         open={Boolean(detailInvoiceId)}

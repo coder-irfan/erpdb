@@ -96,6 +96,7 @@ const ExpiringContractsView = ({
   const performStatusChange = async (contract, statusId, reason = '', effectiveDate = '') => {
     if (statusId === contract.status_id) return
     setStatusUpdating(contract.id)
+
     const result = await updateContractStatus(contract.id, statusId, {
       locale,
       reason,
