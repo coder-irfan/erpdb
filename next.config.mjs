@@ -14,6 +14,9 @@ const nextConfig = {
   },
   distDir: process.env.NEXT_DIST_DIR || '.next',
   experimental: {
+    // Shared hosts may report many CPU cores while enforcing a much lower
+    // process/thread limit. Keep static generation within that limit.
+    cpus: 2,
     serverActions: {
       bodySizeLimit: '5mb'
     },
