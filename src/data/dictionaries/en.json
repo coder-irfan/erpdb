@@ -141,7 +141,7 @@
     "hrContractPolicies": "HR & Contract Policies",
     "leaveTypes": "Leave Types",
     "payrollOptions": "Payroll Options",
-    "offDays": "Work Calendar & Off-Days",
+    "offDays": "Off Days",
     "crmManagement": "CRM Management",
     "crmLeadOptions": "Lead Sources",
     "setupSettings": "Setup",
@@ -1259,15 +1259,7 @@
       "taxId": "License / TIN"
     },
     "export": {
-      "columns": [
-        "Staff Name",
-        "Position",
-        "Status",
-        "Check-In",
-        "Check-Out",
-        "Hours",
-        "Notes"
-      ]
+      "columns": ["Staff Name", "Position", "Status", "Check-In", "Check-Out", "Hours", "Notes"]
     },
     "messages": {
       "leaveLocked": "Attendance linked to an approved leave request must be corrected through the leave request.",
@@ -1807,36 +1799,33 @@
     }
   },
   "offDays": {
-    "title": "Company Closures",
-    "description": "Manage paid holidays, unpaid closures, and exceptional office off-days.",
-    "activeCount": "{count} active",
     "duration": "{count} day(s)",
     "weekly": {
-      "title": "Standard Weekly Off-Day",
-      "description": "Attendance is not expected on the standard weekly non-working day.",
-      "friday": "Friday · Weekly Off"
+      "title": "Weekly Off Day",
+      "description": "Friday is our regular weekly off day.",
+      "friday": "Friday"
     },
     "table": {
-      "name": "Holiday Name",
-      "dateRange": "Date Range",
-      "duration": "Duration",
+      "name": "Name",
+      "dateRange": "Dates",
+      "duration": "Days",
       "type": "Type",
       "status": "Status",
       "actions": "Actions"
     },
-    "type": { "PAID": "Paid Company Holiday", "UNPAID": "Unpaid Closure" },
+    "type": { "PAID": "Paid", "UNPAID": "Unpaid" },
     "status": { "active": "Active", "inactive": "Inactive" },
     "filters": {
-      "search": "Search Closures",
-      "searchPlaceholder": "Search holiday name or description",
+      "search": "Search",
+      "searchPlaceholder": "Search name or description",
       "status": "Status",
       "all": "All statuses"
     },
     "actions": {
-      "add": "Add Off-Day / Holiday",
-      "create": "Create Holiday",
+      "add": "Add Off Day",
+      "create": "Add",
       "edit": "Edit",
-      "save": "Save Changes",
+      "save": "Save",
       "saving": "Saving...",
       "activate": "Activate",
       "deactivate": "Deactivate",
@@ -1844,41 +1833,38 @@
       "cancel": "Cancel"
     },
     "form": {
-      "addTitle": "Add Off-Day / Holiday",
-      "editTitle": "Edit Off-Day / Holiday",
-      "nameEn": "Name (English)",
-      "nameFa": "Name (Dari)",
-      "namePs": "Name (Pashto)",
+      "addTitle": "Add Off Day",
+      "editTitle": "Edit Off Day",
+      "name": "Name",
       "startDate": "Start Date",
       "endDate": "End Date",
-      "type": "Closure Type",
-      "description": "Description (Optional)",
-      "payrollNotice": "Changes affecting draft payroll will flag it for recalculation. Finalized or paid payroll periods cannot be changed."
+      "type": "Type",
+      "description": "Description"
     },
     "empty": {
-      "title": "No company closures defined",
-      "description": "Add Eid, public holidays, or exceptional office closures."
+      "title": "No off days",
+      "description": "Add an off day for a holiday or office closure."
     },
     "confirm": {
-      "deactivateTitle": "Deactivate this closure?",
-      "deactivateDescription": "Attendance and payroll will stop treating this date range as a company closure.",
-      "deleteTitle": "Delete this closure?",
-      "deleteDescription": "This permanently removes the closure from the company calendar."
+      "deactivateTitle": "Deactivate off day?",
+      "deactivateDescription": "This off day will no longer apply.",
+      "deleteTitle": "Delete off day?",
+      "deleteDescription": "This cannot be undone."
     },
     "messages": {
-      "created": "Company closure created successfully.",
-      "createdDraftFlagged": "Company closure created. Draft payroll was flagged for recalculation.",
-      "updated": "Company closure updated successfully.",
-      "updatedDraftFlagged": "Company closure updated. Draft payroll was flagged for recalculation.",
-      "deleted": "Company closure deleted successfully.",
-      "deletedDraftFlagged": "Company closure deleted. Draft payroll was flagged for recalculation.",
-      "overlap": "This date range overlaps the active closure “{name}”.",
-      "payrollLocked": "This closure cannot be changed because payroll for an affected month is finalized or paid.",
-      "notFound": "The company closure could not be found.",
-      "loadFailed": "Company closures could not be loaded.",
+      "created": "Off day added.",
+      "createdDraftFlagged": "Off day added. Draft payroll needs recalculation.",
+      "updated": "Off day updated.",
+      "updatedDraftFlagged": "Off day updated. Draft payroll needs recalculation.",
+      "deleted": "Off day deleted.",
+      "deletedDraftFlagged": "Off day deleted. Draft payroll needs recalculation.",
+      "overlap": "This overlaps with “{name}”.",
+      "payrollLocked": "A finalized or paid payroll uses these dates.",
+      "notFound": "Off day not found.",
+      "loadFailed": "Off days could not be loaded.",
       "operationFailed": "The operation could not be completed.",
-      "unauthenticated": "Sign in to manage the work calendar.",
-      "forbidden": "You do not have permission to manage the work calendar."
+      "unauthenticated": "Sign in to manage off days.",
+      "forbidden": "You do not have permission to manage off days."
     },
     "validation": {
       "required": "This field is required.",
@@ -5696,12 +5682,7 @@
       "description": "You have unsaved changes. Are you sure you want to discard them?",
       "discard": "Discard",
       "keepEditing": "Keep Editing",
-      "closeLabels": [
-        "Cancel",
-        "Close",
-        "Dismiss",
-        "Back"
-      ]
+      "closeLabels": ["Cancel", "Close", "Dismiss", "Back"]
     },
     "tableFilters": {
       "filters": "Filters",
@@ -5745,15 +5726,7 @@
         "Dalw",
         "Hoot"
       ],
-      "weekdays": [
-        "Sunday",
-        "Monday",
-        "Tuesday",
-        "Wednesday",
-        "Thursday",
-        "Friday",
-        "Saturday"
-      ]
+      "weekdays": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
     }
   },
   "systemPages": {

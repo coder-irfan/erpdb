@@ -157,7 +157,7 @@ const TimesheetsView = ({
   const payrollOverrideActive = Boolean(canOverridePayrollLock && data.guard?.payrollLocked && payrollOverrideEnabled)
   const isHoliday = data.guard?.nonWorkingReason === 'PUBLIC_HOLIDAY'
   const holidayOverrideActive = Boolean(canOverridePayrollLock && isHoliday && holidayOverrideEnabled)
-  const holidayName = data.guard?.holidayNames?.[locale] || data.guard?.holidayName || dictionary.holiday.fallbackName
+  const holidayName = data.guard?.holidayName || dictionary.holiday.fallbackName
 
   const effectiveGuard = {
     ...data.guard,

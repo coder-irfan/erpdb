@@ -823,9 +823,6 @@ model hrmleaveattendancebackup {
 model companyholiday {
   id          String   @id @default(cuid())
   name        String
-  name_en     String?
-  name_fa     String?
-  name_ps     String?
   date        DateTime @db.Date
   end_date    DateTime @db.Date
   type        String   @default("PAID")

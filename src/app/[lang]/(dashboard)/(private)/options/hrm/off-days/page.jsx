@@ -6,7 +6,7 @@ import { getDictionary } from '@/utils/getDictionary'
 import { hasAnyPermission } from '@/utils/rbac'
 import OffDaysView from '@/views/options/hrm/OffDaysView'
 
-const EMPTY_RESULT = { records: [], totalCount: 0, activeCount: 0, page: 1, totalPages: 1 }
+const EMPTY_RESULT = { records: [], totalCount: 0, page: 1, totalPages: 1 }
 
 const OffDaysPage = async props => {
   const { lang } = await props.params

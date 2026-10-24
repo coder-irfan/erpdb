@@ -20,19 +20,9 @@ const MAX_PAGE_SIZE = 100
 const cleanText = value => sanitizeHtml(String(value || ''), { allowedTags: [], allowedAttributes: {} }).trim()
 const normalizeLocale = locale => (i18n.locales.includes(locale) ? locale : i18n.defaultLocale)
 
-const selectedName = (record, locale) =>
-  (locale === 'fa' ? record.name_fa : locale === 'ps' ? record.name_ps : record.name_en) ||
-  record.name_en ||
-  record.name_fa ||
-  record.name_ps ||
-  record.name
-
-const normalizeRecord = (record, locale) => ({
+const normalizeRecord = record => ({
   id: record.id,
-  name: selectedName(record, locale),
-  name_en: record.name_en || record.name,
-  name_fa: record.name_fa || '',
-  name_ps: record.name_ps || '',
+  name: record.name,
   start_date: utcDateKey(record.date),
   end_date: utcDateKey(record.end_date || record.date),
   type: record.type === 'UNPAID' ? 'UNPAID' : 'PAID',
@@ -111,11 +101,11 @@ const assertNoOverlap = async (transaction, { id, start, end, isActive }, dictio
       date: { lte: end },
       end_date: { gte: start }
     },
-    select: { name: true, name_en: true, name_fa: true, name_ps: true }
+    select: { name: true }
   })
 
   if (overlap) {
-    const error = new Error(dictionary.messages.overlap.replace('{name}', selectedName(overlap, dictionary.locale)))
+    const error = new Error(dictionary.messages.overlap.replace('{name}', overlap.name))
 
     error.code = 'HOLIDAY_RANGE_OVERLAP'
     throw error
@@ -124,9 +114,7 @@ const assertNoOverlap = async (transaction, { id, start, end, isActive }, dictio
 
 const validatedPayload = (payload, dictionary) => {
   const validation = safeParse(createOffDaySchema(dictionary.validation), {
-    name_en: cleanText(payload?.name_en),
-    name_fa: cleanText(payload?.name_fa),
-    name_ps: cleanText(payload?.name_ps),
+    name: cleanText(payload?.name),
     start_date: payload?.start_date || '',
     end_date: payload?.end_date || '',
     type: payload?.type || 'PAID',
@@ -173,35 +161,27 @@ export const getOffDays = async (payload = {}) => {
     ...(status !== null ? { is_active: status } : {}),
     ...(search
       ? {
-          OR: [
-            { name: { contains: search } },
-            { name_en: { contains: search } },
-            { name_fa: { contains: search } },
-            { name_ps: { contains: search } },
-            { description: { contains: search } }
-          ]
+          OR: [{ name: { contains: search } }, { description: { contains: search } }]
         }
       : {})
   }
 
   try {
-    const [records, totalCount, activeCount] = await Promise.all([
+    const [records, totalCount] = await Promise.all([
       prisma.companyholiday.findMany({
         where,
         orderBy: [{ date: 'desc' }, { created_at: 'desc' }],
         skip: (page - 1) * limit,
         take: limit
       }),
-      prisma.companyholiday.count({ where }),
-      prisma.companyholiday.count({ where: { is_active: true } })
+      prisma.companyholiday.count({ where })
     ])
 
     return {
       success: true,
       data: {
-        records: records.map(record => normalizeRecord(record, context.locale)),
+        records: records.map(normalizeRecord),
         totalCount,
-        activeCount,
         page,
         totalPages: Math.max(1, Math.ceil(totalCount / limit))
       }
@@ -226,7 +206,7 @@ export const createOffDay = async payload => {
         await assertNoOverlap(
           transaction,
           { start: parsed.start, end: parsed.end, isActive: parsed.values.is_active },
-          { ...context.dictionary, locale: context.locale }
+          context.dictionary
         )
 
         const payroll = parsed.values.is_active
@@ -239,10 +219,7 @@ export const createOffDay = async payload => {
 
         const record = await transaction.companyholiday.create({
           data: {
-            name: parsed.values.name_en,
-            name_en: parsed.values.name_en,
-            name_fa: parsed.values.name_fa,
-            name_ps: parsed.values.name_ps,
+            name: parsed.values.name,
             date: parsed.start,
             end_date: parsed.end,
             type: parsed.values.type,
@@ -276,7 +253,7 @@ export const createOffDay = async payload => {
 
     return {
       success: true,
-      data: normalizeRecord(result.record, context.locale),
+      data: normalizeRecord(result.record),
       message: result.draftCount ? context.dictionary.messages.createdDraftFlagged : context.dictionary.messages.created
     }
   } catch (error) {
@@ -311,7 +288,7 @@ export const updateOffDay = async (id, payload) => {
         await assertNoOverlap(
           transaction,
           { id: normalizedId, start: parsed.start, end: parsed.end, isActive: parsed.values.is_active },
-          { ...context.dictionary, locale: context.locale }
+          context.dictionary
         )
 
         const payroll =
@@ -329,10 +306,7 @@ export const updateOffDay = async (id, payload) => {
         const record = await transaction.companyholiday.update({
           where: { id: normalizedId },
           data: {
-            name: parsed.values.name_en,
-            name_en: parsed.values.name_en,
-            name_fa: parsed.values.name_fa,
-            name_ps: parsed.values.name_ps,
+            name: parsed.values.name,
             date: parsed.start,
             end_date: parsed.end,
             type: parsed.values.type,
@@ -369,7 +343,7 @@ export const updateOffDay = async (id, payload) => {
 
     return {
       success: true,
-      data: normalizeRecord(result.record, context.locale),
+      data: normalizeRecord(result.record),
       message: result.draftCount ? context.dictionary.messages.updatedDraftFlagged : context.dictionary.messages.updated
     }
   } catch (error) {

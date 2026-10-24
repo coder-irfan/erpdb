@@ -89,7 +89,7 @@ export const getAttendanceDateGuard = async date => {
     attendanceDate
       ? prisma.companyholiday.findFirst({
           where: { is_active: true, date: { lte: attendanceDate }, end_date: { gte: attendanceDate } },
-          select: { date: true, end_date: true, name: true, name_en: true, name_fa: true, name_ps: true, type: true }
+          select: { date: true, end_date: true, name: true, type: true }
         })
       : null
   ])
@@ -104,13 +104,6 @@ export const getAttendanceDateGuard = async date => {
     isWorkingDay,
     nonWorkingReason: holiday ? 'PUBLIC_HOLIDAY' : isWorkingDay ? null : 'FRIDAY',
     holidayName: holiday?.name || null,
-    holidayNames: holiday
-      ? {
-          en: holiday.name_en || holiday.name,
-          fa: holiday.name_fa || holiday.name,
-          ps: holiday.name_ps || holiday.name
-        }
-      : null,
     holidayType: holiday?.type || null,
     blocked: isFuture || payrollLocked,
     code: isFuture ? 'FUTURE_ATTENDANCE_BLOCKED' : payrollLocked ? 'PAYROLL_PERIOD_LOCKED' : null

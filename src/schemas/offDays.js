@@ -21,9 +21,7 @@ export const createOffDaySchema = customMessages => {
   )
 
   return object({
-    name_en: name,
-    name_fa: name,
-    name_ps: name,
+    name,
     start_date: pipe(string(messages.dateInvalid), trim(), regex(DATE_PATTERN, messages.dateInvalid)),
     end_date: pipe(string(messages.dateInvalid), trim(), regex(DATE_PATTERN, messages.dateInvalid)),
     type: picklist(['PAID', 'UNPAID'], messages.typeInvalid),

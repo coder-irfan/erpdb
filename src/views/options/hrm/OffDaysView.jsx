@@ -32,9 +32,7 @@ import tableStyles from '@core/styles/table.module.css'
 const localeMap = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
 
 const EMPTY_FORM = {
-  name_en: '',
-  name_fa: '',
-  name_ps: '',
+  name: '',
   start_date: '',
   end_date: '',
   type: 'PAID',
@@ -47,6 +45,19 @@ const formatDate = (value, locale) =>
     new Date(`${value}T00:00:00.000Z`)
   )
 
+const getKabulToday = () => {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Kabul',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(new Date())
+
+  const part = type => parts.find(item => item.type === type)?.value
+
+  return `${part('year')}-${part('month')}-${part('day')}`
+}
+
 const durationDays = record => {
   const start = new Date(`${record.start_date}T00:00:00.000Z`)
   const end = new Date(`${record.end_date}T00:00:00.000Z`)
@@ -57,7 +68,6 @@ const durationDays = record => {
 const OffDaysView = ({ initialResult, initialError, canManage, locale, dictionary }) => {
   const [records, setRecords] = useState(initialResult.records)
   const [totalCount, setTotalCount] = useState(initialResult.totalCount)
-  const [activeCount, setActiveCount] = useState(initialResult.activeCount || 0)
   const [page, setPage] = useState(Math.max(0, initialResult.page - 1))
   const [rowsPerPage, setRowsPerPage] = useState(10)
   const [searchInput, setSearchInput] = useState('')
@@ -96,7 +106,6 @@ const OffDaysView = ({ initialResult, initialError, canManage, locale, dictionar
 
       setRecords(result.data.records)
       setTotalCount(result.data.totalCount)
-      setActiveCount(result.data.activeCount)
     } catch {
       toast.error(dictionary.messages.loadFailed)
     } finally {
@@ -109,8 +118,10 @@ const OffDaysView = ({ initialResult, initialError, canManage, locale, dictionar
   }, [page, refresh, rowsPerPage, search, status])
 
   const openCreate = () => {
+    const today = getKabulToday()
+
     setEditing(null)
-    setForm(EMPTY_FORM)
+    setForm({ ...EMPTY_FORM, start_date: today, end_date: today })
     setErrors({})
     setFormOpen(true)
   }
@@ -118,9 +129,7 @@ const OffDaysView = ({ initialResult, initialError, canManage, locale, dictionar
   const openEdit = record => {
     setEditing(record)
     setForm({
-      name_en: record.name_en,
-      name_fa: record.name_fa,
-      name_ps: record.name_ps,
+      name: record.name,
       start_date: record.start_date,
       end_date: record.end_date,
       type: record.type,
@@ -149,9 +158,7 @@ const OffDaysView = ({ initialResult, initialError, canManage, locale, dictionar
   const validate = () => {
     const next = {}
 
-    if (!form.name_en.trim()) next.name_en = dictionary.validation.required
-    if (!form.name_fa.trim()) next.name_fa = dictionary.validation.required
-    if (!form.name_ps.trim()) next.name_ps = dictionary.validation.required
+    if (!form.name.trim()) next.name = dictionary.validation.required
     if (!form.start_date) next.start_date = dictionary.validation.dateInvalid
     if (!form.end_date) next.end_date = dictionary.validation.dateInvalid
 
@@ -292,58 +299,45 @@ const OffDaysView = ({ initialResult, initialError, canManage, locale, dictionar
       </Card>
 
       <Card className='border border-divider/70 shadow-sm'>
-        <CardContent className='flex flex-col gap-4 border-be border-divider sm:flex-row sm:items-center sm:justify-between'>
-          <div>
-            <div className='flex items-center gap-2'>
-              <Typography variant='h5'>{dictionary.title}</Typography>
-              <Chip
-                size='small'
-                variant='tonal'
-                color='info'
-                label={dictionary.activeCount.replace('{count}', activeCount)}
-              />
-            </div>
-            <Typography color='text.secondary'>{dictionary.description}</Typography>
-          </div>
-          {canManage && (
-            <Button variant='contained' startIcon={<i className='tabler-plus' />} onClick={openCreate}>
-              {dictionary.actions.add}
-            </Button>
-          )}
-        </CardContent>
-
         <CardContent className='flex flex-wrap items-center justify-between gap-3 border-be border-divider'>
           <CustomTextField
             className='is-full sm:max-is-[320px]'
-            label={dictionary.filters.search}
             placeholder={dictionary.filters.searchPlaceholder}
+            inputProps={{ 'aria-label': dictionary.filters.search }}
             value={searchInput}
             onChange={event => setSearchInput(event.target.value)}
             slotProps={{ input: { startAdornment: <i className='tabler-search text-textSecondary' /> } }}
           />
-          <TableFiltersPopover
-            activeCount={Number(Boolean(status))}
-            locale={locale}
-            onReset={() => {
-              setStatus('')
-              setPage(0)
-            }}
-          >
-            <CustomTextField
-              select
-              fullWidth
-              label={dictionary.filters.status}
-              value={status}
-              onChange={event => {
-                setStatus(event.target.value)
+          <div className='flex is-full justify-end gap-2 sm:is-auto'>
+            <TableFiltersPopover
+              activeCount={Number(Boolean(status))}
+              locale={locale}
+              onReset={() => {
+                setStatus('')
                 setPage(0)
               }}
             >
-              <MenuItem value=''>{dictionary.filters.all}</MenuItem>
-              <MenuItem value='active'>{dictionary.status.active}</MenuItem>
-              <MenuItem value='inactive'>{dictionary.status.inactive}</MenuItem>
-            </CustomTextField>
-          </TableFiltersPopover>
+              <CustomTextField
+                select
+                fullWidth
+                label={dictionary.filters.status}
+                value={status}
+                onChange={event => {
+                  setStatus(event.target.value)
+                  setPage(0)
+                }}
+              >
+                <MenuItem value=''>{dictionary.filters.all}</MenuItem>
+                <MenuItem value='active'>{dictionary.status.active}</MenuItem>
+                <MenuItem value='inactive'>{dictionary.status.inactive}</MenuItem>
+              </CustomTextField>
+            </TableFiltersPopover>
+            {canManage && (
+              <Button variant='contained' startIcon={<i className='tabler-plus' />} onClick={openCreate}>
+                {dictionary.actions.add}
+              </Button>
+            )}
+          </div>
         </CardContent>
 
         <ResponsiveDataTable
@@ -466,41 +460,23 @@ const OffDaysView = ({ initialResult, initialError, canManage, locale, dictionar
         onClose={closeForm}
         fullWidth
         maxWidth='md'
-        PaperProps={{ className: 'form-dialog-paper' }}
+        PaperProps={{ className: 'form-dialog-paper options-form-surface' }}
       >
         <DialogTitle>{editing ? dictionary.form.editTitle : dictionary.form.addTitle}</DialogTitle>
-        <DialogContent dividers className='form-dialog-grid grid grid-cols-1 gap-4 sm:grid-cols-2'>
+        <DialogContent dividers className='form-dialog-grid grid grid-cols-12 gap-5'>
           <CustomTextField
+            className='col-span-12 md:col-span-6'
             fullWidth
             required
-            label={dictionary.form.nameEn}
-            value={form.name_en}
-            error={Boolean(errors.name_en)}
-            helperText={errors.name_en}
+            label={dictionary.form.name}
+            value={form.name}
+            error={Boolean(errors.name)}
+            helperText={errors.name}
             disabled={saving}
-            onChange={event => updateField('name_en', event.target.value)}
+            onChange={event => updateField('name', event.target.value)}
           />
           <CustomTextField
-            fullWidth
-            required
-            label={dictionary.form.nameFa}
-            value={form.name_fa}
-            error={Boolean(errors.name_fa)}
-            helperText={errors.name_fa}
-            disabled={saving}
-            onChange={event => updateField('name_fa', event.target.value)}
-          />
-          <CustomTextField
-            fullWidth
-            required
-            label={dictionary.form.namePs}
-            value={form.name_ps}
-            error={Boolean(errors.name_ps)}
-            helperText={errors.name_ps}
-            disabled={saving}
-            onChange={event => updateField('name_ps', event.target.value)}
-          />
-          <CustomTextField
+            className='col-span-12 md:col-span-6'
             select
             fullWidth
             label={dictionary.form.type}
@@ -512,6 +488,7 @@ const OffDaysView = ({ initialResult, initialError, canManage, locale, dictionar
             <MenuItem value='UNPAID'>{dictionary.type.UNPAID}</MenuItem>
           </CustomTextField>
           <CustomDatePicker
+            className='col-span-12 md:col-span-6'
             required
             locale={locale}
             label={dictionary.form.startDate}
@@ -522,6 +499,7 @@ const OffDaysView = ({ initialResult, initialError, canManage, locale, dictionar
             onChange={value => updateField('start_date', value)}
           />
           <CustomDatePicker
+            className='col-span-12 md:col-span-6'
             required
             locale={locale}
             label={dictionary.form.endDate}
@@ -533,7 +511,7 @@ const OffDaysView = ({ initialResult, initialError, canManage, locale, dictionar
             onChange={value => updateField('end_date', value)}
           />
           <CustomTextField
-            className='sm:col-span-2'
+            className='col-span-12'
             fullWidth
             multiline
             minRows={3}
@@ -542,9 +520,6 @@ const OffDaysView = ({ initialResult, initialError, canManage, locale, dictionar
             disabled={saving}
             onChange={event => updateField('description', event.target.value)}
           />
-          <Alert severity='info' className='sm:col-span-2'>
-            {dictionary.form.payrollNotice}
-          </Alert>
         </DialogContent>
         <DialogActions className='p-5'>
           <Button variant='tonal' color='secondary' disabled={saving} onClick={closeForm}>
