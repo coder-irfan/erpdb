@@ -21,6 +21,8 @@ import { toast } from 'sonner'
 import CustomTextField from '@core/components/mui/TextField'
 import { deleteOption, getOptionsListPaginated, toggleOptionStatus } from '@/actions/options'
 import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
+import OptionDeactivationConfirmationModal from '@/components/options/OptionDeactivationConfirmationModal'
+import { isSystemStatusCategory } from '@/data/systemStatuses'
 import DashboardTablePagination from '@/components/table/DashboardTablePagination'
 import EntityActionsMenu from '@/components/table/EntityActionsMenu'
 import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
@@ -55,6 +57,7 @@ const ContractPolicyTable = ({ initialResult, initialError, canCreate, canUpdate
   const [formOpen, setFormOpen] = useState(false)
   const [editingOption, setEditingOption] = useState(null)
   const [deletingOption, setDeletingOption] = useState(null)
+  const [deactivationTarget, setDeactivationTarget] = useState(null)
   const [viewingOption, setViewingOption] = useState(null)
 
   useEffect(() => {
@@ -107,19 +110,26 @@ const ContractPolicyTable = ({ initialResult, initialError, canCreate, canUpdate
     setFormOpen(true)
   }
 
-  const handleStatusToggle = async option => {
+  const handleStatusToggle = async (option, confirmInUse = false) => {
     setBusyId(option.id)
 
     try {
-      const result = await toggleOptionStatus(option.id, !option.is_active, { locale })
+      const result = await toggleOptionStatus(option.id, !option.is_active, { locale, confirmInUse })
 
       if (!result.success) {
+        if (result.code === 'OPTION_IN_USE_CONFIRMATION_REQUIRED') {
+          setDeactivationTarget({ ...option, usageCount: result.usageCount || result.data?.usageCount || 0 })
+
+          return result
+        }
+
         toast.error(result.error)
 
         return
       }
 
       toast.success(result.message)
+      if (confirmInUse) setDeactivationTarget(null)
       await refreshData()
 
       return result
@@ -162,19 +172,19 @@ const ContractPolicyTable = ({ initialResult, initialError, canCreate, canUpdate
     <EntityActionsMenu
       actions={[
         { label: dictionary.common.view, icon: 'tabler-eye', onClick: () => setViewingOption(option) },
-        canUpdate && {
+        canUpdate && !isSystemStatusCategory(option.category) && {
           label: dictionary.common.edit,
           icon: 'tabler-edit',
           disabled: busyId === option.id,
           onClick: () => openEditForm(option)
         },
-        canUpdate && {
+        canUpdate && !isSystemStatusCategory(option.category) && {
           label: option.is_active ? dictionary.common.deactivate : dictionary.common.activate,
           icon: option.is_active ? 'tabler-toggle-right' : 'tabler-toggle-left',
           disabled: busyId === option.id,
           onClick: () => handleStatusToggle(option)
         },
-        canDelete && {
+        canDelete && !isSystemStatusCategory(option.category) && {
           label: dictionary.common.delete,
           icon: 'tabler-trash',
           color: 'error',
@@ -410,6 +420,16 @@ const ContractPolicyTable = ({ initialResult, initialError, canCreate, canUpdate
           </Button>
         </DialogActions>
       </Dialog>
+
+      <OptionDeactivationConfirmationModal
+        open={Boolean(deactivationTarget)}
+        target={deactivationTarget}
+        loading={busyId === deactivationTarget?.id}
+        locale={locale}
+        dictionary={dictionary}
+        onConfirm={() => handleStatusToggle(deactivationTarget, true)}
+        onClose={() => setDeactivationTarget(null)}
+      />
 
       <ConfirmationDeleteModal
         open={Boolean(deletingOption)}

@@ -215,7 +215,7 @@ const FinanceIncomeView = ({
             slotProps={{ input: { startAdornment: <i className='tabler-search' /> } }}
           />
           <div className='grid is-full grid-cols-2 gap-2 sm:flex sm:is-auto sm:flex-wrap sm:gap-3 sm:justify-end'>
-            <TableFiltersPopover activeCount={activeFilters} locale={locale}>
+            <TableFiltersPopover activeCount={activeFilters} locale={locale} paperClassName='lg:w-[560px]'>
               <Autocomplete
                 options={options.clients}
                 value={options.clients.find(client => client.id === clientId) || null}
@@ -286,28 +286,30 @@ const FinanceIncomeView = ({
                   </MenuItem>
                 ))}
               </CustomTextField>
-              <CustomTextField
-                type='date'
-                label={dictionary.filters.startDate}
-                value={startDate}
-                onChange={event => {
-                  setStartDate(event.target.value)
-                  setPage(0)
-                }}
-                slotProps={{ inputLabel: { shrink: true } }}
-                className='is-full'
-              />
-              <CustomTextField
-                type='date'
-                label={dictionary.filters.endDate}
-                value={endDate}
-                onChange={event => {
-                  setEndDate(event.target.value)
-                  setPage(0)
-                }}
-                slotProps={{ inputLabel: { shrink: true } }}
-                className='is-full'
-              />
+              <div className='grid grid-cols-1 gap-2.5 lg:grid-cols-2'>
+                <CustomTextField
+                  type='date'
+                  label={dictionary.filters.startDate}
+                  value={startDate}
+                  onChange={event => {
+                    setStartDate(event.target.value)
+                    setPage(0)
+                  }}
+                  slotProps={{ inputLabel: { shrink: true } }}
+                  className='is-full'
+                />
+                <CustomTextField
+                  type='date'
+                  label={dictionary.filters.endDate}
+                  value={endDate}
+                  onChange={event => {
+                    setEndDate(event.target.value)
+                    setPage(0)
+                  }}
+                  slotProps={{ inputLabel: { shrink: true } }}
+                  className='is-full'
+                />
+              </div>
               {activeFilters > 0 && (
                 <Button variant='tonal' color='secondary' onClick={resetFilters}>
                   {dictionary.filters.clear}

@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import { useMemo, useState } from 'react'
 
@@ -24,6 +24,8 @@ import {
   updateOption
 } from '@/actions/options'
 import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
+import OptionDeactivationConfirmationModal from '@/components/options/OptionDeactivationConfirmationModal'
+import { isSystemStatusCategory } from '@/data/systemStatuses'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
 import EntityActionsMenu from '@/components/table/EntityActionsMenu'
 import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
@@ -48,6 +50,7 @@ const SingleCategoryOptionsView = ({
   const [formOpen, setFormOpen] = useState(false)
   const [editingOption, setEditingOption] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
+  const [deactivationTarget, setDeactivationTarget] = useState(null)
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [isActive, setIsActive] = useState(true)
@@ -115,19 +118,26 @@ const SingleCategoryOptionsView = ({
     }
   }
 
-  const toggle = async option => {
+  const toggle = async (option, confirmInUse = false) => {
     setBusyId(option.id)
 
     try {
-      const result = await toggleOptionStatus(option.id, !option.is_active, { locale })
+      const result = await toggleOptionStatus(option.id, !option.is_active, { locale, confirmInUse })
 
       if (!result.success) {
+        if (result.code === 'OPTION_IN_USE_CONFIRMATION_REQUIRED') {
+          setDeactivationTarget({ ...option, usageCount: result.usageCount || result.data?.usageCount || 0 })
+
+          return result
+        }
+
         toast.error(result.error)
 
         return result
       }
 
       toast.success(result.message)
+      if (confirmInUse) setDeactivationTarget(null)
       await refresh()
 
       return result
@@ -164,19 +174,19 @@ const SingleCategoryOptionsView = ({
   const renderActions = option => (
     <EntityActionsMenu
       actions={[
-        canWrite && {
+        canWrite && !isSystemStatusCategory(option.category) && {
           label: managementDictionary.common.edit,
           icon: 'tabler-edit',
           disabled: busyId === option.id,
           onClick: () => openForm(option)
         },
-        canWrite && {
+        canWrite && !isSystemStatusCategory(option.category) && {
           label: option.is_active ? managementDictionary.common.deactivate : managementDictionary.common.activate,
           icon: option.is_active ? 'tabler-toggle-right' : 'tabler-toggle-left',
           disabled: busyId === option.id,
           onClick: () => toggle(option)
         },
-        canDelete && {
+        canDelete && !isSystemStatusCategory(option.category) && {
           label: managementDictionary.common.delete,
           icon: 'tabler-trash',
           color: 'error',
@@ -198,7 +208,7 @@ const SingleCategoryOptionsView = ({
           className='is-full sm:is-[350px]'
           slotProps={{ input: { startAdornment: <i className='tabler-search text-textSecondary' /> } }}
         />
-        {canWrite && (
+        {canWrite && !isSystemStatusCategory(category) && (
           <Button
             variant='contained'
             startIcon={<i className='tabler-plus' />}
@@ -341,7 +351,7 @@ const SingleCategoryOptionsView = ({
               />
             }
             label={isActive ? managementDictionary.common.active : managementDictionary.common.inactive}
-            disabled={saving}
+            disabled={saving || Boolean(editingOption)}
           />
         </DialogContent>
         <DialogActions className='gap-2 p-5'>
@@ -355,6 +365,16 @@ const SingleCategoryOptionsView = ({
           </Button>
         </DialogActions>
       </Dialog>
+
+      <OptionDeactivationConfirmationModal
+        open={Boolean(deactivationTarget)}
+        target={deactivationTarget}
+        loading={busyId === deactivationTarget?.id}
+        locale={locale}
+        dictionary={managementDictionary}
+        onConfirm={() => toggle(deactivationTarget, true)}
+        onClose={() => setDeactivationTarget(null)}
+      />
 
       <ConfirmationDeleteModal
         open={Boolean(deleteTarget)}

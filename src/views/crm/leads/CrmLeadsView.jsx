@@ -226,6 +226,7 @@ const CrmLeadsView = ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ locale, reason: reopenReason })
       })
+
       const result = await response.json()
 
       if (!response.ok || !result.success) {

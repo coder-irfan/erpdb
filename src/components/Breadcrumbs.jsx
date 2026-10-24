@@ -40,7 +40,8 @@ const SEGMENT_KEYS = {
   'email-settings': 'emailSettings',
   'contract-management': 'contractManagement',
   'contract-templates': 'contractTemplates',
-  'contract-types': 'contractTypes'
+  'contract-types': 'contractTypes',
+  'off-days': 'offDays'
 }
 
 const formatSegment = segment =>
@@ -67,13 +68,13 @@ const Breadcrumbs = () => {
 
   return (
     <div
-      className={`mb-4 ${hasHeaderAction ? 'flex flex-col items-start justify-between gap-3 sm:flex-row' : ''}`}
+      className={`mb-4 ${hasHeaderAction ? 'flex w-full flex-col items-start justify-between gap-3 sm:flex-row sm:items-center' : ''}`}
     >
       <MuiBreadcrumbs
         data-tour='page-header'
         separator={<span aria-hidden='true'>/</span>}
         aria-label={navigation.breadcrumb || navigation.dashboard}
-        className='text-xs text-muted-foreground text-textSecondary md:text-sm'
+        className='shrink-0 text-xs text-muted-foreground text-textSecondary md:text-sm'
         sx={{ '& .MuiBreadcrumbs-ol, & .MuiBreadcrumbs-li': { alignItems: 'flex-start' } }}
       >
         <Link href={`/${locale}/dashboard`} className='inline-flex items-start gap-1 text-inherit hover:text-primary'>
@@ -96,8 +97,18 @@ const Breadcrumbs = () => {
           )
         })}
       </MuiBreadcrumbs>
-      {isCrmWorkspace && <div id='crm-workspace-tabs' className='max-is-full shrink-0' />}
-      {isContractsWorkspace && <div id='contracts-workspace-tabs' className='max-is-full shrink-0' />}
+      {isCrmWorkspace && (
+        <div
+          id='crm-workspace-tabs'
+          className='w-full min-w-0 max-w-full overflow-hidden sm:ms-auto sm:w-auto sm:max-w-[70%]'
+        />
+      )}
+      {isContractsWorkspace && (
+        <div
+          id='contracts-workspace-tabs'
+          className='w-full min-w-0 max-w-full overflow-hidden sm:ms-auto sm:w-auto sm:max-w-[70%]'
+        />
+      )}
       {isRolesPage && <div id='roles-page-action' className='shrink-0' />}
     </div>
   )

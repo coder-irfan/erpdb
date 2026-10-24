@@ -498,6 +498,16 @@ export const updateFinanceExpense = async (id, payload = {}) => {
       select: {
         id: true,
         approval_status: true,
+        vendor_payee: true,
+        project_id: true,
+        spent_by_id: true,
+        payment_method_id: true,
+        expense_date: true,
+        details: true,
+        expense_type_id: true,
+        quantity: true,
+        unit_price: true,
+        receipt_url: true,
         currency: true,
         exchange_rate: true,
         sub_total: true,
@@ -539,7 +549,35 @@ export const updateFinanceExpense = async (id, payload = {}) => {
           user_id: context.session.user.id,
           action: 'FINANCE_EXPENSE_UPDATED',
           module: 'FINANCE',
-          details: { expenseId, projectId: prepared.data.project_id, subTotal: prepared.data.sub_total.toString() }
+          details: {
+            expenseId,
+            projectId: prepared.data.project_id,
+            subTotal: prepared.data.sub_total.toString(),
+            previousValues: {
+              vendor_payee: current.vendor_payee,
+              project_id: current.project_id,
+              spent_by_id: current.spent_by_id,
+              payment_method_id: current.payment_method_id,
+              expense_date: current.expense_date.toISOString(),
+              details: current.details,
+              expense_type_id: current.expense_type_id,
+              quantity: current.quantity,
+              unit_price: current.unit_price.toString(),
+              receipt_url: current.receipt_url
+            },
+            newValues: {
+              vendor_payee: prepared.data.vendor_payee,
+              project_id: prepared.data.project_id,
+              spent_by_id: prepared.data.spent_by_id,
+              payment_method_id: prepared.data.payment_method_id,
+              expense_date: prepared.data.expense_date.toISOString(),
+              details: prepared.data.details,
+              expense_type_id: prepared.data.expense_type_id,
+              quantity: prepared.data.quantity,
+              unit_price: prepared.data.unit_price.toString(),
+              receipt_url: prepared.data.receipt_url
+            }
+          }
         }
       })
     ])

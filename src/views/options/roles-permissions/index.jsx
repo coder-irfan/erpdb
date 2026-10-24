@@ -9,6 +9,10 @@ import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Chip from '@mui/material/Chip'
+import Dialog from '@mui/material/Dialog'
+import DialogActions from '@mui/material/DialogActions'
+import DialogContent from '@mui/material/DialogContent'
+import DialogTitle from '@mui/material/DialogTitle'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import Switch from '@mui/material/Switch'
 import Typography from '@mui/material/Typography'
@@ -16,6 +20,7 @@ import { toast } from 'sonner'
 
 import CustomAvatar from '@core/components/mui/Avatar'
 import { createRole, deleteRole, toggleRoleStatus, updateRolePermissions } from '@/app/actions/roleActions'
+import LoadingButtonContent from '@/components/LoadingButtonContent'
 import {
   assignUserRole,
   inviteUser,
@@ -31,6 +36,7 @@ import PermissionDrawer from './PermissionDrawer'
 import UsersTable from './UsersTable'
 
 const replaceCount = (value, count) => value.replace('{count}', String(count))
+const replaceToken = (value, token, replacement) => value.replace(`{${token}}`, replacement)
 
 const RolesPermissionsView = ({
   dictionary,
@@ -51,6 +57,8 @@ const RolesPermissionsView = ({
   const [busyRoleId, setBusyRoleId] = useState(null)
   const [roleToDelete, setRoleToDelete] = useState(null)
   const [isDeletingRole, setIsDeletingRole] = useState(false)
+  const [roleDeactivationConfirmation, setRoleDeactivationConfirmation] = useState(null)
+  const [isConfirmingRoleDeactivation, setIsConfirmingRoleDeactivation] = useState(false)
   const [headerActionTarget, setHeaderActionTarget] = useState(null)
 
   const activeRoles = roles.filter(role => role.isActive)
@@ -102,21 +110,42 @@ const RolesPermissionsView = ({
     return true
   }
 
-  const handleRoleStatusChange = async role => {
+  const handleRoleStatusChange = async (role, confirmDeactivation = false) => {
     setBusyRoleId(role.id)
 
     const result = await runAction(
-      () => toggleRoleStatus({ roleId: role.id, isActive: !role.isActive, locale }),
+      () =>
+        toggleRoleStatus({
+          roleId: role.id,
+          isActive: !role.isActive,
+          confirmDeactivation,
+          locale
+        }),
       dictionary.messages.operationFailed
     )
 
-    if (!result.success) toast.error(result.error)
+    if (!result.success && result.code === 'ROLE_DEACTIVATION_CONFIRMATION_REQUIRED') {
+      setRoleDeactivationConfirmation({ role, ...(result.data || {}) })
+    } else if (!result.success) toast.error(result.error)
     else {
       setRoles(current => current.map(item => (item.id === role.id ? result.data : item)))
       toast.success(result.message)
     }
 
     setBusyRoleId(null)
+  }
+
+  const confirmRoleDeactivation = async () => {
+    if (!roleDeactivationConfirmation) return
+
+    setIsConfirmingRoleDeactivation(true)
+
+    try {
+      await handleRoleStatusChange(roleDeactivationConfirmation.role, true)
+      setRoleDeactivationConfirmation(null)
+    } finally {
+      setIsConfirmingRoleDeactivation(false)
+    }
   }
 
   const handleRoleDelete = async () => {
@@ -175,9 +204,9 @@ const RolesPermissionsView = ({
     return true
   }
 
-  const handleRoleChange = async (userId, roleId) => {
+  const handleRoleChange = async (userId, roleId, confirmRoleReplacement = false) => {
     const result = await runAction(
-      () => assignUserRole({ userId, roleId, locale }),
+      () => assignUserRole({ userId, roleId, confirmRoleReplacement, locale }),
       dictionary.messages.operationFailed
     )
 
@@ -389,6 +418,62 @@ const RolesPermissionsView = ({
         onClose={() => setRoleToDelete(null)}
         onConfirm={handleRoleDelete}
       />
+
+      <Dialog
+        open={Boolean(roleDeactivationConfirmation)}
+        onClose={isConfirmingRoleDeactivation ? undefined : () => setRoleDeactivationConfirmation(null)}
+        fullWidth
+        maxWidth='xs'
+        PaperProps={{ className: 'form-dialog-paper' }}
+      >
+        <DialogTitle>{dictionary.roleDeactivation.title}</DialogTitle>
+        <DialogContent dividers className='flex flex-col gap-3'>
+          <Typography color='text.secondary'>
+            {replaceToken(
+              dictionary.roleDeactivation.description,
+              'role',
+              roleDeactivationConfirmation?.role.displayName || ''
+            )}
+          </Typography>
+          <Typography color='warning.main' className='font-medium'>
+            {replaceCount(
+              dictionary.roleDeactivation.affectedUsers,
+              roleDeactivationConfirmation?.affectedUserCount || 0
+            )}
+          </Typography>
+          {roleDeactivationConfirmation?.affectedUsers?.length > 0 && (
+            <div className='flex flex-col gap-1'>
+              <Typography variant='subtitle2'>{dictionary.roleDeactivation.affectedUsersList}</Typography>
+              {roleDeactivationConfirmation.affectedUsers.map(user => (
+                <Typography key={user.id} variant='body2' color='text.secondary'>
+                  {user.name || user.email}
+                  {user.name && user.email ? ` (${user.email})` : ''}
+                </Typography>
+              ))}
+            </div>
+          )}
+        </DialogContent>
+        <DialogActions className='p-5'>
+          <Button
+            variant='tonal'
+            color='secondary'
+            onClick={() => setRoleDeactivationConfirmation(null)}
+            disabled={isConfirmingRoleDeactivation}
+          >
+            {dictionary.cancel}
+          </Button>
+          <Button
+            variant='contained'
+            color='error'
+            onClick={confirmRoleDeactivation}
+            disabled={isConfirmingRoleDeactivation}
+          >
+            <LoadingButtonContent loading={isConfirmingRoleDeactivation} loadingLabel={dictionary.saving}>
+              {dictionary.roleDeactivation.confirm}
+            </LoadingButtonContent>
+          </Button>
+        </DialogActions>
+      </Dialog>
     </div>
   )
 }

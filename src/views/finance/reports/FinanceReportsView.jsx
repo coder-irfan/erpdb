@@ -72,6 +72,230 @@ const rowCategory = (tab, row) => {
   return ''
 }
 
+const toNumber = value => {
+  const number = Number(value ?? 0)
+
+  return Number.isFinite(number) ? number : 0
+}
+
+const sumRows = (rows, field) => rows.reduce((sum, row) => sum + toNumber(row?.[field]), 0)
+const monthKey = value => String(value || '').slice(0, 7)
+
+const filterReportRows = ({ rows, tab, search, category, locale }) => {
+  const query = search.trim().toLocaleLowerCase(locale)
+
+  return (Array.isArray(rows) ? rows : []).filter(Boolean).filter(row => {
+    const matchesCategory = !category || rowCategory(tab, row) === category
+
+    const matchesSearch =
+      !query ||
+      Object.values(row).some(value => typeof value === 'string' && value.toLocaleLowerCase(locale).includes(query))
+
+    return matchesCategory && matchesSearch
+  })
+}
+
+const mapToTrend = (series, { stacked = false } = {}) => {
+  const categories = [...new Set(series.flatMap(item => [...item.values.keys()]))].sort()
+
+  return {
+    type: 'bar',
+    stacked,
+    categories,
+    series: series.map(item => ({ key: item.key, data: categories.map(category => item.values.get(category) || 0) }))
+  }
+}
+
+const mapToDistribution = (map, valueKind) => {
+  const entries = [...map.entries()].sort((left, right) => right[1] - left[1])
+
+  return {
+    type: 'donut',
+    labels: entries.map(([label]) => label),
+    series: entries.map(([, value]) => value),
+    ...(valueKind ? { value_kind: valueKind } : {})
+  }
+}
+
+const addToMap = (map, key, value) => map.set(key || 'Uncategorized', (map.get(key || 'Uncategorized') || 0) + value)
+
+const getFilteredSummary = ({ reportType, incomeSection, loanPortfolio, rows, outstandingRows, startDate, endDate }) => {
+  const paidRows = rows.filter(row => String(row.status).toUpperCase() === 'PAID')
+
+  if (reportType === 'income') {
+    if (incomeSection === 'collections') {
+      return {
+        billed_revenue: 0,
+        cash_collected: sumRows(rows, 'amount_display'),
+        outstanding_balance: 0,
+        billed_count: 0,
+        collection_count: rows.length
+      }
+    }
+
+    return {
+      billed_revenue: sumRows(rows, 'amount_display'),
+      cash_collected: 0,
+      outstanding_balance: sumRows(outstandingRows, 'outstanding_display'),
+      billed_count: rows.length,
+      collection_count: 0
+    }
+  }
+
+  if (reportType === 'expenses') {
+    const paidCategoryTotals = paidRows.reduce((totals, row) => {
+      if (row.category) totals.set(row.category, (totals.get(row.category) || 0) + toNumber(row.amount_display))
+
+      return totals
+    }, new Map())
+
+    return {
+      cash_outflow: sumRows(paidRows, 'amount_display'),
+      committed_expense: sumRows(rows.filter(row => String(row.status).toUpperCase() === 'APPROVED'), 'amount_display'),
+      top_expense_category: [...paidCategoryTotals.entries()].sort((left, right) => right[1] - left[1])[0]?.[0] || '',
+      paid_count: paidRows.length,
+      committed_count: rows.filter(row => String(row.status).toUpperCase() === 'APPROVED').length
+    }
+  }
+
+  if (reportType === 'salary') {
+    return {
+      payroll_disbursed: sumRows(paidRows, 'net_paid'),
+      total_deductions: sumRows(paidRows, 'deductions'),
+      active_staff_paid: new Set(paidRows.map(row => row.staff?.id || row.staff_name).filter(Boolean)).size,
+      payroll_record_count: rows.length
+    }
+  }
+
+  if (reportType === 'inventory') {
+    return {
+      stock_valuation: sumRows(rows, 'total_value'),
+      low_stock_count: rows.filter(row => row.reorder_status !== 'IN_STOCK').length,
+      total_units: sumRows(rows, 'quantity')
+    }
+  }
+
+  const principalOutstanding = sumRows(rows, 'principal_outstanding')
+  const futureInterest = sumRows(rows, 'future_interest')
+
+  return {
+    outstanding_balance: sumRows(rows, 'remaining'),
+    principal_outstanding: principalOutstanding,
+    future_interest: futureInterest,
+    repayments_in_period: sumRows(rows, 'repaid'),
+    issued_in_period: rows
+      .filter(row => row.issue_date >= startDate && row.issue_date <= endDate)
+      .reduce((sum, row) => sum + toNumber(row.total), 0),
+    loan_count: rows.length,
+    portfolio: loanPortfolio
+  }
+}
+
+const getFilteredCharts = ({ reportType, incomeSection, loanPortfolio, rows, startDate, endDate }) => {
+  if (reportType === 'income') {
+    const monthly = new Map()
+    const bySource = new Map()
+    const seriesKey = incomeSection === 'collections' ? 'cashCollected' : 'billedRevenue'
+
+    for (const row of rows) {
+      addToMap(monthly, monthKey(row.date), toNumber(row.amount_display))
+      addToMap(bySource, row.source, toNumber(row.amount_display))
+    }
+
+    return {
+      trend: mapToTrend([{ key: seriesKey, values: monthly }]),
+      distribution: mapToDistribution(bySource)
+    }
+  }
+
+  if (reportType === 'expenses') {
+    const paidMonthly = new Map()
+    const committedMonthly = new Map()
+    const paidCategories = new Map()
+
+    for (const row of rows) {
+      if (String(row.status).toUpperCase() === 'PAID') {
+        addToMap(paidMonthly, monthKey(row.date), toNumber(row.amount_display))
+        addToMap(paidCategories, row.category, toNumber(row.amount_display))
+      } else if (String(row.status).toUpperCase() === 'APPROVED') {
+        addToMap(committedMonthly, monthKey(row.date), toNumber(row.amount_display))
+      }
+    }
+
+    return {
+      trend: mapToTrend([
+        { key: 'cashOutflow', values: paidMonthly },
+        { key: 'committedExpenses', values: committedMonthly }
+      ]),
+      distribution: mapToDistribution(paidCategories)
+    }
+  }
+
+  if (reportType === 'salary') {
+    const base = new Map()
+    const bonuses = new Map()
+    const deductions = new Map()
+
+    for (const row of rows.filter(row => String(row.status).toUpperCase() === 'PAID')) {
+      addToMap(base, row.month, toNumber(row.base_salary))
+      addToMap(bonuses, row.month, toNumber(row.bonus))
+      addToMap(deductions, row.month, toNumber(row.deductions))
+    }
+
+    return {
+      trend: mapToTrend(
+        [
+          { key: 'baseSalary', values: base },
+          { key: 'bonuses', values: bonuses },
+          { key: 'deductions', values: deductions }
+        ],
+        { stacked: true }
+      )
+    }
+  }
+
+  if (reportType === 'inventory') {
+    const byCategory = new Map()
+    const ordered = [...rows].sort((left, right) => toNumber(right.total_value) - toNumber(left.total_value)).slice(0, 10)
+
+    for (const row of rows) addToMap(byCategory, row.category, toNumber(row.quantity))
+
+    return {
+      trend: {
+        type: 'bar',
+        categories: ordered.map(row => row.name),
+        values: ordered.map(row => toNumber(row.total_value)),
+        series_key: 'stockValue'
+      },
+      distribution: mapToDistribution(byCategory, 'quantity')
+    }
+  }
+
+  if (loanPortfolio === 'external') {
+    return {
+      distribution: {
+        type: 'donut',
+        labels: ['principalOutstanding', 'futureInterest', 'repaid'],
+        series: [sumRows(rows, 'principal_outstanding'), sumRows(rows, 'future_interest'), sumRows(rows, 'repaid')]
+      }
+    }
+  }
+
+  const issuedRows = rows.filter(row => row.issue_date >= startDate && row.issue_date <= endDate)
+
+  return {
+    distribution: {
+      type: 'donut',
+      labels: ['issued', 'repaid', 'remaining'],
+      series: [
+        sumRows(issuedRows, 'total'),
+        sumRows(rows, 'repaid'),
+        sumRows(rows, 'remaining')
+      ]
+    }
+  }
+}
+
 const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportCsv, canExportPdf, canPrint }) => {
   const initialRange = getPresetRange('this_year')
   const initialCurrency = 'AFN'
@@ -108,7 +332,7 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
 
     setLoading(true)
     fetch(
-      `/api/finance/reports/${reportType}?start_date=${encodeURIComponent(startDate)}&end_date=${encodeURIComponent(endDate)}&currency=${displayCurrency}`,
+      `/api/finance/reports/${reportType}?start_date=${encodeURIComponent(startDate)}&end_date=${encodeURIComponent(endDate)}&currency=${displayCurrency}&locale=${encodeURIComponent(locale)}`,
       { signal: controller.signal, cache: 'no-store' }
     )
       .then(async response => {
@@ -129,7 +353,7 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
       })
 
     return () => controller.abort()
-  }, [dictionary.messages.loadFailed, displayCurrency, endDate, reportType, startDate])
+  }, [dictionary.messages.loadFailed, displayCurrency, endDate, locale, reportType, startDate])
 
   const activeData =
     reportType === 'loans'
@@ -157,135 +381,133 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
     [reportType, sourceRows]
   )
 
-  const rows = useMemo(() => {
-    const safeSourceRows = Array.isArray(sourceRows) ? sourceRows.filter(Boolean) : []
-    const query = search.trim().toLocaleLowerCase(locale)
+  const rows = useMemo(
+    () => filterReportRows({ rows: sourceRows, tab: reportType, search, category, locale }),
+    [category, locale, reportType, search, sourceRows]
+  )
 
-    return safeSourceRows.filter(row => {
-      const matchesCategory = !category || rowCategory(reportType, row) === category
+  const outstandingRows = useMemo(() => {
+    if (reportType !== 'income' || incomeSection !== 'billed') return []
 
-      const matchesSearch =
-        !query ||
-        Object.values(row).some(value => typeof value === 'string' && value.toLocaleLowerCase(locale).includes(query))
+    return filterReportRows({ rows: activeData.outstanding_rows, tab: reportType, search, category, locale })
+  }, [activeData.outstanding_rows, category, incomeSection, locale, reportType, search])
 
-      return matchesCategory && matchesSearch
-    })
-  }, [category, locale, reportType, search, sourceRows])
+  const filteredSummary = useMemo(
+    () =>
+      getFilteredSummary({
+        reportType,
+        incomeSection,
+        loanPortfolio,
+        rows,
+        outstandingRows,
+        startDate,
+        endDate
+      }),
+    [endDate, incomeSection, loanPortfolio, outstandingRows, reportType, rows, startDate]
+  )
+
+  const filteredCharts = useMemo(
+    () => getFilteredCharts({ reportType, incomeSection, loanPortfolio, rows, startDate, endDate }),
+    [endDate, incomeSection, loanPortfolio, reportType, rows, startDate]
+  )
 
   const pageRows = rows.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
   const activeReport = dictionary.tabs[reportType]
 
   const stats = useMemo(() => {
     const currency = value => formatCurrency(value, locale, displayCurrency)
-    const total = field => rows.reduce((sum, row) => sum + (Number(row[field]) || 0), 0)
-    const countByStatus = status => rows.filter(row => String(row.status).toUpperCase() === status).length
-    const topCategory = () => {
-      const totals = rows.reduce((result, row) => {
-        if (String(row.status).toUpperCase() !== 'PAID' || !row.category) return result
-
-        result.set(row.category, (result.get(row.category) || 0) + (Number(row.amount_display) || 0))
-
-        return result
-      }, new Map())
-
-      return [...totals.entries()].sort((left, right) => right[1] - left[1])[0]?.[0] || dictionary.common.notAvailable
-    }
     const unique = field => new Set(rows.map(row => row[field]).filter(Boolean)).size
 
     const configurations = {
       income:
         incomeSection === 'billed'
           ? [
-              { label: dictionary.kpis.billedRevenue, value: currency(total('amount_display')), icon: 'tabler-file-invoice' },
-              { label: dictionary.kpis.outstandingBalance, value: currency(total('outstanding_display')), icon: 'tabler-clock-dollar' },
-              { label: dictionary.kpis.billedInvoices, value: rows.length, icon: 'tabler-receipt' },
+              { label: dictionary.kpis.billedRevenue, value: currency(filteredSummary.billed_revenue), icon: 'tabler-file-invoice' },
+              { label: dictionary.kpis.outstandingBalance, value: currency(filteredSummary.outstanding_balance), icon: 'tabler-clock-dollar' },
+              { label: dictionary.kpis.billedInvoices, value: filteredSummary.billed_count, icon: 'tabler-receipt' },
               {
                 label: dictionary.kpis.averageTransaction,
-                value: currency(rows.length ? total('amount_display') / rows.length : 0),
+                value: currency(rows.length ? filteredSummary.billed_revenue / rows.length : 0),
                 icon: 'tabler-calculator'
               }
             ]
           : [
-              { label: dictionary.kpis.cashCollected, value: currency(total('amount_display')), icon: 'tabler-cash' },
-              { label: dictionary.kpis.totalTransactions, value: rows.length, icon: 'tabler-receipt' },
+              { label: dictionary.kpis.cashCollected, value: currency(filteredSummary.cash_collected), icon: 'tabler-cash' },
+              { label: dictionary.kpis.totalTransactions, value: filteredSummary.collection_count, icon: 'tabler-receipt' },
               { label: dictionary.kpis.incomeSources, value: unique('source'), icon: 'tabler-category' },
               {
                 label: dictionary.kpis.averageTransaction,
-                value: currency(rows.length ? total('amount_display') / rows.length : 0),
+                value: currency(rows.length ? filteredSummary.cash_collected / rows.length : 0),
                 icon: 'tabler-calculator'
               }
             ],
       expenses: [
-        {
-          label: dictionary.kpis.cashOutflow,
-          value: currency(rows.filter(row => String(row.status).toUpperCase() === 'PAID').reduce((sum, row) => sum + (Number(row.amount_display) || 0), 0)),
-          icon: 'tabler-cash-off'
-        },
+        { label: dictionary.kpis.cashOutflow, value: currency(filteredSummary.cash_outflow), icon: 'tabler-cash-off' },
         {
           label: dictionary.kpis.committedExpenses,
-          value: currency(rows.filter(row => String(row.status).toUpperCase() === 'APPROVED').reduce((sum, row) => sum + (Number(row.amount_display) || 0), 0)),
+          value: currency(filteredSummary.committed_expense),
           icon: 'tabler-clock-dollar'
         },
         {
           label: dictionary.kpis.topPaidExpenseCategory,
-          value: topCategory(),
+          value: filteredSummary.top_expense_category || dictionary.common.notAvailable,
           icon: 'tabler-chart-pie'
         },
-        { label: dictionary.kpis.paidExpenses, value: countByStatus('PAID'), icon: 'tabler-circle-check' }
+        { label: dictionary.kpis.paidExpenses, value: filteredSummary.paid_count, icon: 'tabler-circle-check' }
       ],
       salary: [
         {
           label: dictionary.kpis.payrollDisbursed,
-          value: currency(rows.filter(row => String(row.status).toUpperCase() === 'PAID').reduce((sum, row) => sum + (Number(row.net_paid) || 0), 0)),
+          value: currency(filteredSummary.payroll_disbursed),
           icon: 'tabler-cash-banknote'
         },
-        {
-          label: dictionary.kpis.totalDeductions,
-          value: currency(total('deductions')),
-          icon: 'tabler-circle-minus'
-        },
-        {
-          label: dictionary.kpis.activeStaffPaid,
-          value: new Set(rows.filter(row => String(row.status).toUpperCase() === 'PAID').map(row => row.staff?.id || row.staff_name)).size,
-          icon: 'tabler-users'
-        },
-        { label: dictionary.kpis.payrollRecords, value: rows.length, icon: 'tabler-file-invoice' }
+        { label: dictionary.kpis.totalDeductions, value: currency(filteredSummary.total_deductions), icon: 'tabler-circle-minus' },
+        { label: dictionary.kpis.activeStaffPaid, value: filteredSummary.active_staff_paid, icon: 'tabler-users' },
+        { label: dictionary.kpis.payrollRecords, value: filteredSummary.payroll_record_count, icon: 'tabler-file-invoice' }
       ],
       inventory: [
-        {
-          label: dictionary.kpis.stockValuation,
-          value: currency(total('total_value')),
-          icon: 'tabler-building-warehouse'
-        },
-        { label: dictionary.kpis.lowStockCount, value: rows.filter(row => row.reorder_status !== 'IN_STOCK').length, icon: 'tabler-alert-triangle' },
-        { label: dictionary.kpis.totalUnits, value: total('quantity'), icon: 'tabler-packages' }
+        { label: dictionary.kpis.stockValuation, value: currency(filteredSummary.stock_valuation), icon: 'tabler-building-warehouse' },
+        { label: dictionary.kpis.lowStockCount, value: filteredSummary.low_stock_count, icon: 'tabler-alert-triangle' },
+        { label: dictionary.kpis.totalUnits, value: filteredSummary.total_units, icon: 'tabler-packages' }
       ],
-      loans: [
-        {
-          label: dictionary.kpis.outstandingBalance,
-          value: currency(total('remaining')),
-          icon: 'tabler-clock-dollar'
-        },
-        {
-          label: dictionary.kpis.repaymentsInPeriod,
-          value: currency(total('repaid')),
-          icon: 'tabler-cash-banknote'
-        },
-        {
-          label: dictionary.kpis.issuedInPeriod,
-          value: currency(rows.filter(row => row.issue_date >= startDate && row.issue_date <= endDate).reduce((sum, row) => sum + (Number(row.total) || 0), 0)),
-          icon: 'tabler-cash-plus'
-        },
-        {
-          label: dictionary.kpis.loanRecords,
-          value: rows.length,
-          icon: 'tabler-file-invoice'
-        }
-      ]
+      loans:
+        loanPortfolio === 'external'
+          ? [
+              {
+                label: dictionary.kpis.principalOutstanding,
+                value: currency(filteredSummary.principal_outstanding),
+                icon: 'tabler-building-bank'
+              },
+              { label: dictionary.kpis.futureInterest, value: currency(filteredSummary.future_interest), icon: 'tabler-percentage' },
+              {
+                label: dictionary.kpis.repaymentsInPeriod,
+                value: currency(filteredSummary.repayments_in_period),
+                icon: 'tabler-cash-banknote'
+              },
+              { label: dictionary.kpis.loanRecords, value: filteredSummary.loan_count, icon: 'tabler-file-invoice' }
+            ]
+          : [
+              {
+                label: dictionary.kpis.outstandingBalance,
+                value: currency(filteredSummary.outstanding_balance),
+                icon: 'tabler-clock-dollar'
+              },
+              {
+                label: dictionary.kpis.repaymentsInPeriod,
+                value: currency(filteredSummary.repayments_in_period),
+                icon: 'tabler-cash-banknote'
+              },
+              {
+                label: dictionary.kpis.issuedInPeriod,
+                value: currency(filteredSummary.issued_in_period),
+                icon: 'tabler-cash-plus'
+              },
+              { label: dictionary.kpis.loanRecords, value: filteredSummary.loan_count, icon: 'tabler-file-invoice' }
+            ]
     }
 
     return configurations[reportType]
-  }, [dictionary.common.notAvailable, dictionary.kpis, displayCurrency, endDate, incomeSection, locale, reportType, rows, startDate])
+  }, [dictionary.common.notAvailable, dictionary.kpis, displayCurrency, filteredSummary, incomeSection, loanPortfolio, locale, reportType, rows])
 
   const activeFilterCount =
     Number(Boolean(search.trim())) +
@@ -751,7 +973,7 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
 
       <FinanceReportCharts
         tab={reportType}
-        charts={activeData.charts}
+        charts={filteredCharts}
         loading={loading}
         dictionary={dictionary.charts}
         locale={locale}
@@ -761,7 +983,7 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
       <SalaryReportPdfModal
         open={salaryPdfOpen}
         rows={rows}
-        summary={activeData.summary}
+        summary={filteredSummary}
         setup={setup}
         locale={locale}
         dictionary={dictionary}
@@ -775,7 +997,7 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
       <IncomeReportPdfModal
         open={incomePdfOpen}
         rows={rows}
-        summary={activeData.summary}
+        summary={filteredSummary}
         setup={setup}
         locale={locale}
         dictionary={dictionary}
@@ -784,13 +1006,14 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
         displayCurrency={displayCurrency}
         generatedAt={incomePdfGeneratedAt || generatedAt}
         sectionTitle={dictionary.sections[incomeSection === 'collections' ? 'cashCollected' : 'billedRevenue']}
+        section={incomeSection}
         onClose={() => setIncomePdfOpen(false)}
       />
 
       <ExpenseReportPdfModal
         open={expensePdfOpen}
         rows={rows}
-        summary={activeData.summary}
+        summary={filteredSummary}
         setup={setup}
         locale={locale}
         dictionary={dictionary}
@@ -804,7 +1027,7 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
       <InventoryReportPdfModal
         open={inventoryPdfOpen}
         rows={rows}
-        summary={activeData.summary}
+        summary={filteredSummary}
         setup={setup}
         locale={locale}
         dictionary={dictionary}
@@ -818,7 +1041,7 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
       <LoanReportPdfModal
         open={loanPdfOpen}
         rows={rows}
-        summary={activeData.summary}
+        summary={filteredSummary}
         setup={setup}
         locale={locale}
         dictionary={dictionary}
@@ -827,6 +1050,7 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
         displayCurrency={displayCurrency}
         generatedAt={loanPdfGeneratedAt || generatedAt}
         portfolioTitle={dictionary.loanPortfolios[loanPortfolio]}
+        portfolio={loanPortfolio}
         onClose={() => setLoanPdfOpen(false)}
       />
     </div>

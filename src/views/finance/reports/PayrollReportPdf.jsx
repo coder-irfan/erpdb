@@ -27,7 +27,7 @@ const styles = StyleSheet.create({
   layoutRoot: { flex: 1 },
   firstPageContent: { flex: 1, paddingTop: 70 },
   continuationPageContent: { flex: 1, paddingTop: 100 },
-  body: { flex: 1, paddingHorizontal: 28, paddingBottom: 48 },
+  body: { flex: 1, paddingTop: 78, paddingHorizontal: 28, paddingBottom: 48 },
   repeatingHeader: {
     position: 'absolute',
     top: 28,
@@ -39,12 +39,14 @@ const styles = StyleSheet.create({
     paddingBottom: 5
   },
   brandHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
-  brandBlock: { width: '35%' },
+  brandBlock: { width: '35%', display: 'flex' },
   headerTitleBlock: { width: '60%' },
   companyLogo: { width: 92, height: 60, objectFit: 'contain', marginBottom: 1 },
   documentTitle: { fontSize: 12, fontWeight: 700, letterSpacing: 0.4 },
   headerDate: { color: colors.muted, fontSize: 7.5, marginTop: 3 },
   headerPage: { color: colors.muted, fontSize: 7, marginTop: 1 },
+  footer: { position: 'absolute', bottom: 18, left: 28, right: 28 },
+  footerPage: { color: colors.muted, fontSize: 7.5 },
   metadata: { flexDirection: 'row', borderWidth: 0.5, borderColor: colors.border, marginBottom: 8 },
   metadataCell: { width: '33.333%', minHeight: 31, padding: 4, borderRightWidth: 0.5, borderRightColor: colors.border },
   metadataCellLast: { width: '33.333%', minHeight: 31, padding: 4 },
@@ -198,8 +200,9 @@ export default function PayrollReportPdf({
 
   const headerTitle = report.tabs?.payroll?.label || report.tabs?.salary?.label || 'Payroll & Financials Report'
 
-  const Header = ({ pageNumber, totalPages }) => (
+  const Header = () => (
     <View
+      fixed
       style={[
         styles.repeatingHeader,
         {
@@ -210,7 +213,7 @@ export default function PayrollReportPdf({
         }
       ]}
     >
-      <View style={styles.brandBlock}>
+      <View style={[styles.brandBlock, { alignItems: isRtl ? 'flex-end' : 'flex-start' }]}>
         {companyLogo ? <Image src={companyLogo} style={styles.companyLogo} /> : null}
       </View>
       <View style={styles.headerTitleBlock}>
@@ -225,10 +228,18 @@ export default function PayrollReportPdf({
         <Text style={textStyle(isRtl, [styles.headerDate, { textAlign: isRtl ? 'left' : 'right' }])}>
           {`${print.reportPeriod || 'Filter Date Range'}: ${formatDate(startDate, locale)} - ${formatDate(endDate, locale)}`}
         </Text>
-        <Text style={textStyle(isRtl, [styles.headerPage, { textAlign: isRtl ? 'left' : 'right' }])}>
-          {`${print.page || 'Page'} ${pageNumber} ${print.of || 'of'} ${totalPages}`}
-        </Text>
       </View>
+    </View>
+  )
+
+  const Footer = () => (
+    <View fixed style={[styles.footer, { flexDirection: direction }]}>
+      <Text
+        style={textStyle(isRtl, [styles.footerPage, { textAlign: isRtl ? 'left' : 'right' }])}
+        render={({ pageNumber, totalPages }) =>
+          `${print.page || 'Page'} ${pageNumber} ${print.of || 'of'} ${totalPages}`
+        }
+      />
     </View>
   )
 
@@ -247,22 +258,21 @@ export default function PayrollReportPdf({
     </View>
   )
 
-  const reportLayout = ({ children, pageNumber, totalPages }) => (
-    <View style={styles.layoutRoot}>
-      <Header pageNumber={pageNumber} totalPages={totalPages} />
-      {pageNumber > 1 ? <TableHeader style={styles.continuationTableHeader} /> : null}
-      <View style={pageNumber > 1 ? styles.continuationPageContent : styles.firstPageContent}>{children}</View>
-    </View>
-  )
-
   const metadata = [
-    [report.filters?.dateRange || print.reportPeriod || 'Filter Date Range', `${formatDate(startDate, locale)} - ${formatDate(endDate, locale)}`],
+    [
+      report.filters?.dateRange || print.reportPeriod || 'Filter Date Range',
+      `${formatDate(startDate, locale)} - ${formatDate(endDate, locale)}`
+    ],
     [print.generated || 'Generated Date & Time', formatDateTime(generatedAt, locale)],
     [pdf.totalRecords || 'Total Records', safeRows.length]
   ]
 
   const metrics = [
-    [report.kpis?.baseSalary || 'Total Base Salary', money(totalBaseSalary), `${safeRows.length} record${safeRows.length === 1 ? '' : 's'}`],
+    [
+      report.kpis?.baseSalary || 'Total Base Salary',
+      money(totalBaseSalary),
+      `${safeRows.length} record${safeRows.length === 1 ? '' : 's'}`
+    ],
     [table.bonuses || table.allowances || 'Total Bonuses', money(totalBonuses)],
     [table.deductions || 'Total Deductions', money(totalDeductions)],
     [report.kpis?.paidCash || 'Paid Cash', money(totalPaidCash)],
@@ -270,8 +280,13 @@ export default function PayrollReportPdf({
   ]
 
   return (
-    <Document title={report.tabs?.payroll?.label || 'Payroll & Financials Report'} language={locale} onRender={onRender}>
-      <Page size='A4' orientation='landscape' style={styles.page} layout={reportLayout}>
+    <Document
+      title={report.tabs?.payroll?.label || 'Payroll & Financials Report'}
+      language={locale}
+      onRender={onRender}
+    >
+      <Page size='A4' orientation='landscape' style={styles.page}>
+        <Header />
         <View style={styles.body}>
           {false && (
             <View
@@ -297,7 +312,14 @@ export default function PayrollReportPdf({
             {metrics.map(([label, value, note]) => (
               <View
                 key={label}
-                style={[styles.metric, { width: `${100 / metrics.length}%`, backgroundColor: branding.secondaryTint, borderColor: branding.primary }]}
+                style={[
+                  styles.metric,
+                  {
+                    width: `${100 / metrics.length}%`,
+                    backgroundColor: branding.secondaryTint,
+                    borderColor: branding.primary
+                  }
+                ]}
               >
                 <Text style={textStyle(isRtl, styles.metricLabel)}>{label}</Text>
                 <Text style={textStyle(isRtl, styles.metricValue)}>{value}</Text>
@@ -359,11 +381,15 @@ export default function PayrollReportPdf({
           <View style={styles.signatures} wrap={false}>
             <View style={[styles.signatureRow, { flexDirection: direction }]}>
               <View style={styles.signatureColumn}>
-                <Text style={textStyle(isRtl, styles.signatureLabel)}>{pdf.preparedByHrAdmin || 'Prepared By (HR/Payroll Admin)'}</Text>
+                <Text style={textStyle(isRtl, styles.signatureLabel)}>
+                  {pdf.preparedByHrAdmin || 'Prepared By (HR/Payroll Admin)'}
+                </Text>
                 <Text style={textStyle(isRtl, styles.signatureLine)}>{pdf.signatureDate || 'Signature / Date'}</Text>
               </View>
               <View style={styles.signatureColumnMiddle}>
-                <Text style={textStyle(isRtl, styles.signatureLabel)}>{pdf.reviewedByHrManager || 'Reviewed By (Finance Manager)'}</Text>
+                <Text style={textStyle(isRtl, styles.signatureLabel)}>
+                  {pdf.reviewedByHrManager || 'Reviewed By (Finance Manager)'}
+                </Text>
                 <Text style={textStyle(isRtl, styles.signatureLine)}>{pdf.signatureDate || 'Signature / Date'}</Text>
               </View>
               <View style={styles.signatureColumnLast}>
@@ -375,6 +401,7 @@ export default function PayrollReportPdf({
             </View>
           </View>
         </View>
+        <Footer />
       </Page>
     </Document>
   )

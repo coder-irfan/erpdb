@@ -228,3 +228,62 @@ export const sendContractRenewalReviewEmail = async ({
     companyName
   )
 }
+
+export const sendEmailChangeVerificationEmail = async (toEmail, token, requestedLocale, recipientName) => {
+  const locale = i18n.locales.includes(requestedLocale) ? requestedLocale : i18n.defaultLocale
+  const dictionary = await getDictionary(locale)
+  const translations = dictionary.profile.emailChangeEmail
+  const applicationUrl = getRequiredEnvironmentValue('NEXTAUTH_URL')
+  const verificationUrl = new URL(`/${locale}/auth/confirm-email-change`, applicationUrl)
+
+  verificationUrl.searchParams.set('token', token)
+  const branding = await getEmailBranding()
+  const greeting = translations.greeting.replace('{name}', recipientName || toEmail)
+
+  const html = await renderBrandedEmail({
+    branding,
+    locale,
+    preheader: translations.intro,
+    eyebrow: translations.eyebrow,
+    title: translations.title,
+    content: `
+      <p style="margin:0 0 12px;color:#334155;line-height:24px;">${escapeEmailHtml(greeting)}</p>
+      <p style="margin:0;color:#334155;line-height:24px;">${escapeEmailHtml(translations.intro)}</p>
+      ${getEmailButton({ href: verificationUrl.toString(), label: translations.button, branding })}
+      ${getEmailNotice({ title: translations.noticeTitle, content: translations.expiry, branding, tone: 'warning' })}
+    `
+  })
+
+  return dispatchMail({
+    to: toEmail,
+    subject: translations.subject,
+    text: `${greeting}\n\n${translations.intro}\n\n${translations.button}: ${verificationUrl}\n\n${translations.expiry}`,
+    html
+  })
+}
+
+export const sendEmailChangeNoticeEmail = async (previousEmail, nextEmail, requestedLocale, recipientName) => {
+  if (!previousEmail) return
+
+  const locale = i18n.locales.includes(requestedLocale) ? requestedLocale : i18n.defaultLocale
+  const dictionary = await getDictionary(locale)
+  const translations = dictionary.profile.emailChangeNotice
+  const branding = await getEmailBranding()
+  const greeting = translations.greeting.replace('{name}', recipientName || previousEmail)
+  const intro = translations.intro.replace('{email}', nextEmail)
+
+  const html = await renderBrandedEmail({
+    branding,
+    locale,
+    preheader: translations.title,
+    eyebrow: translations.eyebrow,
+    title: translations.title,
+    content: `
+      <p style="margin:0 0 12px;color:#334155;line-height:24px;">${escapeEmailHtml(greeting)}</p>
+      <p style="margin:0;color:#334155;line-height:24px;">${escapeEmailHtml(intro)}</p>
+      ${getEmailNotice({ title: translations.noticeTitle, content: translations.notice, branding, tone: 'warning' })}
+    `
+  })
+
+  return dispatchMail({ to: previousEmail, subject: translations.subject, text: `${greeting}\n\n${intro}\n\n${translations.notice}`, html })
+}

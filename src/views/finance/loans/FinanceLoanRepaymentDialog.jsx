@@ -8,11 +8,15 @@ import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
 import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
+import { toDateInputValue } from '@/utils/contractDuration'
 import { formatCurrency, toFiniteNumber } from '@/utils/formatCurrency'
 
 const FinanceLoanRepaymentDialog = ({ open, loan, paymentMethods = [], locale, dictionary, onClose, onSaved }) => {
   const [amount, setAmount] = useState('')
   const [paymentMethodId, setPaymentMethodId] = useState('')
+  const [repaymentDate, setRepaymentDate] = useState('')
+  const [referenceId, setReferenceId] = useState('')
+  const [notes, setNotes] = useState('')
   const [saving, setSaving] = useState(false)
   const remainingBalance = toFiniteNumber(loan?.remaining_balance)
   const enteredAmount = toFiniteNumber(amount)
@@ -30,12 +34,16 @@ const FinanceLoanRepaymentDialog = ({ open, loan, paymentMethods = [], locale, d
         String(Math.min(toFiniteNumber(loan?.monthly_deduction), toFiniteNumber(loan?.remaining_balance)) || '')
       )
       setPaymentMethodId(paymentMethods.find(method => method.is_default)?.id || paymentMethods[0]?.id || '')
+      setRepaymentDate(toDateInputValue(new Date()))
+      setReferenceId('')
+      setNotes('')
     }
   }, [loan, open, paymentMethods])
 
   const submit = async () => {
     if (toFiniteNumber(amount) <= 0) return toast.error(dictionary.validation.amountInvalid)
     if (!paymentMethodId) return toast.error(dictionary.validation.required)
+    if (!repaymentDate) return toast.error(dictionary.validation.dateInvalid)
     if (overBalanceError) return
 
     const paymentMethod = paymentMethods.find(method => method.id === paymentMethodId)
@@ -45,12 +53,15 @@ const FinanceLoanRepaymentDialog = ({ open, loan, paymentMethods = [], locale, d
     const response = await fetch(`/api/finance/loans/${loan.id}/repay`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          repayment_amount: amount,
-          source: paymentMethod?.value === 'BANK_TRANSFER' ? 'MANUAL_BANK' : 'MANUAL_CASH',
-          payment_method_id: paymentMethodId,
-          locale
-        })
+      body: JSON.stringify({
+        repayment_amount: amount,
+        source: paymentMethod?.value === 'BANK_TRANSFER' ? 'MANUAL_BANK' : 'MANUAL_CASH',
+        repayment_date: repaymentDate,
+        payment_method_id: paymentMethodId,
+        reference_id: referenceId.trim(),
+        notes: notes.trim(),
+        locale
+      })
     })
 
     const result = await response.json()
@@ -75,12 +86,14 @@ const FinanceLoanRepaymentDialog = ({ open, loan, paymentMethods = [], locale, d
       locale={locale}
       color='success'
       loading={saving}
-      confirmDisabled={enteredAmount <= 0 || !paymentMethodId || Boolean(overBalanceError)}
+      confirmDisabled={
+        enteredAmount <= 0 || !paymentMethodId || !repaymentDate || Boolean(overBalanceError)
+      }
       onConfirm={submit}
       onClose={onClose}
     >
-      <div className='flex flex-col gap-4'>
-        <div className='rounded border border-error/20 bg-errorLighter p-3 text-center'>
+      <div className='grid grid-cols-12 gap-4'>
+        <div className='col-span-12 rounded border border-error/20 bg-errorLighter p-3 text-center'>
           <Typography variant='caption' color='text.secondary'>
             {dictionary.fields.remaining}
           </Typography>
@@ -97,6 +110,16 @@ const FinanceLoanRepaymentDialog = ({ open, loan, paymentMethods = [], locale, d
           error={Boolean(overBalanceError)}
           helperText={overBalanceError}
           inputProps={{ min: 0.01, max: remainingBalance, step: '0.01' }}
+          className='col-span-12'
+        />
+        <CustomTextField
+          type='date'
+          required
+          label={dictionary.fields.paymentDate}
+          value={repaymentDate}
+          onChange={event => setRepaymentDate(event.target.value)}
+          inputProps={{ min: toDateInputValue(loan?.issue_date), max: toDateInputValue(new Date()) }}
+          className='col-span-12 lg:col-span-6'
         />
         <CustomTextField
           select
@@ -104,6 +127,7 @@ const FinanceLoanRepaymentDialog = ({ open, loan, paymentMethods = [], locale, d
           label={dictionary.detail.paymentMethod}
           value={paymentMethodId}
           onChange={event => setPaymentMethodId(event.target.value)}
+          className='col-span-12 lg:col-span-6'
         >
           {paymentMethods.map(method => (
             <MenuItem key={method.id} value={method.id}>
@@ -111,6 +135,22 @@ const FinanceLoanRepaymentDialog = ({ open, loan, paymentMethods = [], locale, d
             </MenuItem>
           ))}
         </CustomTextField>
+        <CustomTextField
+          label={dictionary.fields.paymentReference}
+          value={referenceId}
+          onChange={event => setReferenceId(event.target.value)}
+          inputProps={{ maxLength: 191 }}
+          className='col-span-12'
+        />
+        <CustomTextField
+          multiline
+          minRows={2}
+          label={dictionary.fields.repaymentNotes}
+          value={notes}
+          onChange={event => setNotes(event.target.value)}
+          inputProps={{ maxLength: 2000 }}
+          className='col-span-12'
+        />
       </div>
     </ConfirmationDeleteModal>
   )

@@ -19,7 +19,6 @@ import PhoneNumber from '@/components/common/PhoneNumber'
 import ResponsiveDetailTabs from '@/components/tabs/ResponsiveDetailTabs'
 import { formatDisplayDate } from '@/utils/afghanDate'
 
-
 const STATUS_COLORS = {
   PAID: 'success',
   PARTIALLY_PAID: 'info',
@@ -142,10 +141,12 @@ const InvoiceDetailModal = ({
         open={open}
         onClose={onClose}
         fullWidth
-        maxWidth='lg'
-        slotProps={{ paper: { className: 'flex max-h-[calc(100dvh-1.5rem)] flex-col rounded-2xl sm:max-h-[calc(100dvh-3rem)]' } }}
+        maxWidth='md'
+        slotProps={{
+          paper: { className: 'flex max-h-[calc(100dvh-1.5rem)] flex-col rounded-2xl sm:max-h-[calc(100dvh-3rem)]' }
+        }}
       >
-        <DialogTitle component='div' className='flex items-start justify-between gap-4 px-4 py-4 sm:px-6 sm:py-5'>
+        <DialogTitle component='div' className='flex items-start justify-between gap-4 px-4 py-4 sm:px-5'>
           <div className='min-is-0'>
             <div className='mb-2 flex flex-wrap items-center gap-2'>
               <Typography variant='h5' className='break-words text-xl font-semibold sm:text-2xl'>
@@ -165,7 +166,7 @@ const InvoiceDetailModal = ({
                     size='small'
                     variant='tonal'
                     color={STATUS_COLORS[displayStatus] || 'default'}
-                    label={invoice.is_overdue ? dictionary.status.OVERDUE : invoice.status.label}
+                    label={invoice.is_overdue ? dictionary.status.OVERDUE : dictionary.statusLabels?.[invoice.status.value] || invoice.status.label}
                   />
                 </>
               )}
@@ -183,29 +184,42 @@ const InvoiceDetailModal = ({
 
         <DialogContent
           dividers
-          className='min-h-0 flex-1 overflow-y-auto scroll-smooth overscroll-contain bg-backgroundDefault/40 p-4 sm:p-6'
+          className='custom-scrollbar min-h-0 flex-1 overflow-y-auto scroll-smooth overscroll-contain bg-backgroundDefault/40 p-4 sm:p-5'
         >
           {loading && <DetailSkeleton />}
           {!loading && error && <Alert severity='error'>{error}</Alert>}
           {!loading && invoice && (
-            <div className='space-y-6'>
+            <div className='space-y-4'>
               <ResponsiveDetailTabs
                 value={activeTab}
                 onChange={setActiveTab}
                 tabs={[
-                  { value: 'overview', icon: <i className='tabler-file-description' />, label: dictionary.details.overviewTab },
-                  { value: 'payments', icon: <i className='tabler-credit-card-pay' />, label: dictionary.details.paymentsTab }
+                  {
+                    value: 'overview',
+                    icon: <i className='tabler-file-description' />,
+                    label: dictionary.details.overviewTab
+                  },
+                  {
+                    value: 'payments',
+                    icon: <i className='tabler-credit-card-pay' />,
+                    label: dictionary.details.paymentsTab
+                  }
                 ]}
               />
 
               {activeTab === 'overview' ? (
-                <div className='space-y-6'>
-                  <section className='rounded-xl border border-divider bg-backgroundPaper p-4 shadow-sm sm:p-5'>
-                    <div className='flex min-is-0 items-start gap-3'>
+                <div className='space-y-4'>
+                  <section className='rounded-xl border border-divider bg-backgroundPaper p-3.5 sm:p-4'>
+                    <div className='grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)]'>
+                      <div className='rounded-lg border border-divider bg-actionHover p-3.5'>
+                        <div className='flex min-is-0 items-start gap-3'>
                       <span className='flex size-10 shrink-0 items-center justify-center rounded-lg bg-infoLighter text-info'>
                         <i className='tabler-building text-lg' />
                       </span>
                       <div className='min-is-0 space-y-2'>
+                        <Typography variant='caption' color='text.secondary' className='block'>
+                          {dictionary.table.client}
+                        </Typography>
                         <Typography className='break-words text-base font-semibold'>
                           {invoice.client.company_name}
                         </Typography>
@@ -230,16 +244,23 @@ const InvoiceDetailModal = ({
                           </span>
                         </div>
                       </div>
+                        </div>
+                      </div>
+
+                      <div className='rounded-lg border border-divider bg-actionHover p-3.5'>
+                    <Detail
+                      label={dictionary.fields.issueDate}
+                      value={formatDisplayDate(invoice.issued_date, locale)}
+                    />
+                      </div>
+                      <div className='rounded-lg border border-divider bg-actionHover p-3.5'>
+                        <Detail label={dictionary.fields.dueDate} value={formatDisplayDate(invoice.due_date, locale)} />
+                      </div>
                     </div>
                   </section>
 
-                  <section className='grid grid-cols-2 gap-4 rounded-lg bg-actionHover/50 p-4'>
-                    <Detail label={dictionary.fields.issueDate} value={formatDisplayDate(invoice.issued_date, locale)} />
-                    <Detail label={dictionary.fields.dueDate} value={formatDisplayDate(invoice.due_date, locale)} />
-                  </section>
-
-                  <section className='rounded-xl border border-divider bg-backgroundPaper p-4 shadow-sm sm:p-5'>
-                    <div className='mb-4 flex items-center gap-2'>
+                  <section className='rounded-xl border border-divider bg-backgroundPaper p-4 sm:p-5'>
+                    <div className='mb-3 flex items-center gap-2'>
                       <i className='tabler-list-details text-lg text-primary' />
                       <Typography variant='subtitle1' className='font-semibold'>
                         {dictionary.details.lineItems}
@@ -318,7 +339,7 @@ const InvoiceDetailModal = ({
                   </section>
                 </div>
               ) : (
-                <section className='space-y-6 rounded-xl border border-divider bg-backgroundPaper p-4 shadow-sm sm:p-6'>
+                <section className='space-y-5 rounded-xl border border-divider bg-backgroundPaper p-4 sm:p-5'>
                   <div className='flex items-center gap-2'>
                     <i className='tabler-calculator text-lg text-primary' />
                     <Typography variant='subtitle1' className='font-semibold'>

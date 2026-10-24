@@ -9,9 +9,16 @@ import { getToken } from 'next-auth/jwt'
 // Config Imports
 import { i18n } from '@/configs/i18n'
 import { USER_DEACTIVATED_CODE, USER_DEACTIVATED_MESSAGE } from '@/libs/authDeactivation'
+import { SESSION_REVOKED_CODE, SESSION_REVOKED_MESSAGE } from '@/libs/authSession'
 import { hasPermission } from '@/utils/rbac'
 
-const publicRoutes = new Set(['/login', '/forgot-password', '/reset-password', '/auth/accept-invite'])
+const publicRoutes = new Set([
+  '/login',
+  '/forgot-password',
+  '/reset-password',
+  '/auth/accept-invite',
+  '/auth/confirm-email-change'
+])
 
 const cronWebhookRoutes = new Set([
   '/api/contracts/cron/check-expirations',
@@ -50,6 +57,10 @@ const routePermissionRules = [
     permissions: ['options_hrm_leave_types:read']
   },
   { matches: routePath => routeMatches(routePath, '/options/hrm/payroll'), permissions: ['options_hrm_payroll:read'] },
+  {
+    matches: routePath => routeMatches(routePath, '/options/hrm/off-days'),
+    permissions: ['options_hrm_off_days:read', 'hrm:read']
+  },
   { matches: routePath => routeMatches(routePath, '/options/crm/leads'), permissions: ['options_crm_leads:read'] },
   {
     matches: routePath => routeMatches(routePath, '/options/crm/visitors'),
@@ -158,16 +169,17 @@ const getTokenState = async request => {
       secret: process.env.NEXTAUTH_SECRET
     })
 
-    if (!token) return { token: null, deactivated: false }
+    if (!token) return { token: null, deactivated: false, sessionRevoked: false }
 
     const deactivated =
       token.error === USER_DEACTIVATED_CODE ||
+      token.error === SESSION_REVOKED_CODE ||
       token.accountStatus !== 'ACTIVE' ||
       (token.staffStatus && token.staffStatus !== 'ACTIVE')
 
-    return { token: deactivated ? null : token, deactivated }
+    return { token: deactivated ? null : token, deactivated, sessionRevoked: token.error === SESSION_REVOKED_CODE }
   } catch {
-    return { token: null, deactivated: false }
+    return { token: null, deactivated: false, sessionRevoked: false }
   }
 }
 
@@ -191,13 +203,17 @@ export async function proxy(request) {
   }
 
   if (pathname.startsWith('/api/')) {
-    const { token, deactivated } = await getTokenState(request)
+    const { token, deactivated, sessionRevoked } = await getTokenState(request)
 
     if (token) return NextResponse.next()
 
     return NextResponse.json(
       deactivated
-        ? { success: false, error: USER_DEACTIVATED_MESSAGE, code: USER_DEACTIVATED_CODE }
+        ? {
+            success: false,
+            error: sessionRevoked ? SESSION_REVOKED_MESSAGE : USER_DEACTIVATED_MESSAGE,
+            code: sessionRevoked ? SESSION_REVOKED_CODE : USER_DEACTIVATED_CODE
+          }
         : { success: false, error: 'Unauthorized', code: 'UNAUTHENTICATED' },
       { status: 401 }
     )
@@ -226,7 +242,7 @@ export async function proxy(request) {
       return NextResponse.next()
     }
 
-    const { token, deactivated } = await getTokenState(request)
+    const { token, deactivated, sessionRevoked } = await getTokenState(request)
 
     if (token) {
       if (!isRouteAuthorized(routePath, token)) {
@@ -246,7 +262,7 @@ export async function proxy(request) {
     loginUrl.pathname = `/${leadingLocales[0]}/login`
     loginUrl.search = ''
 
-    if (deactivated) loginUrl.searchParams.set('error', USER_DEACTIVATED_CODE)
+    if (deactivated) loginUrl.searchParams.set('error', sessionRevoked ? SESSION_REVOKED_CODE : USER_DEACTIVATED_CODE)
     else loginUrl.searchParams.set('callbackUrl', `${pathname}${request.nextUrl.search}`)
 
     return NextResponse.redirect(loginUrl)

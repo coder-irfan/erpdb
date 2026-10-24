@@ -23,6 +23,7 @@ import {
 } from '@/libs/financeLoans'
 import { prisma } from '@/libs/prisma'
 import { createFinanceLoanSchema } from '@/schemas/financeLoan'
+import { toUtcDateOnly } from '@/utils/contractDuration'
 
 const localeFrom = value => (['en', 'fa', 'ps'].includes(value) ? value : 'en')
 const errorResponse = (error, status, code) => Response.json({ success: false, error, code }, { status })
@@ -105,7 +106,12 @@ export async function PUT(request, routeContext) {
       prepared.data.currency !== current.currency ||
       !prepared.data.exchange_rate.equals(current.exchange_rate) ||
       !prepared.data.amount_base.equals(current.amount_base)
-    ) return errorResponse(dictionary.messages.repaymentLocked || dictionary.messages.amountInvalid, 409, 'LOAN_TERMS_LOCKED')
+    )
+      return errorResponse(
+        dictionary.messages.repaymentLocked || dictionary.messages.amountInvalid,
+        409,
+        'LOAN_TERMS_LOCKED'
+      )
 
     const updated = await prisma.$transaction(async transaction => {
       await transaction.loanrepaymentschedule.deleteMany({ where: { loan_id: id } })
@@ -184,6 +190,10 @@ export async function PATCH(request, routeContext) {
       select: { id: true }
     })
 
+    if (['APPROVED', 'ACTIVE'].includes(nextStatus) && !approver) {
+      return errorResponse(dictionary.messages.approverProfileMissing, 409, 'APPROVER_PROFILE_MISSING')
+    }
+
     const loan = await prisma.$transaction(
       async transaction => {
         const before = await transaction.financeloan.findUnique({
@@ -192,11 +202,29 @@ export async function PATCH(request, routeContext) {
             id: true,
             loan_type: true,
             funding_payment_method_id: true,
+            issue_date: true,
             status: { select: { value: true } }
           }
         })
 
         if (!before) throw new LoanLedgerError('LOAN_NOT_FOUND', 'Loan not found.')
+
+        const cancellationReason = nextStatus === 'CANCELLED' ? cleanLoanText(payload?.reason) : ''
+        const cancellationDate = nextStatus === 'CANCELLED' ? toUtcDateOnly(payload?.effective_date) : null
+
+        if (nextStatus === 'CANCELLED' && !cancellationReason) {
+          throw new LoanLedgerError('CANCELLATION_REASON_REQUIRED', 'A cancellation reason is required.')
+        }
+
+        if (
+          nextStatus === 'CANCELLED' &&
+          (!cancellationDate || cancellationDate < before.issue_date || cancellationDate > toUtcDateOnly(new Date()))
+        ) {
+          throw new LoanLedgerError(
+            'INVALID_CANCELLATION_DATE',
+            'Select an effective date between the loan issue date and today.'
+          )
+        }
 
         const combinesStaffApproval =
           before.loan_type === 'STAFF' &&
@@ -266,7 +294,8 @@ export async function PATCH(request, routeContext) {
               loan: updated,
               paymentMethod: fundingPaymentMethod,
               postedByUserId: authorization.session.user.id,
-              reason: cleanLoanText(payload?.reason)
+              reason: cancellationReason,
+              cancellationDate
             })
             ledgerReversalPosted = true
           }
@@ -282,7 +311,8 @@ export async function PATCH(request, routeContext) {
               fromStatus: before.status.value,
               toStatus: nextStatus,
               ledgerReversalPosted,
-              cancellationReason: nextStatus === 'CANCELLED' ? cleanLoanText(payload?.reason) || null : null,
+              cancellationReason: nextStatus === 'CANCELLED' ? cancellationReason : null,
+              cancellationEffectiveDate: cancellationDate?.toISOString() || null,
               ...(payoutMethod
                 ? {
                     payoutPaymentMethodId: payoutMethod.id,
@@ -302,9 +332,21 @@ export async function PATCH(request, routeContext) {
     return Response.json({ success: true, data: normalizeLoan(loan), message: dictionary.messages.updated })
   } catch (error) {
     if (error instanceof LoanLedgerError) {
-      const status = error.code === 'LOAN_NOT_FOUND' ? 404 : 409
+      const status =
+        error.code === 'LOAN_NOT_FOUND'
+          ? 404
+          : ['CANCELLATION_REASON_REQUIRED', 'INVALID_CANCELLATION_DATE'].includes(error.code)
+            ? 400
+            : 409
 
-      return errorResponse(error.message, status, error.code)
+      const message =
+        error.code === 'CANCELLATION_REASON_REQUIRED'
+          ? dictionary.validation.cancellationReasonRequired || dictionary.validation.required
+          : error.code === 'INVALID_CANCELLATION_DATE'
+            ? dictionary.validation.cancellationDateInvalid || dictionary.validation.dateInvalid
+            : error.message
+
+      return errorResponse(message, status, error.code)
     }
 
     return errorResponse(dictionary.messages.operationFailed, 500, 'LOAN_STATUS_UPDATE_FAILED')

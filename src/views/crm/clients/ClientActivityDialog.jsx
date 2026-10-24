@@ -103,6 +103,7 @@ const ClientActivityDialog = ({ open, client, locale, dictionary, onClose, onSav
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ is_completed: true, locale })
       })
+
       const result = await response.json()
 
       if (!response.ok || !result.success) return toast.error(result.error || dictionary.messages.operationFailed)

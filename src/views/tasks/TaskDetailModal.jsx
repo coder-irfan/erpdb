@@ -104,6 +104,7 @@ const TaskDetailModal = ({
   const nextStatusOptions = task ? statusOptions.filter(status => getTaskNextStatuses(task.status?.value).includes(status.value)) : []
   const canChangeStatus = nextStatusOptions.length > 0
   const isStatusUpdating = statusUpdating === task?.id
+  const statusLabel = status => dictionary.optionLabels?.status?.[status?.value] || status?.label
 
   const effortText = task?.has_estimate
     ? `${task.actual_hours || '0.00'} / ${task.estimated_hours || '0.00'}h`
@@ -155,7 +156,7 @@ const TaskDetailModal = ({
                     {task.project ? `${task.project.project_code} · ${task.project.title}` : dictionary.common.noProject}
                   </Typography>
                   <div className='mt-2 flex flex-wrap gap-2'>
-                    <Chip size='small' variant='tonal' label={task.status.label} {...optionChipProps(task.status)} />
+                    <Chip size='small' variant='tonal' label={statusLabel(task.status)} {...optionChipProps(task.status)} />
                     <Chip size='small' variant='tonal' label={task.priority.label} {...optionChipProps(task.priority)} />
                     {task.is_overdue && <Chip size='small' variant='tonal' color='error' icon={<i className='tabler-alert-triangle' />} label={dictionary.common.overdue} />}
                   </div>
@@ -205,7 +206,7 @@ const TaskDetailModal = ({
             <Menu anchorEl={statusAnchor} open={Boolean(statusAnchor)} onClose={() => setStatusAnchor(null)}>
               {nextStatusOptions.map(status => (
                 <MenuItem key={status.id} selected={status.id === task.status_id} onClick={() => changeStatus(status.id)}>
-                  <Chip size='small' variant='tonal' label={status.label} {...optionChipProps(status)} />
+                  <Chip size='small' variant='tonal' label={statusLabel(status)} {...optionChipProps(status)} />
                 </MenuItem>
               ))}
             </Menu>

@@ -132,20 +132,53 @@ const FinanceLoanDetailModal = ({ open, loan, locale, dictionary, onClose }) => 
                 }
                 className='text-success'
               />
-              <DetailItem
-                label={dictionary.fields.remaining}
-                value={
-                  <DualCurrencyAmount
-                    showConversion
-                    amount={loan.remaining_balance}
-                    currency={loan.currency}
-                    exchangeRate={loan.exchange_rate}
-                    locale={locale}
-                    primaryClassName='text-error'
+              {loan.loan_type === 'CORPORATE' ? (
+                <>
+                  <DetailItem
+                    label={dictionary.table.principalOutstanding}
+                    value={
+                      <DualCurrencyAmount
+                        showConversion
+                        amount={loan.principal_outstanding}
+                        currency={loan.currency}
+                        exchangeRate={loan.exchange_rate}
+                        locale={locale}
+                        primaryClassName='text-error'
+                      />
+                    }
+                    className='text-error'
                   />
-                }
-                className='text-error'
-              />
+                  <DetailItem
+                    label={dictionary.table.futureInterest}
+                    value={
+                      <DualCurrencyAmount
+                        showConversion
+                        amount={loan.future_interest}
+                        currency={loan.currency}
+                        exchangeRate={loan.exchange_rate}
+                        locale={locale}
+                        primaryClassName='text-warning'
+                      />
+                    }
+                    className='text-warning'
+                  />
+                </>
+              ) : (
+                <DetailItem
+                  label={dictionary.fields.remaining}
+                  value={
+                    <DualCurrencyAmount
+                      showConversion
+                      amount={loan.remaining_balance}
+                      currency={loan.currency}
+                      exchangeRate={loan.exchange_rate}
+                      locale={locale}
+                      primaryClassName='text-error'
+                    />
+                  }
+                  className='text-error'
+                />
+              )}
               <DetailItem
                 label={dictionary.fields.amountBase}
                 value={formatCurrency(loan.amount_base, locale, 'AFN')}
@@ -278,7 +311,7 @@ const FinanceLoanDetailModal = ({ open, loan, locale, dictionary, onClose }) => 
                 {loan.repayments.map(repayment => (
                   <div
                     key={repayment.id}
-                    className='grid grid-cols-1 gap-2.5 border-y border-divider py-3.5 sm:grid-cols-2 sm:gap-3 sm:py-4 lg:grid-cols-4'
+                    className='grid grid-cols-1 gap-2.5 border-y border-divider py-3.5 sm:grid-cols-2 sm:gap-3 sm:py-4 lg:grid-cols-5'
                   >
                     <DetailItem
                       label={dictionary.detail.date}
@@ -300,9 +333,14 @@ const FinanceLoanDetailModal = ({ open, loan, locale, dictionary, onClose }) => 
                     <DetailItem
                       label={dictionary.detail.paymentMethod}
                       value={
+                        (repayment.source === 'REVERSAL' ? dictionary.reversal.title : null) ||
                         formatPaymentMethod(repayment.payment_method || repayment.source) ||
                         formatLedgerText(repayment.source)
                       }
+                    />
+                    <DetailItem
+                      label={dictionary.fields.paymentReference}
+                      value={repayment.reference_id || dictionary.common.notAvailable}
                     />
                     <DetailItem
                       label={dictionary.detail.notes}

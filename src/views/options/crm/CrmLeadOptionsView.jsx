@@ -24,6 +24,8 @@ import {
   updateOption
 } from '@/actions/options'
 import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
+import OptionDeactivationConfirmationModal from '@/components/options/OptionDeactivationConfirmationModal'
+import { isSystemStatusCategory } from '@/data/systemStatuses'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
 import EntityActionsMenu from '@/components/table/EntityActionsMenu'
 import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
@@ -43,6 +45,7 @@ const CrmLeadOptionsView = ({ initialData, canWrite, canDelete, locale, dictiona
   const [category, setCategory] = useState(null)
   const [editingOption, setEditingOption] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
+  const [deactivationTarget, setDeactivationTarget] = useState(null)
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [isActive, setIsActive] = useState(true)
@@ -132,19 +135,26 @@ const CrmLeadOptionsView = ({ initialData, canWrite, canDelete, locale, dictiona
     }
   }
 
-  const toggle = async option => {
+  const toggle = async (option, confirmInUse = false) => {
     setBusyId(option.id)
 
     try {
-      const result = await toggleOptionStatus(option.id, !option.is_active, { locale })
+      const result = await toggleOptionStatus(option.id, !option.is_active, { locale, confirmInUse })
 
       if (!result.success) {
+        if (result.code === 'OPTION_IN_USE_CONFIRMATION_REQUIRED') {
+          setDeactivationTarget({ ...option, usageCount: result.usageCount || result.data?.usageCount || 0 })
+
+          return result
+        }
+
         toast.error(result.error)
 
         return
       }
 
       toast.success(result.message)
+      if (confirmInUse) setDeactivationTarget(null)
       await refresh(option.category)
 
       return result
@@ -184,19 +194,19 @@ const CrmLeadOptionsView = ({ initialData, canWrite, canDelete, locale, dictiona
   const renderActions = option => (
     <EntityActionsMenu
       actions={[
-        canWrite && {
+        canWrite && !isSystemStatusCategory(option.category) && {
           label: managementDictionary.common.edit,
           icon: 'tabler-edit',
           disabled: busyId === option.id,
           onClick: () => openEdit(option)
         },
-        canWrite && {
+        canWrite && !isSystemStatusCategory(option.category) && {
           label: option.is_active ? dictionary.common.deactivate : dictionary.common.activate,
           icon: option.is_active ? 'tabler-toggle-right' : 'tabler-toggle-left',
           disabled: busyId === option.id,
           onClick: () => toggle(option)
         },
-        canDelete && {
+        canDelete && !isSystemStatusCategory(option.category) && {
           label: managementDictionary.common.delete,
           icon: 'tabler-trash',
           color: 'error',
@@ -219,7 +229,7 @@ const CrmLeadOptionsView = ({ initialData, canWrite, canDelete, locale, dictiona
               </span>
               <Typography variant='h6'>{dictionary[section.key].title}</Typography>
             </div>
-            {canWrite && (
+            {canWrite && !isSystemStatusCategory(section.category) && (
               <Button
                 variant='contained'
                 className='options-primary-action'
@@ -358,7 +368,7 @@ const CrmLeadOptionsView = ({ initialData, canWrite, canDelete, locale, dictiona
               />
             }
             label={isActive ? dictionary.common.active : dictionary.common.inactive}
-            disabled={loading}
+            disabled={loading || Boolean(editingOption)}
           />
         </DialogContent>
         <DialogActions className='mt-3 p-5'>
@@ -372,6 +382,16 @@ const CrmLeadOptionsView = ({ initialData, canWrite, canDelete, locale, dictiona
           </Button>
         </DialogActions>
       </Dialog>
+
+      <OptionDeactivationConfirmationModal
+        open={Boolean(deactivationTarget)}
+        target={deactivationTarget}
+        loading={busyId === deactivationTarget?.id}
+        locale={locale}
+        dictionary={managementDictionary}
+        onConfirm={() => toggle(deactivationTarget, true)}
+        onClose={() => setDeactivationTarget(null)}
+      />
 
       <ConfirmationDeleteModal
         open={Boolean(deleteTarget)}

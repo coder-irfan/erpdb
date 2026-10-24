@@ -23,7 +23,7 @@ const styles = StyleSheet.create({
   layoutRoot: { flex: 1 },
   firstPageContent: { flex: 1, paddingTop: 70 },
   continuationPageContent: { flex: 1, paddingTop: 100 },
-  body: { flex: 1, paddingHorizontal: 28, paddingBottom: 48 },
+  body: { flex: 1, paddingTop: 70, paddingHorizontal: 28, paddingBottom: 48 },
   repeatingHeader: {
     position: 'absolute',
     top: 28,
@@ -35,11 +35,13 @@ const styles = StyleSheet.create({
     paddingBottom: 5
   },
   brandHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
-  brandBlock: { width: '35%' },
+  brandBlock: { width: '35%', display: 'flex' },
   headerTitleBlock: { width: '60%' },
   companyLogo: { width: 72, height: 40, objectFit: 'contain', marginBottom: 1 },
   documentTitle: { fontSize: 12, fontWeight: 700, letterSpacing: 0.4 },
   headerPage: { color: colors.muted, fontSize: 7.5, marginTop: 1 },
+  footer: { position: 'absolute', bottom: 18, left: 28, right: 28 },
+  footerPage: { color: colors.muted, fontSize: 7.5 },
   metadata: { flexDirection: 'row', borderWidth: 0.5, borderColor: colors.border, marginBottom: 8 },
   metadataCell: { width: '25%', minHeight: 31, padding: 4, borderRightWidth: 0.5, borderRightColor: colors.border },
   metadataCellLast: { width: '25%', minHeight: 31, padding: 4 },
@@ -171,9 +173,9 @@ export default function LeaveBalanceReportPdf({
 
   const headerTitle = report.tabs?.leaves?.label || 'LEAVE BALANCES REPORT'
 
-  const Header = ({ pageNumber, totalPages }) => (
-    <View style={[styles.repeatingHeader, { flexDirection: direction, borderBottomColor: branding.primary }]}>
-      <View style={styles.brandBlock}>
+  const Header = () => (
+    <View fixed style={[styles.repeatingHeader, { flexDirection: direction, borderBottomColor: branding.primary }]}>
+      <View style={[styles.brandBlock, { alignItems: isRtl ? 'flex-end' : 'flex-start' }]}>
         {companyLogo ? <Image src={companyLogo} style={styles.companyLogo} /> : null}
       </View>
       <View style={styles.headerTitleBlock}>
@@ -185,10 +187,18 @@ export default function LeaveBalanceReportPdf({
         >
           {headerTitle}
         </Text>
-        <Text style={textStyle(isRtl, [styles.headerPage, { textAlign: isRtl ? 'left' : 'right' }])}>
-          {`${print.page || 'Page'} ${pageNumber} ${print.of || 'of'} ${totalPages}`}
-        </Text>
       </View>
+    </View>
+  )
+
+  const Footer = () => (
+    <View fixed style={[styles.footer, { flexDirection: direction }]}>
+      <Text
+        style={textStyle(isRtl, [styles.footerPage, { textAlign: isRtl ? 'left' : 'right' }])}
+        render={({ pageNumber, totalPages }) =>
+          `${print.page || 'Page'} ${pageNumber} ${print.of || 'of'} ${totalPages}`
+        }
+      />
     </View>
   )
 
@@ -204,14 +214,6 @@ export default function LeaveBalanceReportPdf({
           <Text style={textStyle(isRtl, styles.headerText)}>{column.label}</Text>
         </View>
       ))}
-    </View>
-  )
-
-  const reportLayout = ({ children, pageNumber, totalPages }) => (
-    <View style={styles.layoutRoot}>
-      <Header pageNumber={pageNumber} totalPages={totalPages} />
-      {pageNumber > 1 ? <TableHeader style={styles.continuationTableHeader} /> : null}
-      <View style={pageNumber > 1 ? styles.continuationPageContent : styles.firstPageContent}>{children}</View>
     </View>
   )
 
@@ -234,7 +236,8 @@ export default function LeaveBalanceReportPdf({
 
   return (
     <Document title={report.tabs?.leaves?.label || 'Leave Balances Report'} language={locale} onRender={onRender}>
-      <Page size='A4' orientation='landscape' style={styles.page} layout={reportLayout}>
+      <Page size='A4' orientation='landscape' style={styles.page}>
+        <Header />
         <View style={styles.body}>
           <View style={[styles.metadata, { flexDirection: direction, borderColor: branding.primary }]} wrap={false}>
             {metadata.map(([label, value], index) => (
@@ -328,6 +331,7 @@ export default function LeaveBalanceReportPdf({
             </View>
           </View>
         </View>
+        <Footer />
       </Page>
     </Document>
   )

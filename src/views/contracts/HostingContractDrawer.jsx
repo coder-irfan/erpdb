@@ -254,13 +254,14 @@ const HostingContractDrawer = ({
       </div>
       <form className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' onSubmit={handleSubmit(submit)} noValidate>
         <Section title={h.clientAgreement}>
-          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
+          <div className='grid grid-cols-12 gap-4'>
             <Controller
               name='client_id'
               control={control}
               render={({ field }) => (
                 <SearchableSelect
                   required
+                  className='col-span-12 md:col-span-4'
                   label={h.selectClient}
                   options={formOptions.clients}
                   value={field.value || ''}
@@ -271,19 +272,21 @@ const HostingContractDrawer = ({
                 />
               )}
             />
-            {text('title', h.contractTitle, { required: true })}
+            {text('title', h.contractTitle, { required: true, className: 'col-span-12 md:col-span-4' })}
             {select(
               'contract_type_id',
               h.agreementType,
-              formOptions.options.CONTRACT_TYPE_CUSTOMER || formOptions.options.CONTRACT_TYPES || []
+              formOptions.options.CONTRACT_TYPE_CUSTOMER || formOptions.options.CONTRACT_TYPES || [],
+              { className: 'col-span-12 md:col-span-4' }
             )}
-            {select('template_id', h.template, formOptions.templates || [])}
+            {select('template_id', h.template, formOptions.templates || [], { className: 'col-span-12 md:col-span-6' })}
             <Controller
               name='legal_clause_ids'
               control={control}
               render={({ field }) => (
                 <SearchableSelect
                   multiple
+                  className='col-span-12 md:col-span-6'
                   label={h.clauses}
                   options={formOptions.clauses || []}
                   value={field.value || []}
@@ -322,8 +325,8 @@ const HostingContractDrawer = ({
                   <table className='w-full min-w-[920px] table-fixed'>
                     <colgroup>
                       <col className='w-[30%]' />
-                      <col className='w-[10%]' />
                       <col className='w-[14%]' />
+                      <col className='w-[10%]' />
                       <col className='w-[10%]' />
                       <col className='w-[14%]' />
                       <col className='w-[12%]' />

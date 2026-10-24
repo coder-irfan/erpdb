@@ -201,13 +201,20 @@ const saveConfig = async request => {
     console.error('SMTP settings could not be saved.', error)
 
     const encryptionConfigurationError = String(error?.message || '').startsWith('SMTP_ENCRYPTION_KEY')
+    const encryptionKeyMissing = String(error?.message || '').startsWith('SMTP_ENCRYPTION_KEY is required')
 
     return errorResponse(
       encryptionConfigurationError
-        ? 'SMTP encryption is not configured on the server. Set SMTP_ENCRYPTION_KEY to a stable 32-byte key.'
+        ? encryptionKeyMissing
+          ? 'SMTP encryption is not configured on the server. Set SMTP_ENCRYPTION_KEY to a stable 32-byte key.'
+          : 'SMTP_ENCRYPTION_KEY is invalid. Set it to exactly 32 random bytes encoded as 64 hexadecimal characters or Base64.'
         : 'SMTP settings could not be saved.',
       500,
-      encryptionConfigurationError ? 'SMTP_ENCRYPTION_NOT_CONFIGURED' : 'SMTP_SAVE_FAILED'
+      encryptionConfigurationError
+        ? encryptionKeyMissing
+          ? 'SMTP_ENCRYPTION_NOT_CONFIGURED'
+          : 'SMTP_ENCRYPTION_INVALID_KEY'
+        : 'SMTP_SAVE_FAILED'
     )
   }
 }

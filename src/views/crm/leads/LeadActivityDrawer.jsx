@@ -37,6 +37,7 @@ const LeadActivityDrawer = ({ open, lead, locale, dictionary, canComplete, onClo
     reset,
     formState: { errors, isSubmitting }
   } = useForm({ resolver: valibotResolver(createActivitySchema(dictionary.validation)), defaultValues: EMPTY })
+
   const [completingId, setCompletingId] = useState(null)
 
   useEffect(() => {
@@ -78,6 +79,7 @@ const LeadActivityDrawer = ({ open, lead, locale, dictionary, canComplete, onClo
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ is_completed: isCompleted, locale })
       })
+
       const result = await response.json()
 
       if (!response.ok || !result.success) return toast.error(result.error || dictionary.messages.operationFailed)

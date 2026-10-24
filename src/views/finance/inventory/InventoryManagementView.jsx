@@ -272,8 +272,10 @@ const InventoryManagementView = ({
       <InventoryStockCountDialog
         open={Boolean(stockCountTarget)}
         item={stockCountTarget}
+        options={data.options}
         locale={locale}
         dictionary={dictionary}
+        canAllocateExpense={canAllocateExpense}
         onClose={() => setStockCountTarget(null)}
         onSaved={loadData}
       />

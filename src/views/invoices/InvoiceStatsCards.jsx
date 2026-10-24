@@ -45,7 +45,7 @@ const InvoiceStatsCards = ({ summary, locale, currency, dictionary }) => {
   ]
 
   return (
-    <div className='no-scrollbar flex w-full snap-x items-stretch gap-4 overflow-x-auto'>
+    <div data-tour='stats' className='no-scrollbar flex w-full snap-x items-stretch gap-4 overflow-x-auto'>
       {cards.map(card => (
         <Card key={card.label} className='min-is-[220px] flex-1 snap-start sm:min-is-[250px]'>
           <CardContent className='flex items-center justify-between gap-4'>

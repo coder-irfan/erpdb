@@ -151,8 +151,12 @@ export const createActionableNotification = async (input, client = prisma) => {
 }
 
 export const recordScheduledJobFailure = async ({ source, error }) => {
-  const normalizedSource = String(source || 'UNKNOWN').replaceAll(/[^A-Z0-9_]/gi, '_').toUpperCase()
-  const message = error instanceof Error ? error.message.slice(0, 1000) : String(error || 'Unknown error').slice(0, 1000)
+  const normalizedSource = String(source || 'UNKNOWN')
+    .replaceAll(/[^A-Z0-9_]/gi, '_')
+    .toUpperCase()
+
+  const message =
+    error instanceof Error ? error.message.slice(0, 1000) : String(error || 'Unknown error').slice(0, 1000)
 
   try {
     const [audit, superAdminRoles] = await prisma.$transaction(async transaction => {
@@ -194,7 +198,7 @@ export const recordScheduledJobFailure = async ({ source, error }) => {
 
 const contractPriority = days => (days <= 7 ? 'CRITICAL' : days <= 15 ? 'URGENT' : 'WARNING')
 const contractStage = days => CONTRACT_REMINDER_STAGES.find(stage => days <= stage) || 30
-const safeDetails = value => value && typeof value === 'object' && !Array.isArray(value) ? value : {}
+const safeDetails = value => (value && typeof value === 'object' && !Array.isArray(value) ? value : {})
 const unique = values => [...new Set(values.filter(Boolean))]
 
 export const syncActionableNotifications = async () => {
@@ -478,7 +482,14 @@ export const syncActionableNotifications = async () => {
     prisma.user.findMany({
       where: { updated_at: { gte: recent } },
       take: 500,
-      select: { id: true, name: true, email: true, account_status: true, updated_at: true, roles: { select: { display_name: true } } }
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        account_status: true,
+        updated_at: true,
+        roles: { select: { display_name: true } }
+      }
     }),
     prisma.auditlog.findMany({
       where: { created_at: { gte: recent } },
@@ -524,7 +535,10 @@ export const syncActionableNotifications = async () => {
       take: 500,
       select: { staff_id: true }
     }),
-    prisma.companyholiday.findFirst({ where: { is_active: true, date: yesterday }, select: { date: true } }),
+    prisma.companyholiday.findFirst({
+      where: { is_active: true, date: { lte: yesterday }, end_date: { gte: yesterday } },
+      select: { date: true }
+    }),
     prisma.setup.findUnique({ where: { scope: 'GLOBAL' }, select: { default_work_start: true } }),
     prisma.contractnotification.findMany({
       where: { status: 'FAILED', sent_at: { gte: recent } },
@@ -1115,7 +1129,10 @@ export const syncActionableNotifications = async () => {
     const scheduledStart = companySetup?.default_work_start || '08:30'
 
     yesterdayAttendance
-      .filter(record => record.check_in_time && !record.leave_id && record.check_in_time.toISOString().slice(11, 16) > scheduledStart)
+      .filter(
+        record =>
+          record.check_in_time && !record.leave_id && record.check_in_time.toISOString().slice(11, 16) > scheduledStart
+      )
       .forEach(record => {
         const key = `attendance-late:${record.id}`
 

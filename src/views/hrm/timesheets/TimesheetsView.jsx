@@ -92,6 +92,7 @@ const TimesheetsView = ({
   const [printLoadingId, setPrintLoadingId] = useState(null)
   const [printSummaryLoading, setPrintSummaryLoading] = useState(false)
   const [payrollOverrideEnabled, setPayrollOverrideEnabled] = useState(false)
+  const [holidayOverrideEnabled, setHolidayOverrideEnabled] = useState(false)
 
   const changeDate = nextDate => {
     if (!nextDate || nextDate > initialDate) return
@@ -100,6 +101,7 @@ const TimesheetsView = ({
     setPage(0)
     setDrawerOpen(false)
     setPayrollOverrideEnabled(false)
+    setHolidayOverrideEnabled(false)
   }
 
   const loadData = useCallback(async () => {
@@ -153,19 +155,36 @@ const TimesheetsView = ({
   }
 
   const payrollOverrideActive = Boolean(canOverridePayrollLock && data.guard?.payrollLocked && payrollOverrideEnabled)
+  const isHoliday = data.guard?.nonWorkingReason === 'PUBLIC_HOLIDAY'
+  const holidayOverrideActive = Boolean(canOverridePayrollLock && isHoliday && holidayOverrideEnabled)
+  const holidayName = data.guard?.holidayNames?.[locale] || data.guard?.holidayName || dictionary.holiday.fallbackName
 
   const effectiveGuard = {
     ...data.guard,
     payrollOverride: payrollOverrideActive,
-    blocked: Boolean(data.guard?.isFuture || (data.guard?.payrollLocked && !payrollOverrideActive))
+    holidayOverride: holidayOverrideActive,
+    blocked: Boolean(
+      data.guard?.isFuture ||
+        (data.guard?.payrollLocked && !payrollOverrideActive) ||
+        data.guard?.nonWorkingReason === 'FRIDAY' ||
+        (isHoliday && !holidayOverrideActive)
+    )
   }
 
   const attendanceBlocked = loading || effectiveGuard.blocked
   const fridayAttendanceLocked = data.guard?.nonWorkingReason === 'FRIDAY'
-  const emptyStateTitle = fridayAttendanceLocked ? dictionary.table.fridayLockedTitle : dictionary.table.emptyTitle
+
+  const emptyStateTitle = fridayAttendanceLocked
+    ? dictionary.table.fridayLockedTitle
+    : isHoliday
+      ? dictionary.holiday.closedTitle.replace('{name}', holidayName)
+      : dictionary.table.emptyTitle
+
   const emptyStateDescription = fridayAttendanceLocked
     ? dictionary.table.fridayLockedDescription
-    : dictionary.table.emptyDescription
+    : isHoliday
+      ? dictionary.holiday.closedDescription
+      : dictionary.table.emptyDescription
 
   const renderCheckIn = record => {
     const value = formatTableCellValue(record.check_in_time)
@@ -173,7 +192,10 @@ const TimesheetsView = ({
     if (!record.check_in_time) return value
 
     return (
-      <Tooltip title={`${dictionary.fields.late}: ${formatAttendanceLateness(record.check_in_time, defaultWorkHours.start, dictionary.lateness)}`} arrow>
+      <Tooltip
+        title={`${dictionary.fields.late}: ${formatAttendanceLateness(record.check_in_time, defaultWorkHours.start, dictionary.lateness)}`}
+        arrow
+      >
         <span className='cursor-help'>{value}</span>
       </Tooltip>
     )
@@ -316,13 +338,15 @@ const TimesheetsView = ({
           disabled: attendanceBlocked,
           onClick: openCreate
         },
-        canDelete && !record.leave_id && !record.leave_request_id && {
-          label: dictionary.void.action,
-          icon: 'tabler-ban',
-          color: 'error',
-          disabled: attendanceBlocked,
-          onClick: () => setDeleteTarget(record)
-        }
+        canDelete &&
+          !record.leave_id &&
+          !record.leave_request_id && {
+            label: dictionary.void.action,
+            icon: 'tabler-ban',
+            color: 'error',
+            disabled: attendanceBlocked,
+            onClick: () => setDeleteTarget(record)
+          }
       ]}
       moreActionsLabel={dictionary.table.actions}
     />
@@ -452,6 +476,27 @@ const TimesheetsView = ({
         </CardContent>
         {error && <Alert severity='error'>{error}</Alert>}
         {attendanceBlockedMessage && <Alert severity='warning'>{attendanceBlockedMessage}</Alert>}
+        {isHoliday && (
+          <Alert
+            severity={holidayOverrideActive ? 'warning' : 'info'}
+            icon={<i className={holidayOverrideActive ? 'tabler-calendar-exclamation' : 'tabler-calendar-off'} />}
+            action={
+              canOverridePayrollLock ? (
+                <Button
+                  color='inherit'
+                  size='small'
+                  variant='outlined'
+                  onClick={() => setHolidayOverrideEnabled(current => !current)}
+                >
+                  {holidayOverrideActive ? dictionary.holiday.disableOverride : dictionary.holiday.enableOverride}
+                </Button>
+              ) : undefined
+            }
+          >
+            <strong>{dictionary.holiday.closedTitle.replace('{name}', holidayName)}</strong>{' '}
+            {holidayOverrideActive ? dictionary.holiday.overrideActive : dictionary.holiday.closedDescription}
+          </Alert>
+        )}
         {data.guard?.payrollLocked && canOverridePayrollLock && (
           <Alert
             severity={payrollOverrideActive ? 'success' : 'info'}
@@ -630,7 +675,10 @@ const TimesheetsView = ({
         locale={locale}
         dictionary={dictionary}
         canVoid={canDelete}
-        onClose={() => { setDrawerOpen(false); loadData() }}
+        onClose={() => {
+          setDrawerOpen(false)
+          loadData()
+        }}
         onSaved={loadData}
       />
       <TimesheetDetailDialog

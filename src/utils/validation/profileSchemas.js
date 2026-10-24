@@ -1,4 +1,5 @@
-import {
+﻿import {
+  boolean,
   check,
   email,
   forward,
@@ -10,10 +11,14 @@ import {
   optional,
   picklist,
   pipe,
+  regex,
   string,
   toLowerCase,
   trim
 } from 'valibot'
+
+const passwordField = (message, minLengthMessage) =>
+  pipe(string(message), nonEmpty(message), minLength(12, minLengthMessage))
 
 export const createProfileAccountSchema = messages =>
   object({
@@ -24,6 +29,12 @@ export const createProfileAccountSchema = messages =>
       minLength(2, messages.nameTooShort),
       maxLength(100, messages.nameTooLong)
     ),
+    locale: picklist(['en', 'fa', 'ps'], messages.localeInvalid),
+    image: optional(nullable(pipe(string(), trim(), maxLength(500, messages.imageInvalid))), null)
+  })
+
+export const createEmailChangeSchema = messages =>
+  object({
     email: pipe(
       string(messages.emailRequired),
       trim(),
@@ -32,27 +43,27 @@ export const createProfileAccountSchema = messages =>
       maxLength(191, messages.emailTooLong),
       toLowerCase()
     ),
-    locale: picklist(['en', 'fa', 'ps'], messages.localeInvalid),
-    image: optional(nullable(pipe(string(), trim(), maxLength(500, messages.imageInvalid))), null)
+    currentPassword: pipe(string(messages.currentPasswordRequired), nonEmpty(messages.currentPasswordRequired))
   })
 
 export const createChangePasswordSchema = messages =>
   pipe(
     object({
       currentPassword: pipe(string(messages.currentPasswordRequired), nonEmpty(messages.currentPasswordRequired)),
-      newPassword: pipe(
-        string(messages.newPasswordRequired),
-        nonEmpty(messages.newPasswordRequired),
-        minLength(8, messages.passwordMinLength)
-      ),
+      newPassword: passwordField(messages.newPasswordRequired, messages.passwordMinLength),
       confirmPassword: pipe(string(messages.confirmPasswordRequired), nonEmpty(messages.confirmPasswordRequired))
     }),
-    forward(
-      check(input => input.newPassword === input.confirmPassword, messages.passwordsDoNotMatch),
-      ['confirmPassword']
-    ),
-    forward(
-      check(input => input.newPassword !== input.currentPassword, messages.passwordUnchanged),
-      ['newPassword']
-    )
+    forward(check(input => input.newPassword === input.confirmPassword, messages.passwordsDoNotMatch), ['confirmPassword']),
+    forward(check(input => input.newPassword !== input.currentPassword, messages.passwordUnchanged), ['newPassword'])
   )
+
+export const createMfaCodeSchema = messages =>
+  object({ code: pipe(string(messages.mfaCodeRequired), trim(), regex(/^\d{6}$/, messages.mfaCodeInvalid)) })
+
+export const createProfilePreferencesSchema = () =>
+  object({
+    emailNotifications: boolean(),
+    inAppNotifications: boolean(),
+    approvalNotifications: boolean(),
+    supportNotifications: boolean()
+  })

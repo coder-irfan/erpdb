@@ -68,45 +68,50 @@ const LeadTableView = ({
     return (
       <EntityActionsMenu
         actions={[
-        { label: dictionary.actions.view || 'View details', icon: 'tabler-eye', onClick: () => onView(lead) },
-        canLogActivity &&
-          !lead.converted_client && {
-          label: dictionary.actions.activity,
-          icon: 'tabler-activity',
-          onClick: () => onActivity(lead)
-        },
-        canConvert &&
-          !lead.converted_client &&
-          statusValue === 'WON' && {
-            label: dictionary.actions.convert,
-            icon: 'tabler-user-check',
-            onClick: () => onConvert(lead)
-          },
-        canChangeStatus &&
-          !lead.converted_client &&
-          canAdvance && {
-            label: dictionary.actions.changeStatus,
-            icon: 'tabler-arrows-exchange',
-            onClick: () => onStatusChange(lead)
-          },
-        canChangeStatus &&
-          !lead.converted_client &&
-          canReopenLead(statusValue) && {
-            label: dictionary.actions.reopenLead,
-            icon: 'tabler-refresh',
-            color: 'warning',
-            onClick: () => onReopen(lead)
-          },
-        canUpdate && !lead.converted_client && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => onEdit(lead) },
-        canDelete &&
-          !lead.converted_client &&
-          statusValue === 'NEW' &&
-          !hasActivityHistory && {
-            label: dictionary.actions.delete,
-            icon: 'tabler-trash',
-            color: 'error',
-            onClick: () => onDelete(lead)
-          }
+          { label: dictionary.actions.view || 'View details', icon: 'tabler-eye', onClick: () => onView(lead) },
+          canLogActivity &&
+            !lead.converted_client && {
+              label: dictionary.actions.activity,
+              icon: 'tabler-activity',
+              onClick: () => onActivity(lead)
+            },
+          canConvert &&
+            !lead.converted_client &&
+            statusValue === 'WON' && {
+              label: dictionary.actions.convert,
+              icon: 'tabler-user-check',
+              onClick: () => onConvert(lead)
+            },
+          canChangeStatus &&
+            !lead.converted_client &&
+            canAdvance && {
+              label: dictionary.actions.changeStatus,
+              icon: 'tabler-arrows-exchange',
+              onClick: () => onStatusChange(lead)
+            },
+          canChangeStatus &&
+            !lead.converted_client &&
+            canReopenLead(statusValue) && {
+              label: dictionary.actions.reopenLead,
+              icon: 'tabler-refresh',
+              color: 'warning',
+              onClick: () => onReopen(lead)
+            },
+          canUpdate &&
+            !lead.converted_client && {
+              label: dictionary.actions.edit,
+              icon: 'tabler-edit',
+              onClick: () => onEdit(lead)
+            },
+          canDelete &&
+            !lead.converted_client &&
+            statusValue === 'NEW' &&
+            !hasActivityHistory && {
+              label: dictionary.actions.delete,
+              icon: 'tabler-trash',
+              color: 'error',
+              onClick: () => onDelete(lead)
+            }
         ]}
         moreActionsLabel={dictionary.table.actions}
       />
@@ -189,8 +194,8 @@ const LeadTableView = ({
               <tr>
                 <th>{dictionary.table.lead}</th>
                 <th>{dictionary.table.contact}</th>
-                <th>{dictionary.table.status}</th>
                 <th className='text-end'>{dictionary.table.value}</th>
+                <th>{dictionary.table.status}</th>
                 <th>{dictionary.table.followUp}</th>
                 <th className='text-end'>{dictionary.table.actions}</th>
               </tr>
@@ -240,14 +245,6 @@ const LeadTableView = ({
                           </Typography>
                         </Tooltip>
                       </td>
-                      <td>
-                        <Chip
-                          size='small'
-                          variant='tonal'
-                          color={COLOR_MAP[lead.status.color_code] || 'secondary'}
-                          label={dictionary.statuses?.[lead.status.value] || lead.status.label}
-                        />
-                      </td>
                       <td className='text-end'>
                         <DualCurrencyAmount
                           amount={lead.estimated_value}
@@ -257,6 +254,14 @@ const LeadTableView = ({
                           locale={locale}
                           className='items-end'
                           primaryClassName='text-textSecondary'
+                        />
+                      </td>
+                      <td>
+                        <Chip
+                          size='small'
+                          variant='tonal'
+                          color={COLOR_MAP[lead.status.color_code] || 'secondary'}
+                          label={dictionary.statuses?.[lead.status.value] || lead.status.label}
                         />
                       </td>
                       <td>

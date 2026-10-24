@@ -272,7 +272,7 @@ const translations = {
 
 const fa = {
   optionLabels: {
-    status: { TO_DO: 'برای انجام', IN_PROGRESS: 'در حال انجام', REVIEW: 'برای بررسی', COMPLETED: 'تکمیل‌شده' },
+    status: { TO_DO: 'برای انجام', IN_PROGRESS: 'در حال انجام', REVIEW: 'برای بررسی', COMPLETED: 'تکمیل‌شده', CANCELLED: 'لغوشده', ARCHIVED: 'بایگانی‌شده' },
     priority: { LOW: 'پایین', MEDIUM: 'متوسط', HIGH: 'بالا', URGENT: 'فوری' }
   },
   metrics: {
@@ -323,7 +323,8 @@ const fa = {
     log: 'افزودن ساعت',
     addItem: 'افزودن',
     browse: 'انتخاب فایل‌ها',
-    comment: 'دیدگاه'
+    comment: 'دیدگاه',
+    correctTimeLog: 'اصلاح زمان'
   },
   fields: {
     title: 'عنوان',
@@ -339,7 +340,8 @@ const fa = {
     createdBy: 'ایجادشده توسط',
     hoursToAdd: 'ساعت برای افزودن',
     workDate: 'تاریخ کار',
-    workNotes: 'یادداشت‌های کار'
+    workNotes: 'یادداشت‌های کار',
+    reason: 'دلیل'
   },
   placeholders: {
     project: 'پروژه را انتخاب کنید',
@@ -375,6 +377,13 @@ const fa = {
     updated: 'به‌روزرسانی‌شده',
     timeAudit: 'سوابق حاضری',
     noTimeLogs: 'هنوز زمانی برای این وظیفه ثبت نشده است.'
+  },
+  timeCorrection: {
+    title: 'اصلاح ثبت زمان',
+    description: 'ساعت‌ها را تغییر دهید یا این ثبت را برگردانید. دلیل الزامی است.',
+    correct: 'ذخیره اصلاح',
+    reverse: 'برگرداندن ثبت',
+    reversed: 'برگردانده شد'
   },
   hours: {
     title: 'ثبت ساعت وظیفه',
@@ -488,7 +497,7 @@ const fa = {
 
 const ps = {
   optionLabels: {
-    status: { TO_DO: 'د ترسره کولو لپاره', IN_PROGRESS: 'د ترسره کېدو په حال کې', REVIEW: 'د بیاکتنې لپاره', COMPLETED: 'بشپړ شوی' },
+    status: { TO_DO: 'د ترسره کولو لپاره', IN_PROGRESS: 'د ترسره کېدو په حال کې', REVIEW: 'د بیاکتنې لپاره', COMPLETED: 'بشپړ شوی', CANCELLED: 'لغوه شوی', ARCHIVED: 'آرشیف شوی' },
     priority: { LOW: 'ټیټ', MEDIUM: 'منځنی', HIGH: 'لوړ', URGENT: 'عاجل' }
   },
   metrics: {
@@ -539,7 +548,8 @@ const ps = {
     log: 'ساعتونه زیاتول',
     addItem: 'زیاتول',
     browse: 'فایلونه وټاکئ',
-    comment: 'تبصره'
+    comment: 'تبصره',
+    correctTimeLog: 'وخت سمول'
   },
   fields: {
     title: 'سرلیک',
@@ -555,7 +565,8 @@ const ps = {
     createdBy: 'جوړونکی',
     hoursToAdd: 'د زیاتولو ساعتونه',
     workDate: 'د کار نېټه',
-    workNotes: 'د کار یادښتونه'
+    workNotes: 'د کار یادښتونه',
+    reason: 'دلیل'
   },
   placeholders: {
     project: 'پروژه وټاکئ',
@@ -591,6 +602,13 @@ const ps = {
     updated: 'تازه شوې',
     timeAudit: 'د تایم‌شېټ پلټنیز تاریخ',
     noTimeLogs: 'تر اوسه د دې دندې لپاره وخت نه دی ثبت شوی.'
+  },
+  timeCorrection: {
+    title: 'د وخت ثبت سمول',
+    description: 'ساعتونه بدل کړئ یا دا ثبت بېرته وګرځوئ. دلیل اړین دی.',
+    correct: 'اصلاح خوندي کړئ',
+    reverse: 'ثبت بېرته وګرځوئ',
+    reversed: 'بېرته وګرځول شو'
   },
   hours: {
     title: 'د دندې ساعتونه ثبتول',

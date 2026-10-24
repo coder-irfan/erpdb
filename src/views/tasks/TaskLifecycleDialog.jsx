@@ -39,7 +39,13 @@ return
   }
 
   return (
-    <Dialog open={open} onClose={loading ? undefined : onClose} fullWidth maxWidth='xs'>
+    <Dialog
+      open={open}
+      onClose={loading ? undefined : onClose}
+      fullWidth
+      maxWidth='xs'
+      slotProps={{ paper: { className: 'task-lifecycle-dialog' } }}
+    >
       <form onSubmit={submit}>
         <DialogTitle>{copy.title}</DialogTitle>
         <DialogContent dividers className='flex flex-col gap-4'>

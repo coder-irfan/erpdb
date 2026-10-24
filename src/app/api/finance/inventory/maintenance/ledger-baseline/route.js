@@ -1,3 +1,5 @@
+import { Prisma } from '@prisma/client'
+
 import { authorizeAction } from '@/libs/actionAuthorization'
 import { ensureInventoryLedgerBaseline, INVENTORY_UPDATE_PERMISSIONS } from '@/libs/inventory'
 import { prisma } from '@/libs/prisma'
@@ -12,16 +14,20 @@ export async function POST() {
   }
 
   try {
-    const created = await ensureInventoryLedgerBaseline()
+    const created = await prisma.$transaction(async transaction => {
+      const movementCount = await ensureInventoryLedgerBaseline(transaction)
 
-    await prisma.auditlog.create({
-      data: {
-        user_id: authorization.session.user.id,
-        action: 'INVENTORY_LEDGER_BASELINE_CREATED',
-        module: 'INVENTORY',
-        details: { movementCount: created, source: 'EXPLICIT_MAINTENANCE_ACTION' }
-      }
-    })
+      await transaction.auditlog.create({
+        data: {
+          user_id: authorization.session.user.id,
+          action: 'INVENTORY_LEDGER_BASELINE_CREATED',
+          module: 'INVENTORY',
+          details: { movementCount, source: 'EXPLICIT_MAINTENANCE_ACTION' }
+        }
+      })
+
+      return movementCount
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
 
     return Response.json({ success: true, created })
   } catch {

@@ -128,11 +128,15 @@ export async function POST(request) {
 
   const guard = await getAttendanceDateGuard(date)
 
-  const payrollOverride =
-    payload?.payrollOverride === true && canOverridePayrollLock
+  const payrollOverride = payload?.payrollOverride === true && canOverridePayrollLock
+  const holidayOverride = payload?.holidayOverride === true && canOverridePayrollLock
 
   if (guard.isFuture) return responseError(dictionary.messages.futureDateBlocked, 409, guard.code)
   if (guard.payrollLocked && !payrollOverride) return responseError(dictionary.messages.payrollLocked, 409, guard.code)
+
+  if (guard.nonWorkingReason === 'PUBLIC_HOLIDAY' && !holidayOverride) {
+    return responseError(dictionary.messages.holidayAttendanceBlocked, 409, 'HOLIDAY_ATTENDANCE_BLOCKED')
+  }
 
   if (payload?.bulkRemainingAbsent === true) {
     if (!canManage) return responseError(dictionary.messages.forbidden, 403, 'FORBIDDEN')
@@ -196,7 +200,11 @@ export async function POST(request) {
   })
 
   if (!validation.success) {
-    return responseError(validation.issues[0]?.message || dictionary.validation.invalidSubmission, 400, 'VALIDATION_ERROR')
+    return responseError(
+      validation.issues[0]?.message || dictionary.validation.invalidSubmission,
+      400,
+      'VALIDATION_ERROR'
+    )
   }
 
   const hours = calculateHours(date, validation.output.check_in_time, validation.output.check_out_time)
@@ -228,10 +236,17 @@ export async function POST(request) {
     ])
 
     if (!staff) return responseError(dictionary.messages.staffNotFound, 404, 'STAFF_NOT_FOUND')
-    if (approvedLeave) return responseError('Manual work entries are blocked on approved leave dates.', 409, 'APPROVED_LEAVE_LOCKED')
+    if (approvedLeave)
+      return responseError('Manual work entries are blocked on approved leave dates.', 409, 'APPROVED_LEAVE_LOCKED')
 
     if (!timeTarget.valid) {
-      return responseError(timeTarget.code === 'PROJECT_TIMESHEETS_LOCKED' ? 'This project is completed and no longer accepts timesheets.' : 'Select a valid project and task.', 409, timeTarget.code)
+      return responseError(
+        timeTarget.code === 'PROJECT_TIMESHEETS_LOCKED'
+          ? 'This project is completed and no longer accepts timesheets.'
+          : 'Select a valid project and task.',
+        409,
+        timeTarget.code
+      )
     }
 
     const record = await prisma.$transaction(async transaction => {
@@ -259,7 +274,8 @@ export async function POST(request) {
             staffId: created.staff_id,
             date,
             status: created.status,
-            payrollOverride: guard.payrollLocked && payrollOverride
+            payrollOverride: guard.payrollLocked && payrollOverride,
+            holidayOverride: guard.nonWorkingReason === 'PUBLIC_HOLIDAY' && holidayOverride
           }
         }
       })
@@ -267,7 +283,10 @@ export async function POST(request) {
       return created
     })
 
-    return Response.json({ success: true, data: normalizeAttendance(record), message: dictionary.messages.created }, { status: 201 })
+    return Response.json(
+      { success: true, data: normalizeAttendance(record), message: dictionary.messages.created },
+      { status: 201 }
+    )
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
       return responseError(dictionary.messages.duplicate, 409, 'DUPLICATE_ATTENDANCE')

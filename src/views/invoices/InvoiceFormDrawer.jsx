@@ -250,7 +250,8 @@ const InvoiceFormDrawer = ({
     }
   }
 
-  const showInvalidFormMessage = () => toast.error(dictionary.validation.required || dictionary.messages.operationFailed)
+  const showInvalidFormMessage = () =>
+    toast.error(dictionary.validation.required || dictionary.messages.operationFailed)
 
   const field = (name, label, props = {}) => {
     const FieldComponent = props.type === 'date' ? NativeDateTimeInput : CustomTextField
@@ -310,6 +311,13 @@ const InvoiceFormDrawer = ({
               color={isDirect ? 'info' : 'primary'}
               label={isDirect ? dictionary.types.directBadge : dictionary.types.contractBadge}
             />
+            {invoice && (
+              <Chip
+                size='small'
+                variant='outlined'
+                label={dictionary.fields.status + ': ' + (invoice.status?.label || invoice.status?.value || '')}
+              />
+            )}
           </div>
           <Typography color='text.secondary'>
             {isDirect ? dictionary.direct.invoiceDescription : dictionary.form.description}
@@ -319,7 +327,11 @@ const InvoiceFormDrawer = ({
           <i className='tabler-x' />
         </IconButton>
       </div>
-      <form onSubmit={handleSubmit(submit, showInvalidFormMessage)} className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' noValidate>
+      <form
+        onSubmit={handleSubmit(submit, showInvalidFormMessage)}
+        className='form-surface-scroll flex flex-1 flex-col gap-5 p-5'
+        noValidate
+      >
         <FormSectionCards labels={[dictionary.tabs?.general || 'Invoice information']}>
           <FormSectionTitle>{dictionary.tabs?.general || 'Invoice & Client'}</FormSectionTitle>
           {isDirect ? (
@@ -438,12 +450,13 @@ const InvoiceFormDrawer = ({
               )}
             </div>
           ) : (
-            <div className='col-span-12 grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
+            <div className='col-span-12 grid grid-cols-12 gap-4'>
               <Controller
                 name='contract_id'
                 control={control}
                 render={({ field: contractField }) => (
                   <SearchableSelect
+                    className='col-span-12 md:col-span-6'
                     disabled={hasPayments}
                     error={Boolean(errors.contract_id)}
                     getOptionLabel={option => `${option.contract_number} — ${option.title}`}
@@ -468,17 +481,23 @@ const InvoiceFormDrawer = ({
                   />
                 )}
               />
-              <CustomTextField label={dictionary.fields.client} value={client?.company_name || ''} disabled />
+              <CustomTextField
+                className='col-span-12 md:col-span-6'
+                label={dictionary.fields.client}
+                value={client?.company_name || ''}
+                disabled
+              />
             </div>
           )}
 
           {isDirect && (
-            <div className='col-span-12 grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
+            <div className='col-span-12 grid grid-cols-12 gap-4'>
               <Controller
                 name='currency'
                 control={control}
                 render={({ field: currencyField }) => (
                   <CustomTextField
+                    className='col-span-12 md:col-span-6'
                     {...currencyField}
                     select
                     required
@@ -496,14 +515,13 @@ const InvoiceFormDrawer = ({
               {field('exchange_rate', dictionary.fields.exchangeRate, {
                 type: 'number',
                 disabled: hasPayments,
-                inputProps: { min: 0, step: '0.0001' }
+                inputProps: { min: 0, step: '0.0001' },
+                className: 'col-span-12 md:col-span-6'
               })}
             </div>
           )}
 
-          {isDirect && (
-            <FormSectionTitle>{dictionary.tabs?.services || dictionary.direct.services}</FormSectionTitle>
-          )}
+          {isDirect && <FormSectionTitle>{dictionary.tabs?.services || dictionary.direct.services}</FormSectionTitle>}
           {isDirect && (
             <div className='col-span-12 flex flex-col gap-3'>
               <div className='flex flex-wrap items-center justify-between gap-2'>
@@ -732,9 +750,7 @@ const InvoiceFormDrawer = ({
             </div>
           )}
 
-          {!isDirect && (
-            <FormSectionTitle>{dictionary.tabs?.financial || 'Amounts'}</FormSectionTitle>
-          )}
+          {!isDirect && <FormSectionTitle>{dictionary.tabs?.financial || 'Amounts'}</FormSectionTitle>}
           {!isDirect && (
             <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 sm:[&>*]:col-span-6 md:[&>*]:col-span-4'>
               {field('amount', dictionary.fields.amount, {

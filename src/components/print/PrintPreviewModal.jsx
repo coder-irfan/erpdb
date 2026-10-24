@@ -21,7 +21,9 @@ const PrintPreviewModal = ({
   onClose
 }) => {
   const printAction =
-    actions !== undefined ? actions : (
+    actions !== undefined ? (
+      actions
+    ) : (
       <Button variant='contained' startIcon={<i className='tabler-printer' />} onClick={() => window.print()}>
         {printLabel}
       </Button>
@@ -72,7 +74,10 @@ const PrintPreviewModal = ({
           </div>
         )}
       </div>
-      <DialogContent dividers className={`standard-print-preview bg-backgroundDefault/60 p-2 sm:p-5 ${contentClassName}`}>
+      <DialogContent
+        dividers
+        className={`standard-print-preview custom-scrollbar bg-backgroundDefault/60 p-2 sm:p-5 ${contentClassName}`}
+      >
         <div
           className={`mx-auto w-full overflow-hidden rounded-sm bg-white shadow-xl ${
             landscape ? 'max-w-[297mm]' : 'max-w-[210mm]'

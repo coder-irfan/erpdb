@@ -100,6 +100,13 @@
   --drawer-z-index: var(--mui-zIndex-drawer);
   --backdrop-color: rgb(var(--mui-mainColorChannels-light) / 0.5);
   --mui-mainColorChannels-shadow: var(--mui-mainColorChannels-lightShadow);
+  --scrollbar-size: 6px;
+  --scrollbar-thumb: color-mix(in srgb, var(--mui-palette-text-secondary) 32%, var(--mui-palette-background-paper));
+  --scrollbar-thumb-hover: color-mix(
+    in srgb,
+    var(--mui-palette-text-secondary) 52%,
+    var(--mui-palette-background-paper)
+  );
 }
 
 [data-dark] {
@@ -159,57 +166,52 @@ ul:not([class]) {
 .ps__rail-y {
   inset-inline-end: 0 !important;
   inset-inline-start: auto !important;
+  inline-size: var(--scrollbar-size) !important;
+  background-color: transparent !important;
 
   & .ps__thumb-y {
-    inset-inline-end: 3px !important;
+    inset-inline-end: 1px !important;
     inset-inline-start: auto !important;
-    background-color: var(--mui-palette-divider);
-    inline-size: 6px;
+    border-radius: 9999px;
+    background-color: var(--scrollbar-thumb);
+    inline-size: 5px;
 
     &:hover,
     &:focus,
     &.ps--clicking {
-      background-color: var(--mui-palette-action-disabled) !important;
+      background-color: var(--scrollbar-thumb-hover) !important;
     }
   }
 
   &:hover,
   &:focus,
   &.ps--clicking {
-    background-color: var(--mui-palette-action-hover) !important;
+    background-color: transparent !important;
   }
 
   &:hover,
   &:focus,
   &.ps--clicking {
     .ps__thumb-y {
-      background-color: var(--mui-palette-action-disabled) !important;
+      background-color: var(--scrollbar-thumb-hover) !important;
     }
   }
 }
 
-.ts-vertical-nav-root {
-  .ps__thumb-y {
-    inline-size: 4px;
+.ps__rail-x {
+  block-size: var(--scrollbar-size) !important;
+  background-color: transparent !important;
+
+  & .ps__thumb-x {
+    inset-block-end: 1px !important;
+    block-size: 5px;
+    border-radius: 9999px;
+    background-color: var(--scrollbar-thumb);
 
     &:hover,
     &:focus,
     &.ps--clicking {
-      inline-size: 6px;
-    }
-  }
-
-  .ps__rail-y {
-    inline-size: 10px;
-
-    &:hover,
-    &:focus,
-    &.ps--clicking {
-      background-color: transparent !important;
-
-      .ps__thumb-y {
-        inline-size: 6px;
-      }
+      background-color: var(--scrollbar-thumb-hover) !important;
     }
   }
 }
@@ -417,9 +419,29 @@ input[type='datetime-local'] {
   text-align: start;
 }
 
+/* Numeric values are edited explicitly; do not expose browser stepper controls. */
+input[type='number'] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
 table th,
 table td {
   unicode-bidi: isolate;
+}
+
+/* KPI labels remain readable at every viewport; only their values may be compact. */
+[data-tour='stats'] .MuiCardContent-root > div:first-child > .MuiTypography-root:first-child {
+  overflow: visible;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  white-space: normal;
 }
 
 /* Opt-in responsive copy sizing for longer RTL labels and messages. */
@@ -692,6 +714,38 @@ input[name$='_phone'] {
   }
 }
 
+/* One compact, theme-aware treatment for every visible native scrollbar. */
+:where(*) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+:where(*)::-webkit-scrollbar {
+  inline-size: var(--scrollbar-size);
+  block-size: var(--scrollbar-size);
+}
+
+:where(*)::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+:where(*)::-webkit-scrollbar-thumb {
+  min-block-size: 2.5rem;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  background-color: var(--scrollbar-thumb);
+  background-clip: padding-box;
+}
+
+:where(*)::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+:where(*)::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Explicitly hidden scrollers remain hidden (tabs, carousels, and table overflow). */
 .no-scrollbar {
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -1140,6 +1194,12 @@ input[name$='_phone'] {
 }
 
 @media (min-width: 768px) {
+  .MuiDialog-paper.role-assignment-dialog,
+  .MuiDialog-paper.role-replacement-dialog {
+    inline-size: min(444px, calc(100% - 64px)) !important;
+    max-inline-size: 444px !important;
+  }
+
   .MuiDialog-paper:is(.form-dialog-paper, :has(form)):not(.confirmation-dialog):not(.form-modal-paper) {
     inline-size: min(896px, calc(100% - 64px)) !important;
     max-inline-size: 896px !important;
@@ -1205,6 +1265,66 @@ input[name$='_phone'] {
     max-block-size: 90vh !important;
     margin: 1rem !important;
   }
+}
+
+/* Contract termination is a focused confirmation form, not a full-width editor. */
+.MuiDialog-paper.contract-termination-dialog {
+  inline-size: min(420px, calc(100% - 24px)) !important;
+  max-inline-size: min(420px, calc(100% - 24px)) !important;
+  block-size: auto !important;
+  max-block-size: calc(100dvh - 24px) !important;
+  margin: 0.75rem !important;
+}
+
+.MuiDialog-paper.contract-termination-dialog > form > .MuiDialogContent-root {
+  display: flex !important;
+  flex-direction: column;
+  gap: 1rem;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  padding: 1rem 1.25rem !important;
+}
+
+.MuiDialog-paper.contract-termination-dialog > form > .MuiDialogActions-root {
+  padding: 0.75rem 1.25rem !important;
+}
+
+/* Task lifecycle prompts are small confirmations, not full-width forms. */
+.MuiDialog-paper.task-lifecycle-dialog {
+  inline-size: min(444px, calc(100% - 24px)) !important;
+  max-inline-size: min(444px, calc(100% - 24px)) !important;
+  block-size: auto !important;
+  max-block-size: calc(100dvh - 24px) !important;
+  margin: 0.75rem !important;
+}
+
+/* Project cancellation/reopen is a focused reason prompt, so it must not inherit the generic form width. */
+.MuiDialog-paper.project-lifecycle-dialog:not(.form-modal-paper):not(.confirmation-dialog):not(.form-dialog-paper) {
+  inline-size: min(600px, calc(100% - 24px)) !important;
+  max-inline-size: min(600px, calc(100% - 24px)) !important;
+  block-size: auto !important;
+  max-block-size: calc(100dvh - 24px) !important;
+  margin: 0.75rem !important;
+}
+
+.MuiDialog-paper.project-lifecycle-dialog:not(.form-modal-paper):not(.confirmation-dialog):not(.form-dialog-paper)
+  > form
+  > .MuiDialogContent-root {
+  display: flex !important;
+  flex-direction: column;
+}
+
+/* Security confirmation dialogs remain compact, centered popups on small screens. */
+.MuiDialog-paper.profile-security-dialog {
+  inline-size: min(444px, calc(100% - 32px)) !important;
+  max-inline-size: min(444px, calc(100% - 32px)) !important;
+  block-size: auto !important;
+  max-block-size: min(760px, calc(100dvh - 64px)) !important;
+  margin: 2rem 1rem !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
 }
 
 /* Option-management forms use an inset surface rather than attaching their field area to the dialog edges. */
@@ -1358,11 +1478,12 @@ input[name$='_phone'] {
 
 .custom-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: var(--mui-palette-divider) transparent;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
 }
 
 .custom-scrollbar::-webkit-scrollbar {
-  inline-size: 6px;
+  inline-size: var(--scrollbar-size);
+  block-size: var(--scrollbar-size);
 }
 
 .custom-scrollbar::-webkit-scrollbar-track {
@@ -1371,5 +1492,5 @@ input[name$='_phone'] {
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
   border-radius: 9999px;
-  background: var(--mui-palette-divider);
+  background: var(--scrollbar-thumb);
 }

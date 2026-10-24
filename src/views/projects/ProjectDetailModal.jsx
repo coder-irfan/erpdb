@@ -53,7 +53,11 @@ const statusChipProps = option => {
 
 const Item = ({ label, value, accent }) => (
   <div className='min-is-0 rounded-xl border border-divider/70 bg-backgroundPaper px-3 py-2.5 sm:px-3.5 sm:py-3'>
-    <Typography variant='caption' color='text.secondary' className='block text-[11px] font-semibold uppercase tracking-wide'>
+    <Typography
+      variant='caption'
+      color='text.secondary'
+      className='block text-[11px] font-semibold uppercase tracking-wide'
+    >
       {label}
     </Typography>
     <Typography className={`mt-1 break-words text-sm font-medium leading-6 sm:text-[0.9375rem] ${accent || ''}`}>
@@ -109,10 +113,22 @@ const ProjectTimesheetTable = ({ rows, tasks, dictionary, canAttach, locked, wor
               </td>
               <td className='min-is-[190px] p-3'>
                 {canAttach ? (
-                  <CustomTextField select size='small' value={row.task_id || ''} disabled={locked || working} onChange={event => onAttach(row.id, event.target.value)}>
-                    {tasks.map(task => <MenuItem key={task.id} value={task.id}>{task.title}</MenuItem>)}
+                  <CustomTextField
+                    select
+                    size='small'
+                    value={row.task_id || ''}
+                    disabled={locked || working}
+                    onChange={event => onAttach(row.id, event.target.value)}
+                  >
+                    {tasks.map(task => (
+                      <MenuItem key={task.id} value={task.id}>
+                        {task.title}
+                      </MenuItem>
+                    ))}
                   </CustomTextField>
-                ) : row.task?.title || '—'}
+                ) : (
+                  row.task?.title || '—'
+                )}
               </td>
             </tr>
           ))}
@@ -167,7 +183,7 @@ const ProjectFinanceTable = ({ project, dictionary, locale }) => {
       <div className='no-scrollbar overflow-x-auto rounded-xl bg-actionHover p-2'>
         <table className='w-full'>
           <thead>
-          <tr>
+            <tr>
               <th className='p-3 text-start'>{dictionary.detail.type}</th>
               <th className='p-3 text-start'>{dictionary.detail.note}</th>
               <th className='p-3 text-start'>{dictionary.detail.date}</th>
@@ -185,7 +201,14 @@ const ProjectFinanceTable = ({ project, dictionary, locale }) => {
                 </td>
                 <td className='p-3'>{formatDisplayDate(row.date, locale)}</td>
                 <td className={`p-3 text-end ${row.rowType === 'income' ? 'text-success' : 'text-error'}`}>
-                  <DualCurrencyAmount showConversion amount={row.amount} amountBase={row.amount_base} currency={row.currency} locale={locale} className='items-end' />
+                  <DualCurrencyAmount
+                    showConversion
+                    amount={row.amount}
+                    amountBase={row.amount_base}
+                    currency={row.currency}
+                    locale={locale}
+                    className='items-end'
+                  />
                 </td>
               </tr>
             ))}
@@ -330,7 +353,9 @@ const ProjectDetailModal = ({
       onClose={working ? undefined : onClose}
       fullWidth
       maxWidth='lg'
-      slotProps={{ paper: { className: 'flex max-h-[calc(100dvh-1.5rem)] flex-col rounded-2xl sm:max-h-[calc(100dvh-3rem)]' } }}
+      slotProps={{
+        paper: { className: 'flex max-h-[calc(100dvh-1.5rem)] flex-col rounded-2xl sm:max-h-[calc(100dvh-3rem)]' }
+      }}
     >
       <DialogTitle className='flex items-start justify-between gap-3 px-4 py-4 sm:px-6 sm:py-5'>
         <div className='min-is-0'>
@@ -342,9 +367,7 @@ const ProjectDetailModal = ({
               <Chip size='small' variant='tonal' label={project.status.label} {...statusChipProps(project.status)} />
             )}
           </div>
-          <Typography color='text.secondary'>
-            {project ? project.project_code : dictionary.common.loading}
-          </Typography>
+          <Typography color='text.secondary'>{project ? project.project_code : dictionary.common.loading}</Typography>
         </div>
         <div className='flex shrink-0 items-start'>
           <IconButton onClick={onClose} disabled={working}>
@@ -352,7 +375,10 @@ const ProjectDetailModal = ({
           </IconButton>
         </div>
       </DialogTitle>
-      <DialogContent dividers className='min-h-0 flex-1 overflow-y-auto overscroll-contain bg-backgroundDefault/40 px-3 py-4 sm:px-6 sm:py-5'>
+      <DialogContent
+        dividers
+        className='min-h-0 flex-1 overflow-y-auto overscroll-contain bg-backgroundDefault/40 px-3 py-4 sm:px-6 sm:py-5'
+      >
         {loading ? (
           <DetailSkeleton rows={6} />
         ) : error ? (
@@ -372,7 +398,12 @@ const ProjectDetailModal = ({
                     {project.project_code} · {project.client?.company_name || dictionary.common.notAvailable}
                   </Typography>
                   <div className='mt-2 flex flex-wrap gap-2'>
-                    <Chip size='small' variant='tonal' label={project.status.label} {...statusChipProps(project.status)} />
+                    <Chip
+                      size='small'
+                      variant='tonal'
+                      label={project.status.label}
+                      {...statusChipProps(project.status)}
+                    />
                     <Chip size='small' variant='tonal' color='primary' label={project.priority.label} />
                   </div>
                 </div>
@@ -395,12 +426,36 @@ const ProjectDetailModal = ({
               value={tab}
               onChange={setTab}
               tabs={[
-                { value: 'overview', icon: <i className='tabler-layout-dashboard' />, label: dictionary.detail.overview },
-                detailPermissions.members && { value: 'members', icon: <i className='tabler-users' />, label: `${dictionary.detail.team} (${project.members.length})` },
-                detailPermissions.tasks && { value: 'tasks', icon: <i className='tabler-list-check' />, label: dictionary.detail.tasks },
-                detailPermissions.contract && { value: 'contract', icon: <i className='tabler-file-certificate' />, label: dictionary.detail.contract },
-                detailPermissions.timesheets && { value: 'timesheets', icon: <i className='tabler-clock' />, label: dictionary.detail.timesheets },
-                detailPermissions.finances && { value: 'finances', icon: <i className='tabler-chart-pie' />, label: dictionary.detail.finances }
+                {
+                  value: 'overview',
+                  icon: <i className='tabler-layout-dashboard' />,
+                  label: dictionary.detail.overview
+                },
+                detailPermissions.members && {
+                  value: 'members',
+                  icon: <i className='tabler-users' />,
+                  label: `${dictionary.detail.team} (${project.members.length})`
+                },
+                detailPermissions.tasks && {
+                  value: 'tasks',
+                  icon: <i className='tabler-list-check' />,
+                  label: dictionary.detail.tasks
+                },
+                detailPermissions.contract && {
+                  value: 'contract',
+                  icon: <i className='tabler-file-certificate' />,
+                  label: dictionary.detail.contract
+                },
+                detailPermissions.timesheets && {
+                  value: 'timesheets',
+                  icon: <i className='tabler-clock' />,
+                  label: dictionary.detail.timesheets
+                },
+                detailPermissions.finances && {
+                  value: 'finances',
+                  icon: <i className='tabler-chart-pie' />,
+                  label: dictionary.detail.finances
+                }
               ].filter(Boolean)}
             />
             {tab === 'overview' && (
@@ -415,12 +470,19 @@ const ProjectDetailModal = ({
                         className='mb-5 text-textSecondary [&_blockquote]:border-is-4 [&_blockquote]:border-primary [&_blockquote]:pis-3 [&_li]:mb-1 [&_ol]:list-decimal [&_ol]:pis-6 [&_ul]:list-disc [&_ul]:pis-6'
                         dangerouslySetInnerHTML={{ __html: sanitizeRichText(project.description) }}
                       />
-                    ) : <Typography color='text.secondary' className='mb-5'>—</Typography>}
+                    ) : (
+                      <Typography color='text.secondary' className='mb-5'>
+                        —
+                      </Typography>
+                    )}
                     <div className='grid grid-cols-2 gap-4'>
                       <Item label={dictionary.fields.area} value={project.project_area} />
                       <Item label={dictionary.fields.sponsor} value={project.project_sponsor} />
                       <Item label={dictionary.fields.manager} value={project.project_manager?.full_name} />
-                      <Item label={dictionary.fields.client} value={project.client?.company_name || dictionary.common.notAvailable} />
+                      <Item
+                        label={dictionary.fields.client}
+                        value={project.client?.company_name || dictionary.common.notAvailable}
+                      />
                     </div>
                   </CardContent>
                 </Card>
@@ -432,12 +494,17 @@ const ProjectDetailModal = ({
                     <div className='grid grid-cols-2 gap-4'>
                       <Item label={dictionary.fields.startDate} value={formatDisplayDate(project.start_date, locale)} />
                       <Item label={dictionary.fields.endDate} value={formatDisplayDate(project.end_date, locale)} />
-                      <Item label={dictionary.fields.actualEndDate} value={formatDisplayDate(project.actual_end_date, locale)} />
+                      <Item
+                        label={dictionary.fields.actualEndDate}
+                        value={formatDisplayDate(project.actual_end_date, locale)}
+                      />
                       <Item
                         label={dictionary.fields.estimatedHours}
-                        value={hasEstimate
-                          ? `${formatHours(timesheetHours)} / ${formatHours(project.estimated_hours)}h · ${hoursProgress}%`
-                          : `${formatHours(timesheetHours)}h · ${dictionary.common.noEstimate}`}
+                        value={
+                          hasEstimate
+                            ? `${formatHours(timesheetHours)} / ${formatHours(project.estimated_hours)}h · ${hoursProgress}%`
+                            : `${formatHours(timesheetHours)}h · ${dictionary.common.noEstimate}`
+                        }
                       />
                     </div>
                     {hasEstimate && (
@@ -458,7 +525,15 @@ const ProjectDetailModal = ({
                     <div className='grid grid-cols-2 gap-4 md:grid-cols-4'>
                       <Item
                         label={dictionary.detail.transactionAmount}
-                        value={<DualCurrencyAmount showConversion amount={project.budget} amountBase={project.amount_base} currency={project.currency} locale={locale} />}
+                        value={
+                          <DualCurrencyAmount
+                            showConversion
+                            amount={project.budget}
+                            amountBase={project.amount_base}
+                            currency={project.currency}
+                            locale={locale}
+                          />
+                        }
                         accent='font-semibold text-primary'
                       />
                       <Item
@@ -516,7 +591,10 @@ const ProjectDetailModal = ({
                 ) : (
                   <div className='grid grid-cols-1 gap-3 md:grid-cols-2'>
                     {project.members.map(member => (
-                      <Card key={member.id} className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
+                      <Card
+                        key={member.id}
+                        className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'
+                      >
                         <CardContent className='flex items-center gap-3'>
                           <UserAvatar user={member.staff} size={40} />
                           <div className='min-is-0 grow'>
@@ -547,7 +625,14 @@ const ProjectDetailModal = ({
             )}
             {tab === 'tasks' && detailPermissions.tasks && (
               <div className='rounded-2xl border border-divider/70 bg-backgroundPaper p-4 shadow-sm'>
-                <TasksView locale={locale} dictionary={taskDictionary} {...taskPermissions} fixedProjectId={project.id} embedded />
+                <TasksView
+                  locale={locale}
+                  dictionary={taskDictionary}
+                  {...taskPermissions}
+                  fixedProjectId={project.id}
+                  fixedProject={project}
+                  embedded
+                />
               </div>
             )}
             {tab === 'contract' && detailPermissions.contract && (
@@ -603,7 +688,10 @@ const ProjectDetailModal = ({
                           label={dictionary.fields.startDate}
                           value={formatDisplayDate(project.contract.start_date, locale)}
                         />
-                        <Item label={dictionary.fields.endDate} value={formatDisplayDate(project.contract.end_date, locale)} />
+                        <Item
+                          label={dictionary.fields.endDate}
+                          value={formatDisplayDate(project.contract.end_date, locale)}
+                        />
                       </div>
                     </CardContent>
                   </Card>
@@ -623,7 +711,13 @@ const ProjectDetailModal = ({
                             : `${formatHours(timesheetHours)}h · ${dictionary.common.noEstimate}`}
                         </Typography>
                       </div>
-                      {hasEstimate && <Chip variant='tonal' color={hoursProgress > 100 ? 'error' : 'primary'} label={`${hoursProgress}%`} />}
+                      {hasEstimate && (
+                        <Chip
+                          variant='tonal'
+                          color={hoursProgress > 100 ? 'error' : 'primary'}
+                          label={`${hoursProgress}%`}
+                        />
+                      )}
                     </div>
                     {hasEstimate && (
                       <LinearProgress
@@ -638,7 +732,15 @@ const ProjectDetailModal = ({
                 {project.timesheets.length === 0 ? (
                   <EmptyPanel icon='tabler-clock-off' text={dictionary.detail.noTimesheets} />
                 ) : (
-                  <ProjectTimesheetTable rows={project.timesheets} tasks={project.tasks} dictionary={dictionary} canAttach={canAttachTimesheet} locked={PROJECT_TERMINAL_STATUSES.includes(project.status.value)} working={working} onAttach={attachTimesheet} />
+                  <ProjectTimesheetTable
+                    rows={project.timesheets}
+                    tasks={project.tasks}
+                    dictionary={dictionary}
+                    canAttach={canAttachTimesheet}
+                    locked={PROJECT_TERMINAL_STATUSES.includes(project.status.value)}
+                    working={working}
+                    onAttach={attachTimesheet}
+                  />
                 )}
               </div>
             )}

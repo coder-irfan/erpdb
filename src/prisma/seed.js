@@ -49,6 +49,8 @@ const roles = [
       'hrm_payroll:write',
       'hrm_payroll:delete',
       'hrm_reports:read',
+      'options_hrm_off_days:read',
+      'options_hrm_off_days:manage',
       'finance_salary:read',
       'finance_salary:write',
       'finance_salary:delete',

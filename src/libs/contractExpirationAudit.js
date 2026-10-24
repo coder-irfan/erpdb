@@ -60,14 +60,14 @@ const getRecipients = contract => {
   ]
 }
 
+// A renewal-review flag schedules human review; it never extends a legal agreement by itself.
 const expireEndedContracts = async ({ today, expiredStatusId, initiatedBy }) => {
   const contracts = await prisma.contract.findMany({
     where: {
-      auto_renew: false,
       end_date: { lt: today },
       status: { is: { value: 'ACTIVE' } }
     },
-    select: { id: true, contract_number: true, end_date: true }
+    select: { id: true, contract_number: true, end_date: true, auto_renew: true }
   })
 
   let expired = 0
@@ -75,7 +75,7 @@ const expireEndedContracts = async ({ today, expiredStatusId, initiatedBy }) => 
   for (const contract of contracts) {
     const didExpire = await prisma.$transaction(async transaction => {
       const update = await transaction.contract.updateMany({
-        where: { id: contract.id, status: { is: { value: 'ACTIVE' } }, auto_renew: false, end_date: { lt: today } },
+        where: { id: contract.id, status: { is: { value: 'ACTIVE' } }, end_date: { lt: today } },
         data: { status_id: expiredStatusId, renewal_status: 'EXPIRED' }
       })
 
@@ -90,6 +90,7 @@ const expireEndedContracts = async ({ today, expiredStatusId, initiatedBy }) => 
             contractId: contract.id,
             contractNumber: contract.contract_number,
             endDate: contract.end_date.toISOString(),
+            renewalReviewRequired: contract.auto_renew,
             source: 'DAILY_CONTRACT_CRON'
           }
         }

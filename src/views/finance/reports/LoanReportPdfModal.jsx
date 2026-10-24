@@ -18,6 +18,7 @@ const LoanReportPdfModal = ({
   displayCurrency,
   generatedAt,
   portfolioTitle,
+  portfolio,
   onClose
 }) => {
   const pdfProps = {
@@ -30,7 +31,8 @@ const LoanReportPdfModal = ({
     endDate,
     displayCurrency,
     generatedAt,
-    portfolioTitle
+    portfolioTitle,
+    portfolio
   }
 
   const print = dictionary.print || {}

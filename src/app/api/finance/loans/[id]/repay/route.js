@@ -1,5 +1,3 @@
-import { randomUUID } from 'crypto'
-
 import { Prisma } from '@prisma/client'
 import { safeParse } from 'valibot'
 
@@ -10,7 +8,7 @@ import { cashAccountCode, postBalancedJournal } from '@/libs/generalLedger'
 import { prisma } from '@/libs/prisma'
 import { repayFinanceLoanSchema } from '@/schemas/financeLoan'
 import { toUtcDateOnly } from '@/utils/contractDuration'
-import { SYSTEM_BASE_CURRENCY, formatCurrency, normalizeToAfnDecimal, toFiniteNumber } from '@/utils/formatCurrency'
+import { SYSTEM_BASE_CURRENCY, formatCurrency, normalizeToAfnDecimal } from '@/utils/formatCurrency'
 
 const localeFrom = value => (['en', 'fa', 'ps'].includes(value) ? value : 'en')
 const errorResponse = (error, status, code) => Response.json({ success: false, error, code }, { status })
@@ -48,9 +46,7 @@ export async function PATCH(request, routeContext) {
 
   const source = validation.output.source === 'MANUAL_BANK' ? 'MANUAL_BANK' : 'MANUAL_CASH'
 
-  const referenceId =
-    validation.output.reference_id ||
-    `manual:${repaymentDate.toISOString().slice(0, 10)}:${toFiniteNumber(validation.output.repayment_amount).toFixed(2)}:${randomUUID()}`
+  const referenceId = validation.output.reference_id
 
   try {
     const executionTimestamp = new Date()
@@ -163,6 +159,12 @@ export async function PATCH(request, routeContext) {
               '{balance}',
               formatCurrency(error.remainingBalance, localeFrom(payload?.locale), error.currency)
             )
+          : error.code === 'LOAN_NOT_ACTIVE'
+            ? dictionary.messages.loanNotActive
+            : error.code === 'REPAYMENT_REFERENCE_REQUIRED'
+              ? dictionary.validation.paymentReferenceRequired
+              : error.code === 'DUPLICATE_REPAYMENT_REFERENCE'
+                ? dictionary.messages.duplicatePaymentReference
           : error.message
 
       return errorResponse(message, status, error.code)

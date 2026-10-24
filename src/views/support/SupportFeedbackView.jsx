@@ -441,7 +441,7 @@ const SupportFeedbackView = ({ dictionary, locale, direction, canCreate }) => {
         </Card>
       </div>
       <aside className='xl:col-span-4'>
-        <div className='sticky top-32 xl:h-[calc(100dvh-6rem)]'>
+        <div className='sticky top-20 xl:h-[calc(100dvh-6rem)]'>
           <QuickContactCard dictionary={dictionary.quickContact} />
         </div>
       </aside>

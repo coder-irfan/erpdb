@@ -9,7 +9,11 @@ import { getSharedDictionary } from '@/data/dictionaries/shared'
 
 const OVERLAY_SELECTOR = '.MuiDialog-root, .MuiDrawer-root'
 
-const getOverlay = target => (target instanceof Element ? target.closest(OVERLAY_SELECTOR) : null)
+const getOverlay = target => {
+  const overlay = target instanceof Element ? target.closest(OVERLAY_SELECTOR) : null
+
+  return overlay?.hasAttribute('data-local-unsaved-guard') ? null : overlay
+}
 
 const isEditableField = target => {
   if (!(target instanceof Element)) return false
@@ -170,7 +174,10 @@ const UnsavedChangesGuard = ({ children }) => {
       if (confirmationOpenRef.current) return
 
       const overlays = [...document.querySelectorAll(OVERLAY_SELECTOR)]
-      const overlay = overlays.reverse().find(candidate => dirtyOverlays.has(candidate))
+
+      const overlay = overlays
+        .reverse()
+        .find(candidate => !candidate.hasAttribute('data-local-unsaved-guard') && dirtyOverlays.has(candidate))
 
       if (!overlay || overlay.hasAttribute('data-unsaved-confirmation')) return
 

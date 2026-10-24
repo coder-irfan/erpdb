@@ -103,10 +103,7 @@ export const postBalancedJournal = async (
     { debitAmount: zero(), creditAmount: zero(), debitBase: zero(), creditBase: zero() }
   )
 
-  if (
-    !equalMoney(totals.debitAmount, totals.creditAmount) ||
-    !equalMoney(totals.debitBase, totals.creditBase)
-  ) {
+  if (!equalMoney(totals.debitAmount, totals.creditAmount) || !equalMoney(totals.debitBase, totals.creditBase)) {
     throw new Error('UNBALANCED_LEDGER_JOURNAL')
   }
 
@@ -130,7 +127,17 @@ export const postBalancedJournal = async (
 
 export const postReversingJournal = async (
   transaction,
-  { sourceJournalId, sourceType, sourceId = null, entryDate, description, postedByUserId = null, loanId = null }
+  {
+    sourceJournalId,
+    sourceType,
+    sourceId = null,
+    entryDate,
+    description,
+    postedByUserId = null,
+    loanId = null,
+    loanRepaymentId = null,
+    expenseId = null
+  }
 ) => {
   const source = await transaction.generalledgerjournal.findUnique({
     where: { id: sourceJournalId },
@@ -165,7 +172,9 @@ export const postReversingJournal = async (
     postedByUserId,
     reversalOfJournalId: source.id,
     loanId,
+    loanRepaymentId,
     lines: source.entries.map(entry => ({
+      expenseId: expenseId || null,
       accountCode: entry.account_code,
       debitAmount: entry.credit_amount,
       creditAmount: entry.debit_amount,

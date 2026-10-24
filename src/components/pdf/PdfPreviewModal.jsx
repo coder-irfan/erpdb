@@ -103,22 +103,24 @@ const PdfPreviewModal = ({
       </DialogTitle>
       <DialogContent
         dividers
-        className='flex flex-col gap-4 p-4 sm:p-6'
+        className='custom-scrollbar flex flex-col gap-4 overflow-y-auto p-4 sm:p-6'
         sx={{ height: orientation === 'landscape' ? '78vh' : '74vh', backgroundColor: 'background.default' }}
       >
         {error ? (
           error
         ) : (
           <div className='relative min-h-0 flex-1 overflow-hidden rounded border border-divider bg-white shadow-sm'>
-            {!loading &&
-              renderPreview && (
-                <PdfPreviewBoundary key={`${previewKey || 'preview'}-${open ? 'open' : 'closed'}`} onError={handlePreviewError}>
-                  {renderPreview({
-                    onLoad: () => setPreviewLoading(false),
-                    onError: handlePreviewError
-                  })}
-                </PdfPreviewBoundary>
-              )}
+            {!loading && renderPreview && (
+              <PdfPreviewBoundary
+                key={`${previewKey || 'preview'}-${open ? 'open' : 'closed'}`}
+                onError={handlePreviewError}
+              >
+                {renderPreview({
+                  onLoad: () => setPreviewLoading(false),
+                  onError: handlePreviewError
+                })}
+              </PdfPreviewBoundary>
+            )}
             {(loading || previewLoading) && (
               <div className='absolute inset-0 z-10 flex items-center justify-center bg-white/85' aria-live='polite'>
                 <CircularProgress size={36} />

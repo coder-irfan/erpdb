@@ -9,6 +9,7 @@ import FormControlLabel from '@mui/material/FormControlLabel'
 import IconButton from '@mui/material/IconButton'
 import MenuItem from '@mui/material/MenuItem'
 import Switch from '@mui/material/Switch'
+import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -23,7 +24,6 @@ import FormSectionCards, { FormSectionTitle } from '@/components/forms/FormSecti
 import useActiveCountries from '@/hooks/useActiveCountries'
 import NativeDateTimeInput from '@/components/inputs/NativeDateTimeInput'
 import SearchableSelect from '@/components/ui/SearchableSelect'
-import { canTransitionStaffContractStatus } from '@/data/contracts'
 import { CONTRACT_TYPE_DOMAINS } from '@/data/contractTypes'
 import { createContractSchema } from '@/schemas/contracts'
 import { createStaffContractSchema } from '@/schemas/hrm/contracts'
@@ -100,24 +100,6 @@ const ContractFormDrawer = ({
   onClose,
   onSaved
 }) => {
-  const statusOptions = useMemo(() => {
-    const configured = formOptions.options.CONTRACT_STATUS || []
-
-    const availableStatuses =
-      contractContext === 'HRM'
-        ? configured.filter(option =>
-            contract
-              ? canTransitionStaffContractStatus(contract.status?.value, option.value)
-              : option.value !== 'CANCELLED'
-          )
-        : configured
-
-    if (!contract?.status || availableStatuses.some(option => option.id === contract.status.id))
-      return availableStatuses
-
-    return [...availableStatuses, contract.status]
-  }, [contract, contractContext, formOptions.options.CONTRACT_STATUS])
-
   const resolver = useMemo(
     () => async (values, context, options) => {
       const schema =
@@ -142,7 +124,6 @@ const ContractFormDrawer = ({
   const startDate = useWatch({ control, name: 'start_date' })
   const endDate = useWatch({ control, name: 'end_date' })
   const durationId = useWatch({ control, name: 'contract_duration' })
-  const statusId = useWatch({ control, name: 'status_id' })
   const staffId = useWatch({ control, name: 'staff_id' })
   const configuredDurations = formOptions.options.CONTRACT_DURATION
   const countries = useActiveCountries(open, formOptions.options.COUNTRY || [])
@@ -156,7 +137,6 @@ const ContractFormDrawer = ({
   )
 
   const durations = useMemo(() => configuredDurations || [], [configuredDurations])
-  const selectedStatus = statusOptions.find(option => option.id === statusId)
   const isTerminatedHrmContract = targetCategory === 'HRM' && contract?.status?.value === 'TERMINATED'
 
   const selectedStaff = useMemo(
@@ -329,7 +309,7 @@ const ContractFormDrawer = ({
             value={field.value || ''}
             label={label}
             required={
-              ['contract_type_id', 'template_id', 'status_id'].includes(name) ||
+              ['contract_type_id', 'template_id'].includes(name) ||
               (targetCategory === 'OTHERS' && ['country_id', 'account_manager_id'].includes(name))
             }
             error={Boolean(errors[name])}
@@ -427,6 +407,15 @@ const ContractFormDrawer = ({
                 : [dictionary.form.generalSection, dictionary.form.termsSection, dictionary.form.financialSection]
           }
         >
+          {contract && targetCategory !== 'HRM' && (
+            <div className='col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
+              <CustomTextField
+                label={dictionary.fields.status}
+                value={contract.status?.label || contract.status?.value || ''}
+                slotProps={{ input: { readOnly: true } }}
+              />
+            </div>
+          )}
           {targetCategory === 'HRM' && [
             <div key='hrm-contract-information-fields' className='contents'>
               <FormSectionTitle>{dictionary.form.generalSection}</FormSectionTitle>
@@ -437,7 +426,13 @@ const ContractFormDrawer = ({
                   (formOptions.staff || []).map(person => ({ ...person, label: person.full_name }))
                 )}
                 {selectField('contract_type_id', dictionary.fields.contractType, typeOptions)}
-                {selectField('status_id', dictionary.fields.status, statusOptions, { disabled: isTerminatedHrmContract })}
+                {contract && (
+                  <CustomTextField
+                    label={dictionary.fields.status}
+                    value={contract.status?.label || contract.status?.value || ''}
+                    slotProps={{ input: { readOnly: true } }}
+                  />
+                )}
               </div>
               {isTerminatedHrmContract && (
                 <Alert severity='info' className='col-span-12'>
@@ -679,7 +674,7 @@ const ContractFormDrawer = ({
                           onChange={event => field.onChange(event.target.checked)}
                         />
                       }
-                      label={dictionary.fields.autoRenew}
+                      label={<Tooltip title={dictionary.fields.autoRenewTooltip}><span>{dictionary.fields.autoRenew}</span></Tooltip>}
                     />
                   )}
                 />
@@ -722,7 +717,7 @@ const ContractFormDrawer = ({
                               onChange={event => field.onChange(event.target.checked)}
                             />
                           }
-                          label={dictionary.fields.autoRenew}
+                          label={<Tooltip title={dictionary.fields.autoRenewTooltip}><span>{dictionary.fields.autoRenew}</span></Tooltip>}
                         />
                       )}
                     />
@@ -732,7 +727,7 @@ const ContractFormDrawer = ({
             </>
           )}
 
-          {targetCategory === 'HRM' && selectedStatus?.value === 'TERMINATED' && (
+          {isTerminatedHrmContract && (
             <div className='col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
               {field('termination_date', dictionary.fields.terminationDate, {
                 type: 'date',

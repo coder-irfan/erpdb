@@ -19,6 +19,7 @@ const statusLabel = (dictionary, status) => dictionary.statuses?.[status?.value]
 
 const FinanceLoanTable = ({
   data,
+  loanType,
   loading,
   page,
   rowsPerPage,
@@ -34,6 +35,8 @@ const FinanceLoanTable = ({
   onView,
   onPrint,
   onRepay,
+  onReverseRepayment,
+  onCancel,
   onStatusChange,
   onApproveAndDisburse
 }) => {
@@ -61,7 +64,8 @@ const FinanceLoanTable = ({
           label: dictionary.actions.void,
           icon: 'tabler-ban',
           color: 'secondary',
-          onClick: () => onStatusChange(loan, 'CANCELLED')
+          requiresConfirmation: false,
+          onClick: () => onCancel(loan)
         }
       ]
     }
@@ -80,7 +84,8 @@ const FinanceLoanTable = ({
           label: dictionary.actions.void,
           icon: 'tabler-ban',
           color: 'secondary',
-          onClick: () => onStatusChange(loan, 'CANCELLED')
+          requiresConfirmation: false,
+          onClick: () => onCancel(loan)
         }
       ]
     }
@@ -94,7 +99,8 @@ const FinanceLoanTable = ({
           label: dictionary.actions.void,
           icon: 'tabler-ban',
           color: 'error',
-          onClick: () => onStatusChange(loan, 'CANCELLED')
+          requiresConfirmation: false,
+          onClick: () => onCancel(loan)
         }
       ]
     }
@@ -105,9 +111,40 @@ const FinanceLoanTable = ({
   const renderActions = loan => {
     const isActive = loan.status?.value === 'ACTIVE'
 
+    const latestPositiveRepayment = [...(loan.repayments || [])]
+      .filter(
+        repayment =>
+          toFiniteNumber(repayment.amount) > 0 &&
+          ['MANUAL_CASH', 'MANUAL_BANK', 'SALARY_DEDUCTION'].includes(repayment.source)
+      )
+      .sort(
+        (left, right) =>
+          new Date(right.repayment_date) - new Date(left.repayment_date) ||
+          new Date(right.created_at) - new Date(left.created_at)
+      )[0]
+
+    const canReverseLatestManualRepayment =
+      canRepay &&
+      latestPositiveRepayment &&
+      ['MANUAL_CASH', 'MANUAL_BANK'].includes(latestPositiveRepayment.source) &&
+      !latestPositiveRepayment.reversal
+
+    const reversalActions = canReverseLatestManualRepayment
+      ? [
+          {
+            label: dictionary.actions.reverseRepayment,
+            icon: 'tabler-arrow-back-up',
+            color: 'error',
+            skipConfirmation: true,
+            onClick: () => onReverseRepayment(loan, latestPositiveRepayment)
+          }
+        ]
+      : []
+
     const fallbackActions = [
       { label: dictionary.actions.view, icon: 'tabler-eye', onClick: () => onView(loan) },
-      canPrint && { label: dictionary.actions.printVoucher, icon: 'tabler-printer', onClick: () => onPrint(loan) }
+      canPrint && { label: dictionary.actions.printVoucher, icon: 'tabler-printer', onClick: () => onPrint(loan) },
+      ...reversalActions
     ]
 
     const activeActions = [
@@ -119,6 +156,7 @@ const FinanceLoanTable = ({
           onClick: () => onRepay(loan)
         },
       { label: dictionary.actions.viewSchedule, icon: 'tabler-calendar-dollar', onClick: () => onView(loan) },
+      ...reversalActions,
       ...statusActions(loan)
     ]
 
@@ -211,17 +249,33 @@ const FinanceLoanTable = ({
             )
           },
           {
-            id: 'remaining',
-            label: dictionary.table.remaining,
+            id: 'principal-outstanding',
+            label: loanType === 'CORPORATE' ? dictionary.table.principalOutstanding : dictionary.table.remaining,
             render: loan => (
               <DualCurrencyAmount
-                amount={loan.remaining_balance}
+                amount={loanType === 'CORPORATE' ? loan.principal_outstanding : loan.remaining_balance}
                 currency={loan.currency}
                 exchangeRate={loan.exchange_rate}
                 locale={locale}
               />
             )
-          }
+          },
+          ...(loanType === 'CORPORATE'
+            ? [
+                {
+                  id: 'future-interest',
+                  label: dictionary.table.futureInterest,
+                  render: loan => (
+                    <DualCurrencyAmount
+                      amount={loan.future_interest}
+                      currency={loan.currency}
+                      exchangeRate={loan.exchange_rate}
+                      locale={locale}
+                    />
+                  )
+                }
+              ]
+            : [])
         ]}
         emptyState={{
           icon: 'tabler-building-bank',
@@ -238,17 +292,20 @@ const FinanceLoanTable = ({
                 <th className='text-end'>{dictionary.table.total}</th>
                 <th className='text-end'>{dictionary.table.monthly}</th>
                 <th className='text-end'>{dictionary.table.repaid}</th>
-                <th className='text-end'>{dictionary.table.remaining}</th>
+                <th className='text-end'>
+                  {loanType === 'CORPORATE' ? dictionary.table.principalOutstanding : dictionary.table.remaining}
+                </th>
+                {loanType === 'CORPORATE' && <th className='text-end'>{dictionary.table.futureInterest}</th>}
                 <th>{dictionary.table.status}</th>
                 <th className='text-end'>{dictionary.table.actions}</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                <TableSkeletonRows columns={8} />
+                <TableSkeletonRows columns={loanType === 'CORPORATE' ? 9 : 8} />
               ) : data.loans.length === 0 ? (
                 <TableEmptyStateRow
-                  colSpan={8}
+                  colSpan={loanType === 'CORPORATE' ? 9 : 8}
                   icon='tabler-building-bank'
                   title={dictionary.empty.title}
                   description={dictionary.empty.description}
@@ -318,16 +375,39 @@ const FinanceLoanTable = ({
                       </td>
                       <td className='text-end'>
                         <DualCurrencyAmount
-                          amount={loan.remaining_balance}
+                          amount={loanType === 'CORPORATE' ? loan.principal_outstanding : loan.remaining_balance}
                           currency={loan.currency}
                           exchangeRate={loan.exchange_rate}
                           locale={locale}
                           className='min-is-[135px] items-end'
-                          primaryClassName={toFiniteNumber(loan.remaining_balance) > 0 ? 'text-error' : 'text-success'}
+                          primaryClassName={
+                            toFiniteNumber(
+                              loanType === 'CORPORATE' ? loan.principal_outstanding : loan.remaining_balance
+                            ) > 0
+                              ? 'text-error'
+                              : 'text-success'
+                          }
                         />
                       </td>
+                      {loanType === 'CORPORATE' && (
+                        <td className='text-end'>
+                          <DualCurrencyAmount
+                            amount={loan.future_interest}
+                            currency={loan.currency}
+                            exchangeRate={loan.exchange_rate}
+                            locale={locale}
+                            className='min-is-[135px] items-end'
+                            primaryClassName='text-warning'
+                          />
+                        </td>
+                      )}
                       <td>
-                        <Chip size='small' variant='tonal' color={statusColor} label={statusLabel(dictionary, loan.status)} />
+                        <Chip
+                          size='small'
+                          variant='tonal'
+                          color={statusColor}
+                          label={statusLabel(dictionary, loan.status)}
+                        />
                       </td>
                       <td className='text-end' onClick={event => event.stopPropagation()}>
                         {renderActions(loan)}

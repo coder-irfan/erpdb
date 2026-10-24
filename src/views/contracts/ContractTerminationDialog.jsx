@@ -20,7 +20,7 @@ const ContractTerminationDialog = ({
   dictionary,
   locale = 'en',
   loading,
-  maxWidth = 'sm',
+  maxWidth = 'xs',
   onClose,
   onConfirm
 }) => {
@@ -45,11 +45,43 @@ const ContractTerminationDialog = ({
   }
 
   return (
-    <Dialog open={open} onClose={loading ? undefined : onClose} fullWidth maxWidth={maxWidth}>
+    <Dialog
+      open={open}
+      onClose={loading ? undefined : onClose}
+      fullWidth
+      maxWidth={maxWidth}
+      slotProps={{
+        paper: {
+          className: 'contract-termination-dialog',
+          sx: {
+            width: 'calc(100% - 24px)',
+            margin: 1.5,
+            overflow: 'hidden',
+            borderRadius: 3
+          }
+        }
+      }}
+    >
       <form onSubmit={submit}>
-        <DialogTitle>{dictionary.termination.title}</DialogTitle>
-        <DialogContent dividers className='form-dialog-grid grid grid-cols-12 gap-4'>
-          <Typography color='text.secondary'>
+        <DialogTitle component='div' className='border-be border-divider px-5 py-4'>
+          <div className='flex items-center gap-3'>
+            <span className='flex size-9 shrink-0 items-center justify-center rounded-full bg-errorLighter text-error'>
+              <i className='tabler-file-off text-xl' aria-hidden='true' />
+            </span>
+            <div className='min-w-0'>
+              <Typography variant='h6' className='font-semibold'>
+                {dictionary.termination.title}
+              </Typography>
+              {contract?.contract_number && (
+                <Typography variant='body2' color='text.secondary' noWrap>
+                  {contract.contract_number}
+                </Typography>
+              )}
+            </div>
+          </div>
+        </DialogTitle>
+        <DialogContent className='flex flex-col gap-4 px-5 py-4'>
+          <Typography variant='body2' color='text.secondary'>
             {dictionary.termination.description.replace(
               '{contract}',
               contract?.contract_number || dictionary.termination.thisContract
@@ -58,7 +90,7 @@ const ContractTerminationDialog = ({
           <CustomTextField
             autoFocus
             multiline
-            minRows={4}
+            minRows={3}
             label={dictionary.fields.terminationReason}
             value={reason}
             error={attempted && !reason.trim()}
@@ -81,7 +113,7 @@ const ContractTerminationDialog = ({
             onChange={setEffectiveDate}
           />
         </DialogContent>
-        <DialogActions>
+        <DialogActions className='gap-2 border-bs border-divider px-5 py-3'>
           <Button color='secondary' variant='tonal' disabled={loading} onClick={onClose}>
             {dictionary.actions.cancel}
           </Button>

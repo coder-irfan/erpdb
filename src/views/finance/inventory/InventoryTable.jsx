@@ -49,7 +49,7 @@ const InventoryTable = ({
           icon: 'tabler-clipboard-check',
           onClick: () => onStockCount(item)
         },
-        canDelete && {
+        canDelete && item.can_delete && {
           label: dictionary.actions.delete,
           icon: 'tabler-trash',
           color: 'error',

@@ -12,6 +12,7 @@ import DialogTitle from '@mui/material/DialogTitle'
 import MenuItem from '@mui/material/MenuItem'
 import Tab from '@mui/material/Tab'
 import Tabs from '@mui/material/Tabs'
+import Typography from '@mui/material/Typography'
 import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
@@ -22,8 +23,10 @@ import FinanceLoanDetailModal from './FinanceLoanDetailModal'
 import FinanceLoanFormDrawer from './FinanceLoanFormDrawer'
 import FinanceLoanPrintVoucherModal from './FinanceLoanPrintVoucherModal'
 import FinanceLoanRepaymentDialog from './FinanceLoanRepaymentDialog'
+import FinanceLoanRepaymentReversalDialog from './FinanceLoanRepaymentReversalDialog'
 import FinanceLoanStatsCards from './FinanceLoanStatsCards'
 import FinanceLoanTable from './FinanceLoanTable'
+import { toDateInputValue } from '@/utils/contractDuration'
 
 const EMPTY_DATA = {
   loans: [],
@@ -33,9 +36,9 @@ const EMPTY_DATA = {
     payrollRecovery: 0,
     activeStaffBorrowers: 0,
     staffRecoveredThisMonth: 0,
-    corporateDebt: 0,
+    corporatePrincipalOutstanding: 0,
+    corporateFutureInterest: 0,
     monthlyDebtObligation: 0,
-    activeCorporateLoans: 0,
     corporatePaidThisMonth: 0
   },
   options: { statuses: [], paymentMethods: [], staff: [], baseCurrency: 'AFN', exchangeRate: '65.0000' }
@@ -68,6 +71,10 @@ const FinanceLoansView = ({
   const [statusUpdating, setStatusUpdating] = useState(null)
   const [approvalTarget, setApprovalTarget] = useState(null)
   const [payoutMethodId, setPayoutMethodId] = useState('')
+  const [cancellationTarget, setCancellationTarget] = useState(null)
+  const [cancellationReason, setCancellationReason] = useState('')
+  const [cancellationDate, setCancellationDate] = useState('')
+  const [reversalTarget, setReversalTarget] = useState(null)
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -150,11 +157,34 @@ const FinanceLoansView = ({
     if (saved) setApprovalTarget(null)
   }
 
+  const openCancellation = loan => {
+    setCancellationTarget(loan)
+    setCancellationReason('')
+    setCancellationDate(toDateInputValue(new Date()))
+  }
+
+  const cancelLoan = async () => {
+    if (!cancellationTarget || !cancellationReason.trim() || !cancellationDate) return
+
+    const saved = await changeStatus(cancellationTarget, 'CANCELLED', {
+      reason: cancellationReason.trim(),
+      effective_date: cancellationDate
+    })
+
+    if (saved) setCancellationTarget(null)
+  }
+
   const activeFilters = [searchInput.trim(), statusId].filter(Boolean).length
 
   return (
     <div className='flex flex-col gap-4'>
-      <FinanceLoanStatsCards summary={data.summary} loanType={loanType} locale={locale} loading={loading} dictionary={dictionary} />
+      <FinanceLoanStatsCards
+        summary={data.summary}
+        loanType={loanType}
+        locale={locale}
+        loading={loading}
+        dictionary={dictionary}
+      />
       <Card className='border border-divider/70 shadow-sm'>
         <Tabs
           value={loanType}
@@ -166,12 +196,7 @@ const FinanceLoansView = ({
           variant='scrollable'
           className='border-be border-divider px-4'
         >
-          <Tab
-            value='STAFF'
-            icon={<i className='tabler-users' />}
-            iconPosition='start'
-            label={dictionary.tabs.staff}
-          />
+          <Tab value='STAFF' icon={<i className='tabler-users' />} iconPosition='start' label={dictionary.tabs.staff} />
           <Tab
             value='CORPORATE'
             icon={<i className='tabler-building-bank' />}
@@ -238,6 +263,7 @@ const FinanceLoansView = ({
         </CardContent>
         <FinanceLoanTable
           data={data}
+          loanType={loanType}
           loading={loading}
           page={page}
           rowsPerPage={rowsPerPage}
@@ -256,6 +282,8 @@ const FinanceLoansView = ({
           onView={setDetailTarget}
           onPrint={setPrintTarget}
           onRepay={setRepayTarget}
+          onReverseRepayment={(loan, repayment) => setReversalTarget({ loan, repayment })}
+          onCancel={openCancellation}
           onStatusChange={changeStatus}
           onApproveAndDisburse={openApproval}
         />
@@ -276,6 +304,15 @@ const FinanceLoansView = ({
         locale={locale}
         dictionary={dictionary}
         onClose={() => setRepayTarget(null)}
+        onSaved={loadData}
+      />
+      <FinanceLoanRepaymentReversalDialog
+        open={Boolean(reversalTarget)}
+        loan={reversalTarget?.loan}
+        repayment={reversalTarget?.repayment}
+        locale={locale}
+        dictionary={dictionary}
+        onClose={() => setReversalTarget(null)}
         onSaved={loadData}
       />
       <FinanceLoanDetailModal
@@ -337,6 +374,73 @@ const FinanceLoansView = ({
             </LoadingButtonContent>
           </Button>
         </DialogActions>
+      </Dialog>
+      <Dialog
+        open={Boolean(cancellationTarget)}
+        onClose={statusUpdating ? undefined : () => setCancellationTarget(null)}
+        fullWidth
+        maxWidth='xs'
+        PaperProps={{ className: 'confirmation-dialog' }}
+      >
+        <DialogContent className='flex flex-col items-center px-5 pb-6 pt-7 text-center sm:px-8 sm:pb-8'>
+          <div className='mb-4 flex size-14 items-center justify-center rounded-full bg-errorLighter text-error'>
+            <i className='tabler-ban text-3xl' />
+          </div>
+          <Typography variant='h5' className='font-semibold'>
+            {dictionary.cancellation.title}
+          </Typography>
+          {cancellationTarget?.loan_number && (
+            <div className='mt-4 w-full rounded border border-error/20 bg-errorLighter px-4 py-3'>
+              <Typography className='break-words font-semibold' color='text.primary'>
+                {cancellationTarget.loan_number}
+              </Typography>
+            </div>
+          )}
+          <CustomTextField
+            required
+            type='date'
+            fullWidth
+            className='mt-4 text-start'
+            label={dictionary.fields.cancellationEffectiveDate}
+            value={cancellationDate}
+            onChange={event => setCancellationDate(event.target.value)}
+            inputProps={{
+              min: toDateInputValue(cancellationTarget?.issue_date),
+              max: toDateInputValue(new Date())
+            }}
+          />
+          <CustomTextField
+            required
+            fullWidth
+            multiline
+            minRows={3}
+            className='mt-4 text-start'
+            label={dictionary.fields.cancellationReason}
+            value={cancellationReason}
+            onChange={event => setCancellationReason(event.target.value)}
+            inputProps={{ maxLength: 2000 }}
+          />
+          <div className='mt-6 grid w-full grid-cols-2 gap-3'>
+            <Button
+              variant='tonal'
+              color='secondary'
+              disabled={Boolean(statusUpdating)}
+              onClick={() => setCancellationTarget(null)}
+            >
+              {dictionary.actions.cancel}
+            </Button>
+            <Button
+              variant='contained'
+              color='error'
+              disabled={Boolean(statusUpdating) || !cancellationReason.trim() || !cancellationDate}
+              onClick={cancelLoan}
+            >
+              <LoadingButtonContent loading={Boolean(statusUpdating)} loadingLabel={dictionary.cancellation.loading}>
+                {dictionary.cancellation.confirm}
+              </LoadingButtonContent>
+            </Button>
+          </div>
+        </DialogContent>
       </Dialog>
     </div>
   )

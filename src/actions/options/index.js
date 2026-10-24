@@ -145,7 +145,7 @@ const normalizeOption = option => ({
   leave_behavior: option.leave_behavior,
   is_active: option.is_active,
   is_default: option.is_default,
-  is_in_use: Boolean(option._count?.leave_types),
+  is_in_use: Object.values(option._count || {}).some(count => Number(count) > 0),
   sort_order: option.sort_order,
   created_at: option.created_at.toISOString(),
   updated_at: option.updated_at.toISOString()
@@ -182,6 +182,43 @@ const optionDependencyCountSelect = {
   inventory_categories: true,
   inventory_statuses: true
 }
+
+const getOptionUsage = async (option, client = prisma) => {
+  const relationCounts = Object.fromEntries(
+    Object.entries(option._count || {}).map(([relation, count]) => [relation, Number(count) || 0])
+  )
+
+  const relationCount = Object.values(relationCounts).reduce((total, count) => total + count, 0)
+
+  const [staffPositionCount, durationContractCount] = await Promise.all([
+    option.category === 'STAFF_POSITION'
+      ? client.hrmstaff.count({ where: { position: option.label } })
+      : Promise.resolve(0),
+    option.category === 'CONTRACT_DURATION'
+      ? client.contract.count({ where: { contract_duration: option.id } })
+      : Promise.resolve(0)
+  ])
+
+  return {
+    total: relationCount + staffPositionCount + durationContractCount,
+    breakdown: {
+      ...relationCounts,
+      ...(staffPositionCount ? { staff_positions: staffPositionCount } : {}),
+      ...(durationContractCount ? { duration_contracts: durationContractCount } : {})
+    }
+  }
+}
+
+const deactivationConfirmationRequired = (translations, usage) => ({
+  success: false,
+  code: 'OPTION_IN_USE_CONFIRMATION_REQUIRED',
+  error:
+    translations.messages.deactivationInUseWarning ||
+    'This option is used by existing records. Confirm deactivation to keep those historical values while blocking new use.',
+  usageCount: usage.total,
+  usageBreakdown: usage.breakdown,
+  data: { usageCount: usage.total, usageBreakdown: usage.breakdown }
+})
 
 const sanitizeDescription = (description, category) => {
   if (!description) return null
@@ -341,7 +378,7 @@ export const getOptionsListPaginated = async (payload = {}) => {
       prisma.option.count({ where }),
       prisma.option.findMany({
         where,
-        include: { _count: { select: { leave_types: true } } },
+        include: { _count: { select: optionDependencyCountSelect } },
         orderBy: { label: 'asc' },
         skip: (page - 1) * limit,
         take: limit
@@ -495,8 +532,10 @@ export const updateOption = async (id, payload = {}) => {
         select: {
           id: true,
           category: true,
+          label: true,
+          is_active: true,
           leave_behavior: true,
-          _count: { select: { leave_types: true } }
+          _count: { select: optionDependencyCountSelect }
         }
       }),
       prisma.option.findFirst({
@@ -511,6 +550,16 @@ export const updateOption = async (id, payload = {}) => {
 
     if (!currentOption || currentOption.category !== validation.output.category) {
       return { success: false, code: 'OPTION_NOT_FOUND', error: context.translations.messages.notFound }
+    }
+
+    if (currentOption.is_active !== validation.output.is_active) {
+      return {
+        success: false,
+        code: 'STATUS_CHANGE_REQUIRES_TOGGLE',
+        error:
+          context.translations.messages.statusChangeRequiresToggle ||
+          'Use the Activate or Deactivate action to change an option status.'
+      }
     }
 
     if (
@@ -589,14 +638,22 @@ export const toggleOptionStatus = async (id, isActive, payload = {}) => {
   try {
     const existingOption = await prisma.option.findUnique({
       where: { id: optionId },
-      select: { id: true, category: true }
+      select: { id: true, category: true, label: true, is_active: true, _count: { select: optionDependencyCountSelect } }
     })
 
     if (!existingOption) {
       return { success: false, code: 'OPTION_NOT_FOUND', error: context.translations.messages.notFound }
     }
 
+    // Workflow statuses are application-owned state-machine values and are never configurable.
     if (isSystemStatusCategory(existingOption.category)) return immutableStatusError(context.translations)
+
+    const isDeactivation = existingOption.is_active && !isActive
+    const usage = isDeactivation ? await getOptionUsage(existingOption) : { total: 0, breakdown: {} }
+
+    if (isDeactivation && usage.total > 0 && !payload?.confirmInUse) {
+      return deactivationConfirmationRequired(context.translations, usage)
+    }
 
     const option = await prisma.$transaction(async transaction => {
       const updatedOption = await transaction.option.update({ where: { id: optionId }, data: { is_active: isActive } })
@@ -606,7 +663,16 @@ export const toggleOptionStatus = async (id, isActive, payload = {}) => {
           user_id: context.session.user.id,
           action: 'OPTION_STATUS_UPDATED',
           module: 'OPTIONS',
-          details: { optionId, category: updatedOption.category, optionName: updatedOption.label, isActive }
+          details: {
+            optionId,
+            category: updatedOption.category,
+            optionName: updatedOption.label,
+            previousIsActive: existingOption.is_active,
+            isActive,
+            usageCount: usage.total,
+            usageBreakdown: usage.breakdown,
+            confirmedInUseDeactivation: Boolean(isDeactivation && usage.total > 0)
+          }
         }
       })
 
@@ -615,7 +681,13 @@ export const toggleOptionStatus = async (id, isActive, payload = {}) => {
 
     revalidateOptionPaths(option.category)
 
-    return { success: true, data: normalizeOption(option), message: context.translations.messages.statusUpdated }
+    return {
+      success: true,
+      data: { ...normalizeOption(option), usageCount: usage.total, usageBreakdown: usage.breakdown },
+      usageCount: usage.total,
+      usageBreakdown: usage.breakdown,
+      message: context.translations.messages.statusUpdated
+    }
   } catch {
     return { success: false, code: 'OPTION_STATUS_FAILED', error: context.translations.messages.operationFailed }
   }
@@ -651,17 +723,9 @@ export const deleteOption = async (id, payload = {}) => {
 
     if (isSystemStatusCategory(option.category)) return immutableStatusError(context.translations)
 
-    const relationCount = Object.values(option._count).reduce((total, count) => total + count, 0)
+    const usage = await getOptionUsage(option)
 
-    const staffPositionCount =
-      option.category === 'STAFF_POSITION' ? await prisma.hrmstaff.count({ where: { position: option.label } }) : 0
-
-    const durationContractCount =
-      option.category === 'CONTRACT_DURATION'
-        ? await prisma.contract.count({ where: { contract_duration: option.id } })
-        : 0
-
-    if (relationCount + staffPositionCount + durationContractCount > 0) {
+    if (usage.total > 0) {
       return { success: false, code: 'OPTION_IN_USE', error: context.translations.messages.inUse }
     }
 

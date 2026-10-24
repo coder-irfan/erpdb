@@ -142,7 +142,7 @@ const LeaveTypeForm = ({ open, option, locale, dictionary, onClose, onSaved }) =
                   />
                 }
                 label={field.value ? dictionary.common.active : dictionary.common.inactive}
-                disabled={isSubmitting}
+                disabled={isSubmitting || Boolean(option)}
               />
             )}
           />

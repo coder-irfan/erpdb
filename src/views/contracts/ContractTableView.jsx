@@ -23,7 +23,8 @@ const STATUS_COLORS = {
   PENDING_APPROVAL: 'warning',
   PENDING_SIGNATURE: 'info',
   EXPIRED: 'error',
-  TERMINATED: 'error'
+  TERMINATED: 'error',
+  CANCELLED: 'error'
 }
 
 const remainingProps = days => {
@@ -96,12 +97,13 @@ const ContractTableView = ({
           onClick: () => onPrint(contract)
         },
         canUpdate && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => onEdit(contract) },
-        canDelete && contract.can_delete && {
-          label: dictionary.actions.delete,
-          icon: 'tabler-trash',
-          color: 'error',
-          onClick: () => onDelete(contract)
-        }
+        canDelete &&
+          contract.can_delete && {
+            label: dictionary.actions.delete,
+            icon: 'tabler-trash',
+            color: 'error',
+            onClick: () => onDelete(contract)
+          }
       ]}
       statusOptions={statusOptions(contract)}
       currentStatus={contract.status_id}
@@ -147,13 +149,20 @@ const ContractTableView = ({
           {
             id: 'client',
             label: dictionary.table.client,
-            render: contract => <span className='truncate'>{contract.client?.company_name || dictionary.common.notAvailable}</span>
+            render: contract => (
+              <span className='truncate'>{contract.client?.company_name || dictionary.common.notAvailable}</span>
+            )
           },
           { id: 'type', label: dictionary.filters.serviceType, render: contract => contract.contract_type.label },
           {
             id: 'duration',
             label: dictionary.table.serviceDuration,
-            render: contract => <TableDateRange start={formatDisplayDate(contract.start_date, locale)} end={formatDisplayDate(contract.end_date, locale)} />
+            render: contract => (
+              <TableDateRange
+                start={formatDisplayDate(contract.start_date, locale)}
+                end={formatDisplayDate(contract.end_date, locale)}
+              />
+            )
           },
           {
             id: 'remaining',

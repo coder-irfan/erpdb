@@ -194,7 +194,7 @@ const KpiStrip = ({ items }) => (
 const ChartLoading = () => (
   <div className='flex h-[320px] items-end gap-3 px-5 pb-5'>
     {[55, 70, 48, 84, 60, 92, 75, 88].map((height, index) => (
-      <Skeleton key={index} variant='rounded' className='flex-1' height={`${height}%`} />
+      <Skeleton key={index} variant='rounded' className='flex-1' height={`${height}%`} animation='wave' />
     ))}
   </div>
 )

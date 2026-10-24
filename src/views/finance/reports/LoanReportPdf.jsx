@@ -94,7 +94,8 @@ const LoanReportPdf = ({
   endDate,
   displayCurrency,
   generatedAt,
-  portfolioTitle
+  portfolioTitle,
+  portfolio = 'internal'
 }) => {
   const report = dictionary || {}
   const table = report.table || {}
@@ -122,12 +123,20 @@ const LoanReportPdf = ({
     [table.remainingBalance, '15%']
   ]
 
-  const metrics = [
-    [report.kpis?.outstandingBalance, formatCurrency(summary.outstanding_balance, locale, currency)],
-    [report.kpis?.repaymentsInPeriod, formatCurrency(summary.repayments_in_period, locale, currency)],
-    [report.kpis?.issuedInPeriod, formatCurrency(summary.issued_in_period, locale, currency)],
-    [report.kpis?.loanRecords, summary.loan_count || 0]
-  ]
+  const metrics =
+    portfolio === 'external'
+      ? [
+          [report.kpis?.principalOutstanding, formatCurrency(summary.principal_outstanding, locale, currency)],
+          [report.kpis?.futureInterest, formatCurrency(summary.future_interest, locale, currency)],
+          [report.kpis?.repaymentsInPeriod, formatCurrency(summary.repayments_in_period, locale, currency)],
+          [report.kpis?.loanRecords, summary.loan_count || 0]
+        ]
+      : [
+          [report.kpis?.outstandingBalance, formatCurrency(summary.outstanding_balance, locale, currency)],
+          [report.kpis?.repaymentsInPeriod, formatCurrency(summary.repayments_in_period, locale, currency)],
+          [report.kpis?.issuedInPeriod, formatCurrency(summary.issued_in_period, locale, currency)],
+          [report.kpis?.loanRecords, summary.loan_count || 0]
+        ]
 
   return (
     <Document title={`${title} ${startDate || ''}-${endDate || ''}`} language={locale}>

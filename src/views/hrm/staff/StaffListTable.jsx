@@ -22,12 +22,7 @@ import TableFiltersPopover from '@/components/table/TableFiltersPopover'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
 import { formatCurrency } from '@/utils/formatCurrency'
 import { formatStatusLabel } from '@/utils/formatStatusLabel'
-import {
-  deleteStaffAction,
-  getStaffList,
-  getStaffStats,
-  updateStaffStatus
-} from '@/actions/hrm/staff'
+import { deleteStaffAction, getStaffList, getStaffStats, updateStaffStatus } from '@/actions/hrm/staff'
 import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
 import ContractFormDrawer from '@/views/contracts/ContractFormDrawer'
 
@@ -165,15 +160,7 @@ const StaffListTable = ({
     } finally {
       setLoading(false)
     }
-  }, [
-    dictionary.messages.operationFailed,
-    locale,
-    page,
-    position,
-    rowsPerPage,
-    search,
-    status
-  ])
+  }, [dictionary.messages.operationFailed, locale, page, position, rowsPerPage, search, status])
 
   const openCreateDrawer = () => {
     setPage(0)
@@ -318,12 +305,13 @@ const StaffListTable = ({
                   icon: 'tabler-edit',
                   onClick: () => openEditDrawer(employee)
                 },
-                canDelete && {
-                  label: dictionary.actions.delete || 'Delete',
-                  icon: 'tabler-trash',
-                  color: 'error',
-                  onClick: () => setDeleteTarget(employee)
-                }
+                canDelete &&
+                  employee.can_delete && {
+                    label: dictionary.actions.delete || 'Delete',
+                    icon: 'tabler-trash',
+                    color: 'error',
+                    onClick: () => setDeleteTarget(employee)
+                  }
               ]}
               statusOptions={
                 canChangeStatus

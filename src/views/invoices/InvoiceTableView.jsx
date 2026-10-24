@@ -147,7 +147,7 @@ const InvoiceTableView = ({
                 size='small'
                 variant='tonal'
                 color={STATUS_COLORS[displayStatus] || 'default'}
-                label={invoice.is_overdue ? dictionary.status.OVERDUE : invoice.status.label}
+                label={invoice.is_overdue ? dictionary.status.OVERDUE : dictionary.statusLabels?.[invoice.status.value] || invoice.status.label}
               />
               {invoice.status.value === 'PARTIALLY_PAID' && (
                 <Typography variant='caption' color='text.secondary'>
@@ -283,7 +283,7 @@ const InvoiceTableView = ({
                             size='small'
                             variant='tonal'
                             color={STATUS_COLORS[displayStatus] || 'default'}
-                            label={invoice.is_overdue ? dictionary.status.OVERDUE : invoice.status.label}
+                            label={invoice.is_overdue ? dictionary.status.OVERDUE : dictionary.statusLabels?.[invoice.status.value] || invoice.status.label}
                           />
                           {invoice.status.value === 'PARTIALLY_PAID' && (
                             <Typography variant='caption' color='text.secondary'>

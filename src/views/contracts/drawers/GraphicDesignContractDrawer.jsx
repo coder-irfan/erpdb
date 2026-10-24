@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 import { Icon } from '@iconify/react'
 import { valibotResolver } from '@hookform/resolvers/valibot'
@@ -14,10 +14,12 @@ import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
 import { createContract, updateContract } from '@/actions/contracts'
+import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
 import FormModal from '@/components/dialogs/FormModal'
 import CustomDatePicker from '@/components/inputs/CustomDatePicker'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
 import SearchableSelect from '@/components/ui/SearchableSelect'
+import { getSharedDictionary } from '@/data/dictionaries/shared'
 import { createContractSchema } from '@/schemas/contracts'
 import { calculateContractEndDate, formatContractDuration, toDateInputValue } from '@/utils/contractDuration'
 import {
@@ -74,6 +76,9 @@ const GraphicDesignContractDrawer = ({
   onClose,
   onSaved
 }) => {
+  const unsavedChanges = getSharedDictionary(locale).unsavedChanges
+  const [discardConfirmationOpen, setDiscardConfirmationOpen] = useState(false)
+
   const baseResolver = useMemo(
     () => valibotResolver(createContractSchema(dictionary.validation)),
     [dictionary.validation]
@@ -84,7 +89,7 @@ const GraphicDesignContractDrawer = ({
     handleSubmit,
     reset,
     setValue,
-    formState: { errors, isSubmitting }
+    formState: { errors, isDirty, isSubmitting }
   } = useForm({
     resolver: async (values, context, options) => {
       const result = await baseResolver(
@@ -108,6 +113,19 @@ const GraphicDesignContractDrawer = ({
 
   const deliverables = formOptions.options.GRAPHIC_DESIGN_DELIVERABLE || []
   const serviceType = formOptions.serviceTypes?.find(option => option.value === 'GRAPHIC_DESIGN')
+
+  const requestClose = () => {
+    if (isSubmitting) return
+    if (isDirty) return setDiscardConfirmationOpen(true)
+
+    onClose()
+  }
+
+  const discardChanges = () => {
+    setDiscardConfirmationOpen(false)
+    reset(emptyValues(formOptions))
+    onClose()
+  }
 
   const itemsTotal = designItems.reduce(
     (total, item) => total + Number(item.quantity || 0) * Number(item.unitPrice || 0),
@@ -260,7 +278,7 @@ const GraphicDesignContractDrawer = ({
         name='currency'
         control={control}
         render={({ field }) => (
-          <CustomTextField select required label={g.currency} {...field}>
+          <CustomTextField select required className='col-span-12 md:col-span-4' label={g.currency} {...field}>
             {['AFN', 'USD'].map(item => (
               <MenuItem key={item} value={item}>
                 {item}
@@ -272,89 +290,138 @@ const GraphicDesignContractDrawer = ({
       {text('exchange_rate', g.exchangeRate, {
         required: true,
         type: 'number',
-        inputProps: { min: 0, step: '0.0001' }
+        inputProps: { min: 0, step: '0.0001' },
+        className: 'col-span-12 md:col-span-6'
       })}
-      {text('extend_fee', g.extendFee, { type: 'number', inputProps: { min: 0, step: '0.01' } })}
+      {text('extend_fee', g.extendFee, {
+        type: 'number',
+        inputProps: { min: 0, step: '0.01' },
+        className: 'col-span-12 md:col-span-6'
+      })}
     </>
   )
 
   return (
-    <FormModal size='4xl' open={open} onClose={isSubmitting ? undefined : onClose}>
-      <div className='form-surface-header flex items-start justify-between border-be border-divider p-5'>
-        <div>
-          <Typography variant='h5'>{contract ? g.editTitle : g.newTitle}</Typography>
-          <Typography color='text.secondary'>{g.description}</Typography>
-        </div>
-        <IconButton onClick={onClose} disabled={isSubmitting}>
-          <i className='tabler-x' />
-        </IconButton>
-      </div>
-      <form className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' onSubmit={handleSubmit(submit)} noValidate>
-        <Section title={g.clientAgreement}>
-          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
-            <Controller
-              name='client_id'
-              control={control}
-              render={({ field }) => (
-                <SearchableSelect
-                  required
-                  label={g.selectClient}
-                  options={formOptions.clients}
-                  value={field.value || ''}
-                  onChange={field.onChange}
-                  getOptionLabel={item => item.company_name}
-                  error={Boolean(errors.client_id)}
-                  helperText={errors.client_id?.message}
-                />
-              )}
-            />
-            {text('title', g.contractTitle, { required: true })}
-            <CommercialFields />
+    <>
+      <FormModal
+        size='4xl'
+        open={open}
+        onClose={isSubmitting ? undefined : requestClose}
+        slotProps={{ root: { 'data-local-unsaved-guard': 'true' } }}
+      >
+        <div className='form-surface-header flex items-start justify-between border-be border-divider p-5'>
+          <div>
+            <Typography variant='h5'>{contract ? g.editTitle : g.newTitle}</Typography>
+            <Typography color='text.secondary'>{g.description}</Typography>
           </div>
-        </Section>
-        <Section title={g.deliverablesSection}>
-          <div className='rounded border border-divider'>
-            <table className='hidden w-full table-fixed md:table'>
-              <colgroup>
-                <col className='w-[46%]' />
-                <col className='w-[14%]' />
-                <col className='w-[20%]' />
-                <col className='w-[14%]' />
-                <col className='w-[6%]' />
-              </colgroup>
-              <thead className='bg-actionHover text-start text-sm'>
-                <tr>
-                  <th className='p-3'>{g.deliverable}</th>
-                  <th className='p-3'>{g.quantity}</th>
-                  <th className='p-3'>{g.unitPrice}</th>
-                  <th className='p-3 text-end'>{g.subtotal}</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
+          <IconButton onClick={requestClose} disabled={isSubmitting}>
+            <i className='tabler-x' />
+          </IconButton>
+        </div>
+        <form className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' onSubmit={handleSubmit(submit)} noValidate>
+          <Section title={g.clientAgreement}>
+            <div className='grid grid-cols-12 gap-4'>
+              <Controller
+                name='client_id'
+                control={control}
+                render={({ field }) => (
+                  <SearchableSelect
+                    required
+                    className='col-span-12 md:col-span-4'
+                    label={g.selectClient}
+                    options={formOptions.clients}
+                    value={field.value || ''}
+                    onChange={field.onChange}
+                    getOptionLabel={item => item.company_name}
+                    error={Boolean(errors.client_id)}
+                    helperText={errors.client_id?.message}
+                  />
+                )}
+              />
+              {text('title', g.contractTitle, { required: true, className: 'col-span-12 md:col-span-4' })}
+              <CommercialFields />
+            </div>
+          </Section>
+          <Section title={g.deliverablesSection}>
+            <div className='rounded border border-divider'>
+              <table className='hidden w-full table-fixed md:table'>
+                <colgroup>
+                  <col className='w-[46%]' />
+                  <col className='w-[14%]' />
+                  <col className='w-[20%]' />
+                  <col className='w-[14%]' />
+                  <col className='w-[6%]' />
+                </colgroup>
+                <thead className='bg-actionHover text-start text-sm'>
+                  <tr>
+                    <th className='p-3'>{g.deliverable}</th>
+                    <th className='p-3'>{g.quantity}</th>
+                    <th className='p-3'>{g.unitPrice}</th>
+                    <th className='p-3 text-end'>{g.subtotal}</th>
+                    <th />
+                  </tr>
+                </thead>
+                <tbody>
+                  {itemsArray.fields.map((item, index) => (
+                    <tr key={item.id} className='border-bs border-divider'>
+                      <td className='p-2'>
+                        {select(`design_items.${index}.deliverableId`, g.deliverable, deliverables)}
+                      </td>
+                      <td className='p-2'>
+                        {text(`design_items.${index}.quantity`, g.quantity, {
+                          type: 'number',
+                          inputProps: { min: 1, step: 1 }
+                        })}
+                      </td>
+                      <td className='p-2'>
+                        {text(`design_items.${index}.unitPrice`, g.unitPrice, {
+                          type: 'number',
+                          inputProps: { min: 0, step: '0.01' }
+                        })}
+                      </td>
+                      <td className='p-3 text-end font-semibold'>
+                        {(
+                          Number(designItems[index]?.quantity || 0) * Number(designItems[index]?.unitPrice || 0)
+                        ).toFixed(2)}
+                      </td>
+                      <td>
+                        <IconButton
+                          color='error'
+                          onClick={() => itemsArray.remove(index)}
+                          aria-label={g.removeDeliverable}
+                        >
+                          <i className='tabler-trash' />
+                        </IconButton>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <div className='flex flex-col gap-3 p-3 md:hidden'>
                 {itemsArray.fields.map((item, index) => (
-                  <tr key={item.id} className='border-bs border-divider'>
-                    <td className='p-2'>
-                      {select(`design_items.${index}.deliverableId`, g.deliverable, deliverables)}
-                    </td>
-                    <td className='p-2'>
+                  <div key={item.id} className='rounded border border-divider p-3'>
+                    <div className='grid grid-cols-2 gap-3'>
+                      <div className='col-span-2'>
+                        {select(`design_items.${index}.deliverableId`, g.deliverable, deliverables)}
+                      </div>
                       {text(`design_items.${index}.quantity`, g.quantity, {
                         type: 'number',
                         inputProps: { min: 1, step: 1 }
                       })}
-                    </td>
-                    <td className='p-2'>
                       {text(`design_items.${index}.unitPrice`, g.unitPrice, {
                         type: 'number',
                         inputProps: { min: 0, step: '0.01' }
                       })}
-                    </td>
-                    <td className='p-3 text-end font-semibold'>
-                      {(Number(designItems[index]?.quantity || 0) * Number(designItems[index]?.unitPrice || 0)).toFixed(
-                        2
-                      )}
-                    </td>
-                    <td>
+                    </div>
+                    <div className='mt-3 flex items-center justify-between'>
+                      <Typography variant='body2'>
+                        {g.subtotal}:{' '}
+                        <strong>
+                          {(
+                            Number(designItems[index]?.quantity || 0) * Number(designItems[index]?.unitPrice || 0)
+                          ).toFixed(2)}
+                        </strong>
+                      </Typography>
                       <IconButton
                         color='error'
                         onClick={() => itemsArray.remove(index)}
@@ -362,197 +429,179 @@ const GraphicDesignContractDrawer = ({
                       >
                         <i className='tabler-trash' />
                       </IconButton>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <div className='flex flex-col gap-3 p-3 md:hidden'>
-              {itemsArray.fields.map((item, index) => (
-                <div key={item.id} className='rounded border border-divider p-3'>
-                  <div className='grid grid-cols-2 gap-3'>
-                    <div className='col-span-2'>
-                      {select(`design_items.${index}.deliverableId`, g.deliverable, deliverables)}
                     </div>
-                    {text(`design_items.${index}.quantity`, g.quantity, {
-                      type: 'number',
-                      inputProps: { min: 1, step: 1 }
-                    })}
-                    {text(`design_items.${index}.unitPrice`, g.unitPrice, {
-                      type: 'number',
-                      inputProps: { min: 0, step: '0.01' }
-                    })}
                   </div>
-                  <div className='mt-3 flex items-center justify-between'>
-                    <Typography variant='body2'>
-                      {g.subtotal}:{' '}
-                      <strong>
-                        {(
-                          Number(designItems[index]?.quantity || 0) * Number(designItems[index]?.unitPrice || 0)
-                        ).toFixed(2)}
-                      </strong>
-                    </Typography>
-                    <IconButton color='error' onClick={() => itemsArray.remove(index)} aria-label={g.removeDeliverable}>
-                      <i className='tabler-trash' />
-                    </IconButton>
-                  </div>
-                </div>
-              ))}
+                ))}
+              </div>
+              <div className='flex items-center justify-between p-3'>
+                <Button
+                  size='small'
+                  startIcon={<i className='tabler-plus' />}
+                  onClick={() => itemsArray.append(newDesignItem())}
+                >
+                  {g.addDeliverable}
+                </Button>
+                <Typography className='font-semibold'>
+                  {g.itemsTotal}: {itemsTotal.toFixed(2)}
+                </Typography>
+              </div>
             </div>
-            <div className='flex items-center justify-between p-3'>
-              <Button
-                size='small'
-                startIcon={<i className='tabler-plus' />}
-                onClick={() => itemsArray.append(newDesignItem())}
-              >
-                {g.addDeliverable}
-              </Button>
-              <Typography className='font-semibold'>
-                {g.itemsTotal}: {itemsTotal.toFixed(2)}
-              </Typography>
-            </div>
-          </div>
-        </Section>
-        <Section title={g.toolsSection}>
-          <Controller
-            name='design_tools'
-            control={control}
-            render={({ field }) => (
-              <SearchableSelect
-                multiple
-                forcePopupIcon
-                label={g.designTools}
-                options={DESIGN_TOOLS}
-                value={field.value || []}
-                onChange={field.onChange}
-                getOptionLabel={item => item}
-                getOptionValue={item => item}
-                sx={compactMultiSelectSx}
-                renderOption={(props, item) => (
-                  <li {...props} key={item}>
-                    <Icon
-                      icon={DESIGN_TOOL_ICONS[item] || 'tabler:palette'}
-                      className='me-2 size-5 shrink-0 object-contain'
-                      style={DESIGN_TOOL_COLORS[item] ? { color: DESIGN_TOOL_COLORS[item] } : undefined}
-                    />
-                    {item}
-                  </li>
-                )}
-                renderTags={(items, getTagProps) =>
-                  items.map((item, index) => (
-                    <Chip
-                      {...getTagProps({ index })}
-                      key={item}
-                      icon={
-                        <Icon
-                          icon={DESIGN_TOOL_ICONS[item] || 'tabler:palette'}
-                          className='size-4 shrink-0 object-contain'
-                          style={DESIGN_TOOL_COLORS[item] ? { color: DESIGN_TOOL_COLORS[item] } : undefined}
+          </Section>
+          <Section title={g.toolsSection}>
+            <Controller
+              name='design_tools'
+              control={control}
+              render={({ field }) => (
+                <SearchableSelect
+                  multiple
+                  forcePopupIcon
+                  label={g.designTools}
+                  options={DESIGN_TOOLS}
+                  value={field.value || []}
+                  onChange={field.onChange}
+                  getOptionLabel={item => item}
+                  getOptionValue={item => item}
+                  getOptionKey={item => item}
+                  sx={compactMultiSelectSx}
+                  renderOption={({ key, ...props }, item) => (
+                    <li {...props} key={`design-tool-${item}`}>
+                      <Icon
+                        icon={DESIGN_TOOL_ICONS[item] || 'tabler:palette'}
+                        className='me-2 size-5 shrink-0 object-contain'
+                        style={DESIGN_TOOL_COLORS[item] ? { color: DESIGN_TOOL_COLORS[item] } : undefined}
+                      />
+                      {item}
+                    </li>
+                  )}
+                  renderTags={(items, getTagProps) =>
+                    items.map((item, index) => {
+                      const { key, ...tagProps } = getTagProps({ index })
+
+                      return (
+                        <Chip
+                          {...tagProps}
+                          key={`design-tool-${item}`}
+                          icon={
+                            <Icon
+                              icon={DESIGN_TOOL_ICONS[item] || 'tabler:palette'}
+                              className='size-4 shrink-0 object-contain'
+                              style={DESIGN_TOOL_COLORS[item] ? { color: DESIGN_TOOL_COLORS[item] } : undefined}
+                            />
+                          }
+                          label={item}
+                          size='small'
                         />
-                      }
-                      label={item}
-                      size='small'
-                    />
-                  ))
-                }
-              />
-            )}
-          />
-        </Section>
-        <Section title={g.termFinancials}>
-          <div className='grid grid-cols-12 gap-4'>
-            <div className='col-span-12 md:col-span-4'>
-              <Controller
-                name='start_date'
-                control={control}
-                render={({ field }) => (
-                  <CustomDatePicker
-                    required
-                    locale={locale}
-                    label={g.startDate}
-                    {...field}
-                    error={Boolean(errors.start_date)}
-                    helperText={errors.start_date?.message}
-                  />
-                )}
-              />
-            </div>
-
-            <div className='col-span-12 md:col-span-4'>
-              <Controller
-                name='contract_duration'
-                control={control}
-                render={({ field }) => (
-                  <CustomTextField
-                    select
-                    required
-                    label={g.renewalTerm}
-                    {...field}
-                    onChange={event => {
-                      field.onChange(event)
-                      setValue('end_date_mode', 'AUTO')
-
-                      const endDate = calculateContractEndDate(
-                        startDate,
-                        durations.find(item => item.id === event.target.value)
                       )
+                    })
+                  }
+                />
+              )}
+            />
+          </Section>
+          <Section title={g.termFinancials}>
+            <div className='grid grid-cols-12 gap-4'>
+              <div className='col-span-12 md:col-span-4'>
+                <Controller
+                  name='start_date'
+                  control={control}
+                  render={({ field }) => (
+                    <CustomDatePicker
+                      required
+                      locale={locale}
+                      label={g.startDate}
+                      {...field}
+                      error={Boolean(errors.start_date)}
+                      helperText={errors.start_date?.message}
+                    />
+                  )}
+                />
+              </div>
 
-                      if (endDate)
-                        setValue('end_date', toDateInputValue(endDate), { shouldDirty: true, shouldValidate: true })
-                    }}
-                  >
-                    <MenuItem value=''>{g.selectTerm}</MenuItem>
-                    {durations.map(item => (
-                      <MenuItem key={item.id} value={item.id}>
-                        {formatContractDuration(item, item.label, locale)}
-                      </MenuItem>
-                    ))}
-                  </CustomTextField>
-                )}
-              />
+              <div className='col-span-12 md:col-span-4'>
+                <Controller
+                  name='contract_duration'
+                  control={control}
+                  render={({ field }) => (
+                    <CustomTextField
+                      select
+                      required
+                      label={g.renewalTerm}
+                      {...field}
+                      onChange={event => {
+                        field.onChange(event)
+                        setValue('end_date_mode', 'AUTO')
+
+                        const endDate = calculateContractEndDate(
+                          startDate,
+                          durations.find(item => item.id === event.target.value)
+                        )
+
+                        if (endDate)
+                          setValue('end_date', toDateInputValue(endDate), { shouldDirty: true, shouldValidate: true })
+                      }}
+                    >
+                      <MenuItem value=''>{g.selectTerm}</MenuItem>
+                      {durations.map(item => (
+                        <MenuItem key={item.id} value={item.id}>
+                          {formatContractDuration(item, item.label, locale)}
+                        </MenuItem>
+                      ))}
+                    </CustomTextField>
+                  )}
+                />
+              </div>
+
+              <div className='col-span-12 md:col-span-4'>
+                <Controller
+                  name='end_date'
+                  control={control}
+                  render={({ field }) => (
+                    <CustomDatePicker
+                      required
+                      locale={locale}
+                      label={g.endDate}
+                      {...field}
+                      minDate={startDate}
+                      onChange={value => {
+                        field.onChange(value)
+                        setValue('end_date_mode', 'MANUAL')
+                      }}
+                      error={Boolean(errors.end_date)}
+                      helperText={
+                        endDateMode === 'MANUAL' ? g.manualOverride : errors.end_date?.message || g.calculatedEndDate
+                      }
+                    />
+                  )}
+                />
+              </div>
+
+              <AgreementFields />
+
+              <div className='col-span-12'>{text('note', g.note, { multiline: true, minRows: 3 })}</div>
             </div>
-
-            <div className='col-span-12 md:col-span-4'>
-              <Controller
-                name='end_date'
-                control={control}
-                render={({ field }) => (
-                  <CustomDatePicker
-                    required
-                    locale={locale}
-                    label={g.endDate}
-                    {...field}
-                    minDate={startDate}
-                    onChange={value => {
-                      field.onChange(value)
-                      setValue('end_date_mode', 'MANUAL')
-                    }}
-                    error={Boolean(errors.end_date)}
-                    helperText={
-                      endDateMode === 'MANUAL' ? g.manualOverride : errors.end_date?.message || g.calculatedEndDate
-                    }
-                  />
-                )}
-              />
-            </div>
-
-            <AgreementFields />
-
-            <div className='col-span-12'>{text('note', g.note, { multiline: true, minRows: 3 })}</div>
+          </Section>
+          <div className='form-surface-actions -mx-5 -mb-5 mt-auto flex justify-end gap-3 px-5 pt-5'>
+            <Button variant='tonal' color='secondary' onClick={requestClose} disabled={isSubmitting}>
+              {g.cancel}
+            </Button>
+            <Button type='submit' variant='contained' disabled={isSubmitting || !serviceType || itemsTotal <= 0}>
+              <LoadingButtonContent loading={isSubmitting} loadingLabel={g.saving}>
+                {g.save}
+              </LoadingButtonContent>
+            </Button>
           </div>
-        </Section>
-        <div className='form-surface-actions -mx-5 -mb-5 mt-auto flex justify-end gap-3 px-5 pt-5'>
-          <Button variant='tonal' color='secondary' onClick={onClose} disabled={isSubmitting}>
-            {g.cancel}
-          </Button>
-          <Button type='submit' variant='contained' disabled={isSubmitting || !serviceType || itemsTotal <= 0}>
-            <LoadingButtonContent loading={isSubmitting} loadingLabel={g.saving}>
-              {g.save}
-            </LoadingButtonContent>
-          </Button>
-        </div>
-      </form>
-    </FormModal>
+        </form>
+      </FormModal>
+      <ConfirmationDeleteModal
+        open={discardConfirmationOpen}
+        title={unsavedChanges.title}
+        description={unsavedChanges.description}
+        confirmText={unsavedChanges.discard}
+        cancelText={unsavedChanges.keepEditing}
+        onConfirm={discardChanges}
+        onClose={() => setDiscardConfirmationOpen(false)}
+      />
+    </>
   )
 }
 

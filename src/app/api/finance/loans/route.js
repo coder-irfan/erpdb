@@ -6,6 +6,7 @@ import { authorizeAction } from '@/libs/actionAuthorization'
 import {
   ACTIVE_LOAN_VALUES,
   getLoanSetup,
+  getLoanBalanceBreakdown,
   LOAN_CREATE_PERMISSIONS,
   LOAN_READ_PERMISSIONS,
   loanPayload,
@@ -81,7 +82,7 @@ export async function GET(request) {
     const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1))
     const monthEnd = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1))
 
-    const [loans, totalCount, summaryRows, debtSchedule, monthlyRepayments, statuses, paymentMethods, staff, setup] =
+    const [loans, totalCount, summaryRows, monthlyRepayments, statuses, paymentMethods, staff, setup] =
       await Promise.all([
         prisma.financeloan.findMany({
           where,
@@ -92,6 +93,7 @@ export async function GET(request) {
         }),
         prisma.financeloan.count({ where }),
         prisma.financeloan.findMany({
+          where,
           select: {
             staff_id: true,
             loan_type: true,
@@ -104,19 +106,21 @@ export async function GET(request) {
             amount_base: true,
             currency: true,
             exchange_rate: true,
-            status: { select: { value: true } }
+            status: { select: { value: true } },
+            staff: { select: { status: true } },
+            repayment_schedule: {
+              select: {
+                due_date: true,
+                principal_amount: true,
+                interest_amount: true,
+                payment_amount: true
+              },
+              orderBy: { installment_number: 'asc' }
+            }
           }
         }),
-        prisma.loanrepaymentschedule.findMany({
-          where: {
-            due_date: { gte: monthStart, lt: monthEnd },
-            status: 'SCHEDULED',
-            loan: { is: { loan_type: 'CORPORATE', status: { is: { value: { in: ACTIVE_LOAN_VALUES } } } } }
-          },
-          select: { payment_amount: true, loan: { select: { currency: true, exchange_rate: true } } }
-        }),
         prisma.loanrepayment.findMany({
-          where: { repayment_date: { gte: monthStart, lt: monthEnd } },
+          where: { repayment_date: { gte: monthStart, lt: monthEnd }, loan: { is: where } },
           select: { amount_base: true, loan: { select: { loan_type: true } } }
         }),
         prisma.option.findMany({
@@ -130,7 +134,7 @@ export async function GET(request) {
           orderBy: [{ sort_order: 'asc' }, { label: 'asc' }]
         }),
         prisma.hrmstaff.findMany({
-          where: { status: { not: 'TERMINATED' } },
+          where: { status: 'ACTIVE' },
           select: staffSelect,
           orderBy: [{ first_name: 'asc' }, { last_name: 'asc' }],
           take: 500
@@ -150,13 +154,20 @@ export async function GET(request) {
             if (loan.staff_id) activeStaffIds.add(loan.staff_id)
 
             if (loan.auto_deduct && (!loan.repayment_start_date || loan.repayment_start_date < monthEnd)) {
-              totals.payrollRecovery += toBase(
-                Math.min(toFiniteNumber(loan.monthly_deduction), toFiniteNumber(loan.remaining_balance))
-              )
+              if (loan.staff?.status === 'ACTIVE') {
+                totals.payrollRecovery += toBase(
+                  Math.min(toFiniteNumber(loan.monthly_deduction), toFiniteNumber(loan.remaining_balance))
+                )
+              }
             }
           } else {
-            totals.corporateDebt += toBase(loan.remaining_balance)
-            totals.activeCorporateLoans += 1
+            const balances = getLoanBalanceBreakdown(loan)
+
+            totals.corporatePrincipalOutstanding += toBase(balances.principalOutstanding)
+            totals.corporateFutureInterest += toBase(balances.futureInterest)
+            totals.monthlyDebtObligation += balances.installments
+              .filter(item => item.due_date >= monthStart && item.due_date < monthEnd)
+              .reduce((total, item) => total + toBase(item.outstandingPayment), 0)
           }
         }
 
@@ -164,34 +175,24 @@ export async function GET(request) {
       },
       {
         staffReceivables: 0,
-        corporateDebt: 0,
+        corporatePrincipalOutstanding: 0,
+        corporateFutureInterest: 0,
         payrollRecovery: 0,
         activeStaffBorrowers: 0,
-        activeCorporateLoans: 0,
         staffRecoveredThisMonth: monthlyRepayments
           .filter(item => item.loan.loan_type === 'STAFF')
           .reduce((total, item) => total + toFiniteNumber(item.amount_base), 0),
         corporatePaidThisMonth: monthlyRepayments
           .filter(item => item.loan.loan_type === 'CORPORATE')
           .reduce((total, item) => total + toFiniteNumber(item.amount_base), 0),
-        monthlyDebtObligation: debtSchedule.reduce(
-          (total, item) =>
-            total +
-            convertToBaseCurrency(
-              item.payment_amount,
-              item.loan.currency,
-              item.loan.exchange_rate,
-              SYSTEM_BASE_CURRENCY
-            ),
-          0
-        )
+        monthlyDebtObligation: 0
       }
     )
 
     summary.activeStaffBorrowers = activeStaffIds.size
 
     Object.keys(summary).forEach(key => {
-      if (['activeStaffBorrowers', 'activeCorporateLoans'].includes(key)) return
+      if (['activeStaffBorrowers'].includes(key)) return
 
       summary[key] = roundMoney(summary[key])
     })

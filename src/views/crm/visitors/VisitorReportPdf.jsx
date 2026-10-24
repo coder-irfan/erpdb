@@ -22,22 +22,22 @@ Font.register({
 const colors = { ink: '#0f172a', muted: '#475569', border: '#334155', soft: '#f8fafc' }
 
 const styles = StyleSheet.create({
-  page: { paddingTop: 32, paddingHorizontal: 28, paddingBottom: 42, color: colors.ink, fontSize: 8, lineHeight: 1.25 },
+  page: { paddingTop: 28, paddingHorizontal: 28, paddingBottom: 52, color: colors.ink, fontSize: 8, lineHeight: 1.25 },
   header: {
-    minHeight: 48,
+    minHeight: 52,
     borderBottomWidth: 0.5,
     borderBottomColor: colors.border,
-    paddingBottom: 7,
-    marginBottom: 10,
+    paddingBottom: 9,
+    marginBottom: 12,
     justifyContent: 'space-between',
     alignItems: 'center'
   },
-  brandBlock: { width: '22%' },
-  logo: { width: 88, height: 48, objectFit: 'contain' },
-  titleBlock: { width: '72%' },
+  brandBlock: { width: '18%', display: 'flex', justifyContent: 'center' },
+  logo: { width: 76, height: 44, objectFit: 'contain' },
+  titleBlock: { width: '78%' },
   title: { fontSize: 14, fontWeight: 700, letterSpacing: 0.3 },
   subtitle: { color: colors.muted, fontSize: 7.5, marginTop: 6 },
-  metadata: { borderWidth: 0.5, borderColor: colors.border, marginBottom: 10 },
+  metadata: { borderWidth: 0.5, borderColor: colors.border, marginBottom: 12 },
   metadataCell: { width: '33.333%', minHeight: 34, padding: 4, borderRightWidth: 0.5, borderRightColor: colors.border },
   metadataCellLast: { width: '33.333%', minHeight: 34, padding: 4 },
   label: { color: colors.muted, fontSize: 6.5, fontWeight: 700, marginBottom: 2, textTransform: 'uppercase' },
@@ -150,25 +150,40 @@ const VisitorReportPdf = ({
     {
       width: '25%',
       label: dictionary.table?.visitor || 'Visitor Information',
-      value: row => [row.full_name, [row.company_name, phoneText(row.phone) || row.email].filter(Boolean).join(' - ')].filter(Boolean).join('\n')
+      value: row =>
+        [row.full_name, [row.company_name, phoneText(row.phone) || row.email].filter(Boolean).join(' - ')]
+          .filter(Boolean)
+          .join('\n')
     },
-    { width: '17%', label: dictionary.table?.purpose || 'Purpose of Visit', value: row => dictionary.purposes?.[row.purpose] || row.purpose },
+    {
+      width: '17%',
+      label: dictionary.table?.purpose || 'Purpose of Visit',
+      value: row => dictionary.purposes?.[row.purpose] || row.purpose
+    },
     { width: '18%', label: dictionary.table?.host || 'Host Staff', value: row => row.host_staff?.full_name },
     {
       width: '25%',
       label: dictionary.table?.times || 'Check-In & Check-Out',
       value: row => `${formatDateTime(row.visited_at, locale)}\n${formatDateTime(row.check_out_time, locale)}`
     },
-    { width: '15%', label: dictionary.table?.status || 'Status', value: row => dictionary.status?.[row.status] || row.status }
+    {
+      width: '15%',
+      label: dictionary.table?.status || 'Status',
+      value: row => dictionary.status?.[row.status] || row.status
+    }
   ]
 
   return (
     <Document title={print.title || 'Visitors Report'} author={setup.company_name || ''} language={locale}>
       <Page size='A4' orientation='landscape' style={styles.page}>
         <View style={[styles.header, { flexDirection: direction, borderBottomColor: branding.primary }]} wrap={false}>
-          <View style={styles.brandBlock}>{branding.logoUrl ? <Image src={branding.logoUrl} style={styles.logo} /> : null}</View>
+          <View style={[styles.brandBlock, { alignItems: isRtl ? 'flex-end' : 'flex-start' }]}>
+            {branding.logoUrl ? <Image src={branding.logoUrl} style={styles.logo} /> : null}
+          </View>
           <View style={styles.titleBlock}>
-            <Text style={textStyle(isRtl, [styles.title, { color: branding.primary, textAlign: isRtl ? 'left' : 'right' }])}>
+            <Text
+              style={textStyle(isRtl, [styles.title, { color: branding.primary, textAlign: isRtl ? 'left' : 'right' }])}
+            >
               {print.title || 'Visitors Report'}
             </Text>
             <Text style={textStyle(isRtl, [styles.subtitle, { textAlign: isRtl ? 'left' : 'right' }])}>{period}</Text>
@@ -185,7 +200,11 @@ const VisitorReportPdf = ({
               key={label}
               style={[
                 index === 2 ? styles.metadataCellLast : styles.metadataCell,
-                { backgroundColor: branding.primaryTint, borderColor: branding.primary }
+                {
+                  backgroundColor: branding.primaryTint,
+                  borderColor: branding.primary,
+                  ...(isRtl ? { borderLeftWidth: index === 2 ? 0 : 0.5, borderRightWidth: 0 } : {})
+                }
               ]}
             >
               <Text style={textStyle(isRtl, styles.label)}>{display(label)}</Text>
@@ -198,7 +217,10 @@ const VisitorReportPdf = ({
           {dictionary.table?.visitor || 'Visitor Information'}
         </Text>
         <View style={[styles.table, { borderColor: branding.primary }]}>
-          <View style={[styles.headerRow, { flexDirection: direction, backgroundColor: branding.primaryTint }]} wrap={false}>
+          <View
+            style={[styles.headerRow, { flexDirection: direction, backgroundColor: branding.primaryTint }]}
+            wrap={false}
+          >
             {columns.map(column => (
               <View key={column.label} style={[styles.cell, { width: column.width, borderColor: branding.primary }]}>
                 <Text style={textStyle(isRtl, styles.headerText)}>{display(column.label)}</Text>
@@ -213,14 +235,19 @@ const VisitorReportPdf = ({
                 wrap={false}
               >
                 {columns.map(column => (
-                  <View key={column.label} style={[styles.cell, { width: column.width, borderColor: branding.primary }]}>
+                  <View
+                    key={column.label}
+                    style={[styles.cell, { width: column.width, borderColor: branding.primary }]}
+                  >
                     <Text style={textStyle(isRtl, styles.cellText)}>{display(column.value(row))}</Text>
                   </View>
                 ))}
               </View>
             ))
           ) : (
-            <Text style={textStyle(isRtl, styles.empty)}>{print.noRecords || 'No visitor records match the current filters.'}</Text>
+            <Text style={textStyle(isRtl, styles.empty)}>
+              {print.noRecords || 'No visitor records match the current filters.'}
+            </Text>
           )}
         </View>
 

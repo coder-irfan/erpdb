@@ -40,7 +40,13 @@ const ProjectLifecycleDialog = ({ open, project, mode, dictionary, loading, onCl
   }
 
   return (
-    <Dialog open={open} onClose={loading ? undefined : onClose} fullWidth maxWidth='xs'>
+    <Dialog
+      open={open}
+      onClose={loading ? undefined : onClose}
+      fullWidth
+      maxWidth='sm'
+      slotProps={{ paper: { className: 'project-lifecycle-dialog' } }}
+    >
       <form onSubmit={submit}>
         <DialogTitle>{copy.title}</DialogTitle>
         <DialogContent dividers className='flex flex-col gap-4'>

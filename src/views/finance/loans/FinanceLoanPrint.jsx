@@ -3,6 +3,8 @@ import { toDateInputValue } from '@/utils/contractDuration'
 import { convertAfnToUsd, formatCurrency, normalizeToAfn, toFiniteNumber } from '@/utils/formatCurrency'
 import { formatLedgerText, formatPaymentMethod } from '@/utils/ledgerDisplay'
 
+import { StaffLoanPdfPreview } from './StaffLoanPdf'
+
 const Money = ({ amount, loan, locale }) => {
   const afn = normalizeToAfn(amount, loan.currency, loan.exchange_rate)
   const usd = loan.currency === 'USD' ? toFiniteNumber(amount) : convertAfnToUsd(afn, loan.exchange_rate)
@@ -11,11 +13,25 @@ const Money = ({ amount, loan, locale }) => {
 }
 
 const FinanceLoanPrint = ({ loan, setup, locale, dictionary }) => {
+  if (loan.loan_type === 'STAFF') {
+    return (
+      <StaffLoanPdfPreview
+        loan={loan}
+        setup={setup}
+        locale={locale}
+        dictionary={dictionary}
+        viewerStyle={{ minHeight: '100vh' }}
+      />
+    )
+  }
+
   const print = dictionary.print
   const isStaff = loan.loan_type === 'STAFF'
   const counterparty = loan.staff?.full_name || loan.entity_name || dictionary.common.notAvailable
   const repayments = [...(loan.repayments || [])].sort((a, b) => new Date(a.repayment_date) - new Date(b.repayment_date))
-  let runningBalance = toFiniteNumber(loan.total_amount)
+  let runningBalance = isStaff
+    ? toFiniteNumber(loan.total_amount)
+    : toFiniteNumber(loan.contractual_outstanding) + toFiniteNumber(loan.repaid_amount)
 
   const ledger = repayments.map(repayment => {
     runningBalance = Math.max(0, runningBalance - toFiniteNumber(repayment.amount))

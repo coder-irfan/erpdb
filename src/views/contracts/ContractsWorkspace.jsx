@@ -100,8 +100,11 @@ const ContractsWorkspace = ({ locale, mode, dictionaries, setup, permissions }) 
   }
 
   const tabNavigation = (
-    <div className='no-scrollbar overflow-x-auto'>
-      <nav className='flex w-max min-w-full gap-2 scroll-smooth' aria-label={labels.tabsLabel}>
+    <div className='no-scrollbar w-full min-w-0 max-w-full overflow-x-auto overscroll-x-contain'>
+      <nav
+        className='flex w-max min-w-max flex-row flex-nowrap items-center gap-2 scroll-smooth'
+        aria-label={labels.tabsLabel}
+      >
         {availableTabs.map((tab, index) => {
           const selected = tab === activeTab
           const [icon, color, contrastColor] = TAB_STYLES[index % TAB_STYLES.length]
@@ -119,7 +122,7 @@ const ContractsWorkspace = ({ locale, mode, dictionaries, setup, permissions }) 
               startIcon={<i className={`${icon} text-lg`} />}
               onClick={() => navigate(tab)}
               aria-current={selected ? 'page' : undefined}
-              className='h-10 shrink-0 whitespace-nowrap rounded-md border px-3 font-semibold normal-case transition-[filter,background-color] hover:brightness-95'
+              className='h-10 w-auto shrink-0 justify-start whitespace-nowrap rounded-md border px-3 font-semibold normal-case transition-[filter,background-color] hover:brightness-95'
               style={tabStyle}
             >
               {labels[tab]}

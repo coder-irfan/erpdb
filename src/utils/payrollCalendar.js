@@ -21,8 +21,29 @@ const toDateOnly = value => {
 
 export const getAfghanistanDateKey = value => toDateOnly(value)?.toISOString().slice(0, 10) || null
 
-const holidayKeySet = holidayDates =>
-  new Set((holidayDates || []).map(getAfghanistanDateKey).filter(Boolean))
+const holidayKeySet = holidayDates => new Set((holidayDates || []).map(getAfghanistanDateKey).filter(Boolean))
+
+export const expandHolidayDateKeys = (holidayRanges = [], clipStartValue = null, clipEndValue = null) => {
+  const clipStart = clipStartValue ? toDateOnly(clipStartValue) : null
+  const clipEnd = clipEndValue ? toDateOnly(clipEndValue) : null
+  const keys = new Set()
+
+  for (const holiday of holidayRanges) {
+    const holidayStart = toDateOnly(holiday?.date ?? holiday?.start_date ?? holiday)
+    const holidayEnd = toDateOnly(holiday?.end_date ?? holiday?.date ?? holiday)
+
+    if (!holidayStart || !holidayEnd) continue
+
+    const start = clipStart && clipStart > holidayStart ? clipStart : holidayStart
+    const end = clipEnd && clipEnd < holidayEnd ? clipEnd : holidayEnd
+
+    for (let cursor = start; cursor <= end; cursor = new Date(cursor.getTime() + DAY_IN_MILLISECONDS)) {
+      keys.add(getAfghanistanDateKey(cursor))
+    }
+  }
+
+  return [...keys].sort()
+}
 
 export const isAfghanistanWorkingDay = (value, holidayDates = []) => {
   const date = toDateOnly(value)
@@ -43,11 +64,7 @@ export const getAfghanistanWorkingDateKeys = (startValue, endValue, holidayDates
   const holidays = holidayKeySet(holidayDates)
   const dates = []
 
-  for (
-    let cursor = new Date(start);
-    cursor <= end;
-    cursor = new Date(cursor.getTime() + DAY_IN_MILLISECONDS)
-  ) {
+  for (let cursor = new Date(start); cursor <= end; cursor = new Date(cursor.getTime() + DAY_IN_MILLISECONDS)) {
     const key = getAfghanistanDateKey(cursor)
 
     if (cursor.getUTCDay() !== AFGHANISTAN_WEEKEND_DAY && !holidays.has(key)) dates.push(key)

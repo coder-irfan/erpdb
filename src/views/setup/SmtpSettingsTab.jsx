@@ -52,6 +52,7 @@ const getLocalizedError = (dictionary, result, fallbackKey) => {
     SMTP_INACTIVE: 'inactive',
     SMTP_NOT_CONFIGURED: 'notConfigured',
     SMTP_ENCRYPTION_NOT_CONFIGURED: 'encryptionNotConfigured',
+    SMTP_ENCRYPTION_INVALID_KEY: 'encryptionInvalidKey',
     SMTP_PASSWORD_REQUIRED: 'passwordRequired'
   }
 
@@ -423,7 +424,10 @@ const SmtpSettingsTab = ({ dictionary, locale, canUpdate, canTest }) => {
             </div>
           </section>
 
-          <section className='rounded-lg border border-divider p-4 sm:p-5' style={{ backgroundColor: 'var(--color-actionHover)' }}>
+          <section
+            className='rounded-lg border border-divider p-4 sm:p-5'
+            style={{ backgroundColor: 'var(--color-actionHover)' }}
+          >
             <Typography variant='subtitle1' className='mb-4 font-semibold'>
               {dictionary.sections.testing}
             </Typography>
@@ -482,7 +486,7 @@ const SmtpSettingsTab = ({ dictionary, locale, canUpdate, canTest }) => {
         </CardContent>
       </Card>
 
-      <FormModal size='2xl' open={Boolean(testError)} onClose={() => setTestError(null)}>
+      <FormModal size='xs' open={Boolean(testError)} onClose={() => setTestError(null)}>
         <Box className='flex flex-col gap-5 p-6' role='alert'>
           <div className='flex items-start justify-between gap-3'>
             <div>

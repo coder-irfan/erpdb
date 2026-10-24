@@ -4,7 +4,14 @@ import { STATUS_GROUPS, WORK_ATTENDANCE_STATUS_VALUES } from '@/data/systemStatu
 import { getActiveStaffContract } from '@/libs/hrmContractAccess'
 import { prisma } from '@/libs/prisma'
 import { syncProjectActualHours } from '@/libs/hrmTimesheets'
-import { calculateLeaveWorkingDays, getKabulToday, getLeaveWorkingDateKeys, leaveDateToString, parseLeaveDate } from '@/utils/leaveDates'
+import {
+  calculateLeaveWorkingDays,
+  getKabulToday,
+  getLeaveWorkingDateKeys,
+  leaveDateToString,
+  parseLeaveDate
+} from '@/utils/leaveDates'
+import { expandHolidayDateKeys } from '@/utils/payrollCalendar'
 
 export { calculateLeaveDays, calculateLeaveWorkingDays, parseLeaveDate } from '@/utils/leaveDates'
 
@@ -29,11 +36,7 @@ const getMonthKeys = (startDate, endDate) => {
 }
 
 export const getLeavePayrollLock = async (transaction, { staffId, ranges }) => {
-  const monthKeys = [
-    ...new Set(
-      ranges.flatMap(({ startDate, endDate }) => getMonthKeys(startDate, endDate))
-    )
-  ]
+  const monthKeys = [...new Set(ranges.flatMap(({ startDate, endDate }) => getMonthKeys(startDate, endDate)))]
 
   if (monthKeys.length === 0) return null
 
@@ -143,7 +146,12 @@ export const expirePendingLeaves = async (client, { today = getKabulToday() } = 
       data: pendingLeaves.map(leave => ({
         action: 'LEAVE_EXPIRED',
         module: 'HRM',
-        details: { leaveId: leave.id, staffId: leave.staff_id, endDate: leaveDateToString(leave.end_date), automatic: true }
+        details: {
+          leaveId: leave.id,
+          staffId: leave.staff_id,
+          endDate: leaveDateToString(leave.end_date),
+          automatic: true
+        }
       }))
     })
   }
@@ -153,11 +161,13 @@ export const expirePendingLeaves = async (client, { today = getKabulToday() } = 
 
 export const createLeaveAttendance = async (transaction, leave) => {
   const holidays = await transaction.companyholiday.findMany({
-    where: { is_active: true, date: { gte: leave.start_date, lte: leave.end_date } },
-    select: { date: true }
+    where: { is_active: true, date: { lte: leave.end_date }, end_date: { gte: leave.start_date } },
+    select: { date: true, end_date: true }
   })
 
-  const dates = getLeaveWorkingDateKeys(leave.start_date, leave.end_date, holidays.map(item => item.date)).map(
+  const holidayDates = expandHolidayDateKeys(holidays, leave.start_date, leave.end_date)
+
+  const dates = getLeaveWorkingDateKeys(leave.start_date, leave.end_date, holidayDates).map(
     date => new Date(`${date}T00:00:00.000Z`)
   )
 
@@ -273,7 +283,6 @@ export const createLeaveAttendance = async (transaction, leave) => {
         }
       })
     }
-
   }
 
   await syncProjectActualHours(transaction, affectedProjectIds)
@@ -365,11 +374,11 @@ export const hasOverlappingLeave = async (
 
 export const getHolidayDateKeys = async (client, startDate, endDate) => {
   const holidays = await client.companyholiday.findMany({
-    where: { is_active: true, date: { gte: startDate, lte: endDate } },
-    select: { date: true }
+    where: { is_active: true, date: { lte: endDate }, end_date: { gte: startDate } },
+    select: { date: true, end_date: true }
   })
 
-  return holidays.map(item => leaveDateToString(item.date))
+  return expandHolidayDateKeys(holidays, startDate, endDate)
 }
 
 export const getLeaveBalance = async (
@@ -419,9 +428,7 @@ export const getLeaveBalance = async (
     const clippedEnd = leave.end_date > yearEnd ? yearEnd : leave.end_date
 
     const days =
-      leave.duration_type === 'HALF_DAY'
-        ? 0.5
-        : calculateLeaveWorkingDays(clippedStart, clippedEnd, holidays)
+      leave.duration_type === 'HALF_DAY' ? 0.5 : calculateLeaveWorkingDays(clippedStart, clippedEnd, holidays)
 
     if (leave.status.value === 'APPROVED') taken += days
     else pending += days

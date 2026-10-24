@@ -7,18 +7,34 @@ import { cookies, headers } from 'next/headers'
 import bcrypt from 'bcrypt'
 import { safeParse } from 'valibot'
 
+import { isAccessDeactivated } from '@/libs/authDeactivation'
 import { prisma } from '@/libs/prisma'
+import {
+  createMfaLoginChallenge,
+  getMfaLoginChallengeCookieOptions,
+  hashMfaLoginChallenge,
+  MFA_LOGIN_CHALLENGE_COOKIE,
+  MFA_LOGIN_CHALLENGE_MAX_ATTEMPTS,
+  MFA_LOGIN_CHALLENGE_PREFIX,
+  MFA_LOGIN_CHALLENGE_TTL_SECONDS,
+  readMfaLoginChallenge,
+  refreshMfaLoginChallenge
+} from '@/libs/security/mfaLoginChallenge'
 import { sendPasswordResetEmail } from '@/libs/mailer'
 import { REMEMBERED_SESSION_MAX_AGE, STANDARD_SESSION_MAX_AGE } from '@/libs/auth'
+import { getPasswordPolicyError } from '@/libs/security/passwordPolicy'
 import { i18n } from '@/configs/i18n'
 import { getDictionary } from '@/utils/getDictionary'
 import {
   createForgotPasswordSchema,
   createLoginSchema,
+  createMfaLoginSchema,
   createResetPasswordSchema
 } from '@/utils/validation/authSchemas'
 
 const PASSWORD_RESET_EXPIRATION_MS = 60 * 60 * 1000
+
+const passwordPolicyMessage = (translations, code) => translations.validation[code === 'PASSWORD_BREACHED' ? 'passwordBreached' : code === 'PASSWORD_TOO_COMMON' ? 'passwordTooCommon' : 'passwordMinLength']
 
 const getFormValues = (formData, fields) =>
   Object.fromEntries(fields.map(field => [field, formData?.get ? formData.get(field) : formData?.[field]]))
@@ -143,6 +159,8 @@ const signIn = async (provider, options) => {
     body: new URLSearchParams({
       email: options.email,
       password: options.password,
+      mfaCode: options.mfaCode || '',
+      loginChallenge: options.loginChallenge || '',
       rememberMe: String(options.rememberMe === true),
       csrfToken,
       callbackUrl: options.callbackUrl || applicationUrl,
@@ -176,6 +194,52 @@ const signIn = async (provider, options) => {
   return { ok: true, error: null }
 }
 
+const getRequestUserAgent = async () => {
+  try {
+    return (await headers()).get('user-agent')?.slice(0, 2_000) || ''
+  } catch {
+    return ''
+  }
+}
+
+const clearMfaLoginChallenge = async () => {
+  const cookieStore = await cookies()
+
+  cookieStore.set(MFA_LOGIN_CHALLENGE_COOKIE, '', getMfaLoginChallengeCookieOptions({ maxAge: 0 }))
+}
+
+const persistLoginChallenge = async ({ userId, token, expiresAt, flow }) => {
+  const identifier = `${MFA_LOGIN_CHALLENGE_PREFIX}${userId}:${flow}`
+
+  await prisma.$transaction([
+    prisma.verificationToken.deleteMany({ where: { identifier: { startsWith: `${MFA_LOGIN_CHALLENGE_PREFIX}${userId}:` } } }),
+    prisma.verificationToken.create({
+      data: { identifier, token: hashMfaLoginChallenge(token), expires: expiresAt }
+    })
+  ])
+}
+
+const createDirectLoginChallenge = () => {
+  const token = randomBytes(32).toString('base64url')
+
+  return {
+    token,
+    expiresAt: new Date(Date.now() + MFA_LOGIN_CHALLENGE_TTL_SECONDS * 1000)
+  }
+}
+
+const getLoginUser = email =>
+  prisma.user.findUnique({
+    where: { email },
+    select: {
+      id: true,
+      password_hash: true,
+      account_status: true,
+      staff: { select: { status: true } },
+      profile_security: { select: { mfa_enabled: true } }
+    }
+  })
+
 export const loginAction = async formData => {
   const { translations } = await getLocalizedAuth(formData)
   const values = getFormValues(formData, ['email', 'password', 'rememberMe'])
@@ -189,18 +253,102 @@ export const loginAction = async formData => {
   }
 
   try {
+    await clearMfaLoginChallenge()
+    const user = await getLoginUser(validation.output.email)
+
+    if (!user?.password_hash || isAccessDeactivated(user) || !(await bcrypt.compare(validation.output.password, user.password_hash))) {
+      return { success: false, message: translations.messages.invalidCredentials }
+    }
+
+    const requiresMfa = user.profile_security?.mfa_enabled === true
+
+    if (requiresMfa) {
+      const userAgent = await getRequestUserAgent()
+
+      const challenge = createMfaLoginChallenge({
+        userId: user.id,
+        rememberMe: validation.output.rememberMe,
+        userAgent
+      })
+
+      await persistLoginChallenge({ userId: user.id, token: challenge.token, expiresAt: challenge.expiresAt, flow: 'MFA' })
+      const cookieStore = await cookies()
+
+      cookieStore.set(MFA_LOGIN_CHALLENGE_COOKIE, challenge.cookieValue, getMfaLoginChallengeCookieOptions())
+
+      return { success: false, code: 'MFA_REQUIRED', message: translations.messages.mfaRequired }
+    }
+
+    const challenge = createDirectLoginChallenge()
+
+    await persistLoginChallenge({ userId: user.id, token: challenge.token, expiresAt: challenge.expiresAt, flow: 'DIRECT' })
+
     const result = await signIn('credentials', {
-      email: validation.output.email,
-      password: validation.output.password,
+      loginChallenge: challenge.token,
       rememberMe: validation.output.rememberMe,
       redirect: false
     })
 
-    if (!result.ok) {
-      return { success: false, message: translations.messages.invalidCredentials }
-    }
+    if (!result.ok) return { success: false, message: translations.messages.invalidCredentials }
 
     return { success: true, message: translations.messages.signInSuccess }
+  } catch {
+    return { success: false, message: translations.messages.signInUnavailable }
+  }
+}
+
+export const verifyMfaLoginAction = async formData => {
+  const { translations } = await getLocalizedAuth(formData)
+  const values = getFormValues(formData, ['code'])
+  const validation = safeParse(createMfaLoginSchema(translations.validation), values)
+
+  if (!validation.success) {
+    return { success: false, code: 'VALIDATION_ERROR', message: getValidationMessage(validation, translations.validation.mfaCodeInvalid) }
+  }
+
+  try {
+    const cookieStore = await cookies()
+    const userAgent = await getRequestUserAgent()
+
+    const challenge = readMfaLoginChallenge({
+      cookieValue: cookieStore.get(MFA_LOGIN_CHALLENGE_COOKIE)?.value,
+      userAgent
+    })
+
+    if (!challenge || challenge.attempts >= MFA_LOGIN_CHALLENGE_MAX_ATTEMPTS) {
+      await clearMfaLoginChallenge()
+
+      return { success: false, code: 'MFA_CHALLENGE_EXPIRED', message: translations.messages.mfaChallengeExpired }
+    }
+
+    const result = await signIn('credentials', {
+      loginChallenge: challenge.token,
+      mfaCode: validation.output.code,
+      rememberMe: challenge.rememberMe,
+      redirect: false
+    })
+
+    if (result.ok) {
+      await clearMfaLoginChallenge()
+
+      return { success: true, message: translations.messages.signInSuccess }
+    }
+
+    const attempts = challenge.attempts + 1
+
+    if (attempts >= MFA_LOGIN_CHALLENGE_MAX_ATTEMPTS) {
+      await clearMfaLoginChallenge()
+
+      return { success: false, code: 'MFA_ATTEMPTS_EXCEEDED', message: translations.messages.mfaAttemptsExceeded }
+    }
+
+    cookieStore.set(
+      MFA_LOGIN_CHALLENGE_COOKIE,
+      refreshMfaLoginChallenge({ challenge, userAgent, attempts }),
+      getMfaLoginChallengeCookieOptions({ maxAge: Math.max(1, Math.floor((challenge.expiresAt - Date.now()) / 1000)) })
+    )
+
+    return { success: false, code: 'INVALID_MFA_CODE', message: translations.messages.mfaInvalidCode }
   } catch {
     return { success: false, message: translations.messages.signInUnavailable }
   }
@@ -273,6 +421,12 @@ export const resetPasswordAction = async formData => {
   }
 
   const { token, password } = validation.output
+  const passwordPolicyError = await getPasswordPolicyError(password)
+
+  if (passwordPolicyError) {
+    return { success: false, message: passwordPolicyMessage(translations.validation, passwordPolicyError) }
+  }
+
   const now = new Date()
 
   try {
@@ -288,7 +442,7 @@ export const resetPasswordAction = async formData => {
       return { success: false, message: translations.messages.invalidResetToken }
     }
 
-    const passwordHash = await bcrypt.hash(password, 10)
+    const passwordHash = await bcrypt.hash(password, 12)
 
     const passwordWasReset = await prisma.$transaction(async transaction => {
       const consumedToken = await transaction.verificationToken.deleteMany({
@@ -310,7 +464,7 @@ export const resetPasswordAction = async formData => {
 
       await transaction.user.update({
         where: { id: user.id },
-        data: { password_hash: passwordHash }
+        data: { password_hash: passwordHash, session_version: { increment: 1 } }
       })
 
       await transaction.verificationToken.deleteMany({

@@ -26,7 +26,7 @@ const colors = {
   PENDING_APPROVAL: 'warning',
   EXPIRED: 'error',
   TERMINATED: 'error',
-  CANCELLED: 'secondary'
+  CANCELLED: 'error'
 }
 
 const domainHref = domain => (/^https?:\/\//i.test(domain) ? domain : `https://${domain}`)
@@ -106,11 +106,11 @@ const WebsiteContractsTable = ({
         canUpdate && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => onEdit(contract) },
         canDelete &&
           contract.can_delete && {
-          label: dictionary.actions.delete,
-          icon: 'tabler-trash',
-          color: 'error',
-          onClick: () => onDelete(contract)
-        }
+            label: dictionary.actions.delete,
+            icon: 'tabler-trash',
+            color: 'error',
+            onClick: () => onDelete(contract)
+          }
       ]}
       statusOptions={statusOptions(contract)}
       currentStatus={contract.status_id}
@@ -146,14 +146,29 @@ const WebsiteContractsTable = ({
         )}
         renderMobileActions={actions}
         mobileMetadata={[
-          { id: 'client', label: w.client || 'Client', render: row => row.client?.company_name || dictionary.common.notAvailable },
+          {
+            id: 'client',
+            label: w.client || 'Client',
+            render: row => row.client?.company_name || dictionary.common.notAvailable
+          },
           {
             id: 'term',
             label: w.term || 'Term',
-            render: row => <TableDateRange start={formatDisplayDate(row.start_date, locale)} end={formatDisplayDate(row.end_date, locale)} />
+            render: row => (
+              <TableDateRange
+                start={formatDisplayDate(row.start_date, locale)}
+                end={formatDisplayDate(row.end_date, locale)}
+              />
+            )
           },
           ...(variant === 'website'
-            ? [{ id: 'domain', label: w.domain || 'Domain', render: row => parseMetadata(row.service_metadata).domain || '—' }]
+            ? [
+                {
+                  id: 'domain',
+                  label: w.domain || 'Domain',
+                  render: row => parseMetadata(row.service_metadata).domain || '—'
+                }
+              ]
             : [])
         ]}
         emptyState={{
@@ -208,8 +223,12 @@ const WebsiteContractsTable = ({
                             <i className='tabler-file-certificate text-xl' />
                           </span>
                           <div className='min-is-0'>
-                            <Typography color='primary' className='truncate font-bold'>{contract.contract_number}</Typography>
-                            <Typography variant='caption' color='text.secondary' className='block truncate'>{contract.title}</Typography>
+                            <Typography color='primary' className='truncate font-bold'>
+                              {contract.contract_number}
+                            </Typography>
+                            <Typography variant='caption' color='text.secondary' className='block truncate'>
+                              {contract.title}
+                            </Typography>
                           </div>
                         </div>
                       </td>
@@ -231,7 +250,9 @@ const WebsiteContractsTable = ({
                             : '—'}
                           {metadata.technologies.length > 3 && (
                             <Tooltip title={metadata.technologies.slice(3).join(', ')}>
-                              <span className='flex size-7 items-center justify-center rounded bg-primaryLighter text-xs font-semibold text-primary'>+{metadata.technologies.length - 3}</span>
+                              <span className='flex size-7 items-center justify-center rounded bg-primaryLighter text-xs font-semibold text-primary'>
+                                +{metadata.technologies.length - 3}
+                              </span>
                             </Tooltip>
                           )}
                         </div>

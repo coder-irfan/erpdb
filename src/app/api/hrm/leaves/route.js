@@ -23,6 +23,7 @@ import { prisma } from '@/libs/prisma'
 import { createLeaveSchema } from '@/schemas/hrm/leaves'
 import { getDictionary } from '@/utils/getDictionary'
 import { getKabulToday } from '@/utils/leaveDates'
+import { expandHolidayDateKeys } from '@/utils/payrollCalendar'
 import { hasAnyPermission, hasSuperAdminRole } from '@/utils/rbac'
 
 const PAGE_SIZE = 10
@@ -51,11 +52,18 @@ export async function GET(request) {
   const locale = localeFrom(params.get('locale'))
   const context = await getContext(locale, LEAVE_READ_PERMISSIONS)
 
-  if (!context.authorization.authorized) return responseError(context.dictionary.messages.unauthenticated, 401, 'UNAUTHENTICATED')
-  if (!context.canManage && !context.staff) return responseError(context.dictionary.messages.staffProfileRequired, 403, 'STAFF_PROFILE_REQUIRED')
+  if (!context.authorization.authorized)
+    return responseError(context.dictionary.messages.unauthenticated, 401, 'UNAUTHENTICATED')
+  if (!context.canManage && !context.staff)
+    return responseError(context.dictionary.messages.staffProfileRequired, 403, 'STAFF_PROFILE_REQUIRED')
 
   const page = Math.max(1, Number.parseInt(params.get('page') || '1', 10) || 1)
-  const limit = Math.min(MAX_PAGE_SIZE, Math.max(1, Number.parseInt(params.get('limit') || String(PAGE_SIZE), 10) || PAGE_SIZE))
+
+  const limit = Math.min(
+    MAX_PAGE_SIZE,
+    Math.max(1, Number.parseInt(params.get('limit') || String(PAGE_SIZE), 10) || PAGE_SIZE)
+  )
+
   const staffId = context.canManage ? params.get('staff_id') || '' : context.staff.id
   const search = params.get('search')?.trim() || ''
   const searchTokens = search.split(/\s+/).filter(Boolean)
@@ -112,25 +120,60 @@ export async function GET(request) {
           take: limit
         }),
         prisma.hrmstaffleave.count({ where }),
-        prisma.option.findMany({ where: { category: 'LEAVE_STATUS', is_active: true }, select: { id: true, label: true, value: true }, orderBy: { sort_order: 'asc' } }),
-        prisma.option.findMany({ where: { category: 'LEAVE_TYPE', is_active: true }, select: { id: true, label: true, value: true, leave_behavior: true }, orderBy: { sort_order: 'asc' } }),
+        prisma.option.findMany({
+          where: { category: 'LEAVE_STATUS', is_active: true },
+          select: { id: true, label: true, value: true },
+          orderBy: { sort_order: 'asc' }
+        }),
+        prisma.option.findMany({
+          where: { category: 'LEAVE_TYPE', is_active: true },
+          select: { id: true, label: true, value: true, leave_behavior: true },
+          orderBy: { sort_order: 'asc' }
+        }),
         prisma.hrmstaff.findMany({
           where: context.canManage ? { status: 'ACTIVE' } : { id: context.staff.id },
           select: { id: true, first_name: true, last_name: true, position: true },
           orderBy: [{ first_name: 'asc' }, { last_name: 'asc' }]
         }),
-        prisma.companyholiday.findMany({ where: { is_active: true }, select: { date: true }, orderBy: { date: 'asc' } }),
-        prisma.hrmstaffleave.count({ where: { ...scopeWhere, status: { is: { value: 'PENDING', category: 'LEAVE_STATUS' } } } }),
-        prisma.hrmstaffleave.findMany({ where: { ...scopeWhere, status: { is: { value: 'APPROVED', category: 'LEAVE_STATUS' } }, start_date: { lte: todayDate }, end_date: { gte: todayDate } }, distinct: ['staff_id'], select: { staff_id: true } }),
-        prisma.hrmstaffleave.findMany({ where: { ...scopeWhere, status: { is: { value: 'APPROVED', category: 'LEAVE_STATUS' } }, start_date: { lte: monthEnd }, end_date: { gte: monthStart } }, select: { start_date: true, end_date: true, total_days: true, duration_type: true } })
+        prisma.companyholiday.findMany({
+          where: { is_active: true },
+          select: { date: true, end_date: true },
+          orderBy: { date: 'asc' }
+        }),
+        prisma.hrmstaffleave.count({
+          where: { ...scopeWhere, status: { is: { value: 'PENDING', category: 'LEAVE_STATUS' } } }
+        }),
+        prisma.hrmstaffleave.findMany({
+          where: {
+            ...scopeWhere,
+            status: { is: { value: 'APPROVED', category: 'LEAVE_STATUS' } },
+            start_date: { lte: todayDate },
+            end_date: { gte: todayDate }
+          },
+          distinct: ['staff_id'],
+          select: { staff_id: true }
+        }),
+        prisma.hrmstaffleave.findMany({
+          where: {
+            ...scopeWhere,
+            status: { is: { value: 'APPROVED', category: 'LEAVE_STATUS' } },
+            start_date: { lte: monthEnd },
+            end_date: { gte: monthStart }
+          },
+          select: { start_date: true, end_date: true, total_days: true, duration_type: true }
+        })
       ])
+
+    const holidayDates = expandHolidayDateKeys(holidays)
 
     const monthlyDays = approvedMonth.reduce((total, leave) => {
       const clippedStart = leave.start_date < monthStart ? monthStart : leave.start_date
       const clippedEnd = leave.end_date > monthEnd ? monthEnd : leave.end_date
-      const holidayDates = holidays.map(item => item.date.toISOString().slice(0, 10))
 
-      return total + (leave.duration_type === 'HALF_DAY' ? 0.5 : calculateLeaveWorkingDays(clippedStart, clippedEnd, holidayDates))
+      return (
+        total +
+        (leave.duration_type === 'HALF_DAY' ? 0.5 : calculateLeaveWorkingDays(clippedStart, clippedEnd, holidayDates))
+      )
     }, 0)
 
     return Response.json({
@@ -143,7 +186,7 @@ export async function GET(request) {
         options: {
           statuses,
           leaveTypes,
-          holidays: holidays.map(item => item.date.toISOString().slice(0, 10)),
+          holidays: holidayDates,
           staff: staffOptions.map(item => ({ ...item, full_name: `${item.first_name} ${item.last_name}`.trim() }))
         },
         summary: { pending: pendingCount, onLeaveToday: todayLeaves.length, monthlyDays },
@@ -170,8 +213,10 @@ export async function POST(request) {
   const locale = localeFrom(payload?.locale)
   const context = await getContext(locale, LEAVE_CREATE_PERMISSIONS)
 
-  if (!context.authorization.authorized) return responseError(context.dictionary.messages.unauthenticated, 401, 'UNAUTHENTICATED')
-  if (!context.canManage && !context.staff) return responseError(context.dictionary.messages.staffProfileRequired, 403, 'STAFF_PROFILE_REQUIRED')
+  if (!context.authorization.authorized)
+    return responseError(context.dictionary.messages.unauthenticated, 401, 'UNAUTHENTICATED')
+  if (!context.canManage && !context.staff)
+    return responseError(context.dictionary.messages.staffProfileRequired, 403, 'STAFF_PROFILE_REQUIRED')
 
   await expirePendingLeaves(prisma)
 
@@ -198,9 +243,7 @@ export async function POST(request) {
     const startDate = parseLeaveDate(validation.output.start_date)
 
     const endDate =
-      validation.output.duration_type === 'HALF_DAY'
-        ? startDate
-        : parseLeaveDate(validation.output.end_date)
+      validation.output.duration_type === 'HALF_DAY' ? startDate : parseLeaveDate(validation.output.end_date)
 
     if (endDate < parseLeaveDate(getKabulToday())) {
       return responseError(context.dictionary.leaveExpiry.pastDateBlocked, 409, 'PAST_LEAVE_REQUIRES_CORRECTION')
@@ -214,10 +257,24 @@ export async function POST(request) {
         },
         select: { id: true }
       }),
-      prisma.option.findFirst({ where: { id: validation.output.leave_type_id, category: 'LEAVE_TYPE', is_active: true }, select: { id: true, leave_behavior: true } }),
-      prisma.option.findFirst({ where: { category: 'LEAVE_STATUS', value: 'PENDING', is_active: true }, select: { id: true, value: true } }),
+      prisma.option.findFirst({
+        where: { id: validation.output.leave_type_id, category: 'LEAVE_TYPE', is_active: true },
+        select: { id: true, leave_behavior: true }
+      }),
+      prisma.option.findFirst({
+        where: { category: 'LEAVE_STATUS', value: 'PENDING', is_active: true },
+        select: { id: true, value: true }
+      }),
       context.canManage && payload?.status_id
-        ? prisma.option.findFirst({ where: { id: payload.status_id, category: 'LEAVE_STATUS', value: { in: ['PENDING', 'APPROVED'] }, is_active: true }, select: { id: true, value: true } })
+        ? prisma.option.findFirst({
+            where: {
+              id: payload.status_id,
+              category: 'LEAVE_STATUS',
+              value: { in: ['PENDING', 'APPROVED'] },
+              is_active: true
+            },
+            select: { id: true, value: true }
+          })
         : null
     ])
 
@@ -227,7 +284,8 @@ export async function POST(request) {
 
     if (!staff) return responseError(context.dictionary.messages.staffNotFound, 404, 'STAFF_NOT_FOUND')
     if (!leaveType) return responseError(context.dictionary.messages.leaveTypeNotFound, 404, 'LEAVE_TYPE_NOT_FOUND')
-    if (context.canManage && payload?.status_id && !selectedStatus) return responseError(context.dictionary.validation.statusInvalid, 400, 'INVALID_STATUS')
+    if (context.canManage && payload?.status_id && !selectedStatus)
+      return responseError(context.dictionary.validation.statusInvalid, 400, 'INVALID_STATUS')
     if (!status) return responseError(context.dictionary.messages.statusNotFound, 409, 'STATUS_NOT_CONFIGURED')
 
     if (isApproved && context.staff?.id === validation.output.staff_id) {
@@ -240,72 +298,84 @@ export async function POST(request) {
 
     if (totalDays < 0.5) return responseError(context.dictionary.validation.dateRangeInvalid, 400, 'INVALID_DATE_RANGE')
 
-    const created = await prisma.$transaction(async transaction => {
-      if (isApproved) {
-        await assertLeavePayrollUnlocked(transaction, {
+    const created = await prisma.$transaction(
+      async transaction => {
+        if (isApproved) {
+          await assertLeavePayrollUnlocked(transaction, {
+            staffId: validation.output.staff_id,
+            ranges: [{ startDate, endDate }]
+          })
+        }
+
+        const overlap = await hasOverlappingLeave(transaction, {
           staffId: validation.output.staff_id,
-          ranges: [{ startDate, endDate }]
+          startDate,
+          endDate,
+          durationType: validation.output.duration_type,
+          halfDayShift: validation.output.half_day_shift
         })
-      }
 
-      const overlap = await hasOverlappingLeave(transaction, {
-        staffId: validation.output.staff_id,
-        startDate,
-        endDate,
-        durationType: validation.output.duration_type,
-        halfDayShift: validation.output.half_day_shift
-      })
+        if (overlap) {
+          const error = new Error('OVERLAPPING_LEAVE')
 
-      if (overlap) {
-        const error = new Error('OVERLAPPING_LEAVE')
+          error.code = 'OVERLAPPING_LEAVE'
+          throw error
+        }
 
-        error.code = 'OVERLAPPING_LEAVE'
-        throw error
-      }
+        const entitlement = await validateLeaveEntitlement(transaction, {
+          staffId: validation.output.staff_id,
+          leaveTypeId: validation.output.leave_type_id,
+          startDate,
+          endDate,
+          durationType: validation.output.duration_type
+        })
 
-      const entitlement = await validateLeaveEntitlement(transaction, {
-        staffId: validation.output.staff_id,
-        leaveTypeId: validation.output.leave_type_id,
-        startDate,
-        endDate,
-        durationType: validation.output.duration_type
-      })
+        if (!entitlement.valid) {
+          const error = new Error(entitlement.code)
 
-      if (!entitlement.valid) {
-        const error = new Error(entitlement.code)
+          error.code = entitlement.code
+          error.entitlement = entitlement
+          throw error
+        }
 
-        error.code = entitlement.code
-        error.entitlement = entitlement
-        throw error
-      }
+        const leave = await transaction.hrmstaffleave.create({
+          data: {
+            staff_id: validation.output.staff_id,
+            leave_type_id: validation.output.leave_type_id,
+            status_id: status.id,
+            start_date: startDate,
+            end_date: endDate,
+            total_days: new Prisma.Decimal(totalDays),
+            duration_type: validation.output.duration_type,
+            half_day_shift: validation.output.duration_type === 'HALF_DAY' ? validation.output.half_day_shift : null,
+            is_paid: isPaid,
+            reason: validation.output.reason || null,
+            approved_by_id: isApproved ? context.staff?.id || null : null,
+            approved_by_user_id: isApproved ? context.authorization.session.user.id : null
+          },
+          select: leaveSelect
+        })
 
-      const leave = await transaction.hrmstaffleave.create({
-        data: {
-          staff_id: validation.output.staff_id,
-          leave_type_id: validation.output.leave_type_id,
-          status_id: status.id,
-          start_date: startDate,
-          end_date: endDate,
-          total_days: new Prisma.Decimal(totalDays),
-          duration_type: validation.output.duration_type,
-          half_day_shift:
-            validation.output.duration_type === 'HALF_DAY' ? validation.output.half_day_shift : null,
-          is_paid: isPaid,
-          reason: validation.output.reason || null,
-          approved_by_id: isApproved ? context.staff?.id || null : null,
-          approved_by_user_id: isApproved ? context.authorization.session.user.id : null
-        },
-        select: leaveSelect
-      })
+        if (isApproved) await createLeaveAttendance(transaction, leave)
 
-      if (isApproved) await createLeaveAttendance(transaction, leave)
+        await transaction.auditlog.create({
+          data: {
+            user_id: context.authorization.session.user.id,
+            action: 'LEAVE_CREATED',
+            module: 'HRM',
+            details: { leaveId: leave.id, staffId: leave.staff_id, totalDays }
+          }
+        })
 
-      await transaction.auditlog.create({ data: { user_id: context.authorization.session.user.id, action: 'LEAVE_CREATED', module: 'HRM', details: { leaveId: leave.id, staffId: leave.staff_id, totalDays } } })
+        return leave
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }
+    )
 
-      return leave
-    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
-
-    return Response.json({ success: true, data: normalizeLeave(created), message: context.dictionary.messages.created }, { status: 201 })
+    return Response.json(
+      { success: true, data: normalizeLeave(created), message: context.dictionary.messages.created },
+      { status: 201 }
+    )
   } catch (error) {
     console.error('Leave Creation Error:', error)
 
@@ -314,7 +384,11 @@ export async function POST(request) {
     }
 
     if (error?.code === 'LEAVE_BALANCE_EXCEEDED') {
-      return responseError(`Requested leave exceeds the remaining yearly balance (${error.entitlement.balance.remaining} days).`, 409, 'LEAVE_BALANCE_EXCEEDED')
+      return responseError(
+        `Requested leave exceeds the remaining yearly balance (${error.entitlement.balance.remaining} days).`,
+        409,
+        'LEAVE_BALANCE_EXCEEDED'
+      )
     }
 
     if (error?.code === 'ACTIVE_CONTRACT_REQUIRED') {
@@ -325,7 +399,8 @@ export async function POST(request) {
       return responseError(error.message, 409, error.code)
     }
 
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003') return responseError(context.dictionary.messages.invalidRelations, 409, 'INVALID_RELATIONS')
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003')
+      return responseError(context.dictionary.messages.invalidRelations, 409, 'INVALID_RELATIONS')
 
     return responseError(context.dictionary.messages.operationFailed, 500, 'LEAVE_CREATE_FAILED')
   }

@@ -58,6 +58,7 @@ export const inventorySelect = {
   amount_base: true,
   currency: true,
   exchange_rate: true,
+  _count: { select: { movements: true } },
   category: { select: optionSelect },
   status: { select: optionSelect }
 }
@@ -118,6 +119,8 @@ export const normalizeInventoryItem = item =>
         ? toFiniteNumber(item.unit_price)
         : convertAfnToUsd(item.unit_price, item.exchange_rate)) * item.quantity_in_stock
     ),
+    has_movement_history: Boolean(item._count?.movements),
+    can_delete: !item._count?.movements,
     stock_state: getStockState(item),
     created_at: iso(item.created_at),
     updated_at: iso(item.updated_at)
@@ -180,46 +183,45 @@ export const getInventoryBalances = async (client, inventoryIds, asOf = null) =>
   return balances
 }
 
-export const ensureInventoryLedgerBaseline = async () => {
-  const legacyItems = await prisma.inventory.findMany({
-    where: { quantity_in_stock: { gt: 0 }, movements: { none: {} } },
-    select: { id: true, quantity_in_stock: true, created_at: true },
-    take: 5000
-  })
+export const ensureInventoryLedgerBaseline = async client => {
+  const run = async transaction => {
+    const legacyItems = await transaction.inventory.findMany({
+      where: { quantity_in_stock: { gt: 0 }, movements: { none: {} } },
+      select: { id: true, quantity_in_stock: true, created_at: true },
+      take: 5000
+    })
 
-  if (!legacyItems.length) return 0
+    let created = 0
 
-  return prisma.$transaction(
-    async transaction => {
-      let created = 0
+    for (const item of legacyItems) {
+      const movementCount = await transaction.inventorymovement.count({
+        where: { inventory_id: item.id }
+      })
 
-      for (const item of legacyItems) {
-        const movementCount = await transaction.inventorymovement.count({
-          where: { inventory_id: item.id }
-        })
+      if (movementCount > 0) continue
 
-        if (movementCount > 0) continue
+      await transaction.inventorymovement.create({
+        data: {
+          inventory_id: item.id,
+          movement_type: 'OPENING_BALANCE',
+          direction: 'IN',
+          quantity: item.quantity_in_stock,
+          quantity_before: 0,
+          quantity_after: item.quantity_in_stock,
+          occurred_at: item.created_at,
+          reference_id: `legacy-${item.id}`,
+          notes: 'Opening balance migrated from the legacy stock quantity.'
+        }
+      })
+      created += 1
+    }
 
-        await transaction.inventorymovement.create({
-          data: {
-            inventory_id: item.id,
-            movement_type: 'OPENING_BALANCE',
-            direction: 'IN',
-            quantity: item.quantity_in_stock,
-            quantity_before: 0,
-            quantity_after: item.quantity_in_stock,
-            occurred_at: item.created_at,
-            reference_id: `legacy-${item.id}`,
-            notes: 'Opening balance migrated from the legacy stock quantity.'
-          }
-        })
-        created += 1
-      }
+    return created
+  }
 
-      return created
-    },
-    { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }
-  )
+  if (client) return run(client)
+
+  return prisma.$transaction(run, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
 }
 
 export const recordInventoryMovement = async (
@@ -415,13 +417,22 @@ export const createInventoryExpenseAllocation = async (
   transaction,
   { item, movement, expenseTypeId, createdByUserId }
 ) => {
-  const eligibleReasons = new Set(['CLIENT_PROJECT', 'INTERNAL_OFFICE_USE', 'DAMAGED_LOST_WRITTEN_OFF'])
+  const stockCountReasons = new Set(['PHYSICAL_AUDIT_DISCREPANCY', 'DAMAGED', 'LOST'])
+  const isStockCount = movement.movement_type === STOCK_COUNT_MOVEMENT_TYPE
+
+  const eligibleReasons = new Set([
+    'CLIENT_PROJECT',
+    'INTERNAL_OFFICE_USE',
+    'DAMAGED_LOST_WRITTEN_OFF',
+    ...stockCountReasons
+  ])
 
   if (
     movement.direction !== 'OUT' ||
     !eligibleReasons.has(movement.reason) ||
     !expenseTypeId ||
-    (movement.reason === 'CLIENT_PROJECT' && !movement.project_id)
+    (movement.reason === 'CLIENT_PROJECT' && !movement.project_id) ||
+    (isStockCount && !stockCountReasons.has(movement.reason))
   ) {
     throw new Error('INVALID_INVENTORY_EXPENSE_ALLOCATION')
   }
@@ -466,7 +477,7 @@ export const createInventoryExpenseAllocation = async (
   })
 
   await postBalancedJournal(transaction, {
-    sourceType: 'INVENTORY_ALLOCATION',
+    sourceType: isStockCount ? 'INVENTORY_STOCK_COUNT_SHORTAGE' : 'INVENTORY_ALLOCATION',
     sourceId: movement.id,
     currency: item.currency,
     exchangeRate: item.exchange_rate,
@@ -474,13 +485,52 @@ export const createInventoryExpenseAllocation = async (
     description,
     postedByUserId: createdByUserId,
     lines: [
-      { expenseId: expense.id, accountCode: movement.project_id ? 'EXPENSE-PROJECT' : 'EXPENSE-OVERHEAD', debitAmount: subtotal, debitBase: amountBase, description },
+      {
+        expenseId: expense.id,
+        accountCode: isStockCount
+          ? 'EXPENSE-INVENTORY-SHRINKAGE'
+          : movement.project_id
+            ? 'EXPENSE-PROJECT'
+            : 'EXPENSE-OVERHEAD',
+        debitAmount: subtotal,
+        debitBase: amountBase,
+        description
+      },
       { accountCode: 'INVENTORY-ASSET', creditAmount: subtotal, creditBase: amountBase, description: `Inventory issued: ${item.sku_code} (${movement.id})` }
     ]
   })
 
 
   return expense
+}
+
+export const postInventoryStockCountSurplusJournal = async (transaction, { item, movement, createdByUserId }) => {
+  if (
+    movement.movement_type !== STOCK_COUNT_MOVEMENT_TYPE ||
+    movement.direction !== 'IN' ||
+    !INVENTORY_STOCK_COUNT_REASONS.includes(movement.reason)
+  ) {
+    throw new Error('INVALID_INVENTORY_STOCK_COUNT_SURPLUS')
+  }
+
+  const quantity = new Prisma.Decimal(movement.quantity)
+  const amount = new Prisma.Decimal(item.unit_price).mul(quantity).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP)
+  const amountBase = new Prisma.Decimal(item.amount_base).mul(quantity).toDecimalPlaces(2, Prisma.Decimal.ROUND_HALF_UP)
+  const description = `Inventory stock-count surplus for ${item.sku_code} (${item.name}) — ${movement.reason}.`
+
+  return postBalancedJournal(transaction, {
+    sourceType: 'INVENTORY_STOCK_COUNT_SURPLUS',
+    sourceId: movement.id,
+    currency: item.currency,
+    exchangeRate: item.exchange_rate,
+    entryDate: movement.occurred_at,
+    description,
+    postedByUserId: createdByUserId,
+    lines: [
+      { accountCode: 'INVENTORY-ASSET', debitAmount: amount, debitBase: amountBase, description },
+      { accountCode: 'INCOME-INVENTORY-GAIN', creditAmount: amount, creditBase: amountBase, description }
+    ]
+  })
 }
 
 export const inventoryPayload = (payload, setup) => ({
@@ -543,6 +593,16 @@ export const prepareInventoryData = async (values, messages, options, current = 
 
   if (current && quantity !== current.quantity_in_stock) {
     return { success: false, error: messages.stockLocked || messages.quantityInvalid }
+  }
+
+  const valuationChanged =
+    current &&
+    (current.currency !== values.currency ||
+      toFiniteNumber(current.unit_price) !== unitPrice ||
+      toFiniteNumber(current.exchange_rate) !== exchangeRate)
+
+  if (current?.has_movement_history && valuationChanged) {
+    return { success: false, error: messages.valuationLocked || messages.stockLocked || messages.priceInvalid }
   }
 
   const effectiveQuantity = current ? current.quantity_in_stock : 0

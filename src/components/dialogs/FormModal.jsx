@@ -3,6 +3,7 @@
 import Dialog from '@mui/material/Dialog'
 
 const MODAL_WIDTHS = {
+  xs: 444,
   '2xl': 672,
   '3xl': 768,
   '4xl': 896

@@ -2,7 +2,12 @@ import sanitizeHtml from 'sanitize-html'
 import { safeParse } from 'valibot'
 
 import { authorizeAction } from '@/libs/actionAuthorization'
-import { CRM_VISITOR_DELETE_PERMISSIONS, CRM_VISITOR_UPDATE_PERMISSIONS, normalizeVisitor, visitorInclude } from '@/libs/crmVisitors'
+import {
+  CRM_VISITOR_DELETE_PERMISSIONS,
+  CRM_VISITOR_UPDATE_PERMISSIONS,
+  normalizeVisitor,
+  visitorInclude
+} from '@/libs/crmVisitors'
 import { prisma } from '@/libs/prisma'
 import { createVisitorSchema } from '@/schemas/crm/visitors'
 import { getDictionary } from '@/utils/getDictionary'
@@ -21,19 +26,38 @@ const getContext = async (request, permissions) => {
 export async function PUT(request, context) {
   const { authorization, dictionary } = await getContext(request, CRM_VISITOR_UPDATE_PERMISSIONS)
 
-  if (!authorization.authorized) return errorResponse(authorization.code === 'FORBIDDEN' ? dictionary.messages.forbidden : dictionary.messages.unauthenticated, authorization.code === 'FORBIDDEN' ? 403 : 401, authorization.code)
+  if (!authorization.authorized)
+    return errorResponse(
+      authorization.code === 'FORBIDDEN' ? dictionary.messages.forbidden : dictionary.messages.unauthenticated,
+      authorization.code === 'FORBIDDEN' ? 403 : 401,
+      authorization.code
+    )
 
   try {
     const { id } = await context.params
     const payload = await request.json()
     const parsed = safeParse(createVisitorSchema(dictionary.validation), payload)
 
-    if (!parsed.success) return errorResponse(parsed.issues[0]?.message || dictionary.validation.invalid, 400, 'VALIDATION_ERROR')
+    if (!parsed.success)
+      return errorResponse(parsed.issues[0]?.message || dictionary.validation.invalid, 400, 'VALIDATION_ERROR')
 
     const values = parsed.output
 
     const [visitor, host] = await Promise.all([
-      prisma.crmvisitor.findUnique({ where: { id }, select: { id: true, converted_lead_id: true } }),
+      prisma.crmvisitor.findUnique({
+        where: { id },
+        select: {
+          id: true,
+          converted_lead_id: true,
+          full_name: true,
+          phone: true,
+          email: true,
+          company_name: true,
+          purpose: true,
+          host_staff_id: true,
+          notes: true
+        }
+      }),
       prisma.hrmstaff.findFirst({ where: { id: values.host_staff_id, status: 'ACTIVE' }, select: { id: true } })
     ])
 
@@ -42,17 +66,48 @@ export async function PUT(request, context) {
     if (!host) return errorResponse(dictionary.messages.invalidHost, 400, 'INVALID_HOST')
 
     const updated = await prisma.$transaction(async transaction => {
-      const record = await transaction.crmvisitor.update({ where: { id }, data: {
-        full_name: cleanText(values.full_name),
-        phone: cleanText(values.phone),
-        email: values.email.toLowerCase() || null,
-        company_name: cleanText(values.company_name) || null,
-        purpose: cleanText(values.purpose),
-        host_staff_id: values.host_staff_id,
-        notes: cleanText(values.notes) || null
-      }, include: visitorInclude })
+      const record = await transaction.crmvisitor.update({
+        where: { id },
+        data: {
+          full_name: cleanText(values.full_name),
+          phone: cleanText(values.phone),
+          email: values.email.toLowerCase() || null,
+          company_name: cleanText(values.company_name) || null,
+          purpose: cleanText(values.purpose),
+          host_staff_id: values.host_staff_id,
+          notes: cleanText(values.notes) || null
+        },
+        include: visitorInclude
+      })
 
-      await transaction.auditlog.create({ data: { user_id: authorization.session.user.id, action: 'CRM_VISITOR_UPDATED', module: 'CRM', details: { visitorId: id } } })
+      await transaction.auditlog.create({
+        data: {
+          user_id: authorization.session.user.id,
+          action: 'CRM_VISITOR_UPDATED',
+          module: 'CRM',
+          details: {
+            visitorId: id,
+            previousValues: {
+              full_name: visitor.full_name,
+              phone: visitor.phone,
+              email: visitor.email,
+              company_name: visitor.company_name,
+              purpose: visitor.purpose,
+              host_staff_id: visitor.host_staff_id,
+              notes: visitor.notes
+            },
+            newValues: {
+              full_name: cleanText(values.full_name),
+              phone: cleanText(values.phone),
+              email: values.email.toLowerCase() || null,
+              company_name: cleanText(values.company_name) || null,
+              purpose: cleanText(values.purpose),
+              host_staff_id: values.host_staff_id,
+              notes: cleanText(values.notes) || null
+            }
+          }
+        }
+      })
 
       return record
     })
@@ -68,10 +123,16 @@ export async function PUT(request, context) {
 export async function DELETE(request, context) {
   const { authorization, dictionary } = await getContext(request, CRM_VISITOR_DELETE_PERMISSIONS)
 
-  if (!authorization.authorized) return errorResponse(authorization.code === 'FORBIDDEN' ? dictionary.messages.forbidden : dictionary.messages.unauthenticated, authorization.code === 'FORBIDDEN' ? 403 : 401, authorization.code)
+  if (!authorization.authorized)
+    return errorResponse(
+      authorization.code === 'FORBIDDEN' ? dictionary.messages.forbidden : dictionary.messages.unauthenticated,
+      authorization.code === 'FORBIDDEN' ? 403 : 401,
+      authorization.code
+    )
 
   try {
     const { id } = await context.params
+
     const visitor = await prisma.crmvisitor.findUnique({
       where: { id },
       select: { id: true, status: true, converted_lead_id: true }
@@ -83,7 +144,14 @@ export async function DELETE(request, context) {
 
     await prisma.$transaction([
       prisma.crmvisitor.delete({ where: { id } }),
-      prisma.auditlog.create({ data: { user_id: authorization.session.user.id, action: 'CRM_VISITOR_DELETED', module: 'CRM', details: { visitorId: id } } })
+      prisma.auditlog.create({
+        data: {
+          user_id: authorization.session.user.id,
+          action: 'CRM_VISITOR_DELETED',
+          module: 'CRM',
+          details: { visitorId: id }
+        }
+      })
     ])
 
     return Response.json({ success: true, message: dictionary.messages.deleted })

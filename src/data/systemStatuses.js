@@ -13,7 +13,10 @@ export const SYSTEM_STATUS_VALUES = Object.freeze({
 
 export const STATUS_GROUPS = Object.freeze({
   ACTIVE_OPERATIONAL: Object.freeze(['ACTIVE', 'IN_PROGRESS']),
-  ACTIVE_LOAN: Object.freeze(['APPROVED', 'ACTIVE']),
+
+  // Approval alone does not create a receivable or payable. A loan becomes
+  // financially active only once it has been disbursed/funded.
+  ACTIVE_LOAN: Object.freeze(['ACTIVE']),
   CLOSED_LOAN: Object.freeze(['PAID_OFF', 'REPAID', 'REJECTED', 'CLOSED', 'CANCELLED']),
   ACTIVE_PROJECT: Object.freeze(['PLANNING', 'IN_PROGRESS', 'ON_HOLD']),
   CLOSED_PROJECT: Object.freeze(['COMPLETED', 'CANCELLED']),

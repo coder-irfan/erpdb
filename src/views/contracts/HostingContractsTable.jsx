@@ -22,7 +22,7 @@ const colors = {
   PENDING: 'warning',
   EXPIRED: 'error',
   TERMINATED: 'error',
-  CANCELLED: 'secondary'
+  CANCELLED: 'error'
 }
 
 const expirationTone = days => {
@@ -95,7 +95,11 @@ const HostingContractsTable = ({
       locale={locale}
       actions={[
         { label: dictionary.actions.view, icon: 'tabler-eye', onClick: () => onView(contract) },
-        canPrint && { label: dictionary.actions.printDocument, icon: 'tabler-printer', onClick: () => onPrint(contract) },
+        canPrint && {
+          label: dictionary.actions.printDocument,
+          icon: 'tabler-printer',
+          onClick: () => onPrint(contract)
+        },
         canUpdate && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => onEdit(contract) },
         canDelete &&
           contract.can_delete && {
@@ -129,43 +133,162 @@ const HostingContractsTable = ({
         loading={loading}
         getMobileRowId={row => row.id}
         onPrimaryClick={onView}
-        renderMobilePrimary={contract => <div><Typography color='primary' className='font-bold'>{contract.contract_number}</Typography><Typography variant='caption' color='text.secondary'>{contract.title}</Typography></div>}
-        renderMobileStatus={contract => <Chip size='small' variant='tonal' color={colors[contract.status.value] || 'default'} label={contract.status.label} />}
+        renderMobilePrimary={contract => (
+          <div>
+            <Typography color='primary' className='font-bold'>
+              {contract.contract_number}
+            </Typography>
+            <Typography variant='caption' color='text.secondary'>
+              {contract.title}
+            </Typography>
+          </div>
+        )}
+        renderMobileStatus={contract => (
+          <Chip
+            size='small'
+            variant='tonal'
+            color={colors[contract.status.value] || 'default'}
+            label={contract.status.label}
+          />
+        )}
         renderMobileActions={actions}
         mobileMetadata={[
           { id: 'client', label: h.client, render: row => row.client?.company_name || dictionary.common.notAvailable },
-          { id: 'scope', label: h.scope, render: row => [...scope(row).hosting, ...scope(row).domains].join(', ') || '—' },
+          {
+            id: 'scope',
+            label: h.scope,
+            render: row => [...scope(row).hosting, ...scope(row).domains].join(', ') || '—'
+          },
           { id: 'expiration', label: h.statusExpiration, render: row => formatDisplayDate(row.end_date, locale) }
         ]}
-        emptyState={{ icon: 'tabler-server', title: h.emptyTitle, description: h.emptyDescription, actionLabel: canCreate ? h.add : undefined, onAction: canCreate ? onAdd : undefined }}
+        emptyState={{
+          icon: 'tabler-server',
+          title: h.emptyTitle,
+          description: h.emptyDescription,
+          actionLabel: canCreate ? h.add : undefined,
+          onAction: canCreate ? onAdd : undefined
+        }}
       >
         <div className='no-scrollbar overflow-x-auto'>
           <table className={tableStyles.table}>
-            <thead><tr><th>{h.contractTitleColumn}</th><th>{h.client}</th><th>{h.scope}</th><th className='text-end'>{h.financials}</th><th>{h.expiration || 'Expiration'}</th><th>{dictionary.table.status || 'Status'}</th><th className='text-end'>{dictionary.table.actions}</th></tr></thead>
+            <thead>
+              <tr>
+                <th>{h.contractTitleColumn}</th>
+                <th>{h.client}</th>
+                <th>{h.scope}</th>
+                <th className='text-end'>{h.financials}</th>
+                <th>{h.expiration || 'Expiration'}</th>
+                <th>{dictionary.table.status || 'Status'}</th>
+                <th className='text-end'>{dictionary.table.actions}</th>
+              </tr>
+            </thead>
             <tbody>
-              {loading ? <TableSkeletonRows columns={7} /> : data.contracts.length === 0 ? (
-                <TableEmptyStateRow colSpan={7} icon='tabler-server' title={h.emptyTitle} description={h.emptyDescription} actionLabel={canCreate ? h.add : null} onAction={canCreate ? onAdd : null} />
-              ) : data.contracts.map(contract => {
-                const contractScope = scope(contract)
-                const scopeItems = [...contractScope.hosting, ...contractScope.domains]
-                const expirationColor = expirationTone(contract.remaining_days)
-                const expirationLabel = contract.remaining_days < 0 ? h.daysExpired.replace('{days}', Math.abs(contract.remaining_days)) : h.daysLeft.replace('{days}', contract.remaining_days)
+              {loading ? (
+                <TableSkeletonRows columns={7} />
+              ) : data.contracts.length === 0 ? (
+                <TableEmptyStateRow
+                  colSpan={7}
+                  icon='tabler-server'
+                  title={h.emptyTitle}
+                  description={h.emptyDescription}
+                  actionLabel={canCreate ? h.add : null}
+                  onAction={canCreate ? onAdd : null}
+                />
+              ) : (
+                data.contracts.map(contract => {
+                  const contractScope = scope(contract)
+                  const scopeItems = [...contractScope.hosting, ...contractScope.domains]
+                  const expirationColor = expirationTone(contract.remaining_days)
 
-                return <tr key={contract.id}>
-                  <td className='cursor-pointer' onClick={() => onView(contract)}><div className='flex min-is-[180px] items-start gap-3'><span className='flex size-9 shrink-0 items-center justify-center rounded-lg bg-primaryLighter text-primary'><i className='tabler-server text-xl' /></span><div className='min-is-0'><Typography color='primary' className='truncate font-bold'>{contract.contract_number}</Typography><Typography variant='caption' color='text.secondary' className='block truncate'>{contract.title}</Typography></div></div></td>
-                  <td><Typography variant='body2' className='font-medium'>{contract.client?.company_name || dictionary.common.notAvailable}</Typography></td>
-                  <td>{scopeItems.length ? <div className='flex max-w-[240px] flex-wrap gap-1'><Chip size='small' color='info' variant='tonal' label={scopeItems[0]} />{scopeItems.length > 1 && <Chip size='small' variant='tonal' label={`+${scopeItems.length - 1}`} />}</div> : '—'}</td>
-                  <td className='text-end'><DualCurrencyAmount amount={contract.total_amount} amountBase={contract.amount_base} currency={contract.currency} exchangeRate={contract.exchange_rate} locale={locale} className='items-end' /></td>
-                  <td><Tooltip title={expirationLabel}><div className='inline-flex flex-col items-start gap-2'><TableDateRange start={formatDisplayDate(contract.start_date, locale)} end={formatDisplayDate(contract.end_date, locale)} className='text-xs font-medium text-textPrimary' />{expirationColor && <Chip size='small' variant='tonal' color={expirationColor} label={expirationLabel} />}</div></Tooltip></td>
-                  <td><Chip size='small' variant='tonal' color={colors[contract.status.value] || 'default'} label={contract.status.label} /></td>
-                  <td className='text-end'>{actions(contract)}</td>
-                </tr>
-              })}
+                  const expirationLabel =
+                    contract.remaining_days < 0
+                      ? h.daysExpired.replace('{days}', Math.abs(contract.remaining_days))
+                      : h.daysLeft.replace('{days}', contract.remaining_days)
+
+                  return (
+                    <tr key={contract.id}>
+                      <td className='cursor-pointer' onClick={() => onView(contract)}>
+                        <div className='flex min-is-[180px] items-start gap-3'>
+                          <span className='flex size-9 shrink-0 items-center justify-center rounded-lg bg-primaryLighter text-primary'>
+                            <i className='tabler-server text-xl' />
+                          </span>
+                          <div className='min-is-0'>
+                            <Typography color='primary' className='truncate font-bold'>
+                              {contract.contract_number}
+                            </Typography>
+                            <Typography variant='caption' color='text.secondary' className='block truncate'>
+                              {contract.title}
+                            </Typography>
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <Typography variant='body2' className='font-medium'>
+                          {contract.client?.company_name || dictionary.common.notAvailable}
+                        </Typography>
+                      </td>
+                      <td>
+                        {scopeItems.length ? (
+                          <div className='flex max-w-[240px] flex-wrap gap-1'>
+                            <Chip size='small' color='info' variant='tonal' label={scopeItems[0]} />
+                            {scopeItems.length > 1 && (
+                              <Chip size='small' variant='tonal' label={`+${scopeItems.length - 1}`} />
+                            )}
+                          </div>
+                        ) : (
+                          '—'
+                        )}
+                      </td>
+                      <td className='text-end'>
+                        <DualCurrencyAmount
+                          amount={contract.total_amount}
+                          amountBase={contract.amount_base}
+                          currency={contract.currency}
+                          exchangeRate={contract.exchange_rate}
+                          locale={locale}
+                          className='items-end'
+                        />
+                      </td>
+                      <td>
+                        <Tooltip title={expirationLabel}>
+                          <div className='inline-flex flex-col items-start gap-2'>
+                            <TableDateRange
+                              start={formatDisplayDate(contract.start_date, locale)}
+                              end={formatDisplayDate(contract.end_date, locale)}
+                              className='text-xs font-medium text-textPrimary'
+                            />
+                            {expirationColor && (
+                              <Chip size='small' variant='tonal' color={expirationColor} label={expirationLabel} />
+                            )}
+                          </div>
+                        </Tooltip>
+                      </td>
+                      <td>
+                        <Chip
+                          size='small'
+                          variant='tonal'
+                          color={colors[contract.status.value] || 'default'}
+                          label={contract.status.label}
+                        />
+                      </td>
+                      <td className='text-end'>{actions(contract)}</td>
+                    </tr>
+                  )
+                })
+              )}
             </tbody>
           </table>
         </div>
       </ResponsiveDataTable>
-      <DashboardTablePagination count={data.totalCount} page={page} rowsPerPage={rowsPerPage} rowsPerPageLabel={dictionary.pagination.rowsPerPage} ofLabel={dictionary.pagination.of} onPageChange={onPageChange} onRowsPerPageChange={onRowsPerPageChange} />
+      <DashboardTablePagination
+        count={data.totalCount}
+        page={page}
+        rowsPerPage={rowsPerPage}
+        rowsPerPageLabel={dictionary.pagination.rowsPerPage}
+        ofLabel={dictionary.pagination.of}
+        onPageChange={onPageChange}
+        onRowsPerPageChange={onRowsPerPageChange}
+      />
     </>
   )
 }

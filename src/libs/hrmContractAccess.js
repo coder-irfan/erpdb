@@ -15,10 +15,12 @@ const activeContractWhere = ({ staffId, startDate, endDate = startDate }) => {
 }
 
 export const hasActiveStaffContract = async (client, { staffId, startDate, endDate = startDate }) =>
-  Boolean(await client.hrmstaffcontract.findFirst({
-    where: activeContractWhere({ staffId, startDate, endDate }),
-    select: { id: true }
-  }))
+  Boolean(
+    await client.hrmstaffcontract.findFirst({
+      where: activeContractWhere({ staffId, startDate, endDate }),
+      select: { id: true }
+    })
+  )
 
 export const getActiveStaffContract = (client, { staffId, startDate, endDate = startDate }) =>
   client.hrmstaffcontract.findFirst({
@@ -26,15 +28,15 @@ export const getActiveStaffContract = (client, { staffId, startDate, endDate = s
     select: { id: true, annual_leave_days: true, start_date: true, end_date: true }
   })
 
-export const activeStaffContractRelation = ({ startDate, endDate = startDate }) => {
+export const activeStaffContractWhere = ({ startDate, endDate = startDate }) => {
   const rangeStart = toUtcDateOnly(startDate)
   const rangeEnd = toUtcDateOnly(endDate)
 
   return {
-    some: {
-      status: { is: { category: 'CONTRACT_STATUS', value: 'ACTIVE' } },
-      start_date: { lte: rangeStart },
-      OR: [{ end_date: null }, { end_date: { gte: rangeEnd } }]
-    }
+    status: { is: { category: 'CONTRACT_STATUS', value: 'ACTIVE' } },
+    start_date: { lte: rangeStart },
+    OR: [{ end_date: null }, { end_date: { gte: rangeEnd } }]
   }
 }
+
+export const activeStaffContractRelation = range => ({ some: activeStaffContractWhere(range) })

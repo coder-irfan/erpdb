@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 
 import { authorizeAction } from '@/libs/actionAuthorization'
+import { getFinanceLoanDictionary } from '@/data/dictionaries/financeLoan'
 import { getCompanySetupRecord } from '@/libs/companySetup'
 import { LOAN_READ_PERMISSIONS, loanSelect, normalizeLoan } from '@/libs/financeLoans'
 import { prisma } from '@/libs/prisma'
@@ -20,7 +21,14 @@ const FinanceLoanPrintPage = async props => {
 
   if (!loan) notFound()
 
-  return <FinanceLoanPrint loan={normalizeLoan(loan)} setup={serializeData(setup)} locale={lang} />
+  return (
+    <FinanceLoanPrint
+      loan={normalizeLoan(loan)}
+      setup={serializeData(setup)}
+      locale={lang}
+      dictionary={getFinanceLoanDictionary(lang)}
+    />
+  )
 }
 
 export default FinanceLoanPrintPage

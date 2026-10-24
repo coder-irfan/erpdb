@@ -45,19 +45,23 @@ const FinanceSalaryStatsCards = ({ summary, locale, currency, dictionary }) => {
   return (
     <div
       data-tour='stats'
-      className='no-scrollbar flex w-full snap-x items-center gap-4 overflow-x-auto 2xl:grid 2xl:grid-cols-5 2xl:overflow-visible pb-3 md:pb-0'
+      className='no-scrollbar flex w-full snap-x items-center gap-4 overflow-x-auto pb-3 md:pb-0'
     >
       {cards.map(card => (
         <Card
           key={card.label}
-          className='min-w-[265px] snap-start md:w-full md:min-w-0 border border-divider/70 shadow-sm'
+          className='min-w-[265px] snap-start border border-divider/70 shadow-sm'
         >
-          <CardContent className='flex items-center justify-between gap-4'>
+          <CardContent className='flex min-h-[96px] items-center justify-between gap-4'>
             <div className='min-is-0'>
-              <Typography variant='body2' color='text.secondary' className='text-sm font-semibold truncate'>
+              <Typography
+                variant='body2'
+                color='text.secondary'
+                className='min-h-10 break-words text-xs font-semibold leading-snug sm:text-sm'
+              >
                 {card.label}
               </Typography>
-              <Typography variant='h5' className='mt-1 truncate'>
+              <Typography variant='h5' className='mt-1 break-words text-lg sm:text-xl'>
                 {formatCurrency(card.value, locale, currency)}
               </Typography>
             </div>

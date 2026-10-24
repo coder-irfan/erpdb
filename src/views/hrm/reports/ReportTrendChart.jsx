@@ -69,7 +69,7 @@ const ReportTrendChart = ({ title, trend, series, categories, loading, valueForm
           {title}
         </Typography>
         {loading ? (
-          <Skeleton variant='rounded' height={310} />
+          <Skeleton variant='rounded' height={310} animation='wave' />
         ) : !hasChartData ? (
           <div className='flex min-bs-[310px] flex-col items-center justify-center gap-3 text-center'>
             <span className='flex size-14 items-center justify-center rounded-full bg-primaryLighter text-primary'>

@@ -42,7 +42,11 @@ const formatDate = (value, locale) => {
 
 const DetailItem = ({ label, value }) => (
   <div className='min-is-0 rounded-xl border border-divider/70 bg-backgroundPaper px-3 py-2.5 sm:px-3.5 sm:py-3'>
-    <Typography variant='caption' color='text.secondary' className='block text-[11px] font-semibold uppercase tracking-wide'>
+    <Typography
+      variant='caption'
+      color='text.secondary'
+      className='block text-[11px] font-semibold uppercase tracking-wide'
+    >
       {label}
     </Typography>
     <Typography color='text.primary' className='mt-1 break-words text-sm font-medium leading-6 sm:text-[0.9375rem]'>
@@ -156,7 +160,10 @@ const StaffDetailModal = ({
           <i className='tabler-x' />
         </IconButton>
       </DialogTitle>
-      <DialogContent dividers className='min-h-0 flex-1 overflow-y-auto overscroll-contain bg-backgroundDefault/40 px-3 py-4 sm:px-6 sm:py-5'>
+      <DialogContent
+        dividers
+        className='min-h-0 flex-1 overflow-y-auto overscroll-contain bg-backgroundDefault/40 px-3 py-4 sm:px-6 sm:py-5'
+      >
         {loading ? (
           <DetailSkeleton />
         ) : error ? (
@@ -167,26 +174,27 @@ const StaffDetailModal = ({
               <div className='flex min-is-0 flex-1 items-center gap-3'>
                 <UserAvatar user={{ ...staff, image: staff.user?.image }} size={72} />
                 <div className='min-is-0'>
-                <Typography variant='h5' className='truncate font-semibold sm:text-2xl'>
-                  {staff.full_name}
-                </Typography>
-                <Typography variant='body2' color='text.secondary' className='mt-0.5 truncate'>
-                  {staff.position}
-                </Typography>
-                <div className='mt-2 flex flex-wrap gap-2'>
-                  <Chip
-                    size='small'
-                    variant='tonal'
-                    color={STAFF_STATUS_COLORS[staff.status] || 'default'}
-                    label={formatStatusLabel(staff.status, dictionary.status[staff.status])}
-                  />
-                  {staff.user && (
-                    <Chip size='small' variant='tonal' color='info' label={dictionary.details.linkedUser} />
-                  )}
-                </div>
+                  <Typography variant='h5' className='truncate font-semibold sm:text-2xl'>
+                    {staff.full_name}
+                  </Typography>
+                  <Typography variant='body2' color='text.secondary' className='mt-0.5 truncate'>
+                    {staff.position}
+                  </Typography>
+                  <div className='mt-2 flex flex-wrap gap-2'>
+                    <Chip
+                      size='small'
+                      variant='tonal'
+                      color={STAFF_STATUS_COLORS[staff.status] || 'default'}
+                      label={formatStatusLabel(staff.status, dictionary.status[staff.status])}
+                    />
+                    {staff.user && (
+                      <Chip size='small' variant='tonal' color='info' label={dictionary.details.linkedUser} />
+                    )}
+                  </div>
                 </div>
               </div>
-              {(canDelete || (staff.status === 'TERMINATED' && detailPermissions.assignContracts)) && (
+              {((canDelete && staff.can_delete) ||
+                (staff.status === 'TERMINATED' && detailPermissions.assignContracts)) && (
                 <div className='flex shrink-0 flex-wrap items-start justify-end gap-2'>
                   {staff.status === 'TERMINATED' && detailPermissions.assignContracts && (
                     <Button
@@ -200,17 +208,17 @@ const StaffDetailModal = ({
                       {dictionary.details.rehire}
                     </Button>
                   )}
-                  {canDelete && (
-                  <Button
-                    size='small'
-                    color='error'
-                    variant='tonal'
-                    startIcon={<i className='tabler-trash' />}
-                    onClick={() => onDelete?.(staff)}
-                    className='detail-dialog-action !min-h-9 !px-3 !py-1.5 text-xs sm:!min-h-10 sm:!px-4 sm:text-sm'
-                  >
-                    {dictionary.actions.delete || 'Delete'}
-                  </Button>
+                  {canDelete && staff.can_delete && (
+                    <Button
+                      size='small'
+                      color='error'
+                      variant='tonal'
+                      startIcon={<i className='tabler-trash' />}
+                      onClick={() => onDelete?.(staff)}
+                      className='detail-dialog-action !min-h-9 !px-3 !py-1.5 text-xs sm:!min-h-10 sm:!px-4 sm:text-sm'
+                    >
+                      {dictionary.actions.delete || 'Delete'}
+                    </Button>
                   )}
                 </div>
               )}
@@ -221,8 +229,16 @@ const StaffDetailModal = ({
               onChange={setActiveTab}
               tabs={[
                 { value: 'profile', icon: <i className='tabler-user' />, label: dictionary.details.profileTab },
-                detailPermissions.contracts && { value: 'contracts', icon: <i className='tabler-file-certificate' />, label: `${dictionary.details.contracts} (${staff.contracts.length})` },
-                detailPermissions.attendance && { value: 'attendance', icon: <i className='tabler-calendar-time' />, label: dictionary.details.attendanceTab }
+                detailPermissions.contracts && {
+                  value: 'contracts',
+                  icon: <i className='tabler-file-certificate' />,
+                  label: `${dictionary.details.contracts} (${staff.contracts.length})`
+                },
+                detailPermissions.attendance && {
+                  value: 'attendance',
+                  icon: <i className='tabler-calendar-time' />,
+                  label: dictionary.details.attendanceTab
+                }
               ].filter(Boolean)}
             />
 
@@ -321,7 +337,11 @@ const StaffDetailModal = ({
                     <CardContent className='flex flex-col gap-4 p-3.5 sm:gap-5 sm:p-5'>
                       <div className='flex items-start justify-between gap-3'>
                         <div className='min-is-0'>
-                          <Typography variant='caption' color='text.secondary' className='font-semibold uppercase tracking-wide'>
+                          <Typography
+                            variant='caption'
+                            color='text.secondary'
+                            className='font-semibold uppercase tracking-wide'
+                          >
                             {dictionary.details.contractId || 'Contract ID'}
                           </Typography>
                           <Typography variant='subtitle1' className='mt-1 break-words font-semibold'>

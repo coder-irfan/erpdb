@@ -3,7 +3,13 @@ import sanitizeHtml from 'sanitize-html'
 import { safeParse } from 'valibot'
 
 import { authorizeAction } from '@/libs/actionAuthorization'
-import { canHardDeleteClient, CRM_CLIENT_DELETE_PERMISSIONS, CRM_CLIENT_READ_PERMISSIONS, CRM_CLIENT_UPDATE_PERMISSIONS, normalizeClientDetail } from '@/libs/crmClients'
+import {
+  canHardDeleteClient,
+  CRM_CLIENT_DELETE_PERMISSIONS,
+  CRM_CLIENT_READ_PERMISSIONS,
+  CRM_CLIENT_UPDATE_PERMISSIONS,
+  normalizeClientDetail
+} from '@/libs/crmClients'
 import { prisma } from '@/libs/prisma'
 import { createClientSchema } from '@/schemas/crm/clients'
 import { getDictionary } from '@/utils/getDictionary'
@@ -25,7 +31,12 @@ const optionSelect = { id: true, label: true, value: true, color_code: true }
 export async function GET(request, context) {
   const { authorization, dictionary } = await getContext(request, CRM_CLIENT_READ_PERMISSIONS)
 
-  if (!authorization.authorized) return errorResponse(authorization.code === 'FORBIDDEN' ? dictionary.messages.forbidden : dictionary.messages.unauthenticated, authorization.code === 'FORBIDDEN' ? 403 : 401, authorization.code)
+  if (!authorization.authorized)
+    return errorResponse(
+      authorization.code === 'FORBIDDEN' ? dictionary.messages.forbidden : dictionary.messages.unauthenticated,
+      authorization.code === 'FORBIDDEN' ? 403 : 401,
+      authorization.code
+    )
 
   try {
     const { id } = await context.params
@@ -46,11 +57,62 @@ export async function GET(request, context) {
             user: { select: { image: true } }
           }
         },
-        lead: { include: { source: { select: optionSelect }, activities: { include: { staff: { select: { id: true, first_name: true, last_name: true, position: true } } } } } },
-        projects: { select: { id: true, project_code: true, title: true, budget: true, currency: true, exchange_rate: true, amount_base: true, start_date: true, end_date: true, status: { select: optionSelect } }, orderBy: { created_at: 'desc' } },
-        contracts: { select: { id: true, contract_number: true, title: true, total_amount: true, currency: true, exchange_rate: true, amount_base: true, start_date: true, end_date: true, status: { select: optionSelect } }, orderBy: { created_at: 'desc' } },
-        invoices: { select: { id: true, invoice_number: true, amount: true, currency: true, exchange_rate: true, amount_base: true, issued_date: true, due_date: true, status: { select: optionSelect } }, orderBy: { created_at: 'desc' } },
-        activities: { include: { staff: { select: { id: true, first_name: true, last_name: true, position: true } } }, orderBy: { activity_date: 'desc' } }
+        lead: {
+          include: {
+            source: { select: optionSelect },
+            activities: {
+              include: { staff: { select: { id: true, first_name: true, last_name: true, position: true } } }
+            }
+          }
+        },
+        projects: {
+          select: {
+            id: true,
+            project_code: true,
+            title: true,
+            budget: true,
+            currency: true,
+            exchange_rate: true,
+            amount_base: true,
+            start_date: true,
+            end_date: true,
+            status: { select: optionSelect }
+          },
+          orderBy: { created_at: 'desc' }
+        },
+        contracts: {
+          select: {
+            id: true,
+            contract_number: true,
+            title: true,
+            total_amount: true,
+            currency: true,
+            exchange_rate: true,
+            amount_base: true,
+            start_date: true,
+            end_date: true,
+            status: { select: optionSelect }
+          },
+          orderBy: { created_at: 'desc' }
+        },
+        invoices: {
+          select: {
+            id: true,
+            invoice_number: true,
+            amount: true,
+            currency: true,
+            exchange_rate: true,
+            amount_base: true,
+            issued_date: true,
+            due_date: true,
+            status: { select: optionSelect }
+          },
+          orderBy: { created_at: 'desc' }
+        },
+        activities: {
+          include: { staff: { select: { id: true, first_name: true, last_name: true, position: true } } },
+          orderBy: { activity_date: 'desc' }
+        }
       }
     })
 
@@ -76,7 +138,12 @@ export async function GET(request, context) {
 export async function PUT(request, context) {
   const { authorization, dictionary } = await getContext(request, CRM_CLIENT_UPDATE_PERMISSIONS)
 
-  if (!authorization.authorized) return errorResponse(authorization.code === 'FORBIDDEN' ? dictionary.messages.forbidden : dictionary.messages.unauthenticated, authorization.code === 'FORBIDDEN' ? 403 : 401, authorization.code)
+  if (!authorization.authorized)
+    return errorResponse(
+      authorization.code === 'FORBIDDEN' ? dictionary.messages.forbidden : dictionary.messages.unauthenticated,
+      authorization.code === 'FORBIDDEN' ? 403 : 401,
+      authorization.code
+    )
 
   try {
     const { id } = await context.params
@@ -88,43 +155,108 @@ export async function PUT(request, context) {
 
     const parsed = safeParse(createClientSchema(dictionary.validation, { includeStatus: false }), payload)
 
-    if (!parsed.success) return errorResponse(parsed.issues[0]?.message || dictionary.validation.invalid, 400, 'VALIDATION_ERROR')
+    if (!parsed.success)
+      return errorResponse(parsed.issues[0]?.message || dictionary.validation.invalid, 400, 'VALIDATION_ERROR')
 
     const values = parsed.output
 
-    const client = await prisma.crmclient.findUnique({ where: { id }, select: { id: true, country_id: true } })
+    const client = await prisma.crmclient.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        country_id: true,
+        company_name: true,
+        primary_contact_name: true,
+        email: true,
+        phone: true,
+        address: true,
+        tax_id: true,
+        account_manager_id: true,
+        notes: true
+      }
+    })
 
     const [emailOwner, manager, country] = await Promise.all([
       prisma.crmclient.findUnique({ where: { email: values.email.toLowerCase() }, select: { id: true } }),
-      values.account_manager_id ? prisma.hrmstaff.findFirst({ where: { id: values.account_manager_id, status: 'ACTIVE' }, select: { id: true } }) : null,
-      values.country_id ? prisma.option.findFirst({ where: { id: values.country_id, category: 'COUNTRY', ...(client?.country_id === values.country_id ? {} : { is_active: true }) }, select: { id: true } }) : null
+      values.account_manager_id
+        ? prisma.hrmstaff.findFirst({
+            where: { id: values.account_manager_id, status: 'ACTIVE' },
+            select: { id: true }
+          })
+        : null,
+      values.country_id
+        ? prisma.option.findFirst({
+            where: {
+              id: values.country_id,
+              category: 'COUNTRY',
+              ...(client?.country_id === values.country_id ? {} : { is_active: true })
+            },
+            select: { id: true }
+          })
+        : null
     ])
 
     if (!client) return errorResponse(dictionary.messages.notFound, 404, 'CLIENT_NOT_FOUND')
     if (emailOwner && emailOwner.id !== id) return errorResponse(dictionary.messages.emailExists, 409, 'EMAIL_EXISTS')
-    if (values.account_manager_id && !manager) return errorResponse(dictionary.messages.invalidManager, 400, 'INVALID_MANAGER')
+    if (values.account_manager_id && !manager)
+      return errorResponse(dictionary.messages.invalidManager, 400, 'INVALID_MANAGER')
     if (values.country_id && !country) return errorResponse(dictionary.validation.invalid, 400, 'INVALID_COUNTRY')
 
     await prisma.$transaction([
-      prisma.crmclient.update({ where: { id }, data: {
-        company_name: cleanText(values.company_name),
-        primary_contact_name: cleanText(values.primary_contact_name),
-        email: values.email.toLowerCase(),
-        phone: cleanText(values.phone),
-        address: cleanText(values.address) || null,
-        country_id: values.country_id || null,
-        tax_id: cleanText(values.tax_number) || null,
-        account_manager_id: values.account_manager_id || null,
-        notes: cleanText(values.notes) || null
-      } }),
-      prisma.auditlog.create({ data: { user_id: authorization.session.user.id, action: 'CRM_CLIENT_UPDATED', module: 'CRM', details: { clientId: id } } })
+      prisma.crmclient.update({
+        where: { id },
+        data: {
+          company_name: cleanText(values.company_name),
+          primary_contact_name: cleanText(values.primary_contact_name),
+          email: values.email.toLowerCase(),
+          phone: cleanText(values.phone),
+          address: cleanText(values.address) || null,
+          country_id: values.country_id || null,
+          tax_id: cleanText(values.tax_number) || null,
+          account_manager_id: values.account_manager_id || null,
+          notes: cleanText(values.notes) || null
+        }
+      }),
+      prisma.auditlog.create({
+        data: {
+          user_id: authorization.session.user.id,
+          action: 'CRM_CLIENT_UPDATED',
+          module: 'CRM',
+          details: {
+            clientId: id,
+            previousValues: {
+              company_name: client.company_name,
+              primary_contact_name: client.primary_contact_name,
+              email: client.email,
+              phone: client.phone,
+              address: client.address,
+              country_id: client.country_id,
+              tax_id: client.tax_id,
+              account_manager_id: client.account_manager_id,
+              notes: client.notes
+            },
+            newValues: {
+              company_name: cleanText(values.company_name),
+              primary_contact_name: cleanText(values.primary_contact_name),
+              email: values.email.toLowerCase(),
+              phone: cleanText(values.phone),
+              address: cleanText(values.address) || null,
+              country_id: values.country_id || null,
+              tax_id: cleanText(values.tax_number) || null,
+              account_manager_id: values.account_manager_id || null,
+              notes: cleanText(values.notes) || null
+            }
+          }
+        }
+      })
     ])
 
     return Response.json({ success: true, message: dictionary.messages.updated })
   } catch (error) {
     console.error('CRM client update failed', error)
 
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') return errorResponse(dictionary.messages.emailExists, 409, 'EMAIL_EXISTS')
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002')
+      return errorResponse(dictionary.messages.emailExists, 409, 'EMAIL_EXISTS')
 
     return errorResponse(dictionary.messages.operationFailed, 500, 'CLIENT_UPDATE_FAILED')
   }
@@ -133,7 +265,12 @@ export async function PUT(request, context) {
 export async function PATCH(request, context) {
   const { authorization, dictionary } = await getContext(request, CRM_CLIENT_UPDATE_PERMISSIONS)
 
-  if (!authorization.authorized) return errorResponse(authorization.code === 'FORBIDDEN' ? dictionary.messages.forbidden : dictionary.messages.unauthenticated, authorization.code === 'FORBIDDEN' ? 403 : 401, authorization.code)
+  if (!authorization.authorized)
+    return errorResponse(
+      authorization.code === 'FORBIDDEN' ? dictionary.messages.forbidden : dictionary.messages.unauthenticated,
+      authorization.code === 'FORBIDDEN' ? 403 : 401,
+      authorization.code
+    )
 
   try {
     const { id } = await context.params
@@ -144,6 +281,7 @@ export async function PATCH(request, context) {
     if (!['ACTIVE', 'INACTIVE'].includes(status)) {
       return errorResponse(dictionary.validation.invalid, 400, 'INVALID_STATUS')
     }
+
     if (!reason) return errorResponse(dictionary.validation.reasonRequired, 400, 'REASON_REQUIRED')
     if (reason.length > 2000) return errorResponse(dictionary.validation.reasonTooLong, 400, 'REASON_TOO_LONG')
 
@@ -158,6 +296,7 @@ export async function PATCH(request, context) {
     })
 
     if (!client) return errorResponse(dictionary.messages.notFound, 404, 'CLIENT_NOT_FOUND')
+
     if (status === 'INACTIVE' && client.status === 'ACTIVE' && (client.projects.length || client.contracts.length)) {
       return errorResponse(dictionary.messages.inactivationBlocked, 409, 'ACTIVE_DEPENDENCIES')
     }
@@ -176,7 +315,10 @@ export async function PATCH(request, context) {
       ])
     }
 
-    return Response.json({ success: true, message: status === 'INACTIVE' ? dictionary.messages.inactivated : dictionary.messages.reactivated })
+    return Response.json({
+      success: true,
+      message: status === 'INACTIVE' ? dictionary.messages.inactivated : dictionary.messages.reactivated
+    })
   } catch (error) {
     console.error('CRM client status update failed', error)
 
@@ -187,7 +329,12 @@ export async function PATCH(request, context) {
 export async function DELETE(request, context) {
   const { authorization, dictionary } = await getContext(request, CRM_CLIENT_DELETE_PERMISSIONS)
 
-  if (!authorization.authorized) return errorResponse(authorization.code === 'FORBIDDEN' ? dictionary.messages.forbidden : dictionary.messages.unauthenticated, authorization.code === 'FORBIDDEN' ? 403 : 401, authorization.code)
+  if (!authorization.authorized)
+    return errorResponse(
+      authorization.code === 'FORBIDDEN' ? dictionary.messages.forbidden : dictionary.messages.unauthenticated,
+      authorization.code === 'FORBIDDEN' ? 403 : 401,
+      authorization.code
+    )
 
   try {
     const { id } = await context.params
@@ -206,18 +353,27 @@ export async function DELETE(request, context) {
     })
 
     if (!client) return errorResponse(dictionary.messages.notFound, 404, 'CLIENT_NOT_FOUND')
-    if (!canHardDeleteClient(client)) return errorResponse(dictionary.messages.deleteBlocked, 409, 'CLIENT_HISTORY_EXISTS')
+    if (!canHardDeleteClient(client))
+      return errorResponse(dictionary.messages.deleteBlocked, 409, 'CLIENT_HISTORY_EXISTS')
 
     await prisma.$transaction([
       prisma.crmclient.delete({ where: { id } }),
-      prisma.auditlog.create({ data: { user_id: authorization.session.user.id, action: 'CRM_CLIENT_DELETED', module: 'CRM', details: { clientId: id } } })
+      prisma.auditlog.create({
+        data: {
+          user_id: authorization.session.user.id,
+          action: 'CRM_CLIENT_DELETED',
+          module: 'CRM',
+          details: { clientId: id }
+        }
+      })
     ])
 
     return Response.json({ success: true, message: dictionary.messages.deleted })
   } catch (error) {
     console.error('CRM client deletion failed', error)
 
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003') return errorResponse(dictionary.messages.deleteBlocked, 409, 'DEPENDENCIES_EXIST')
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003')
+      return errorResponse(dictionary.messages.deleteBlocked, 409, 'DEPENDENCIES_EXIST')
 
     return errorResponse(dictionary.messages.operationFailed, 500, 'CLIENT_DELETE_FAILED')
   }

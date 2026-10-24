@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import Autocomplete from '@mui/material/Autocomplete'
 import Button from '@mui/material/Button'
@@ -87,6 +87,15 @@ const FinanceExpenseView = ({
   const [transitionValue, setTransitionValue] = useState('')
   const [transitioning, setTransitioning] = useState(false)
   const [refundTarget, setRefundTarget] = useState(null)
+  const mountedRef = useRef(false)
+
+  useEffect(() => {
+    mountedRef.current = true
+
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -113,6 +122,8 @@ const FinanceExpenseView = ({
       locale
     })
 
+    if (!mountedRef.current) return
+
     if (result.success) setData(result.data)
     else toast.error(result.error || dictionary.messages.loadFailed)
     setLoading(false)
@@ -136,11 +147,22 @@ const FinanceExpenseView = ({
       fetch('/api/options/expense-categories', { cache: 'no-store' }).catch(() => null)
     ])
 
-    if (!result.success) return toast.error(result.error || dictionary.messages.optionsLoadFailed)
-    if (!categoryResponse) return setOptions(result.data)
+    if (!result.success) {
+      if (mountedRef.current) toast.error(result.error || dictionary.messages.optionsLoadFailed)
+
+      return
+    }
+
+    if (!categoryResponse) {
+      if (mountedRef.current) setOptions(result.data)
+
+      return
+    }
 
     try {
       const categoryResult = await categoryResponse.json()
+
+      if (!mountedRef.current) return
 
       setOptions({
         ...result.data,
@@ -148,7 +170,7 @@ const FinanceExpenseView = ({
           categoryResponse.ok && categoryResult.success ? categoryResult.data.options : result.data.expenseTypes
       })
     } catch {
-      setOptions(result.data)
+      if (mountedRef.current) setOptions(result.data)
     }
   }, [dictionary.messages.optionsLoadFailed, locale])
 
@@ -269,7 +291,7 @@ const FinanceExpenseView = ({
             slotProps={{ input: { startAdornment: <i className='tabler-search' /> } }}
           />
           <div className='grid is-full grid-cols-2 gap-2 sm:flex sm:is-auto sm:flex-wrap sm:gap-3 sm:justify-end'>
-            <TableFiltersPopover activeCount={activeFilters} locale={locale}>
+            <TableFiltersPopover activeCount={activeFilters} locale={locale} paperClassName='lg:w-[560px]'>
               <CustomTextField
                 select
                 label={dictionary.filters.type}
@@ -326,28 +348,30 @@ const FinanceExpenseView = ({
                   </MenuItem>
                 ))}
               </CustomTextField>
-              <CustomTextField
-                type='date'
-                label={dictionary.filters.startDate}
-                value={startDate}
-                onChange={event => {
-                  setStartDate(event.target.value)
-                  setPage(0)
-                }}
-                slotProps={{ inputLabel: { shrink: true } }}
-                className='is-full'
-              />
-              <CustomTextField
-                type='date'
-                label={dictionary.filters.endDate}
-                value={endDate}
-                onChange={event => {
-                  setEndDate(event.target.value)
-                  setPage(0)
-                }}
-                slotProps={{ inputLabel: { shrink: true } }}
-                className='is-full'
-              />
+              <div className='grid grid-cols-1 gap-2.5 lg:grid-cols-2'>
+                <CustomTextField
+                  type='date'
+                  label={dictionary.filters.startDate}
+                  value={startDate}
+                  onChange={event => {
+                    setStartDate(event.target.value)
+                    setPage(0)
+                  }}
+                  slotProps={{ inputLabel: { shrink: true } }}
+                  className='is-full'
+                />
+                <CustomTextField
+                  type='date'
+                  label={dictionary.filters.endDate}
+                  value={endDate}
+                  onChange={event => {
+                    setEndDate(event.target.value)
+                    setPage(0)
+                  }}
+                  slotProps={{ inputLabel: { shrink: true } }}
+                  className='is-full'
+                />
+              </div>
               {activeFilters > 0 && (
                 <Button variant='tonal' color='secondary' onClick={resetFilters}>
                   {dictionary.filters.clear}

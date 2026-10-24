@@ -4,7 +4,6 @@ import { authorizeAction } from '@/libs/actionAuthorization'
 import { prisma } from '@/libs/prisma'
 
 const AUDIT_READ_PERMISSIONS = ['audit:read']
-const AUDIT_DELETE_PERMISSIONS = ['audit:delete']
 const PRIORITY_ORDER = { CRITICAL: 4, URGENT: 3, WARNING: 2, INFO: 1 }
 const LOCALIZED_NOTIFICATION_LANGUAGES = new Set(['fa', 'ps'])
 
@@ -21,12 +20,81 @@ const serializeAuditLog = log => ({
   id: log.id,
   action: log.action,
   module: log.module,
+  entityType: log.entity_type,
+  entityId: log.entity_id,
+  ipAddress: log.ip_address,
+  userAgent: log.user_agent,
   category: categoryForModule(log.module),
   details: log.details && typeof log.details === 'object' ? log.details : {},
   actor: log.user?.name || log.user?.email || null,
   actorId: log.user_id,
   timestamp: log.created_at.toISOString()
 })
+
+const auditText = value => (typeof value === 'string' ? value.trim().slice(0, 191) : '')
+
+const auditDate = (value, endOfDay = false) => {
+  if (!value || typeof value !== 'string') return null
+
+  const normalized = value.trim()
+
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(normalized)) return null
+
+  // Audit users select civil dates in Afghanistan; convert those exact local boundaries
+  // before comparing the UTC timestamp stored by MySQL.
+  const result = new Date(`${normalized}T${endOfDay ? '23:59:59.999' : '00:00:00.000'}+04:30`)
+
+  return Number.isNaN(result.getTime()) ? null : result
+}
+
+const normalizeAuditFilters = input => {
+  const source = input && typeof input === 'object' ? input : {}
+  const dateFrom = auditDate(source.dateFrom)
+  const dateTo = auditDate(source.dateTo, true)
+
+  return {
+    search: auditText(source.search),
+    module: auditText(source.module),
+    action: auditText(source.action),
+    actorId: auditText(source.actorId),
+    entityId: auditText(source.entityId),
+    dateFrom,
+    dateTo
+  }
+}
+
+const auditWhere = input => {
+  const filters = normalizeAuditFilters(input)
+  const and = []
+
+  if (filters.search) {
+    and.push({
+      OR: [
+        { action: { contains: filters.search } },
+        { module: { contains: filters.search } },
+        { entity_type: { contains: filters.search } },
+        { entity_id: { contains: filters.search } },
+        { user: { is: { OR: [{ name: { contains: filters.search } }, { email: { contains: filters.search } }] } } }
+      ]
+    })
+  }
+
+  if (filters.module) and.push({ module: filters.module })
+  if (filters.action) and.push({ action: filters.action })
+  if (filters.actorId) and.push({ user_id: filters.actorId })
+  if (filters.entityId) and.push({ entity_id: { contains: filters.entityId } })
+
+  if (filters.dateFrom || filters.dateTo) {
+    and.push({
+      created_at: {
+        ...(filters.dateFrom ? { gte: filters.dateFrom } : {}),
+        ...(filters.dateTo ? { lte: filters.dateTo } : {})
+      }
+    })
+  }
+
+  return and.length ? { AND: and } : {}
+}
 
 const localeKey = locale => (LOCALIZED_NOTIFICATION_LANGUAGES.has(locale) ? locale : 'en')
 
@@ -118,7 +186,10 @@ export const getNotificationFeed = async ({ limit = 30, locale = 'en' } = {}) =>
 }
 
 const accessibleNotification = async (id, session) =>
-  prisma.notification.findFirst({ where: { id, ...notificationScope(session) }, select: { id: true, dedupe_key: true, entity_type: true } })
+  prisma.notification.findFirst({
+    where: { id, ...notificationScope(session) },
+    select: { id: true, dedupe_key: true, entity_type: true }
+  })
 
 export const markNotificationRead = async id => {
   const authorization = await authorizeAction()
@@ -236,26 +307,14 @@ export const dismissAllNotifications = async () => {
   return { success: true }
 }
 
-export const getAuditLogsPage = async ({ page = 1, limit = 10, search = '' } = {}) => {
+export const getAuditLogsPage = async ({ page = 1, limit = 10, filters = {}, ...legacyFilters } = {}) => {
   const authorization = await authorizeAction(AUDIT_READ_PERMISSIONS)
 
   if (!authorization.authorized) return { success: false, code: authorization.code, error: authorization.error }
 
   const normalizedPage = Math.max(Number.parseInt(page, 10) || 1, 1)
   const normalizedLimit = [10, 25, 50].includes(Number.parseInt(limit, 10)) ? Number.parseInt(limit, 10) : 10
-  const normalizedSearch = typeof search === 'string' ? search.trim() : ''
-
-  const where = normalizedSearch
-    ? {
-        OR: [
-          { action: { contains: normalizedSearch } },
-          { module: { contains: normalizedSearch } },
-          {
-            user: { is: { OR: [{ name: { contains: normalizedSearch } }, { email: { contains: normalizedSearch } }] } }
-          }
-        ]
-      }
-    : {}
+  const where = auditWhere({ ...legacyFilters, ...filters })
 
   try {
     const [totalCount, logs] = await prisma.$transaction([
@@ -275,10 +334,7 @@ export const getAuditLogsPage = async ({ page = 1, limit = 10, search = '' } = {
         logs: logs.map(serializeAuditLog),
         totalCount,
         page: normalizedPage,
-        totalPages: Math.max(1, Math.ceil(totalCount / normalizedLimit)),
-        canDelete:
-          authorization.session.user.permissions?.includes('*') ||
-          authorization.session.user.permissions?.includes('audit:delete')
+        totalPages: Math.max(1, Math.ceil(totalCount / normalizedLimit))
       }
     }
   } catch {
@@ -286,18 +342,63 @@ export const getAuditLogsPage = async ({ page = 1, limit = 10, search = '' } = {
   }
 }
 
-export const deleteAuditLogs = async ids => {
-  const authorization = await authorizeAction(AUDIT_DELETE_PERMISSIONS)
+export const getAuditLogFilterOptions = async () => {
+  const authorization = await authorizeAction(AUDIT_READ_PERMISSIONS)
 
   if (!authorization.authorized) return { success: false, code: authorization.code, error: authorization.error }
 
-  const normalizedIds = [...new Set((Array.isArray(ids) ? ids : [ids]).filter(id => typeof id === 'string' && id))]
+  try {
+    const [modules, actions, actorRows] = await prisma.$transaction([
+      prisma.auditlog.findMany({ distinct: ['module'], select: { module: true }, orderBy: { module: 'asc' } }),
+      prisma.auditlog.findMany({ distinct: ['action'], select: { action: true }, orderBy: { action: 'asc' } }),
+      prisma.auditlog.findMany({
+        where: { user_id: { not: null } },
+        distinct: ['user_id'],
+        select: { user_id: true, user: { select: { name: true, email: true } } },
+        orderBy: { created_at: 'desc' },
+        take: 500
+      })
+    ])
 
-  if (!normalizedIds.length) return { success: false, code: 'NO_SELECTION', error: 'Select at least one audit log.' }
-
-  const result = await prisma.auditlog.deleteMany({ where: { id: { in: normalizedIds } } })
-
-  return { success: true, deletedCount: result.count }
+    return {
+      success: true,
+      data: {
+        modules: modules.map(item => item.module).filter(Boolean),
+        actions: actions.map(item => item.action).filter(Boolean),
+        actors: actorRows
+          .filter(item => item.user_id && item.user)
+          .map(item => ({ id: item.user_id, label: item.user.name || item.user.email || item.user_id }))
+      }
+    }
+  } catch {
+    return { success: false, error: 'Audit log filters could not be loaded.' }
+  }
 }
 
-export const deleteAuditLog = async id => deleteAuditLogs([id])
+export const exportAuditLogs = async ({ filters = {}, limit = 5000 } = {}) => {
+  const authorization = await authorizeAction(AUDIT_READ_PERMISSIONS)
+
+  if (!authorization.authorized) return { success: false, code: authorization.code, error: authorization.error }
+
+  const normalizedLimit = Math.min(Math.max(Number.parseInt(limit, 10) || 5000, 1), 5000)
+
+  try {
+    const logs = await prisma.auditlog.findMany({
+      where: auditWhere(filters),
+      orderBy: { created_at: 'desc' },
+      take: normalizedLimit,
+      include: { user: { select: { name: true, email: true } } }
+    })
+
+    return {
+      success: true,
+      data: {
+        logs: logs.map(serializeAuditLog),
+        exportedAt: new Date().toISOString(),
+        truncated: logs.length === normalizedLimit
+      }
+    }
+  } catch {
+    return { success: false, error: 'Audit logs could not be exported.' }
+  }
+}

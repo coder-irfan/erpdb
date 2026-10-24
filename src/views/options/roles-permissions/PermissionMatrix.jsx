@@ -76,7 +76,7 @@ const PermissionMatrix = ({ groups, selectedPermissionIds, onChange, translation
                         translations.permissionModules?.Other}
                     </Typography>
                     <Typography variant='caption' color='text.secondary'>
-                      {`${selectedCount}/${group.permissions.length} ${translations.permissions || 'permissions'}`}
+                      {`${selectedCount}/${group.permissions.length} ${translations.permissionsLabel}`}
                     </Typography>
                   </div>
                 </div>

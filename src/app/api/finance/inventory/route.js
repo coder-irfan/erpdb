@@ -57,24 +57,22 @@ export async function GET(request) {
   try {
     const options = await getInventoryOptions()
 
-    const [filteredRows, allRows] = await Promise.all([
-      prisma.inventory.findMany({ where, select: inventorySelect, orderBy: { created_at: 'desc' } }),
-      prisma.inventory.findMany({
-        select: { id: true, quantity_in_stock: true, reorder_level: true, amount_base: true }
-      })
-    ])
+    const filteredRows = await prisma.inventory.findMany({
+      where,
+      select: inventorySelect,
+      orderBy: { created_at: 'desc' }
+    })
 
     const balances = await getInventoryBalances(
       prisma,
-      allRows.map(item => item.id)
+      filteredRows.map(item => item.id)
     )
 
     const withBalances = filteredRows.map(item => ({ ...item, quantity_in_stock: balances.get(item.id) || 0 }))
-    const allRowsWithBalances = allRows.map(item => ({ ...item, quantity_in_stock: balances.get(item.id) || 0 }))
     const matchingRows = stockState ? withBalances.filter(item => getStockState(item) === stockState) : withBalances
     const pagedRows = matchingRows.slice((page - 1) * limit, page * limit)
 
-    const summary = allRowsWithBalances.reduce(
+    const summary = matchingRows.reduce(
       (totals, item) => {
         const state = getStockState(item)
 

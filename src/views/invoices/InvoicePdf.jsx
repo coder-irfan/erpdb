@@ -170,7 +170,11 @@ const InvoicePdf = ({ invoice, setup = {}, locale = 'en', dictionary = {} }) => 
   const direction = isRtl ? 'row-reverse' : 'row'
   const textAlign = isRtl ? 'right' : 'left'
   const invoiceType = invoice.invoice_type === 'DIRECT' ? 'DIRECT' : 'CONTRACT'
-  const status = invoice.is_overdue ? dictionary.status?.OVERDUE : invoice.status?.label
+
+  const status = invoice.is_overdue
+    ? dictionary.status?.OVERDUE
+    : dictionary.statusLabels?.[invoice.status?.value] || invoice.status?.label
+
   const documentCurrency = normalizeCurrency(invoice.currency)
   const baseCurrency = normalizeCurrency(setup.currency_code)
   const remaining = invoice.status?.value === 'PAID' ? 0 : invoice.remaining_balance

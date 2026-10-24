@@ -307,7 +307,7 @@ const ProjectTableView = ({
                     </td>
                     <td>
                       <Tooltip title={timelineRemainingLabel(project, dictionary)}>
-                        <div className='min-is-[185px] cursor-default'>
+                        <div className='flex min-is-[185px] cursor-default flex-col items-start gap-1'>
                           <TableDateRange
                             start={formatDisplayDate(project.start_date, locale)}
                             end={formatDisplayDate(project.end_date, locale)}
@@ -319,7 +319,6 @@ const ProjectTableView = ({
                               variant='tonal'
                               color='error'
                               label={dictionary.common.overdue}
-                              className='mt-1'
                             />
                           ) : project.actual_end_date ? (
                             <Chip
@@ -327,7 +326,6 @@ const ProjectTableView = ({
                               variant='tonal'
                               color='success'
                               label={dictionary.common.completed}
-                              className='mt-1'
                             />
                           ) : null}
                         </div>

@@ -88,8 +88,8 @@ export const getAttendanceDateGuard = async date => {
         }),
     attendanceDate
       ? prisma.companyholiday.findFirst({
-          where: { is_active: true, date: attendanceDate },
-          select: { date: true, name: true }
+          where: { is_active: true, date: { lte: attendanceDate }, end_date: { gte: attendanceDate } },
+          select: { date: true, end_date: true, name: true, name_en: true, name_fa: true, name_ps: true, type: true }
         })
       : null
   ])
@@ -104,6 +104,14 @@ export const getAttendanceDateGuard = async date => {
     isWorkingDay,
     nonWorkingReason: holiday ? 'PUBLIC_HOLIDAY' : isWorkingDay ? null : 'FRIDAY',
     holidayName: holiday?.name || null,
+    holidayNames: holiday
+      ? {
+          en: holiday.name_en || holiday.name,
+          fa: holiday.name_fa || holiday.name,
+          ps: holiday.name_ps || holiday.name
+        }
+      : null,
+    holidayType: holiday?.type || null,
     blocked: isFuture || payrollLocked,
     code: isFuture ? 'FUTURE_ATTENDANCE_BLOCKED' : payrollLocked ? 'PAYROLL_PERIOD_LOCKED' : null
   }
@@ -152,12 +160,18 @@ export const syncProjectActualHours = async (transaction, projectIds) => {
 
   for (const row of attendanceEntries) {
     attendanceKeys.add(sourceKey(row.project_id, row.task_id, row.staff_id, row.date))
-    hoursByProject.set(row.project_id, (hoursByProject.get(row.project_id) || new Prisma.Decimal(0)).plus(row.hours_worked || 0))
+    hoursByProject.set(
+      row.project_id,
+      (hoursByProject.get(row.project_id) || new Prisma.Decimal(0)).plus(row.hours_worked || 0)
+    )
   }
 
   for (const row of directTaskEntries) {
     if (attendanceKeys.has(sourceKey(row.project_id, row.task_id, row.staff_id, row.work_date))) continue
-    hoursByProject.set(row.project_id, (hoursByProject.get(row.project_id) || new Prisma.Decimal(0)).plus(row.worked_hours || 0))
+    hoursByProject.set(
+      row.project_id,
+      (hoursByProject.get(row.project_id) || new Prisma.Decimal(0)).plus(row.worked_hours || 0)
+    )
   }
 
   await Promise.all(
@@ -176,23 +190,30 @@ const leaveRequestPattern = /^Approved leave request (.+)$/i
 
 export const isLinkedLeaveAttendance = record => Boolean(record?.leave_id || record?.notes?.match(leaveRequestPattern))
 
-export const attendanceAuditSnapshot = record => record ? {
-  id: record.id,
-  staff_id: record.staff_id,
-  date: dateToString(record.date),
-  status: record.status,
-  check_in_time: record.check_in_time?.toISOString() ?? null,
-  check_out_time: record.check_out_time?.toISOString() ?? null,
-  hours_worked: record.hours_worked?.toString() ?? null,
-  notes: record.notes ?? null,
-  project_id: record.project_id ?? null,
-  task_id: record.task_id ?? null,
-  leave_id: record.leave_id ?? null,
-  created_at: record.created_at?.toISOString() ?? null,
-  updated_at: record.updated_at?.toISOString() ?? null
-} : null
+export const attendanceAuditSnapshot = record =>
+  record
+    ? {
+        id: record.id,
+        staff_id: record.staff_id,
+        date: dateToString(record.date),
+        status: record.status,
+        check_in_time: record.check_in_time?.toISOString() ?? null,
+        check_out_time: record.check_out_time?.toISOString() ?? null,
+        hours_worked: record.hours_worked?.toString() ?? null,
+        notes: record.notes ?? null,
+        project_id: record.project_id ?? null,
+        task_id: record.task_id ?? null,
+        leave_id: record.leave_id ?? null,
+        created_at: record.created_at?.toISOString() ?? null,
+        updated_at: record.updated_at?.toISOString() ?? null
+      }
+    : null
 
-export const normalizeAttendance = (record, leaveLabels = new Map(), approvedLeaveTemplate = 'Approved Leave Request ({details})') => {
+export const normalizeAttendance = (
+  record,
+  leaveLabels = new Map(),
+  approvedLeaveTemplate = 'Approved Leave Request ({details})'
+) => {
   const leaveMatch = record.notes?.match(leaveRequestPattern)
   const leaveId = record.leave_id || leaveMatch?.[1] || null
   const leaveLabel = leaveId ? leaveLabels.get(leaveId) : null
@@ -319,10 +340,13 @@ export const getAttendanceDashboard = async ({
     .map(staff => ({ ...staff, full_name: `${staff.first_name} ${staff.last_name}`.trim() }))
 
   const dailyRecordByStaffId = new Map(
-    dailyRecords.map(record => [record.staff_id, normalizeAttendance(record, leaveLabels, dictionary?.drawer?.approvedLeaveRequest)])
+    dailyRecords.map(record => [
+      record.staff_id,
+      normalizeAttendance(record, leaveLabels, dictionary?.drawer?.approvedLeaveRequest)
+    ])
   )
 
-  const attendanceStaff = expectedStaff.map(staff => ({
+  const attendanceStaff = activeStaff.map(staff => ({
     ...staff,
     full_name: `${staff.first_name} ${staff.last_name}`.trim(),
     record: dailyRecordByStaffId.get(staff.id) || null

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 
 import Button from '@mui/material/Button'
+import Alert from '@mui/material/Alert'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Dialog from '@mui/material/Dialog'
@@ -12,6 +13,7 @@ import Typography from '@mui/material/Typography'
 import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
+import CustomDatePicker from '@/components/inputs/CustomDatePicker'
 import {
   deleteFinanceSalary,
   finalizeMonthlyPayroll,
@@ -55,8 +57,6 @@ const previousCompletedMonth = () => {
   return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`
 }
 
-const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/
-
 const EMPTY_DATA = {
   salaries: [],
   totalCount: 0,
@@ -65,6 +65,7 @@ const EMPTY_DATA = {
   blockedPaymentCount: 0,
   hasGeneratedPayroll: false,
   hasDraftPayroll: false,
+  needsRecalculation: false,
   allSalariesFinalized: false,
   isPayrollFinalized: false,
   baseCurrency: 'AFN',
@@ -91,7 +92,6 @@ const FinanceSalaryView = ({
   canPrint
 }) => {
   const [month, setMonth] = useState(previousCompletedMonth)
-  const [monthInput, setMonthInput] = useState(previousCompletedMonth)
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('')
@@ -118,7 +118,9 @@ const FinanceSalaryView = ({
   useEffect(() => {
     if (!payTarget && !bulkPayOpen) return
 
-    setPaymentMethodId(options.paymentMethods.find(method => method.is_default)?.id || options.paymentMethods[0]?.id || '')
+    setPaymentMethodId(
+      options.paymentMethods.find(method => method.is_default)?.id || options.paymentMethods[0]?.id || ''
+    )
   }, [bulkPayOpen, options.paymentMethods, payTarget])
 
   useEffect(() => {
@@ -255,9 +257,7 @@ const FinanceSalaryView = ({
   }
 
   const selectMonth = value => {
-    setMonthInput(value)
-
-    if (!MONTH_PATTERN.test(value)) return
+    if (!value) return
 
     setMonth(value)
     setPage(0)
@@ -304,6 +304,11 @@ const FinanceSalaryView = ({
         dictionary={dictionary}
       />
       <Card className='border border-divider/70 shadow-sm'>
+        {data.needsRecalculation && (
+          <Alert severity='warning' icon={<i className='tabler-refresh-alert' />}>
+            {dictionary.messages.recalculationRequired}
+          </Alert>
+        )}
         <CardContent className='flex flex-wrap items-center justify-between gap-4'>
           <div className='flex is-full flex-wrap items-end gap-3 lg:is-auto'>
             <CustomTextField
@@ -311,14 +316,15 @@ const FinanceSalaryView = ({
               placeholder={dictionary.filters.searchPlaceholder}
               value={searchInput}
               onChange={event => setSearchInput(event.target.value)}
-              className='is-full sm:is-[330px]'
+              className='is-full sm:is-[300px]'
               slotProps={{ input: { startAdornment: <i className='tabler-search' /> } }}
             />
-            <CustomTextField
-              type='month'
+            <CustomDatePicker
+              mode='month'
               label={dictionary.filters.month}
-              value={monthInput}
-              onChange={event => selectMonth(event.target.value)}
+              value={month}
+              onChange={selectMonth}
+              locale={locale}
               helperText={
                 month === ongoingMonth
                   ? dictionary.filters.currentPeriod
@@ -326,14 +332,10 @@ const FinanceSalaryView = ({
                     ? dictionary.filters.futurePeriod
                     : undefined
               }
-              onBlur={() => {
-                if (!MONTH_PATTERN.test(monthInput)) setMonthInput(month)
-              }}
-              slotProps={{ inputLabel: { shrink: true }, htmlInput: { pattern: '\\d{4}-(0[1-9]|1[0-2])' } }}
-              className='is-full sm:is-[180px]'
+              className='is-full sm:is-[230px]'
             />
           </div>
-          <div className='grid is-full grid-cols-2 gap-2 sm:flex sm:is-auto sm:flex-wrap sm:gap-3 sm:justify-end'>
+          <div className='flex is-full flex-col gap-2 sm:is-auto sm:flex-row sm:flex-wrap sm:gap-3 sm:justify-end'>
             <TableFiltersPopover
               activeCount={Number(Boolean(searchInput.trim())) + Number(Boolean(status))}
               locale={locale}
@@ -385,8 +387,11 @@ const FinanceSalaryView = ({
                     }
                   />
                 }
-                disabled={generating || !month || activeOrFuturePeriod || data.isPayrollFinalized}
+                disabled={
+                  generating || !month || activeOrFuturePeriod || data.isPayrollFinalized || data.needsRecalculation
+                }
                 onClick={payrollGenerated ? finalize : generate}
+                className='w-full whitespace-nowrap sm:w-auto'
               >
                 <LoadingButtonContent loading={generating} loadingLabel={dictionary.actions.generating}>
                   {activeOrFuturePeriod
@@ -410,6 +415,7 @@ const FinanceSalaryView = ({
                   setBulkPayError('')
                   setBulkPayOpen(true)
                 }}
+                className='w-full whitespace-nowrap sm:w-auto'
               >
                 {dictionary.actions.markAllPaid}
               </Button>
@@ -439,7 +445,10 @@ const FinanceSalaryView = ({
           onPrint={salary => setPrintId(salary.id)}
           onEdit={setEditing}
           onPay={setPayTarget}
-          onReverse={salary => { setReverseReason(''); setReverseTarget(salary) }}
+          onReverse={salary => {
+            setReverseReason('')
+            setReverseTarget(salary)
+          }}
           onDelete={setDeleteTarget}
         />
       </Card>
@@ -545,13 +554,23 @@ const FinanceSalaryView = ({
             value={paymentMethodId}
             onChange={event => setPaymentMethodId(event.target.value)}
           >
-            {options.paymentMethods.map(method => <MenuItem key={method.id} value={method.id}>{method.label}</MenuItem>)}
+            {options.paymentMethods.map(method => (
+              <MenuItem key={method.id} value={method.id}>
+                {method.label}
+              </MenuItem>
+            ))}
           </CustomTextField>
           <div className='mt-6 grid w-full grid-cols-2 gap-3'>
             <Button variant='tonal' color='secondary' disabled={Boolean(busyId)} onClick={() => setPayTarget(null)}>
               {dictionary.actions.cancel}
             </Button>
-            <Button variant='contained' color='success' disabled={Boolean(busyId) || !paymentMethodId} onClick={pay} autoFocus>
+            <Button
+              variant='contained'
+              color='success'
+              disabled={Boolean(busyId) || !paymentMethodId}
+              onClick={pay}
+              autoFocus
+            >
               <LoadingButtonContent loading={Boolean(busyId)} loadingLabel={dictionary.actions.saving}>
                 {isEarlyPayment ? dictionary.pay.confirmEarly : dictionary.pay.confirm}
               </LoadingButtonContent>
@@ -559,14 +578,35 @@ const FinanceSalaryView = ({
           </div>
         </DialogContent>
       </Dialog>
-      <Dialog open={Boolean(reverseTarget)} onClose={busyId ? undefined : () => setReverseTarget(null)} fullWidth maxWidth='xs'>
+      <Dialog
+        open={Boolean(reverseTarget)}
+        onClose={busyId ? undefined : () => setReverseTarget(null)}
+        fullWidth
+        maxWidth='xs'
+      >
         <DialogContent className='flex flex-col gap-4 p-6'>
           <Typography variant='h6'>Reverse Paid Salary</Typography>
           <Typography color='text.secondary'>{reverseTarget?.staff?.full_name}</Typography>
-          <CustomTextField required multiline minRows={3} label='Reason' value={reverseReason} onChange={event => setReverseReason(event.target.value)} />
+          <CustomTextField
+            required
+            multiline
+            minRows={3}
+            label='Reason'
+            value={reverseReason}
+            onChange={event => setReverseReason(event.target.value)}
+          />
           <div className='grid grid-cols-2 gap-3'>
-            <Button variant='tonal' color='secondary' onClick={() => setReverseTarget(null)}>Cancel</Button>
-            <Button variant='contained' color='error' disabled={!reverseReason.trim() || Boolean(busyId)} onClick={reverse}>Reverse</Button>
+            <Button variant='tonal' color='secondary' onClick={() => setReverseTarget(null)}>
+              Cancel
+            </Button>
+            <Button
+              variant='contained'
+              color='error'
+              disabled={!reverseReason.trim() || Boolean(busyId)}
+              onClick={reverse}
+            >
+              Reverse
+            </Button>
           </div>
         </DialogContent>
       </Dialog>

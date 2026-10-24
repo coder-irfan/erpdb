@@ -30,6 +30,8 @@ const defaults = (options, item) => ({
 })
 
 const InventoryFormDrawer = ({ open, item, options, locale, dictionary, onClose, onSaved }) => {
+  const valuationLocked = Boolean(item?.has_movement_history)
+
   const {
     control,
     handleSubmit,
@@ -170,13 +172,14 @@ const InventoryFormDrawer = ({ open, item, options, locale, dictionary, onClose,
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             {field('unit_price', dictionary.fields.unitPrice, {
               type: 'number',
+              disabled: valuationLocked,
               inputProps: { min: 0.01, step: '0.01' }
             })}
             <Controller
               name='currency'
               control={control}
               render={({ field }) => (
-                <CustomTextField {...field} select fullWidth required label={dictionary.fields.currency}>
+                <CustomTextField {...field} select fullWidth required disabled={valuationLocked} label={dictionary.fields.currency}>
                   <MenuItem value='AFN'>AFN</MenuItem>
                   <MenuItem value='USD'>USD</MenuItem>
                 </CustomTextField>
@@ -184,6 +187,7 @@ const InventoryFormDrawer = ({ open, item, options, locale, dictionary, onClose,
             />
             {field('exchange_rate', dictionary.fields.exchangeRate, {
               type: 'number',
+              disabled: valuationLocked,
               inputProps: { min: 0.0001, step: '0.0001' }
             })}
           </div>
@@ -208,6 +212,11 @@ const InventoryFormDrawer = ({ open, item, options, locale, dictionary, onClose,
           <Typography variant='caption' color='text.secondary'>
             {dictionary.form.statusNotice}
           </Typography>
+          {valuationLocked && (
+            <Typography variant='caption' color='text.secondary'>
+              {dictionary.form.valuationLocked}
+            </Typography>
+          )}
         </FormSectionCards>
         <div className='form-surface-actions -mx-5 -mb-5 mt-auto flex justify-end gap-3 px-5 pt-5'>
           <Button variant='tonal' color='secondary' disabled={isSubmitting} onClick={onClose}>

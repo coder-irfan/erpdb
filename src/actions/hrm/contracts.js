@@ -270,6 +270,10 @@ const normalizeRelatedContract = contract =>
 
 const normalizeContract = contract => ({
   ...contract,
+
+  // Prisma Decimal instances cannot cross the Server Component to Client Component boundary.
+  base_salary: contract.base_salary.toFixed(2),
+  salary_exchange_rate: contract.salary_exchange_rate.toFixed(4),
   lifecycle_classification:
     ['DRAFT', 'PENDING'].includes(contract.status.value)
       ? 'PENDING_ONBOARDING'

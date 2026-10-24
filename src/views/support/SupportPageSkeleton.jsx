@@ -24,7 +24,9 @@ const SupportPageSkeleton = ({ label = 'Loading support form...' }) => (
 
           <div className='rounded-lg bg-actionHover p-4 sm:p-5'>
             <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-              {Array.from({ length: 4 }, (_, index) => <FieldSkeleton key={index} />)}
+              {Array.from({ length: 4 }, (_, index) => (
+                <FieldSkeleton key={index} />
+              ))}
             </div>
           </div>
 
@@ -48,7 +50,7 @@ const SupportPageSkeleton = ({ label = 'Loading support form...' }) => (
     </div>
 
     <aside className='xl:col-span-4'>
-      <div className='sticky top-32 xl:h-[calc(100dvh-6rem)]'>
+      <div className='sticky top-20 xl:h-[calc(100dvh-6rem)]'>
         <Card className='h-full overflow-hidden border border-divider bg-paper shadow-none'>
           <CardContent className='flex h-full flex-col gap-5 p-5 sm:p-6'>
             <div className='flex items-start justify-between gap-4'>

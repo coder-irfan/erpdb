@@ -13,6 +13,7 @@ import {
   inventoryPayload,
   inventorySelect,
   normalizeInventoryItem,
+  postInventoryStockCountSurplusJournal,
   prepareInventoryData,
   recordInventoryMovement
 } from '@/libs/inventory'
@@ -52,7 +53,12 @@ export async function PUT(request, routeContext) {
     if (!current) return errorResponse(dictionary.messages.notFound, 404, 'INVENTORY_NOT_FOUND')
 
     const balances = await getInventoryBalances(prisma, [id])
-    const currentWithLedgerBalance = { ...current, quantity_in_stock: balances.get(id) || 0 }
+
+    const currentWithLedgerBalance = {
+      ...current,
+      quantity_in_stock: balances.get(id) || 0,
+      has_movement_history: current._count.movements > 0
+    }
 
     const validation = safeParse(inventoryItemSchema(dictionary.validation), inventoryPayload(payload, options.setup))
 
@@ -76,7 +82,31 @@ export async function PUT(request, routeContext) {
             user_id: authorization.session.user.id,
             action: 'INVENTORY_ITEM_UPDATED',
             module: 'INVENTORY',
-            details: { inventoryId: id, skuCode: item.sku_code, quantity: item.quantity_in_stock }
+            details: {
+              inventoryId: id,
+              skuCode: item.sku_code,
+              quantity: item.quantity_in_stock,
+              previousValues: {
+                name: current.name,
+                category_id: current.category_id,
+                sku_code: current.sku_code,
+                unit_price: current.unit_price.toString(),
+                status_id: current.status_id,
+                reorder_level: current.reorder_level,
+                currency: current.currency,
+                exchange_rate: current.exchange_rate.toString()
+              },
+              newValues: {
+                name: item.name,
+                category_id: item.category_id,
+                sku_code: item.sku_code,
+                unit_price: item.unit_price.toString(),
+                status_id: item.status_id,
+                reorder_level: item.reorder_level,
+                currency: item.currency,
+                exchange_rate: item.exchange_rate.toString()
+              }
+            }
           }
         })
 
@@ -133,6 +163,7 @@ export async function PATCH(request, routeContext) {
     if (!validation.success) return errorResponse(validation.issues[0]?.message, 400, 'VALIDATION_ERROR')
 
     const countedQuantity = Number.parseInt(validation.output.counted_quantity, 10)
+    const expenseTypeId = String(payload?.expense_type_id || '').trim()
 
     if (!Number.isSafeInteger(countedQuantity)) {
       return errorResponse(dictionary.validation.quantityInvalid, 400, 'INVALID_INVENTORY_QUANTITY')
@@ -150,6 +181,10 @@ export async function PATCH(request, routeContext) {
 
           const expectedQuantity = balances.get(id) || 0
           const difference = countedQuantity - expectedQuantity
+
+          if (difference > 0 && validation.output.reason !== 'PHYSICAL_AUDIT_DISCREPANCY') {
+            throw new Error('INVALID_INVENTORY_STOCK_COUNT_REASON')
+          }
 
           if (difference === 0) {
             await transaction.auditlog.create({
@@ -184,6 +219,30 @@ export async function PATCH(request, routeContext) {
             createdByUserId: authorization.session.user.id
           })
 
+          let allocation = null
+          let journalId = null
+
+          if (difference < 0) {
+            if (!hasAllPermissions(authorization.session, ['finance_expense:create', 'finance_expense:pay'])) {
+              throw new Error('EXPENSE_ALLOCATION_FORBIDDEN')
+            }
+
+            if (!expenseTypeId) throw new Error('INVENTORY_EXPENSE_TYPE_REQUIRED')
+
+            allocation = await createInventoryExpenseAllocation(transaction, {
+              item: recorded.item,
+              movement: recorded.movement,
+              expenseTypeId,
+              createdByUserId: authorization.session.user.id
+            })
+          } else {
+            journalId = await postInventoryStockCountSurplusJournal(transaction, {
+              item: recorded.item,
+              movement: recorded.movement,
+              createdByUserId: authorization.session.user.id
+            })
+          }
+
           await transaction.auditlog.create({
             data: {
               user_id: authorization.session.user.id,
@@ -196,19 +255,27 @@ export async function PATCH(request, routeContext) {
                 countedQuantity,
                 difference,
                 reason: validation.output.reason,
-                notes: validation.output.notes || null
+                notes: validation.output.notes || null,
+                allocationExpenseId: allocation?.id || null,
+                ledgerJournalId: journalId
               }
             }
           })
 
-          return { item: recorded.item, movement: recorded.movement, difference }
+          return { item: recorded.item, movement: recorded.movement, difference, allocation, journalId }
         },
         { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }
       )
 
       return Response.json({
         success: true,
-        data: { item: normalizeInventoryItem(result.item), movement: result.movement?.id || null, difference: result.difference },
+        data: {
+          item: normalizeInventoryItem(result.item),
+          movement: result.movement?.id || null,
+          difference: result.difference,
+          allocation_expense_id: result.allocation?.id || null,
+          ledger_journal_id: result.journalId || null
+        },
         message: result.movement ? dictionary.messages.stockCountAdjusted : dictionary.messages.stockCountConfirmed
       })
     } catch (error) {
@@ -218,6 +285,18 @@ export async function PATCH(request, routeContext) {
 
       if (error?.message === 'STATUS_NOT_CONFIGURED') {
         return errorResponse(dictionary.validation.statusMissing, 409, 'STATUS_NOT_CONFIGURED')
+      }
+
+      if (error?.message === 'EXPENSE_ALLOCATION_FORBIDDEN') {
+        return errorResponse(dictionary.messages.expenseAllocationForbidden, 403, 'EXPENSE_ALLOCATION_FORBIDDEN')
+      }
+
+      if (['INVENTORY_EXPENSE_TYPE_REQUIRED', 'INVALID_INVENTORY_EXPENSE_TYPE'].includes(error?.message)) {
+        return errorResponse(dictionary.validation.expenseAllocationInvalid, 400, error.message)
+      }
+
+      if (error?.message === 'INVALID_INVENTORY_STOCK_COUNT_REASON') {
+        return errorResponse(dictionary.stockCount.surplusReasonInvalid, 400, error.message)
       }
 
       return errorResponse(dictionary.messages.operationFailed, 500, 'INVENTORY_STOCK_COUNT_FAILED')

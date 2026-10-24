@@ -37,9 +37,15 @@ const STAFF_CARDS = [
 
 const CORPORATE_CARDS = [
   {
-    labelKey: 'corporateDebt',
-    key: 'corporateDebt',
+    labelKey: 'corporatePrincipalOutstanding',
+    key: 'corporatePrincipalOutstanding',
     icon: 'tabler-building-bank',
+    tone: 'bg-secondaryLighter text-warning'
+  },
+  {
+    labelKey: 'corporateFutureInterest',
+    key: 'corporateFutureInterest',
+    icon: 'tabler-chart-line',
     tone: 'bg-secondaryLighter text-warning'
   },
   {
@@ -47,13 +53,6 @@ const CORPORATE_CARDS = [
     key: 'monthlyDebtObligation',
     icon: 'tabler-calendar-dollar',
     tone: 'bg-errorLighter text-error'
-  },
-  {
-    labelKey: 'activeCorporateLoans',
-    key: 'activeCorporateLoans',
-    icon: 'tabler-file-dollar',
-    tone: 'bg-infoLighter text-info',
-    count: true
   },
   {
     labelKey: 'corporatePaidThisMonth',
@@ -83,7 +82,7 @@ const FinanceLoanStatsCards = ({ summary, loanType, locale, loading, dictionary 
                 {dictionary.metrics[card.labelKey]}
               </Typography>
               {loading ? (
-                <Skeleton variant='rounded' width={120} height={29} className='mt-1' />
+                <Skeleton variant='rounded' width={120} height={29} className='mt-1' animation='wave' />
               ) : (
                 <Typography variant='h5' className='mt-1 truncate'>
                   {card.count

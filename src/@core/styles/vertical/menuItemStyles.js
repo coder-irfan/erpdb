@@ -146,6 +146,23 @@ const menuItemStyles = (verticalNavOptions, theme) => {
       zIndex: 'calc(var(--drawer-z-index) + 1)',
       borderRadius: 'var(--border-radius)',
       backgroundColor: popoutCollapsed ? 'var(--mui-palette-background-paper)' : 'transparent',
+      ...(!collapsedNotHovered &&
+        !popoutCollapsed && {
+          // The indicator is a 1em icon; include half of it so the line passes through its center.
+          '--submenu-tree-line-offset': `calc(${theme.spacing(4.1 + level * 2.5)} + 0.5em)`,
+          '& > ul': {
+            position: 'relative',
+            '&::before': {
+              content: '""',
+              position: 'absolute',
+              pointerEvents: 'none',
+              insetBlock: `${theme.spacing(3.5)} ${theme.spacing(2.5)}`,
+              insetInlineStart: 'var(--submenu-tree-line-offset)',
+              inlineSize: '1px',
+              backgroundColor: 'rgb(var(--mui-palette-primary-mainChannel) / 0.35)'
+            }
+          }
+        }),
       ...(popoutCollapsed && {
         '& > ul, & > div > ul': {
           [`& > li:not(:last-child), & > li > .${menuClasses.button}:not(:last-child)`]: {

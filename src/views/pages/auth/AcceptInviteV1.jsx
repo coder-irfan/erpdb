@@ -90,7 +90,8 @@ const AcceptInviteV1 = ({ dictionary, locale, token, invitation, invitationError
 
   return (
     <AuthIllustrationWrapper>
-      <Card className='flex flex-col sm:is-[470px]'>
+      <Card className='flex flex-col overflow-hidden border border-divider/80 shadow-lg sm:is-[500px]'>
+        <div className='h-1 bg-primary' />
         <CardContent className='sm:!p-12'>
           <Link href={getLocalizedUrl('/login', locale)} className='flex justify-center mbe-6'>
             <Logo />
@@ -111,9 +112,14 @@ const AcceptInviteV1 = ({ dictionary, locale, token, invitation, invitationError
             </div>
           ) : (
             <>
-              <div className='flex flex-col gap-1 mbe-6'>
-                <Typography variant='h4'>{dictionary.title}</Typography>
-                <Typography color='text.secondary'>{dictionary.description}</Typography>
+              <div className='mb-7 flex items-start gap-4'>
+                <span className='flex size-11 shrink-0 items-center justify-center rounded-xl bg-primaryLighter text-primary'>
+                  <i className='tabler-shield-check text-2xl' />
+                </span>
+                <div className='flex flex-col gap-1'>
+                  <Typography variant='h4'>{dictionary.title}</Typography>
+                  <Typography color='text.secondary'>{dictionary.description}</Typography>
+                </div>
               </div>
               <form noValidate autoComplete='off' onSubmit={handleSubmit(onSubmit)} className='flex flex-col gap-5'>
                 <input type='hidden' {...register('token')} />
@@ -131,7 +137,12 @@ const AcceptInviteV1 = ({ dictionary, locale, token, invitation, invitationError
                   fullWidth
                   label={dictionary.email}
                   value={invitation.email}
-                  slotProps={{ input: { readOnly: true } }}
+                  slotProps={{
+                    input: {
+                      readOnly: true,
+                      startAdornment: <InputAdornment position='start'><i className='tabler-mail text-textSecondary' /></InputAdornment>
+                    }
+                  }}
                 />
                 <Controller
                   name='password'
@@ -164,7 +175,7 @@ const AcceptInviteV1 = ({ dictionary, locale, token, invitation, invitationError
                     />
                   )}
                 />
-                <div className='flex flex-col gap-2'>
+                <div className='flex flex-col gap-2 rounded-lg bg-actionHover p-3'>
                   <div className='flex items-center justify-between gap-3'>
                     <Typography variant='caption' color='text.secondary'>
                       {dictionary.passwordStrength}
@@ -211,7 +222,7 @@ const AcceptInviteV1 = ({ dictionary, locale, token, invitation, invitationError
                     />
                   )}
                 />
-                <Button fullWidth variant='contained' type='submit' disabled={isSubmitting}>
+                <Button fullWidth variant='contained' type='submit' disabled={isSubmitting} endIcon={<i className='tabler-arrow-right' />}>
                   <LoadingButtonContent loading={isSubmitting} loadingLabel={dictionary.submitting}>
                     {dictionary.submit}
                   </LoadingButtonContent>

@@ -115,7 +115,6 @@ const InventoryReportPdf = ({
 
   const metrics = [
     [report.kpis?.stockValuation, formatCurrency(summary.stock_valuation, locale, currency)],
-    [report.kpis?.skuCount, summary.sku_count || 0],
     [report.kpis?.lowStockCount, summary.low_stock_count || 0],
     [report.kpis?.totalUnits, summary.total_units || 0]
   ]
@@ -151,7 +150,7 @@ const InventoryReportPdf = ({
         )}
         <View style={[styles.metrics, rowStyle]} wrap={false}>
           {metrics.map(([label, value]) => (
-            <View key={label} style={styles.metric}>
+            <View key={label} style={[styles.metric, { width: `${100 / metrics.length}%` }]}>
               <Text style={styles.metricLabel}>{display(label)}</Text>
               <Text style={styles.metricValue}>{display(value)}</Text>
             </View>

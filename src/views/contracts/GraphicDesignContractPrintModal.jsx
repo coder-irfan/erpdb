@@ -8,10 +8,7 @@ import Button from '@mui/material/Button'
 import { getContractDetail } from '@/actions/contracts'
 import PdfPreviewModal from '@/components/pdf/PdfPreviewModal'
 
-import {
-  GraphicDesignContractPdfDownloadLink,
-  GraphicDesignContractPdfPreview
-} from './GraphicDesignContractPdf'
+import { GraphicDesignContractPdfDownloadLink, GraphicDesignContractPdfPreview } from './GraphicDesignContractPdf'
 
 const GraphicDesignContractPrintModal = ({
   open,
@@ -42,7 +39,9 @@ const GraphicDesignContractPrintModal = ({
       else setLoadError(result.error || dictionary.messages.loadFailed)
     })
 
-    return () => { active = false }
+    return () => {
+      active = false
+    }
   }, [contractId, dictionary.messages.loadFailed, locale, open])
 
   useEffect(() => {
@@ -93,8 +92,15 @@ const GraphicDesignContractPrintModal = ({
         contract && !pdfError ? (
           <GraphicDesignContractPdfDownloadLink {...pdfProps} fileName={fileName}>
             {({ loading }) => (
-              <Button component='span' variant='contained' disabled={loading} startIcon={<i className='tabler-download' />}>
-                {loading ? technicalDictionary.preparingPdf : dictionary.actions.printSavePdf}
+              <Button
+                component='span'
+                variant='contained'
+                disabled={loading}
+                startIcon={<i className='tabler-download' />}
+              >
+                {loading
+                  ? technicalDictionary.preparingPdf
+                  : dictionary.actions.printSavePdf || dictionary.actions.printDocument || 'Print Contract'}
               </Button>
             )}
           </GraphicDesignContractPdfDownloadLink>

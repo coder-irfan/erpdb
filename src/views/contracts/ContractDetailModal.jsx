@@ -11,6 +11,7 @@ import Dialog from '@mui/material/Dialog'
 import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
 import IconButton from '@mui/material/IconButton'
+import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 
 import { getContractDetail } from '@/actions/contracts'
@@ -33,7 +34,8 @@ const STATUS_COLORS = {
   PENDING_APPROVAL: 'warning',
   PENDING_SIGNATURE: 'info',
   EXPIRED: 'error',
-  TERMINATED: 'error'
+  TERMINATED: 'error',
+  CANCELLED: 'error'
 }
 
 const DetailItem = ({ label, value, valueClassName = '' }) => (
@@ -111,9 +113,7 @@ const ContractDetailModal = ({
       : null
 
   const hostingMetadata =
-    contract?.service_type?.value === 'HOSTING_DOMAIN'
-      ? parseHostingContractMetadata(contract.service_metadata)
-      : null
+    contract?.service_type?.value === 'HOSTING_DOMAIN' ? parseHostingContractMetadata(contract.service_metadata) : null
 
   const graphicDesignMetadata =
     contract?.service_type?.value === 'GRAPHIC_DESIGN'
@@ -121,9 +121,7 @@ const ContractDetailModal = ({
       : null
 
   const databaseMetadata =
-    contract?.service_type?.value === 'DATABASE'
-      ? parseDatabaseContractMetadata(contract.service_metadata)
-      : null
+    contract?.service_type?.value === 'DATABASE' ? parseDatabaseContractMetadata(contract.service_metadata) : null
 
   return (
     <Dialog
@@ -131,7 +129,9 @@ const ContractDetailModal = ({
       onClose={onClose}
       fullWidth
       maxWidth='lg'
-      slotProps={{ paper: { className: 'flex max-h-[calc(100dvh-1.5rem)] flex-col rounded-2xl sm:max-h-[calc(100dvh-3rem)]' } }}
+      slotProps={{
+        paper: { className: 'flex max-h-[calc(100dvh-1.5rem)] flex-col rounded-2xl sm:max-h-[calc(100dvh-3rem)]' }
+      }}
     >
       <DialogTitle className='flex items-start justify-between gap-3 px-4 py-4 sm:px-6 sm:py-5'>
         <div className='min-is-0'>
@@ -150,7 +150,10 @@ const ContractDetailModal = ({
           <i className='tabler-x' />
         </IconButton>
       </DialogTitle>
-      <DialogContent dividers className='min-h-0 flex-1 overflow-y-auto overscroll-contain bg-backgroundDefault/40 px-3 py-4 sm:px-6 sm:py-5'>
+      <DialogContent
+        dividers
+        className='min-h-0 flex-1 overflow-y-auto overscroll-contain bg-backgroundDefault/40 px-3 py-4 sm:px-6 sm:py-5'
+      >
         {loading ? (
           <DetailSkeleton />
         ) : error ? (
@@ -161,31 +164,31 @@ const ContractDetailModal = ({
               <div className='flex min-is-0 flex-1 items-center gap-3'>
                 <UserAvatar user={{ name: partyName || contract.title }} size={64} />
                 <div className='min-is-0'>
-                <Typography variant='h5' className='truncate font-semibold sm:text-2xl'>
-                  {contract.title}
-                </Typography>
-                <Typography variant='body2' color='text.secondary' className='mt-0.5 truncate'>
-                  {contract.contract_number} · {partyName}
-                </Typography>
-                <div className='mt-2 flex flex-wrap gap-2'>
-                  <Chip
-                    size='small'
-                    variant='tonal'
-                    color={STATUS_COLORS[contract.status.value] || 'default'}
-                    label={contract.status.label}
-                  />
-                  <Chip size='small' variant='tonal' color='primary' label={remainingText} />
-                </div>
+                  <Typography variant='h5' className='truncate font-semibold sm:text-2xl'>
+                    {contract.title}
+                  </Typography>
+                  <Typography variant='body2' color='text.secondary' className='mt-0.5 truncate'>
+                    {contract.contract_number} · {partyName}
+                  </Typography>
+                  <div className='mt-2 flex flex-wrap gap-2'>
+                    <Chip
+                      size='small'
+                      variant='tonal'
+                      color={STATUS_COLORS[contract.status.value] || 'default'}
+                      label={contract.status.label}
+                    />
+                    <Chip size='small' variant='tonal' color='primary' label={remainingText} />
+                  </div>
                 </div>
               </div>
               {canUpdate && (
                 <div className='flex shrink-0 items-start'>
-                    <Button
-                      size='small'
-                      variant='tonal'
+                  <Button
+                    size='small'
+                    variant='tonal'
                     startIcon={<i className='tabler-edit' />}
-                      onClick={() => onEdit(contract)}
-                      className='detail-dialog-action'
+                    onClick={() => onEdit(contract)}
+                    className='detail-dialog-action'
                   >
                     {dictionary.actions.edit}
                   </Button>
@@ -198,7 +201,11 @@ const ContractDetailModal = ({
               tabs={[
                 { value: 0, icon: <i className='tabler-file-description' />, label: dictionary.detail.overview },
                 { value: 1, icon: <i className='tabler-file-certificate' />, label: dictionary.detail.agreement },
-                { value: 2, icon: <i className='tabler-bell' />, label: `${dictionary.detail.notifications} (${contract.notifications.length})` }
+                {
+                  value: 2,
+                  icon: <i className='tabler-bell' />,
+                  label: `${dictionary.detail.notifications} (${contract.notifications.length})`
+                }
               ]}
             />
             {activeTab === 0 ? (
@@ -265,8 +272,14 @@ const ContractDetailModal = ({
                         <DetailItem label={technical.domain || 'Domain'} value={websiteMetadata.domain} />
                         <DetailItem label={technical.host || 'Host'} value={websiteMetadata.host} />
                         <DetailItem label={technical.pages || 'Pages'} value={websiteMetadata.pageCount} />
-                        <DetailItem label={technical.technologies || 'Technologies'} value={websiteMetadata.technologies.join(', ')} />
-                        <DetailItem label={technical.languages || 'Languages'} value={websiteMetadata.languages.join(', ')} />
+                        <DetailItem
+                          label={technical.technologies || 'Technologies'}
+                          value={websiteMetadata.technologies.join(', ')}
+                        />
+                        <DetailItem
+                          label={technical.languages || 'Languages'}
+                          value={websiteMetadata.languages.join(', ')}
+                        />
                         <DetailItem
                           label={technical.extendFee || 'Extension fee'}
                           value={websiteMetadata.extendFee ? `${websiteMetadata.extendFee} ${contract.currency}` : null}
@@ -285,12 +298,36 @@ const ContractDetailModal = ({
                         <Typography variant='h6'>Hosting & domain details</Typography>
                       </div>
                       <div className='grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3'>
-                        <DetailItem label='Hosting included' value={hostingMetadata.includeHosting ? dictionary.common.yes : dictionary.common.no} />
-                        <DetailItem label='Domains included' value={hostingMetadata.includeDomain ? dictionary.common.yes : dictionary.common.no} />
-                        <DetailItem label='Extension fee' value={hostingMetadata.extendFee ? `${hostingMetadata.extendFee} ${contract.currency}` : null} />
-                        <DetailItem label='Hosting plans' value={hostingMetadata.hostingItems.map(item => `${item.planId} × ${item.quantity}`).join(', ')} />
-                        <DetailItem label='Storage / email' value={hostingMetadata.hostingItems.map(item => `${item.storageGb} GB / ${item.emailAccounts} emails`).join(', ')} />
-                        <DetailItem label='Domains' value={hostingMetadata.domainItems.map(item => `${item.domainName}${item.tld} × ${item.quantity}`).join(', ')} />
+                        <DetailItem
+                          label='Hosting included'
+                          value={hostingMetadata.includeHosting ? dictionary.common.yes : dictionary.common.no}
+                        />
+                        <DetailItem
+                          label='Domains included'
+                          value={hostingMetadata.includeDomain ? dictionary.common.yes : dictionary.common.no}
+                        />
+                        <DetailItem
+                          label='Extension fee'
+                          value={hostingMetadata.extendFee ? `${hostingMetadata.extendFee} ${contract.currency}` : null}
+                        />
+                        <DetailItem
+                          label='Hosting plans'
+                          value={hostingMetadata.hostingItems
+                            .map(item => `${item.planId} × ${item.quantity}`)
+                            .join(', ')}
+                        />
+                        <DetailItem
+                          label='Storage / email'
+                          value={hostingMetadata.hostingItems
+                            .map(item => `${item.storageGb} GB / ${item.emailAccounts} emails`)
+                            .join(', ')}
+                        />
+                        <DetailItem
+                          label='Domains'
+                          value={hostingMetadata.domainItems
+                            .map(item => `${item.domainName}${item.tld} × ${item.quantity}`)
+                            .join(', ')}
+                        />
                         {hostingMetadata.note && <DetailItem label='Notes' value={hostingMetadata.note} />}
                       </div>
                     </CardContent>
@@ -309,10 +346,16 @@ const ContractDetailModal = ({
                         <DetailItem
                           label={technical.deliverablesSection || 'Deliverables'}
                           value={graphicDesignMetadata.designItems
-                            .map(item => `${deliverableLabels[item.deliverableId] || item.deliverableId} × ${item.quantity}`)
+                            .map(
+                              item =>
+                                `${deliverableLabels[item.deliverableId] || item.deliverableId} × ${item.quantity}`
+                            )
                             .join(', ')}
                         />
-                        <DetailItem label={technical.designTools || 'Design tools'} value={graphicDesignMetadata.designTools.join(', ')} />
+                        <DetailItem
+                          label={technical.designTools || 'Design tools'}
+                          value={graphicDesignMetadata.designTools.join(', ')}
+                        />
                         <DetailItem
                           label={technical.extendFee || 'Extension fee'}
                           value={
@@ -336,17 +379,21 @@ const ContractDetailModal = ({
                         <Typography variant='h6'>{technical.websiteScope || 'Database details'}</Typography>
                       </div>
                       <div className='grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3'>
-                        <DetailItem label={technical.technologies || 'Technologies'} value={databaseMetadata.technologies.join(', ')} />
+                        <DetailItem
+                          label={technical.technologies || 'Technologies'}
+                          value={databaseMetadata.technologies.join(', ')}
+                        />
                         <DetailItem label={technical.pages || 'Number of Pages'} value={databaseMetadata.pageCount} />
-                        <DetailItem label={technical.languages || 'Languages'} value={databaseMetadata.languages.join(', ')} />
+                        <DetailItem
+                          label={technical.languages || 'Languages'}
+                          value={databaseMetadata.languages.join(', ')}
+                        />
                         <DetailItem label={technical.host || 'Hosting'} value={databaseMetadata.host} />
                         <DetailItem label={technical.domain || 'Domain'} value={databaseMetadata.domain} />
                         <DetailItem
                           label={technical.extendFee || 'Extension fee'}
                           value={
-                            databaseMetadata.extendFee
-                              ? `${databaseMetadata.extendFee} ${contract.currency}`
-                              : null
+                            databaseMetadata.extendFee ? `${databaseMetadata.extendFee} ${contract.currency}` : null
                           }
                         />
                       </div>
@@ -415,6 +462,10 @@ const ContractDetailModal = ({
                       <DetailItem
                         label={dictionary.detail.createdAt}
                         value={formatDisplayDate(contract.created_at, locale)}
+                      />
+                      <DetailItem
+                        label={dictionary.detail.createdBy || 'Created by'}
+                        value={contract.created_by_user?.name}
                       />
                     </div>
                   </CardContent>

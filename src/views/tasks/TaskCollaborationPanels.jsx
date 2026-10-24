@@ -714,8 +714,10 @@ const TaskCollaborationPanels = ({
                       <Typography variant='body2' className='font-medium'>
                         {entry.label}
                       </Typography>
-                      <Typography variant='caption' color='text.secondary'>
-                        {[entry.person, relativeTime(entry.at, locale)].filter(Boolean).join(' · ')}
+                      <Typography variant='caption' color='text.secondary' dir='ltr'>
+                        {entry.person && <span className='bidi-ltr'>{entry.person}</span>}
+                        {entry.person && <span aria-hidden='true'> · </span>}
+                        <span dir='auto' className='bidi-isolate'>{relativeTime(entry.at, locale)}</span>
                       </Typography>
                     </div>
                   </div>

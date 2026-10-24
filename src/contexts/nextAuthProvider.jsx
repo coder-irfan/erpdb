@@ -8,12 +8,13 @@ import { SessionProvider, signOut, useSession } from 'next-auth/react'
 
 // Lib Imports
 import { USER_DEACTIVATED_CODE } from '@/libs/authDeactivation'
+import { SESSION_REVOKED_CODE } from '@/libs/authSession'
 
-const getLoginUrl = () => {
+const getLoginUrl = code => {
   const locale = window.location.pathname.split('/').filter(Boolean)[0]
   const localizedLogin = locale ? `/${locale}/login` : '/login'
 
-  return `${localizedLogin}?error=${USER_DEACTIVATED_CODE}`
+  return `${localizedLogin}?error=${code || USER_DEACTIVATED_CODE}`
 }
 
 const clearClientStorage = () => {
@@ -38,20 +39,20 @@ const DeactivationEnforcer = ({ children }) => {
       if (response.status === 401 && !handlingDeactivation.current) {
         try {
           const body = await response.clone().json()
-          let deactivated = body?.code === USER_DEACTIVATED_CODE
+          let deactivated = [USER_DEACTIVATED_CODE, SESSION_REVOKED_CODE].includes(body?.code)
 
           if (!deactivated) {
             const sessionResponse = await originalFetch('/api/auth/session', { cache: 'no-store' })
             const currentSession = sessionResponse.ok ? await sessionResponse.json() : null
 
-            deactivated = currentSession?.error === USER_DEACTIVATED_CODE
+            deactivated = [USER_DEACTIVATED_CODE, SESSION_REVOKED_CODE].includes(currentSession?.error)
           }
 
           if (deactivated) {
             handlingDeactivation.current = true
             clearClientStorage()
             await signOut({ redirect: false }).catch(() => undefined)
-            window.location.replace(getLoginUrl())
+            window.location.replace(getLoginUrl(body?.code === SESSION_REVOKED_CODE ? SESSION_REVOKED_CODE : USER_DEACTIVATED_CODE))
           }
         } catch {
           // Non-JSON 401 responses are handled by their original callers.
@@ -67,14 +68,14 @@ const DeactivationEnforcer = ({ children }) => {
   }, [])
 
   useEffect(() => {
-    if (session?.error !== USER_DEACTIVATED_CODE || handlingDeactivation.current) return
+    if (![USER_DEACTIVATED_CODE, SESSION_REVOKED_CODE].includes(session?.error) || handlingDeactivation.current) return
 
     handlingDeactivation.current = true
     clearClientStorage()
 
     signOut({ redirect: false })
       .catch(() => undefined)
-      .finally(() => window.location.replace(getLoginUrl()))
+      .finally(() => window.location.replace(getLoginUrl(session?.error === SESSION_REVOKED_CODE ? SESSION_REVOKED_CODE : USER_DEACTIVATED_CODE)))
   }, [session])
 
   return children

@@ -25,6 +25,40 @@ const STAFF_DELETE_PERMISSIONS = ['hrm_staff:delete']
 const DEFAULT_PAGE_SIZE = 10
 const MAX_PAGE_SIZE = 100
 
+// A staff profile may only be removed before it is referenced by any operational record.
+// Keep this in sync with the server-side delete guard below so unavailable actions never
+// appear in the staff list or detail dialog.
+const staffDependencyCountSelect = {
+  managed_contracts: true,
+  crm_activities: true,
+  managed_clients: true,
+  assigned_leads: true,
+  hosted_visitors: true,
+  spent_expenses: true,
+  approved_expenses: true,
+  processed_expenses: true,
+  received_incomes: true,
+  approved_loans: true,
+  loans: true,
+  inventory_assignments: true,
+  processed_salaries: true,
+  salaries: true,
+  contracts: true,
+  approved_leaves: true,
+  leaves: true,
+  timesheets: true,
+  leave_attendance_backups: true,
+  managed_projects: true,
+  project_members: true,
+  created_tasks: true,
+  task_assignees: true,
+  task_timesheets: true,
+  task_comments: true,
+  created_subtasks: true
+}
+
+const canDeleteStaff = staff => Object.values(staff._count || {}).every(count => Number(count) === 0)
+
 const normalizeLocale = locale => (i18n.locales.includes(locale) ? locale : i18n.defaultLocale)
 const nullableText = value => value || null
 const normalizeId = value => (typeof value === 'string' ? value.trim() : '')
@@ -77,6 +111,7 @@ const normalizeStaff = staff => ({
   status: staff.status,
   created_at: staff.created_at.toISOString(),
   updated_at: staff.updated_at.toISOString(),
+  can_delete: canDeleteStaff(staff),
   user: staff.user
     ? {
         id: staff.user.id,
@@ -137,7 +172,8 @@ const staffListSelect = {
   updated_at: true,
   user: {
     select: { id: true, name: true, email: true, image: true, account_status: true }
-  }
+  },
+  _count: { select: staffDependencyCountSelect }
 }
 
 const getActionContext = async (payload, permissions) => {
@@ -647,15 +683,27 @@ export const updateStaffStatus = async (id, newStatus, payload = {}) => {
     const isRequestedOffboarding = OFFBOARDING_STATUSES.has(newStatus)
 
     if (isRequestedOffboarding && (!suppliedEffectiveDate || !suppliedReason || suppliedReason.length > 2000)) {
-      return { success: false, code: 'TERMINATION_DETAILS_REQUIRED', error: context.translations.messages.terminationDetailsRequired }
+      return {
+        success: false,
+        code: 'TERMINATION_DETAILS_REQUIRED',
+        error: context.translations.messages.terminationDetailsRequired
+      }
     }
 
     if (isRequestedOffboarding && suppliedEffectiveDate > toUtcDateOnly(new Date())) {
-      return { success: false, code: 'INVALID_TERMINATION_DATE', error: context.translations.messages.terminationDateFuture }
+      return {
+        success: false,
+        code: 'INVALID_TERMINATION_DATE',
+        error: context.translations.messages.terminationDateFuture
+      }
     }
 
     if (isRequestedOffboarding && suppliedEffectiveDate < currentStaff.join_date) {
-      return { success: false, code: 'INVALID_TERMINATION_DATE', error: context.translations.messages.terminationDateBeforeEmployment }
+      return {
+        success: false,
+        code: 'INVALID_TERMINATION_DATE',
+        error: context.translations.messages.terminationDateBeforeEmployment
+      }
     }
 
     if (isRequestedOffboarding) {
@@ -669,7 +717,11 @@ export const updateStaffStatus = async (id, newStatus, payload = {}) => {
       })
 
       if (laterActiveContract) {
-        return { success: false, code: 'INVALID_TERMINATION_DATE', error: context.translations.messages.terminationDateBeforeContract }
+        return {
+          success: false,
+          code: 'INVALID_TERMINATION_DATE',
+          error: context.translations.messages.terminationDateBeforeContract
+        }
       }
     }
 
@@ -736,7 +788,9 @@ export const updateStaffStatus = async (id, newStatus, payload = {}) => {
 
     return { success: true, data: normalizeStaff(updatedStaff), message: context.translations.messages.statusUpdated }
   } catch (error) {
-    if (['ACTIVE_CONTRACT_REQUIRED', 'TERMINATION_DETAILS_REQUIRED', 'INVALID_TERMINATION_DATE'].includes(error?.code)) {
+    if (
+      ['ACTIVE_CONTRACT_REQUIRED', 'TERMINATION_DETAILS_REQUIRED', 'INVALID_TERMINATION_DATE'].includes(error?.code)
+    ) {
       return { success: false, code: error.code, error: error.message }
     }
 
@@ -771,6 +825,7 @@ export const deleteStaffAction = async (id, payload = {}) => {
           transaction.financesalary.count({ where: { OR: [{ staff_id: staffId }, { processed_by_id: staffId }] } }),
           transaction.hrmstafftimesheet.count({ where: { staff_id: staffId } }),
           transaction.hrmstaffleave.count({ where: { OR: [{ staff_id: staffId }, { approved_by_id: staffId }] } }),
+          transaction.hrmleaveattendancebackup.count({ where: { staff_id: staffId } }),
           transaction.taskassignee.count({ where: { staff_id: staffId } }),
           transaction.task.count({ where: { created_by_id: staffId } }),
           transaction.tasktimesheet.count({ where: { staff_id: staffId } }),

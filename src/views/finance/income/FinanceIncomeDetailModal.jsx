@@ -28,7 +28,9 @@ const DetailItem = ({ label, value, valueClassName = '' }) => (
     <Typography variant='caption' color='text.secondary' className='block font-medium'>
       {label}
     </Typography>
-    <Typography className={`mt-1 break-words font-medium ${valueClassName}`.trim()}>{value || '—'}</Typography>
+    <Typography component='div' className={`mt-1 break-words font-medium ${valueClassName}`.trim()}>
+      {value || '—'}
+    </Typography>
   </div>
 )
 

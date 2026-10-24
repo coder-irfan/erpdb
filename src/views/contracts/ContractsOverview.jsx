@@ -32,7 +32,8 @@ const STATUS_COLORS = {
   PENDING_APPROVAL: 'warning',
   PENDING_SIGNATURE: 'info',
   EXPIRED: 'error',
-  TERMINATED: 'error'
+  TERMINATED: 'error',
+  CANCELLED: 'error'
 }
 
 const SERVICE_COLORS = {
@@ -104,7 +105,11 @@ const ContractsOverview = ({ locale, dictionary, permissions }) => {
 
     const successfulResults = results.filter(result => result.success)
 
-    setRows(successfulResults.flatMap(result => result.data.contracts).sort((a, b) => new Date(b.created_at) - new Date(a.created_at)))
+    setRows(
+      successfulResults
+        .flatMap(result => result.data.contracts)
+        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+    )
     setSummary(
       successfulResults.reduce(
         (total, result) => {
@@ -196,7 +201,9 @@ const ContractsOverview = ({ locale, dictionary, permissions }) => {
     setPage(currentPage => Math.min(currentPage, lastPage))
   }, [filteredRows.length, rowsPerPage])
 
-  const activeFilterCount = Number(Boolean(searchInput.trim())) + Number(statusFilter !== 'ALL') + Number(Boolean(serviceFilter))
+  const activeFilterCount =
+    Number(Boolean(searchInput.trim())) + Number(statusFilter !== 'ALL') + Number(Boolean(serviceFilter))
+
   const serviceColor = service => SERVICE_COLORS[service?.value] || 'primary'
 
   const remainingLabel = contract =>
@@ -214,13 +221,7 @@ const ContractsOverview = ({ locale, dictionary, permissions }) => {
 
   return (
     <div className='flex flex-col gap-4'>
-      <ContractStatsCards
-        summary={summary}
-        locale={locale}
-        currency='AFN'
-        dictionary={dictionary}
-        variant='overview'
-      />
+      <ContractStatsCards summary={summary} locale={locale} currency='AFN' dictionary={dictionary} variant='overview' />
       <Card className='border border-divider/70 shadow-sm'>
         <CardContent className='flex flex-col gap-4 border-be border-divider'>
           <div>
@@ -315,11 +316,15 @@ const ContractsOverview = ({ locale, dictionary, permissions }) => {
             },
             {
               id: 'duration',
-            label: dictionary.table.duration,
-            render: contract => (
-              <Tooltip title={remainingLabel(contract)}>
-                <TableDateRange start={formatDisplayDate(contract.start_date, locale)} end={formatDisplayDate(contract.end_date, locale)} className='text-xs' />
-              </Tooltip>
+              label: dictionary.table.duration,
+              render: contract => (
+                <Tooltip title={remainingLabel(contract)}>
+                  <TableDateRange
+                    start={formatDisplayDate(contract.start_date, locale)}
+                    end={formatDisplayDate(contract.end_date, locale)}
+                    className='text-xs'
+                  />
+                </Tooltip>
               )
             },
             {
@@ -380,15 +385,28 @@ const ContractsOverview = ({ locale, dictionary, permissions }) => {
                                 {contract.contract_number}
                               </Typography>
                               <Tooltip title={contract.title}>
-                                <Typography variant='caption' color='text.secondary' className='block max-is-[220px] truncate'>
+                                <Typography
+                                  variant='caption'
+                                  color='text.secondary'
+                                  className='block max-is-[220px] truncate'
+                                >
                                   {contract.title}
                                 </Typography>
                               </Tooltip>
                             </div>
                           </div>
                         </td>
-                        <td className='whitespace-nowrap'>{contract.client?.company_name || contract.vendor?.company_name || '-'}</td>
-                        <td><Chip size='small' variant='tonal' color={serviceColor(service)} label={service?.label || '-'} /></td>
+                        <td className='whitespace-nowrap'>
+                          {contract.client?.company_name || contract.vendor?.company_name || '-'}
+                        </td>
+                        <td>
+                          <Chip
+                            size='small'
+                            variant='tonal'
+                            color={serviceColor(service)}
+                            label={service?.label || '-'}
+                          />
+                        </td>
                         <td className='whitespace-nowrap'>
                           <Tooltip title={remainingLabel(contract)}>
                             <TableDateRange

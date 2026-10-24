@@ -10,7 +10,11 @@ import { getDictionary } from '@/utils/getDictionary'
 import { toFiniteNumber } from '@/utils/formatCurrency'
 import { hasAnyPermission } from '@/utils/rbac'
 import { parseUtcDate, utcDateKey, utcMonthKey } from '@/utils/utcDate'
-import { countAfghanistanWorkingDays, getAfghanistanWorkingDateKeys } from '@/utils/payrollCalendar'
+import {
+  countAfghanistanWorkingDays,
+  expandHolidayDateKeys,
+  getAfghanistanWorkingDateKeys
+} from '@/utils/payrollCalendar'
 
 const REPORT_TYPES = ['payroll', 'attendance', 'leaves', 'contracts']
 const REPORT_PERMISSIONS = ['hrm_reports:read']
@@ -52,23 +56,23 @@ const getStaffOptions = () =>
 
 const getPayrollReport = async ({ start, end, staffId, months }) => {
   const records = await prisma.financesalary.findMany({
-      where: { ...(staffId && { staff_id: staffId }), timesheet_month: { in: months } },
-      select: {
-        id: true,
-        timesheet_month: true,
-        base_salary: true,
-        earned_salary: true,
-        bonus_amount: true,
-        loan_deduction: true,
-        payable_amount: true,
-        currency: true,
-        exchange_rate: true,
-        payment_date: true,
-        staff: { select: { id: true, first_name: true, last_name: true, profile_image: true, position: true } },
-        status: true
-      },
-      orderBy: { created_at: 'desc' }
-    })
+    where: { ...(staffId && { staff_id: staffId }), timesheet_month: { in: months } },
+    select: {
+      id: true,
+      timesheet_month: true,
+      base_salary: true,
+      earned_salary: true,
+      bonus_amount: true,
+      loan_deduction: true,
+      payable_amount: true,
+      currency: true,
+      exchange_rate: true,
+      payment_date: true,
+      staff: { select: { id: true, first_name: true, last_name: true, profile_image: true, position: true } },
+      status: true
+    },
+    orderBy: { created_at: 'desc' }
+  })
 
   const trendMap = new Map(
     months.map(period => [
@@ -100,7 +104,14 @@ const getPayrollReport = async ({ start, end, staffId, months }) => {
 
       return totals
     },
-    { total_base_salary: 0, total_allowances: 0, total_deductions: 0, total_net_payout: 0, total_paid_cash: 0, total_pending_liability: 0 }
+    {
+      total_base_salary: 0,
+      total_allowances: 0,
+      total_deductions: 0,
+      total_net_payout: 0,
+      total_paid_cash: 0,
+      total_pending_liability: 0
+    }
   )
 
   return {
@@ -184,8 +195,8 @@ const getAttendanceReport = async ({ start, end, staffId, months }) => {
       orderBy: { created_at: 'desc' }
     }),
     prisma.companyholiday.findMany({
-      where: { is_active: true, date: { gte: start, lte: end } },
-      select: { date: true }
+      where: { is_active: true, date: { lte: end }, end_date: { gte: start } },
+      select: { date: true, end_date: true }
     }),
     prisma.hrmstaff.findMany({
       where: staffId
@@ -214,12 +225,12 @@ const getAttendanceReport = async ({ start, end, staffId, months }) => {
     })
   ])
 
-  const workingDays = countAfghanistanWorkingDays(start, end, holidays.map(item => item.date))
+  const holidayDates = expandHolidayDateKeys(holidays, start, end)
+  const workingDays = countAfghanistanWorkingDays(start, end, holidayDates)
 
   const presentCount = records.filter(record => record.status === 'PRESENT').length
   const totalHours = records.reduce((total, record) => total + Number(record.hours_worked || 0), 0)
 
-  const holidayDates = holidays.map(item => item.date)
   const staffMap = new Map(
     reportStaff.map(staff => [
       staff.id,
@@ -238,9 +249,7 @@ const getAttendanceReport = async ({ start, end, staffId, months }) => {
     ])
   )
 
-  const trendMap = new Map(
-    months.map(period => [period, { period, present: 0, absent: 0, leave: 0, hours: 0 }])
-  )
+  const trendMap = new Map(months.map(period => [period, { period, present: 0, absent: 0, leave: 0, hours: 0 }]))
 
   records.forEach(record => {
     const current = staffMap.get(record.staff.id) || {
@@ -312,8 +321,8 @@ const getLeaveReport = async ({ start, end, staffId }) => {
       orderBy: { created_at: 'desc' }
     }),
     prisma.companyholiday.findMany({
-      where: { is_active: true, date: { gte: start, lte: end } },
-      select: { date: true }
+      where: { is_active: true, date: { lte: end }, end_date: { gte: start } },
+      select: { date: true, end_date: true }
     }),
     prisma.hrmstaff.findMany({
       where: staffId ? { id: staffId } : { status: 'ACTIVE' },
@@ -322,7 +331,7 @@ const getLeaveReport = async ({ start, end, staffId }) => {
         first_name: true,
         last_name: true,
         profile_image: true,
-        position: true,
+        position: true
       },
       orderBy: [{ first_name: 'asc' }, { last_name: 'asc' }]
     })
@@ -330,7 +339,7 @@ const getLeaveReport = async ({ start, end, staffId }) => {
 
   const staffById = new Map(staffRecords.map(staff => [staff.id, staff]))
 
-  const holidayDates = holidays.map(item => item.date)
+  const holidayDates = expandHolidayDateKeys(holidays, start, end)
 
   const staffMap = new Map(
     staffRecords.map(staff => [
@@ -550,7 +559,8 @@ export async function GET(request) {
   const end = parseDate(params.get('end_date'), true)
   const staffId = params.get('staff_id') || ''
 
-  if (!REPORT_TYPES.includes(reportType)) return responseError(dictionary.messages.invalidReport, 400, 'INVALID_REPORT_TYPE')
+  if (!REPORT_TYPES.includes(reportType))
+    return responseError(dictionary.messages.invalidReport, 400, 'INVALID_REPORT_TYPE')
 
   if (reportType === 'payroll' && !hasAnyPermission(authorization.session, SALARY_REPORT_PERMISSIONS)) {
     return responseError(dictionary.messages.forbidden, 403, 'FORBIDDEN')
@@ -560,7 +570,8 @@ export async function GET(request) {
 
   const months = buildMonths(start, end)
 
-  if (!months.length || months.length >= 120) return responseError(dictionary.messages.dateRangeTooLarge, 400, 'DATE_RANGE_TOO_LARGE')
+  if (!months.length || months.length >= 120)
+    return responseError(dictionary.messages.dateRangeTooLarge, 400, 'DATE_RANGE_TOO_LARGE')
 
   try {
     if (staffId) {

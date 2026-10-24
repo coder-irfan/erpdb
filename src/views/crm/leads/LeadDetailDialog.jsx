@@ -24,9 +24,54 @@ const localeMap = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
 const date = (value, locale) =>
   value ? new Intl.DateTimeFormat(localeMap[locale] || 'en-US', { dateStyle: 'medium' }).format(new Date(value)) : '—'
 
+const LEGACY_STATUS_VALUES = {
+  New: 'NEW',
+  Contacted: 'CONTACTED',
+  'Proposal Sent': 'PROPOSAL_SENT',
+  Won: 'WON',
+  Lost: 'LOST',
+  جدید: 'NEW',
+  'تماس گرفته شده': 'CONTACTED',
+  'پیشنهاد ارسال شده': 'PROPOSAL_SENT',
+  موفق: 'WON',
+  ناموفق: 'LOST',
+  نوی: 'NEW',
+  'اړیکه نیول شوې': 'CONTACTED',
+  'وړاندیز لېږل شوی': 'PROPOSAL_SENT',
+  بریالی: 'WON',
+  'له لاسه وتلی': 'LOST'
+}
+
+const activityTypeLabel = (activityType, dictionary) =>
+  dictionary.activity.types?.[activityType] ||
+  String(activityType || '')
+    .toLowerCase()
+    .replaceAll('_', ' ')
+
+const activityTitle = (activity, dictionary) => {
+  const encodedStatus = /^LEAD_STATUS_CHANGED:([A-Z_]+)$/.exec(activity.title || '')?.[1]
+
+  const legacyStatus = [/^Status changed to (.+)$/i, /^وضعیت به (.+) تغییر کرد$/, /^حالت (.+) ته بدل شو$/]
+    .map(pattern => pattern.exec(activity.title || '')?.[1])
+    .find(Boolean)
+
+  const statusValue = encodedStatus || LEGACY_STATUS_VALUES[legacyStatus]
+
+  if (!statusValue) return activity.title
+
+  return (dictionary.activities.statusChanged || activity.title).replace(
+    '{status}',
+    dictionary.statuses?.[statusValue] || legacyStatus || statusValue
+  )
+}
+
 const Item = ({ label, value }) => (
   <div className='min-is-0 rounded-xl border border-divider/70 bg-backgroundPaper px-3 py-2.5 sm:px-3.5 sm:py-3'>
-    <Typography variant='caption' color='text.secondary' className='block text-[11px] font-semibold uppercase tracking-wide'>
+    <Typography
+      variant='caption'
+      color='text.secondary'
+      className='block text-[11px] font-semibold uppercase tracking-wide'
+    >
       {label}
     </Typography>
     <Typography className='mt-1 break-words text-sm font-medium sm:text-base'>{value || '—'}</Typography>
@@ -50,7 +95,7 @@ const LeadDetailDialog = ({ lead, open, locale, currencyCode, dictionary, canRea
             size='small'
             variant='tonal'
             color={COLOR_MAP[lead.status?.color_code] || 'secondary'}
-            label={lead.status?.label}
+            label={dictionary.statuses?.[lead.status?.value] || lead.status?.label}
           />
           <Chip
             size='small'
@@ -94,40 +139,46 @@ const LeadDetailDialog = ({ lead, open, locale, currencyCode, dictionary, canRea
             {formatMetadata(lead.notes) || '—'}
           </Typography>
         </section>
-        {canReadActivities && <section className='rounded-2xl border border-divider/70 bg-backgroundPaper p-3.5 shadow-sm sm:p-5'>
-          <Typography variant='subtitle2' className='mb-3'>
-            {dictionary.activity.history}
-          </Typography>
-          {lead.activities?.length ? (
-            <div className='flex flex-col gap-2'>
-              {lead.activities.map(activity => (
-                <div key={activity.id} className='rounded-lg border border-divider/70 p-3'>
-                  <div className='flex flex-wrap items-center justify-between gap-2'>
-                    <Typography className='text-sm font-medium'>{activity.title}</Typography>
-                    <Chip size='small' variant='tonal' label={activity.activity_type} />
-                    <Chip
-                      size='small'
-                      variant='tonal'
-                      color={activity.is_completed ? 'success' : 'warning'}
-                      label={activity.is_completed ? dictionary.activity.completed : dictionary.activity.pending}
-                    />
-                  </div>
-                  <Typography color='text.secondary' className='mt-1 whitespace-pre-wrap text-sm'>
-                    {formatMetadata(activity.description) || '—'}
-                  </Typography>
-                  <Typography variant='caption' color='text.secondary' className='mt-2 block'>
-                    {date(activity.activity_date, locale)}
-                    {activity.staff?.full_name ? ` • ${activity.staff.full_name}` : ''}
-                  </Typography>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <Typography color='text.secondary' className='text-sm'>
-              {dictionary.activity.empty}
+        {canReadActivities && (
+          <section className='rounded-2xl border border-divider/70 bg-backgroundPaper p-3.5 shadow-sm sm:p-5'>
+            <Typography variant='subtitle2' className='mb-3'>
+              {dictionary.activity.history}
             </Typography>
-          )}
-        </section>}
+            {lead.activities?.length ? (
+              <div className='flex flex-col gap-2'>
+                {lead.activities.map(activity => (
+                  <div key={activity.id} className='rounded-lg border border-divider/70 p-3'>
+                    <div className='flex flex-wrap items-center justify-between gap-2'>
+                      <Typography className='text-sm font-medium'>{activityTitle(activity, dictionary)}</Typography>
+                      <Chip
+                        size='small'
+                        variant='tonal'
+                        label={activityTypeLabel(activity.activity_type, dictionary)}
+                      />
+                      <Chip
+                        size='small'
+                        variant='tonal'
+                        color={activity.is_completed ? 'success' : 'warning'}
+                        label={activity.is_completed ? dictionary.activity.completed : dictionary.activity.pending}
+                      />
+                    </div>
+                    <Typography color='text.secondary' className='mt-1 whitespace-pre-wrap text-sm'>
+                      {formatMetadata(activity.description) || '—'}
+                    </Typography>
+                    <Typography variant='caption' color='text.secondary' className='mt-2 block'>
+                      {date(activity.activity_date, locale)}
+                      {activity.staff?.full_name ? ` • ${activity.staff.full_name}` : ''}
+                    </Typography>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <Typography color='text.secondary' className='text-sm'>
+                {dictionary.activity.empty}
+              </Typography>
+            )}
+          </section>
+        )}
       </div>
     </DetailDialog>
   )

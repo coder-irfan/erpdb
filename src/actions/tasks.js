@@ -10,7 +10,7 @@ import { getTasksDictionary } from '@/data/dictionaries/tasks'
 import { STATUS_GROUPS, SYSTEM_STATUS_VALUES, WORK_ATTENDANCE_STATUS_VALUES } from '@/data/systemStatuses'
 import { authorizeAction } from '@/libs/actionAuthorization'
 import { isOverdue } from '@/libs/financialStatuses'
-import { activeStaffContractRelation } from '@/libs/hrmContractAccess'
+import { activeStaffContractRelation, activeStaffContractWhere } from '@/libs/hrmContractAccess'
 import { syncProjectActualHours } from '@/libs/hrmTimesheets'
 import { canReopenTask, canTransitionTaskStatus, TASK_TERMINAL_STATUSES } from '@/libs/taskLifecycle'
 import { prisma } from '@/libs/prisma'
@@ -81,7 +81,7 @@ const getContext = async (payload, permissions) => {
       first_name: true,
       last_name: true,
       status: true,
-      contracts: { where: activeStaffContractRelation({ startDate: new Date() }), select: { id: true }, take: 1 }
+      contracts: { where: activeStaffContractWhere({ startDate: new Date() }), select: { id: true }, take: 1 }
     }
   })
 
@@ -193,7 +193,8 @@ const taskDetailSelect = {
 
 const withFullName = staff => (staff ? { ...staff, full_name: `${staff.first_name} ${staff.last_name}`.trim() } : null)
 
-const localizeOption = (option, labels) => option ? { ...option, label: labels?.[option.value] || option.label } : option
+const localizeOption = (option, labels) =>
+  option ? { ...option, label: labels?.[option.value] || option.label } : option
 
 const normalizeTask = (task, optionLabels = {}) => {
   const normalizedAssignees = task.assignees.map(assignee => ({
@@ -247,7 +248,8 @@ const normalizeTask = (task, optionLabels = {}) => {
         created_at: iso(entry.created_at),
         author: withFullName(entry.author)
       })) || [],
-    is_overdue: !TASK_TERMINAL_STATUSES.includes(statusValue) && isOverdue({ dueDate: task.due_date, completed: false, today }),
+    is_overdue:
+      !TASK_TERMINAL_STATUSES.includes(statusValue) && isOverdue({ dueDate: task.due_date, completed: false, today }),
     has_estimate: estimatedHours > 0,
     progress: estimatedHours > 0 ? Math.round((actualHours / estimatedHours) * 100) : null,
     scope_completed: COMPLETED_VALUES.includes(statusValue),
@@ -354,26 +356,21 @@ const validateTaskRelations = async (values, current = null, context = null) => 
     Boolean(
       context?.globalRead ||
         (context?.staffId &&
-          (project?.project_manager_id === context.staffId || project?.members.some(member => member.staff_id === context.staffId)))
+          (project?.project_manager_id === context.staffId ||
+            project?.members.some(member => member.staff_id === context.staffId)))
     )
 
   return {
-    valid: Boolean(
-      projectIsActive &&
-        projectInScope &&
-        status &&
-        priority &&
-        assigneeCount === assigneeIds.length
-    ),
+    valid: Boolean(projectIsActive && projectInScope && status && priority && assigneeCount === assigneeIds.length),
     status,
     assigneeIds,
     error: !projectIsActive
       ? 'activeProjectRequired'
       : !projectInScope
         ? 'projectScopeRequired'
-      : assigneeCount !== assigneeIds.length
-        ? 'activeProjectMemberRequired'
-        : 'invalidRelation'
+        : assigneeCount !== assigneeIds.length
+          ? 'activeProjectMemberRequired'
+          : 'invalidRelation'
   }
 }
 
@@ -445,7 +442,11 @@ export const getTasks = async (payload = {}) => {
       prisma.task.count({ where: { AND: [filters, { status: { is: { value: 'IN_PROGRESS' } } }] } }),
       prisma.task.count({
         where: {
-          AND: [filters, { due_date: { lt: today } }, { status: { is: { value: { in: ['TO_DO', 'IN_PROGRESS', 'REVIEW'] } } } }]
+          AND: [
+            filters,
+            { due_date: { lt: today } },
+            { status: { is: { value: { in: ['TO_DO', 'IN_PROGRESS', 'REVIEW'] } } } }
+          ]
         }
       }),
       prisma.task.aggregate({ where: filters, _sum: { actual_hours: true, estimated_hours: true } }),
@@ -555,8 +556,12 @@ export const getTaskFormOptions = async (payload = {}) => {
       data: {
         projects,
         staff: normalizedStaff,
-        statuses: options.filter(option => option.category === 'TASK_STATUS').map(option => localizeOption(option, context.translations.optionLabels.status)),
-        priorities: options.filter(option => option.category === 'TASK_PRIORITY').map(option => localizeOption(option, context.translations.optionLabels.priority))
+        statuses: options
+          .filter(option => option.category === 'TASK_STATUS')
+          .map(option => localizeOption(option, context.translations.optionLabels.status)),
+        priorities: options
+          .filter(option => option.category === 'TASK_PRIORITY')
+          .map(option => localizeOption(option, context.translations.optionLabels.priority))
       }
     }
   } catch {
@@ -600,7 +605,11 @@ export const createTask = async (payload = {}) => {
   })
 
   if (!todoStatus)
-    return { success: false, code: 'STATUS_CONFIGURATION_MISSING', error: context.translations.validation.todoStatusUnavailable }
+    return {
+      success: false,
+      code: 'STATUS_CONFIGURATION_MISSING',
+      error: context.translations.validation.todoStatusUnavailable
+    }
 
   // Tasks always begin in To Do. Status changes must go through the state-machine action.
   const validation = safeParse(
@@ -617,7 +626,11 @@ export const createTask = async (payload = {}) => {
   const relations = await validateTaskRelations(validation.output, null, context)
 
   if (!relations.valid)
-    return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation[relations.error] || context.translations.validation.invalidRelation }
+    return {
+      success: false,
+      code: 'VALIDATION_ERROR',
+      error: context.translations.validation[relations.error] || context.translations.validation.invalidRelation
+    }
 
   try {
     const created = await prisma.$transaction(async transaction => {
@@ -694,8 +707,7 @@ export const updateTask = async (id, payload = {}) => {
       validationPayload({ ...payload, status_id: current.status_id })
     )
 
-    if (!validation.success)
-      return { success: false, code: 'VALIDATION_ERROR', error: validation.issues?.[0]?.message }
+    if (!validation.success) return { success: false, code: 'VALIDATION_ERROR', error: validation.issues?.[0]?.message }
 
     const earliestDueDate =
       toUtcDateOnly(new Date()) > toUtcDateOnly(current.created_at)
@@ -709,7 +721,11 @@ export const updateTask = async (id, payload = {}) => {
     const relations = await validateTaskRelations(validation.output, current, context)
 
     if (!relations.valid)
-      return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation[relations.error] || context.translations.validation.invalidRelation }
+      return {
+        success: false,
+        code: 'VALIDATION_ERROR',
+        error: context.translations.validation[relations.error] || context.translations.validation.invalidRelation
+      }
 
     const nextProjectId = validation.output.project_id || null
     const projectChanged = current.project_id !== nextProjectId
@@ -718,11 +734,19 @@ export const updateTask = async (id, payload = {}) => {
 
     if (projectChanged && hasTimeHistory) {
       if (!nextProjectId || !hasPermission(context.session, REASSIGN_HISTORY_PERMISSIONS[0])) {
-        return { success: false, code: 'HISTORY_REASSIGNMENT_FORBIDDEN', error: context.translations.validation.historyReassignmentForbidden }
+        return {
+          success: false,
+          code: 'HISTORY_REASSIGNMENT_FORBIDDEN',
+          error: context.translations.validation.historyReassignmentForbidden
+        }
       }
 
       if (!migrationConfirmed) {
-        return { success: false, code: 'HISTORY_REASSIGNMENT_CONFIRMATION_REQUIRED', error: context.translations.validation.historyReassignmentConfirmation }
+        return {
+          success: false,
+          code: 'HISTORY_REASSIGNMENT_CONFIRMATION_REQUIRED',
+          error: context.translations.validation.historyReassignmentConfirmation
+        }
       }
     }
 
@@ -824,7 +848,11 @@ export const syncTaskAssignees = async (taskId, staffIds = [], payload = {}) => 
     }
 
     if (count !== ids.length)
-      return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.activeProjectMemberRequired }
+      return {
+        success: false,
+        code: 'VALIDATION_ERROR',
+        error: context.translations.validation.activeProjectMemberRequired
+      }
     await prisma.$transaction(async transaction => {
       await syncAssignees(transaction, id, ids)
       await transaction.auditlog.create({
@@ -850,7 +878,9 @@ export const updateTaskStatus = async (taskId, statusId, payload = {}) => {
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
   const id = normalizeId(taskId)
   const overrideSubtasks = payload?.override_subtasks === true
-  const overrideReason = typeof payload?.override_reason === 'string' ? payload.override_reason.trim().slice(0, 1000) : ''
+
+  const overrideReason =
+    typeof payload?.override_reason === 'string' ? payload.override_reason.trim().slice(0, 1000) : ''
 
   try {
     const [task, status] = await Promise.all([
@@ -865,7 +895,12 @@ export const updateTaskStatus = async (taskId, statusId, payload = {}) => {
         }
       }),
       prisma.option.findFirst({
-        where: { id: normalizeId(statusId), category: 'TASK_STATUS', value: { in: TASK_STATUS_VALUES }, is_active: true },
+        where: {
+          id: normalizeId(statusId),
+          category: 'TASK_STATUS',
+          value: { in: TASK_STATUS_VALUES },
+          is_active: true
+        },
         select: { id: true, value: true }
       })
     ])
@@ -875,10 +910,18 @@ export const updateTaskStatus = async (taskId, statusId, payload = {}) => {
       return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.invalidRelation }
 
     if (!canTransitionTaskStatus(task.status?.value, status.value)) {
-      return { success: false, code: 'INVALID_STATUS_TRANSITION', error: context.translations.validation.invalidStatusTransition }
+      return {
+        success: false,
+        code: 'INVALID_STATUS_TRANSITION',
+        error: context.translations.validation.invalidStatusTransition
+      }
     }
 
-    if (task.project && !ACTIVE_PROJECT_VALUES.includes(task.project.status?.value) && !['CANCELLED', 'ARCHIVED'].includes(status.value)) {
+    if (
+      task.project &&
+      !ACTIVE_PROJECT_VALUES.includes(task.project.status?.value) &&
+      !['CANCELLED', 'ARCHIVED'].includes(status.value)
+    ) {
       return { success: false, code: 'PROJECT_INACTIVE', error: context.translations.messages.projectInactive }
     }
 
@@ -929,7 +972,8 @@ export const reopenTask = async (taskId, payload = {}) => {
   const id = normalizeId(taskId)
   const reason = typeof payload?.reason === 'string' ? payload.reason.trim().slice(0, 1000) : ''
 
-  if (!reason) return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.reopenReasonRequired }
+  if (!reason)
+    return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.reopenReasonRequired }
 
   try {
     const [task, todoStatus] = await Promise.all([
@@ -944,9 +988,18 @@ export const reopenTask = async (taskId, payload = {}) => {
     ])
 
     if (!task) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
-    if (!todoStatus) return { success: false, code: 'STATUS_CONFIGURATION_MISSING', error: context.translations.validation.todoStatusUnavailable }
+    if (!todoStatus)
+      return {
+        success: false,
+        code: 'STATUS_CONFIGURATION_MISSING',
+        error: context.translations.validation.todoStatusUnavailable
+      }
     if (!canReopenTask(task.status?.value))
-      return { success: false, code: 'INVALID_STATUS_TRANSITION', error: context.translations.validation.invalidStatusTransition }
+      return {
+        success: false,
+        code: 'INVALID_STATUS_TRANSITION',
+        error: context.translations.validation.invalidStatusTransition
+      }
 
     await prisma.$transaction([
       prisma.task.update({ where: { id }, data: { status_id: todoStatus.id, completed_at: null } }),
@@ -1007,7 +1060,11 @@ export const logTaskHours = async (taskId, payload = {}) => {
     if (!task) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
 
     if (!canRecordTaskTime(task, context.staffId)) {
-      return { success: false, code: 'TASK_TIME_ACCESS_DENIED', error: context.translations.validation.taskTimeAccessRequired }
+      return {
+        success: false,
+        code: 'TASK_TIME_ACCESS_DENIED',
+        error: context.translations.validation.taskTimeAccessRequired
+      }
     }
 
     if (TASK_TERMINAL_STATUSES.includes(task.status.value)) {
@@ -1149,7 +1206,11 @@ export const correctTaskTimeLog = async (taskId, timeLogId, payload = {}) => {
   })
 
   if (!id || !logId || !validation.success) {
-    return { success: false, code: 'VALIDATION_ERROR', error: validation.issues?.[0]?.message || context.translations.messages.notFound }
+    return {
+      success: false,
+      code: 'VALIDATION_ERROR',
+      error: validation.issues?.[0]?.message || context.translations.messages.notFound
+    }
   }
 
   if (validation.output.action === 'CORRECT' && (!validation.output.hours || !validation.output.work_date)) {
@@ -1170,9 +1231,12 @@ export const correctTaskTimeLog = async (taskId, timeLogId, payload = {}) => {
       : null
 
     if (!task || !log) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
-    if (log.is_reversed) return { success: false, code: 'TIME_LOG_REVERSED', error: context.translations.messages.timeLogAlreadyReversed }
+    if (log.is_reversed)
+      return { success: false, code: 'TIME_LOG_REVERSED', error: context.translations.messages.timeLogAlreadyReversed }
 
-    const correctedDate = validation.output.action === 'CORRECT' ? toUtcDateOnly(validation.output.work_date) : log.work_date
+    const correctedDate =
+      validation.output.action === 'CORRECT' ? toUtcDateOnly(validation.output.work_date) : log.work_date
+
     const taskCreated = toUtcDateOnly(task.created_at)
     const today = toUtcDateOnly(new Date())
 
@@ -1180,9 +1244,10 @@ export const correctTaskTimeLog = async (taskId, timeLogId, payload = {}) => {
       return { success: false, code: 'INVALID_WORK_DATE', error: context.translations.validation.workDateInvalid }
     }
 
-    const correctedHours = validation.output.action === 'CORRECT'
-      ? new Prisma.Decimal(toFiniteNumber(validation.output.hours))
-      : log.worked_hours
+    const correctedHours =
+      validation.output.action === 'CORRECT'
+        ? new Prisma.Decimal(toFiniteNumber(validation.output.hours))
+        : log.worked_hours
 
     const result = await prisma.$transaction(async transaction => {
       if (validation.output.action === 'CORRECT') {
@@ -1207,19 +1272,20 @@ export const correctTaskTimeLog = async (taskId, timeLogId, payload = {}) => {
 
       await transaction.tasktimesheet.update({
         where: { id: log.id },
-        data: validation.output.action === 'REVERSE'
-          ? {
-              is_reversed: true,
-              reversed_at: new Date(),
-              reversed_by_user_id: context.session.user.id,
-              correction_reason: validation.output.reason
-            }
-          : {
-              worked_hours: correctedHours,
-              work_date: correctedDate,
-              notes: validation.output.notes || null,
-              correction_reason: validation.output.reason
-            }
+        data:
+          validation.output.action === 'REVERSE'
+            ? {
+                is_reversed: true,
+                reversed_at: new Date(),
+                reversed_by_user_id: context.session.user.id,
+                correction_reason: validation.output.reason
+              }
+            : {
+                worked_hours: correctedHours,
+                work_date: correctedDate,
+                notes: validation.output.notes || null,
+                correction_reason: validation.output.reason
+              }
       })
 
       const [totals] = await Promise.all([
@@ -1253,7 +1319,10 @@ export const correctTaskTimeLog = async (taskId, timeLogId, payload = {}) => {
     return {
       success: true,
       data: { actualHours: decimal(result) },
-      message: validation.output.action === 'REVERSE' ? context.translations.messages.timeLogReversed : context.translations.messages.timeLogCorrected
+      message:
+        validation.output.action === 'REVERSE'
+          ? context.translations.messages.timeLogReversed
+          : context.translations.messages.timeLogCorrected
     }
   } catch (error) {
     if (error?.code === 'DUPLICATE_TIME_SOURCE') {
@@ -1293,7 +1362,15 @@ export const attachTimesheetToTask = async (taskId, timesheetId, payload = {}) =
       }),
       prisma.hrmstafftimesheet.findUnique({
         where: { id: entryId },
-        select: { id: true, staff_id: true, project_id: true, task_id: true, status: true, date: true, hours_worked: true }
+        select: {
+          id: true,
+          staff_id: true,
+          project_id: true,
+          task_id: true,
+          status: true,
+          date: true,
+          hours_worked: true
+        }
       })
     ])
 
@@ -1302,11 +1379,19 @@ export const attachTimesheetToTask = async (taskId, timesheetId, payload = {}) =
     }
 
     if (!canRecordTaskTime(task, context.staffId)) {
-      return { success: false, code: 'TASK_TIME_ACCESS_DENIED', error: context.translations.validation.taskTimeAccessRequired }
+      return {
+        success: false,
+        code: 'TASK_TIME_ACCESS_DENIED',
+        error: context.translations.validation.taskTimeAccessRequired
+      }
     }
 
     if (!canRecordTaskTime(task, timesheet.staff_id)) {
-      return { success: false, code: 'TASK_TIME_STAFF_NOT_ASSIGNED', error: context.translations.validation.taskTimeStaffNotAssigned }
+      return {
+        success: false,
+        code: 'TASK_TIME_STAFF_NOT_ASSIGNED',
+        error: context.translations.validation.taskTimeStaffNotAssigned
+      }
     }
 
     if (timesheet.status !== 'APPROVED') {
@@ -1353,7 +1438,12 @@ export const attachTimesheetToTask = async (taskId, timesheetId, payload = {}) =
           user_id: context.session.user.id,
           action: 'TASK_TIMESHEET_ATTACHED',
           module: 'TASKS',
-          details: { taskId: task.id, previousTaskId: timesheet.task_id, timesheetId: entryId, projectId: task.project_id }
+          details: {
+            taskId: task.id,
+            previousTaskId: timesheet.task_id,
+            timesheetId: entryId,
+            projectId: task.project_id
+          }
         }
       })
     })
@@ -1465,7 +1555,12 @@ export const toggleTaskSubtask = async (taskId, subtaskId, payload = {}) => {
           user_id: context.session.user.id,
           action: 'TASK_SUBTASK_UPDATED',
           module: 'TASKS',
-          details: { taskId: task.id, subtaskId: subtask.id, previousCompleted: subtask.is_completed, completed: !subtask.is_completed }
+          details: {
+            taskId: task.id,
+            subtaskId: subtask.id,
+            previousCompleted: subtask.is_completed,
+            completed: !subtask.is_completed
+          }
         }
       })
     ])
@@ -1834,7 +1929,11 @@ export const deleteTask = async (taskId, payload = {}) => {
       task._count.attachments ||
       task._count.subtasks
     ) {
-      return { success: false, code: 'TASK_HISTORY_ARCHIVE_REQUIRED', error: context.translations.messages.archiveRequired }
+      return {
+        success: false,
+        code: 'TASK_HISTORY_ARCHIVE_REQUIRED',
+        error: context.translations.messages.archiveRequired
+      }
     }
 
     await prisma.$transaction([
@@ -1855,4 +1954,3 @@ export const deleteTask = async (taskId, payload = {}) => {
     return { success: false, code: 'DELETE_FAILED', error: context.translations.messages.operationFailed }
   }
 }
-

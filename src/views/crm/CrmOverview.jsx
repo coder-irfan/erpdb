@@ -228,7 +228,7 @@ const CrmOverview = ({ locale, currencyCode, dictionary, moduleDictionaries, per
 
   return (
     <div className='flex flex-col gap-5'>
-      <div className='no-scrollbar flex w-full snap-x items-center gap-4 overflow-x-auto pb-3 md:grid md:grid-cols-3 md:overflow-visible md:pb-0'>
+      <div data-tour='stats' className='no-scrollbar flex w-full snap-x items-center gap-4 overflow-x-auto pb-3 md:grid md:grid-cols-3 md:overflow-visible md:pb-0'>
         {KPI_CONFIG.filter(item => permissions[item.key].read).map(item => (
           <Card key={item.key} className='min-w-[265px] snap-start border border-divider/70 shadow-sm md:min-w-0'>
             <CardContent className='flex items-center justify-between gap-4'>

@@ -141,6 +141,7 @@
     "hrContractPolicies": "HR & Contract Policies",
     "leaveTypes": "Leave Types",
     "payrollOptions": "Payroll Options",
+    "offDays": "Work Calendar & Off-Days",
     "crmManagement": "CRM Management",
     "crmLeadOptions": "Lead Sources",
     "setupSettings": "Setup",
@@ -404,6 +405,266 @@
       "QUANTITY_ADJUSTED": "quantity adjusted",
       "ACTIVITY_ADDED": "activity added",
       "ACTIVITY_CREATED": "activity created"
+    },
+    "audit": {
+      "title": "Audit activity",
+      "subtitle": "Review recorded system and security events.",
+      "filters": "Filters",
+      "filterTitle": "Audit filters",
+      "filterDescription": "Refine the audit trail, then apply the selected filters.",
+      "searchLabel": "Search",
+      "applyFilters": "Apply filters",
+      "close": "Close",
+      "overview": "Overview",
+      "technicalDetails": "Technical details",
+      "technicalDetailsHelp": "Raw identifiers and diagnostic information are kept here for administrators.",
+      "yes": "Yes",
+      "no": "No",
+      "statuses": {
+        "ACTIVE": "Active",
+        "INACTIVE": "Inactive",
+        "SUSPENDED": "Suspended",
+        "PENDING_ACTIVATION": "Pending activation"
+      },
+      "assignmentModes": {
+        "REPLACE_SINGLE_ROLE": "Replace assigned role",
+        "INITIAL_SINGLE_ROLE": "Initial role assignment"
+      },
+      "clearFilters": "Clear filters",
+      "eventType": "Event type",
+      "allModules": "All modules",
+      "allEvents": "All events",
+      "allActors": "All actors",
+      "fromDate": "From date",
+      "toDate": "To date",
+      "entityId": "Entity ID",
+      "entity": "Record",
+      "view": "View",
+      "viewDetails": "View forensic details",
+      "detailTitle": "Forensic audit detail",
+      "changes": "Recorded changes",
+      "field": "Field",
+      "before": "Before",
+      "after": "After",
+      "noStructuredChanges": "No structured before-and-after values were recorded for this event.",
+      "eventDetails": "Event details",
+      "ipAddress": "IP address",
+      "userAgent": "User agent",
+      "filterLoadFailed": "Audit filters could not be loaded.",
+      "exportCsv": "Export CSV",
+      "exportPdf": "Export PDF",
+      "exporting": "Preparing export...",
+      "exportTitle": "Audit Log Export",
+      "generated": "Generated",
+      "allRecords": "Filtered audit records",
+      "exportSuccess": "Audit export is ready.",
+      "exportFailed": "Audit logs could not be exported.",
+      "exportTruncated": "The export is limited to the first 5,000 matching records.",
+      "record": "Record",
+      "systemEvent": "System event",
+      "detailFields": {
+        "targetUserId": "Target user ID",
+        "targetUserName": "Target user",
+        "targetUserEmail": "Target user email",
+        "previousRoles": "Previous roles",
+        "nextRoles": "Next roles",
+        "previousRoleIds": "Previous role IDs",
+        "nextRoleIds": "Next role IDs",
+        "addedRoleIds": "Added role IDs",
+        "removedRoleIds": "Removed role IDs",
+        "accessRestored": "Access restored",
+        "previousStatus": "Previous status",
+        "roleAssignmentMode": "Role assignment mode",
+        "staffId": "Staff member ID",
+        "email": "Email"
+      },
+      "exportColumns": {
+        "timestamp": "Timestamp",
+        "action": "Action",
+        "actor": "Actor",
+        "module": "Module",
+        "entity": "Record",
+        "ipAddress": "IP address",
+        "userAgent": "User agent",
+        "details": "Details"
+      },
+      "modules": {
+        "AUTH": "Authentication",
+        "SETTINGS": "Settings",
+        "SETUP": "Setup",
+        "HRM": "Human resources",
+        "FINANCE": "Finance",
+        "INVENTORY": "Inventory",
+        "CRM": "CRM",
+        "CONTRACTS": "Contracts",
+        "PROJECTS": "Projects",
+        "TASKS": "Tasks",
+        "OPTIONS": "Options",
+        "SUPPORT": "Support",
+        "SYSTEM": "System"
+      },
+      "entityTypes": {
+        "CONTRACT": "Contract",
+        "STAFF_CONTRACT": "Staff contract",
+        "INVOICE": "Invoice",
+        "PROJECT": "Project",
+        "TASK": "Task",
+        "CRM_CLIENT": "Client",
+        "CRM_LEAD": "Lead",
+        "CRM_VISITOR": "Visitor",
+        "FINANCE_EXPENSE": "Expense",
+        "FINANCE_INCOME": "Income",
+        "FINANCE_SALARY": "Payroll",
+        "FINANCE_LOAN": "Loan",
+        "INVENTORY_ITEM": "Inventory item",
+        "INVENTORY_MOVEMENT": "Inventory movement",
+        "LEAVE_REQUEST": "Leave request",
+        "STAFF_MEMBER": "Staff member",
+        "ROLE": "Role",
+        "USER": "User",
+        "CRM_ACTIVITY": "CRM activity",
+        "TASK_SUBTASK": "Subtask",
+        "TASK_COMMENT": "Task comment"
+      },
+      "actionVerbs": {
+        "STATUS_UPDATED": "status updated",
+        "PERMISSIONS_UPDATED": "permissions updated",
+        "COMPLETION_UPDATED": "completion updated",
+        "CONVERTED_TO_LEAD": "converted to lead",
+        "CONVERTED_TO_CLIENT": "converted to client",
+        "DELEGATION_DENIED": "delegation denied",
+        "EMAIL_FAILED": "email failed",
+        "BULK_ABSENT": "bulk absence recorded",
+        "LEDGER_BASELINE_CREATED": "ledger baseline created",
+        "RECONCILIATION_COMPLETED": "reconciliation completed",
+        "REPAIRS_COMPLETED": "repairs completed",
+        "CREATED": "created",
+        "UPDATED": "updated",
+        "DELETED": "deleted",
+        "VOIDED": "voided",
+        "APPROVED": "approved",
+        "REJECTED": "rejected",
+        "PAID": "paid",
+        "CANCELLED": "cancelled",
+        "REVERSED": "reversed",
+        "ASSIGNED": "assigned",
+        "REMOVED": "removed",
+        "ADDED": "added",
+        "ACTIVATED": "activated",
+        "DEACTIVATED": "deactivated",
+        "REOPENED": "reopened",
+        "CONVERTED": "converted",
+        "COMPLETED": "completed",
+        "SENT": "sent",
+        "RUN": "run",
+        "BULK_SAVED": "bulk saved",
+        "AUTO_EXPIRED": "automatically expired",
+        "TERMINATION_PROJECTS_CANCELLED": "termination projects cancelled",
+        "REFUNDED": "refunded",
+        "REPAYMENT_RECORDED": "repayment recorded",
+        "REPAYMENT_REVERSED": "repayment reversed",
+        "BATCH_GENERATED": "batch generated",
+        "BATCH_PAID": "batch paid",
+        "FINALIZED": "finalized",
+        "EXPIRED": "expired",
+        "MARKED_PAID": "marked paid",
+        "CORRECTED": "corrected",
+        "RETROACTIVE_CORRECTION": "retroactive correction",
+        "SETTINGS_UPDATED": "settings updated",
+        "TEST_EMAIL_SENT": "test email sent",
+        "TICKET_EMAIL_FAILED": "ticket email failed",
+        "SUBMITTED": "submitted",
+        "ASSIGNEES_SYNCED": "assignees synchronized",
+        "PROJECT_REASSIGNED_WITH_HISTORY": "project reassigned with history",
+        "TIMESHEET_ATTACHED": "timesheet attached",
+        "ACCESS_REMOVED": "access removed",
+        "INVITATION_REVOKED": "invitation revoked",
+        "ASSIGNMENT_DENIED": "assignment denied",
+        "REVIEW_REQUIRED": "review required",
+        "CONFIRMED": "confirmed",
+        "RECORDED": "recorded",
+        "CHANGE_DENIED": "change denied"
+      },
+      "actionSubjects": {
+        "PROFILE": "Profile",
+        "PASSWORD": "Password",
+        "USER": "User",
+        "USER_STATUS": "User status",
+        "USER_ROLE": "User role",
+        "USER_INVITATION": "User invitation",
+        "INVITATION": "Invitation",
+        "ROLE": "Role",
+        "ROLE_PERMISSION": "Role permission",
+        "ROLE_PERMISSIONS": "Role permissions",
+        "ROLE_STATUS": "Role status",
+        "ROLE_PERMISSION_DELEGATION": "Role permission delegation",
+        "COMPANY_SETUP": "Company setup",
+        "BRANDING": "Branding",
+        "HRM_CONTRACT": "Staff contract",
+        "HRM_STAFF": "Staff member",
+        "ATTENDANCE": "Attendance",
+        "LEAVE": "Leave request",
+        "CONTRACT": "Contract",
+        "CONTRACT_EXPIRATION_AUDIT": "Contract expiration audit",
+        "RENEWAL_REVIEW": "Renewal review",
+        "FINANCE_INCOME": "Income",
+        "FINANCE_EXPENSE": "Expense",
+        "FINANCE_SALARY": "Payroll",
+        "FINANCE_LOAN": "Loan",
+        "FINANCE_LOAN_REPAYMENT": "Loan repayment",
+        "INVENTORY_ITEM": "Inventory item",
+        "INVENTORY_MOVEMENT": "Inventory movement",
+        "INVENTORY_LEDGER_BASELINE": "Inventory ledger baseline",
+        "CRM_CLIENT": "Client",
+        "CRM_CLIENT_ACTIVITY": "Client activity",
+        "CRM_LEAD": "Lead",
+        "CRM_LEAD_ACTIVITY": "Lead activity",
+        "CRM_VISITOR": "Visitor",
+        "PROJECT": "Project",
+        "PROJECT_MEMBER": "Project member",
+        "PROJECT_CONTRACT": "Project contract",
+        "TASK": "Task",
+        "TASK_SUBTASK": "Subtask",
+        "TASK_COMMENT": "Task comment",
+        "TASK_TIME": "Task time",
+        "OPTION": "System option",
+        "INVENTORY_CATEGORY": "Inventory category",
+        "SMTP": "Email service",
+        "SUPPORT_TICKET": "Support ticket",
+        "SCHEDULED_JOB": "Scheduled job",
+        "CONTRACT_TERMINATION_PROJECTS": "Contract termination projects",
+        "FINANCE_PAYROLL": "Payroll",
+        "HRM_CONTRACTS": "Staff contracts",
+        "HRM_CONTRACT_STATUS": "Staff contract status",
+        "HRM_STAFF_STATUS": "Staff status",
+        "LEGACY_PAYROLL_STATUSES": "Legacy payroll statuses",
+        "INVOICE": "Invoice",
+        "INVOICE_PAYMENT": "Invoice payment",
+        "LEAVE_RETROACTIVE": "Leave",
+        "SMTP_TEST": "Email service test",
+        "TASK_ASSIGNEES": "Task assignees",
+        "TASK_PROJECT": "Task project",
+        "TASK_TIMESHEET": "Task timesheet",
+        "USER_ACCESS": "User access",
+        "USER_ROLE_ASSIGNMENT": "User role assignment"
+      },
+      "actions": {
+        "TASK_HOURS_LOGGED": "Task hours logged",
+        "PASSWORD_RESET_REQUESTED": "Password reset requested",
+        "PASSWORD_RESET_COMPLETED": "Password reset completed",
+        "INVITATION_ACCEPTED": "Invitation accepted",
+        "PASSWORD_CHANGED": "Password changed",
+        "USER_INVITED": "User invited",
+        "CRM_ACTIVITY_CREATED": "CRM activity created",
+        "CRM_VISITOR_CHECKED_IN": "Visitor checked in",
+        "CRM_VISITOR_CHECKED_OUT": "Visitor checked out",
+        "INVENTORY_LEDGER_BASELINE_CREATED": "Inventory ledger baseline created",
+        "INVENTORY_STOCK_COUNT_CONFIRMED": "Physical stock count confirmed",
+        "INVENTORY_STOCK_COUNT_ADJUSTED": "Physical stock count adjusted",
+        "LEGACY_PAYROLL_STATUSES_REPAIRED": "Legacy payroll statuses repaired",
+        "SUPPORT_TICKET_EMAIL_FAILED": "Support ticket email failed",
+        "RENEWAL_REVIEW": "Contract renewal review"
+      }
     }
   },
   "auth": {
@@ -423,7 +684,19 @@
       "rememberMe": "Remember Me",
       "forgotPassword": "Forgot password?",
       "submit": "Sign In",
-      "submitting": "Signing in..."
+      "submitting": "Signing in...",
+      "authenticationCode": "Authentication code",
+      "authenticationCodePlaceholder": "Enter 6-digit code",
+      "authenticationCodeHint": "Required only when two-step verification is enabled.",
+      "twoStepTitle": "Two-step verification",
+      "twoStepDescription": "Enter a code from your authenticator app to continue.",
+      "recoveryCode": "Recovery code",
+      "recoveryCodePlaceholder": "Enter a recovery code",
+      "useRecoveryCode": "Use a recovery code",
+      "useAuthenticatorCode": "Use an authenticator code",
+      "backToSignIn": "Back",
+      "verifyAndSignIn": "Verify and sign in",
+      "verifying": "Verifying..."
     },
     "forgotPassword": {
       "metadataTitle": "Forgot Password",
@@ -454,11 +727,13 @@
       "emailInvalid": "Enter a valid email address.",
       "passwordRequired": "Password is required.",
       "resetTokenRequired": "Reset token is required.",
-      "passwordMinLength": "Password must contain at least 8 characters.",
+      "passwordMinLength": "Password must contain at least 12 characters.",
       "passwordConfirmationRequired": "Password confirmation is required.",
       "passwordConfirmationMinLength": "Password confirmation must contain at least 8 characters.",
       "passwordsDoNotMatch": "Passwords do not match.",
-      "invalidSubmission": "The submitted information is invalid."
+      "invalidSubmission": "The submitted information is invalid.",
+      "mfaCodeRequired": "Enter your verification code.",
+      "mfaCodeInvalid": "Enter a valid 6-digit code or recovery code."
     },
     "messages": {
       "invalidCredentials": "The email or password is incorrect.",
@@ -467,7 +742,13 @@
       "resetRequestSuccess": "If an account exists for this email, a password reset link has been sent.",
       "invalidResetToken": "This password reset link is invalid or has expired.",
       "resetSuccess": "Your password has been reset successfully.",
-      "resetUnavailable": "Unable to reset the password right now. Please try again."
+      "resetUnavailable": "Unable to reset the password right now. Please try again.",
+      "sessionEnded": "Your session ended for security. Please sign in again.",
+      "mfaCredentialsRequired": "This account requires two-step verification. Use email and password to continue.",
+      "mfaRequired": "Enter your verification code to continue.",
+      "mfaInvalidCode": "That verification code is incorrect. Try again.",
+      "mfaChallengeExpired": "This sign-in verification expired. Please sign in again.",
+      "mfaAttemptsExceeded": "Too many invalid verification attempts. Please sign in again."
     },
     "email": {
       "subject": "Reset your ERP password",
@@ -706,6 +987,7 @@
       "inactive": "SMTP settings are inactive. Enable them before sending a test email.",
       "notConfigured": "Save a complete SMTP configuration before sending a test email.",
       "encryptionNotConfigured": "SMTP encryption is not configured on the server. Set a stable SMTP_ENCRYPTION_KEY.",
+      "encryptionInvalidKey": "SMTP_ENCRYPTION_KEY is invalid. Set it to exactly 32 random bytes encoded as 64 hexadecimal characters or Base64.",
       "passwordRequired": "Enter an SMTP app password before saving."
     },
     "drawer": {
@@ -913,6 +1195,14 @@
       "rowsPerPage": "Rows per page:",
       "of": "of"
     },
+    "holiday": {
+      "fallbackName": "Company Holiday",
+      "closedTitle": "Office Closed — {name}",
+      "closedDescription": "Attendance is not required on this company closure.",
+      "enableOverride": "Supervisor Override",
+      "disableOverride": "Disable Override",
+      "overrideActive": "Supervisor override is active. Attendance can be recorded as an exception."
+    },
     "drawer": {
       "title": "Mark Daily Attendance",
       "editTitle": "Edit Attendance",
@@ -997,6 +1287,7 @@
       "payrollLocked": "Payroll for this month has been finalized. Timesheet entries are read-only.",
       "payrollLockedAdmin": "Payroll for this month has been finalized. Unlock attendance only for an authorized correction.",
       "payrollOverrideActive": "Administrative override is active for this payroll period.",
+      "holidayAttendanceBlocked": "Attendance cannot be recorded on a company holiday without a supervisor override.",
       "unauthenticated": "Sign in to access attendance.",
       "forbidden": "You do not have permission to access attendance.",
       "deleteTitle": "Delete Attendance Entry",
@@ -1515,6 +1806,90 @@
       "operationFailed": "The operation could not be completed."
     }
   },
+  "offDays": {
+    "title": "Company Closures",
+    "description": "Manage paid holidays, unpaid closures, and exceptional office off-days.",
+    "activeCount": "{count} active",
+    "duration": "{count} day(s)",
+    "weekly": {
+      "title": "Standard Weekly Off-Day",
+      "description": "Attendance is not expected on the standard weekly non-working day.",
+      "friday": "Friday · Weekly Off"
+    },
+    "table": {
+      "name": "Holiday Name",
+      "dateRange": "Date Range",
+      "duration": "Duration",
+      "type": "Type",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "type": { "PAID": "Paid Company Holiday", "UNPAID": "Unpaid Closure" },
+    "status": { "active": "Active", "inactive": "Inactive" },
+    "filters": {
+      "search": "Search Closures",
+      "searchPlaceholder": "Search holiday name or description",
+      "status": "Status",
+      "all": "All statuses"
+    },
+    "actions": {
+      "add": "Add Off-Day / Holiday",
+      "create": "Create Holiday",
+      "edit": "Edit",
+      "save": "Save Changes",
+      "saving": "Saving...",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "delete": "Delete",
+      "cancel": "Cancel"
+    },
+    "form": {
+      "addTitle": "Add Off-Day / Holiday",
+      "editTitle": "Edit Off-Day / Holiday",
+      "nameEn": "Name (English)",
+      "nameFa": "Name (Dari)",
+      "namePs": "Name (Pashto)",
+      "startDate": "Start Date",
+      "endDate": "End Date",
+      "type": "Closure Type",
+      "description": "Description (Optional)",
+      "payrollNotice": "Changes affecting draft payroll will flag it for recalculation. Finalized or paid payroll periods cannot be changed."
+    },
+    "empty": {
+      "title": "No company closures defined",
+      "description": "Add Eid, public holidays, or exceptional office closures."
+    },
+    "confirm": {
+      "deactivateTitle": "Deactivate this closure?",
+      "deactivateDescription": "Attendance and payroll will stop treating this date range as a company closure.",
+      "deleteTitle": "Delete this closure?",
+      "deleteDescription": "This permanently removes the closure from the company calendar."
+    },
+    "messages": {
+      "created": "Company closure created successfully.",
+      "createdDraftFlagged": "Company closure created. Draft payroll was flagged for recalculation.",
+      "updated": "Company closure updated successfully.",
+      "updatedDraftFlagged": "Company closure updated. Draft payroll was flagged for recalculation.",
+      "deleted": "Company closure deleted successfully.",
+      "deletedDraftFlagged": "Company closure deleted. Draft payroll was flagged for recalculation.",
+      "overlap": "This date range overlaps the active closure “{name}”.",
+      "payrollLocked": "This closure cannot be changed because payroll for an affected month is finalized or paid.",
+      "notFound": "The company closure could not be found.",
+      "loadFailed": "Company closures could not be loaded.",
+      "operationFailed": "The operation could not be completed.",
+      "unauthenticated": "Sign in to manage the work calendar.",
+      "forbidden": "You do not have permission to manage the work calendar."
+    },
+    "validation": {
+      "required": "This field is required.",
+      "nameTooLong": "The holiday name must not exceed 191 characters.",
+      "dateInvalid": "Select a valid date.",
+      "endBeforeStart": "End date cannot be earlier than start date.",
+      "typeInvalid": "Select a valid closure type.",
+      "descriptionTooLong": "The description is too long.",
+      "invalidSubmission": "Review the highlighted fields and try again."
+    }
+  },
   "hrmLeaves": {
     "leaveCancellation": {
       "status": "Cancelled",
@@ -1798,6 +2173,7 @@
     },
     "actions": {
       "newLead": "New Lead",
+      "view": "View Details",
       "activity": "Log Activity",
       "convert": "Convert to Client",
       "edit": "Edit",
@@ -2579,7 +2955,9 @@
       "labels": {
         "issued": "Issued in Period",
         "repaid": "Repaid in Period",
-        "remaining": "Outstanding at End"
+        "remaining": "Outstanding at End",
+        "principalOutstanding": "Outstanding Principal",
+        "futureInterest": "Remaining Future Interest"
       },
       "total": "Total",
       "empty": "No chart data is available for the selected range."
@@ -2620,7 +2998,9 @@
       "loanRecords": "Loan Records",
       "totalRepaid": "Total Repaid to Date",
       "monthlyRecovery": "Monthly Recovery Projection",
-      "totalIssued": "Total Loans Issued"
+      "totalIssued": "Total Loans Issued",
+      "principalOutstanding": "Outstanding Principal",
+      "futureInterest": "Remaining Future Interest"
     },
     "table": {
       "date": "Date",
@@ -2715,7 +3095,10 @@
       "of": "of"
     },
     "messages": {
-      "loadFailed": "The finance report could not be loaded."
+      "loadFailed": "The finance report could not be loaded.",
+      "reportNotFound": "The requested finance report was not found.",
+      "invalidDateRange": "Enter a valid report date range.",
+      "unauthorized": "You are not authorized to view this finance report."
     }
   },
   "optionsManagement": {
@@ -3006,7 +3389,12 @@
       "deleted": "Option deleted successfully.",
       "inUse": "Cannot delete this option because it is linked to active records. Deactivate it instead.",
       "leaveBehaviorLocked": "Cannot change behavior for a leave type that is already in use. Please create a new leave type instead.",
-      "operationFailed": "The operation could not be completed. Please try again."
+      "operationFailed": "The operation could not be completed. Please try again.",
+      "deactivationInUseTitle": "Deactivate option in use?",
+      "deactivationInUseWarning": "{count} existing record(s) use this option. They will retain it as historical data, but it will no longer be available for new records.",
+      "deactivationInUseConfirm": "Deactivate anyway",
+      "systemStatusImmutable": "System workflow statuses are fixed by the application and cannot be changed from options.",
+      "statusChangeRequiresToggle": "Use the Activate or Deactivate action to change an option status."
     },
     "validation": {
       "invalidSubmission": "Review the highlighted fields and try again.",
@@ -3038,6 +3426,7 @@
     "removeUserAccessConfirmation": "Delete user {name}? The account will be disabled and signed out while linked staff and historical records remain intact.",
     "usersAssigned": "{count} assigned users",
     "permissionsAssigned": "{count} permissions",
+    "permissions": "Permissions",
     "systemRole": "System role",
     "customRole": "Custom role",
     "activeRole": "Active role",
@@ -3238,7 +3627,13 @@
       "loadFailed": "Roles and users could not be loaded.",
       "operationFailed": "The operation could not be completed. Please try again.",
       "unauthenticated": "Sign in to manage roles and users.",
-      "forbidden": "You do not have permission to manage roles and users."
+      "forbidden": "You do not have permission to manage roles and users.",
+      "rolePermissionCeiling": "You cannot assign or invite a user into a role with permissions equal to or greater than your own.",
+      "roleReplacementConfirmationRequired": "Confirm replacement of the user’s existing role assignments before saving.",
+      "roleUnchanged": "This user already has the selected role.",
+      "legacyPermissionRestricted": "Legacy broad permissions are retained only for existing roles and cannot be newly assigned.",
+      "roleDeactivationConfirmationRequired": "Review the affected active users and explicitly confirm role deactivation.",
+      "finalActiveAdministrativeRole": "The final active administrative recovery role cannot be deactivated or deleted."
     },
     "validation": {
       "invalidSubmission": "Review the highlighted fields and try again.",
@@ -3261,46 +3656,66 @@
       "staffInvalid": "Select a valid employee.",
       "userRequired": "Select a valid user.",
       "statusInvalid": "Select a valid account status."
-    }
+    },
+    "roleReplacement": {
+      "title": "Replace assigned role?",
+      "description": "This ERP uses one role per user. Saving will remove the current role assignments and replace them with the selected role.",
+      "currentRoles": "Current role assignments",
+      "nextRole": "New assigned role",
+      "confirm": "Replace Role"
+    },
+    "roleDeactivation": {
+      "title": "Deactivate role?",
+      "description": "Deactivating this role immediately removes its permissions from assigned active users.",
+      "affectedUsers": "{count} active user(s) will lose this role.",
+      "affectedUsersList": "Affected active users",
+      "confirm": "Deactivate Role"
+    },
+    "permissionsLabel": "Permissions"
   },
   "profile": {
-    "menuLabel": "Profile / Account Settings",
+    "menuLabel": "Profile Settings",
     "logout": "Logout",
     "tabs": {
       "label": "Profile settings sections",
-      "account": "Account & Security",
-      "password": "Password & Auth",
-      "employment": "Personal & Employment Details",
-      "security": "Role & Security Summary"
+      "account": "Profile",
+      "password": "Password",
+      "employment": "Employment Details",
+      "security": "Security & Access",
+      "preferences": "Notifications"
     },
     "account": {
-      "title": "Account & Security",
-      "description": "Update your profile details and preferred system language.",
+      "title": "Profile",
+      "description": "Update your name, profile image, and preferred system language.",
       "avatar": "Profile Image",
       "fullName": "Full Name",
       "fullNamePlaceholder": "Enter your full name",
-      "email": "Email Address",
-      "emailReadOnly": "Only an Admin or Super Admin can change the account email.",
+      "email": "Login Email",
+      "emailReadOnly": "Your login email is changed through verification.",
       "language": "System Language",
       "save": "Save Profile",
-      "saving": "Saving..."
+      "saving": "Saving...",
+      "changeEmail": "Change email",
+      "emailVerified": "Verified email",
+      "emailPending": "Verification pending for {email}"
     },
     "password": {
-      "title": "Password Security",
-      "description": "Verify your current password before setting a new one.",
+      "title": "Password",
+      "description": "Use a unique passphrase of at least 12 characters. Changing it signs out your other devices.",
       "current": "Current Password",
       "currentPlaceholder": "Enter current password",
       "new": "New Password",
-      "newPlaceholder": "Enter new password",
+      "newPlaceholder": "Create a strong password",
       "confirm": "Confirm New Password",
       "confirmPlaceholder": "Confirm new password",
       "show": "Show password",
       "hide": "Hide password",
       "submit": "Change Password",
-      "submitting": "Updating..."
+      "submitting": "Updating...",
+      "otherSessionsNotice": "Other signed-in devices will be signed out."
     },
     "employment": {
-      "title": "Personal & Employment Details",
+      "title": "Employment Details",
       "description": "Read-only information linked to your staff record.",
       "adminDescription": "System account metadata for an account without a linked staff record.",
       "position": "Position",
@@ -3317,16 +3732,57 @@
       "systemRoles": "System Roles"
     },
     "security": {
-      "title": "Role & Security Summary",
+      "title": "Security & Access",
       "assignedRoles": "Assigned Roles",
       "lastLogin": "Last Login",
-      "activeNow": "Active Now (Current Session)",
-      "lastPreviousLogin": "Last Previous Login",
+      "activeNow": "Active now (this device)",
+      "lastPreviousLogin": "Previous login",
       "createdBy": "Created By",
       "recentActivity": "Recent Activity",
       "noActivity": "No recent activity is available.",
       "never": "Never",
-      "system": "System"
+      "system": "System",
+      "accountStatus": "Account status",
+      "mfa": "Two-step verification",
+      "mfaEnabled": "Enabled",
+      "mfaDisabled": "Not enabled",
+      "mfaDescription": "Use an authenticator app to protect this account at sign-in.",
+      "enableMfa": "Set up two-step verification",
+      "disableMfa": "Disable two-step verification",
+      "recoveryCodes": "{count} recovery codes remaining",
+      "sessions": "Active sessions",
+      "sessionsDescription": "Review devices that are currently signed in to your account.",
+      "thisDevice": "This device",
+      "lastActive": "Last active",
+      "signedIn": "Signed in",
+      "ipAddress": "IP address",
+      "unknownDevice": "Unknown device",
+      "signOut": "Sign out",
+      "signOutOther": "Sign out other devices",
+      "noSessions": "No active sessions found.",
+      "startMfaTitle": "Set up two-step verification",
+      "startMfaDescription": "Confirm your password before creating an authenticator-app setup code.",
+      "authCode": "Authenticator code",
+      "authCodePlaceholder": "Enter 6-digit code",
+      "continue": "Continue",
+      "scanCode": "Scan this QR code with an authenticator app.",
+      "manualKey": "Or enter this key manually",
+      "confirmMfa": "Verify and enable",
+      "disableMfaTitle": "Disable two-step verification",
+      "disableMfaDescription": "Confirm your password and a current authenticator code to disable protection.",
+      "recoveryTitle": "Save your recovery codes",
+      "recoveryDescription": "Store these one-time codes somewhere safe. They will not be shown again.",
+      "recoveryAcknowledgement": "I saved these recovery codes.",
+      "done": "Done",
+      "signOutOtherTitle": "Sign out other devices?",
+      "signOutOtherDescription": "Other browser and device sessions will need to sign in again.",
+      "cancel": "Cancel",
+      "confirmSignOutOther": "Sign out devices",
+      "appleDevice": "Apple mobile device",
+      "androidDevice": "Android device",
+      "windowsDevice": "Windows device",
+      "macDevice": "Mac device",
+      "linuxDevice": "Linux device"
     },
     "languages": {
       "en": "English",
@@ -3368,7 +3824,15 @@
       "OPTION_CREATED": "Created system option",
       "OPTION_UPDATED": "Updated system option",
       "OPTION_STATUS_UPDATED": "Changed option status",
-      "OPTION_DELETED": "Deleted system option"
+      "OPTION_DELETED": "Deleted system option",
+      "EMAIL_CHANGE_REQUESTED": "Email change requested",
+      "EMAIL_CHANGED": "Email changed",
+      "MFA_ENROLLMENT_STARTED": "Two-step verification setup started",
+      "MFA_ENABLED": "Two-step verification enabled",
+      "MFA_DISABLED": "Two-step verification disabled",
+      "PROFILE_SESSION_REVOKED": "Signed out a device",
+      "PROFILE_OTHER_SESSIONS_REVOKED": "Signed out other devices",
+      "PROFILE_NOTIFICATION_PREFERENCES_UPDATED": "Notification preferences updated"
     },
     "notAvailable": "Not available",
     "messages": {
@@ -3378,11 +3842,31 @@
       "loadFailed": "Your profile could not be loaded.",
       "emailReadOnly": "Your account is not allowed to change its email address.",
       "emailExists": "Another account already uses this email address.",
-      "passwordChanged": "Password changed successfully.",
+      "passwordChanged": "Password changed successfully. Other devices were signed out.",
       "invalidPassword": "The current password is incorrect.",
       "passwordUnavailable": "Password changes are unavailable for this account.",
       "passwordChangeFailed": "The password could not be changed. Please try again.",
-      "unauthenticated": "Sign in to view your profile."
+      "unauthenticated": "Sign in to view your profile.",
+      "emailUnchanged": "Enter a different email address.",
+      "emailChangeUnavailable": "Email changes are unavailable for this account.",
+      "emailChangeRequested": "A verification link was sent to your new email address.",
+      "emailChangeConfirmed": "Your login email was updated. Sign in again with the new address.",
+      "emailChangeInvalid": "This email verification link is invalid or has expired.",
+      "emailChangeFailed": "The email change could not be completed. Please try again.",
+      "emailDeliveryFailed": "The verification email could not be sent. Please try again later.",
+      "sessionEnded": "Your session ended for security. Please sign in again.",
+      "sessionNotFound": "This session is no longer active.",
+      "sessionRevoked": "The device was signed out.",
+      "otherSessionsRevoked": "Other devices were signed out.",
+      "mfaStartFailed": "Two-step verification could not be started.",
+      "mfaCodeInvalid": "Enter a valid current 6-digit authenticator code.",
+      "mfaConfirmFailed": "Two-step verification could not be enabled.",
+      "mfaEnabled": "Two-step verification is enabled. Save your recovery codes now.",
+      "mfaSetupComplete": "Two-step verification is enabled and your recovery codes are saved.",
+      "mfaDisableFailed": "Two-step verification could not be disabled.",
+      "mfaDisabled": "Two-step verification was disabled.",
+      "preferencesUpdated": "Notification preferences saved.",
+      "preferencesUpdateFailed": "Notification preferences could not be saved."
     },
     "validation": {
       "invalidSubmission": "Review the highlighted fields and try again.",
@@ -3397,9 +3881,56 @@
       "currentPasswordRequired": "Current password is required.",
       "newPasswordRequired": "New password is required.",
       "confirmPasswordRequired": "Password confirmation is required.",
-      "passwordMinLength": "New password must contain at least 8 characters.",
+      "passwordMinLength": "Use at least 12 characters for your password.",
       "passwordsDoNotMatch": "Passwords do not match.",
-      "passwordUnchanged": "New password must be different from the current password."
+      "passwordUnchanged": "New password must be different from the current password.",
+      "passwordTooCommon": "Choose a less common password.",
+      "passwordBreached": "This password has appeared in a data breach. Choose another password.",
+      "mfaCodeRequired": "Authenticator code is required.",
+      "mfaCodeInvalid": "Enter a 6-digit authenticator code."
+    },
+    "emailChange": {
+      "title": "Change login email",
+      "description": "We will send a verification link to the new email address. Your account will use it only after you confirm.",
+      "newEmail": "New email address",
+      "currentPassword": "Current password",
+      "confirm": "Send verification link",
+      "sending": "Sending verification link..."
+    },
+    "preferences": {
+      "title": "Notification preferences",
+      "description": "Choose how this account receives system notices.",
+      "emailNotifications": "Email notifications",
+      "inAppNotifications": "In-app notifications",
+      "approvalNotifications": "Approval and workflow notices",
+      "supportNotifications": "Support updates",
+      "save": "Save preferences",
+      "saving": "Saving..."
+    },
+    "emailChangeEmail": {
+      "subject": "Confirm your new ERP login email",
+      "eyebrow": "Account security",
+      "title": "Confirm your new email",
+      "greeting": "Hello {name},",
+      "intro": "Use the secure link below to confirm this email address for your ERP account.",
+      "button": "Confirm email address",
+      "noticeTitle": "Security notice",
+      "expiry": "This link expires in 30 minutes. If you did not request this change, do not use the link."
+    },
+    "emailChangeNotice": {
+      "subject": "Your ERP login email was changed",
+      "eyebrow": "Account security",
+      "title": "Login email changed",
+      "greeting": "Hello {name},",
+      "intro": "Your ERP login email was changed to {email}.",
+      "noticeTitle": "Did not make this change?",
+      "notice": "Contact your system administrator immediately to protect your account."
+    },
+    "confirmation": {
+      "loading": "Confirming your email change...",
+      "successTitle": "Email changed",
+      "invalidTitle": "Email verification link unavailable",
+      "goToLogin": "Go to sign in"
     }
   },
   "contractsMain": {
@@ -3522,7 +4053,7 @@
       "country": "Country",
       "level": "Service Level",
       "manager": "Account Manager",
-      "autoRenew": "Automatically renew this contract",
+      "autoRenew": "Require renewal review before expiry",
       "email": "Email",
       "customerClient": "Customer / Client",
       "legalClauses": "Additional Clauses (Optional)",
@@ -3542,7 +4073,8 @@
       "contractAmount": "Amount",
       "terminationDate": "Termination Date",
       "terminationReason": "Termination Reason",
-      "terminationEffectiveDate": "Effective termination date"
+      "terminationEffectiveDate": "Effective termination date",
+      "autoRenewTooltip": "Sends a renewal-review reminder before expiry. It does not create or activate a replacement contract automatically."
     },
     "placeholders": {
       "client": "Search and select a client",
@@ -3575,6 +4107,7 @@
       "noNotifications": "No notifications sent",
       "noNotificationsDescription": "Expiration reminders for this contract will appear here.",
       "createdAt": "Created Date",
+      "createdBy": "Created By",
       "agreement": "Agreement",
       "agreementTerms": "Agreement Terms & Clauses",
       "savedSnapshot": "Saved contract snapshot",
@@ -3717,7 +4250,6 @@
     "note": "Note",
     "selectTerm": "Select term",
     "manualOverride": "Manual override",
-    "calculatedEndDate": "Calculated from the renewal term",
     "noLanguages": "No active languages have been configured.",
     "serviceTypeMissing": "Website Development service type is not configured.",
     "save": "Save Contract",
@@ -3775,7 +4307,7 @@
     "otherService": "Other",
     "daysLeft": "{days} days left",
     "expiresToday": "Expires today",
-    "autoRenew": "Automatic renewal",
+    "autoRenew": "Renewal review required",
     "manualRenewal": "Manual renewal",
     "notAvailable": "Not available",
     "emptyTitle": "No expiring contracts",
@@ -3790,6 +4322,7 @@
     "newTitle": "New Graphic Design Contract",
     "editTitle": "Edit Graphic Design Contract",
     "documentTitle": "Graphic Design Agreement",
+    "contractDescription": "Contract Description",
     "parties": "Parties to the Agreement",
     "serviceProvider": "Service Provider",
     "client": "Client",
@@ -3982,6 +4515,7 @@
     "scope": "Scope",
     "financials": "Financials",
     "statusExpiration": "Status & Expiration",
+    "expiration": "Expiration",
     "term": "Term",
     "daysExpired": "{days} days expired",
     "daysLeft": "{days} days left",
@@ -4471,7 +5005,8 @@
       "addTitle": "Add Inventory Item",
       "editTitle": "Edit Inventory Item",
       "description": "Maintain item identity, pricing, stock thresholds, and locked currency values.",
-      "statusNotice": "Low-stock and out-of-stock statuses are assigned automatically from quantity and reorder level."
+      "statusNotice": "Low-stock and out-of-stock statuses are assigned automatically from quantity and reorder level.",
+      "valuationLocked": "Unit cost, currency, and exchange rate are locked after the first stock movement to preserve the inventory audit trail."
     },
     "adjust": {
       "title": "Adjust Inventory Quantity",
@@ -4511,6 +5046,7 @@
       "difference": "Difference",
       "record": "Record Count",
       "movement": "Stock Count Adjustment",
+      "surplusReasonInvalid": "A stock surplus can only be recorded as a physical audit discrepancy.",
       "reasons": {
         "PHYSICAL_AUDIT_DISCREPANCY": "Physical Audit Discrepancy",
         "DAMAGED": "Damaged",
@@ -4714,7 +5250,7 @@
       "print": {
         "title": "OFFICIAL SALARY PAYSLIP",
         "provisionalTitle": "PROVISIONAL PAYROLL PREVIEW",
-        "provisionalWatermark": "PROVISIONAL ? NOT AN OFFICIAL PAYSLIP",
+        "provisionalWatermark": "PROVISIONAL — NOT AN OFFICIAL PAYSLIP",
         "payPeriod": "Pay Period / Month",
         "paymentDate": "Payment Date",
         "pending": "Pending",
@@ -4822,6 +5358,7 @@
       "notFound": "Payroll record was not found.",
       "duplicate": "Payroll already exists for this staff member and month.",
       "payrollAlreadyGenerated": "Payroll for this period has already been generated.",
+      "recalculationRequired": "The work calendar changed after this draft payroll was generated. Recalculate the draft payroll before finalizing it.",
       "noEligibleStaff": "No active staff members are available for payroll generation.",
       "generated": "{created} payroll records generated; {skipped} existing records skipped.",
       "updated": "Payroll adjustments saved successfully.",
@@ -4864,7 +5401,9 @@
       "corporateDebt": "Corporate Debt Total",
       "monthlyDebtObligation": "Monthly Debt Obligation",
       "activeCorporateLoans": "Active Corporate Loans",
-      "corporatePaidThisMonth": "Paid To Lenders This Month"
+      "corporatePaidThisMonth": "Paid To Lenders This Month",
+      "corporatePrincipalOutstanding": "Corporate Principal Outstanding",
+      "corporateFutureInterest": "Remaining Future Interest Cost"
     },
     "filters": {
       "search": "Search loans",
@@ -4911,7 +5450,9 @@
       "remaining": "Remaining Balance",
       "status": "Status",
       "date": "Issue Date",
-      "actions": "Actions"
+      "actions": "Actions",
+      "principalOutstanding": "Principal Outstanding",
+      "futureInterest": "Future Interest"
     },
     "actions": {
       "add": "Create Loan",
@@ -4933,7 +5474,8 @@
       "createCorporate": "Create Corporate Debt",
       "approveDisburse": "Approve & Disburse",
       "disburse": "Disburse",
-      "viewSchedule": "Payment Plan"
+      "viewSchedule": "Payment Plan",
+      "reverseRepayment": "Reverse Repayment"
     },
     "fields": {
       "loanType": "Loan Type",
@@ -4958,7 +5500,14 @@
       "interestRate": "Annual Interest Rate %",
       "tenureMonths": "Loan Months",
       "fundingAccount": "Funds Received Into",
-      "autoDeduct": "Auto-Deduct from Payslip"
+      "autoDeduct": "Auto-Deduct from Payslip",
+      "paymentDate": "Payment Date",
+      "paymentReference": "External Payment Reference",
+      "repaymentNotes": "Payment Notes",
+      "cancellationEffectiveDate": "Cancellation Effective Date",
+      "cancellationReason": "Cancellation Reason",
+      "reversalDate": "Reversal Date",
+      "reversalReason": "Reversal Reason"
     },
     "liabilityFields": {
       "lenderName": "Lender",
@@ -5073,7 +5622,13 @@
       "staffRequired": "Select a staff member.",
       "monthlyTooHigh": "Monthly deduction cannot exceed the total amount.",
       "repaymentExceedsBalance": "Repayment amount cannot exceed the remaining balance of {balance}.",
-      "reasonTooLong": "Reason must not exceed 5,000 characters."
+      "reasonTooLong": "Reason must not exceed 5,000 characters.",
+      "repaymentStartBeforeIssue": "Repayment start date must be on or after the loan issue date.",
+      "paymentReferenceRequired": "Enter the external payment reference.",
+      "reversalReasonRequired": "Enter a reason for the reversal.",
+      "reversalDateInvalid": "Select a valid reversal date.",
+      "cancellationReasonRequired": "Enter a reason for cancelling the loan.",
+      "cancellationDateInvalid": "Select an effective date between the loan issue date and today."
     },
     "messages": {
       "unauthenticated": "Authentication is required.",
@@ -5092,7 +5647,26 @@
       "deleteBlocked": "Loans with recorded repayments cannot be deleted.",
       "hardDeleteDisabled": "Loans cannot be deleted. Cancel the loan instead.",
       "paymentMethodRequired": "Select a cash wallet or bank account.",
-      "operationFailed": "The loan operation could not be completed."
+      "approverProfileMissing": "Your user account must be linked to an active staff profile before approving a loan.",
+      "operationFailed": "The loan operation could not be completed.",
+      "repaymentReversed": "Loan repayment reversed successfully.",
+      "repaymentNotFound": "Loan repayment was not found.",
+      "repaymentNotReversible": "This repayment cannot be reversed.",
+      "repaymentAlreadyReversed": "This repayment has already been reversed.",
+      "repaymentReversalOrder": "Reverse later repayments before reversing this repayment.",
+      "loanNotActive": "Only disbursed active loans can receive repayments.",
+      "duplicatePaymentReference": "This external payment reference is already recorded for this loan."
+    },
+    "cancellation": {
+      "title": "Cancel Loan",
+      "confirm": "Cancel Loan",
+      "loading": "Cancelling loan..."
+    },
+    "reversal": {
+      "title": "Reverse Loan Repayment",
+      "description": "Create an audited accounting reversal for the latest repayment on {loan}.",
+      "confirm": "Reverse Repayment",
+      "repaymentAmount": "Repayment to Reverse"
     }
   },
   "shared": {

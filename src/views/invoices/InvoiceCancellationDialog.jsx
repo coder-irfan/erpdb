@@ -4,9 +4,7 @@ import { useEffect, useState } from 'react'
 
 import Button from '@mui/material/Button'
 import Dialog from '@mui/material/Dialog'
-import DialogActions from '@mui/material/DialogActions'
 import DialogContent from '@mui/material/DialogContent'
-import DialogTitle from '@mui/material/DialogTitle'
 import Typography from '@mui/material/Typography'
 
 import CustomTextField from '@core/components/mui/TextField'
@@ -39,18 +37,42 @@ const InvoiceCancellationDialog = ({ open, invoice, dictionary, loading, onClose
   }
 
   return (
-    <Dialog open={open} onClose={loading ? undefined : onClose} fullWidth maxWidth='xs'>
+    <Dialog
+      open={open}
+      onClose={loading ? undefined : onClose}
+      fullWidth
+      maxWidth='xs'
+      aria-labelledby='cancel-invoice-title'
+      PaperProps={{ className: 'confirmation-dialog' }}
+    >
       <form onSubmit={submit}>
-        <DialogTitle>{dictionary.cancellation.title}</DialogTitle>
-        <DialogContent dividers className='flex flex-col gap-4'>
-          <Typography color='text.secondary'>
-            {dictionary.cancellation.description.replace('{invoice}', invoice?.invoice_number || dictionary.cancellation.thisInvoice)}
+        <DialogContent className='flex flex-col items-center px-5 pb-6 pt-7 text-center sm:px-8 sm:pb-8'>
+          <div className='mb-4 flex size-14 items-center justify-center rounded-full bg-errorLighter text-error'>
+            <i className='tabler-file-x text-3xl' />
+          </div>
+          <Typography id='cancel-invoice-title' variant='h5' className='font-semibold'>
+            {dictionary.cancellation.title}
           </Typography>
+          <Typography color='text.secondary' className='mt-2 max-is-[380px] leading-relaxed'>
+            {dictionary.cancellation.description.replace(
+              '{invoice}',
+              invoice?.invoice_number || dictionary.cancellation.thisInvoice
+            )}
+          </Typography>
+          {invoice?.invoice_number && (
+            <div className='mt-4 w-full rounded border border-error/20 bg-errorLighter px-4 py-3'>
+              <Typography className='break-words font-semibold' color='text.primary'>
+                {invoice.invoice_number}
+              </Typography>
+            </div>
+          )}
           <CustomTextField
             autoFocus
             required
+            fullWidth
             multiline
             minRows={3}
+            className='mt-4 text-start'
             label={dictionary.cancellation.reasonLabel}
             placeholder={dictionary.cancellation.reasonPlaceholder}
             value={reason}
@@ -62,17 +84,17 @@ const InvoiceCancellationDialog = ({ open, invoice, dictionary, loading, onClose
               if (error) setError('')
             }}
           />
+          <div className='mt-6 grid w-full grid-cols-2 gap-3'>
+            <Button color='secondary' variant='tonal' disabled={loading} onClick={onClose}>
+              {dictionary.actions.cancel}
+            </Button>
+            <Button type='submit' color='error' variant='contained' disabled={loading || !reason.trim()}>
+              <LoadingButtonContent loading={loading} loadingLabel={dictionary.cancellation.cancelling}>
+                {dictionary.cancellation.confirm}
+              </LoadingButtonContent>
+            </Button>
+          </div>
         </DialogContent>
-        <DialogActions>
-          <Button color='secondary' variant='tonal' disabled={loading} onClick={onClose}>
-            {dictionary.actions.cancel}
-          </Button>
-          <Button type='submit' color='error' variant='contained' disabled={loading}>
-            <LoadingButtonContent loading={loading} loadingLabel={dictionary.cancellation.cancelling}>
-              {dictionary.cancellation.confirm}
-            </LoadingButtonContent>
-          </Button>
-        </DialogActions>
       </form>
     </Dialog>
   )

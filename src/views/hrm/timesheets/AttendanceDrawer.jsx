@@ -80,7 +80,9 @@ const AttendanceDrawer = ({
     ? dictionary.messages.futureDateBlocked
     : guard.payrollLocked && !guard.payrollOverride
       ? dictionary.messages.payrollLocked
-      : ''
+      : guard.nonWorkingReason === 'PUBLIC_HOLIDAY' && !guard.holidayOverride
+        ? dictionary.messages.holidayAttendanceBlocked
+        : ''
 
   useEffect(() => {
     if (!open) return
@@ -154,6 +156,7 @@ const AttendanceDrawer = ({
           date,
           locale,
           payrollOverride: guard.payrollOverride === true,
+          holidayOverride: guard.holidayOverride === true,
           records: editableEntries.map(({ staff_id, status, check_in_time, check_out_time, notes }) => ({
             staff_id,
             status,
@@ -245,40 +248,44 @@ const AttendanceDrawer = ({
                         </Typography>
                         <Typography variant='body2' color='text.secondary' className='truncate'>
                           {entry.position || EMPTY_TABLE_CELL}
-                          {entry.locked || entry.status?.startsWith('LEAVE') ? ` · ${dictionary.status[entry.status] || dictionary.status.LEAVE}` : ''}
+                          {entry.locked || entry.status?.startsWith('LEAVE')
+                            ? ` · ${dictionary.status[entry.status] || dictionary.status.LEAVE}`
+                            : ''}
                         </Typography>
                       </div>
                     </div>
-                      {entry.locked ? (
-                        <Typography variant='body2'>{dictionary.status[entry.status] || entry.status}</Typography>
-                      ) : <ToggleButtonGroup
-                      exclusive
-                      size='small'
-                      value={entry.status}
-                      disabled={rowDisabled}
-                      onChange={(_, status) => changeStatus(entry, status)}
-                      className='grid w-full grid-cols-3 gap-1 rounded-lg border border-divider bg-actionHover p-1 sm:w-auto'
-                    >
-                      <ToggleButton
-                        value='PRESENT'
-                        className='rounded-md! border-0! px-3! py-1.5! text-xs! text-textSecondary! [&.Mui-selected]:bg-success/10! [&.Mui-selected]:text-success!'
+                    {entry.locked ? (
+                      <Typography variant='body2'>{dictionary.status[entry.status] || entry.status}</Typography>
+                    ) : (
+                      <ToggleButtonGroup
+                        exclusive
+                        size='small'
+                        value={entry.status}
+                        disabled={rowDisabled}
+                        onChange={(_, status) => changeStatus(entry, status)}
+                        className='grid w-full grid-cols-3 gap-1 rounded-lg border border-divider bg-actionHover p-1 sm:w-auto'
                       >
-                        {dictionary.status.PRESENT}
-                      </ToggleButton>
-                      <ToggleButton
-                        value='ABSENT'
-                        className='rounded-md! border-0! px-3! py-1.5! text-xs! text-textSecondary! [&.Mui-selected]:bg-error/10! [&.Mui-selected]:text-error!'
-                      >
-                        {dictionary.status.ABSENT}
-                      </ToggleButton>
-                      <ToggleButton
-                        value='UNMARKED'
-                        disabled={entry.has_record && !canVoid}
-                        className='rounded-md! border-0! px-3! py-1.5! text-xs! text-textSecondary! [&.Mui-selected]:bg-info/10! [&.Mui-selected]:text-info! [&.Mui-selected]:shadow-sm!'
-                      >
-                        {dictionary.status.UNMARKED}
-                      </ToggleButton>
-                    </ToggleButtonGroup>}
+                        <ToggleButton
+                          value='PRESENT'
+                          className='rounded-md! border-0! px-3! py-1.5! text-xs! text-textSecondary! [&.Mui-selected]:bg-success/10! [&.Mui-selected]:text-success!'
+                        >
+                          {dictionary.status.PRESENT}
+                        </ToggleButton>
+                        <ToggleButton
+                          value='ABSENT'
+                          className='rounded-md! border-0! px-3! py-1.5! text-xs! text-textSecondary! [&.Mui-selected]:bg-error/10! [&.Mui-selected]:text-error!'
+                        >
+                          {dictionary.status.ABSENT}
+                        </ToggleButton>
+                        <ToggleButton
+                          value='UNMARKED'
+                          disabled={entry.has_record && !canVoid}
+                          className='rounded-md! border-0! px-3! py-1.5! text-xs! text-textSecondary! [&.Mui-selected]:bg-info/10! [&.Mui-selected]:text-info! [&.Mui-selected]:shadow-sm!'
+                        >
+                          {dictionary.status.UNMARKED}
+                        </ToggleButton>
+                      </ToggleButtonGroup>
+                    )}
                   </div>
 
                   <div className='mt-4 border-bs border-divider pt-4'>
@@ -369,9 +376,23 @@ const AttendanceDrawer = ({
           </div>
         </div>
       </div>
-      <AttendanceVoidDialog record={voidTarget} locale={locale} dictionary={dictionary} payrollOverride={guard.payrollOverride}
+      <AttendanceVoidDialog
+        record={voidTarget}
+        locale={locale}
+        dictionary={dictionary}
+        payrollOverride={guard.payrollOverride}
         onClose={() => setVoidTarget(null)}
-        onVoided={record => updateEntry(record.staff_id, { has_record: false, record_id: null, status: 'UNMARKED', check_in_time: '', check_out_time: '', notes: '' })} />
+        onVoided={record =>
+          updateEntry(record.staff_id, {
+            has_record: false,
+            record_id: null,
+            status: 'UNMARKED',
+            check_in_time: '',
+            check_out_time: '',
+            notes: ''
+          })
+        }
+      />
     </FormModal>
   )
 }

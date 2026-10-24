@@ -8,7 +8,6 @@ import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 import TableSkeletonRows from '@/components/table/TableSkeletonRows'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
 import UserAvatar from '@/components/common/UserAvatar'
-import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import { formatAfghanMonthYear, formatDisplayDate } from '@/utils/afghanDate'
 import { formatCurrency } from '@/utils/formatCurrency'
 
@@ -68,6 +67,12 @@ const textCell = value => (value == null || value === '' ? '-' : value)
 const dateCell = (value, locale) => (value == null || value === '' ? '-' : formatDisplayDate(value, locale))
 const monthCell = (value, locale) => (value == null || value === '' ? '-' : formatAfghanMonthYear(value, locale))
 
+const ReportCurrency = ({ amount, currency, locale, className = '' }) => (
+  <bdi dir='ltr' className={`bidi-ltr whitespace-nowrap font-semibold ${className}`.trim()}>
+    {currencyCell(amount, currency, locale)}
+  </bdi>
+)
+
 const StaffCell = ({ staff, primary, secondary, fallback }) => (
   <div className='flex min-is-[160px] items-center gap-3'>
     <UserAvatar user={staff || { name: primary || fallback }} size={32} />
@@ -78,7 +83,7 @@ const StaffCell = ({ staff, primary, secondary, fallback }) => (
 const TABLES = {
   income: {
     headers: ['reference', 'date', 'sourceCategory', 'amountLocal', 'status'],
-    render: (row, { dictionary, locale }) => (
+    render: (row, { dictionary, displayCurrency, locale }) => (
       <>
         <td>
           <div className='flex min-is-[180px] items-center gap-3'>
@@ -93,13 +98,7 @@ const TABLES = {
           <PrimarySecondary primary={row.source} secondary={row.source_detail} />
         </td>
         <td>
-          <DualCurrencyAmount
-            amount={row.amount_local}
-            amountBase={row.amount_base ?? row.amount_display}
-            currency={row.currency}
-            exchangeRate={row.exchange_rate}
-            locale={locale}
-          />
+          <ReportCurrency amount={row.amount_display} currency={displayCurrency} locale={locale} />
         </td>
         <td>
           <StatusBadge value={row.status} dictionary={dictionary} />
@@ -129,13 +128,7 @@ const TABLES = {
           <PrimarySecondary primary={row.payee} fallback={dictionary.common.notAvailable} />
         </td>
         <td>
-          <DualCurrencyAmount
-            amount={row.amount_local}
-            amountBase={row.amount_display}
-            currency={row.currency}
-            exchangeRate={row.exchange_rate}
-            locale={locale}
-          />
+          <ReportCurrency amount={row.amount_display} currency={displayCurrency} locale={locale} />
         </td>
         <td>
           <StatusBadge value={row.status} dictionary={dictionary} />
@@ -157,42 +150,16 @@ const TABLES = {
         </td>
         <td className='whitespace-nowrap'>{monthCell(row.month, locale)}</td>
         <td>
-          <DualCurrencyAmount
-            amount={row.original_base_salary}
-            amountBase={row.base_salary}
-            currency={row.currency}
-            exchangeRate={row.exchange_rate}
-            locale={locale}
-          />
+          <ReportCurrency amount={row.base_salary} currency={displayCurrency} locale={locale} />
         </td>
         <td>
-          <DualCurrencyAmount
-            amount={row.original_bonus}
-            amountBase={row.bonus}
-            currency={row.currency}
-            exchangeRate={row.exchange_rate}
-            locale={locale}
-            primaryClassName='text-success'
-          />
+          <ReportCurrency amount={row.bonus} currency={displayCurrency} locale={locale} className='text-success' />
         </td>
         <td>
-          <DualCurrencyAmount
-            amount={row.original_deductions}
-            amountBase={row.deductions}
-            currency={row.currency}
-            exchangeRate={row.exchange_rate}
-            locale={locale}
-            primaryClassName='text-error'
-          />
+          <ReportCurrency amount={row.deductions} currency={displayCurrency} locale={locale} className='text-error' />
         </td>
         <td>
-          <DualCurrencyAmount
-            amount={row.original_net_paid}
-            amountBase={row.net_paid}
-            currency={row.currency}
-            exchangeRate={row.exchange_rate}
-            locale={locale}
-          />
+          <ReportCurrency amount={row.net_paid} currency={displayCurrency} locale={locale} />
         </td>
         <td>
           <StatusBadge value={row.status} dictionary={dictionary} />
@@ -216,22 +183,10 @@ const TABLES = {
         <td>{textCell(row.category)}</td>
         <td className='text-center'>{textCell(row.quantity)}</td>
         <td>
-          <DualCurrencyAmount
-            amount={row.original_unit_cost}
-            amountBase={row.unit_cost}
-            currency={row.currency}
-            exchangeRate={row.exchange_rate}
-            locale={locale}
-          />
+          <ReportCurrency amount={row.unit_cost} currency={displayCurrency} locale={locale} />
         </td>
         <td>
-          <DualCurrencyAmount
-            amount={row.original_total_value}
-            amountBase={row.total_value}
-            currency={row.currency}
-            exchangeRate={row.exchange_rate}
-            locale={locale}
-          />
+          <ReportCurrency amount={row.total_value} currency={displayCurrency} locale={locale} />
         </td>
         <td>
           <StatusBadge value={row.reorder_status} dictionary={dictionary} />
@@ -271,32 +226,13 @@ const TABLES = {
             )}
           </td>
           <td>
-            <DualCurrencyAmount
-              amount={row.original_total}
-              amountBase={row.total}
-              currency={row.currency}
-              exchangeRate={row.exchange_rate}
-              locale={locale}
-            />
+            <ReportCurrency amount={row.total} currency={displayCurrency} locale={locale} />
           </td>
           <td>
-            <DualCurrencyAmount
-              amount={row.original_repaid}
-              amountBase={row.repaid}
-              currency={row.currency}
-              exchangeRate={row.exchange_rate}
-              locale={locale}
-              primaryClassName='text-success'
-            />
+            <ReportCurrency amount={row.repaid} currency={displayCurrency} locale={locale} className='text-success' />
           </td>
           <td>
-            <DualCurrencyAmount
-              amount={row.original_remaining}
-              amountBase={row.remaining}
-              currency={row.currency}
-              exchangeRate={row.exchange_rate}
-              locale={locale}
-            />
+            <ReportCurrency amount={row.remaining} currency={displayCurrency} locale={locale} />
           </td>
           <td className='whitespace-nowrap'>{dateCell(row.issue_date, locale)}</td>
         </>
@@ -338,15 +274,7 @@ const FinanceReportTable = ({ tab, rows, loading, dictionary, locale, displayCur
         {
           id: 'local-amount',
           label: dictionary.table.amountLocal,
-          render: row => (
-            <DualCurrencyAmount
-              amount={row.amount_local}
-              amountBase={row.amount_base ?? row.amount_display}
-              currency={row.currency}
-              exchangeRate={row.exchange_rate}
-              locale={locale}
-            />
-          )
+          render: row => <ReportCurrency amount={row.amount_display} currency={displayCurrency} locale={locale} />
         }
       ]
     }
@@ -367,15 +295,7 @@ const FinanceReportTable = ({ tab, rows, loading, dictionary, locale, displayCur
         {
           id: 'amount',
           label: dictionary.table.amount,
-          render: row => (
-            <DualCurrencyAmount
-              amount={row.amount_local}
-              amountBase={row.amount_display}
-              currency={row.currency}
-              exchangeRate={row.exchange_rate}
-              locale={locale}
-            />
-          )
+          render: row => <ReportCurrency amount={row.amount_display} currency={displayCurrency} locale={locale} />
         }
       ]
     }

@@ -18,7 +18,13 @@ import { prisma } from '@/libs/prisma'
 import { nextSequentialNumber, withSequentialNumberRetry } from '@/libs/sequentialNumbers'
 import { createProjectSchema } from '@/schemas/projects'
 import { toUtcDateOnly } from '@/utils/contractDuration'
-import { SYSTEM_BASE_CURRENCY, convertToBaseCurrency, normalizeToAfn, roundMoney, toFiniteNumber } from '@/utils/formatCurrency'
+import {
+  SYSTEM_BASE_CURRENCY,
+  convertToBaseCurrency,
+  normalizeToAfn,
+  roundMoney,
+  toFiniteNumber
+} from '@/utils/formatCurrency'
 import { sanitizeRichText } from '@/utils/richText'
 import { hasPermission } from '@/utils/rbac'
 
@@ -40,11 +46,9 @@ const MAX_STATUS_REASON_LENGTH = 1000
 const normalizeLocale = locale => (i18n.locales.includes(locale) ? locale : i18n.defaultLocale)
 const normalizeId = value => (typeof value === 'string' ? value.trim() : '')
 const iso = value => value?.toISOString() ?? null
-const numberString = (value, precision = 2) => value == null ? null : value.toFixed(precision)
+const numberString = (value, precision = 2) => (value == null ? null : value.toFixed(precision))
 
-const statusReason = value => typeof value === 'string'
-  ? value.replace(/<[^>]*>/g, '').trim()
-  : ''
+const statusReason = value => (typeof value === 'string' ? value.replace(/<[^>]*>/g, '').trim() : '')
 
 const validateProjectContract = ({ contract, clientId, startDate, endDate, translations }) => {
   if (!contract || contract.client_id !== clientId) return translations.validation.invalidRelation
@@ -59,10 +63,7 @@ const validateProjectContract = ({ contract, clientId, startDate, endDate, trans
 
 const calculateProjectFinanceSummary = (incomes, expenses) => {
   const cashReceived = roundMoney(
-    incomes.reduce(
-      (sum, income) => sum + normalizeToAfn(income.paid_amount, income.currency, income.exchange_rate),
-      0
-    )
+    incomes.reduce((sum, income) => sum + normalizeToAfn(income.paid_amount, income.currency, income.exchange_rate), 0)
   )
 
   const pendingCollection = roundMoney(
@@ -101,7 +102,10 @@ const getContext = async (payload, permissions) => {
     return {
       authorized: false,
       code: authorization.code,
-      error: authorization.code === 'UNAUTHENTICATED' ? translations.messages.unauthenticated : translations.messages.forbidden,
+      error:
+        authorization.code === 'UNAUTHENTICATED'
+          ? translations.messages.unauthenticated
+          : translations.messages.forbidden,
       locale,
       translations
     }
@@ -147,13 +151,31 @@ const projectSelect = {
   actual_end_date: true,
   created_at: true,
   updated_at: true,
-  client: { select: { id: true, company_name: true, primary_contact_name: true, email: true, phone: true, address: true } },
-  contract: { select: { id: true, contract_number: true, title: true, total_amount: true, currency: true, amount_base: true, start_date: true, end_date: true, status: { select: optionSelect }, contract_type: { select: optionSelect } } },
+  client: {
+    select: { id: true, company_name: true, primary_contact_name: true, email: true, phone: true, address: true }
+  },
+  contract: {
+    select: {
+      id: true,
+      contract_number: true,
+      title: true,
+      total_amount: true,
+      currency: true,
+      amount_base: true,
+      start_date: true,
+      end_date: true,
+      status: { select: optionSelect },
+      contract_type: { select: optionSelect }
+    }
+  },
   project_manager: { select: staffSelect },
   country: { select: optionSelect },
   status: { select: optionSelect },
   priority: { select: optionSelect },
-  members: { select: { id: true, role: true, assigned_at: true, staff: { select: staffSelect } }, orderBy: { assigned_at: 'asc' } },
+  members: {
+    select: { id: true, role: true, assigned_at: true, staff: { select: staffSelect } },
+    orderBy: { assigned_at: 'asc' }
+  },
   _count: {
     select: {
       members: true,
@@ -167,16 +189,16 @@ const projectSelect = {
   }
 }
 
-const withFullName = staff => staff ? { ...staff, full_name: `${staff.first_name} ${staff.last_name}`.trim() } : null
+const withFullName = staff => (staff ? { ...staff, full_name: `${staff.first_name} ${staff.last_name}`.trim() } : null)
 
-const localizeOption = (option, labels) => option ? { ...option, label: labels?.[option.value] || option.label } : option
+const localizeOption = (option, labels) =>
+  option ? { ...option, label: labels?.[option.value] || option.label } : option
 
-const canHardDeleteProject = project => (
+const canHardDeleteProject = project =>
   project.status?.value === 'PLANNING' &&
   !project.contract_id &&
   toFiniteNumber(project.actual_hours) === 0 &&
   !Object.values(project._count || {}).some(Boolean)
-)
 
 const projectDeletionGuardSelect = {
   id: true,
@@ -200,38 +222,45 @@ const projectDeletionGuardSelect = {
 const normalizeProject = (project, approvedHours = project.actual_hours, optionLabels = {}) => {
   const estimatedHours = toFiniteNumber(project.estimated_hours)
 
-  const consumedPercent = estimatedHours > 0
-    ? Math.round((toFiniteNumber(approvedHours) / estimatedHours) * 100)
-    : null
+  const consumedPercent = estimatedHours > 0 ? Math.round((toFiniteNumber(approvedHours) / estimatedHours) * 100) : null
 
   return {
-  ...project,
-  estimated_hours: numberString(project.estimated_hours),
-  actual_hours: numberString(approvedHours),
-  logged_hours: numberString(approvedHours),
-  budget: numberString(project.budget),
-  exchange_rate: numberString(project.exchange_rate, 4),
-  amount_base: numberString(project.amount_base),
-  start_date: iso(project.start_date),
-  end_date: iso(project.end_date),
-  actual_end_date: iso(project.actual_end_date),
-  created_at: iso(project.created_at),
-  updated_at: iso(project.updated_at),
-  project_manager: withFullName(project.project_manager),
-  status: localizeOption(project.status, optionLabels.status),
-  priority: localizeOption(project.priority, optionLabels.priority),
-  members: project.members?.map(member => ({ ...member, assigned_at: iso(member.assigned_at), staff: withFullName(member.staff) })) || [],
-  contract: project.contract ? {
-    ...project.contract,
-    total_amount: numberString(project.contract.total_amount),
-    amount_base: numberString(project.contract.amount_base),
-    start_date: iso(project.contract.start_date),
-    end_date: iso(project.contract.end_date)
-  } : null,
-  is_overdue: !PROJECT_TERMINAL_STATUSES.includes(project.status?.value) && isOverdue({ dueDate: project.end_date, completed: false, today: toUtcDateOnly(new Date()) }),
-  has_estimate: estimatedHours > 0,
-  progress: consumedPercent,
-  can_delete: canHardDeleteProject(project)
+    ...project,
+    estimated_hours: numberString(project.estimated_hours),
+    actual_hours: numberString(approvedHours),
+    logged_hours: numberString(approvedHours),
+    budget: numberString(project.budget),
+    exchange_rate: numberString(project.exchange_rate, 4),
+    amount_base: numberString(project.amount_base),
+    start_date: iso(project.start_date),
+    end_date: iso(project.end_date),
+    actual_end_date: iso(project.actual_end_date),
+    created_at: iso(project.created_at),
+    updated_at: iso(project.updated_at),
+    project_manager: withFullName(project.project_manager),
+    status: localizeOption(project.status, optionLabels.status),
+    priority: localizeOption(project.priority, optionLabels.priority),
+    members:
+      project.members?.map(member => ({
+        ...member,
+        assigned_at: iso(member.assigned_at),
+        staff: withFullName(member.staff)
+      })) || [],
+    contract: project.contract
+      ? {
+          ...project.contract,
+          total_amount: numberString(project.contract.total_amount),
+          amount_base: numberString(project.contract.amount_base),
+          start_date: iso(project.contract.start_date),
+          end_date: iso(project.contract.end_date)
+        }
+      : null,
+    is_overdue:
+      !PROJECT_TERMINAL_STATUSES.includes(project.status?.value) &&
+      isOverdue({ dueDate: project.end_date, completed: false, today: toUtcDateOnly(new Date()) }),
+    has_estimate: estimatedHours > 0,
+    progress: consumedPercent,
+    can_delete: canHardDeleteProject(project)
   }
 }
 
@@ -270,10 +299,43 @@ const prepareProjectData = async (values, translations, current = null) => {
           select: { id: true, client_id: true, start_date: true, end_date: true, status: { select: { value: true } } }
         })
       : null,
-    values.project_manager_id ? prisma.hrmstaff.findFirst({ where: { id: values.project_manager_id, status: 'ACTIVE', contracts: activeStaffContractRelation({ startDate: new Date() }) }, select: { id: true } }) : null,
-    values.country_id ? prisma.option.findFirst({ where: { id: values.country_id, category: 'COUNTRY', ...(current?.country_id === values.country_id ? {} : { is_active: true }) }, select: { id: true } }) : null,
-    prisma.option.findFirst({ where: { id: values.status_id, category: 'PROJECT_STATUS', value: { in: PROJECT_STATUS_VALUES }, ...(current?.status_id === values.status_id ? {} : { is_active: true }) }, select: { id: true, value: true } }),
-    prisma.option.findFirst({ where: { id: values.priority_id, category: 'PROJECT_PRIORITY', ...(current?.priority_id === values.priority_id ? {} : { is_active: true }) }, select: { id: true } }),
+    values.project_manager_id
+      ? prisma.hrmstaff.findFirst({
+          where: {
+            id: values.project_manager_id,
+            status: 'ACTIVE',
+            contracts: activeStaffContractRelation({ startDate: new Date() })
+          },
+          select: { id: true }
+        })
+      : null,
+    values.country_id
+      ? prisma.option.findFirst({
+          where: {
+            id: values.country_id,
+            category: 'COUNTRY',
+            ...(current?.country_id === values.country_id ? {} : { is_active: true })
+          },
+          select: { id: true }
+        })
+      : null,
+    prisma.option.findFirst({
+      where: {
+        id: values.status_id,
+        category: 'PROJECT_STATUS',
+        value: { in: PROJECT_STATUS_VALUES },
+        ...(current?.status_id === values.status_id ? {} : { is_active: true })
+      },
+      select: { id: true, value: true }
+    }),
+    prisma.option.findFirst({
+      where: {
+        id: values.priority_id,
+        category: 'PROJECT_PRIORITY',
+        ...(current?.priority_id === values.priority_id ? {} : { is_active: true })
+      },
+      select: { id: true }
+    }),
     getCompanySetupRecord()
   ])
 
@@ -290,10 +352,17 @@ const prepareProjectData = async (values, translations, current = null) => {
   const budget = toFiniteNumber(values.budget)
   const rate = toFiniteNumber(values.exchange_rate)
 
-  if (!startDate || !endDate || endDate < startDate) return { success: false, error: translations.validation.dateRangeInvalid }
+  if (!startDate || !endDate || endDate < startDate)
+    return { success: false, error: translations.validation.dateRangeInvalid }
 
   if (values.contract_id) {
-    const contractError = validateProjectContract({ contract, clientId: values.client_id, startDate, endDate, translations })
+    const contractError = validateProjectContract({
+      contract,
+      clientId: values.client_id,
+      startDate,
+      endDate,
+      translations
+    })
 
     if (contractError) return { success: false, error: contractError }
   }
@@ -345,7 +414,13 @@ export const getProjects = async (payload = {}) => {
       managerId && { project_manager_id: managerId },
       statusId && { status_id: statusId },
       priorityId && { priority_id: priorityId },
-      search && { OR: [{ project_code: { contains: search } }, { title: { contains: search } }, { project_sponsor: { contains: search } }] }
+      search && {
+        OR: [
+          { project_code: { contains: search } },
+          { title: { contains: search } },
+          { project_sponsor: { contains: search } }
+        ]
+      }
     ].filter(Boolean)
   }
 
@@ -360,31 +435,95 @@ export const getProjects = async (payload = {}) => {
   }
 
   try {
-    const [totalCount, projects, active, totals, approvedHours, directTaskHours, activeApprovedHours, activeDirectTaskHours, estimatedHours, overdueCount, setup, statuses, priorities] = await prisma.$transaction([
+    const [
+      totalCount,
+      projects,
+      active,
+      totals,
+      approvedHours,
+      directTaskHours,
+      activeApprovedHours,
+      activeDirectTaskHours,
+      estimatedHours,
+      overdueCount,
+      setup,
+      statuses,
+      priorities
+    ] = await prisma.$transaction([
       prisma.project.count({ where }),
-      prisma.project.findMany({ where, select: projectSelect, orderBy: { created_at: 'desc' }, ...(isKanban ? { take: 500 } : { skip: (page - 1) * limit, take: limit }) }),
+      prisma.project.findMany({
+        where,
+        select: projectSelect,
+        orderBy: { created_at: 'desc' },
+        ...(isKanban ? { take: 500 } : { skip: (page - 1) * limit, take: limit })
+      }),
       prisma.project.count({ where: scopedActiveWhere }),
       prisma.project.aggregate({ where: scopedActiveWhere, _sum: { budget: true, amount_base: true } }),
-      prisma.hrmstafftimesheet.groupBy({ by: ['project_id'], where: { project_id: { not: null }, status: { in: WORK_ATTENDANCE_STATUSES }, hours_worked: { not: null } }, _sum: { hours_worked: true } }),
+      prisma.hrmstafftimesheet.groupBy({
+        by: ['project_id'],
+        where: { project_id: { not: null }, status: { in: WORK_ATTENDANCE_STATUSES }, hours_worked: { not: null } },
+        _sum: { hours_worked: true }
+      }),
       prisma.tasktimesheet.groupBy({ by: ['project_id'], where: { is_reversed: false }, _sum: { worked_hours: true } }),
-      prisma.hrmstafftimesheet.aggregate({ where: { status: { in: WORK_ATTENDANCE_STATUSES }, hours_worked: { not: null }, project: { is: scopedActiveWhere } }, _sum: { hours_worked: true } }),
-      prisma.tasktimesheet.aggregate({ where: { is_reversed: false, project: { is: scopedActiveWhere } }, _sum: { worked_hours: true } }),
+      prisma.hrmstafftimesheet.aggregate({
+        where: {
+          status: { in: WORK_ATTENDANCE_STATUSES },
+          hours_worked: { not: null },
+          project: { is: scopedActiveWhere }
+        },
+        _sum: { hours_worked: true }
+      }),
+      prisma.tasktimesheet.aggregate({
+        where: { is_reversed: false, project: { is: scopedActiveWhere } },
+        _sum: { worked_hours: true }
+      }),
       prisma.project.aggregate({ where: scopedActiveWhere, _sum: { estimated_hours: true } }),
       prisma.project.count({ where: scopedOverdueWhere }),
       prisma.setup.findUnique({ where: { scope: 'GLOBAL' }, select: { currency_code: true } }),
-      prisma.option.findMany({ where: { category: 'PROJECT_STATUS', value: { in: PROJECT_STATUS_VALUES }, is_active: true }, select: optionSelect, orderBy: [{ sort_order: 'asc' }, { label: 'asc' }] }),
-      prisma.option.findMany({ where: { category: 'PROJECT_PRIORITY', is_active: true }, select: optionSelect, orderBy: [{ sort_order: 'asc' }, { label: 'asc' }] })
+      prisma.option.findMany({
+        where: { category: 'PROJECT_STATUS', value: { in: PROJECT_STATUS_VALUES }, is_active: true },
+        select: optionSelect,
+        orderBy: [{ sort_order: 'asc' }, { label: 'asc' }]
+      }),
+      prisma.option.findMany({
+        where: { category: 'PROJECT_PRIORITY', is_active: true },
+        select: optionSelect,
+        orderBy: [{ sort_order: 'asc' }, { label: 'asc' }]
+      })
     ])
 
     const hoursByProject = new Map(approvedHours.map(row => [row.project_id, toFiniteNumber(row._sum.hours_worked)]))
 
     for (const row of directTaskHours) {
-      hoursByProject.set(row.project_id, (hoursByProject.get(row.project_id) || 0) + toFiniteNumber(row._sum.worked_hours))
+      hoursByProject.set(
+        row.project_id,
+        (hoursByProject.get(row.project_id) || 0) + toFiniteNumber(row._sum.worked_hours)
+      )
     }
 
     const optionLabels = context.translations.optionLabels
 
-    return { success: true, data: { projects: projects.map(project => normalizeProject(project, hoursByProject.get(project.id) || 0, optionLabels)), totalCount, page, baseCurrency: SYSTEM_BASE_CURRENCY, statuses: statuses.map(option => localizeOption(option, optionLabels.status)), priorities: priorities.map(option => localizeOption(option, optionLabels.priority)), summary: { activeCount: active, budget: toFiniteNumber(totals._sum.budget), amountBase: toFiniteNumber(totals._sum.amount_base), actualHours: toFiniteNumber(activeApprovedHours._sum.hours_worked) + toFiniteNumber(activeDirectTaskHours._sum.worked_hours), estimatedHours: toFiniteNumber(estimatedHours._sum.estimated_hours), overdueCount } } }
+    return {
+      success: true,
+      data: {
+        projects: projects.map(project => normalizeProject(project, hoursByProject.get(project.id) || 0, optionLabels)),
+        totalCount,
+        page,
+        baseCurrency: SYSTEM_BASE_CURRENCY,
+        statuses: statuses.map(option => localizeOption(option, optionLabels.status)),
+        priorities: priorities.map(option => localizeOption(option, optionLabels.priority)),
+        summary: {
+          activeCount: active,
+          budget: toFiniteNumber(totals._sum.budget),
+          amountBase: toFiniteNumber(totals._sum.amount_base),
+          actualHours:
+            toFiniteNumber(activeApprovedHours._sum.hours_worked) +
+            toFiniteNumber(activeDirectTaskHours._sum.worked_hours),
+          estimatedHours: toFiniteNumber(estimatedHours._sum.estimated_hours),
+          overdueCount
+        }
+      }
+    }
   } catch {
     return { success: false, code: 'PROJECTS_LOAD_FAILED', error: context.translations.messages.loadFailed }
   }
@@ -397,16 +536,69 @@ export const getProjectFormOptions = async (payload = {}) => {
 
   try {
     const [clients, staff, contracts, options, setup] = await Promise.all([
-      prisma.crmclient.findMany({ where: { status: 'ACTIVE' }, select: { id: true, company_name: true, primary_contact_name: true }, orderBy: { company_name: 'asc' }, take: 500 }),
-      prisma.hrmstaff.findMany({ where: { status: 'ACTIVE', contracts: activeStaffContractRelation({ startDate: new Date() }) }, select: staffSelect, orderBy: [{ first_name: 'asc' }, { last_name: 'asc' }], take: 500 }),
-      prisma.contract.findMany({ where: { client_id: { not: null }, status: { is: { value: 'ACTIVE' } } }, select: { id: true, client_id: true, contract_number: true, title: true, total_amount: true, currency: true, exchange_rate: true, amount_base: true }, orderBy: { created_at: 'desc' }, take: 500 }),
-      prisma.option.findMany({ where: { category: { in: ['PROJECT_STATUS', 'PROJECT_PRIORITY', 'COUNTRY'] }, is_active: true, OR: [{ category: { in: ['PROJECT_PRIORITY', 'COUNTRY'] } }, { value: { in: PROJECT_STATUS_VALUES } }] }, select: { ...optionSelect, category: true }, orderBy: [{ category: 'asc' }, { sort_order: 'asc' }, { label: 'asc' }] }),
+      prisma.crmclient.findMany({
+        where: { status: 'ACTIVE' },
+        select: { id: true, company_name: true, primary_contact_name: true },
+        orderBy: { company_name: 'asc' },
+        take: 500
+      }),
+      prisma.hrmstaff.findMany({
+        where: { status: 'ACTIVE', contracts: activeStaffContractRelation({ startDate: new Date() }) },
+        select: staffSelect,
+        orderBy: [{ first_name: 'asc' }, { last_name: 'asc' }],
+        take: 500
+      }),
+      prisma.contract.findMany({
+        where: { client_id: { not: null }, status: { is: { value: 'ACTIVE' } } },
+        select: {
+          id: true,
+          client_id: true,
+          contract_number: true,
+          title: true,
+          total_amount: true,
+          currency: true,
+          exchange_rate: true,
+          amount_base: true
+        },
+        orderBy: { created_at: 'desc' },
+        take: 500
+      }),
+      prisma.option.findMany({
+        where: {
+          category: { in: ['PROJECT_STATUS', 'PROJECT_PRIORITY', 'COUNTRY'] },
+          is_active: true,
+          OR: [{ category: { in: ['PROJECT_PRIORITY', 'COUNTRY'] } }, { value: { in: PROJECT_STATUS_VALUES } }]
+        },
+        select: { ...optionSelect, category: true },
+        orderBy: [{ category: 'asc' }, { sort_order: 'asc' }, { label: 'asc' }]
+      }),
       getCompanySetupRecord()
     ])
 
     const optionLabels = context.translations.optionLabels
 
-    return { success: true, data: { clients, staff: staff.map(withFullName), contracts: contracts.map(contract => ({ ...contract, total_amount: numberString(contract.total_amount), exchange_rate: numberString(contract.exchange_rate, 4), amount_base: numberString(contract.amount_base) })), statuses: options.filter(option => option.category === 'PROJECT_STATUS').map(option => localizeOption(option, optionLabels.status)), priorities: options.filter(option => option.category === 'PROJECT_PRIORITY').map(option => localizeOption(option, optionLabels.priority)), countries: options.filter(option => option.category === 'COUNTRY'), baseCurrency: SYSTEM_BASE_CURRENCY, exchangeRate: setup.usd_afn_exchange_rate || '65.0000' } }
+    return {
+      success: true,
+      data: {
+        clients,
+        staff: staff.map(withFullName),
+        contracts: contracts.map(contract => ({
+          ...contract,
+          total_amount: numberString(contract.total_amount),
+          exchange_rate: numberString(contract.exchange_rate, 4),
+          amount_base: numberString(contract.amount_base)
+        })),
+        statuses: options
+          .filter(option => option.category === 'PROJECT_STATUS')
+          .map(option => localizeOption(option, optionLabels.status)),
+        priorities: options
+          .filter(option => option.category === 'PROJECT_PRIORITY')
+          .map(option => localizeOption(option, optionLabels.priority)),
+        countries: options.filter(option => option.category === 'COUNTRY'),
+        baseCurrency: SYSTEM_BASE_CURRENCY,
+        exchangeRate: setup.usd_afn_exchange_rate || '65.0000'
+      }
+    }
   } catch {
     return { success: false, code: 'OPTIONS_LOAD_FAILED', error: context.translations.messages.optionsLoadFailed }
   }
@@ -423,16 +615,66 @@ export const getProjectDetail = async (id, payload = {}) => {
       where: { id: projectId },
       select: {
         ...projectSelect,
-        timesheets: { where: { status: { in: WORK_ATTENDANCE_STATUSES }, hours_worked: { not: null } }, select: { id: true, task_id: true, date: true, status: true, hours_worked: true, notes: true, check_in_time: true, check_out_time: true, staff: { select: staffSelect }, task: { select: { id: true, title: true } } }, orderBy: { date: 'desc' } },
+        timesheets: {
+          where: { status: { in: WORK_ATTENDANCE_STATUSES }, hours_worked: { not: null } },
+          select: {
+            id: true,
+            task_id: true,
+            date: true,
+            status: true,
+            hours_worked: true,
+            notes: true,
+            check_in_time: true,
+            check_out_time: true,
+            staff: { select: staffSelect },
+            task: { select: { id: true, title: true } }
+          },
+          orderBy: { date: 'desc' }
+        },
         task_timesheets: { where: { is_reversed: false }, select: { worked_hours: true } },
         tasks: { select: { id: true, title: true }, orderBy: { created_at: 'desc' } },
-        expenses: { where: { approval_status: 'PAID' }, select: { id: true, vendor_payee: true, approval_status: true, expense_date: true, details: true, sub_total: true, currency: true, amount_base: true, is_inventory_allocation: true, expense_type: { select: optionSelect }, spent_by: { select: staffSelect } }, orderBy: { created_at: 'desc' } },
-        incomes: { select: { id: true, name: true, status: true, total_amount: true, paid_amount: true, currency: true, exchange_rate: true, amount_base: true, created_at: true, income_type: { select: optionSelect }, received_by: { select: staffSelect } }, orderBy: { created_at: 'desc' } }
+        expenses: {
+          where: { approval_status: 'PAID' },
+          select: {
+            id: true,
+            vendor_payee: true,
+            approval_status: true,
+            expense_date: true,
+            details: true,
+            sub_total: true,
+            currency: true,
+            amount_base: true,
+            is_inventory_allocation: true,
+            expense_type: { select: optionSelect },
+            spent_by: { select: staffSelect }
+          },
+          orderBy: { created_at: 'desc' }
+        },
+        incomes: {
+          select: {
+            id: true,
+            name: true,
+            status: true,
+            total_amount: true,
+            paid_amount: true,
+            currency: true,
+            exchange_rate: true,
+            amount_base: true,
+            created_at: true,
+            income_type: { select: optionSelect },
+            received_by: { select: staffSelect }
+          },
+          orderBy: { created_at: 'desc' }
+        }
       }
     })
 
     if (!project) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
-    const loggedHours = project.timesheets.reduce((sum, row) => sum + toFiniteNumber(row.hours_worked), 0) + project.task_timesheets.reduce((sum, row) => sum + toFiniteNumber(row.worked_hours), 0)
+
+    const loggedHours =
+      project.timesheets.reduce((sum, row) => sum + toFiniteNumber(row.hours_worked), 0) +
+      project.task_timesheets.reduce((sum, row) => sum + toFiniteNumber(row.worked_hours), 0)
+
     const normalized = normalizeProject(project, loggedHours, context.translations.optionLabels)
     const canViewMembers = hasPermission(context.session, 'projects_members:read')
     const canViewTasks = hasPermission(context.session, 'projects_tasks:read')
@@ -444,16 +686,47 @@ export const getProjectDetail = async (id, payload = {}) => {
       ? calculateProjectFinanceSummary(project.incomes, project.expenses)
       : { cashReceived: 0, pendingCollection: 0, cashExpenses: 0, netCashProfit: 0 }
 
-    return { success: true, data: { ...normalized,
-      members: canViewMembers ? normalized.members : [],
-      tasks: canViewTasks ? normalized.tasks : [],
-      contract: canViewContract ? normalized.contract : null,
-      contract_id: canViewContract ? normalized.contract_id : null,
-      timesheets: canViewTimesheets ? project.timesheets.map(row => ({ ...row, date: iso(row.date), check_in_time: iso(row.check_in_time), check_out_time: iso(row.check_out_time), hours_worked: numberString(row.hours_worked), staff: withFullName(row.staff) })) : [],
-      expenses: canViewFinances ? project.expenses.map(row => ({ ...row, expense_date: iso(row.expense_date), sub_total: numberString(row.sub_total), amount_base: numberString(row.amount_base), spent_by: withFullName(row.spent_by) })) : [],
-      incomes: canViewFinances ? project.incomes.map(row => ({ ...row, total_amount: numberString(row.total_amount), paid_amount: numberString(row.paid_amount), exchange_rate: numberString(row.exchange_rate, 4), amount_base: numberString(row.amount_base), created_at: iso(row.created_at), received_by: withFullName(row.received_by) })) : [],
-      financeSummary
-    } }
+    return {
+      success: true,
+      data: {
+        ...normalized,
+        members: canViewMembers ? normalized.members : [],
+        tasks: canViewTasks ? normalized.tasks : [],
+        contract: canViewContract ? normalized.contract : null,
+        contract_id: canViewContract ? normalized.contract_id : null,
+        timesheets: canViewTimesheets
+          ? project.timesheets.map(row => ({
+              ...row,
+              date: iso(row.date),
+              check_in_time: iso(row.check_in_time),
+              check_out_time: iso(row.check_out_time),
+              hours_worked: numberString(row.hours_worked),
+              staff: withFullName(row.staff)
+            }))
+          : [],
+        expenses: canViewFinances
+          ? project.expenses.map(row => ({
+              ...row,
+              expense_date: iso(row.expense_date),
+              sub_total: numberString(row.sub_total),
+              amount_base: numberString(row.amount_base),
+              spent_by: withFullName(row.spent_by)
+            }))
+          : [],
+        incomes: canViewFinances
+          ? project.incomes.map(row => ({
+              ...row,
+              total_amount: numberString(row.total_amount),
+              paid_amount: numberString(row.paid_amount),
+              exchange_rate: numberString(row.exchange_rate, 4),
+              amount_base: numberString(row.amount_base),
+              created_at: iso(row.created_at),
+              received_by: withFullName(row.received_by)
+            }))
+          : [],
+        financeSummary
+      }
+    }
   } catch {
     return { success: false, code: 'DETAIL_LOAD_FAILED', error: context.translations.messages.detailLoadFailed }
   }
@@ -470,13 +743,17 @@ export const createProject = async (payload = {}) => {
   })
 
   if (!planningStatus) {
-    return { success: false, code: 'PLANNING_STATUS_UNAVAILABLE', error: context.translations.validation.planningStatusUnavailable }
+    return {
+      success: false,
+      code: 'PLANNING_STATUS_UNAVAILABLE',
+      error: context.translations.validation.planningStatusUnavailable
+    }
   }
 
-  const validation = safeParse(
-    createProjectSchema(context.translations.validation),
-    { ...validationPayload(payload), status_id: planningStatus.id }
-  )
+  const validation = safeParse(createProjectSchema(context.translations.validation), {
+    ...validationPayload(payload),
+    status_id: planningStatus.id
+  })
 
   if (!validation.success) return { success: false, code: 'VALIDATION_ERROR', error: validation.issues[0]?.message }
   const prepared = await prepareProjectData(validation.output, context.translations)
@@ -484,24 +761,43 @@ export const createProject = async (payload = {}) => {
   if (!prepared.success) return { success: false, code: 'VALIDATION_ERROR', error: prepared.error }
 
   try {
-    const created = await withSequentialNumberRetry(() => prisma.$transaction(async transaction => {
-      const projectCode = await nextSequentialNumber(transaction, 'project', {
-        prefix: `PRJ-${String(new Date().getUTCFullYear()).slice(-2)}-`,
-        digits: 3
-      })
+    const created = await withSequentialNumberRetry(() =>
+      prisma.$transaction(
+        async transaction => {
+          const projectCode = await nextSequentialNumber(transaction, 'project', {
+            prefix: `PRJ-${String(new Date().getUTCFullYear()).slice(-2)}-`,
+            digits: 3
+          })
 
-      const project = await transaction.project.create({ data: { ...prepared.data, project_code: projectCode } })
+          const project = await transaction.project.create({ data: { ...prepared.data, project_code: projectCode } })
 
-      await transaction.auditlog.create({ data: { user_id: context.session.user.id, action: 'PROJECT_CREATED', module: 'PROJECTS', details: { projectId: project.id, projectCode, contractId: project.contract_id } } })
+          await transaction.auditlog.create({
+            data: {
+              user_id: context.session.user.id,
+              action: 'PROJECT_CREATED',
+              module: 'PROJECTS',
+              details: { projectId: project.id, projectCode, contractId: project.contract_id }
+            }
+          })
 
-      return project
-    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }))
+          return project
+        },
+        { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }
+      )
+    )
 
     revalidateProjects()
 
     return { success: true, data: { id: created.id }, message: context.translations.messages.created }
   } catch (error) {
-    return { success: false, code: error?.code === 'P2002' ? 'DUPLICATE' : 'CREATE_FAILED', error: error?.code === 'P2002' ? context.translations.messages.duplicate : context.translations.messages.operationFailed }
+    return {
+      success: false,
+      code: error?.code === 'P2002' ? 'DUPLICATE' : 'CREATE_FAILED',
+      error:
+        error?.code === 'P2002'
+          ? context.translations.messages.duplicate
+          : context.translations.messages.operationFailed
+    }
   }
 }
 
@@ -514,14 +810,39 @@ export const updateProject = async (id, payload = {}) => {
   if (!projectId) return { success: false, code: 'VALIDATION_ERROR', error: context.translations.messages.notFound }
 
   try {
-    const current = await prisma.project.findUnique({ where: { id: projectId }, select: { id: true, client_id: true, project_code: true, country_id: true, status_id: true, priority_id: true, actual_hours: true, actual_end_date: true, budget: true, currency: true, exchange_rate: true, amount_base: true } })
+    const current = await prisma.project.findUnique({
+      where: { id: projectId },
+      select: {
+        id: true,
+        client_id: true,
+        project_code: true,
+        title: true,
+        description: true,
+        contract_id: true,
+        project_manager_id: true,
+        country_id: true,
+        status_id: true,
+        priority_id: true,
+        project_area: true,
+        project_sponsor: true,
+        estimated_hours: true,
+        actual_hours: true,
+        actual_end_date: true,
+        budget: true,
+        currency: true,
+        exchange_rate: true,
+        amount_base: true,
+        start_date: true,
+        end_date: true
+      }
+    })
 
     if (!current) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
 
-    const validation = safeParse(
-      createProjectSchema(context.translations.validation),
-      { ...validationPayload(payload), status_id: current.status_id }
-    )
+    const validation = safeParse(createProjectSchema(context.translations.validation), {
+      ...validationPayload(payload),
+      status_id: current.status_id
+    })
 
     if (!validation.success) return { success: false, code: 'VALIDATION_ERROR', error: validation.issues?.[0]?.message }
 
@@ -533,10 +854,50 @@ export const updateProject = async (id, payload = {}) => {
       prepared.data.currency !== current.currency ||
       !prepared.data.exchange_rate.equals(current.exchange_rate) ||
       !prepared.data.amount_base.equals(current.amount_base)
-    ) return { success: false, code: 'PROJECT_FINANCIALS_LOCKED', error: context.translations.messages.locked }
+    )
+      return { success: false, code: 'PROJECT_FINANCIALS_LOCKED', error: context.translations.messages.locked }
     await prisma.$transaction([
       prisma.project.update({ where: { id: projectId }, data: prepared.data }),
-      prisma.auditlog.create({ data: { user_id: context.session.user.id, action: 'PROJECT_UPDATED', module: 'PROJECTS', details: { projectId, projectCode: current.project_code, contractId: prepared.data.contract_id } } })
+      prisma.auditlog.create({
+        data: {
+          user_id: context.session.user.id,
+          action: 'PROJECT_UPDATED',
+          module: 'PROJECTS',
+          details: {
+            projectId,
+            projectCode: current.project_code,
+            contractId: prepared.data.contract_id,
+            previousValues: {
+              title: current.title,
+              description: current.description,
+              client_id: current.client_id,
+              contract_id: current.contract_id,
+              project_manager_id: current.project_manager_id,
+              country_id: current.country_id,
+              priority_id: current.priority_id,
+              project_area: current.project_area,
+              project_sponsor: current.project_sponsor,
+              estimated_hours: current.estimated_hours?.toString() || null,
+              start_date: current.start_date.toISOString(),
+              end_date: current.end_date.toISOString()
+            },
+            newValues: {
+              title: prepared.data.title,
+              description: prepared.data.description,
+              client_id: prepared.data.client_id,
+              contract_id: prepared.data.contract_id,
+              project_manager_id: prepared.data.project_manager_id,
+              country_id: prepared.data.country_id,
+              priority_id: prepared.data.priority_id,
+              project_area: prepared.data.project_area,
+              project_sponsor: prepared.data.project_sponsor,
+              estimated_hours: prepared.data.estimated_hours?.toString() || null,
+              start_date: prepared.data.start_date.toISOString(),
+              end_date: prepared.data.end_date.toISOString()
+            }
+          }
+        }
+      })
     ])
     revalidateProjects()
 
@@ -564,7 +925,12 @@ export const updateProjectStatus = async (id, statusId, payload = {}) => {
 
   try {
     const status = await prisma.option.findFirst({
-      where: { id: normalizedStatusId, category: 'PROJECT_STATUS', value: { in: PROJECT_STATUS_VALUES }, is_active: true },
+      where: {
+        id: normalizedStatusId,
+        category: 'PROJECT_STATUS',
+        value: { in: PROJECT_STATUS_VALUES },
+        is_active: true
+      },
       select: { id: true, value: true }
     })
 
@@ -573,7 +939,11 @@ export const updateProjectStatus = async (id, statusId, payload = {}) => {
     }
 
     if (status.value === 'CANCELLED' && !reason) {
-      return { success: false, code: 'CANCELLATION_REASON_REQUIRED', error: context.translations.validation.cancellationReasonRequired }
+      return {
+        success: false,
+        code: 'CANCELLATION_REASON_REQUIRED',
+        error: context.translations.validation.cancellationReasonRequired
+      }
     }
 
     const updated = await prisma.$transaction(async transaction => {
@@ -624,11 +994,13 @@ export const updateProjectStatus = async (id, statusId, payload = {}) => {
 
       const loggedHours = toFiniteNumber(project.actual_hours)
 
-      const reviewReason = status.value !== 'COMPLETED' && (
-        loggedHours >= toFiniteNumber(project.estimated_hours) || toUtcDateOnly(new Date()) > project.end_date
-      )
-        ? loggedHours >= toFiniteNumber(project.estimated_hours) ? 'ESTIMATED_HOURS_REACHED' : 'TARGET_DEADLINE_REACHED'
-        : null
+      const reviewReason =
+        status.value !== 'COMPLETED' &&
+        (loggedHours >= toFiniteNumber(project.estimated_hours) || toUtcDateOnly(new Date()) > project.end_date)
+          ? loggedHours >= toFiniteNumber(project.estimated_hours)
+            ? 'ESTIMATED_HOURS_REACHED'
+            : 'TARGET_DEADLINE_REACHED'
+          : null
 
       const result = await transaction.project.update({
         where: { id: projectId },
@@ -676,7 +1048,11 @@ export const updateProjectStatus = async (id, statusId, payload = {}) => {
 
     revalidateProjects()
 
-    return { success: true, data: normalizeProject(updated.result, updated.loggedHours, context.translations.optionLabels), message: context.translations.messages.statusUpdated }
+    return {
+      success: true,
+      data: normalizeProject(updated.result, updated.loggedHours, context.translations.optionLabels),
+      message: context.translations.messages.statusUpdated
+    }
   } catch (error) {
     if (error?.code === 'PROJECT_NOT_FOUND') {
       return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
@@ -702,7 +1078,11 @@ export const reopenProject = async (id, payload = {}) => {
   const reason = statusReason(payload.reason)
 
   if (!projectId || !reason) {
-    return { success: false, code: 'REOPEN_REASON_REQUIRED', error: context.translations.validation.reopenReasonRequired }
+    return {
+      success: false,
+      code: 'REOPEN_REASON_REQUIRED',
+      error: context.translations.validation.reopenReasonRequired
+    }
   }
 
   if (reason.length > MAX_STATUS_REASON_LENGTH) {
@@ -769,7 +1149,11 @@ export const reopenProject = async (id, payload = {}) => {
 
     revalidateProjects()
 
-    return { success: true, data: normalizeProject(reopened.result, reopened.loggedHours, context.translations.optionLabels), message: context.translations.messages.reopened }
+    return {
+      success: true,
+      data: normalizeProject(reopened.result, reopened.loggedHours, context.translations.optionLabels),
+      message: context.translations.messages.reopened
+    }
   } catch (error) {
     if (error?.code === 'PROJECT_NOT_FOUND') {
       return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
@@ -797,9 +1181,13 @@ export const deleteProject = async (id, payload = {}) => {
     const project = await prisma.project.findUnique({ where: { id: projectId }, select: projectDeletionGuardSelect })
 
     if (!project) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
-    if (!canHardDeleteProject(project)) return { success: false, code: 'IN_USE', error: context.translations.messages.inUse }
+    if (!canHardDeleteProject(project))
+      return { success: false, code: 'IN_USE', error: context.translations.messages.inUse }
     await prisma.$transaction(async transaction => {
-      const current = await transaction.project.findUnique({ where: { id: projectId }, select: projectDeletionGuardSelect })
+      const current = await transaction.project.findUnique({
+        where: { id: projectId },
+        select: projectDeletionGuardSelect
+      })
 
       if (!current) {
         const error = new Error('PROJECT_NOT_FOUND')
@@ -817,14 +1205,23 @@ export const deleteProject = async (id, payload = {}) => {
 
       await transaction.projectmember.deleteMany({ where: { project_id: projectId } })
       await transaction.project.delete({ where: { id: projectId } })
-      await transaction.auditlog.create({ data: { user_id: context.session.user.id, action: 'PROJECT_DELETED', module: 'PROJECTS', details: { projectId, projectCode: current.project_code } } })
+      await transaction.auditlog.create({
+        data: {
+          user_id: context.session.user.id,
+          action: 'PROJECT_DELETED',
+          module: 'PROJECTS',
+          details: { projectId, projectCode: current.project_code }
+        }
+      })
     })
     revalidateProjects()
 
     return { success: true, message: context.translations.messages.deleted }
   } catch (error) {
-    if (error?.code === 'PROJECT_NOT_FOUND') return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
-    if (error?.code === 'PROJECT_IN_USE') return { success: false, code: 'IN_USE', error: context.translations.messages.inUse }
+    if (error?.code === 'PROJECT_NOT_FOUND')
+      return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
+    if (error?.code === 'PROJECT_IN_USE')
+      return { success: false, code: 'IN_USE', error: context.translations.messages.inUse }
 
     return { success: false, code: 'DELETE_FAILED', error: context.translations.messages.operationFailed }
   }
@@ -839,12 +1236,30 @@ export const assignProjectMember = async (projectId, payload = {}) => {
   const role = typeof payload.role === 'string' ? payload.role.trim().slice(0, 191) : ''
 
   try {
-    const [project, staff] = await Promise.all([prisma.project.findUnique({ where: { id }, select: { id: true } }), prisma.hrmstaff.findFirst({ where: { id: staffId, status: 'ACTIVE', contracts: activeStaffContractRelation({ startDate: new Date() }) }, select: { id: true } })])
+    const [project, staff] = await Promise.all([
+      prisma.project.findUnique({ where: { id }, select: { id: true } }),
+      prisma.hrmstaff.findFirst({
+        where: { id: staffId, status: 'ACTIVE', contracts: activeStaffContractRelation({ startDate: new Date() }) },
+        select: { id: true }
+      })
+    ])
 
-    if (!project || !staff) return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.invalidRelation }
+    if (!project || !staff)
+      return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.invalidRelation }
     await prisma.$transaction([
-      prisma.projectmember.upsert({ where: { project_id_staff_id: { project_id: id, staff_id: staffId } }, update: { role: role || null }, create: { project_id: id, staff_id: staffId, role: role || null } }),
-      prisma.auditlog.create({ data: { user_id: context.session.user.id, action: 'PROJECT_MEMBER_ASSIGNED', module: 'PROJECTS', details: { projectId: id, staffId, role: role || null } } })
+      prisma.projectmember.upsert({
+        where: { project_id_staff_id: { project_id: id, staff_id: staffId } },
+        update: { role: role || null },
+        create: { project_id: id, staff_id: staffId, role: role || null }
+      }),
+      prisma.auditlog.create({
+        data: {
+          user_id: context.session.user.id,
+          action: 'PROJECT_MEMBER_ASSIGNED',
+          module: 'PROJECTS',
+          details: { projectId: id, staffId, role: role || null }
+        }
+      })
     ])
     revalidateProjects()
 
@@ -862,12 +1277,23 @@ export const removeProjectMember = async (projectId, memberId, payload = {}) => 
   try {
     const id = normalizeId(projectId)
     const normalizedMemberId = normalizeId(memberId)
-    const member = await prisma.projectmember.findFirst({ where: { id: normalizedMemberId, project_id: id }, select: { id: true, staff_id: true } })
+
+    const member = await prisma.projectmember.findFirst({
+      where: { id: normalizedMemberId, project_id: id },
+      select: { id: true, staff_id: true }
+    })
 
     if (!member) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
     await prisma.$transaction([
       prisma.projectmember.delete({ where: { id: member.id } }),
-      prisma.auditlog.create({ data: { user_id: context.session.user.id, action: 'PROJECT_MEMBER_REMOVED', module: 'PROJECTS', details: { projectId: id, staffId: member.staff_id } } })
+      prisma.auditlog.create({
+        data: {
+          user_id: context.session.user.id,
+          action: 'PROJECT_MEMBER_REMOVED',
+          module: 'PROJECTS',
+          details: { projectId: id, staffId: member.staff_id }
+        }
+      })
     ])
     revalidateProjects()
 
@@ -913,7 +1339,14 @@ export const updateProjectContract = async (projectId, contractId, payload = {})
 
     await prisma.$transaction([
       prisma.project.update({ where: { id }, data: { contract_id: normalizedContractId || null } }),
-      prisma.auditlog.create({ data: { user_id: context.session.user.id, action: 'PROJECT_CONTRACT_UPDATED', module: 'PROJECTS', details: { projectId: id, contractId: normalizedContractId || null } } })
+      prisma.auditlog.create({
+        data: {
+          user_id: context.session.user.id,
+          action: 'PROJECT_CONTRACT_UPDATED',
+          module: 'PROJECTS',
+          details: { projectId: id, contractId: normalizedContractId || null }
+        }
+      })
     ])
     revalidateProjects()
 

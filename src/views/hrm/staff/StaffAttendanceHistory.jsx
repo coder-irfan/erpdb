@@ -10,7 +10,7 @@ import Typography from '@mui/material/Typography'
 
 import DetailSkeleton from '@/components/dialogs/DetailSkeleton'
 
-import CustomTextField from '@core/components/mui/TextField'
+import CustomDatePicker from '@/components/inputs/CustomDatePicker'
 import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 import { formatStatusLabel } from '@/utils/formatStatusLabel'
 
@@ -70,12 +70,12 @@ const StaffAttendanceHistory = ({ active, staffId, locale, dictionary }) => {
   return (
     <div className='flex flex-col gap-3 sm:gap-4'>
       <div className='flex justify-end rounded-2xl border border-divider/70 bg-backgroundPaper p-3 shadow-sm'>
-        <CustomTextField
-          type='month'
+        <CustomDatePicker
+          mode='month'
           label={attendanceDictionary.month}
           value={month}
-          slotProps={{ inputLabel: { shrink: true } }}
-          onChange={event => setMonth(event.target.value)}
+          onChange={setMonth}
+          locale={locale}
           className='is-full sm:is-[210px]'
         />
       </div>
@@ -105,20 +105,51 @@ const StaffAttendanceHistory = ({ active, staffId, locale, dictionary }) => {
       </div>
       {loading ? (
         <DetailSkeleton rows={2} />
-      ) : error ? <Alert severity='error'>{error}</Alert> : (
+      ) : error ? (
+        <Alert severity='error'>{error}</Alert>
+      ) : (
         <div className='no-scrollbar overflow-x-auto scroll-smooth rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
           <table className={tableStyles.table}>
-            <thead><tr><th>{attendanceDictionary.date}</th><th>{attendanceDictionary.statusLabel}</th><th>{attendanceDictionary.checkIn}</th><th>{attendanceDictionary.checkOut}</th><th>{attendanceDictionary.hours}</th></tr></thead>
+            <thead>
+              <tr>
+                <th>{attendanceDictionary.date}</th>
+                <th>{attendanceDictionary.statusLabel}</th>
+                <th>{attendanceDictionary.checkIn}</th>
+                <th>{attendanceDictionary.checkOut}</th>
+                <th>{attendanceDictionary.hours}</th>
+              </tr>
+            </thead>
             <tbody>
               {records.length === 0 ? (
-                <TableEmptyStateRow colSpan={5} icon='tabler-calendar-time' title={attendanceDictionary.emptyTitle} description={attendanceDictionary.emptyDescription} />
-              ) : records.map(record => (
-                <tr key={record.id}>
-                  <td>{new Intl.DateTimeFormat(localeMap[locale] || 'en-US', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(`${record.date}T00:00:00.000Z`))}</td>
-                  <td><Chip size='small' variant='tonal' color={STATUS_COLORS[record.status]} label={formatStatusLabel(record.status, attendanceDictionary.status?.[record.status])} /></td>
-                  <td>{record.check_in_time || '—'}</td><td>{record.check_out_time || '—'}</td><td>{record.hours_worked ? Number(record.hours_worked).toFixed(2) : '—'}</td>
-                </tr>
-              ))}
+                <TableEmptyStateRow
+                  colSpan={5}
+                  icon='tabler-calendar-time'
+                  title={attendanceDictionary.emptyTitle}
+                  description={attendanceDictionary.emptyDescription}
+                />
+              ) : (
+                records.map(record => (
+                  <tr key={record.id}>
+                    <td>
+                      {new Intl.DateTimeFormat(localeMap[locale] || 'en-US', {
+                        dateStyle: 'medium',
+                        timeZone: 'UTC'
+                      }).format(new Date(`${record.date}T00:00:00.000Z`))}
+                    </td>
+                    <td>
+                      <Chip
+                        size='small'
+                        variant='tonal'
+                        color={STATUS_COLORS[record.status]}
+                        label={formatStatusLabel(record.status, attendanceDictionary.status?.[record.status])}
+                      />
+                    </td>
+                    <td>{record.check_in_time || '—'}</td>
+                    <td>{record.check_out_time || '—'}</td>
+                    <td>{record.hours_worked ? Number(record.hours_worked).toFixed(2) : '—'}</td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

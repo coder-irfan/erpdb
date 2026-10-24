@@ -80,6 +80,7 @@ const LeadKanbanBoard = ({
           const columnLeads = leads.filter(lead => lead.status_id === status.id)
           const color = COLOR_MAP[status.color_code] || 'primary'
           const draggingLead = leads.find(lead => lead.id === draggingId)
+
           const acceptsDraggingLead =
             canChangeStatus &&
             draggingLead &&
@@ -102,7 +103,9 @@ const LeadKanbanBoard = ({
               <div className='sticky top-0 z-10 mb-3 flex shrink-0 items-center justify-between bg-transparent'>
                 <div className='flex items-center gap-2'>
                   <span className={`size-2.5 rounded-full ${DOT_CLASSES[color]}`} />
-                  <Typography className='font-semibold'>{dictionary.statuses?.[status.value] || status.label}</Typography>
+                  <Typography className='font-semibold'>
+                    {dictionary.statuses?.[status.value] || status.label}
+                  </Typography>
                 </div>
                 <Chip size='small' variant='tonal' color={color} label={columnLeads.length} />
               </div>
@@ -118,6 +121,7 @@ const LeadKanbanBoard = ({
                   columnLeads.map(lead => {
                     const overdue =
                       lead.next_follow_up_date && new Date(lead.next_follow_up_date) < now && !lead.converted_client
+
                     const nextStatuses = statuses.filter(status => canTransitionLead(lead.status?.value, status.value))
                     const canMove = canChangeStatus && !lead.converted_client && nextStatuses.length > 0
                     const canReopen = canChangeStatus && !lead.converted_client && canReopenLead(lead.status?.value)
@@ -176,11 +180,22 @@ const LeadKanbanBoard = ({
                             />
                           )}
                           <div className='flex items-center justify-between'>
-                            <div className='flex items-center gap-2'>
+                            <div className='flex min-is-0 items-center gap-2'>
                               {lead.assigned_to ? (
                                 <>
                                   <UserAvatar user={lead.assigned_to} size={28} />
-                                  <Typography variant='body2'>{lead.assigned_to.full_name}</Typography>
+                                  <div className='min-is-0'>
+                                    <Typography
+                                      variant='caption'
+                                      color='text.secondary'
+                                      className='block leading-tight'
+                                    >
+                                      {dictionary.table.assigned}
+                                    </Typography>
+                                    <Typography variant='body2' className='truncate font-medium'>
+                                      {lead.assigned_to.full_name}
+                                    </Typography>
+                                  </div>
                                 </>
                               ) : (
                                 <Typography variant='body2' color='text.secondary'>

@@ -7,10 +7,12 @@ export async function PATCH(request, context) {
   const { id, activityId } = await context.params
   const payload = await request.json().catch(() => ({}))
   const locale = ['en', 'fa', 'ps'].includes(payload.locale) ? payload.locale : 'en'
+
   const [authorization, translations] = await Promise.all([
     authorizeAction(CRM_CLIENT_ACTIVITY_CREATE_PERMISSIONS),
     getDictionary(locale)
   ])
+
   const dictionary = translations.crmClients
 
   if (!authorization.authorized)

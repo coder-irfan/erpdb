@@ -48,6 +48,7 @@ const TasksView = ({
   detailPermissions = { subtasks: true, attachments: true, comments: true },
   collaborationPermissions = { subtasks: false, attachments: false, comments: false },
   fixedProjectId = '',
+  fixedProject = null,
   embedded = false
 }) => {
   const [view, setView] = useState('KANBAN')
@@ -157,7 +158,11 @@ const TasksView = ({
 
     if (!nextStatus) return false
 
-    if (nextStatus.value === 'COMPLETED' && task.subtask_summary?.total > task.subtask_summary?.completed && !options.overrideSubtasks) {
+    if (
+      nextStatus.value === 'COMPLETED' &&
+      task.subtask_summary?.total > task.subtask_summary?.completed &&
+      !options.overrideSubtasks
+    ) {
       setCompletionOverrideTarget({ task, nextStatusId })
 
       return { success: true }
@@ -382,7 +387,26 @@ const TasksView = ({
         task={editing}
         options={
           fixedProjectId
-            ? { ...options, projects: options.projects.filter(project => project.id === fixedProjectId) }
+            ? {
+                ...options,
+                projects: (() => {
+                  const scopedProject = options.projects.find(project => project.id === fixedProjectId)
+
+                  if (scopedProject) return [scopedProject]
+                  if (!fixedProject) return []
+
+                  return [
+                    {
+                      id: fixedProject.id,
+                      project_code: fixedProject.project_code,
+                      title: fixedProject.title,
+                      members: (fixedProject.members || []).map(member => ({
+                        staff_id: member.staff_id || member.staff?.id
+                      }))
+                    }
+                  ]
+                })()
+              }
             : options
         }
         defaultProjectId={fixedProjectId}

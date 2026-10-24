@@ -15,7 +15,9 @@ const DEFAULT_LETTERHEAD_PATH = '/images/letterhead.png'
 
 const resolveLocalFontUrl = path => {
   const origin =
-    typeof window !== 'undefined' ? window.location.origin : process.env.NEXT_PUBLIC_APP_URL || process.env.NEXTAUTH_URL || ''
+    typeof window !== 'undefined'
+      ? window.location.origin
+      : process.env.NEXT_PUBLIC_APP_URL || process.env.NEXTAUTH_URL || ''
 
   return origin ? `${origin.replace(/\/$/, '')}${path}` : path
 }
@@ -59,30 +61,14 @@ const styles = StyleSheet.create({
   },
   letterheadBackground: { position: 'absolute', objectFit: 'fill' },
   body: { flex: 1 },
-  titleIdentity: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 12 },
+  titleIdentity: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 10 },
   title: { width: '62%', fontSize: 14, fontWeight: 700, letterSpacing: 0.4 },
   titleMeta: { fontSize: 8, color: colors.muted, textAlign: 'right', marginBottom: 2 },
   titleContractNumber: { fontSize: 9, fontWeight: 700, textAlign: 'right', marginBottom: 3 },
-  headerMeta: {
-    display: 'none',
-    flexDirection: 'row',
-    borderTopWidth: 0.5,
-    borderBottomWidth: 0.5,
-    borderColor: colors.border,
-    marginBottom: 14
-  },
-  headerMetaCell: {
-    width: '33.333%',
-    paddingVertical: 4,
-    paddingHorizontal: 5,
-    borderRightWidth: 0.5,
-    borderRightColor: colors.border
-  },
-  headerMetaCellLast: { width: '33.333%', paddingVertical: 4, paddingHorizontal: 5 },
   label: { fontSize: 7.5, fontWeight: 700, color: colors.muted, textTransform: 'uppercase', marginBottom: 1 },
   value: { fontSize: 9, fontWeight: 700 },
-  section: { marginBottom: 14 },
-  sectionTitle: { fontSize: 10, fontWeight: 700, marginBottom: 8, marginTop: 28, textTransform: 'uppercase' },
+  section: { marginBottom: 10 },
+  sectionTitle: { fontSize: 10, fontWeight: 700, marginBottom: 6, marginTop: 12, textTransform: 'uppercase' },
   partyGrid: { flexDirection: 'row', borderTopWidth: 0.5, borderLeftWidth: 0.5, borderColor: colors.border },
   party: {
     width: '50%',
@@ -113,7 +99,13 @@ const styles = StyleSheet.create({
   legalClause: { fontSize: 8.5, lineHeight: 1.2, marginBottom: 8 },
   legalClauseHeading: { fontWeight: 700 },
   emptyTerms: { fontSize: 8.5, color: colors.muted },
-  signatures: { marginTop: 'auto', paddingTop: 8, paddingBottom: 28, borderTopWidth: 0.5, borderTopColor: colors.border },
+  signatures: {
+    marginTop: 'auto',
+    paddingTop: 8,
+    paddingBottom: 28,
+    borderTopWidth: 0.5,
+    borderTopColor: colors.border
+  },
   signatureRow: { flexDirection: 'row' },
   signatureColumn: { width: '50%', minHeight: 54, paddingRight: 12, justifyContent: 'space-between' },
   signatureColumnLast: { width: '50%', minHeight: 54, paddingLeft: 12, justifyContent: 'space-between' },
@@ -243,12 +235,6 @@ export default function CrmContractPdf({
 
   const technicalMetadata = websiteMetadata || databaseMetadata
 
-  const headerItems = [
-    [report.table?.number || 'Contract Number', contract.contract_number],
-    [fields.startDate || 'Issue Date', formatDate(contract.signed_date || contract.start_date, locale)],
-    [fields.endDate || 'Valid Until', formatDate(contract.end_date, locale)]
-  ]
-
   const summaryItems = [
     [fields.contractType || 'Contract Type', contract.contract_type?.label],
     [fields.duration || 'Duration', duration],
@@ -289,25 +275,14 @@ export default function CrmContractPdf({
           <View style={[styles.titleIdentity, { flexDirection: direction }]}>
             <Text style={textStyle(isRtl, [styles.title, { color: branding.primary }])}>{title}</Text>
             <View style={{ width: '35%' }}>
-              <Text style={textStyle(isRtl, [styles.titleContractNumber, { color: branding.primary }])}>{contract.contract_number}</Text>
-              <Text style={textStyle(isRtl, styles.titleMeta)}>{`${formatDate(contract.start_date, locale)} - ${formatDate(contract.end_date, locale)}`}</Text>
+              <Text style={textStyle(isRtl, [styles.titleContractNumber, { color: branding.primary }])}>
+                {contract.contract_number}
+              </Text>
+              <Text
+                style={textStyle(isRtl, styles.titleMeta)}
+              >{`${formatDate(contract.start_date, locale)} - ${formatDate(contract.end_date, locale)}`}</Text>
             </View>
           </View>
-          <View style={[styles.headerMeta, { flexDirection: direction, borderColor: branding.primary }]} wrap={false}>
-            {headerItems.map(([label, value], index) => (
-              <View
-                key={label}
-                style={[
-                  index === headerItems.length - 1 ? styles.headerMetaCellLast : styles.headerMetaCell,
-                  { backgroundColor: branding.primaryTint, borderColor: branding.primary }
-                ]}
-              >
-                <Text style={textStyle(isRtl, styles.label)}>{label}</Text>
-                <Text style={textStyle(isRtl, styles.value)}>{display(value)}</Text>
-              </View>
-            ))}
-          </View>
-
           <View style={styles.section} wrap={false}>
             <Text style={textStyle(isRtl, [styles.sectionTitle, { color: branding.primary }])}>
               {print.parties || 'Parties to the Agreement'}
@@ -338,7 +313,14 @@ export default function CrmContractPdf({
               {summaryItems.map(([label, value]) => (
                 <View
                   key={label}
-                  style={[styles.summaryCell, { borderColor: branding.primary, backgroundColor: branding.primaryTint }]}
+                  style={[
+                    styles.summaryCell,
+                    {
+                      width: other ? '33.333%' : '50%',
+                      borderColor: branding.primary,
+                      backgroundColor: branding.primaryTint
+                    }
+                  ]}
                 >
                   <Text style={textStyle(isRtl, styles.label)}>{label}</Text>
                   <Text style={textStyle(isRtl, styles.value)}>{display(value)}</Text>
@@ -364,9 +346,10 @@ export default function CrmContractPdf({
             )}
           </View>
 
-          {content.clauses.length > 0 && <View style={styles.section}>
-            <Text style={textStyle(isRtl, styles.sectionTitle)}>{contentLabels.clauses}</Text>
-            {content.clauses.map((clause, index) => (
+          {content.clauses.length > 0 && (
+            <View style={styles.section}>
+              <Text style={textStyle(isRtl, styles.sectionTitle)}>{contentLabels.clauses}</Text>
+              {content.clauses.map((clause, index) => (
                 <Text key={`${clause.title}-${index}`} style={textStyle(isRtl, styles.legalClause)}>
                   <Text style={textStyle(isRtl, styles.legalClauseHeading)}>
                     {`${index + 1}. ${clause.title || contentLabels.clauses}`}
@@ -374,7 +357,8 @@ export default function CrmContractPdf({
                   {clause.body ? `\n${clause.body}` : ''}
                 </Text>
               ))}
-          </View>}
+            </View>
+          )}
 
           <View style={styles.signatures} wrap={false}>
             <View style={[styles.signatureRow, { flexDirection: direction }]}>
@@ -409,7 +393,11 @@ export default function CrmContractPdf({
 
 export const CrmContractPdfPreview = ({ viewerStyle, onLoad, onError, ...props }) => (
   <PDFViewer
-    title={props.other ? props.dictionary?.print?.officialAgreement || 'Contract' : props.dictionary?.print?.customerAgreement || 'Contract'}
+    title={
+      props.other
+        ? props.dictionary?.print?.officialAgreement || 'Contract'
+        : props.dictionary?.print?.customerAgreement || 'Contract'
+    }
     showToolbar
     onLoad={onLoad}
     onError={onError}

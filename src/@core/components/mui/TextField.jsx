@@ -238,7 +238,30 @@ const TextFieldStyled = styled(TextField)(({ theme }) => ({
 }))
 
 const CustomTextField = forwardRef((props, ref) => {
-  const { size = 'small', slotProps, clearable = true, onClear, ...rest } = props
+  const { size = 'small', slotProps, clearable = true, onClear, onKeyDown, onWheel, ...rest } = props
+
+  const handleWheel = event => {
+    onWheel?.(event)
+
+    // Native number inputs change their value when the pointer scrolls over them.
+    // Removing focus keeps the page scroll usable while preventing accidental steps.
+    if (!event.defaultPrevented && event.target instanceof HTMLInputElement && event.target.type === 'number') {
+      event.target.blur()
+    }
+  }
+
+  const handleKeyDown = event => {
+    onKeyDown?.(event)
+
+    if (
+      !event.defaultPrevented &&
+      event.target instanceof HTMLInputElement &&
+      event.target.type === 'number' &&
+      ['ArrowDown', 'ArrowUp'].includes(event.key)
+    ) {
+      event.preventDefault()
+    }
+  }
 
   const hasSelectValue =
     rest.select && clearable && rest.value !== undefined && rest.value !== null && rest.value !== ''
@@ -284,6 +307,8 @@ const CustomTextField = forwardRef((props, ref) => {
       size={size}
       inputRef={ref}
       {...rest}
+      onKeyDown={handleKeyDown}
+      onWheel={handleWheel}
       variant='filled'
       slotProps={{
         ...slotProps,

@@ -147,7 +147,7 @@ const FinanceChartCard = ({ chart, title, dictionary, locale, currency, loading 
           {title}
         </Typography>
         {loading ? (
-          <Skeleton variant='rounded' height={320} />
+          <Skeleton variant='rounded' height={320} animation='wave' />
         ) : !hasData ? (
           <div className='flex min-bs-[320px] flex-col items-center justify-center gap-3 text-center'>
             <span className='flex size-14 items-center justify-center rounded-full bg-primaryLighter text-primary'>

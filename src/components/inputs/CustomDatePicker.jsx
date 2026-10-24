@@ -70,6 +70,13 @@ const CustomDatePicker = forwardRef(function CustomDatePicker(
   const ariaLabel = props['aria-label']
   const pickerProps = { ...props }
   const isDateTime = mode === 'datetime'
+  const isMonthPicker = mode === 'month'
+  const pickerWidth = isDateTime ? 576 : isMonthPicker ? 360 : 304
+  const calendarWidth = isMonthPicker ? 352 : 296
+
+  const pickerValue = isDateTime
+    ? isoDateTimeToPickerValue(value, language)
+    : isoToPickerValue(isMonthPicker && value ? `${value}-01` : value, language)
 
   delete pickerProps['aria-label']
 
@@ -106,17 +113,28 @@ const CustomDatePicker = forwardRef(function CustomDatePicker(
         )}
         <Picker
           {...pickerProps}
-          value={isDateTime ? isoDateTimeToPickerValue(value, language) : isoToPickerValue(value, language)}
+          value={pickerValue}
           onChange={nextValue =>
             onChange?.(
-              isDateTime ? pickerValueToIsoDateTime(nextValue, language) : pickerValueToIso(nextValue, language)
+              isDateTime
+                ? pickerValueToIsoDateTime(nextValue, language)
+                : isMonthPicker
+                  ? pickerValueToIso(nextValue, language).slice(0, 7)
+                  : pickerValueToIso(nextValue, language)
             )
           }
           disabled={disabled}
           minDate={isoToPickerValue(resolvedMinDate, language)}
           maxDate={isoToPickerValue(resolvedMaxDate, language)}
-          format={isDateTime ? 'yyyy/MM/dd HH:mm' : 'yyyy/MM/dd'}
-          {...(!isDateTime ? { views: ['year', 'month', 'day'], openTo: 'day', yearsPerRow: 3, monthsPerRow: 3 } : {})}
+          format={isDateTime ? 'yyyy/MM/dd HH:mm' : isMonthPicker ? 'yyyy/MM' : 'yyyy/MM/dd'}
+          {...(!isDateTime
+            ? {
+                views: isMonthPicker ? ['year', 'month'] : ['year', 'month', 'day'],
+                openTo: isMonthPicker ? 'month' : 'day',
+                yearsPerRow: 3,
+                monthsPerRow: 3
+              }
+            : {})}
           desktopModeMediaQuery='@media (min-width: 768px) and (pointer: fine)'
           sx={{
             '& .MuiPickersInputBase-root': {
@@ -142,24 +160,49 @@ const CustomDatePicker = forwardRef(function CustomDatePicker(
                 },
                 '& .MuiPickersLayout-root': {
                   minWidth: 0,
-                  width: isDateTime ? 560 : 304,
+                  width: pickerWidth,
                   maxWidth: '100%'
                 },
-                '& .MuiPickersLayout-contentWrapper': { maxHeight: 'calc(100dvh - 40px)', overflowY: 'auto' },
+                '& .MuiPickersLayout-contentWrapper': {
+                  maxHeight: 'calc(100dvh - 40px)',
+                  overflowY: 'auto',
+                  ...(isDateTime
+                    ? { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'center', columnGap: 16 }
+                    : {})
+                },
                 '& .MuiPickersToolbar-root': { minHeight: 0, padding: '10px 14px 6px' },
                 '& .MuiPickersToolbar-content': { padding: 0 },
-                '& .MuiDateCalendar-root': { width: 296, height: 288, maxHeight: 288 },
+                '& .MuiDateCalendar-root': { width: calendarWidth, height: 288, maxHeight: 288 },
+                ...(isMonthPicker && {
+                  '& .MuiMonthCalendar-root': { width: calendarWidth },
+                  '& .MuiMonthCalendar-button': { minWidth: 96 }
+                }),
                 '& .MuiPickersCalendarHeader-root': { minHeight: 36, marginTop: 0, paddingLeft: 6, paddingRight: 6 },
+                '& .MuiPickersArrowSwitcher-root': { columnGap: 4 },
                 '& .MuiDayCalendar-weekContainer': { margin: '1px 0' },
-                '& .MuiPickersDay-root, & .MuiPickersCalendarHeader-switchViewButton, & .MuiPickersArrowSwitcher-button': {
-                  minWidth: 32,
-                  minHeight: 32,
-                  width: 32,
-                  height: 32
-                },
+                '& .MuiPickersDay-root, & .MuiPickersCalendarHeader-switchViewButton, & .MuiPickersArrowSwitcher-button':
+                  {
+                    minWidth: 32,
+                    minHeight: 32,
+                    width: 32,
+                    height: 32
+                  },
                 '& .MuiPickersDay-dayWithMargin': { margin: '0 2px' },
-                '& .MuiTimeClock-root': { width: 236, height: 236 },
-                '& .MuiMultiSectionDigitalClock-root, & .MuiDigitalClock-root': { maxHeight: 236, width: 104 },
+                '& .MuiTimeClock-root': { width: 248, height: 248 },
+                '& .MuiMultiSectionDigitalClock-root': {
+                  width: 248,
+                  minWidth: 248,
+                  maxHeight: 272,
+                  flex: '0 0 248px',
+                  overflow: 'hidden'
+                },
+                '& .MuiMultiSectionDigitalClockSection-root': {
+                  width: 124,
+                  minWidth: 124,
+                  maxHeight: 272,
+                  flex: '1 1 0'
+                },
+                '& .MuiDigitalClock-root': { width: 248, maxHeight: 272, flex: '0 0 248px' },
                 '& .MuiPickersActionBar-root': { padding: '6px 10px 8px' }
               },
               ...pickerSlotProps.popper
@@ -178,15 +221,25 @@ const CustomDatePicker = forwardRef(function CustomDatePicker(
               ...pickerSlotProps.mobilePaper,
               sx: {
                 width: 'calc(100vw - 24px)',
-                maxWidth: 340,
+                maxWidth: isDateTime ? 408 : 340,
                 maxHeight: 'calc(100dvh - 24px)',
                 margin: 0,
                 overflow: 'auto',
                 '& .MuiPickersLayout-root': { minWidth: 0, width: '100%' },
                 '& .MuiPickersToolbar-root': { minHeight: 0, padding: '8px 12px 4px' },
-                '& .MuiPickersLayout-contentWrapper': { maxHeight: 'calc(100dvh - 88px)', overflowY: 'auto' },
-                '& .MuiDateCalendar-root': { width: '100%', maxWidth: 304, height: 288, maxHeight: 'min(288px, calc(100dvh - 112px))' },
+                '& .MuiPickersLayout-contentWrapper': {
+                  maxHeight: 'calc(100dvh - 88px)',
+                  overflowY: 'auto',
+                  ...(isDateTime ? { flexDirection: 'column', alignItems: 'center', rowGap: 14 } : {})
+                },
+                '& .MuiDateCalendar-root': {
+                  width: '100%',
+                  maxWidth: 304,
+                  height: 288,
+                  maxHeight: 'min(288px, calc(100dvh - 112px))'
+                },
                 '& .MuiPickersCalendarHeader-root': { minHeight: 36, marginTop: 0, paddingLeft: 4, paddingRight: 4 },
+                '& .MuiPickersArrowSwitcher-root': { columnGap: 4 },
                 '& .MuiPickersSlideTransition-root': { minHeight: 206 },
                 '& .MuiDayCalendar-weekContainer': { margin: '1px 0' },
                 '& .MuiPickersDay-root, & .MuiPickersCalendarHeader-switchViewButton, & .MuiPickersArrowSwitcher-button':
@@ -197,8 +250,21 @@ const CustomDatePicker = forwardRef(function CustomDatePicker(
                     height: 32
                   },
                 '& .MuiPickersDay-dayWithMargin': { margin: '0 2px' },
-                '& .MuiTimeClock-root': { width: 224, height: 224 },
-                '& .MuiMultiSectionDigitalClock-root, & .MuiDigitalClock-root': { maxHeight: 210, width: 96 },
+                '& .MuiTimeClock-root': { width: 248, height: 248, flexShrink: 0 },
+                '& .MuiMultiSectionDigitalClock-root': {
+                  width: 272,
+                  minWidth: 272,
+                  maxHeight: 256,
+                  flex: '0 0 272px',
+                  overflow: 'hidden'
+                },
+                '& .MuiMultiSectionDigitalClockSection-root': {
+                  width: 136,
+                  minWidth: 136,
+                  maxHeight: 256,
+                  flex: '1 1 0'
+                },
+                '& .MuiDigitalClock-root': { width: 272, maxHeight: 256, flex: '0 0 272px' },
                 '& .MuiPickersActionBar-root': { padding: '5px 8px 7px' },
                 ...pickerSlotProps.mobilePaper?.sx
               }

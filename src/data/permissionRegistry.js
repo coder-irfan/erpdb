@@ -8,8 +8,11 @@ const permission = (key, module, section, description, options = {}) => ({
   visible: options.visible !== false
 })
 
+// Legacy grants remain enforceable for existing roles, but must never be
+// offered when an administrator creates or edits a role. Broad grants make
+// it too easy to bypass the granular access model.
 const legacy = (key, module, description) =>
-  permission(key, module, 'Module-wide access', description, { legacy: true })
+  permission(key, module, 'Module-wide access', description, { legacy: true, visible: false })
 
 export const permissionRegistry = [
   permission('*', 'System', 'Platform access', 'Unrestricted access to every current and future permission', {
@@ -540,6 +543,7 @@ export const permissionRegistry = [
     ['options_hrm_positions', 'HRM · Staff positions', 'staff position'],
     ['options_hrm_leave_types', 'HRM · Leave types', 'leave type'],
     ['options_hrm_payroll', 'HRM · Payroll options', 'payroll option'],
+    ['options_hrm_off_days', 'HRM · Work calendar & off-days', 'company closure'],
     ['options_crm_leads', 'CRM · Lead options', 'lead option'],
     ['options_crm_visitors', 'CRM · Visitor options', 'visitor option'],
     ['options_contract_types', 'Contracts · Contract types', 'contract type'],
@@ -631,10 +635,7 @@ export const permissionRegistry = [
     impliedBy: ['settings_roles:manage', 'settings:manage']
   }),
 
-  permission('audit:read', 'Audit', 'Audit logs', 'View system audit logs'),
-  permission('audit:delete', 'Audit', 'Audit logs', 'Delete individual or selected audit log entries', {
-    impliedBy: ['audit:read']
-  })
+  permission('audit:read', 'Audit', 'Audit logs', 'View system audit logs')
 ]
 
 export const permissionMetadataByKey = new Map(permissionRegistry.map(item => [item.key, item]))

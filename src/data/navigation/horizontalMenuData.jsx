@@ -128,6 +128,11 @@ const horizontalMenuData = dictionary => {
               label: dictionary.navigation.payrollOptions,
               href: '/options/hrm/payroll',
               permission: 'options_hrm_payroll:read'
+            },
+            {
+              label: dictionary.navigation.offDays,
+              href: '/options/hrm/off-days',
+              anyOf: ['options_hrm_off_days:read', 'hrm:read']
             }
           ]
         },

@@ -138,6 +138,7 @@
     "hrContractPolicies": "پالیسی‌های منابع بشری و قرارداد",
     "leaveTypes": "انواع رخصتی",
     "payrollOptions": "گزینه‌های معاشات",
+    "offDays": "تقویم کاری و روزهای رخصتی",
     "crmManagement": "مدیریت CRM",
     "crmLeadOptions": "وضعیت‌ها و منابع سرنخ",
     "setupSettings": "تنظیمات سیستم",
@@ -404,6 +405,266 @@
       "QUANTITY_ADJUSTED": "مقدار تنظیم شد",
       "ACTIVITY_ADDED": "فعالیت افزوده شد",
       "ACTIVITY_CREATED": "فعالیت ایجاد شد"
+    },
+    "audit": {
+      "title": "فعالیت‌های تفتیش",
+      "subtitle": "رویدادهای ثبت‌شده سیستم و امنیت را بررسی کنید.",
+      "filters": "فلترها",
+      "filterTitle": "فلترهای ثبت تفتیش",
+      "filterDescription": "مسیر تفتیش را محدود کرده و سپس فلترهای انتخاب‌شده را اعمال کنید.",
+      "searchLabel": "جستجو",
+      "applyFilters": "اعمال فلترها",
+      "close": "بستن",
+      "overview": "نمای کلی",
+      "technicalDetails": "جزئیات فنی",
+      "technicalDetailsHelp": "شناسه‌های خام و اطلاعات تشخیصی برای مدیران در این بخش نگهداری می‌شوند.",
+      "yes": "بلی",
+      "no": "خیر",
+      "statuses": {
+        "ACTIVE": "فعال",
+        "INACTIVE": "غیرفعال",
+        "SUSPENDED": "تعلیق‌شده",
+        "PENDING_ACTIVATION": "در انتظار فعال‌سازی"
+      },
+      "assignmentModes": {
+        "REPLACE_SINGLE_ROLE": "جایگزینی نقش تعیین‌شده",
+        "INITIAL_SINGLE_ROLE": "تعیین اولیه نقش"
+      },
+      "clearFilters": "پاک کردن فلترها",
+      "eventType": "نوع رویداد",
+      "allModules": "همه بخش‌ها",
+      "allEvents": "همه رویدادها",
+      "allActors": "همه اجراکنندگان",
+      "fromDate": "از تاریخ",
+      "toDate": "تا تاریخ",
+      "entityId": "شناسه رکورد",
+      "entity": "رکورد",
+      "view": "نمایش",
+      "viewDetails": "نمایش جزئیات تفتیشی",
+      "detailTitle": "جزئیات تفتیشی",
+      "changes": "تغییرات ثبت‌شده",
+      "field": "فیلد",
+      "before": "قبل",
+      "after": "بعد",
+      "noStructuredChanges": "برای این رویداد مقادیر ساختاریافته قبل و بعد ثبت نشده است.",
+      "eventDetails": "جزئیات رویداد",
+      "ipAddress": "نشانی IP",
+      "userAgent": "مرورگر کاربر",
+      "filterLoadFailed": "فلترهای ثبت تفتیش بارگیری نشد.",
+      "exportCsv": "خروجی CSV",
+      "exportPdf": "خروجی PDF",
+      "exporting": "آماده‌سازی خروجی...",
+      "exportTitle": "خروجی ثبت تفتیش",
+      "generated": "ایجادشده",
+      "allRecords": "رکوردهای تفتیش فلترشده",
+      "exportSuccess": "خروجی ثبت تفتیش آماده است.",
+      "exportFailed": "خروجی ثبت تفتیش ایجاد نشد.",
+      "exportTruncated": "خروجی به نخستین ۵٬۰۰۰ رکورد مطابق محدود شده است.",
+      "record": "رکورد",
+      "systemEvent": "رویداد سیستم",
+      "detailFields": {
+        "targetUserId": "شناسه کاربر هدف",
+        "targetUserName": "کاربر هدف",
+        "targetUserEmail": "ایمیل کاربر هدف",
+        "previousRoles": "نقش‌های قبلی",
+        "nextRoles": "نقش‌های بعدی",
+        "previousRoleIds": "شناسه‌های نقش قبلی",
+        "nextRoleIds": "شناسه‌های نقش بعدی",
+        "addedRoleIds": "شناسه‌های نقش افزوده‌شده",
+        "removedRoleIds": "شناسه‌های نقش حذف‌شده",
+        "accessRestored": "دسترسی بازیابی شد",
+        "previousStatus": "وضعیت قبلی",
+        "roleAssignmentMode": "روش تعیین نقش",
+        "staffId": "شناسه کارمند",
+        "email": "ایمیل"
+      },
+      "exportColumns": {
+        "timestamp": "زمان",
+        "action": "عمل",
+        "actor": "اجراکننده",
+        "module": "بخش",
+        "entity": "رکورد",
+        "ipAddress": "نشانی IP",
+        "userAgent": "مرورگر کاربر",
+        "details": "جزئیات"
+      },
+      "modules": {
+        "AUTH": "احراز هویت",
+        "SETTINGS": "تنظیمات",
+        "SETUP": "راه‌اندازی",
+        "HRM": "منابع بشری",
+        "FINANCE": "مالی",
+        "INVENTORY": "موجودی",
+        "CRM": "مدیریت مشتریان",
+        "CONTRACTS": "قراردادها",
+        "PROJECTS": "پروژه‌ها",
+        "TASKS": "وظایف",
+        "OPTIONS": "گزینه‌ها",
+        "SUPPORT": "پشتیبانی",
+        "SYSTEM": "سیستم"
+      },
+      "entityTypes": {
+        "CONTRACT": "قرارداد",
+        "STAFF_CONTRACT": "قرارداد کارمند",
+        "INVOICE": "فاکتور",
+        "PROJECT": "پروژه",
+        "TASK": "وظیفه",
+        "CRM_CLIENT": "مشتری",
+        "CRM_LEAD": "سرنخ",
+        "CRM_VISITOR": "مراجع",
+        "FINANCE_EXPENSE": "مصرف",
+        "FINANCE_INCOME": "درآمد",
+        "FINANCE_SALARY": "معاش",
+        "FINANCE_LOAN": "قرض",
+        "INVENTORY_ITEM": "آیتم موجودی",
+        "INVENTORY_MOVEMENT": "حرکت موجودی",
+        "LEAVE_REQUEST": "درخواست رخصتی",
+        "STAFF_MEMBER": "کارمند",
+        "ROLE": "نقش",
+        "USER": "کاربر",
+        "CRM_ACTIVITY": "فعالیت مشتری",
+        "TASK_SUBTASK": "وظیفه فرعی",
+        "TASK_COMMENT": "نظر وظیفه"
+      },
+      "actionVerbs": {
+        "STATUS_UPDATED": "وضعیت به‌روزرسانی شد",
+        "PERMISSIONS_UPDATED": "صلاحیت‌ها به‌روزرسانی شد",
+        "COMPLETION_UPDATED": "تکمیل به‌روزرسانی شد",
+        "CONVERTED_TO_LEAD": "به سرنخ تبدیل شد",
+        "CONVERTED_TO_CLIENT": "به مشتری تبدیل شد",
+        "DELEGATION_DENIED": "واگذاری رد شد",
+        "EMAIL_FAILED": "ایمیل ناموفق شد",
+        "BULK_ABSENT": "غیابت گروهی ثبت شد",
+        "LEDGER_BASELINE_CREATED": "مبنای دفتر کل ایجاد شد",
+        "RECONCILIATION_COMPLETED": "تطبیق تکمیل شد",
+        "REPAIRS_COMPLETED": "ترمیم تکمیل شد",
+        "CREATED": "ایجاد شد",
+        "UPDATED": "به‌روزرسانی شد",
+        "DELETED": "حذف شد",
+        "VOIDED": "باطل شد",
+        "APPROVED": "تأیید شد",
+        "REJECTED": "رد شد",
+        "PAID": "پرداخت شد",
+        "CANCELLED": "لغو شد",
+        "REVERSED": "برگشت داده شد",
+        "ASSIGNED": "تخصیص شد",
+        "REMOVED": "حذف شد",
+        "ADDED": "اضافه شد",
+        "ACTIVATED": "فعال شد",
+        "DEACTIVATED": "غیرفعال شد",
+        "REOPENED": "دوباره باز شد",
+        "CONVERTED": "تبدیل شد",
+        "COMPLETED": "تکمیل شد",
+        "SENT": "ارسال شد",
+        "RUN": "اجرا شد",
+        "BULK_SAVED": "گروهی ثبت شد",
+        "AUTO_EXPIRED": "خودکار منقضی شد",
+        "TERMINATION_PROJECTS_CANCELLED": "پروژه‌های ختم قرارداد لغو شد",
+        "REFUNDED": "برگشت داده شد",
+        "REPAYMENT_RECORDED": "بازپرداخت ثبت شد",
+        "REPAYMENT_REVERSED": "بازپرداخت برگشت داده شد",
+        "BATCH_GENERATED": "دسته ایجاد شد",
+        "BATCH_PAID": "دسته پرداخت شد",
+        "FINALIZED": "نهایی شد",
+        "EXPIRED": "منقضی شد",
+        "MARKED_PAID": "پرداخت‌شده نشان شد",
+        "CORRECTED": "تصحیح شد",
+        "RETROACTIVE_CORRECTION": "تصحیح گذشته‌نگر شد",
+        "SETTINGS_UPDATED": "تنظیمات به‌روزرسانی شد",
+        "TEST_EMAIL_SENT": "ایمیل آزمایشی ارسال شد",
+        "TICKET_EMAIL_FAILED": "ایمیل درخواست ناموفق شد",
+        "SUBMITTED": "ارسال شد",
+        "ASSIGNEES_SYNCED": "مسئولان همگام شد",
+        "PROJECT_REASSIGNED_WITH_HISTORY": "پروژه همراه سابقه دوباره تخصیص شد",
+        "TIMESHEET_ATTACHED": "ورق وقت پیوست شد",
+        "ACCESS_REMOVED": "دسترسی حذف شد",
+        "INVITATION_REVOKED": "دعوت لغو شد",
+        "ASSIGNMENT_DENIED": "تخصیص رد شد",
+        "REVIEW_REQUIRED": "نیاز به بررسی دارد",
+        "CONFIRMED": "تأیید شد",
+        "RECORDED": "ثبت شد",
+        "CHANGE_DENIED": "تغییر رد شد"
+      },
+      "actionSubjects": {
+        "PROFILE": "پروفایل",
+        "PASSWORD": "رمز عبور",
+        "USER": "کاربر",
+        "USER_STATUS": "وضعیت کاربر",
+        "USER_ROLE": "نقش کاربر",
+        "USER_INVITATION": "دعوت کاربر",
+        "INVITATION": "دعوت",
+        "ROLE": "نقش",
+        "ROLE_PERMISSION": "صلاحیت نقش",
+        "ROLE_PERMISSIONS": "صلاحیت‌های نقش",
+        "ROLE_STATUS": "وضعیت نقش",
+        "ROLE_PERMISSION_DELEGATION": "واگذاری صلاحیت نقش",
+        "COMPANY_SETUP": "تنظیمات شرکت",
+        "BRANDING": "هویت بصری",
+        "HRM_CONTRACT": "قرارداد کارمند",
+        "HRM_STAFF": "کارمند",
+        "ATTENDANCE": "حاضری",
+        "LEAVE": "درخواست رخصتی",
+        "CONTRACT": "قرارداد",
+        "CONTRACT_EXPIRATION_AUDIT": "تفتیش انقضای قرارداد",
+        "RENEWAL_REVIEW": "بررسی تمدید",
+        "FINANCE_INCOME": "درآمد",
+        "FINANCE_EXPENSE": "مصرف",
+        "FINANCE_SALARY": "معاش",
+        "FINANCE_LOAN": "قرض",
+        "FINANCE_LOAN_REPAYMENT": "پرداخت قرض",
+        "INVENTORY_ITEM": "آیتم موجودی",
+        "INVENTORY_MOVEMENT": "حرکت موجودی",
+        "INVENTORY_LEDGER_BASELINE": "مبنای دفتر کل موجودی",
+        "CRM_CLIENT": "مشتری",
+        "CRM_CLIENT_ACTIVITY": "فعالیت مشتری",
+        "CRM_LEAD": "سرنخ",
+        "CRM_LEAD_ACTIVITY": "فعالیت سرنخ",
+        "CRM_VISITOR": "مراجع",
+        "PROJECT": "پروژه",
+        "PROJECT_MEMBER": "عضو پروژه",
+        "PROJECT_CONTRACT": "قرارداد پروژه",
+        "TASK": "وظیفه",
+        "TASK_SUBTASK": "وظیفه فرعی",
+        "TASK_COMMENT": "نظر وظیفه",
+        "TASK_TIME": "زمان وظیفه",
+        "OPTION": "گزینه سیستمی",
+        "INVENTORY_CATEGORY": "دسته موجودی",
+        "SMTP": "خدمت ایمیل",
+        "SUPPORT_TICKET": "درخواست پشتیبانی",
+        "SCHEDULED_JOB": "وظیفه زمان‌بندی‌شده",
+        "CONTRACT_TERMINATION_PROJECTS": "پروژه‌های ختم قرارداد",
+        "FINANCE_PAYROLL": "معاش",
+        "HRM_CONTRACTS": "قراردادهای کارمندان",
+        "HRM_CONTRACT_STATUS": "وضعیت قرارداد کارمند",
+        "HRM_STAFF_STATUS": "وضعیت کارمند",
+        "LEGACY_PAYROLL_STATUSES": "وضعیت‌های قدیمی معاش",
+        "INVOICE": "فاکتور",
+        "INVOICE_PAYMENT": "پرداخت فاکتور",
+        "LEAVE_RETROACTIVE": "رخصتی",
+        "SMTP_TEST": "آزمایش خدمت ایمیل",
+        "TASK_ASSIGNEES": "مسئولان وظیفه",
+        "TASK_PROJECT": "پروژه وظیفه",
+        "TASK_TIMESHEET": "ورق وقت وظیفه",
+        "USER_ACCESS": "دسترسی کاربر",
+        "USER_ROLE_ASSIGNMENT": "تخصیص نقش کاربر"
+      },
+      "actions": {
+        "TASK_HOURS_LOGGED": "ساعت‌های وظیفه ثبت شد",
+        "PASSWORD_RESET_REQUESTED": "بازنشانی رمز عبور درخواست شد",
+        "PASSWORD_RESET_COMPLETED": "بازنشانی رمز عبور تکمیل شد",
+        "INVITATION_ACCEPTED": "دعوت پذیرفته شد",
+        "PASSWORD_CHANGED": "رمز عبور تغییر شد",
+        "USER_INVITED": "کاربر دعوت شد",
+        "CRM_ACTIVITY_CREATED": "فعالیت مشتری ایجاد شد",
+        "CRM_VISITOR_CHECKED_IN": "مراجع وارد شد",
+        "CRM_VISITOR_CHECKED_OUT": "مراجع خارج شد",
+        "INVENTORY_LEDGER_BASELINE_CREATED": "مبنای دفتر کل موجودی ایجاد شد",
+        "INVENTORY_STOCK_COUNT_CONFIRMED": "شمارش فزیکی موجودی تأیید شد",
+        "INVENTORY_STOCK_COUNT_ADJUSTED": "شمارش فزیکی موجودی تعدیل شد",
+        "LEGACY_PAYROLL_STATUSES_REPAIRED": "وضعیت‌های قدیمی معاش ترمیم شد",
+        "SUPPORT_TICKET_EMAIL_FAILED": "ایمیل درخواست پشتیبانی ناموفق شد",
+        "RENEWAL_REVIEW": "بررسی تمدید قرارداد"
+      }
     }
   },
   "auth": {
@@ -423,7 +684,19 @@
       "rememberMe": "مرا به خاطر بسپار",
       "forgotPassword": "رمز عبور را فراموش کرده‌اید؟",
       "submit": "ورود",
-      "submitting": "در حال ورود..."
+      "submitting": "در حال ورود...",
+      "authenticationCode": "کد تأیید",
+      "authenticationCodePlaceholder": "?? ? ???? ?? ???? ????",
+      "authenticationCodeHint": "فقط هنگام فعال بودن تأیید دو مرحله‌ای لازم است.",
+      "twoStepTitle": "????? ?? ????????",
+      "twoStepDescription": "???? ?????? ?? ?????? ?????????? ?? ???? ????.",
+      "recoveryCode": "?? ???????",
+      "recoveryCodePlaceholder": "?? ??????? ?? ???? ????",
+      "useRecoveryCode": "??????? ?? ?? ???????",
+      "useAuthenticatorCode": "??????? ?? ?? ??????????",
+      "backToSignIn": "??????",
+      "verifyAndSignIn": "????? ? ????",
+      "verifying": "?? ??? ?????..."
     },
     "forgotPassword": {
       "metadataTitle": "فراموشی رمز عبور",
@@ -454,11 +727,13 @@
       "emailInvalid": "یک آدرس ایمیل معتبر وارد کنید.",
       "passwordRequired": "رمز عبور الزامی است.",
       "resetTokenRequired": "نشانه بازنشانی الزامی است.",
-      "passwordMinLength": "رمز عبور باید حداقل ۸ نویسه داشته باشد.",
+      "passwordMinLength": "رمز عبور باید حداقل ۱۲ حرف باشد.",
       "passwordConfirmationRequired": "تأیید رمز عبور الزامی است.",
       "passwordConfirmationMinLength": "تأیید رمز عبور باید حداقل ۸ نویسه داشته باشد.",
       "passwordsDoNotMatch": "رمزهای عبور مطابقت ندارند.",
-      "invalidSubmission": "اطلاعات ارسال‌شده معتبر نیست."
+      "invalidSubmission": "اطلاعات ارسال‌شده معتبر نیست.",
+      "mfaCodeRequired": "?? ????? ??? ?? ???? ????.",
+      "mfaCodeInvalid": "?? ? ???? ?? ?? ??????? ????? ?? ???? ????."
     },
     "messages": {
       "invalidCredentials": "ایمیل یا رمز عبور نادرست است.",
@@ -467,7 +742,13 @@
       "resetRequestSuccess": "اگر حسابی با این ایمیل وجود داشته باشد، پیوند بازنشانی رمز عبور ارسال شده است.",
       "invalidResetToken": "این پیوند بازنشانی رمز عبور نامعتبر است یا منقضی شده است.",
       "resetSuccess": "رمز عبور شما با موفقیت بازنشانی شد.",
-      "resetUnavailable": "اکنون بازنشانی رمز عبور ممکن نیست. لطفاً دوباره تلاش کنید."
+      "resetUnavailable": "اکنون بازنشانی رمز عبور ممکن نیست. لطفاً دوباره تلاش کنید.",
+      "sessionEnded": "نشست شما برای امنیت پایان یافت. دوباره وارد شوید.",
+      "mfaCredentialsRequired": "??? ???? ?? ????? ?? ???????? ???? ????. ???? ????? ?? ????? ? ??? ???? ???? ????.",
+      "mfaRequired": "???? ????? ?? ????? ??? ?? ???? ????.",
+      "mfaInvalidCode": "??? ?? ????? ?????? ???. ?????? ???? ????.",
+      "mfaChallengeExpired": "????? ???? ????? ??? ???. ?????? ???? ????.",
+      "mfaAttemptsExceeded": "???????? ??????? ??? ?? ?? ???. ?????? ???? ????."
     },
     "email": {
       "subject": "بازنشانی رمز عبور سیستم ERP",
@@ -706,6 +987,7 @@
       "inactive": "تنظیمات SMTP غیرفعال است. پیش از ارسال ایمیل آزمایشی آن را فعال کنید.",
       "notConfigured": "پیش از ارسال ایمیل آزمایشی، یک پیکربندی کامل SMTP را ذخیره کنید.",
       "encryptionNotConfigured": "رمزگذاری SMTP روی سرور تنظیم نشده است. یک SMTP_ENCRYPTION_KEY پایدار تنظیم کنید.",
+      "encryptionInvalidKey": "SMTP_ENCRYPTION_KEY نامعتبر است. آن را دقیقاً با ۳۲ بایت تصادفی در قالب ۶۴ نویسه هگزادسیمال یا Base64 تنظیم کنید.",
       "passwordRequired": "پیش از ذخیره، رمز عبور برنامه SMTP را وارد کنید."
     },
     "drawer": {
@@ -913,6 +1195,14 @@
       "rowsPerPage": "تعداد سطر در صفحه:",
       "of": "از"
     },
+    "holiday": {
+      "fallbackName": "رخصتی شرکت",
+      "closedTitle": "دفتر تعطیل است — {name}",
+      "closedDescription": "در این روز تعطیلی شرکت، ثبت حاضری لازم نیست.",
+      "enableOverride": "استثنای سرپرست",
+      "disableOverride": "غیرفعال‌سازی استثنا",
+      "overrideActive": "استثنای سرپرست فعال است. حاضری به‌صورت استثنایی قابل ثبت است."
+    },
     "drawer": {
       "title": "ثبت حاضری روزانه",
       "editTitle": "ویرایش حاضری",
@@ -997,6 +1287,7 @@
       "payrollLocked": "معاش این ماه نهایی شده است. ورودی‌های حاضری فقط قابل مشاهده هستند.",
       "payrollLockedAdmin": "معاش این ماه نهایی شده است. حاضری را فقط برای یک اصلاح مجاز باز کنید.",
       "payrollOverrideActive": "بازکردن اداری برای این دوره معاش فعال است.",
+      "holidayAttendanceBlocked": "ثبت حاضری در روز رخصتی شرکت بدون استثنای سرپرست مجاز نیست.",
       "unauthenticated": "برای دسترسی به حاضری وارد شوید.",
       "forbidden": "اجازه دسترسی به حاضری را ندارید.",
       "deleteTitle": "حذف سابقه حاضری",
@@ -1512,6 +1803,90 @@
       "operationFailed": "عملیات انجام نشد."
     }
   },
+  "offDays": {
+    "title": "تعطیلی‌های شرکت",
+    "description": "رخصتی‌های با معاش، تعطیلی‌های بدون معاش و روزهای استثنایی بسته‌بودن دفتر را مدیریت کنید.",
+    "activeCount": "{count} فعال",
+    "duration": "{count} روز",
+    "weekly": {
+      "title": "روز رخصتی معیاری هفته",
+      "description": "در روز غیرکاری معیاری هفته، حضور کارمندان انتظار نمی‌رود.",
+      "friday": "جمعه · رخصتی هفتگی"
+    },
+    "table": {
+      "name": "نام رخصتی",
+      "dateRange": "بازه تاریخ",
+      "duration": "مدت",
+      "type": "نوع",
+      "status": "وضعیت",
+      "actions": "عملیات"
+    },
+    "type": { "PAID": "رخصتی با معاش شرکت", "UNPAID": "تعطیلی بدون معاش" },
+    "status": { "active": "فعال", "inactive": "غیرفعال" },
+    "filters": {
+      "search": "جستجوی تعطیلی‌ها",
+      "searchPlaceholder": "نام یا توضیحات رخصتی را جستجو کنید",
+      "status": "وضعیت",
+      "all": "همه وضعیت‌ها"
+    },
+    "actions": {
+      "add": "افزودن روز رخصتی / تعطیلی",
+      "create": "ایجاد رخصتی",
+      "edit": "ویرایش",
+      "save": "ذخیره تغییرات",
+      "saving": "در حال ذخیره...",
+      "activate": "فعال‌سازی",
+      "deactivate": "غیرفعال‌سازی",
+      "delete": "حذف",
+      "cancel": "لغو"
+    },
+    "form": {
+      "addTitle": "افزودن روز رخصتی / تعطیلی",
+      "editTitle": "ویرایش روز رخصتی / تعطیلی",
+      "nameEn": "نام (انگلیسی)",
+      "nameFa": "نام (دری)",
+      "namePs": "نام (پشتو)",
+      "startDate": "تاریخ آغاز",
+      "endDate": "تاریخ پایان",
+      "type": "نوع تعطیلی",
+      "description": "توضیحات (اختیاری)",
+      "payrollNotice": "تغییرات مؤثر بر معاش پیش‌نویس، آن را برای محاسبه مجدد علامت می‌زند. دوره معاش نهایی‌شده یا پرداخت‌شده قابل تغییر نیست."
+    },
+    "empty": {
+      "title": "هیچ تعطیلی شرکتی تعریف نشده است",
+      "description": "عید، رخصتی رسمی یا تعطیلی استثنایی دفتر را اضافه کنید."
+    },
+    "confirm": {
+      "deactivateTitle": "این تعطیلی غیرفعال شود؟",
+      "deactivateDescription": "حاضری و معاش دیگر این بازه را تعطیلی شرکت محسوب نمی‌کنند.",
+      "deleteTitle": "این تعطیلی حذف شود؟",
+      "deleteDescription": "این تعطیلی برای همیشه از تقویم شرکت حذف می‌شود."
+    },
+    "messages": {
+      "created": "تعطیلی شرکت با موفقیت ایجاد شد.",
+      "createdDraftFlagged": "تعطیلی ایجاد شد و معاش پیش‌نویس برای محاسبه مجدد علامت خورد.",
+      "updated": "تعطیلی شرکت با موفقیت به‌روزرسانی شد.",
+      "updatedDraftFlagged": "تعطیلی به‌روزرسانی شد و معاش پیش‌نویس برای محاسبه مجدد علامت خورد.",
+      "deleted": "تعطیلی شرکت با موفقیت حذف شد.",
+      "deletedDraftFlagged": "تعطیلی حذف شد و معاش پیش‌نویس برای محاسبه مجدد علامت خورد.",
+      "overlap": "این بازه با تعطیلی فعال «{name}» هم‌پوشانی دارد.",
+      "payrollLocked": "این تعطیلی قابل تغییر نیست، زیرا معاش یکی از ماه‌های مربوط نهایی یا پرداخت شده است.",
+      "notFound": "تعطیلی شرکت یافت نشد.",
+      "loadFailed": "تعطیلی‌های شرکت بارگذاری نشد.",
+      "operationFailed": "عملیات انجام نشد.",
+      "unauthenticated": "برای مدیریت تقویم کاری وارد شوید.",
+      "forbidden": "اجازه مدیریت تقویم کاری را ندارید."
+    },
+    "validation": {
+      "required": "این فیلد الزامی است.",
+      "nameTooLong": "نام رخصتی نباید بیشتر از ۱۹۱ حرف باشد.",
+      "dateInvalid": "تاریخ معتبر انتخاب کنید.",
+      "endBeforeStart": "تاریخ پایان نمی‌تواند پیش از تاریخ آغاز باشد.",
+      "typeInvalid": "نوع معتبر تعطیلی را انتخاب کنید.",
+      "descriptionTooLong": "توضیحات بیش از حد طولانی است.",
+      "invalidSubmission": "فیلدهای مشخص‌شده را بررسی کنید."
+    }
+  },
   "hrmLeaves": {
     "leaveCancellation": {
       "status": "لغوشده",
@@ -1526,7 +1901,7 @@
       "reasonRequired": "پیش از لغو رخصتی تأییدشده، دلیل را وارد کنید.",
       "confirm": "لغو رخصتی",
       "windowClosed": "این رخصتی دیگر قابل لغو نیست. در صورت مجاز بودن از اصلاح رخصتی استفاده کنید.",
-      "cancelled": "\u062f\u0631\u062e\u0648\u0627\u0633\u062a \u0631\u062e\u0635\u062a\u06cc \u0644\u063a\u0648 \u0634\u062f."
+      "cancelled": "درخواست رخصتی لغو شد."
     },
     "leaveCorrection": {
       "action": "اصلاح رخصتی",
@@ -1643,6 +2018,7 @@
       "REJECTED": "ردشده"
     },
     "actions": {
+      "view": "مشاهده جزئیات",
       "requestLeave": "درخواست رخصتی",
       "approve": "تأیید",
       "reject": "رد",
@@ -1781,6 +2157,7 @@
     },
     "actions": {
       "newLead": "سرنخ جدید",
+      "view": "مشاهده جزئیات",
       "activity": "ثبت فعالیت",
       "convert": "تبدیل به مشتری",
       "edit": "ویرایش",
@@ -2562,7 +2939,9 @@
       "labels": {
         "issued": "صادرشده در دوره",
         "repaid": "بازپرداخت در دوره",
-        "remaining": "مانده در پایان"
+        "remaining": "مانده در پایان",
+        "principalOutstanding": "??? ???? ??????????",
+        "futureInterest": "??? ????? ??????????"
       },
       "total": "مجموع",
       "empty": "برای محدوده انتخاب‌شده داده نمودار موجود نیست."
@@ -2603,7 +2982,9 @@
       "loanRecords": "سوابق قرضه",
       "totalRepaid": "مجموع بازپرداخت تا امروز",
       "monthlyRecovery": "پیش‌بینی وصول ماهانه",
-      "totalIssued": "مجموع قرضه‌های صادرشده"
+      "totalIssued": "مجموع قرضه‌های صادرشده",
+      "principalOutstanding": "??? ???? ??????????",
+      "futureInterest": "??? ????? ??????????"
     },
     "table": {
       "date": "تاریخ",
@@ -2698,7 +3079,10 @@
       "of": "از"
     },
     "messages": {
-      "loadFailed": "گزارش مالی بارگذاری نشد."
+      "loadFailed": "گزارش مالی بارگذاری نشد.",
+      "reportNotFound": "????? ???? ???? ??? ???? ???.",
+      "invalidDateRange": "????? ????? ????? ????? ????.",
+      "unauthorized": "??? ?????? ??????? ??? ????? ???? ?? ??????."
     }
   },
   "optionsManagement": {
@@ -2989,7 +3373,12 @@
       "deleted": "گزینه با موفقیت حذف شد.",
       "inUse": "این گزینه به رکوردهای فعال پیوند دارد و حذف نمی‌شود. در عوض آن را غیرفعال کنید.",
       "leaveBehaviorLocked": "رفتار نوع رخصتیِ استفاده‌شده قابل تغییر نیست. لطفاً یک نوع رخصتی جدید بسازید.",
-      "operationFailed": "عملیات انجام نشد. لطفاً دوباره تلاش کنید."
+      "operationFailed": "عملیات انجام نشد. لطفاً دوباره تلاش کنید.",
+      "deactivationInUseTitle": "???????????? ?????? ?? ??? ????????",
+      "deactivationInUseWarning": "{count} ????? ????? ?? ??? ????? ??????? ??????. ????? ????? ???????? ????? ??? ??????? ??? ???? ???????? ???? ???? ?????? ?????? ???.",
+      "deactivationInUseConfirm": "?? ???? ??? ??????? ???",
+      "systemStatusImmutable": "????????? ???? ???? ??? ???? ????? ?????? ??????? ? ?? ??? ???????? ???? ????? ??????.",
+      "statusChangeRequiresToggle": "???? ????? ????? ????? ?? ????? ????????? ?? ???????????? ??????? ????."
     },
     "validation": {
       "invalidSubmission": "فیلدهای مشخص‌شده را بررسی و دوباره تلاش کنید.",
@@ -3021,6 +3410,7 @@
     "removeUserAccessConfirmation": "کاربر {name} حذف شود؟ حساب غیرفعال و خارج می‌شود، اما کارمند پیوندشده و سوابق تاریخی حفظ خواهند شد.",
     "usersAssigned": "{count} کاربر اختصاص‌یافته",
     "permissionsAssigned": "{count} مجوز",
+    "permissions": "مجوزها",
     "systemRole": "نقش سیستمی",
     "customRole": "نقش سفارشی",
     "activeRole": "نقش فعال",
@@ -3044,7 +3434,57 @@
     },
     "permissionSections": {
       "Support tickets": "درخواست‌های پشتیبانی",
-      "CRM workspace": "مرکز کاری CRM"
+      "CRM workspace": "مرکز کاری CRM",
+      "Dashboard": "دشبورد",
+      "Employee profiles": "پروفایل‌های کارمندان",
+      "Employee profile tabs": "برگه‌های پروفایل کارمند",
+      "Employee contracts": "قراردادهای کارمندان",
+      "Attendance & timesheets": "حاضری و ثبت ساعت",
+      "Leave requests": "درخواست‌های رخصتی",
+      "Payroll": "معاش‌ها",
+      "HRM reports": "گزارش‌های منابع بشری",
+      "Projects": "پروژه‌ها",
+      "Project detail tabs": "برگه‌های جزئیات پروژه",
+      "Customer contracts": "قراردادهای مشتریان",
+      "Other contracts": "سایر قراردادها",
+      "Contract invoices": "صورتحساب‌های قرارداد",
+      "Contract notifications": "اعلان‌های قرارداد",
+      "Clients": "مشتریان",
+      "Client detail tabs": "برگه‌های جزئیات مشتری",
+      "Leads": "سرنخ‌ها",
+      "Lead detail tabs": "برگه‌های جزئیات سرنخ",
+      "Visitors": "بازدیدکنندگان",
+      "Tasks": "وظایف",
+      "Time tracking": "ثبت زمان",
+      "Task detail tabs": "برگه‌های جزئیات وظیفه",
+      "Income": "عواید",
+      "Expenses": "مصارف",
+      "Salary & payroll": "معاش و پرداخت",
+      "Loans": "قرضه‌ها",
+      "Inventory": "موجودی",
+      "Inventory movements": "گردش موجودی",
+      "Financial reports": "گزارش‌های مالی",
+      "All lookup options": "همه گزینه‌های مرجع",
+      "Company setup": "تنظیمات شرکت",
+      "Email & SMTP": "ایمیل و SMTP",
+      "Roles & permissions": "نقش‌ها و مجوزها",
+      "Users & invitations": "کاربران و دعوت‌نامه‌ها",
+      "Audit logs": "گزارش‌های بازرسی",
+      "HRM · Staff positions": "منابع بشری · بست‌های کارمندان",
+      "HRM · Leave types": "منابع بشری · انواع رخصتی",
+      "HRM · Payroll options": "منابع بشری · گزینه‌های معاش",
+      "CRM · Lead options": "CRM · گزینه‌های سرنخ",
+      "CRM · Visitor options": "CRM · گزینه‌های بازدیدکننده",
+      "Contracts · Contract types": "قراردادها · انواع قرارداد",
+      "Contracts · Templates": "قراردادها · قالب‌ها",
+      "Contracts · Policies & clauses": "قراردادها · پالیسی‌ها و بندها",
+      "Contracts · Countries": "قراردادها · کشورها",
+      "Contracts · Hosting & domain": "قراردادها · میزبانی و دامنه",
+      "Contracts · Graphic design": "قراردادها · طراحی گرافیک",
+      "Contracts · Invoice options": "قراردادها · گزینه‌های صورتحساب",
+      "Finance · Inventory categories": "مالی · دسته‌بندی‌های موجودی",
+      "Finance · Income categories": "مالی · دسته‌بندی‌های عواید",
+      "Finance · Expense categories": "مالی · دسته‌بندی‌های مصارف"
     },
     "permissionActions": {
       "create": "ایجاد رکوردها",
@@ -3221,7 +3661,13 @@
       "loadFailed": "نقش‌ها و کاربران بارگیری نشدند.",
       "operationFailed": "عملیات انجام نشد. لطفاً دوباره تلاش کنید.",
       "unauthenticated": "برای مدیریت نقش‌ها و کاربران وارد شوید.",
-      "forbidden": "اجازه مدیریت نقش‌ها و کاربران را ندارید."
+      "forbidden": "اجازه مدیریت نقش‌ها و کاربران را ندارید.",
+      "rolePermissionCeiling": "نمی‌توانید کاربر را به نقشی با مجوزهای برابر یا بیشتر از مجوزهای خود تعیین یا دعوت کنید.",
+      "roleReplacementConfirmationRequired": "پیش از ذخیره، جایگزینی نقش‌های فعلی کاربر را تأیید کنید.",
+      "roleUnchanged": "این کاربر همین نقش را دارد.",
+      "legacyPermissionRestricted": "مجوزهای گسترده قدیمی فقط برای نقش‌های موجود نگه‌داری می‌شوند و قابل تعیین جدید نیستند.",
+      "roleDeactivationConfirmationRequired": "کاربران فعال متأثر را بررسی و غیرفعال‌سازی نقش را صریحاً تأیید کنید.",
+      "finalActiveAdministrativeRole": "آخرین نقش فعال بازیابی مدیریتی را نمی‌توان غیرفعال یا حذف کرد."
     },
     "validation": {
       "invalidSubmission": "فیلدهای مشخص‌شده را بررسی کرده و دوباره تلاش کنید.",
@@ -3244,33 +3690,52 @@
       "staffInvalid": "یک کارمند معتبر انتخاب کنید.",
       "userRequired": "یک کاربر معتبر انتخاب کنید.",
       "statusInvalid": "یک وضعیت حساب معتبر انتخاب کنید."
-    }
+    },
+    "roleReplacement": {
+      "title": "نقش تعیین‌شده جایگزین شود؟",
+      "description": "این ERP برای هر کاربر یک نقش دارد. با ذخیره، نقش‌های فعلی حذف و با نقش انتخاب‌شده جایگزین می‌شوند.",
+      "currentRoles": "نقش‌های فعلی",
+      "nextRole": "نقش جدید",
+      "confirm": "جایگزینی نقش"
+    },
+    "roleDeactivation": {
+      "title": "نقش غیرفعال شود؟",
+      "description": "غیرفعال‌سازی این نقش، مجوزهای آن را فوراً از کاربران فعال تعیین‌شده می‌گیرد.",
+      "affectedUsers": "{count} کاربر فعال این نقش را از دست می‌دهد.",
+      "affectedUsersList": "کاربران فعال متأثر",
+      "confirm": "غیرفعال‌سازی نقش"
+    },
+    "permissionsLabel": "مجوزها"
   },
   "profile": {
-    "menuLabel": "پروفایل / تنظیمات حساب",
+    "menuLabel": "تنظیمات پروفایل",
     "logout": "خروج",
     "tabs": {
       "label": "بخش‌های تنظیمات پروفایل",
-      "account": "حساب و امنیت",
-      "password": "رمز عبور و احراز هویت",
-      "employment": "مشخصات شخصی و استخدام",
-      "security": "خلاصه نقش و امنیت"
+      "account": "پروفایل",
+      "password": "رمز عبور",
+      "employment": "جزئیات وظیفه",
+      "security": "امنیت و دسترسی",
+      "preferences": "اعلان‌ها"
     },
     "account": {
-      "title": "حساب و امنیت",
-      "description": "مشخصات پروفایل و زبان ترجیحی سیستم را به‌روزرسانی کنید.",
+      "title": "پروفایل",
+      "description": "نام، تصویر پروفایل و زبان سیستم را به‌روزرسانی کنید.",
       "avatar": "تصویر پروفایل",
       "fullName": "نام کامل",
       "fullNamePlaceholder": "نام کامل خود را وارد کنید",
-      "email": "آدرس ایمیل",
-      "emailReadOnly": "فقط مدیر یا مدیر کل می‌تواند ایمیل حساب را تغییر دهد.",
+      "email": "ایمیل ورود",
+      "emailReadOnly": "ایمیل ورود از طریق تأیید تغییر می‌کند.",
       "language": "زبان سیستم",
       "save": "ذخیره پروفایل",
-      "saving": "در حال ذخیره..."
+      "saving": "در حال ذخیره...",
+      "changeEmail": "تغییر ایمیل",
+      "emailVerified": "ایمیل تأییدشده",
+      "emailPending": "تأیید برای {email} در انتظار است"
     },
     "password": {
-      "title": "امنیت رمز عبور",
-      "description": "پیش از تعیین رمز جدید، رمز فعلی خود را تأیید کنید.",
+      "title": "رمز عبور",
+      "description": "از رمز عبور منحصربه‌فرد حداقل ۱۲ حرفی استفاده کنید. با تغییر آن، سایر دستگاه‌ها خارج می‌شوند.",
       "current": "رمز عبور فعلی",
       "currentPlaceholder": "رمز عبور فعلی را وارد کنید",
       "new": "رمز عبور جدید",
@@ -3280,7 +3745,8 @@
       "show": "نمایش رمز عبور",
       "hide": "پنهان‌کردن رمز عبور",
       "submit": "تغییر رمز عبور",
-      "submitting": "در حال به‌روزرسانی..."
+      "submitting": "در حال به‌روزرسانی...",
+      "otherSessionsNotice": "سایر دستگاه‌های واردشده خارج می‌شوند."
     },
     "employment": {
       "title": "مشخصات شخصی و استخدام",
@@ -3300,7 +3766,7 @@
       "systemRoles": "نقش‌های سیستم"
     },
     "security": {
-      "title": "خلاصه نقش و امنیت",
+      "title": "امنیت و دسترسی",
       "assignedRoles": "نقش‌های اختصاص‌یافته",
       "lastLogin": "آخرین ورود",
       "activeNow": "اکنون فعال (جلسه فعلی)",
@@ -3309,7 +3775,48 @@
       "recentActivity": "فعالیت‌های اخیر",
       "noActivity": "هیچ فعالیت اخیری موجود نیست.",
       "never": "هرگز",
-      "system": "سیستم"
+      "system": "سیستم",
+      "accountStatus": "وضعیت حساب",
+      "mfa": "تأیید دو مرحله‌ای",
+      "mfaEnabled": "فعال",
+      "mfaDisabled": "فعال نیست",
+      "mfaDescription": "برای محافظت از حساب در ورود، از برنامه تأییدکننده استفاده کنید.",
+      "enableMfa": "راه‌اندازی تأیید دو مرحله‌ای",
+      "disableMfa": "غیرفعال‌سازی تأیید دو مرحله‌ای",
+      "recoveryCodes": "{count} کد بازیابی باقی مانده",
+      "sessions": "نشست‌های فعال",
+      "sessionsDescription": "دستگاه‌های واردشده به حساب خود را بررسی کنید.",
+      "thisDevice": "این دستگاه",
+      "lastActive": "آخرین فعالیت",
+      "signedIn": "ورود",
+      "ipAddress": "نشانی IP",
+      "unknownDevice": "دستگاه ناشناس",
+      "signOut": "خروج",
+      "signOutOther": "خروج از سایر دستگاه‌ها",
+      "noSessions": "نشست فعال یافت نشد.",
+      "startMfaTitle": "راه‌اندازی تأیید دو مرحله‌ای",
+      "startMfaDescription": "برای ایجاد کد تنظیم برنامه تأییدکننده، رمز عبور را تأیید کنید.",
+      "authCode": "کد برنامه تأییدکننده",
+      "authCodePlaceholder": "کد ۶ رقمی را وارد کنید",
+      "continue": "ادامه",
+      "scanCode": "این QR را با برنامه تأییدکننده اسکن کنید.",
+      "manualKey": "یا این کلید را دستی وارد کنید",
+      "confirmMfa": "تأیید و فعال‌سازی",
+      "disableMfaTitle": "غیرفعال‌سازی تأیید دو مرحله‌ای",
+      "disableMfaDescription": "رمز عبور و کد فعلی را برای غیرفعال‌سازی تأیید کنید.",
+      "recoveryTitle": "کدهای بازیابی را ذخیره کنید",
+      "recoveryDescription": "این کدهای یک‌بارمصرف را در جای امن نگه دارید؛ دوباره نشان داده نمی‌شوند.",
+      "recoveryAcknowledgement": "کدهای بازیابی را ذخیره کردم.",
+      "done": "انجام شد",
+      "signOutOtherTitle": "از سایر دستگاه‌ها خارج شوید؟",
+      "signOutOtherDescription": "تمام نشست‌های دیگر باید دوباره وارد شوند.",
+      "cancel": "لغو",
+      "confirmSignOutOther": "خروج از دستگاه‌ها",
+      "appleDevice": "?????? ????? ???",
+      "androidDevice": "?????? ???????",
+      "windowsDevice": "?????? ??????",
+      "macDevice": "?????? ??",
+      "linuxDevice": "?????? ??????"
     },
     "languages": {
       "en": "انگلیسی",
@@ -3351,7 +3858,15 @@
       "OPTION_CREATED": "گزینه سیستم ایجاد شد",
       "OPTION_UPDATED": "گزینه سیستم به‌روزرسانی شد",
       "OPTION_STATUS_UPDATED": "وضعیت گزینه تغییر کرد",
-      "OPTION_DELETED": "گزینه سیستم حذف شد"
+      "OPTION_DELETED": "گزینه سیستم حذف شد",
+      "EMAIL_CHANGE_REQUESTED": "??????? ????? ?????",
+      "EMAIL_CHANGED": "????? ????? ???",
+      "MFA_ENROLLMENT_STARTED": "?????????? ????? ?? ???????? ???? ??",
+      "MFA_ENABLED": "????? ?? ???????? ???? ??",
+      "MFA_DISABLED": "????? ?? ???????? ??????? ??",
+      "PROFILE_SESSION_REVOKED": "?? ?????? ???? ??",
+      "PROFILE_OTHER_SESSIONS_REVOKED": "???? ????????? ???? ????",
+      "PROFILE_NOTIFICATION_PREFERENCES_UPDATED": "??????? ????? ??????????? ??"
     },
     "notAvailable": "موجود نیست",
     "messages": {
@@ -3365,7 +3880,27 @@
       "invalidPassword": "رمز عبور فعلی نادرست است.",
       "passwordUnavailable": "تغییر رمز عبور برای این حساب موجود نیست.",
       "passwordChangeFailed": "رمز عبور تغییر نکرد. لطفاً دوباره تلاش کنید.",
-      "unauthenticated": "برای مشاهده پروفایل خود وارد شوید."
+      "unauthenticated": "برای مشاهده پروفایل خود وارد شوید.",
+      "emailUnchanged": "یک ایمیل متفاوت وارد کنید.",
+      "emailChangeUnavailable": "تغییر ایمیل برای این حساب در دسترس نیست.",
+      "emailChangeRequested": "لینک تأیید به ایمیل جدید شما فرستاده شد.",
+      "emailChangeConfirmed": "ایمیل ورود شما به‌روزرسانی شد. دوباره با ایمیل جدید وارد شوید.",
+      "emailChangeInvalid": "این لینک تأیید نامعتبر یا منقضی است.",
+      "emailChangeFailed": "تغییر ایمیل انجام نشد. دوباره تلاش کنید.",
+      "emailDeliveryFailed": "ایمیل تأیید ارسال نشد. بعداً دوباره تلاش کنید.",
+      "sessionEnded": "نشست شما برای امنیت پایان یافت. دوباره وارد شوید.",
+      "sessionNotFound": "این نشست دیگر فعال نیست.",
+      "sessionRevoked": "دستگاه خارج شد.",
+      "otherSessionsRevoked": "سایر دستگاه‌ها خارج شدند.",
+      "mfaStartFailed": "راه‌اندازی تأیید دو مرحله‌ای آغاز نشد.",
+      "mfaCodeInvalid": "کد معتبر ۶ رقمی را وارد کنید.",
+      "mfaConfirmFailed": "تأیید دو مرحله‌ای فعال نشد.",
+      "mfaEnabled": "تأیید دو مرحله‌ای فعال شد. اکنون کدهای بازیابی را ذخیره کنید.",
+      "mfaSetupComplete": "تأیید دو مرحله‌ای فعال شد و کدهای بازیابی شما ذخیره گردید.",
+      "mfaDisableFailed": "تأیید دو مرحله‌ای غیرفعال نشد.",
+      "mfaDisabled": "تأیید دو مرحله‌ای غیرفعال شد.",
+      "preferencesUpdated": "ترجیحات اعلان ذخیره شد.",
+      "preferencesUpdateFailed": "ترجیحات اعلان ذخیره نشد."
     },
     "validation": {
       "invalidSubmission": "فیلدهای مشخص‌شده را بررسی کرده و دوباره تلاش کنید.",
@@ -3380,9 +3915,56 @@
       "currentPasswordRequired": "رمز عبور فعلی الزامی است.",
       "newPasswordRequired": "رمز عبور جدید الزامی است.",
       "confirmPasswordRequired": "تأیید رمز عبور الزامی است.",
-      "passwordMinLength": "رمز عبور جدید باید حداقل ۸ نویسه داشته باشد.",
+      "passwordMinLength": "برای رمز عبور حداقل ۱۲ حرف استفاده کنید.",
       "passwordsDoNotMatch": "رمزهای عبور مطابقت ندارند.",
-      "passwordUnchanged": "رمز عبور جدید باید با رمز فعلی متفاوت باشد."
+      "passwordUnchanged": "رمز عبور جدید باید با رمز فعلی متفاوت باشد.",
+      "passwordTooCommon": "رمز عبور کم‌کاربردتری انتخاب کنید.",
+      "passwordBreached": "این رمز عبور در رخنه داده دیده شده است. رمز دیگری انتخاب کنید.",
+      "mfaCodeRequired": "کد برنامه تأییدکننده الزامی است.",
+      "mfaCodeInvalid": "کد ۶ رقمی را وارد کنید."
+    },
+    "emailChange": {
+      "title": "تغییر ایمیل ورود",
+      "description": "لینک تأیید به ایمیل جدید فرستاده می‌شود و پس از تأیید فعال می‌گردد.",
+      "newEmail": "ایمیل جدید",
+      "currentPassword": "رمز عبور فعلی",
+      "confirm": "ارسال لینک تأیید",
+      "sending": "در حال ارسال..."
+    },
+    "preferences": {
+      "title": "ترجیحات اعلان",
+      "description": "روش دریافت اعلان‌های سیستم را انتخاب کنید.",
+      "emailNotifications": "اعلان‌های ایمیل",
+      "inAppNotifications": "اعلان‌های داخل سیستم",
+      "approvalNotifications": "اعلان‌های تأیید و گردش‌کار",
+      "supportNotifications": "به‌روزرسانی‌های پشتیبانی",
+      "save": "ذخیره ترجیحات",
+      "saving": "در حال ذخیره..."
+    },
+    "emailChangeEmail": {
+      "subject": "ایمیل ورود جدید ERP را تأیید کنید",
+      "eyebrow": "امنیت حساب",
+      "title": "ایمیل جدید را تأیید کنید",
+      "greeting": "سلام {name}،",
+      "intro": "برای تأیید این ایمیل برای حساب ERP خود از لینک امن زیر استفاده کنید.",
+      "button": "تأیید ایمیل",
+      "noticeTitle": "یادآوری امنیتی",
+      "expiry": "این لینک ۳۰ دقیقه اعتبار دارد. اگر این تغییر را درخواست نکرده‌اید، از لینک استفاده نکنید."
+    },
+    "emailChangeNotice": {
+      "subject": "ایمیل ورود ERP شما تغییر کرد",
+      "eyebrow": "امنیت حساب",
+      "title": "ایمیل ورود تغییر کرد",
+      "greeting": "سلام {name}،",
+      "intro": "ایمیل ورود ERP شما به {email} تغییر داده شد.",
+      "noticeTitle": "این تغییر را شما انجام ندادید؟",
+      "notice": "برای حفاظت از حساب، فوراً با مدیر سیستم تماس بگیرید."
+    },
+    "confirmation": {
+      "loading": "در حال تأیید تغییر ایمیل...",
+      "successTitle": "ایمیل تغییر کرد",
+      "invalidTitle": "لینک تأیید ایمیل در دسترس نیست",
+      "goToLogin": "رفتن به ورود"
     }
   },
   "contractsMain": {
@@ -3505,7 +4087,7 @@
       "country": "کشور",
       "level": "سطح خدمت",
       "manager": "مدیر حساب",
-      "autoRenew": "تمدید خودکار قرارداد",
+      "autoRenew": "??????? ????? ????? ??? ?? ?????",
       "email": "ایمیل",
       "customerClient": "مشتری / کارفرما",
       "legalClauses": "بندهای اضافی (اختیاری)",
@@ -3525,7 +4107,8 @@
       "contractAmount": "مبلغ",
       "terminationDate": "تاریخ فسخ",
       "terminationReason": "دلیل فسخ",
-      "terminationEffectiveDate": "تاریخ مؤثر فسخ"
+      "terminationEffectiveDate": "تاریخ مؤثر فسخ",
+      "autoRenewTooltip": "??? ?? ????? ??????? ????? ????? ????? ??????? ??????? ??????? ?? ??????? ?????? ????? ?? ???? ???????."
     },
     "placeholders": {
       "client": "مشتری را جستجو و انتخاب کنید",
@@ -3558,6 +4141,7 @@
       "noNotifications": "اطلاعیه‌ای ارسال نشده",
       "noNotificationsDescription": "یادآوری‌های انقضای این قرارداد اینجا نمایش داده می‌شود.",
       "createdAt": "تاریخ ایجاد",
+      "createdBy": "ایجادشده توسط",
       "agreement": "توافق‌نامه",
       "agreementTerms": "شرایط و بندهای توافق‌نامه",
       "savedSnapshot": "نسخه ذخیره‌شده قرارداد",
@@ -3650,7 +4234,7 @@
       "terminationReasonRequired": "پیش از فسخ قرارداد، دلیل فسخ را وارد کنید.",
       "activeClientRequired": "برای ایجاد قرارداد جدید یک مشتری فعال انتخاب کنید.",
       "newContractMustBeDraft": "قرارداد جدید باید ابتدا به‌صورت پیش‌نویس ایجاد شود.",
-      "statusChangeRequiresAction": "\u0628\u0631\u0627\u06cc \u062a\u063a\u06cc\u06cc\u0631 \u0648\u0636\u0639\u06cc\u062a\u060c \u0627\u0632 \u0627\u0642\u062f\u0627\u0645 \u062a\u063a\u06cc\u06cc\u0631 \u0648\u0636\u0639\u06cc\u062a \u0642\u0631\u0627\u0631\u062f\u0627\u062f \u0627\u0633\u062a\u0641\u0627\u062f\u0647 \u06a9\u0646\u06cc\u062f.",
+      "statusChangeRequiresAction": "برای تغییر وضعیت، از اقدام تغییر وضعیت قرارداد استفاده کنید.",
       "invalidStatusTransition": "این انتقال وضعیت برای قرارداد مجاز نیست.",
       "terminationEffectiveDateInvalid": "تاریخ مؤثر فسخ را از تاریخ آغاز قرارداد تا امروز انتخاب کنید.",
       "contractNotYetExpired": "این قرارداد پیش از تاریخ پایان آن نمی‌تواند منقضی علامت‌گذاری شود.",
@@ -3700,7 +4284,6 @@
     "note": "یادداشت",
     "selectTerm": "مدت را انتخاب کنید",
     "manualOverride": "تغییر دستی",
-    "calculatedEndDate": "بر اساس مدت تمدید محاسبه شده است",
     "noLanguages": "هیچ زبان فعالی پیکربندی نشده است.",
     "serviceTypeMissing": "نوع خدمت توسعه وب‌سایت پیکربندی نشده است.",
     "save": "ذخیره قرارداد",
@@ -3758,7 +4341,7 @@
     "otherService": "سایر",
     "daysLeft": "{days} روز باقی",
     "expiresToday": "امروز منقضی می‌شود",
-    "autoRenew": "تمدید خودکار",
+    "autoRenew": "????? ????? ???? ???",
     "manualRenewal": "تمدید دستی",
     "notAvailable": "موجود نیست",
     "emptyTitle": "قرارداد در حال انقضا موجود نیست",
@@ -3773,6 +4356,7 @@
     "newTitle": "قرارداد جدید طراحی گرافیک",
     "editTitle": "ویرایش قرارداد طراحی گرافیک",
     "documentTitle": "قرارداد طراحی گرافیک",
+    "contractDescription": "شرح قرارداد",
     "parties": "طرف‌های قرارداد",
     "serviceProvider": "ارائه‌دهنده خدمات",
     "client": "مشتری",
@@ -3965,6 +4549,7 @@
     "scope": "دامنه خدمات",
     "financials": "امور مالی",
     "statusExpiration": "وضعیت و انقضا",
+    "expiration": "انقضا",
     "term": "مدت",
     "daysExpired": "{days} روز گذشته",
     "daysLeft": "{days} روز باقی",
@@ -4182,17 +4767,17 @@
       "close": "بستن",
       "confirmPayment": "تأیید پرداخت",
       "printDownload": "چاپ / دانلود PDF",
-      "cancelInvoice": "\u0644\u063a\u0648 \u0635\u0648\u0631\u062a\u062d\u0633\u0627\u0628"
+      "cancelInvoice": "لغو صورتحساب"
     },
     "cancellation": {
-      "title": "\u0644\u063a\u0648 \u0635\u0648\u0631\u062a\u062d\u0633\u0627\u0628",
-      "description": "\u0644\u063a\u0648 \u0635\u0648\u0631\u062a\u062d\u0633\u0627\u0628. \u0627\u06cc\u0646 \u062f\u0644\u06cc\u0644 \u062f\u0631 \u06af\u0632\u0627\u0631\u0634 \u0645\u0645\u06cc\u0632\u06cc \u0630\u062e\u06cc\u0631\u0647 \u0645\u06cc\u200c\u0634\u0648\u062f.",
-      "thisInvoice": "\u0635\u0648\u0631\u062a\u062d\u0633\u0627\u0628",
-      "reasonLabel": "\u062f\u0644\u06cc\u0644 \u0644\u063a\u0648",
-      "reasonPlaceholder": "\u062a\u0648\u0636\u06cc\u062d \u062f\u0647\u06cc\u062f \u0686\u0631\u0627 \u0635\u0648\u0631\u062a\u062d\u0633\u0627\u0628 \u0644\u063a\u0648 \u0645\u06cc\u200c\u0634\u0648\u062f.",
-      "reasonHelp": "\u0627\u06cc\u0646 \u062f\u0644\u06cc\u0644 \u062f\u0631 \u06af\u0632\u0627\u0631\u0634 \u0645\u0645\u06cc\u0632\u06cc \u0630\u062e\u06cc\u0631\u0647 \u0645\u06cc\u200c\u0634\u0648\u062f.",
-      "cancelling": "\u0644\u063a\u0648 \u0635\u0648\u0631\u062a\u062d\u0633\u0627\u0628",
-      "confirm": "\u0644\u063a\u0648 \u0635\u0648\u0631\u062a\u062d\u0633\u0627\u0628"
+      "title": "لغو صورتحساب",
+      "description": "لغو صورتحساب. این دلیل در گزارش ممیزی ذخیره می‌شود.",
+      "thisInvoice": "صورتحساب",
+      "reasonLabel": "دلیل لغو",
+      "reasonPlaceholder": "توضیح دهید چرا صورتحساب لغو می‌شود.",
+      "reasonHelp": "این دلیل در گزارش ممیزی ذخیره می‌شود.",
+      "cancelling": "لغو صورتحساب",
+      "confirm": "لغو صورتحساب"
     },
     "details": {
       "title": "جزئیات صورتحساب",
@@ -4349,8 +4934,8 @@
       "unauthenticated": "برای مدیریت صورتحساب وارد شوید.",
       "forbidden": "اجازه مدیریت صورتحساب را ندارید.",
       "quickClientForbidden": "برای افزودن سریع مشتری به اجازه ایجاد مشتری CRM نیاز دارید.",
-      "cancelled": "\u0635\u0648\u0631\u062a\u062d\u0633\u0627\u0628 \u0628\u0627 \u0645\u0648\u0641\u0642\u06cc\u062a \u0644\u063a\u0648 \u0634\u062f.",
-      "immutableStatus": "\u0627\u06cc\u0646 \u0648\u0636\u0639\u06cc\u062a \u0642\u0627\u0628\u0644 \u062a\u063a\u06cc\u06cc\u0631 \u0646\u06cc\u0633\u062a."
+      "cancelled": "صورتحساب با موفقیت لغو شد.",
+      "immutableStatus": "این وضعیت قابل تغییر نیست."
     },
     "validation": {
       "required": "این فیلد الزامی است.",
@@ -4367,10 +4952,10 @@
       "itemsRequired": "حداقل یک قلم صورتحساب اضافه کنید.",
       "descriptionTooLong": "شرح قلم نباید بیشتر از ۱۹۱ نویسه باشد.",
       "quickClientEmailExists": "مشتری CRM با این آدرس ایمیل از قبل وجود دارد.",
-      "newInvoiceMustBeUnpaid": "\u0648\u0636\u0639\u06cc\u062a: \u067e\u0631\u062f\u0627\u062e\u062a\u200c\u0646\u0634\u062f\u0647.",
-      "statusChangeRequiresAction": "\u0628\u0631\u0627\u06cc \u062a\u063a\u06cc\u06cc\u0631 \u0648\u0636\u0639\u06cc\u062a \u0627\u0632 \u0627\u0642\u062f\u0627\u0645 \u0644\u063a\u0648 \u0635\u0648\u0631\u062a\u062d\u0633\u0627\u0628 \u0627\u0633\u062a\u0641\u0627\u062f\u0647 \u06a9\u0646\u06cc\u062f.",
-      "cancellationReasonRequired": "\u062f\u0644\u06cc\u0644 \u0644\u063a\u0648 \u0631\u0627 \u0648\u0627\u0631\u062f \u06a9\u0646\u06cc\u062f.",
-      "cancellationReasonTooLong": "\u062f\u0644\u06cc\u0644 \u0644\u063a\u0648 \u0646\u0628\u0627\u06cc\u062f \u0628\u06cc\u0634\u062a\u0631 \u0627\u0632 \u06f1\u06f0\u06f0\u06f0 \u0646\u0648\u06cc\u0633\u0647 \u0628\u0627\u0634\u062f."
+      "newInvoiceMustBeUnpaid": "وضعیت: پرداخت‌نشده.",
+      "statusChangeRequiresAction": "برای تغییر وضعیت از اقدام لغو صورتحساب استفاده کنید.",
+      "cancellationReasonRequired": "دلیل لغو را وارد کنید.",
+      "cancellationReasonTooLong": "دلیل لغو نباید بیشتر از ۱۰۰۰ نویسه باشد."
     }
   },
   "inventoryManagement": {
@@ -4454,7 +5039,8 @@
       "addTitle": "افزودن قلم موجودی",
       "editTitle": "ویرایش قلم موجودی",
       "description": "مشخصات، قیمت، حد موجودی و نرخ قفل‌شده قلم را مدیریت کنید.",
-      "statusNotice": "وضعیت موجودی کم و ناموجود بر اساس تعداد و حد سفارش به‌صورت خودکار تعیین می‌شود."
+      "statusNotice": "وضعیت موجودی کم و ناموجود بر اساس تعداد و حد سفارش به‌صورت خودکار تعیین می‌شود.",
+      "valuationLocked": "هزینه واحد، اسعار و نرخ تبادله پس از نخستین گردش موجودی برای حفظ مسیر بازرسی موجودی قفل می‌شوند."
     },
     "adjust": {
       "title": "تنظیم مقدار موجودی",
@@ -4494,6 +5080,7 @@
       "difference": "تفاوت",
       "record": "ثبت شمارش",
       "movement": "تنظیم شمارش موجودی",
+      "surplusReasonInvalid": "مازاد موجودی فقط به‌عنوان مغایرت بررسی فزیکی ثبت می‌شود.",
       "reasons": {
         "PHYSICAL_AUDIT_DISCREPANCY": "مغایرت بررسی فزیکی",
         "DAMAGED": "آسیب‌دیده",
@@ -4612,7 +5199,7 @@
       "paid": "معاشات پرداخت‌شده",
       "pending": "معاشات در انتظار",
       "loans": "مجموع کسر قرضه",
-      "reversed": "?????? ?????????",
+      "reversed": "معاشات برگشت‌شده",
       "baseCurrency": "گزارش به {currency}",
       "paidHint": "معاشات اجراشده این ماه",
       "pendingHint": "معاشات پیش‌نویس در انتظار پرداخت",
@@ -4654,7 +5241,7 @@
       "save": "ذخیره تعدیلات",
       "saving": "در حال ذخیره...",
       "close": "بستن",
-      "preview": "????????? ????",
+      "preview": "پیش‌نمایش معاش",
       "print": "چاپ فیش معاش"
     },
     "fields": {
@@ -4662,7 +5249,7 @@
       "offDays": "روزهای رخصتی",
       "bonus": "امتیاز / مزایا",
       "loanDeduction": "کسر قرضه",
-      "adjustmentReason": "???? ?????",
+      "adjustmentReason": "دلیل تعدیل",
       "notes": "یادداشت خلاصه حضور",
       "currency": "واحد پول",
       "exchangeRate": "نرخ تبادله دالر / افغانی",
@@ -4696,8 +5283,8 @@
       "notProcessed": "اجرا نشده",
       "print": {
         "title": "فیش رسمی معاش",
-        "provisionalTitle": "????????? ???? ????",
-        "provisionalWatermark": "???? ? ??? ???? ???? ????",
+        "provisionalTitle": "پیش‌نمایش موقت معاش",
+        "provisionalWatermark": "موقتی — فیش رسمی معاش نیست",
         "payPeriod": "دوره / ماه معاش",
         "paymentDate": "تاریخ پرداخت",
         "pending": "در انتظار",
@@ -4739,14 +5326,14 @@
         "transactionDetails": "جزئیات پرداخت",
         "preparingPdf": "در حال آماده‌سازی PDF…",
         "downloadPdf": "دانلود PDF",
-        "downloadPreview": "?????? ?????????"
+        "downloadPreview": "دریافت پیش‌نمایش"
       }
     },
     "status": {
       "DRAFT": "پیش‌نویس",
       "FINALIZED": "نهایی‌شده",
       "PAID": "پرداخت‌شده",
-      "REVERSED": "?????????"
+      "REVERSED": "برگشت‌شده"
     },
     "common": {
       "notAvailable": "-",
@@ -4785,8 +5372,8 @@
     },
     "validation": {
       "required": "این فیلد الزامی است.",
-      "adjustmentReasonRequired": "???? ????? ???? ?? ???? ????.",
-      "adjustmentReasonTooLong": "???? ????? ????? ????? ?? ???? ??? ????.",
+      "adjustmentReasonRequired": "دلیل تعدیل معاش را وارد کنید.",
+      "adjustmentReasonTooLong": "دلیل تعدیل نباید بیشتر از ۲۰۰۰ حرف باشد.",
       "monthInvalid": "ماه معتبر معاش را انتخاب کنید.",
       "daysInvalid": "تعداد صحیح روزها را وارد کنید.",
       "numberInvalid": "مبلغ نامنفی معتبر وارد کنید.",
@@ -4805,6 +5392,7 @@
       "notFound": "رکورد معاش یافت نشد.",
       "duplicate": "برای این کارمند و ماه معاش موجود است.",
       "payrollAlreadyGenerated": "برای این دوره معاش قبلاً ایجاد شده است.",
+      "recalculationRequired": "تقویم کاری پس از ایجاد معاش پیش‌نویس تغییر کرده است. پیش از نهایی‌سازی، معاش پیش‌نویس را دوباره محاسبه کنید.",
       "noEligibleStaff": "کارمند فعال برای ایجاد معاش موجود نیست.",
       "generated": "{created} معاش ایجاد و {skipped} رکورد موجود رد شد.",
       "updated": "تعدیلات معاش ذخیره شد.",
@@ -4847,7 +5435,9 @@
       "corporateDebt": "مجموع بدهی شرکتی",
       "monthlyDebtObligation": "تعهد ماهانه بدهی",
       "activeCorporateLoans": "وام‌های شرکتی فعال",
-      "corporatePaidThisMonth": "پرداخت‌شده به وام‌دهندگان در این ماه"
+      "corporatePaidThisMonth": "پرداخت‌شده به وام‌دهندگان در این ماه",
+      "corporatePrincipalOutstanding": "مانده اصل بدهی شرکتی",
+      "corporateFutureInterest": "هزینه سود آینده باقی‌مانده"
     },
     "filters": {
       "search": "جستجوی قرضه‌ها",
@@ -4894,7 +5484,9 @@
       "remaining": "مانده",
       "status": "وضعیت",
       "date": "تاریخ صدور",
-      "actions": "عملیات"
+      "actions": "عملیات",
+      "principalOutstanding": "مانده اصل",
+      "futureInterest": "سود آینده"
     },
     "actions": {
       "add": "ایجاد قرضه",
@@ -4916,7 +5508,8 @@
       "createCorporate": "ایجاد بدهی شرکتی",
       "approveDisburse": "تأیید و پرداخت",
       "disburse": "پرداخت",
-      "viewSchedule": "جدول پرداخت"
+      "viewSchedule": "جدول پرداخت",
+      "reverseRepayment": "برگشت بازپرداخت"
     },
     "fields": {
       "loanType": "نوع قرضه",
@@ -4941,7 +5534,14 @@
       "interestRate": "نرخ سود سالانه %",
       "tenureMonths": "ماه‌های قرضه",
       "fundingAccount": "حساب دریافت پول",
-      "autoDeduct": "کسر خودکار از فیش معاش"
+      "autoDeduct": "کسر خودکار از فیش معاش",
+      "paymentDate": "تاریخ پرداخت",
+      "paymentReference": "مرجع بیرونی پرداخت",
+      "repaymentNotes": "یادداشت‌های پرداخت",
+      "cancellationEffectiveDate": "تاریخ مؤثر لغو",
+      "cancellationReason": "دلیل لغو",
+      "reversalDate": "تاریخ برگشت",
+      "reversalReason": "دلیل برگشت"
     },
     "liabilityFields": {
       "lenderName": "قرض‌دهنده",
@@ -5056,7 +5656,13 @@
       "staffRequired": "یک کارمند انتخاب کنید.",
       "monthlyTooHigh": "کسر ماهانه نمی‌تواند از مبلغ مجموعی بیشتر باشد.",
       "repaymentExceedsBalance": "مبلغ بازپرداخت نمی‌تواند از مانده {balance} بیشتر باشد.",
-      "reasonTooLong": "دلیل نباید بیشتر از ۵۰۰۰ نویسه باشد."
+      "reasonTooLong": "دلیل نباید بیشتر از ۵۰۰۰ نویسه باشد.",
+      "repaymentStartBeforeIssue": "تاریخ شروع بازپرداخت نمی‌تواند پیش از تاریخ صدور قرضه باشد.",
+      "paymentReferenceRequired": "مرجع بیرونی پرداخت را وارد کنید.",
+      "reversalReasonRequired": "دلیل برگشت را وارد کنید.",
+      "reversalDateInvalid": "یک تاریخ برگشت معتبر انتخاب کنید.",
+      "cancellationReasonRequired": "دلیل لغو را وارد کنید.",
+      "cancellationDateInvalid": "یک تاریخ مؤثر لغو معتبر انتخاب کنید."
     },
     "messages": {
       "unauthenticated": "ورود به سیستم الزامی است.",
@@ -5075,7 +5681,26 @@
       "deleteBlocked": "قرضه دارای بازپرداخت قابل حذف نیست.",
       "hardDeleteDisabled": "قرضه حذف نمی‌شود. به‌جای آن آن را لغو کنید.",
       "paymentMethodRequired": "صندوق نقدی یا حساب بانکی را انتخاب کنید.",
-      "operationFailed": "عملیات قرضه تکمیل نشد."
+      "approverProfileMissing": "پیش از تأیید قرضه، حساب کاربری شما باید به پروفایل فعال کارمند وصل باشد.",
+      "operationFailed": "عملیات قرضه تکمیل نشد.",
+      "repaymentReversed": "بازپرداخت قرضه با موفقیت برگشت شد.",
+      "repaymentNotFound": "بازپرداخت قرضه یافت نشد.",
+      "repaymentNotReversible": "این بازپرداخت قابل برگشت نیست.",
+      "repaymentAlreadyReversed": "این بازپرداخت قبلاً برگشت شده است.",
+      "repaymentReversalOrder": "بازپرداخت‌ها باید از جدیدترین به قدیمی‌ترین برگشت شوند.",
+      "loanNotActive": "فقط قرضه‌های فعال یا تأییدشده می‌توانند بازپرداخت دریافت کنند.",
+      "duplicatePaymentReference": "این مرجع پرداخت قبلاً برای این قرضه استفاده شده است."
+    },
+    "cancellation": {
+      "title": "لغو قرضه",
+      "confirm": "لغو قرضه",
+      "loading": "قرضه در حال لغو است..."
+    },
+    "reversal": {
+      "title": "برگشت بازپرداخت قرضه",
+      "description": "بازپرداخت {loan} را برگشت کنید. این کار یک ثبت برگشتی متعادل ایجاد می‌کند.",
+      "confirm": "برگشت بازپرداخت",
+      "repaymentAmount": "مبلغ بازپرداخت"
     }
   },
   "shared": {

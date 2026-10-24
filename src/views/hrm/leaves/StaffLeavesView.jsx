@@ -46,7 +46,14 @@ const EMPTY_DATA = {
 }
 
 const localeMap = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
-const STATUS_COLORS = { APPROVED: 'success', REJECTED: 'error', PENDING: 'warning', EXPIRED: 'secondary', CANCELLED: 'error' }
+
+const STATUS_COLORS = {
+  APPROVED: 'success',
+  REJECTED: 'error',
+  PENDING: 'warning',
+  EXPIRED: 'secondary',
+  CANCELLED: 'error'
+}
 
 const formatDate = (value, locale) =>
   new Intl.DateTimeFormat(localeMap[locale] || 'en-US', { dateStyle: 'medium', timeZone: 'UTC' }).format(
@@ -314,7 +321,10 @@ const StaffLeavesView = ({ locale, dictionary }) => {
     const isFuture = leave.start_date > getKabulToday()
     const canEditOwnPending = leave.staff_id === data.currentStaffId && isPending && !hasStarted
     const canModify = isPending && !hasStarted && (data.canManage || canEditOwnPending)
-    const canCancelPending = isPending && isFuture && (leave.staff_id === data.currentStaffId || data.canManage || data.canCancelApproved)
+
+    const canCancelPending =
+      isPending && isFuture && (leave.staff_id === data.currentStaffId || data.canManage || data.canCancelApproved)
+
     const canCancelApproved = isApproved && isFuture && data.canCancelApproved
     const canCorrectApproved = isApproved && !isFuture && data.isSuperAdmin
 
@@ -390,7 +400,7 @@ const StaffLeavesView = ({ locale, dictionary }) => {
             icon: 'tabler-edit',
             disabled: busyId === leave.id,
             onClick: () => openEdit(leave)
-          },
+          }
         ]}
         moreActionsLabel={dictionary.table.actions}
       />
@@ -555,7 +565,9 @@ const StaffLeavesView = ({ locale, dictionary }) => {
             {
               id: 'duration',
               label: dictionary.table.duration,
-              render: leave => <TableDateRange start={formatDate(leave.start_date, locale)} end={formatDate(leave.end_date, locale)} />
+              render: leave => (
+                <TableDateRange start={formatDate(leave.start_date, locale)} end={formatDate(leave.end_date, locale)} />
+              )
             },
             {
               id: 'approved-by',
@@ -677,16 +689,28 @@ const StaffLeavesView = ({ locale, dictionary }) => {
         onClose={() => setViewingLeave(null)}
       />
 
-      <Dialog open={Boolean(retroactiveTarget)} onClose={() => setRetroactiveTarget(null)} fullWidth maxWidth='sm'>
-        <DialogTitle>{dictionary.leaveExpiry.recordTitle}</DialogTitle>
-        <DialogContent>
-          <Typography variant='body2' color='text.secondary' className='mb-4'>
+      <Dialog
+        open={Boolean(retroactiveTarget)}
+        onClose={busyId ? undefined : () => setRetroactiveTarget(null)}
+        fullWidth
+        maxWidth='xs'
+        PaperProps={{ className: 'confirmation-dialog' }}
+      >
+        <DialogContent className='flex flex-col items-center px-5 pb-6 pt-7 text-center sm:px-8 sm:pb-8'>
+          <div className='mb-4 flex size-14 items-center justify-center rounded-full bg-secondaryLighter text-warning'>
+            <i className='tabler-history-toggle text-3xl' />
+          </div>
+          <Typography variant='h5' className='font-semibold'>
+            {dictionary.leaveExpiry.recordTitle}
+          </Typography>
+          <Typography color='text.secondary' className='mt-2 max-is-[380px] leading-relaxed'>
             {dictionary.leaveExpiry.recordDescription}
           </Typography>
           <CustomTextField
             fullWidth
             multiline
             minRows={3}
+            className='mt-4 text-start'
             label={dictionary.leaveExpiry.reasonLabel}
             placeholder={dictionary.leaveExpiry.reasonPlaceholder}
             value={retroactiveReason}
@@ -697,23 +721,39 @@ const StaffLeavesView = ({ locale, dictionary }) => {
               if (retroactiveError) setRetroactiveError('')
             }}
           />
+          <div className='mt-6 grid w-full grid-cols-2 gap-3'>
+            <Button
+              variant='tonal'
+              color='secondary'
+              onClick={() => setRetroactiveTarget(null)}
+              disabled={Boolean(busyId)}
+            >
+              {dictionary.actions.cancel}
+            </Button>
+            <Button variant='contained' onClick={recordPastLeave} disabled={busyId === retroactiveTarget?.id}>
+              {dictionary.leaveExpiry.recordConfirm}
+            </Button>
+          </div>
         </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setRetroactiveTarget(null)}>{dictionary.actions.cancel}</Button>
-          <Button variant='contained' onClick={recordPastLeave} disabled={busyId === retroactiveTarget?.id}>
-            {dictionary.leaveExpiry.recordConfirm}
-          </Button>
-        </DialogActions>
       </Dialog>
 
-      <Dialog open={Boolean(cancellationTarget)} onClose={() => setCancellationTarget(null)} fullWidth maxWidth='sm'>
-        <DialogTitle>
-          {cancellationTarget?.status.value === 'APPROVED'
-            ? dictionary.leaveCancellation.approvedTitle
-            : dictionary.leaveCancellation.pendingTitle}
-        </DialogTitle>
-        <DialogContent>
-          <Typography variant='body2' color='text.secondary' className='mb-4'>
+      <Dialog
+        open={Boolean(cancellationTarget)}
+        onClose={busyId ? undefined : () => setCancellationTarget(null)}
+        fullWidth
+        maxWidth='xs'
+        PaperProps={{ className: 'confirmation-dialog' }}
+      >
+        <DialogContent className='flex flex-col items-center px-5 pb-6 pt-7 text-center sm:px-8 sm:pb-8'>
+          <div className='mb-4 flex size-14 items-center justify-center rounded-full bg-secondaryLighter text-warning'>
+            <i className='tabler-calendar-x text-3xl' />
+          </div>
+          <Typography variant='h5' className='font-semibold'>
+            {cancellationTarget?.status.value === 'APPROVED'
+              ? dictionary.leaveCancellation.approvedTitle
+              : dictionary.leaveCancellation.pendingTitle}
+          </Typography>
+          <Typography color='text.secondary' className='mt-2 max-is-[380px] leading-relaxed'>
             {cancellationTarget?.status.value === 'APPROVED'
               ? dictionary.leaveCancellation.approvedDescription
               : dictionary.leaveCancellation.pendingDescription}
@@ -722,6 +762,7 @@ const StaffLeavesView = ({ locale, dictionary }) => {
             fullWidth
             multiline
             minRows={3}
+            className='mt-4 text-start'
             label={dictionary.leaveCancellation.reasonLabel}
             placeholder={dictionary.leaveCancellation.reasonPlaceholder}
             value={cancellationReason}
@@ -733,13 +774,25 @@ const StaffLeavesView = ({ locale, dictionary }) => {
               if (cancellationError) setCancellationError('')
             }}
           />
+          <div className='mt-6 grid w-full grid-cols-2 gap-3'>
+            <Button
+              variant='tonal'
+              color='secondary'
+              onClick={() => setCancellationTarget(null)}
+              disabled={Boolean(busyId)}
+            >
+              {dictionary.actions.cancel}
+            </Button>
+            <Button
+              variant='contained'
+              color='warning'
+              onClick={cancelLeave}
+              disabled={busyId === cancellationTarget?.id}
+            >
+              {dictionary.leaveCancellation.confirm}
+            </Button>
+          </div>
         </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setCancellationTarget(null)}>{dictionary.actions.cancel}</Button>
-          <Button variant='contained' color='warning' onClick={cancelLeave} disabled={busyId === cancellationTarget?.id}>
-            {dictionary.leaveCancellation.confirm}
-          </Button>
-        </DialogActions>
       </Dialog>
 
       <Dialog
@@ -788,7 +841,8 @@ const StaffLeavesView = ({ locale, dictionary }) => {
                   {dictionary.table.dates}
                 </Typography>
                 <Typography variant='body2' color='text.primary' className='font-medium'>
-                  {correctionTarget && `${formatDate(correctionTarget.start_date, locale)} – ${formatDate(correctionTarget.end_date, locale)}`}
+                  {correctionTarget &&
+                    `${formatDate(correctionTarget.start_date, locale)} – ${formatDate(correctionTarget.end_date, locale)}`}
                 </Typography>
               </div>
               <div>

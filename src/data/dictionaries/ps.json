@@ -138,6 +138,7 @@
     "hrContractPolicies": "د بشري سرچینو او قرارداد پالیسۍ",
     "leaveTypes": "د رخصتۍ ډولونه",
     "payrollOptions": "د معاش اختیارونه",
+    "offDays": "کاري کلیزه او رخصت ورځې",
     "crmManagement": "د CRM مدیریت",
     "crmLeadOptions": "د فرصت حالتونه او سرچینې",
     "setupSettings": "سیسټم او امستنې",
@@ -404,6 +405,266 @@
       "QUANTITY_ADJUSTED": "اندازه برابره شوه",
       "ACTIVITY_ADDED": "فعالیت زیات شو",
       "ACTIVITY_CREATED": "فعالیت جوړ شو"
+    },
+    "audit": {
+      "title": "د پلټنې فعالیتونه",
+      "subtitle": "د سیسټم او امنیت ثبت شوې پېښې وڅېړئ.",
+      "filters": "فلټرونه",
+      "filterTitle": "د پلټنې فلټرونه",
+      "filterDescription": "د پلټنې لړۍ محدوده کړئ، بیا ټاکل شوي فلټرونه پلي کړئ.",
+      "searchLabel": "لټون",
+      "applyFilters": "فلټرونه پلي کړئ",
+      "close": "تړل",
+      "overview": "لنډیز",
+      "technicalDetails": "تخنیکي جزیات",
+      "technicalDetailsHelp": "خام پېژندونه او تشخیصي معلومات دلته د مدیرانو لپاره ساتل کېږي.",
+      "yes": "هو",
+      "no": "نه",
+      "statuses": {
+        "ACTIVE": "فعال",
+        "INACTIVE": "غیرفعال",
+        "SUSPENDED": "ځنډول شوی",
+        "PENDING_ACTIVATION": "د فعالېدو په انتظار"
+      },
+      "assignmentModes": {
+        "REPLACE_SINGLE_ROLE": "ټاکل شوی رول بدلول",
+        "INITIAL_SINGLE_ROLE": "لومړنۍ رول ټاکنه"
+      },
+      "clearFilters": "فلټرونه پاک کړئ",
+      "eventType": "د پېښې ډول",
+      "allModules": "ټولې برخې",
+      "allEvents": "ټولې پېښې",
+      "allActors": "ټول ترسره کوونکي",
+      "fromDate": "له نېټې",
+      "toDate": "تر نېټې",
+      "entityId": "د ثبت پېژند",
+      "entity": "ثبت",
+      "view": "کتل",
+      "viewDetails": "د پلټنې جزیات کتل",
+      "detailTitle": "د پلټنې جزیات",
+      "changes": "ثبت شوي بدلونونه",
+      "field": "فیلډ",
+      "before": "مخکې",
+      "after": "وروسته",
+      "noStructuredChanges": "د دې پېښې لپاره جوړښتي مخکې او وروسته ارزښتونه نه دي ثبت شوي.",
+      "eventDetails": "د پېښې جزیات",
+      "ipAddress": "IP پته",
+      "userAgent": "د کاروونکي لټوونکی",
+      "filterLoadFailed": "د پلټنې فلټرونه پورته نه شول.",
+      "exportCsv": "CSV صادرول",
+      "exportPdf": "PDF صادرول",
+      "exporting": "صادرول چمتو کېږي...",
+      "exportTitle": "د پلټنې ثبت صادرول",
+      "generated": "جوړ شوی",
+      "allRecords": "فلټر شوي د پلټنې ثبتونه",
+      "exportSuccess": "د پلټنې صادرول چمتو دي.",
+      "exportFailed": "د پلټنې صادرول جوړ نه شول.",
+      "exportTruncated": "صادرول د لومړیو ۵٬۰۰۰ سمون لرونکو ثبتونو پورې محدود دي.",
+      "record": "ثبت",
+      "systemEvent": "سیسټمي پېښه",
+      "detailFields": {
+        "targetUserId": "د هدف کاروونکي پېژند",
+        "targetUserName": "هدف کاروونکی",
+        "targetUserEmail": "د هدف کاروونکي برېښنالیک",
+        "previousRoles": "مخکیني رولونه",
+        "nextRoles": "راتلونکي رولونه",
+        "previousRoleIds": "د مخکینیو رولونو پېژندونه",
+        "nextRoleIds": "د راتلونکو رولونو پېژندونه",
+        "addedRoleIds": "د زیات شوو رولونو پېژندونه",
+        "removedRoleIds": "د لرې شوو رولونو پېژندونه",
+        "accessRestored": "لاسرسی بېرته فعال شو",
+        "previousStatus": "مخکینی حالت",
+        "roleAssignmentMode": "د رول ټاکلو طریقه",
+        "staffId": "د کارکوونکي پېژند",
+        "email": "برېښنالیک"
+      },
+      "exportColumns": {
+        "timestamp": "وخت",
+        "action": "عمل",
+        "actor": "ترسره کوونکی",
+        "module": "برخه",
+        "entity": "ثبت",
+        "ipAddress": "IP پته",
+        "userAgent": "د کاروونکي لټوونکی",
+        "details": "جزیات"
+      },
+      "modules": {
+        "AUTH": "پېژندنه",
+        "SETTINGS": "امستنې",
+        "SETUP": "تنظیم",
+        "HRM": "بشري سرچینې",
+        "FINANCE": "مالي",
+        "INVENTORY": "زېرمه",
+        "CRM": "د پېرودونکو مدیریت",
+        "CONTRACTS": "قراردادونه",
+        "PROJECTS": "پروژې",
+        "TASKS": "دندې",
+        "OPTIONS": "غوراوي",
+        "SUPPORT": "ملاتړ",
+        "SYSTEM": "سیسټم"
+      },
+      "entityTypes": {
+        "CONTRACT": "قرارداد",
+        "STAFF_CONTRACT": "د کارکوونکي قرارداد",
+        "INVOICE": "بل",
+        "PROJECT": "پروژه",
+        "TASK": "دنده",
+        "CRM_CLIENT": "پېرودونکی",
+        "CRM_LEAD": "مخکښ",
+        "CRM_VISITOR": "مراجع",
+        "FINANCE_EXPENSE": "لګښت",
+        "FINANCE_INCOME": "عاید",
+        "FINANCE_SALARY": "معاش",
+        "FINANCE_LOAN": "پور",
+        "INVENTORY_ITEM": "د زېرمي توکی",
+        "INVENTORY_MOVEMENT": "د زېرمي خوځښت",
+        "LEAVE_REQUEST": "د رخصتۍ غوښتنه",
+        "STAFF_MEMBER": "کارکوونکی",
+        "ROLE": "رول",
+        "USER": "کاروونکی",
+        "CRM_ACTIVITY": "د پېرودونکي فعالیت",
+        "TASK_SUBTASK": "فرعي دنده",
+        "TASK_COMMENT": "د دندې تبصره"
+      },
+      "actionVerbs": {
+        "STATUS_UPDATED": "حالت نوي شو",
+        "PERMISSIONS_UPDATED": "صلاحیتونه نوي شول",
+        "COMPLETION_UPDATED": "بشپړونه نوي شوه",
+        "CONVERTED_TO_LEAD": "مخکښ ته واوښت",
+        "CONVERTED_TO_CLIENT": "پېرودونکي ته واوښت",
+        "DELEGATION_DENIED": "سپارل رد شول",
+        "EMAIL_FAILED": "برېښنالیک ناکام شو",
+        "BULK_ABSENT": "ډله‌ییزه غیرحاضري ثبت شوه",
+        "LEDGER_BASELINE_CREATED": "د دفتر اساس جوړ شو",
+        "RECONCILIATION_COMPLETED": "تطبیق بشپړ شو",
+        "REPAIRS_COMPLETED": "ترمیم بشپړ شو",
+        "CREATED": "جوړ شو",
+        "UPDATED": "نوی شو",
+        "DELETED": "ړنګ شو",
+        "VOIDED": "باطل شو",
+        "APPROVED": "تایید شو",
+        "REJECTED": "رد شو",
+        "PAID": "تادیه شو",
+        "CANCELLED": "لغوه شو",
+        "REVERSED": "بېرته واوښت",
+        "ASSIGNED": "وټاکل شو",
+        "REMOVED": "لرې شو",
+        "ADDED": "زیات شو",
+        "ACTIVATED": "فعال شو",
+        "DEACTIVATED": "غیرفعال شو",
+        "REOPENED": "بیا پرانیستل شو",
+        "CONVERTED": "واوښت",
+        "COMPLETED": "بشپړ شو",
+        "SENT": "ولېږل شو",
+        "RUN": "اجرا شو",
+        "BULK_SAVED": "ډله‌ییز ثبت شو",
+        "AUTO_EXPIRED": "په اوتومات ډول پای ته ورسېد",
+        "TERMINATION_PROJECTS_CANCELLED": "د قرارداد د ختم پروژې لغوه شوې",
+        "REFUNDED": "بېرته ورکړل شو",
+        "REPAYMENT_RECORDED": "بېرته تادیه ثبت شوه",
+        "REPAYMENT_REVERSED": "بېرته تادیه واوښته",
+        "BATCH_GENERATED": "ډله جوړه شوه",
+        "BATCH_PAID": "ډله تادیه شوه",
+        "FINALIZED": "وروستی شو",
+        "EXPIRED": "پای ته ورسېد",
+        "MARKED_PAID": "تادیه شوی وښودل شو",
+        "CORRECTED": "سم شو",
+        "RETROACTIVE_CORRECTION": "وروسته سمون وشو",
+        "SETTINGS_UPDATED": "امستنې نوې شوې",
+        "TEST_EMAIL_SENT": "ازمایښتي برېښنالیک ولېږل شو",
+        "TICKET_EMAIL_FAILED": "د ټکټ برېښنالیک ناکام شو",
+        "SUBMITTED": "ولېږل شو",
+        "ASSIGNEES_SYNCED": "ګمارل شوي همغږي شول",
+        "PROJECT_REASSIGNED_WITH_HISTORY": "پروژه له تاریخ سره بیا وټاکل شوه",
+        "TIMESHEET_ATTACHED": "د وخت پاڼه ونښلول شوه",
+        "ACCESS_REMOVED": "لاسرسی لرې شو",
+        "INVITATION_REVOKED": "بلنه لغوه شوه",
+        "ASSIGNMENT_DENIED": "ټاکنه رد شوه",
+        "REVIEW_REQUIRED": "کتنه اړینه ده",
+        "CONFIRMED": "تایید شو",
+        "RECORDED": "ثبت شو",
+        "CHANGE_DENIED": "بدلون رد شو"
+      },
+      "actionSubjects": {
+        "PROFILE": "پروفایل",
+        "PASSWORD": "پټنوم",
+        "USER": "کاروونکی",
+        "USER_STATUS": "د کاروونکي حالت",
+        "USER_ROLE": "د کاروونکي رول",
+        "USER_INVITATION": "د کاروونکي بلنه",
+        "INVITATION": "بلنه",
+        "ROLE": "رول",
+        "ROLE_PERMISSION": "د رول صلاحیت",
+        "ROLE_PERMISSIONS": "د رول صلاحیتونه",
+        "ROLE_STATUS": "د رول حالت",
+        "ROLE_PERMISSION_DELEGATION": "د رول د صلاحیت سپارل",
+        "COMPANY_SETUP": "د شرکت تنظیمات",
+        "BRANDING": "برانډ",
+        "HRM_CONTRACT": "د کارکوونکي قرارداد",
+        "HRM_STAFF": "کارکوونکی",
+        "ATTENDANCE": "حاضري",
+        "LEAVE": "د رخصتۍ غوښتنه",
+        "CONTRACT": "قرارداد",
+        "CONTRACT_EXPIRATION_AUDIT": "د قرارداد د پای پلټنه",
+        "RENEWAL_REVIEW": "د نوي کولو کتنه",
+        "FINANCE_INCOME": "عاید",
+        "FINANCE_EXPENSE": "لګښت",
+        "FINANCE_SALARY": "معاش",
+        "FINANCE_LOAN": "پور",
+        "FINANCE_LOAN_REPAYMENT": "د پور تادیه",
+        "INVENTORY_ITEM": "د زېرمي توکی",
+        "INVENTORY_MOVEMENT": "د زېرمي خوځښت",
+        "INVENTORY_LEDGER_BASELINE": "د زېرمي دفتر اساس",
+        "CRM_CLIENT": "پېرودونکی",
+        "CRM_CLIENT_ACTIVITY": "د پېرودونکي فعالیت",
+        "CRM_LEAD": "مخکښ",
+        "CRM_LEAD_ACTIVITY": "د مخکښ فعالیت",
+        "CRM_VISITOR": "مراجع",
+        "PROJECT": "پروژه",
+        "PROJECT_MEMBER": "د پروژې غړی",
+        "PROJECT_CONTRACT": "د پروژې قرارداد",
+        "TASK": "دنده",
+        "TASK_SUBTASK": "فرعي دنده",
+        "TASK_COMMENT": "د دندې تبصره",
+        "TASK_TIME": "د دندې وخت",
+        "OPTION": "سیسټمي غوراوی",
+        "INVENTORY_CATEGORY": "د زېرمي ډله",
+        "SMTP": "د برېښنالیک خدمت",
+        "SUPPORT_TICKET": "د ملاتړ ټکټ",
+        "SCHEDULED_JOB": "مهالویش شوې دنده",
+        "CONTRACT_TERMINATION_PROJECTS": "د قرارداد د ختم پروژې",
+        "FINANCE_PAYROLL": "معاش",
+        "HRM_CONTRACTS": "د کارکوونکو قراردادونه",
+        "HRM_CONTRACT_STATUS": "د کارکوونکي د قرارداد حالت",
+        "HRM_STAFF_STATUS": "د کارکوونکي حالت",
+        "LEGACY_PAYROLL_STATUSES": "د معاش پخواني حالتونه",
+        "INVOICE": "بل",
+        "INVOICE_PAYMENT": "د بل تادیه",
+        "LEAVE_RETROACTIVE": "رخصتي",
+        "SMTP_TEST": "د برېښنالیک ازموینه",
+        "TASK_ASSIGNEES": "دندې ګمارل شوي",
+        "TASK_PROJECT": "دندې پروژه",
+        "TASK_TIMESHEET": "د دندې وخت پاڼه",
+        "USER_ACCESS": "د کاروونکي لاسرسی",
+        "USER_ROLE_ASSIGNMENT": "د کاروونکي د رول ټاکنه"
+      },
+      "actions": {
+        "TASK_HOURS_LOGGED": "د دندې ساعتونه ثبت شول",
+        "PASSWORD_RESET_REQUESTED": "د پټنوم بیا ټاکلو غوښتنه وشوه",
+        "PASSWORD_RESET_COMPLETED": "د پټنوم بیا ټاکل بشپړ شول",
+        "INVITATION_ACCEPTED": "بلنه ومنل شوه",
+        "PASSWORD_CHANGED": "پټنوم بدل شو",
+        "USER_INVITED": "کاروونکی راوبلل شو",
+        "CRM_ACTIVITY_CREATED": "د پېرودونکي فعالیت جوړ شو",
+        "CRM_VISITOR_CHECKED_IN": "مراجع داخل شو",
+        "CRM_VISITOR_CHECKED_OUT": "مراجع ووت",
+        "INVENTORY_LEDGER_BASELINE_CREATED": "د زېرمي دفتر اساس جوړ شو",
+        "INVENTORY_STOCK_COUNT_CONFIRMED": "د زېرمي فزیکي شمېرنه تایید شوه",
+        "INVENTORY_STOCK_COUNT_ADJUSTED": "د زېرمي فزیکي شمېرنه سمه شوه",
+        "LEGACY_PAYROLL_STATUSES_REPAIRED": "د معاش پخواني حالتونه ترمیم شول",
+        "SUPPORT_TICKET_EMAIL_FAILED": "د ملاتړ ټکټ برېښنالیک ناکام شو",
+        "RENEWAL_REVIEW": "د قرارداد د نوي کولو کتنه"
+      }
     }
   },
   "auth": {
@@ -423,7 +684,19 @@
       "rememberMe": "ما په یاد وساتئ",
       "forgotPassword": "پټنوم مو هېر شوی؟",
       "submit": "ننوتل",
-      "submitting": "د ننوتلو په حال کې..."
+      "submitting": "د ننوتلو په حال کې...",
+      "authenticationCode": "د تایید کوډ",
+      "authenticationCodePlaceholder": "? ???? ??? ?????",
+      "authenticationCodeHint": "یوازې د دوه پړاوه تایید د فعالېدو پر مهال اړین دی.",
+      "twoStepTitle": "??? ????? ?????",
+      "twoStepDescription": "? ???? ????? ? ??? ????? ???????? ??? ?????.",
+      "recoveryCode": "? ????? ?????? ???? ???",
+      "recoveryCodePlaceholder": "? ????? ?????? ???? ??? ?????",
+      "useRecoveryCode": "? ????? ?????? ???? ??? ??????",
+      "useAuthenticatorCode": "? ????? ??? ??????",
+      "backToSignIn": "?????",
+      "verifyAndSignIn": "????? ?? ?????",
+      "verifying": "? ????? ?? ??? ??..."
     },
     "forgotPassword": {
       "metadataTitle": "پټنوم هېر شوی",
@@ -454,11 +727,13 @@
       "emailInvalid": "یو سم برېښنالیک دننه کړئ.",
       "passwordRequired": "پټنوم اړین دی.",
       "resetTokenRequired": "د بیا تنظیم نښه اړینه ده.",
-      "passwordMinLength": "پټنوم باید لږ تر لږه ۸ توري ولري.",
+      "passwordMinLength": "پاسورډ باید لږ تر لږه ۱۲ توري ولري.",
       "passwordConfirmationRequired": "د پټنوم تایید اړین دی.",
       "passwordConfirmationMinLength": "د پټنوم تایید باید لږ تر لږه ۸ توري ولري.",
       "passwordsDoNotMatch": "پټنومونه سره سمون نه لري.",
-      "invalidSubmission": "لېږل شوي معلومات سم نه دي."
+      "invalidSubmission": "لېږل شوي معلومات سم نه دي.",
+      "mfaCodeRequired": "??? ????? ??? ?????.",
+      "mfaCodeInvalid": "????? ? ???? ?? ? ????? ?????? ???? ??? ?????."
     },
     "messages": {
       "invalidCredentials": "برېښنالیک یا پټنوم ناسم دی.",
@@ -467,7 +742,13 @@
       "resetRequestSuccess": "که په دې برېښنالیک حساب موجود وي، د پټنوم د بیا تنظیم لینک لېږل شوی دی.",
       "invalidResetToken": "دا د پټنوم بیا تنظیم لینک ناسم دی یا موده یې پای ته رسېدلې ده.",
       "resetSuccess": "ستاسو پټنوم په بریالیتوب سره بیا تنظیم شو.",
-      "resetUnavailable": "اوس د پټنوم بیا تنظیم ممکن نه دی. مهرباني وکړئ بیا هڅه وکړئ."
+      "resetUnavailable": "اوس د پټنوم بیا تنظیم ممکن نه دی. مهرباني وکړئ بیا هڅه وکړئ.",
+      "sessionEnded": "ستاسو ناسته د امنیت لپاره پای ته ورسېده. بیا ننوځئ.",
+      "mfaCredentialsRequired": "?? ???? ??? ????? ????? ?????. ? ???? ????? ????????? ?? ????? ??????.",
+      "mfaRequired": "? ???? ????? ??? ????? ??? ?????.",
+      "mfaInvalidCode": "?? ????? ??? ???? ??. ??? ??? ????.",
+      "mfaChallengeExpired": "? ?????? ????? ??? ?? ??????. ??? ?????.",
+      "mfaAttemptsExceeded": "? ???? ????? ??? ???? ???. ??? ?????."
     },
     "email": {
       "subject": "د ERP پټنوم بیا تنظیم کړئ",
@@ -706,6 +987,7 @@
       "inactive": "د SMTP امستنې غیرفعالې دي. د ازمایښتي برېښنالیک تر لېږلو مخکې یې فعالې کړئ.",
       "notConfigured": "د ازمایښتي برېښنالیک تر لېږلو مخکې بشپړ SMTP تنظیم خوندي کړئ.",
       "encryptionNotConfigured": "د SMTP کوډګري په سرور کې نه ده تنظیم شوې. یوه ثابته SMTP_ENCRYPTION_KEY وټاکئ.",
+      "encryptionInvalidKey": "SMTP_ENCRYPTION_KEY ناسمه ده. دا د ۳۲ تصادفي بایټونو په توګه، د ۶۴ هیکساډیسیمل تورو یا Base64 په بڼه وټاکئ.",
       "passwordRequired": "تر خوندي کولو مخکې د SMTP اپلېکېشن پټنوم ولیکئ."
     },
     "drawer": {
@@ -913,6 +1195,14 @@
       "rowsPerPage": "په پاڼه کې کتارونه:",
       "of": "له"
     },
+    "holiday": {
+      "fallbackName": "د ادارې رخصتي",
+      "closedTitle": "دفتر تړلی دی — {name}",
+      "closedDescription": "د ادارې په دې رخصتۍ کې حاضري اړینه نه ده.",
+      "enableOverride": "د څارونکي استثنا",
+      "disableOverride": "استثنا بنده کړئ",
+      "overrideActive": "د څارونکي استثنا فعاله ده. حاضري د استثنا په توګه ثبتېدای شي."
+    },
     "drawer": {
       "title": "ورځنۍ حاضري ثبتول",
       "editTitle": "حاضري سمول",
@@ -997,6 +1287,7 @@
       "payrollLocked": "د دې میاشتې معاش نهایي شوی. د ټایم‌شیت ثبتونه یوازې د لوستلو وړ دي.",
       "payrollLockedAdmin": "د دې میاشتې معاش نهایي شوی. حاضري یوازې د یوه مجاز سمون لپاره خلاصه کړئ.",
       "payrollOverrideActive": "د دې معاش دورې لپاره اداري استثنا فعاله ده.",
+      "holidayAttendanceBlocked": "د ادارې په رخصتۍ کې د څارونکي له استثنا پرته حاضري نشي ثبتېدای.",
       "unauthenticated": "حاضرۍ ته د لاسرسي لپاره ننوځئ.",
       "forbidden": "تاسو حاضرۍ ته د لاسرسي اجازه نه لرئ.",
       "deleteTitle": "د حاضرۍ ریکارډ ړنګول",
@@ -1512,6 +1803,90 @@
       "operationFailed": "کړنه بشپړه نه شوه."
     }
   },
+  "offDays": {
+    "title": "د ادارې تړلې ورځې",
+    "description": "له معاش سره رخصتۍ، بې معاشه تړل او د دفتر استثنايي رخصت ورځې اداره کړئ.",
+    "activeCount": "{count} فعال",
+    "duration": "{count} ورځې",
+    "weekly": {
+      "title": "معیاري اوونیزه رخصتي",
+      "description": "په معیاري غیرکاري ورځ کې د کارکوونکو حاضري نه تمه کېږي.",
+      "friday": "جمعه · اوونیزه رخصتي"
+    },
+    "table": {
+      "name": "د رخصتۍ نوم",
+      "dateRange": "د نېټې موده",
+      "duration": "موده",
+      "type": "ډول",
+      "status": "حالت",
+      "actions": "کړنې"
+    },
+    "type": { "PAID": "د ادارې له معاش سره رخصتي", "UNPAID": "بې معاشه تړل" },
+    "status": { "active": "فعال", "inactive": "غیرفعال" },
+    "filters": {
+      "search": "تړلې ورځې ولټوئ",
+      "searchPlaceholder": "د رخصتۍ نوم یا څرګندونې ولټوئ",
+      "status": "حالت",
+      "all": "ټول حالتونه"
+    },
+    "actions": {
+      "add": "رخصت ورځ / رخصتي زیاتول",
+      "create": "رخصتي جوړول",
+      "edit": "سمول",
+      "save": "بدلونونه خوندي کول",
+      "saving": "خوندي کېږي...",
+      "activate": "فعالول",
+      "deactivate": "غیرفعالول",
+      "delete": "ړنګول",
+      "cancel": "لغوه کول"
+    },
+    "form": {
+      "addTitle": "رخصت ورځ / رخصتي زیاتول",
+      "editTitle": "رخصت ورځ / رخصتي سمول",
+      "nameEn": "نوم (انګلیسي)",
+      "nameFa": "نوم (دري)",
+      "namePs": "نوم (پښتو)",
+      "startDate": "د پیل نېټه",
+      "endDate": "د پای نېټه",
+      "type": "د تړلو ډول",
+      "description": "څرګندونې (اختیاري)",
+      "payrollNotice": "هغه بدلون چې پر مسوده معاش اغېز کوي، د بیا محاسبې لپاره یې نښه کوي. نهایي یا ورکړل شوې معاش دوره نه شي بدلېدای."
+    },
+    "empty": {
+      "title": "د ادارې تړلې ورځې نشته",
+      "description": "اختر، رسمي رخصتي یا د دفتر استثنايي تړل زیات کړئ."
+    },
+    "confirm": {
+      "deactivateTitle": "دا تړل غیرفعال شي؟",
+      "deactivateDescription": "حاضري او معاش به دا موده نور د ادارې رخصتي نه ګڼي.",
+      "deleteTitle": "دا تړل ړنګ شي؟",
+      "deleteDescription": "دا تړل د ادارې له کلیزې څخه د تل لپاره لرې کوي."
+    },
+    "messages": {
+      "created": "د ادارې رخصتي په بریالیتوب جوړه شوه.",
+      "createdDraftFlagged": "رخصتي جوړه شوه او مسوده معاش د بیا محاسبې لپاره نښه شو.",
+      "updated": "د ادارې رخصتي په بریالیتوب تازه شوه.",
+      "updatedDraftFlagged": "رخصتي تازه شوه او مسوده معاش د بیا محاسبې لپاره نښه شو.",
+      "deleted": "د ادارې رخصتي په بریالیتوب ړنګه شوه.",
+      "deletedDraftFlagged": "رخصتي ړنګه شوه او مسوده معاش د بیا محاسبې لپاره نښه شو.",
+      "overlap": "دا موده له فعالې رخصتۍ «{name}» سره ټکر لري.",
+      "payrollLocked": "دا رخصتي نه شي بدلېدای، ځکه د اغېزمنې میاشتې معاش نهایي یا ورکړل شوی دی.",
+      "notFound": "د ادارې رخصتي ونه موندل شوه.",
+      "loadFailed": "د ادارې رخصتۍ پورته نه شوې.",
+      "operationFailed": "کړنه بشپړه نه شوه.",
+      "unauthenticated": "د کاري کلیزې د مدیریت لپاره ننوځئ.",
+      "forbidden": "تاسو د کاري کلیزې د مدیریت اجازه نه لرئ."
+    },
+    "validation": {
+      "required": "دا ځای اړین دی.",
+      "nameTooLong": "د رخصتۍ نوم باید تر ۱۹۱ تورو اوږد نه وي.",
+      "dateInvalid": "سمه نېټه وټاکئ.",
+      "endBeforeStart": "د پای نېټه د پیل له نېټې مخکې نه شي کېدای.",
+      "typeInvalid": "د تړلو سم ډول وټاکئ.",
+      "descriptionTooLong": "څرګندونې ډېرې اوږدې دي.",
+      "invalidSubmission": "نښه شوي ځایونه وګورئ."
+    }
+  },
   "hrmLeaves": {
     "leaveCancellation": {
       "status": "لغوه شوې",
@@ -1526,7 +1901,7 @@
       "reasonRequired": "د تایید شوې رخصتۍ له لغوه کولو مخکې دلیل ولیکئ.",
       "confirm": "رخصتي لغوه کړئ",
       "windowClosed": "دا رخصتي نور نه شي لغوه کېدای. که اجازه وي د رخصتۍ اصلاح وکاروئ.",
-      "cancelled": "\u062f \u0631\u062e\u0635\u062a\u06cd \u063a\u0648\u069a\u062a\u0646\u0647 \u0644\u063a\u0648\u0647 \u0634\u0648\u0647."
+      "cancelled": "د رخصتۍ غوښتنه لغوه شوه."
     },
     "leaveCorrection": {
       "action": "د رخصتۍ اصلاح",
@@ -1643,6 +2018,7 @@
       "REJECTED": "رد شوی"
     },
     "actions": {
+      "view": "تفصيلات کتل",
       "requestLeave": "د رخصتۍ غوښتنه",
       "approve": "تایید",
       "reject": "رد",
@@ -1781,6 +2157,7 @@
     },
     "actions": {
       "newLead": "نوی فرصت",
+      "view": "تفصیلات کتل",
       "activity": "فعالیت ثبتول",
       "convert": "پېرېدونکي ته اړول",
       "edit": "سمول",
@@ -2562,7 +2939,9 @@
       "labels": {
         "issued": "په دوره کې ورکړل شوی",
         "repaid": "په دوره کې بېرته ورکړل شوی",
-        "remaining": "د پای پاتې شونی"
+        "remaining": "د پای پاتې شونی",
+        "principalOutstanding": "???? ???? ???",
+        "futureInterest": "???????? ???? ???"
       },
       "total": "ټول",
       "empty": "د ټاکل شوې مودې لپاره د چارټ معلومات نشته."
@@ -2603,7 +2982,9 @@
       "loanRecords": "د پور ریکارډونه",
       "totalRepaid": "تر اوسه ټول بېرته ورکړل شوي",
       "monthlyRecovery": "د میاشتني وصول اټکل",
-      "totalIssued": "ټول ورکړل شوي پورونه"
+      "totalIssued": "ټول ورکړل شوي پورونه",
+      "principalOutstanding": "???? ???? ???",
+      "futureInterest": "???????? ???? ???"
     },
     "table": {
       "date": "نېټه",
@@ -2698,7 +3079,10 @@
       "of": "له"
     },
     "messages": {
-      "loadFailed": "مالي راپور پورته نه شو."
+      "loadFailed": "مالي راپور پورته نه شو.",
+      "reportNotFound": "????? ??? ???? ????? ??? ????? ??.",
+      "invalidDateRange": "? ????? ? ???? ???? ????? ??.",
+      "unauthorized": "???? ? ?? ???? ????? ? ????? ????? ?? ???."
     }
   },
   "optionsManagement": {
@@ -2989,7 +3373,12 @@
       "deleted": "غوراوی په بریالیتوب ړنګ شو.",
       "inUse": "دا غوراوی له فعالو ریکارډونو سره تړلی دی او نه شي ړنګېدای. پر ځای یې غیرفعال کړئ.",
       "leaveBehaviorLocked": "د کارول شوي رخصتۍ ډول چلند نه شي بدلېدای. مهرباني وکړئ نوی رخصتۍ ډول جوړ کړئ.",
-      "operationFailed": "کړنه بشپړه نه شوه. مهرباني وکړئ بیا هڅه وکړئ."
+      "operationFailed": "کړنه بشپړه نه شوه. مهرباني وکړئ بیا هڅه وکړئ.",
+      "deactivationInUseTitle": "????????? ????? ???????? ????",
+      "deactivationInUseWarning": "{count} ????? ????????? ?? ????? ?????. ?????? ???????? ?? ????? ??? ?? ???? ????????? ?? ?? ??? ? ?????? ?? ?? ??.",
+      "deactivationInUseConfirm": "??? ?? ???????? ???",
+      "systemStatusImmutable": "? ???? ???? ???? ??????? ? ????? ?? ??? ????? ???? ?? ?? ????????? ??? ?? ?? ???????.",
+      "statusChangeRequiresToggle": "? ????? ? ???? ? ?????? ????? ? ??????? ?? ?????????? ???? ??????."
     },
     "validation": {
       "invalidSubmission": "نښه شوي ځایونه وګورئ او بیا هڅه وکړئ.",
@@ -3021,6 +3410,7 @@
     "removeUserAccessConfirmation": "کارن {name} ړنګ شي؟ حساب به غیرفعال او ووځي، خو تړلی کارکوونکی او تاریخي ریکارډونه به خوندي پاتې شي.",
     "usersAssigned": "{count} ټاکل شوي کاروونکي",
     "permissionsAssigned": "{count} اجازې",
+    "permissions": "اجازې",
     "systemRole": "سیسټمي رول",
     "customRole": "ځانګړی رول",
     "activeRole": "فعال رول",
@@ -3044,7 +3434,57 @@
     },
     "permissionSections": {
       "Support tickets": "د ملاتړ غوښتنې",
-      "CRM workspace": "د CRM کاري مرکز"
+      "CRM workspace": "د CRM کاري مرکز",
+      "Dashboard": "ډشبورډ",
+      "Employee profiles": "د کارکوونکو پېژندپاڼې",
+      "Employee profile tabs": "د کارکوونکي د پېژندپاڼې ټبونه",
+      "Employee contracts": "د کارکوونکو قراردادونه",
+      "Attendance & timesheets": "حاضري او وختپاڼې",
+      "Leave requests": "د رخصتۍ غوښتنې",
+      "Payroll": "معاشونه",
+      "HRM reports": "د بشري سرچینو راپورونه",
+      "Projects": "پروژې",
+      "Project detail tabs": "د پروژې د معلوماتو ټبونه",
+      "Customer contracts": "د پېرودونکو قراردادونه",
+      "Other contracts": "نور قراردادونه",
+      "Contract invoices": "د قرارداد بلونه",
+      "Contract notifications": "د قرارداد خبرتیاوې",
+      "Clients": "پېرودونکي",
+      "Client detail tabs": "د پېرودونکي د معلوماتو ټبونه",
+      "Leads": "مخکښ پېرودونکي",
+      "Lead detail tabs": "د مخکښ پېرودونکي د معلوماتو ټبونه",
+      "Visitors": "لیدونکي",
+      "Tasks": "دندې",
+      "Time tracking": "د وخت ثبت",
+      "Task detail tabs": "د دندې د معلوماتو ټبونه",
+      "Income": "عايدات",
+      "Expenses": "لګښتونه",
+      "Salary & payroll": "معاش او تادیات",
+      "Loans": "پورونه",
+      "Inventory": "زېرمه",
+      "Inventory movements": "د زېرمې حرکتونه",
+      "Financial reports": "مالي راپورونه",
+      "All lookup options": "ټول مرجع غوراوي",
+      "Company setup": "د شرکت امستنې",
+      "Email & SMTP": "برېښنالیک او SMTP",
+      "Roles & permissions": "رولونه او اجازې",
+      "Users & invitations": "کاروونکي او بلنې",
+      "Audit logs": "د پلټنې ریکارډونه",
+      "HRM · Staff positions": "بشري سرچینې · د کارکوونکو بستونه",
+      "HRM · Leave types": "بشري سرچینې · د رخصتۍ ډولونه",
+      "HRM · Payroll options": "بشري سرچینې · د معاش غوراوي",
+      "CRM · Lead options": "CRM · د مخکښو پېرودونکو غوراوي",
+      "CRM · Visitor options": "CRM · د لیدونکو غوراوي",
+      "Contracts · Contract types": "قراردادونه · د قرارداد ډولونه",
+      "Contracts · Templates": "قراردادونه · قالبونه",
+      "Contracts · Policies & clauses": "قراردادونه · تګلارې او بندونه",
+      "Contracts · Countries": "قراردادونه · هېوادونه",
+      "Contracts · Hosting & domain": "قراردادونه · کوربه‌توب او ډومېن",
+      "Contracts · Graphic design": "قراردادونه · ګرافیک ډیزاین",
+      "Contracts · Invoice options": "قراردادونه · د بل غوراوي",
+      "Finance · Inventory categories": "مالي چارې · د زېرمې کټګورۍ",
+      "Finance · Income categories": "مالي چارې · د عايد کټګورۍ",
+      "Finance · Expense categories": "مالي چارې · د لګښت کټګورۍ"
     },
     "permissionActions": {
       "create": "ریکارډونه جوړول",
@@ -3221,7 +3661,13 @@
       "loadFailed": "رولونه او کاروونکي پورته نه شول.",
       "operationFailed": "کړنه بشپړه نه شوه. مهرباني وکړئ بیا هڅه وکړئ.",
       "unauthenticated": "د رولونو او کاروونکو د ادارې لپاره ننوځئ.",
-      "forbidden": "تاسو د رولونو او کاروونکو د ادارې اجازه نه لرئ."
+      "forbidden": "تاسو د رولونو او کاروونکو د ادارې اجازه نه لرئ.",
+      "rolePermissionCeiling": "تاسو نشئ کولی یو کاروونکی داسې رول ته وټاکئ یا دعوت کړئ چې اجازه یې ستاسو له اجازو سره برابره یا زیاته وي.",
+      "roleReplacementConfirmationRequired": "له خوندي کولو مخکې د کاروونکي د اوسنیو رولونو بدلول تایید کړئ.",
+      "roleUnchanged": "دا کاروونکی مخکې له مخکې ټاکل شوی رول لري.",
+      "legacyPermissionRestricted": "پخوانۍ پراخې اجازې یوازې د شته رولونو لپاره ساتل کېږي او نوې نه شي ټاکل کېدای.",
+      "roleDeactivationConfirmationRequired": "اغېزمن فعال کاروونکي وڅېړئ او د رول غیرفعالول په څرګنده تایید کړئ.",
+      "finalActiveAdministrativeRole": "وروستی فعال اداري د بیا ترلاسه کولو رول غیرفعال یا ړنګول کېدای نه شي."
     },
     "validation": {
       "invalidSubmission": "نښه شوي ځایونه وګورئ او بیا هڅه وکړئ.",
@@ -3244,33 +3690,52 @@
       "staffInvalid": "یو سم کارکوونکی وټاکئ.",
       "userRequired": "یو سم کاروونکی وټاکئ.",
       "statusInvalid": "د حساب سم حالت وټاکئ."
-    }
+    },
+    "roleReplacement": {
+      "title": "ټاکل شوی رول بدل کړئ؟",
+      "description": "دا ERP د هر کاروونکي لپاره یو رول کاروي. په خوندي کولو سره اوسني رولونه لرې او ټاکل شوي رول سره بدلېږي.",
+      "currentRoles": "اوسني ټاکل شوي رولونه",
+      "nextRole": "نوی ټاکل شوی رول",
+      "confirm": "رول بدلول"
+    },
+    "roleDeactivation": {
+      "title": "رول غیرفعال کړئ؟",
+      "description": "د دې رول غیرفعالول له ټاکل شویو فعالو کاروونکو څخه سمدستي اجازه اخلي.",
+      "affectedUsers": "{count} فعال کاروونکي به دا رول له لاسه ورکړي.",
+      "affectedUsersList": "اغېزمن فعال کاروونکي",
+      "confirm": "رول غیرفعالول"
+    },
+    "permissionsLabel": "اجازې"
   },
   "profile": {
-    "menuLabel": "پروفایل / د حساب امستنې",
+    "menuLabel": "د پروفایل تنظیمات",
     "logout": "وتل",
     "tabs": {
       "label": "د پروفایل امستنو برخې",
-      "account": "حساب او امنیت",
-      "password": "پټنوم او تصدیق",
-      "employment": "شخصي او د دندې معلومات",
-      "security": "د رول او امنیت لنډیز"
+      "account": "پروفایل",
+      "password": "پاسورډ",
+      "employment": "د دندې جزییات",
+      "security": "امنیت او لاسرسی",
+      "preferences": "خبرتیاوې"
     },
     "account": {
-      "title": "حساب او امنیت",
-      "description": "د پروفایل معلومات او د سیسټم غوره ژبه تازه کړئ.",
+      "title": "پروفایل",
+      "description": "خپل نوم، د پروفایل انځور او د سیسټم ژبه تازه کړئ.",
       "avatar": "د پروفایل انځور",
       "fullName": "بشپړ نوم",
       "fullNamePlaceholder": "خپل بشپړ نوم ولیکئ",
-      "email": "برېښنالیک پته",
-      "emailReadOnly": "یوازې مدیر یا لوی مدیر د حساب برېښنالیک بدلولی شي.",
+      "email": "د ننوتلو برېښنالیک",
+      "emailReadOnly": "د ننوتلو برېښنالیک د تایید له لارې بدلېږي.",
       "language": "د سیسټم ژبه",
       "save": "پروفایل خوندي کول",
-      "saving": "خوندي کېږي..."
+      "saving": "خوندي کېږي...",
+      "changeEmail": "برېښنالیک بدلول",
+      "emailVerified": "تایید شوی برېښنالیک",
+      "emailPending": "د {email} تایید په انتظار کې دی"
     },
     "password": {
-      "title": "د پټنوم امنیت",
-      "description": "د نوي پټنوم له ټاکلو مخکې خپل اوسنی پټنوم تایید کړئ.",
+      "title": "پاسورډ",
+      "description": "لږ تر لږه ۱۲ تورو ځانګړی پاسورډ وکاروئ. په بدلېدو سره نور وسایل وځي.",
       "current": "اوسنی پټنوم",
       "currentPlaceholder": "اوسنی پټنوم ولیکئ",
       "new": "نوی پټنوم",
@@ -3280,7 +3745,8 @@
       "show": "پټنوم ښکاره کړئ",
       "hide": "پټنوم پټ کړئ",
       "submit": "پټنوم بدلول",
-      "submitting": "تازه کېږي..."
+      "submitting": "تازه کېږي...",
+      "otherSessionsNotice": "په نورو ننوتلو وسایلو کې به ناسته پای ته ورسېږي."
     },
     "employment": {
       "title": "شخصي او د دندې معلومات",
@@ -3300,7 +3766,7 @@
       "systemRoles": "سیسټمي رولونه"
     },
     "security": {
-      "title": "د رول او امنیت لنډیز",
+      "title": "امنیت او لاسرسی",
       "assignedRoles": "ټاکل شوي رولونه",
       "lastLogin": "وروستی ننوتل",
       "activeNow": "اوس فعال (اوسنۍ ناسته)",
@@ -3309,7 +3775,48 @@
       "recentActivity": "وروستي فعالیتونه",
       "noActivity": "هیڅ وروستی فعالیت نشته.",
       "never": "هېڅکله",
-      "system": "سیسټم"
+      "system": "سیسټم",
+      "accountStatus": "د حساب حالت",
+      "mfa": "دوه پړاوه تایید",
+      "mfaEnabled": "فعال",
+      "mfaDisabled": "فعال نه دی",
+      "mfaDescription": "د ننوتلو پر مهال د حساب ساتنې لپاره د تایید اپلیکیشن وکاروئ.",
+      "enableMfa": "دوه پړاوه تایید جوړول",
+      "disableMfa": "دوه پړاوه تایید بندول",
+      "recoveryCodes": "{count} د بېرته ترلاسه کولو کوډونه پاتې دي",
+      "sessions": "فعالې ناستې",
+      "sessionsDescription": "هغه وسایل وڅېړئ چې اوس ستاسو حساب ته ننوتلي دي.",
+      "thisDevice": "دا وسیله",
+      "lastActive": "وروستی فعالیت",
+      "signedIn": "ننوتل",
+      "ipAddress": "IP پته",
+      "unknownDevice": "ناپېژندل شوې وسیله",
+      "signOut": "وتل",
+      "signOutOther": "له نورو وسایلو وتل",
+      "noSessions": "فعاله ناسته ونه موندل شوه.",
+      "startMfaTitle": "دوه پړاوه تایید جوړول",
+      "startMfaDescription": "د تایید اپلیکیشن د جوړولو کوډ لپاره خپل پاسورډ تایید کړئ.",
+      "authCode": "د تایید اپلیکیشن کوډ",
+      "authCodePlaceholder": "۶ رقمي کوډ ولیکئ",
+      "continue": "دوام",
+      "scanCode": "دا QR کوډ د تایید اپلیکیشن سره سکن کړئ.",
+      "manualKey": "یا دا کیلي په لاس ولیکئ",
+      "confirmMfa": "تایید او فعالول",
+      "disableMfaTitle": "دوه پړاوه تایید بندول",
+      "disableMfaDescription": "د بندولو لپاره خپل پاسورډ او اوسنی کوډ تایید کړئ.",
+      "recoveryTitle": "د بېرته ترلاسه کولو کوډونه خوندي کړئ",
+      "recoveryDescription": "دا یوځل کارېدونکي کوډونه په خوندي ځای کې وساتئ؛ بیا نه ښودل کېږي.",
+      "recoveryAcknowledgement": "ما د بېرته ترلاسه کولو کوډونه خوندي کړل.",
+      "done": "پای",
+      "signOutOtherTitle": "له نورو وسایلو وځئ؟",
+      "signOutOtherDescription": "نورې براوزر او وسیلې ناستې باید بیا ننوځي.",
+      "cancel": "لغوه",
+      "confirmSignOutOther": "له وسایلو وتل",
+      "appleDevice": "? ??? ?????? ?????",
+      "androidDevice": "? ??????? ?????",
+      "windowsDevice": "? ?????? ?????",
+      "macDevice": "? ?? ?????",
+      "linuxDevice": "? ????? ?????"
     },
     "languages": {
       "en": "انګلیسي",
@@ -3351,7 +3858,15 @@
       "OPTION_CREATED": "سیسټمي غوراوی جوړ شو",
       "OPTION_UPDATED": "سیسټمي غوراوی تازه شو",
       "OPTION_STATUS_UPDATED": "د غوراوي حالت بدل شو",
-      "OPTION_DELETED": "سیسټمي غوراوی ړنګ شو"
+      "OPTION_DELETED": "سیسټمي غوراوی ړنګ شو",
+      "EMAIL_CHANGE_REQUESTED": "? ????????? ????? ?????? ????",
+      "EMAIL_CHANGED": "????????? ??? ??",
+      "MFA_ENROLLMENT_STARTED": "??? ????? ????? ????? ??? ???",
+      "MFA_ENABLED": "??? ????? ????? ???? ??",
+      "MFA_DISABLED": "??? ????? ????? ??? ??",
+      "PROFILE_SESSION_REVOKED": "??? ????? ?????",
+      "PROFILE_OTHER_SESSIONS_REVOKED": "??? ????? ????",
+      "PROFILE_NOTIFICATION_PREFERENCES_UPDATED": "? ???????? ???? ???? ???"
     },
     "notAvailable": "معلومات نشته",
     "messages": {
@@ -3365,7 +3880,27 @@
       "invalidPassword": "اوسنی پټنوم ناسم دی.",
       "passwordUnavailable": "د دې حساب لپاره د پټنوم بدلول نشته.",
       "passwordChangeFailed": "پټنوم بدل نه شو. مهرباني وکړئ بیا هڅه وکړئ.",
-      "unauthenticated": "د خپل پروفایل د کتلو لپاره ننوځئ."
+      "unauthenticated": "د خپل پروفایل د کتلو لپاره ننوځئ.",
+      "emailUnchanged": "بل برېښنالیک ولیکئ.",
+      "emailChangeUnavailable": "د دې حساب لپاره د برېښنالیک بدلون نشته.",
+      "emailChangeRequested": "د تایید اړیکه نوي برېښنالیک ته ولېږل شوه.",
+      "emailChangeConfirmed": "ستاسو د ننوتلو برېښنالیک تازه شو. له نوي ادرس سره بیا ننوځئ.",
+      "emailChangeInvalid": "دا د تایید اړیکه ناسمه یا ختمه شوې ده.",
+      "emailChangeFailed": "د برېښنالیک بدلون بشپړ نه شو. بیا هڅه وکړئ.",
+      "emailDeliveryFailed": "د تایید برېښنالیک ونه لېږل شو. وروسته بیا هڅه وکړئ.",
+      "sessionEnded": "ستاسو ناسته د امنیت لپاره پای ته ورسېده. بیا ننوځئ.",
+      "sessionNotFound": "دا ناسته نور فعاله نه ده.",
+      "sessionRevoked": "وسیله ووتله.",
+      "otherSessionsRevoked": "نور وسایل ووتل.",
+      "mfaStartFailed": "دوه پړاوه تایید پیل نه شو.",
+      "mfaCodeInvalid": "معتبر ۶ رقمي کوډ ولیکئ.",
+      "mfaConfirmFailed": "دوه پړاوه تایید فعال نه شو.",
+      "mfaEnabled": "دوه پړاوه تایید فعال شو. اوس د بېرته ترلاسه کولو کوډونه خوندي کړئ.",
+      "mfaSetupComplete": "دوه پړاوه تایید فعال شو او د بېرته ترلاسه کولو کوډونه مو خوندي شول.",
+      "mfaDisableFailed": "دوه پړاوه تایید بند نه شو.",
+      "mfaDisabled": "دوه پړاوه تایید بند شو.",
+      "preferencesUpdated": "د خبرتیاوو خوښې خوندي شوې.",
+      "preferencesUpdateFailed": "د خبرتیاوو خوښې خوندي نه شوې."
     },
     "validation": {
       "invalidSubmission": "نښه شوي ځایونه وګورئ او بیا هڅه وکړئ.",
@@ -3380,9 +3915,56 @@
       "currentPasswordRequired": "اوسنی پټنوم اړین دی.",
       "newPasswordRequired": "نوی پټنوم اړین دی.",
       "confirmPasswordRequired": "د پټنوم تایید اړین دی.",
-      "passwordMinLength": "نوی پټنوم باید لږ تر لږه ۸ توري ولري.",
+      "passwordMinLength": "د پاسورډ لپاره لږ تر لږه ۱۲ توري وکاروئ.",
       "passwordsDoNotMatch": "پټنومونه سره سمون نه لري.",
-      "passwordUnchanged": "نوی پټنوم باید له اوسني پټنوم سره توپیر ولري."
+      "passwordUnchanged": "نوی پټنوم باید له اوسني پټنوم سره توپیر ولري.",
+      "passwordTooCommon": "لږ عام پاسورډ وټاکئ.",
+      "passwordBreached": "دا پاسورډ په ډیټا افشا کې لیدل شوی. بل پاسورډ وکاروئ.",
+      "mfaCodeRequired": "د تایید اپلیکیشن کوډ اړین دی.",
+      "mfaCodeInvalid": "۶ رقمي تایید کوډ ولیکئ."
+    },
+    "emailChange": {
+      "title": "د ننوتلو برېښنالیک بدلول",
+      "description": "د تایید اړیکه نوي برېښنالیک ته لېږل کېږي او له تایید وروسته فعالېږي.",
+      "newEmail": "نوی برېښنالیک",
+      "currentPassword": "اوسنی پاسورډ",
+      "confirm": "د تایید اړیکه ولېږئ",
+      "sending": "لېږل کېږي..."
+    },
+    "preferences": {
+      "title": "د خبرتیاوو خوښې",
+      "description": "وټاکئ چې دا حساب د سیسټم خبرتیاوې څنګه تر لاسه کوي.",
+      "emailNotifications": "د برېښنالیک خبرتیاوې",
+      "inAppNotifications": "د سیسټم دننه خبرتیاوې",
+      "approvalNotifications": "د تایید او کاري جریان خبرتیاوې",
+      "supportNotifications": "د ملاتړ تازه معلومات",
+      "save": "خوښې خوندي کړئ",
+      "saving": "خوندي کېږي..."
+    },
+    "emailChangeEmail": {
+      "subject": "خپل نوی ERP ننوتلو برېښنالیک تایید کړئ",
+      "eyebrow": "د حساب امنیت",
+      "title": "نوی برېښنالیک تایید کړئ",
+      "greeting": "سلام {name}،",
+      "intro": "د خپل ERP حساب لپاره د دې برېښنالیک د تایید لپاره لاندې خوندي اړیکه وکاروئ.",
+      "button": "برېښنالیک تایید کړئ",
+      "noticeTitle": "امنیتي یادونه",
+      "expiry": "دا اړیکه ۳۰ دقیقې اعتبار لري. که دا بدلون مو نه وي غوښتی، اړیکه مه کاروئ."
+    },
+    "emailChangeNotice": {
+      "subject": "ستاسو د ERP ننوتلو برېښنالیک بدل شو",
+      "eyebrow": "د حساب امنیت",
+      "title": "د ننوتلو برېښنالیک بدل شو",
+      "greeting": "سلام {name}،",
+      "intro": "ستاسو د ERP ننوتلو برېښنالیک {email} ته بدل شو.",
+      "noticeTitle": "تاسو دا بدلون نه دی کړی؟",
+      "notice": "د حساب د ساتنې لپاره سمدستي د سیسټم مدیر سره اړیکه ونیسئ."
+    },
+    "confirmation": {
+      "loading": "د برېښنالیک بدلون تاییدېږي...",
+      "successTitle": "برېښنالیک بدل شو",
+      "invalidTitle": "د برېښنالیک تایید اړیکه نشته",
+      "goToLogin": "ننوتلو ته لاړ شئ"
     }
   },
   "contractsMain": {
@@ -3505,7 +4087,7 @@
       "country": "هېواد",
       "level": "د خدمت کچه",
       "manager": "د حساب مدیر",
-      "autoRenew": "قرارداد په اوتومات ډول نوی کړئ",
+      "autoRenew": "?? ??? ?? ????? ???? ? ????? ??????? ?? ????? ??",
       "email": "برېښنالیک",
       "customerClient": "پېرودونکی / مراجع",
       "legalClauses": "اضافي مادې (اختیاري)",
@@ -3525,7 +4107,8 @@
       "contractAmount": "اندازه",
       "terminationDate": "د فسخ نېټه",
       "terminationReason": "د فسخ دلیل",
-      "terminationEffectiveDate": "د فسخ اغېزمنه نېټه"
+      "terminationEffectiveDate": "د فسخ اغېزمنه نېټه",
+      "autoRenewTooltip": "?? ??? ?? ????? ???? ? ????? ??????? ?????? ????? ???? ??????? ?? ??????? ??? ?? ????? ?? ?? ??????."
     },
     "placeholders": {
       "client": "پېرودونکی ولټوئ او وټاکئ",
@@ -3558,6 +4141,7 @@
       "noNotifications": "خبرتیا نه ده لېږل شوې",
       "noNotificationsDescription": "د دې قرارداد د پای یادونې به دلته ښکاره شي.",
       "createdAt": "د جوړېدو نېټه",
+      "createdBy": "جوړونکی",
       "agreement": "هوکړه",
       "agreementTerms": "د هوکړې شرایط او مادې",
       "savedSnapshot": "د قرارداد ساتل شوې نسخه",
@@ -3650,7 +4234,7 @@
       "terminationReasonRequired": "د قرارداد له ختمولو مخکې دلیل ولیکئ.",
       "activeClientRequired": "د نوي قرارداد لپاره فعال پېرودونکی وټاکئ.",
       "newContractMustBeDraft": "نوی قرارداد باید لومړی د مسودې په توګه جوړ شي.",
-      "statusChangeRequiresAction": "\u062f \u0648\u0636\u0639\u06cc\u062a \u062f \u0628\u062f\u0644\u0648\u0644\u0648 \u0644\u067e\u0627\u0631\u0647 \u062f \u0648\u0636\u0639\u06cc\u062a \u0628\u062f\u0644\u0648\u0646 \u0627\u0642\u062f\u0627\u0645 \u0648\u06a9\u0627\u0631\u0648\u0626.",
+      "statusChangeRequiresAction": "د وضعیت د بدلولو لپاره د وضعیت بدلون اقدام وکاروئ.",
       "invalidStatusTransition": "د قرارداد لپاره دا د وضعیت لېږد اجازه نه لري.",
       "terminationEffectiveDateInvalid": "د فسخ اغېزمنه نېټه د قرارداد د پیل او نن ترمنځ وټاکئ.",
       "contractNotYetExpired": "دا قرارداد د پای نېټې له رارسېدو مخکې منقضي نشي نښه کېدای.",
@@ -3700,7 +4284,6 @@
     "note": "یادښت",
     "selectTerm": "موده وټاکئ",
     "manualOverride": "لاسي بدلون",
-    "calculatedEndDate": "د نوي کولو له مودې محاسبه شوې",
     "noLanguages": "هیڅ فعاله ژبه نه ده تنظیم شوې.",
     "serviceTypeMissing": "د وېب‌سایټ پراختیا خدمت ډول نه دی تنظیم شوی.",
     "save": "قرارداد خوندي کړئ",
@@ -3758,7 +4341,7 @@
     "otherService": "نور",
     "daysLeft": "{days} ورځې پاتې",
     "expiresToday": "نن پای ته رسېږي",
-    "autoRenew": "اتومات نوی کول",
+    "autoRenew": "? ????? ??????? ????? ??",
     "manualRenewal": "لاسي نوی کول",
     "notAvailable": "نشته",
     "emptyTitle": "پای ته رسېدونکی تړون نشته",
@@ -3773,6 +4356,7 @@
     "newTitle": "نوی د ګرافیک ډیزاین تړون",
     "editTitle": "د ګرافیک ډیزاین تړون سمول",
     "documentTitle": "د ګرافیک ډیزاین تړون",
+    "contractDescription": "د تړون تشریح",
     "parties": "د تړون اړخونه",
     "serviceProvider": "د خدمت وړاندې کوونکی",
     "client": "پېرودونکی",
@@ -3824,7 +4408,7 @@
     "scopeDeliverables": "ساحه / سپارنې",
     "financials": "مالي چارې",
     "statusExpiration": "حالت او پای",
-    "expiration": "پای",
+    "expiration": "د پای نېټه",
     "term": "موده",
     "daysExpired": "{days} ورځې تېرې",
     "daysLeft": "{days} ورځې پاتې",
@@ -3965,6 +4549,7 @@
     "scope": "ساحه",
     "financials": "مالي چارې",
     "statusExpiration": "حالت او پای",
+    "expiration": "د پای نېټه",
     "term": "موده",
     "daysExpired": "{days} ورځې تېرې",
     "daysLeft": "{days} ورځې پاتې",
@@ -4182,17 +4767,17 @@
       "close": "تړل",
       "confirmPayment": "ورکړه تایید کړئ",
       "printDownload": "چاپ / PDF ښکته کول",
-      "cancelInvoice": "\u0644\u063a\u0648\u0647 \u0628\u0644"
+      "cancelInvoice": "لغوه بل"
     },
     "cancellation": {
-      "title": "\u0644\u063a\u0648\u0647 \u0628\u0644",
-      "description": "\u0644\u063a\u0648\u0647 \u0628\u0644. \u062f\u0627 \u062f\u0644\u06cc\u0644 \u062f \u067e\u0644\u067c\u0646\u06d0 \u067e\u0647 \u0631\u0627\u067e\u0648\u0631 \u06a9\u06d0 \u0633\u0627\u062a\u0644 \u06a9\u06d0\u0696\u064a.",
-      "thisInvoice": "\u0628\u0644",
-      "reasonLabel": "\u062f \u0644\u063a\u0648\u0647 \u06a9\u0648\u0644\u0648 \u062f\u0644\u06cc\u0644",
-      "reasonPlaceholder": "\u062a\u0634\u0631\u06cc\u062d \u06a9\u0693\u0626 \u0686\u06d0 \u0648\u0644\u06d0 \u0628\u0644 \u0644\u063a\u0648\u0647 \u06a9\u06d0\u0696\u064a.",
-      "reasonHelp": "\u062f\u0627 \u062f\u0644\u06cc\u0644 \u062f \u067e\u0644\u067c\u0646\u06d0 \u067e\u0647 \u0631\u0627\u067e\u0648\u0631 \u06a9\u06d0 \u0633\u0627\u062a\u0644 \u06a9\u06d0\u0696\u064a.",
-      "cancelling": "\u0644\u063a\u0648\u0647 \u0628\u0644",
-      "confirm": "\u0644\u063a\u0648\u0647 \u0628\u0644"
+      "title": "لغوه بل",
+      "description": "لغوه بل. دا دلیل د پلټنې په راپور کې ساتل کېږي.",
+      "thisInvoice": "بل",
+      "reasonLabel": "د لغوه کولو دلیل",
+      "reasonPlaceholder": "تشریح کړئ چې ولې بل لغوه کېږي.",
+      "reasonHelp": "دا دلیل د پلټنې په راپور کې ساتل کېږي.",
+      "cancelling": "لغوه بل",
+      "confirm": "لغوه بل"
     },
     "details": {
       "title": "د بل جزیات",
@@ -4349,8 +4934,8 @@
       "unauthenticated": "د بلونو د ادارې لپاره ننوځئ.",
       "forbidden": "د بلونو د ادارې اجازه نه لرئ.",
       "quickClientForbidden": "د پېرودونکي د چټک زیاتولو لپاره د CRM پېرودونکي جوړولو اجازې ته اړتیا لرئ.",
-      "cancelled": "\u0628\u0644 \u067e\u0647 \u0628\u0631\u06cc\u0627\u0644\u06cc\u062a\u0648\u0628 \u0644\u063a\u0648\u0647 \u0634\u0648.",
-      "immutableStatus": "\u062f\u0627 \u062d\u0627\u0644\u062a \u0646\u0647 \u0634\u064a \u0628\u062f\u0644\u06d0\u062f\u0627\u06cc."
+      "cancelled": "بل په بریالیتوب لغوه شو.",
+      "immutableStatus": "دا حالت نه شي بدلېدای."
     },
     "validation": {
       "required": "دا برخه اړینه ده.",
@@ -4367,10 +4952,10 @@
       "itemsRequired": "لږ تر لږه یو د صورتحساب توکی ورزیات کړئ.",
       "descriptionTooLong": "د توکي تشریح باید له ۱۹۱ تورو زیاته نه وي.",
       "quickClientEmailExists": "د دې برېښنالیک پتې CRM پېرودونکی مخکې شتون لري.",
-      "newInvoiceMustBeUnpaid": "\u062d\u0627\u0644\u062a: \u0646\u0627\u067e\u0631\u062f\u0627\u062e\u062a.",
-      "statusChangeRequiresAction": "\u062f \u062d\u0627\u0644\u062a \u0628\u062f\u0644\u0648\u0644\u0648 \u0644\u067e\u0627\u0631\u0647 \u062f \u0628\u0644 \u0644\u063a\u0648\u0647 \u06a9\u0648\u0644\u0648 \u06a9\u0693\u0646\u0647 \u0648\u06a9\u0627\u0631\u0648\u0626.",
-      "cancellationReasonRequired": "\u062f \u0644\u063a\u0648\u0647 \u06a9\u0648\u0644\u0648 \u062f\u0644\u06cc\u0644 \u0648\u0644\u06cc\u06a9\u0626.",
-      "cancellationReasonTooLong": "\u062f \u0644\u063a\u0648\u0647 \u06a9\u0648\u0644\u0648 \u062f\u0644\u06cc\u0644 \u0628\u0627\u06cc\u062f \u062a\u0631 \u06f1\u06f0\u06f0\u06f0 \u062a\u0648\u0631\u0648 \u0632\u06cc\u0627\u062a \u0646\u0647 \u0648\u064a."
+      "newInvoiceMustBeUnpaid": "حالت: ناپرداخت.",
+      "statusChangeRequiresAction": "د حالت بدلولو لپاره د بل لغوه کولو کړنه وکاروئ.",
+      "cancellationReasonRequired": "د لغوه کولو دلیل ولیکئ.",
+      "cancellationReasonTooLong": "د لغوه کولو دلیل باید تر ۱۰۰۰ تورو زیات نه وي."
     }
   },
   "inventoryManagement": {
@@ -4454,7 +5039,8 @@
       "addTitle": "زېرمه کې توکی زیاتول",
       "editTitle": "د زېرمې توکی سمول",
       "description": "د توکي پېژندنه، بیه، د زېرمې حدونه او تړل شوی اسعار وساتئ.",
-      "statusNotice": "د کمې او ختمې زېرمې حالتونه د شمېر او بیا فرمایش کچې له مخې اتومات ټاکل کېږي."
+      "statusNotice": "د کمې او ختمې زېرمې حالتونه د شمېر او بیا فرمایش کچې له مخې اتومات ټاکل کېږي.",
+      "valuationLocked": "د واحد لګښت، اسعار او د تبادلې نرخ د زېرمې له لومړي حرکت وروسته د زېرمې د پلټنې د ساتلو لپاره تړل کېږي."
     },
     "adjust": {
       "title": "د زېرمې شمېر برابرول",
@@ -4494,6 +5080,7 @@
       "difference": "توپیر",
       "record": "شمېرنه ثبتول",
       "movement": "د زېرمې د شمېرنې سمون",
+      "surplusReasonInvalid": "د زېرمې اضافي توکي یوازې د فزیکي پلټنې د توپیر په توګه ثبتېدای شي.",
       "reasons": {
         "PHYSICAL_AUDIT_DISCREPANCY": "د فزیکي پلټنې توپیر",
         "DAMAGED": "زیانمن",
@@ -4612,7 +5199,7 @@
       "paid": "ورکړل شوي معاشونه",
       "pending": "پاتې معاشونه",
       "loans": "د پور ټول کسر",
-      "reversed": "????? ????? ??? ????",
+      "reversed": "بېرته ګرځول شوی معاش",
       "baseCurrency": "په {currency} راپور",
       "paidHint": "د دې میاشتې اجرا شوي معاشونه",
       "pendingHint": "د ورکړې په تمه مسوده معاشونه",
@@ -4654,7 +5241,7 @@
       "save": "سمونونه ساتل",
       "saving": "ساتل کېږي...",
       "close": "تړل",
-      "preview": "? ???? ??????",
+      "preview": "د معاش مخکتنه",
       "print": "د معاش پاڼه چاپول"
     },
     "fields": {
@@ -4662,7 +5249,7 @@
       "offDays": "رخصت ورځې",
       "bonus": "امتیاز / اضافي",
       "loanDeduction": "د پور کسر",
-      "adjustmentReason": "? ???? ????",
+      "adjustmentReason": "د سمون دلیل",
       "notes": "د حاضري لنډیز یادښت",
       "currency": "اسعار",
       "exchangeRate": "د ډالر / افغانۍ د تبادلې نرخ",
@@ -4696,8 +5283,8 @@
       "notProcessed": "نه دی اجرا شوی",
       "print": {
         "title": "د معاش رسمي پاڼه",
-        "provisionalTitle": "? ???? ????? ??????",
-        "provisionalWatermark": "????? ? ???? ???? ???? ?? ??",
+        "provisionalTitle": "د معاش موقتي مخکتنه",
+        "provisionalWatermark": "موقتي — رسمي معاش پاڼه نه ده",
         "payPeriod": "د معاش دوره / میاشت",
         "paymentDate": "د تادیې نېټه",
         "pending": "په تمه",
@@ -4739,14 +5326,14 @@
         "transactionDetails": "د ورکړې جزئیات",
         "preparingPdf": "PDF چمتو کېږي…",
         "downloadPdf": "PDF ډاونلوډ کړئ",
-        "downloadPreview": "?????? ??????? ???"
+        "downloadPreview": "مخکتنه ډاونلوډ کړئ"
       }
     },
     "status": {
       "DRAFT": "مسوده",
       "FINALIZED": "نهایي شوی",
       "PAID": "ورکړل شوی",
-      "REVERSED": "????? ????? ???"
+      "REVERSED": "بېرته ګرځول شوی"
     },
     "common": {
       "notAvailable": "-",
@@ -4785,8 +5372,8 @@
     },
     "validation": {
       "required": "دا ډګر اړین دی.",
-      "adjustmentReasonRequired": "? ???? ? ???? ???? ?????.",
-      "adjustmentReasonTooLong": "? ???? ???? ???? ?? ???? ???? ???? ?? ??.",
+      "adjustmentReasonRequired": "د معاش د سمون دلیل ولیکئ.",
+      "adjustmentReasonTooLong": "د سمون دلیل باید له ۲۰۰۰ تورو زیات نه وي.",
       "monthInvalid": "د معاش سمه میاشت وټاکئ.",
       "daysInvalid": "د ورځو سمه بشپړه شمېره ولیکئ.",
       "numberInvalid": "سم نامنفي مبلغ ولیکئ.",
@@ -4805,6 +5392,7 @@
       "notFound": "د معاش ریکارډ ونه موندل شو.",
       "duplicate": "د دې کارکوونکي او میاشتې معاش مخکې شته.",
       "payrollAlreadyGenerated": "د دې مودې معاش مخکې جوړ شوی دی.",
+      "recalculationRequired": "کاري کلیزه د مسوده معاش له جوړېدو وروسته بدله شوې ده. له نهایي کولو مخکې مسوده معاش بیا محاسبه کړئ.",
       "noEligibleStaff": "د معاش لپاره فعال کارکوونکی نشته.",
       "generated": "{created} معاشونه جوړ او {skipped} شته ریکارډونه پرېښودل شول.",
       "updated": "د معاش سمونونه وساتل شول.",
@@ -4847,7 +5435,9 @@
       "corporateDebt": "ټول شرکتي پور",
       "monthlyDebtObligation": "میاشتنی د پور مکلفیت",
       "activeCorporateLoans": "فعال شرکتي پورونه",
-      "corporatePaidThisMonth": "پدې میاشت کې پور ورکوونکو ته ورکړل شوي"
+      "corporatePaidThisMonth": "پدې میاشت کې پور ورکوونکو ته ورکړل شوي",
+      "corporatePrincipalOutstanding": "د شرکتي اصل پاتې بیلانس",
+      "corporateFutureInterest": "د راتلونکي سود پاتې لګښت"
     },
     "filters": {
       "search": "پورونه لټول",
@@ -4894,7 +5484,9 @@
       "remaining": "پاتې مبلغ",
       "status": "حالت",
       "date": "د صدور نېټه",
-      "actions": "کړنې"
+      "actions": "کړنې",
+      "principalOutstanding": "د اصل پاتې بیلانس",
+      "futureInterest": "راتلونکی سود"
     },
     "actions": {
       "add": "پور جوړول",
@@ -4916,7 +5508,8 @@
       "createCorporate": "شرکتي پور جوړول",
       "approveDisburse": "تصویبول او ورکول",
       "disburse": "ورکول",
-      "viewSchedule": "د تادیې جدول"
+      "viewSchedule": "د تادیې جدول",
+      "reverseRepayment": "بېرته ورکړه ګرځول"
     },
     "fields": {
       "loanType": "د پور ډول",
@@ -4941,7 +5534,14 @@
       "interestRate": "کلنی سود %",
       "tenureMonths": "د پور میاشتې",
       "fundingAccount": "د پیسو ترلاسه کولو حساب",
-      "autoDeduct": "له معاش پاڼې اتومات کسر"
+      "autoDeduct": "له معاش پاڼې اتومات کسر",
+      "paymentDate": "د تادیې نېټه",
+      "paymentReference": "د تادیې بهرنۍ مرجع",
+      "repaymentNotes": "د تادیې یادښتونه",
+      "cancellationEffectiveDate": "د لغوه کېدو اغېزمنه نېټه",
+      "cancellationReason": "د لغوه کېدو دلیل",
+      "reversalDate": "د بېرته ګرځولو نېټه",
+      "reversalReason": "د بېرته ګرځولو دلیل"
     },
     "liabilityFields": {
       "lenderName": "پور ورکوونکی",
@@ -5056,7 +5656,13 @@
       "entityRequired": "د بهرنۍ ادارې نوم ولیکئ.",
       "staffRequired": "کارکوونکی وټاکئ.",
       "monthlyTooHigh": "میاشتنی کسر له ټول مبلغ نه زیاتېدای نه شي.",
-      "reasonTooLong": "دلیل باید له ۵۰۰۰ تورو زیات نه وي."
+      "reasonTooLong": "دلیل باید له ۵۰۰۰ تورو زیات نه وي.",
+      "repaymentStartBeforeIssue": "د بېرته ورکړې د پیل نېټه د پور د صدور له نېټې مخکې نه شي کېدای.",
+      "paymentReferenceRequired": "د تادیې بهرنۍ مرجع ولیکئ.",
+      "reversalReasonRequired": "د بېرته ګرځولو دلیل ولیکئ.",
+      "reversalDateInvalid": "د بېرته ګرځولو سمه نېټه وټاکئ.",
+      "cancellationReasonRequired": "د لغوه کېدو دلیل ولیکئ.",
+      "cancellationDateInvalid": "د لغوه کېدو سمه اغېزمنه نېټه وټاکئ."
     },
     "messages": {
       "unauthenticated": "ننوتل اړین دي.",
@@ -5075,7 +5681,26 @@
       "deleteBlocked": "هغه پور چې بېرته ورکړه لري نه شي ړنګېدای.",
       "hardDeleteDisabled": "پور نه شي ړنګېدای. پر ځای یې لغوه کړئ.",
       "paymentMethodRequired": "نغدي صندوق یا بانکي حساب وټاکئ.",
-      "operationFailed": "د پور کړنه بشپړه نه شوه."
+      "approverProfileMissing": "د پور له تایید مخکې ستاسو کارن حساب باید له فعال کارکوونکي پېژندپاڼې سره تړلی وي.",
+      "operationFailed": "د پور کړنه بشپړه نه شوه.",
+      "repaymentReversed": "د پور بېرته ورکړه په بریالیتوب بېرته وګرځول شوه.",
+      "repaymentNotFound": "د پور بېرته ورکړه ونه موندل شوه.",
+      "repaymentNotReversible": "دا بېرته ورکړه بېرته نه شي ګرځېدلی.",
+      "repaymentAlreadyReversed": "دا بېرته ورکړه مخکې بېرته ګرځول شوې ده.",
+      "repaymentReversalOrder": "بېرته ورکړې باید له نوې څخه زړې ته بېرته وګرځول شي.",
+      "loanNotActive": "یوازې فعال یا منظور شوي پورونه بېرته ورکړې ترلاسه کولی شي.",
+      "duplicatePaymentReference": "دا د تادیې مرجع مخکې د دې پور لپاره کارول شوې ده."
+    },
+    "cancellation": {
+      "title": "پور لغوه کول",
+      "confirm": "پور لغوه کول",
+      "loading": "پور لغوه کېږي..."
+    },
+    "reversal": {
+      "title": "د پور بېرته ورکړه بېرته ګرځول",
+      "description": "د {loan} بېرته ورکړه بېرته وګرځوئ. دا به د توازن لپاره یو مقابل ثبت جوړ کړي.",
+      "confirm": "بېرته ورکړه بېرته ګرځول",
+      "repaymentAmount": "د بېرته ورکړې مبلغ"
     }
   },
   "shared": {

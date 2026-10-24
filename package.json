@@ -4,7 +4,7 @@
     "license": "Commercial",
     "private": true,
     "scripts": {
-        "dev": "cross-env NODE_OPTIONS='--max-old-space-size=4096' next dev -p 3005",
+        "dev": "cross-env NODE_OPTIONS='--max-old-space-size=4096' next dev --webpack -p 3005",
         "build": "prisma generate && cross-env NODE_OPTIONS='--max-old-space-size=2048' next build --webpack",
         "start": "next start",
         "db:generate": "prisma generate --schema src/prisma/schema.prisma",
@@ -77,6 +77,7 @@
         "next-auth": "4.24.13",
         "nextjs-toploader": "^3.9.17",
         "nodemailer": "^9.0.5",
+        "qrcode": "1.5.4",
         "react": "19.2.3",
         "react-apexcharts": "1.4.1",
         "react-colorful": "5.6.1",

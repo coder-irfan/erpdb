@@ -2,7 +2,7 @@
 
 import { Document, Font, Page, PDFDownloadLink, PDFViewer, StyleSheet, Text, View } from '@react-pdf/renderer'
 
-import { formatCurrency, normalizeCurrency } from '@/utils/formatCurrency'
+import { formatCurrency, normalizeCurrency, toFiniteNumber } from '@/utils/formatCurrency'
 import { formatDisplayDate } from '@/utils/afghanDate'
 
 import FinanceReportPdfHeader from './FinanceReportPdfHeader'
@@ -86,7 +86,8 @@ const IncomeReportPdf = ({
   endDate,
   displayCurrency,
   generatedAt,
-  sectionTitle
+  sectionTitle,
+  section = 'billed'
 }) => {
   const report = dictionary || {}
   const table = report.table || {}
@@ -111,12 +112,26 @@ const IncomeReportPdf = ({
     [table.status, '16%']
   ]
 
-  const metrics = [
-    [report.kpis?.billedRevenue, formatCurrency(summary.billed_revenue, locale, currency)],
-    [report.kpis?.cashCollected, formatCurrency(summary.cash_collected, locale, currency)],
-    [report.kpis?.outstandingBalance, formatCurrency(summary.outstanding_balance, locale, currency)],
-    [report.kpis?.billedInvoices, summary.billed_count || 0]
-  ]
+  const metrics =
+    section === 'collections'
+      ? [
+          [report.kpis?.cashCollected, formatCurrency(summary.cash_collected, locale, currency)],
+          [report.kpis?.totalTransactions, summary.collection_count || 0],
+          [report.kpis?.incomeSources, new Set(safeRows.map(row => row.source).filter(Boolean)).size],
+          [
+            report.kpis?.averageTransaction,
+            formatCurrency(safeRows.length ? toFiniteNumber(summary.cash_collected) / safeRows.length : 0, locale, currency)
+          ]
+        ]
+      : [
+          [report.kpis?.billedRevenue, formatCurrency(summary.billed_revenue, locale, currency)],
+          [report.kpis?.outstandingBalance, formatCurrency(summary.outstanding_balance, locale, currency)],
+          [report.kpis?.billedInvoices, summary.billed_count || 0],
+          [
+            report.kpis?.averageTransaction,
+            formatCurrency(safeRows.length ? toFiniteNumber(summary.billed_revenue) / safeRows.length : 0, locale, currency)
+          ]
+        ]
 
   return (
     <Document title={`${report.tabs?.income?.label || 'Income'} ${startDate || ''}-${endDate || ''}`} language={locale}>

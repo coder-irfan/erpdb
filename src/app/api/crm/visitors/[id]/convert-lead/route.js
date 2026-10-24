@@ -21,6 +21,7 @@ export async function POST(request, context) {
   try {
     const { id } = await context.params
     const payload = await request.json().catch(() => ({}))
+
     const visitor = await prisma.crmvisitor.findUnique({
       where: { id },
       include: { converted_lead: { select: { id: true } } }

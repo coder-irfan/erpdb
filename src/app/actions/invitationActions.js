@@ -7,6 +7,7 @@ import { safeParse } from 'valibot'
 
 import { i18n } from '@/configs/i18n'
 import { prisma } from '@/libs/prisma'
+import { getPasswordPolicyError } from '@/libs/security/passwordPolicy'
 import { getDictionary } from '@/utils/getDictionary'
 import { createAcceptInvitationSchema, createInvitationTokenSchema } from '@/utils/validation/authSchemas'
 
@@ -42,6 +43,7 @@ export const getInvitationDetails = async payload => {
   const validation = safeParse(createInvitationTokenSchema(translations.validation), { token: payload?.token })
 
   if (!validation.success) return invalidInvitation(translations)
+
 
   try {
     const invitation = await findInvitation(validation.output.token)
@@ -89,6 +91,16 @@ export const acceptInvitationAction = async payload => {
     }
   }
 
+  const passwordPolicyError = await getPasswordPolicyError(validation.output.password)
+
+  if (passwordPolicyError) {
+    return {
+      success: false,
+      code: passwordPolicyError,
+      error: passwordPolicyError === 'PASSWORD_BREACHED' ? translations.validation.passwordBreached : passwordPolicyError === 'PASSWORD_TOO_COMMON' ? translations.validation.passwordTooCommon : translations.validation.passwordMinLength
+    }
+  }
+
   try {
     const invitation = await findInvitation(validation.output.token)
     const userId = invitation ? getInvitationUserId(invitation.identifier) : null
@@ -102,7 +114,7 @@ export const acceptInvitationAction = async payload => {
       return invalidInvitation(translations)
     }
 
-    const passwordHash = await bcrypt.hash(validation.output.password, 10)
+    const passwordHash = await bcrypt.hash(validation.output.password, 12)
 
     const invitationAccepted = await prisma.$transaction(async transaction => {
       const consumedToken = await transaction.verificationToken.deleteMany({

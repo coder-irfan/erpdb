@@ -53,8 +53,12 @@ const FinanceIncomeReversalDialog = ({ open, income, locale, dictionary, onClose
             <i className='tabler-arrow-back-up text-xl' />
           </span>
           <div>
-            <Typography variant='h6' className='font-semibold'>{dictionary.actions.reverse}</Typography>
-            <Typography variant='body2' color='text.secondary'>{dictionary.reversal.description}</Typography>
+            <Typography variant='h6' className='font-semibold'>
+              {dictionary.actions.reverse}
+            </Typography>
+            <Typography variant='body2' color='text.secondary'>
+              {dictionary.reversal.description}
+            </Typography>
           </div>
         </div>
         <IconButton size='small' onClick={onClose} disabled={submitting} aria-label={dictionary.actions.close}>
@@ -69,7 +73,9 @@ const FinanceIncomeReversalDialog = ({ open, income, locale, dictionary, onClose
             </Typography>
             <Typography className='mt-1 truncate font-semibold'>{income?.name}</Typography>
             <div className='mt-3 flex flex-wrap items-center justify-between gap-2'>
-              <Typography variant='body2' color='text.secondary'>{income?.receipt_voucher_number || dictionary.common.notAvailable}</Typography>
+              <Typography variant='body2' color='text.secondary'>
+                {income?.receipt_voucher_number || dictionary.common.notAvailable}
+              </Typography>
               <Typography className='font-semibold text-error'>
                 {formatCurrency(income?.paid_amount || 0, locale, income?.currency || 'AFN')}
               </Typography>

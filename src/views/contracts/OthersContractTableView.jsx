@@ -23,7 +23,8 @@ const STATUS_COLORS = {
   PENDING_APPROVAL: 'warning',
   PENDING_SIGNATURE: 'info',
   EXPIRED: 'error',
-  TERMINATED: 'error'
+  TERMINATED: 'error',
+  CANCELLED: 'error'
 }
 
 const remainingProps = days => {
@@ -96,12 +97,13 @@ const OthersContractTableView = ({
           onClick: () => onPrint(contract)
         },
         canUpdate && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => onEdit(contract) },
-        canDelete && contract.can_delete && {
-          label: dictionary.actions.delete,
-          icon: 'tabler-trash',
-          color: 'error',
-          onClick: () => onDelete(contract)
-        }
+        canDelete &&
+          contract.can_delete && {
+            label: dictionary.actions.delete,
+            icon: 'tabler-trash',
+            color: 'error',
+            onClick: () => onDelete(contract)
+          }
       ]}
       statusOptions={statusOptions(contract)}
       currentStatus={contract.status_id}
@@ -164,7 +166,10 @@ const OthersContractTableView = ({
               return (
                 <div className='flex flex-col items-end gap-2 text-end'>
                   <Tooltip title={remainingLabel}>
-                    <TableDateRange start={formatDisplayDate(contract.start_date, locale)} end={formatDisplayDate(contract.end_date, locale)} />
+                    <TableDateRange
+                      start={formatDisplayDate(contract.start_date, locale)}
+                      end={formatDisplayDate(contract.end_date, locale)}
+                    />
                   </Tooltip>
                   {remaining && <Chip size='small' variant='tonal' color={remaining.color} label={remainingLabel} />}
                 </div>

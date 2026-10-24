@@ -7,6 +7,7 @@ import { revalidatePath } from 'next/cache'
 import { safeParse } from 'valibot'
 
 import { i18n } from '@/configs/i18n'
+import { expandRolePermissionKeys } from '@/data/permissionRegistry'
 import { authorizeAction } from '@/libs/actionAuthorization'
 import { sendUserInvitationEmail } from '@/libs/mailer'
 import { prisma } from '@/libs/prisma'
@@ -27,6 +28,43 @@ const INVITATION_EXPIRATION_MS = 48 * 60 * 60 * 1000
 
 const normalizeLocale = locale => (i18n.locales.includes(locale) ? locale : i18n.defaultLocale)
 const isSuperAdmin = session => session?.user?.roles?.includes('super_admin') === true
+const sortRoles = roles => [...roles].sort((first, second) => first.id.localeCompare(second.id))
+const getEffectivePermissionKeys = permissionKeys => new Set(expandRolePermissionKeys(permissionKeys))
+
+const roleAssignmentSelect = {
+  id: true,
+  name: true,
+  is_active: true,
+  role_permissions: { select: { permission: { select: { key: true } } } }
+}
+
+const hasStrictPermissionCeiling = (session, role) => {
+  if (isSuperAdmin(session)) return true
+
+  const actorPermissions = getEffectivePermissionKeys(session?.user?.permissions || [])
+
+  const targetPermissions = getEffectivePermissionKeys(
+    role.role_permissions?.map(rolePermission => rolePermission.permission.key) ?? []
+  )
+
+  return (
+    targetPermissions.size < actorPermissions.size &&
+    [...targetPermissions].every(permission => actorPermissions.has(permission))
+  )
+}
+
+const auditRoleAssignmentDenial = async (context, details) => {
+  await prisma.auditlog
+    .create({
+      data: {
+        user_id: context.session.user.id,
+        action: 'USER_ROLE_ASSIGNMENT_DENIED',
+        module: 'SETTINGS',
+        details
+      }
+    })
+    .catch(() => undefined)
+}
 
 const getActionContext = async (payload, permissions) => {
   const locale = normalizeLocale(payload?.locale)
@@ -58,6 +96,7 @@ const isUnacceptedInvitation = user =>
 const deleteUnacceptedInvitation = async (transaction, user) => {
   await transaction.verificationToken.deleteMany({ where: { identifier: getInvitationIdentifier(user.id) } })
   await transaction.session.deleteMany({ where: { userId: user.id } })
+  await transaction.useractivesession.deleteMany({ where: { user_id: user.id } })
   await transaction.hrmstaff.updateMany({ where: { user_id: user.id }, data: { user_id: null } })
 
   const deletedUser = await transaction.user.deleteMany({
@@ -215,7 +254,7 @@ export const inviteUser = async payload => {
       }),
       prisma.role.findUnique({
         where: { id: validation.output.roleId },
-        select: { id: true, name: true, is_active: true }
+        select: roleAssignmentSelect
       }),
       validation.output.staffId
         ? prisma.hrmstaff.findUnique({
@@ -235,6 +274,21 @@ export const inviteUser = async payload => {
 
     if (role.name === 'super_admin' && !isSuperAdmin(context.session)) {
       return { success: false, code: 'SUPER_ADMIN_REQUIRED', error: context.translations.messages.superAdminAssignment }
+    }
+
+    if (!hasStrictPermissionCeiling(context.session, role)) {
+      await auditRoleAssignmentDenial(context, {
+        operation: 'USER_INVITATION',
+        targetRoleId: role.id,
+        targetRoleName: role.name,
+        reason: 'PERMISSION_CEILING'
+      })
+
+      return {
+        success: false,
+        code: 'ROLE_PERMISSION_CEILING',
+        error: context.translations.messages.rolePermissionCeiling
+      }
     }
 
     if (validation.output.staffId && (!staff || staff.user_id || staff.status !== 'ACTIVE')) {
@@ -324,7 +378,18 @@ export const inviteUser = async payload => {
           user_id: context.session.user.id,
           action: 'USER_INVITED',
           module: 'SETTINGS',
-          details: { invitedUserId: userId, roleId: role.id, staffId: validation.output.staffId ?? null }
+          details: {
+            invitedUserId: userId,
+            targetUserName: validation.output.name,
+            targetUserEmail: validation.output.email,
+            previousRoleIds: [],
+            nextRoleIds: [role.id],
+            nextRoles: [{ id: role.id, name: role.name, displayName: role.display_name }],
+            addedRoleIds: [role.id],
+            removedRoleIds: [],
+            roleAssignmentMode: 'INITIAL_SINGLE_ROLE',
+            staffId: validation.output.staffId ?? null
+          }
         }
       })
       .catch(() => undefined)
@@ -397,7 +462,12 @@ export const updateUserStatus = async payload => {
           user_id: context.session.user.id,
           action: 'USER_STATUS_UPDATED',
           module: 'SETTINGS',
-          details: { targetUserId: user.id, accountStatus: validation.output.status }
+          details: {
+            targetUserId: user.id,
+            targetUserName: user.name,
+            targetUserEmail: user.email,
+            accountStatus: validation.output.status
+          }
         }
       })
     ])
@@ -438,11 +508,11 @@ export const assignUserRole = async payload => {
     const [user, role] = await Promise.all([
       prisma.user.findUnique({
         where: { id: validation.output.userId },
-        select: { id: true, account_status: true, roles: { select: { name: true } } }
+        select: { id: true, account_status: true, roles: { select: { id: true, name: true, display_name: true } } }
       }),
       prisma.role.findUnique({
         where: { id: validation.output.roleId },
-        select: { id: true, name: true, is_active: true }
+        select: roleAssignmentSelect
       })
     ])
 
@@ -462,6 +532,52 @@ export const assignUserRole = async payload => {
       return { success: false, code: 'SUPER_ADMIN_REQUIRED', error: context.translations.messages.superAdminAssignment }
     }
 
+    if (!hasStrictPermissionCeiling(context.session, role)) {
+      await auditRoleAssignmentDenial(context, {
+        operation: 'ROLE_REPLACEMENT',
+        targetUserId: user.id,
+        targetRoleId: role.id,
+        targetRoleName: role.name,
+        reason: 'PERMISSION_CEILING'
+      })
+
+      return {
+        success: false,
+        code: 'ROLE_PERMISSION_CEILING',
+        error: context.translations.messages.rolePermissionCeiling
+      }
+    }
+
+    const previousRoles = sortRoles(user.roles).map(currentRole => ({
+      id: currentRole.id,
+      name: currentRole.name,
+      displayName: currentRole.display_name
+    }))
+
+    const targetAlreadyAssigned = previousRoles.length === 1 && previousRoles[0].id === role.id
+
+    if (targetAlreadyAssigned) {
+      const unchangedUser = await getNormalizedUser(user.id, context.session.user.id)
+
+      return { success: true, data: unchangedUser, message: context.translations.messages.roleUnchanged }
+    }
+
+    if (previousRoles.length > 0 && payload?.confirmRoleReplacement !== true) {
+      return {
+        success: false,
+        code: 'ROLE_REPLACEMENT_CONFIRMATION_REQUIRED',
+        error: context.translations.messages.roleReplacementConfirmationRequired,
+        data: {
+          previousRoles,
+          nextRole: { id: role.id, name: role.name }
+        }
+      }
+    }
+
+    const nextRoles = [{ id: role.id, name: role.name, displayName: role.display_name }]
+    const previousRoleIds = previousRoles.map(currentRole => currentRole.id)
+    const nextRoleIds = nextRoles.map(currentRole => currentRole.id)
+
     await prisma.$transaction([
       prisma.user.update({
         where: { id: user.id },
@@ -477,7 +593,15 @@ export const assignUserRole = async payload => {
           module: 'SETTINGS',
           details: {
             targetUserId: user.id,
-            roleId: role.id,
+            targetUserName: user.name,
+            targetUserEmail: user.email,
+            previousRoles,
+            nextRoles,
+            previousRoleIds,
+            nextRoleIds,
+            addedRoleIds: nextRoleIds.filter(roleId => !previousRoleIds.includes(roleId)),
+            removedRoleIds: previousRoleIds.filter(roleId => !nextRoleIds.includes(roleId)),
+            roleAssignmentMode: 'REPLACE_SINGLE_ROLE',
             previousStatus: user.account_status,
             accessRestored: user.account_status === 'INACTIVE'
           }
@@ -556,7 +680,12 @@ export const revokeUserInvitation = async payload => {
           user_id: context.session.user.id,
           action: 'USER_INVITATION_REVOKED',
           module: 'SETTINGS',
-          details: { targetUserId: target.user.id, email: target.user.email }
+          details: {
+            targetUserId: target.user.id,
+            targetUserName: target.user.name,
+            targetUserEmail: target.user.email,
+            email: target.user.email
+          }
         }
       })
     })
@@ -601,7 +730,12 @@ export const removeUserAccess = async payload => {
             user_id: context.session.user.id,
             action: 'USER_INVITATION_REVOKED',
             module: 'SETTINGS',
-            details: { targetUserId: target.user.id, email: target.user.email }
+          details: {
+            targetUserId: target.user.id,
+            targetUserName: target.user.name,
+            targetUserEmail: target.user.email,
+            email: target.user.email
+          }
           }
         })
       })
@@ -618,6 +752,7 @@ export const removeUserAccess = async payload => {
     await prisma.$transaction(async transaction => {
       await transaction.verificationToken.deleteMany({ where: { identifier: getInvitationIdentifier(target.user.id) } })
       await transaction.session.deleteMany({ where: { userId: target.user.id } })
+      await transaction.useractivesession.updateMany({ where: { user_id: target.user.id, revoked_at: null }, data: { revoked_at: new Date(), revoked_reason: 'ACCESS_REMOVED' } })
       await transaction.user.update({
         where: { id: target.user.id },
         data: { account_status: 'INACTIVE', roles: { set: [] } }
@@ -629,6 +764,8 @@ export const removeUserAccess = async payload => {
           module: 'SETTINGS',
           details: {
             targetUserId: target.user.id,
+            targetUserName: target.user.name,
+            targetUserEmail: target.user.email,
             email: target.user.email,
             previousStatus: target.user.account_status
           }

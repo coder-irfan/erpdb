@@ -32,6 +32,16 @@ export const createLoginSchema = messages =>
     rememberMe: optional(boolean(), false)
   })
 
+export const createMfaLoginSchema = messages =>
+  object({
+    code: pipe(
+      string(messages.mfaCodeRequired),
+      trim(),
+      nonEmpty(messages.mfaCodeRequired),
+      maxLength(32, messages.mfaCodeInvalid)
+    )
+  })
+
 export const createForgotPasswordSchema = messages =>
   object({
     email: createEmailSchema(messages)
@@ -41,11 +51,11 @@ export const createResetPasswordSchema = messages =>
   pipe(
     object({
       token: pipe(string(messages.resetTokenRequired), trim(), nonEmpty(messages.resetTokenRequired)),
-      password: pipe(createPasswordSchema(messages), minLength(8, messages.passwordMinLength)),
+      password: pipe(createPasswordSchema(messages), minLength(12, messages.passwordMinLength)),
       confirmPassword: pipe(
         string(messages.passwordConfirmationRequired),
         nonEmpty(messages.passwordConfirmationRequired),
-        minLength(8, messages.passwordConfirmationMinLength)
+        minLength(12, messages.passwordConfirmationMinLength)
       )
     }),
     forward(
@@ -83,7 +93,7 @@ export const createAcceptInvitationSchema = messages =>
       password: pipe(
         string(messages.passwordRequired),
         nonEmpty(messages.passwordRequired),
-        minLength(8, messages.passwordMinLength)
+        minLength(12, messages.passwordMinLength)
       ),
       confirmPassword: pipe(string(messages.confirmPasswordRequired), nonEmpty(messages.confirmPasswordRequired))
     }),

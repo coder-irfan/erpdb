@@ -131,6 +131,7 @@ const contractSelect = {
   renewal_status: true,
   document_url: true,
   account_manager_id: true,
+  created_by_user_id: true,
   created_at: true,
   updated_at: true,
   client: {
@@ -172,6 +173,7 @@ const contractSelect = {
       user: { select: { image: true } }
     }
   },
+  created_by_user: { select: { name: true } },
   _count: { select: { projects: true, invoices: true, incomes: true, notifications: true } }
 }
 
@@ -253,6 +255,7 @@ const getTabWhere = tab => {
 
 const validateRelations = async (values, currentContract = null) => {
   const countryCategory = 'COUNTRY'
+  const currentClauseIds = Array.isArray(currentContract?.legal_clause_ids) ? currentContract.legal_clause_ids : []
 
   const categories = [
     ['status', values.status_id, 'CONTRACT_STATUS', currentContract?.status_id],
@@ -317,7 +320,11 @@ const validateRelations = async (values, currentContract = null) => {
         : null,
       values.legal_clause_ids.length
         ? prisma.option.findMany({
-            where: { id: { in: values.legal_clause_ids }, category: 'CONTRACT_CLAUSE', is_active: true },
+            where: {
+              id: { in: values.legal_clause_ids },
+              category: 'CONTRACT_CLAUSE',
+              OR: [{ is_active: true }, { id: { in: currentClauseIds } }]
+            },
             select: { id: true, label: true, description: true, sort_order: true },
             orderBy: [{ sort_order: 'asc' }, { label: 'asc' }]
           })
@@ -327,7 +334,14 @@ const validateRelations = async (values, currentContract = null) => {
         id
           ? prisma.option.findFirst({
               where: { id, category, ...(id === currentId ? {} : { is_active: true }) },
-              select: { id: true, label: true, value: true, description: true, duration_amount: true, duration_unit: true }
+              select: {
+                id: true,
+                label: true,
+                value: true,
+                description: true,
+                duration_amount: true,
+                duration_unit: true
+              }
             })
           : null
       )
@@ -439,18 +453,25 @@ const prepareContractData = async (values, translations, currentContract = null)
       serviceMetadata = serializeGraphicDesignContractMetadata(serviceMetadata)
       const deliverableIds = [...new Set(serviceMetadata.designItems.map(item => item.deliverableId))]
 
+      const historicalDeliverableIds = new Set(
+        Array.isArray(currentContract?.service_metadata?.designItems)
+          ? currentContract.service_metadata.designItems.map(item => item?.deliverableId).filter(Boolean)
+          : []
+      )
+
       const deliverableCount = await prisma.option.count({
-        where: { id: { in: deliverableIds }, category: 'GRAPHIC_DESIGN_DELIVERABLE', is_active: true }
+        where: {
+          id: { in: deliverableIds },
+          category: 'GRAPHIC_DESIGN_DELIVERABLE',
+          OR: [{ is_active: true }, { id: { in: [...historicalDeliverableIds] } }]
+        }
       })
 
       if (deliverableCount !== deliverableIds.length) {
         return { success: false, error: translations.validation.invalidOption }
       }
 
-      serviceAmount = serviceMetadata.designItems.reduce(
-        (total, item) => total + item.quantity * item.unitPrice,
-        0
-      )
+      serviceAmount = serviceMetadata.designItems.reduce((total, item) => total + item.quantity * item.unitPrice, 0)
     } catch (error) {
       return { success: false, error: error.message }
     }
@@ -463,12 +484,36 @@ const prepareContractData = async (values, translations, currentContract = null)
       const planIds = [...new Set(serviceMetadata.hostingItems.map(item => item.planId))]
       const tlds = [...new Set(serviceMetadata.domainItems.map(item => item.tld))]
 
+      const historicalHostingPlanIds = new Set(
+        Array.isArray(currentContract?.service_metadata?.hostingItems)
+          ? currentContract.service_metadata.hostingItems.map(item => item?.planId).filter(Boolean)
+          : []
+      )
+
+      const historicalTlds = new Set(
+        Array.isArray(currentContract?.service_metadata?.domainItems)
+          ? currentContract.service_metadata.domainItems.map(item => item?.tld).filter(Boolean)
+          : []
+      )
+
       const [planCount, tldCount] = await Promise.all([
         planIds.length
-          ? prisma.option.count({ where: { id: { in: planIds }, category: 'HOSTING_PLAN', is_active: true } })
+          ? prisma.option.count({
+              where: {
+                id: { in: planIds },
+                category: 'HOSTING_PLAN',
+                OR: [{ is_active: true }, { id: { in: [...historicalHostingPlanIds] } }]
+              }
+            })
           : 0,
         tlds.length
-          ? prisma.option.count({ where: { value: { in: tlds }, category: 'DOMAIN_TLD', is_active: true } })
+          ? prisma.option.count({
+              where: {
+                value: { in: tlds },
+                category: 'DOMAIN_TLD',
+                OR: [{ is_active: true }, { value: { in: [...historicalTlds] } }]
+              }
+            })
           : 0
       ])
 
@@ -716,15 +761,15 @@ export const getContracts = async (payload = {}) => {
     const statuses = await getContractStatusOptions(context.translations.statusLabels)
 
     const [totalCount, contracts] = await prisma.$transaction([
-        prisma.contract.count({ where }),
-        prisma.contract.findMany({
-          where,
-          select: contractSelect,
-          orderBy: { created_at: 'desc' },
-          skip: (page - 1) * limit,
-          take: limit
-        })
-      ])
+      prisma.contract.count({ where }),
+      prisma.contract.findMany({
+        where,
+        select: contractSelect,
+        orderBy: { created_at: 'desc' },
+        skip: (page - 1) * limit,
+        take: limit
+      })
+    ])
 
     const durationMap = await getDurationMap(contracts)
     let summary
@@ -754,16 +799,14 @@ export const getContracts = async (payload = {}) => {
     return {
       success: true,
       data: {
-        contracts: contracts.map(contract =>
-          {
-            const normalized = localizeContractStatus(
-              normalizeContract(contract, durationMap),
-              context.translations.statusLabels
-            )
+        contracts: contracts.map(contract => {
+          const normalized = localizeContractStatus(
+            normalizeContract(contract, durationMap),
+            context.translations.statusLabels
+          )
 
-            return { ...normalized, can_delete: canHardDeleteContract(contract) }
-          }
-        ),
+          return { ...normalized, can_delete: canHardDeleteContract(contract) }
+        }),
         totalCount,
         page,
         totalPages: Math.max(1, Math.ceil(totalCount / limit)),
@@ -1148,7 +1191,7 @@ export const createContract = async (payload = {}, moduleContext = 'CUSTOMER') =
           }
 
           const created = await transaction.contract.create({
-            data: { ...contractData, contract_number: contractNumber }
+            data: { ...contractData, contract_number: contractNumber, created_by_user_id: context.session.user.id }
           })
 
           await transaction.auditlog.create({
@@ -1227,7 +1270,8 @@ export const updateContract = async (id, payload = {}, moduleContext = 'CUSTOMER
       prepared.data.currency !== current.currency ||
       !prepared.data.exchange_rate.equals(current.exchange_rate) ||
       !prepared.data.amount_base.equals(current.amount_base)
-    ) return { success: false, code: 'CONTRACT_FINANCIALS_LOCKED', error: context.translations.messages.locked }
+    )
+      return { success: false, code: 'CONTRACT_FINANCIALS_LOCKED', error: context.translations.messages.locked }
 
     if (!validateActiveEndDate(prepared.statusValue, prepared.data.end_date)) {
       return {

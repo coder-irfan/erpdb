@@ -2,6 +2,9 @@
 const nextConfig = {
   basePath: process.env.BASEPATH,
 
+  // External packages to exclude from server bundling (fixes PDFKit missing font assets)
+  serverExternalPackages: ['pdfkit'],
+
   // Prevent a browser holding an older deployment from invoking a Server Action
   // that no longer exists after a Hostinger release. Set DEPLOYMENT_VERSION to a
   // new, unique value for every production deployment.

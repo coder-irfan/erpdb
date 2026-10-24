@@ -10,6 +10,7 @@ import Dialog from '@mui/material/Dialog'
 import DialogActions from '@mui/material/DialogActions'
 import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
+import IconButton from '@mui/material/IconButton'
 import MenuItem from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
 
@@ -60,6 +61,8 @@ const UsersTable = ({
   const [roleUser, setRoleUser] = useState(null)
   const [selectedRoleId, setSelectedRoleId] = useState('')
   const [isRoleSaving, setIsRoleSaving] = useState(false)
+  const [roleReplacementConfirmation, setRoleReplacementConfirmation] = useState(null)
+  const [isConfirmingRoleReplacement, setIsConfirmingRoleReplacement] = useState(false)
   const [confirmAction, setConfirmAction] = useState(null)
   const [isConfirming, setIsConfirming] = useState(false)
 
@@ -103,20 +106,44 @@ const UsersTable = ({
   }
 
   const closeRoleDialog = () => {
-    if (!isRoleSaving) setRoleUser(null)
+    if (!isRoleSaving && !roleReplacementConfirmation) setRoleUser(null)
   }
 
   const saveRole = async () => {
     if (!roleUser || !selectedRoleId) return
 
+    const currentRoleIds = roleUser.roles.map(role => role.id)
+    const targetAlreadyAssigned = currentRoleIds.length === 1 && currentRoleIds[0] === selectedRoleId
+
+    if (targetAlreadyAssigned) {
+      setRoleUser(null)
+
+      return
+    }
+
+    setRoleReplacementConfirmation({
+      user: roleUser,
+      currentRoles: roleUser.roles,
+      nextRole: assignableRoles.find(role => role.id === selectedRoleId)
+    })
+  }
+
+  const confirmRoleReplacement = async () => {
+    if (!roleReplacementConfirmation || !selectedRoleId) return
+
+    setIsConfirmingRoleReplacement(true)
     setIsRoleSaving(true)
 
     try {
-      const succeeded = await onRoleChange(roleUser.id, selectedRoleId)
+      const succeeded = await onRoleChange(roleReplacementConfirmation.user.id, selectedRoleId, true)
 
-      if (succeeded) setRoleUser(null)
+      if (succeeded) {
+        setRoleReplacementConfirmation(null)
+        setRoleUser(null)
+      }
     } finally {
       setIsRoleSaving(false)
+      setIsConfirmingRoleReplacement(false)
     }
   }
 
@@ -351,12 +378,31 @@ const UsersTable = ({
         open={Boolean(roleUser)}
         onClose={closeRoleDialog}
         fullWidth
-        maxWidth='md'
-        PaperProps={{ className: 'form-dialog-paper' }}
+        maxWidth='xs'
+        PaperProps={{ className: 'form-dialog-paper role-assignment-dialog' }}
       >
-        <DialogTitle>{translations.editUserRole}</DialogTitle>
-        <DialogContent dividers className='form-dialog-grid grid grid-cols-12 gap-4'>
-          <Typography color='text.secondary'>{roleUser?.name || roleUser?.email}</Typography>
+        <DialogTitle className='flex items-start justify-between gap-3 pb-2'>
+          <div className='flex items-start gap-3'>
+            <span className='flex size-10 shrink-0 items-center justify-center rounded-lg bg-primaryLighter text-primary'>
+              <i className='tabler-user-cog text-xl' />
+            </span>
+            <div>
+              <Typography variant='h6'>{translations.editUserRole}</Typography>
+              <Typography variant='body2' color='text.secondary' className='mt-1'>
+                {roleUser?.name || roleUser?.email}
+              </Typography>
+            </div>
+          </div>
+          <IconButton onClick={closeRoleDialog} disabled={isRoleSaving} aria-label={translations.close}>
+            <i className='tabler-x' />
+          </IconButton>
+        </DialogTitle>
+        <DialogContent dividers className='flex flex-col gap-4'>
+          <div className='rounded-lg border border-warning/20 bg-warningLighter p-3'>
+            <Typography variant='body2' color='text.secondary'>
+              {translations.roleReplacement.description}
+            </Typography>
+          </div>
           <CustomTextField
             fullWidth
             select
@@ -379,6 +425,57 @@ const UsersTable = ({
           <Button variant='contained' onClick={saveRole} disabled={isRoleSaving || !selectedRoleId}>
             <LoadingButtonContent loading={isRoleSaving} loadingLabel={translations.saving}>
               {translations.saveRole}
+            </LoadingButtonContent>
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog
+        open={Boolean(roleReplacementConfirmation)}
+        onClose={isConfirmingRoleReplacement ? undefined : () => setRoleReplacementConfirmation(null)}
+        fullWidth
+        maxWidth='xs'
+        PaperProps={{ className: 'form-dialog-paper role-replacement-dialog' }}
+      >
+        <DialogTitle className='flex items-start gap-3 pb-2'>
+          <span className='flex size-10 shrink-0 items-center justify-center rounded-lg bg-warningLighter text-warning'>
+            <i className='tabler-arrows-exchange text-xl' />
+          </span>
+          <div>
+            <Typography variant='h6'>{translations.roleReplacement.title}</Typography>
+            <Typography variant='body2' color='text.secondary' className='mt-1'>
+              {roleReplacementConfirmation?.user?.name || roleReplacementConfirmation?.user?.email}
+            </Typography>
+          </div>
+        </DialogTitle>
+        <DialogContent dividers className='flex flex-col gap-4'>
+          <Typography color='text.secondary'>{translations.roleReplacement.description}</Typography>
+          <div className='rounded-lg border border-divider p-3'>
+            <Typography variant='subtitle2'>{translations.roleReplacement.currentRoles}</Typography>
+            <Typography variant='body2' color='text.secondary'>
+              {roleReplacementConfirmation?.currentRoles?.map(role => role.displayName).join(', ') ||
+                translations.table.notAssigned}
+            </Typography>
+          </div>
+          <div className='rounded-lg border border-primary/20 bg-primaryLighter p-3'>
+            <Typography variant='subtitle2'>{translations.roleReplacement.nextRole}</Typography>
+            <Typography variant='body2' color='text.secondary'>
+              {roleReplacementConfirmation?.nextRole?.displayName}
+            </Typography>
+          </div>
+        </DialogContent>
+        <DialogActions className='p-5'>
+          <Button
+            variant='tonal'
+            color='secondary'
+            onClick={() => setRoleReplacementConfirmation(null)}
+            disabled={isConfirmingRoleReplacement}
+          >
+            {translations.cancel}
+          </Button>
+          <Button variant='contained' onClick={confirmRoleReplacement} disabled={isConfirmingRoleReplacement}>
+            <LoadingButtonContent loading={isConfirmingRoleReplacement} loadingLabel={translations.saving}>
+              {translations.roleReplacement.confirm}
             </LoadingButtonContent>
           </Button>
         </DialogActions>

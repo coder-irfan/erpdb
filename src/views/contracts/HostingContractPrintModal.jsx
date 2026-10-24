@@ -10,7 +10,16 @@ import PdfPreviewModal from '@/components/pdf/PdfPreviewModal'
 
 import { HostingContractPdfDownloadLink, HostingContractPdfPreview } from './HostingContractPdf'
 
-const HostingContractPrintModal = ({ open, contractId, setup, locale, dictionary, hostingDictionary, planLabels, onClose }) => {
+const HostingContractPrintModal = ({
+  open,
+  contractId,
+  setup,
+  locale,
+  dictionary,
+  hostingDictionary,
+  planLabels,
+  onClose
+}) => {
   const [contract, setContract] = useState(null)
   const [loadError, setLoadError] = useState('')
   const [pdfError, setPdfError] = useState('')
@@ -30,7 +39,9 @@ const HostingContractPrintModal = ({ open, contractId, setup, locale, dictionary
       else setLoadError(result.error || dictionary.messages.loadFailed)
     })
 
-    return () => { active = false }
+    return () => {
+      active = false
+    }
   }, [contractId, dictionary.messages.loadFailed, locale, open])
 
   useEffect(() => {
@@ -81,8 +92,15 @@ const HostingContractPrintModal = ({ open, contractId, setup, locale, dictionary
         contract && !pdfError ? (
           <HostingContractPdfDownloadLink {...pdfProps} fileName={fileName}>
             {({ loading }) => (
-              <Button component='span' variant='contained' disabled={loading} startIcon={<i className='tabler-download' />}>
-                {loading ? hostingDictionary.preparingPdf : dictionary.actions.printSavePdf}
+              <Button
+                component='span'
+                variant='contained'
+                disabled={loading}
+                startIcon={<i className='tabler-download' />}
+              >
+                {loading
+                  ? hostingDictionary.preparingPdf
+                  : dictionary.actions.printSavePdf || dictionary.actions.printDocument || 'Print Contract'}
               </Button>
             )}
           </HostingContractPdfDownloadLink>

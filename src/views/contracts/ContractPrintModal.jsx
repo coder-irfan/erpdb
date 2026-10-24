@@ -112,7 +112,9 @@ const ContractPrintModal = ({ open, contractId, setup, locale, dictionary, techn
                 disabled={loading}
                 startIcon={<i className='tabler-download' />}
               >
-                {loading ? dictionary.common.loading : dictionary.actions.printSavePdf || dictionary.actions.printDocument}
+                {loading
+                  ? dictionary.common.loading
+                  : dictionary.actions.printSavePdf || dictionary.actions.printDocument || 'Print Contract'}
               </Button>
             )}
           </CrmContractPdfDownloadLink>
