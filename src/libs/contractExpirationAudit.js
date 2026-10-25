@@ -270,7 +270,6 @@ export const runContractExpirationAuditCore = async ({ locale = 'en', initiatedB
         result.renewalReviews += 1
       }
 
-      continue
     }
 
     const reminder = ranges.find(range => contract.end_date >= range.start && contract.end_date < range.end)

@@ -40,6 +40,18 @@ const CATEGORY_ICONS = {
   SYSTEM: 'tabler-settings-exclamation'
 }
 
+const CATEGORY_ICON_COLORS = {
+  CONTRACT: 'text-warning',
+  CRM: 'text-primary',
+  HRM: 'text-info',
+  TASK: 'text-primary',
+  PROJECT: 'text-secondary',
+  FINANCE: 'text-success',
+  PAYROLL: 'text-success',
+  INVENTORY: 'text-warning',
+  SYSTEM: 'text-info'
+}
+
 const ScrollWrapper = ({ children }) => (
   <div
     className='bs-full overflow-x-hidden overflow-y-auto'
@@ -201,22 +213,23 @@ const NotificationDropdown = ({ dictionary: providedDictionary }) => {
                     ) : (
                       notifications.map((notification, index) => {
                         const icon = CATEGORY_ICONS[notification.category] || 'tabler-bell'
+                        const iconColor = CATEGORY_ICON_COLORS[notification.category] || 'text-primary'
 
                         return (
                           <button
                             type='button'
                             key={notification.id}
                             className={classnames(
-                              'flex w-full cursor-pointer gap-3 border-b border-divider pli-4 plb-3 text-start transition-colors duration-200 ease-out hover:bg-actionHover',
+                              'flex w-full cursor-pointer gap-3 border-b border-divider bg-transparent pli-4 plb-3 text-start',
                               {
                                 'border-b-0': index === notifications.length - 1
                               }
                             )}
                             onClick={() => openNotification(notification)}
                           >
-                            <CustomAvatar className='bg-actionHover text-textPrimary' skin='light-static'>
-                              <i className={icon} />
-                            </CustomAvatar>
+                            <span className='flex size-10 shrink-0 items-center justify-center' aria-hidden='true'>
+                              <i className={classnames(icon, iconColor)} />
+                            </span>
                             <span className='min-is-0 flex-auto'>
                               <span className='flex items-start gap-2'>
                                 <Typography

@@ -35,7 +35,7 @@ const NotificationsCenterView = ({ dictionary }) => {
   const { lang: locale = 'en' } = useParams()
   const router = useRouter()
   const { notifications, markRead, markAllRead, dismiss, dismissAll } = useNotifications()
-  const orderedNotifications = useMemo(() => [...notifications].sort((left, right) => Number(right.unread) - Number(left.unread) || new Date(right.timestamp) - new Date(left.timestamp)), [notifications])
+  const orderedNotifications = useMemo(() => [...notifications].sort((left, right) => new Date(right.timestamp) - new Date(left.timestamp)), [notifications])
 
   const openNotification = async notification => {
     await markRead(notification.id)

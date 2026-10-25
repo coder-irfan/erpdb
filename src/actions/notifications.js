@@ -4,7 +4,6 @@ import { authorizeAction } from '@/libs/actionAuthorization'
 import { prisma } from '@/libs/prisma'
 
 const AUDIT_READ_PERMISSIONS = ['audit:read']
-const PRIORITY_ORDER = { CRITICAL: 4, URGENT: 3, WARNING: 2, INFO: 1 }
 const LOCALIZED_NOTIFICATION_LANGUAGES = new Set(['fa', 'ps'])
 
 const categoryForModule = module => {
@@ -167,11 +166,7 @@ export const getNotificationFeed = async ({ limit = 30, locale = 'en' } = {}) =>
     const serialized = notifications
       .map(notification => serializeNotification(notification, locale, authorization.session.user.id))
       .filter(notification => !notification.suppressionScope || !suppressedScopes.has(notification.suppressionScope))
-      .sort(
-        (left, right) =>
-          (PRIORITY_ORDER[right.priority] || 0) - (PRIORITY_ORDER[left.priority] || 0) ||
-          new Date(right.timestamp) - new Date(left.timestamp)
-      )
+      .sort((left, right) => new Date(right.timestamp) - new Date(left.timestamp))
 
     return {
       success: true,
