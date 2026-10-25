@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 import { useParams } from 'next/navigation'
 
@@ -19,23 +19,19 @@ import { getLocalizedUrl } from '@/utils/i18n'
 const PRIORITY = {
   CRITICAL: {
     icon: 'tabler-alert-octagon',
-    iconClassName: 'border-error/35 bg-errorLight text-error',
-    cardClassName: 'border-error/45 border-s-4 bg-errorLight'
+    iconClassName: 'text-error'
   },
   URGENT: {
     icon: 'tabler-alert-triangle',
-    iconClassName: 'border-error/35 bg-errorLight text-error',
-    cardClassName: 'border-error/45 border-s-4 bg-errorLight'
+    iconClassName: 'text-error'
   },
   WARNING: {
     icon: 'tabler-alert-circle',
-    iconClassName: 'border-warning/35 bg-warningLight text-warning',
-    cardClassName: 'border-warning/45 border-s-4 bg-warningLight'
+    iconClassName: 'text-warning'
   },
   INFO: {
     icon: 'tabler-info-circle',
-    iconClassName: 'border-info/35 bg-infoLight text-info',
-    cardClassName: 'border-info/45 border-s-4 bg-infoLight'
+    iconClassName: 'text-info'
   }
 }
 
@@ -61,11 +57,11 @@ export const RoleNotificationCard = ({ notification, locale, onAction, onDismiss
   return (
     <article
       dir={RTL_LOCALES.has(locale) ? 'rtl' : 'ltr'}
-      className={`pointer-events-auto overflow-hidden rounded-xl border shadow-sm ${appearance.cardClassName}`}
+      className='pointer-events-auto overflow-hidden rounded-xl'
     >
       <div className='flex items-start gap-3 p-3'>
         <span
-          className={`mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border ${appearance.iconClassName}`}
+          className={`mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg ${appearance.iconClassName}`}
           aria-hidden='true'
         >
           <i className={`${CATEGORY_ICONS[notification.category] || 'tabler-bell'} text-base`} />
@@ -74,7 +70,7 @@ export const RoleNotificationCard = ({ notification, locale, onAction, onDismiss
           <div className='flex items-start gap-2'>
             <h3 className='min-is-0 flex-auto truncate text-sm font-bold leading-5 text-textPrimary'>{notification.title}</h3>
             <span
-              className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide ${appearance.iconClassName}`}
+              className={`inline-flex shrink-0 items-center gap-1 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide ${appearance.iconClassName}`}
             >
               <i className={`${appearance.icon} text-xs`} aria-hidden='true' />
               {labels.priorities[notification.priority] || notification.priority}
@@ -134,6 +130,8 @@ const RoleNotificationStack = () => {
   const router = useRouter()
   const { notifications, dismiss, markRead, markAllRead, suppress } = useNotifications()
   const labels = getClientDictionary(locale).notifications.card
+  const [isToastVisible, setIsToastVisible] = useState(false)
+  const [isDismissing, setIsDismissing] = useState(false)
 
   const queued = useMemo(
     () =>
@@ -146,9 +144,18 @@ const RoleNotificationStack = () => {
   )
 
   const visible = queued[0]
+  const visibleId = visible?.id
   const hiddenCount = Math.max(0, queued.length - 1)
 
-  if (!visible) return null
+  useEffect(() => {
+    if (!visibleId) return undefined
+
+    setIsDismissing(false)
+    setIsToastVisible(false)
+    const frame = window.requestAnimationFrame(() => setIsToastVisible(true))
+
+    return () => window.cancelAnimationFrame(frame)
+  }, [visibleId])
 
   const act = async notification => {
     await markRead(notification.id)
@@ -160,16 +167,28 @@ const RoleNotificationStack = () => {
     router.push(getLocalizedUrl('/notifications', locale))
   }
 
-  const dismissQueuedNotifications = async () => {
-    await Promise.all(queued.map(notification => dismiss(notification.id)))
+  const dismissWithAnimation = async notificationsToDismiss => {
+    if (isDismissing) return
+
+    setIsDismissing(true)
+    setIsToastVisible(false)
+    window.setTimeout(() => {
+      void Promise.all(notificationsToDismiss.map(notification => dismiss(notification.id)))
+    }, 200)
   }
+
+  if (!visible) return null
 
   return (
     <aside
       className='pointer-events-none fixed bottom-4 end-4 z-[1300] w-[min(380px,calc(100vw-2rem))] sm:bottom-6 sm:end-6'
       aria-label={labels.regionLabel}
     >
-      <div className='pointer-events-auto overflow-hidden rounded-2xl border border-divider bg-backgroundPaper shadow-xl'>
+      <div
+        className={`pointer-events-auto overflow-hidden rounded-2xl border border-divider bg-actionHover shadow-2xl transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none ${
+          isToastVisible ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'
+        }`}
+      >
         <div className='flex h-11 items-center gap-2 border-b border-divider px-2'>
           <Button
             size='small'
@@ -193,7 +212,7 @@ const RoleNotificationStack = () => {
             variant='text'
             disableFocusRipple
             disableRipple
-            onClick={dismissQueuedNotifications}
+            onClick={() => dismissWithAnimation(queued)}
             sx={stableHeaderButtonSx}
           >
             {labels.dismissAll}
@@ -204,7 +223,7 @@ const RoleNotificationStack = () => {
             notification={visible}
             locale={locale}
             onAction={act}
-            onDismiss={dismiss}
+            onDismiss={() => dismissWithAnimation([visible])}
             onSuppress={suppress}
           />
         </div>

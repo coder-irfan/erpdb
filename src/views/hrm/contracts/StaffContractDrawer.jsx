@@ -147,7 +147,7 @@ const StaffContractDrawer = ({ open, contract, options, locale, dictionary, onCl
               value={contract.contract_number}
             />
           )}
-          <div className='grid grid-cols-1 md:grid-cols-2 gap-5'>
+          <div className='form-field-full grid grid-cols-12 gap-5 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             <Controller
               name='staff_id'
               control={control}
