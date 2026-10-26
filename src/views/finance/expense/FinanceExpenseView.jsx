@@ -23,6 +23,7 @@ import {
   rejectFinanceExpense
 } from '@/actions/financeExpense'
 import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
+import CustomDatePicker from '@/components/inputs/CustomDatePicker'
 import TableFiltersPopover from '@/components/table/TableFiltersPopover'
 
 import FinanceExpenseDetailModal from './FinanceExpenseDetailModal'
@@ -109,24 +110,33 @@ const FinanceExpenseView = ({
   const loadData = useCallback(async () => {
     setLoading(true)
 
-    const result = await getFinanceExpenses({
-      page: page + 1,
-      limit: rowsPerPage,
-      search,
-      typeId,
-      projectId,
-      staffId,
-      approvalStatus,
-      startDate,
-      endDate,
-      locale
-    })
+    try {
+      // Server actions are POST requests. Do not leave the table indefinitely
+      // loading when the browser loses its connection before one can complete.
+      if (!navigator.onLine) throw new Error('OFFLINE')
 
-    if (!mountedRef.current) return
+      const result = await getFinanceExpenses({
+        page: page + 1,
+        limit: rowsPerPage,
+        search,
+        typeId,
+        projectId,
+        staffId,
+        approvalStatus,
+        startDate,
+        endDate,
+        locale
+      })
 
-    if (result.success) setData(result.data)
-    else toast.error(result.error || dictionary.messages.loadFailed)
-    setLoading(false)
+      if (!mountedRef.current) return
+
+      if (result.success) setData(result.data)
+      else toast.error(result.error || dictionary.messages.loadFailed)
+    } catch {
+      if (mountedRef.current) toast.error(dictionary.messages.loadFailed)
+    } finally {
+      if (mountedRef.current) setLoading(false)
+    }
   }, [
     approvalStatus,
     dictionary.messages.loadFailed,
@@ -142,24 +152,29 @@ const FinanceExpenseView = ({
   ])
 
   const loadOptions = useCallback(async () => {
-    const [result, categoryResponse] = await Promise.all([
-      getFinanceExpenseFormOptions({ locale }),
-      fetch('/api/options/expense-categories', { cache: 'no-store' }).catch(() => null)
-    ])
-
-    if (!result.success) {
-      if (mountedRef.current) toast.error(result.error || dictionary.messages.optionsLoadFailed)
-
-      return
-    }
-
-    if (!categoryResponse) {
-      if (mountedRef.current) setOptions(result.data)
-
-      return
-    }
-
     try {
+      // The options action also travels over the network. It will be retried
+      // by the online listener, so avoid a misleading form-specific error
+      // while there is no connection at all.
+      if (!navigator.onLine) return
+
+      const [result, categoryResponse] = await Promise.all([
+        getFinanceExpenseFormOptions({ locale }),
+        fetch('/api/options/expense-categories', { cache: 'no-store' }).catch(() => null)
+      ])
+
+      if (!result.success) {
+        if (mountedRef.current) toast.error(result.error || dictionary.messages.optionsLoadFailed)
+
+        return
+      }
+
+      if (!categoryResponse) {
+        if (mountedRef.current) setOptions(result.data)
+
+        return
+      }
+
       const categoryResult = await categoryResponse.json()
 
       if (!mountedRef.current) return
@@ -170,13 +185,25 @@ const FinanceExpenseView = ({
           categoryResponse.ok && categoryResult.success ? categoryResult.data.options : result.data.expenseTypes
       })
     } catch {
-      if (mountedRef.current) setOptions(result.data)
+      if (mountedRef.current && navigator.onLine) toast.error(dictionary.messages.optionsLoadFailed)
     }
   }, [dictionary.messages.optionsLoadFailed, locale])
 
   useEffect(() => {
     loadData()
   }, [loadData])
+
+  useEffect(() => {
+    const retryWhenOnline = () => {
+      void loadData()
+      void loadOptions()
+    }
+
+    window.addEventListener('online', retryWhenOnline)
+
+    return () => window.removeEventListener('online', retryWhenOnline)
+  }, [loadData, loadOptions])
+
   useEffect(() => {
     loadOptions()
   }, [loadOptions])
@@ -349,26 +376,24 @@ const FinanceExpenseView = ({
                 ))}
               </CustomTextField>
               <div className='grid grid-cols-1 gap-2.5 lg:grid-cols-2'>
-                <CustomTextField
-                  type='date'
+                <CustomDatePicker
                   label={dictionary.filters.startDate}
                   value={startDate}
-                  onChange={event => {
-                    setStartDate(event.target.value)
+                  onChange={value => {
+                    setStartDate(value || '')
                     setPage(0)
                   }}
-                  slotProps={{ inputLabel: { shrink: true } }}
+                  locale={locale}
                   className='is-full'
                 />
-                <CustomTextField
-                  type='date'
+                <CustomDatePicker
                   label={dictionary.filters.endDate}
                   value={endDate}
-                  onChange={event => {
-                    setEndDate(event.target.value)
+                  onChange={value => {
+                    setEndDate(value || '')
                     setPage(0)
                   }}
-                  slotProps={{ inputLabel: { shrink: true } }}
+                  locale={locale}
                   className='is-full'
                 />
               </div>

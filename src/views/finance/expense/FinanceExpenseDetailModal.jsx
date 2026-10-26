@@ -209,10 +209,10 @@ const FinanceExpenseDetailModal = ({
                     size='small'
                     color='warning'
                     variant='tonal'
+                    startIcon={<i className='tabler-cash-refund' />}
                     onClick={() => onRefund(expense)}
                   >
-                    <span className='hidden sm:inline'>{dictionary.actions.refund}</span>
-                    <i className='tabler-cash-refund sm:hidden' />
+                    {dictionary.actions.refund}
                   </Button>
                 )}
               </div>

@@ -83,7 +83,7 @@ const DeactivationEnforcer = ({ children }) => {
 
 export const NextAuthProvider = ({ children, ...rest }) => {
   return (
-    <SessionProvider refetchInterval={15} refetchOnWindowFocus {...rest}>
+    <SessionProvider refetchInterval={15} refetchOnWindowFocus refetchWhenOffline={false} {...rest}>
       <DeactivationEnforcer>{children}</DeactivationEnforcer>
     </SessionProvider>
   )

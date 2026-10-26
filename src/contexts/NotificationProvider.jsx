@@ -31,6 +31,9 @@ export const NotificationProvider = ({ children }) => {
       const result = await getNotificationFeed({ locale: lang, limit: 50 })
 
       if (result.success) setNotifications(result.data.notifications)
+    } catch {
+      // A server action is a network request. Polling must not create an
+      // unhandled rejection while the browser is offline.
     } finally {
       setLoading(false)
     }

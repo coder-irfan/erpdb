@@ -11,6 +11,7 @@ import { i18n } from '@/configs/i18n'
 import { getFinanceExpenseDictionary } from '@/data/dictionaries/financeExpense'
 import { STATUS_GROUPS } from '@/data/systemStatuses'
 import { authorizeAction } from '@/libs/actionAuthorization'
+import { getCompanySetupRecord } from '@/libs/companySetup'
 import { cashAccountCode, postBalancedJournal } from '@/libs/generalLedger'
 import { prisma } from '@/libs/prisma'
 import { serializeData } from '@/libs/serialize'
@@ -23,6 +24,7 @@ import {
   roundMoney,
   toFiniteNumber
 } from '@/utils/formatCurrency'
+import { hasAdministrativeRole, hasAnyPermission } from '@/utils/rbac'
 
 const READ_PERMISSIONS = ['finance_expense:read']
 const FORM_PERMISSIONS = ['finance_expense:read', 'finance_expense:create', 'finance_expense:update']
@@ -399,10 +401,39 @@ export const getFinanceExpenseFormOptions = async (payload = {}) => {
         exchangeRate: setup.usd_afn_exchange_rate || '65.0000'
       }
     }
-  } catch {
+  } catch (error) {
+    console.error('Failed to load finance expense form options:', error)
+
     return {
       success: false,
       code: 'EXPENSE_OPTIONS_LOAD_FAILED',
+      error: context.translations.messages.optionsLoadFailed
+    }
+  }
+}
+
+// Refunds only need a payment method. Keep this independent from the larger
+// expense-form options request so an unrelated form option cannot leave the
+// refund payment-method dropdown empty.
+export const getFinanceExpensePaymentMethods = async (payload = {}) => {
+  const context = await getContext(payload, READ_PERMISSIONS)
+
+  if (!context.authorized) return { success: false, code: context.code, error: context.error }
+
+  try {
+    const paymentMethods = await prisma.option.findMany({
+      where: { category: 'PAYMENT_METHOD', is_active: true },
+      select: optionSelect,
+      orderBy: [{ sort_order: 'asc' }, { label: 'asc' }]
+    })
+
+    return { success: true, data: paymentMethods }
+  } catch (error) {
+    console.error('Failed to load finance expense refund payment methods:', error)
+
+    return {
+      success: false,
+      code: 'EXPENSE_PAYMENT_METHODS_LOAD_FAILED',
       error: context.translations.messages.optionsLoadFailed
     }
   }
@@ -599,19 +630,34 @@ const getActiveStaffForUser = userId =>
 const getExpenseApprovalContext = (payload, permissions) => getContext(payload, permissions)
 
 export const approveFinanceExpense = async (id, payload = {}) => {
-  const context = await getExpenseApprovalContext(payload, APPROVE_PERMISSIONS)
+  // Administrators and Finance Directors can approve any expense; other
+  // approvers must have the explicit permission and own the linked project.
+  const context = await getExpenseApprovalContext(payload, [])
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
   const expenseId = normalizeId(id)
 
   try {
+    const roleNames = (context.session.user.roles || []).map(role =>
+      String(typeof role === 'string' ? role : role?.name || '')
+        .trim()
+        .toLowerCase()
+        .replace(/[\s-]+/g, '_')
+    )
+
+    const privileged = hasAdministrativeRole(context.session) || roleNames.includes('finance_director')
+
+    if (!privileged && !hasAnyPermission(context.session, APPROVE_PERMISSIONS)) {
+      return { success: false, code: 'FORBIDDEN', error: context.translations.messages.forbidden }
+    }
+
     const [expense, staff] = await Promise.all([
       prisma.financeexpense.findUnique({
         where: { id: expenseId },
         select: {
           id: true,
           approval_status: true,
-          project: { select: { manager_id: true } }
+          project: { select: { project_manager_id: true } }
         }
       }),
       getActiveStaffForUser(context.session.user.id)
@@ -619,10 +665,7 @@ export const approveFinanceExpense = async (id, payload = {}) => {
 
     if (!expense) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
 
-    const roleNames = context.session.user.roles?.map(role => role.name?.toLowerCase()) || []
-    const privileged = roleNames.some(name => name?.includes('super admin') || name?.includes('finance director'))
-
-    if (expense.project && expense.project.manager_id !== staff?.id && !privileged)
+    if (expense.project && expense.project.project_manager_id !== staff?.id && !privileged)
       return { success: false, code: 'APPROVAL_FORBIDDEN', error: context.translations.messages.approvalForbidden }
 
     if (expense.approval_status !== 'PENDING_APPROVAL') {

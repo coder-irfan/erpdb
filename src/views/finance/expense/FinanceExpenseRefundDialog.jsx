@@ -13,7 +13,7 @@ import Typography from '@mui/material/Typography'
 import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
-import { reverseFinanceExpense } from '@/actions/financeExpense'
+import { getFinanceExpensePaymentMethods, reverseFinanceExpense } from '@/actions/financeExpense'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
 import { toDateInputValue } from '@/utils/contractDuration'
 import { formatCurrency } from '@/utils/formatCurrency'
@@ -22,15 +22,44 @@ const FinanceExpenseRefundDialog = ({ open, expense, paymentMethods = [], locale
   const [reason, setReason] = useState('')
   const [refundDate, setRefundDate] = useState('')
   const [paymentMethodId, setPaymentMethodId] = useState('')
+  const [refundPaymentMethods, setRefundPaymentMethods] = useState(paymentMethods)
   const [submitting, setSubmitting] = useState(false)
+
+  useEffect(() => {
+    if (!open) return undefined
+
+    let active = true
+
+    // Payment methods are shared with Invoice Options. Fetch them directly so
+    // this dropdown remains available even if the broader expense form's
+    // projects, staff, or categories request cannot be completed.
+    const loadPaymentMethods = async () => {
+      try {
+        const result = await getFinanceExpensePaymentMethods({ locale })
+
+        if (active && result.success) setRefundPaymentMethods(result.data)
+      } catch {
+        // Keep the payment methods already supplied by the expense screen.
+      }
+    }
+
+    setRefundPaymentMethods(paymentMethods)
+    void loadPaymentMethods()
+
+    return () => {
+      active = false
+    }
+  }, [locale, open, paymentMethods])
 
   useEffect(() => {
     if (!open) return
 
     setReason('')
     setRefundDate(toDateInputValue(new Date()))
-    setPaymentMethodId(paymentMethods.find(method => method.is_default)?.id || paymentMethods[0]?.id || '')
-  }, [open, paymentMethods])
+    setPaymentMethodId(
+      refundPaymentMethods.find(method => method.is_default)?.id || refundPaymentMethods[0]?.id || ''
+    )
+  }, [open, refundPaymentMethods])
 
   const submit = async () => {
     if (!reason.trim() || !refundDate || !paymentMethodId) return toast.error(dictionary.validation.required)
@@ -125,7 +154,7 @@ const FinanceExpenseRefundDialog = ({ open, expense, paymentMethods = [], locale
               value={paymentMethodId}
               onChange={event => setPaymentMethodId(event.target.value)}
             >
-              {paymentMethods.map(method => (
+              {refundPaymentMethods.map(method => (
                 <MenuItem key={method.id} value={method.id}>
                   {method.label}
                 </MenuItem>
@@ -141,6 +170,7 @@ const FinanceExpenseRefundDialog = ({ open, expense, paymentMethods = [], locale
         <Button
           color='warning'
           variant='contained'
+          startIcon={<i className='tabler-cash-refund' />}
           onClick={submit}
           disabled={submitting || !reason.trim() || !refundDate || !paymentMethodId}
         >
