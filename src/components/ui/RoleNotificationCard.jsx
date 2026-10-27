@@ -185,7 +185,7 @@ const RoleNotificationStack = () => {
       aria-label={labels.regionLabel}
     >
       <div
-        className={`pointer-events-auto overflow-hidden rounded-2xl border border-divider bg-actionHover shadow-2xl transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none ${
+        className={`pointer-events-auto overflow-hidden rounded-2xl border border-divider bg-backgroundPaper shadow-2xl transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none ${
           isToastVisible ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'
         }`}
       >
