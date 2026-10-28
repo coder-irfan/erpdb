@@ -1362,6 +1362,7 @@
       "changeStatus": "Change Status",
       "printSavePdf": "Print / Save PDF",
       "edit": "Edit",
+      "delete": "Delete",
       "create": "Create Contract",
       "saveChanges": "Save Changes",
       "saving": "Saving...",
@@ -1440,6 +1441,10 @@
       "description": "Termination freezes payroll, flags final settlement, archives the staff record, and revokes linked user sessions immediately.",
       "confirm": "Confirm Termination"
     },
+    "delete": {
+      "title": "Delete Draft Contract",
+      "description": "Delete draft contract {name}? This action cannot be undone."
+    },
     "print": {
       "title": "STAFF EMPLOYMENT CONTRACT",
       "taxId": "License / TIN",
@@ -1479,6 +1484,8 @@
     "messages": {
       "created": "Staff contract created successfully.",
       "updated": "Staff contract updated successfully.",
+      "deleted": "Draft contract deleted successfully.",
+      "deleteNotAllowed": "Only draft contracts can be deleted.",
       "statusUpdated": "Contract status updated successfully.",
       "loadFailed": "Staff contracts could not be loaded.",
       "optionsLoadFailed": "Contract form options could not be loaded.",

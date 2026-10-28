@@ -30,6 +30,7 @@ const CONTRACT_FORM_PERMISSIONS = ['hrm_contract:read', 'hrm_contract:create', '
 const CONTRACT_CREATE_PERMISSIONS = ['hrm_contract:create']
 const CONTRACT_UPDATE_PERMISSIONS = ['hrm_contract:update']
 const CONTRACT_STATUS_PERMISSIONS = ['hrm_contract:change_status']
+const CONTRACT_DELETE_PERMISSIONS = ['hrm_contract:delete']
 const DEFAULT_PAGE_SIZE = 10
 const MAX_PAGE_SIZE = 100
 
@@ -1338,6 +1339,71 @@ export const updateStaffContract = async (id, payload = {}) => {
     }
 
     return { success: false, code: 'CONTRACT_UPDATE_FAILED', error: context.translations.messages.operationFailed }
+  }
+}
+
+export const deleteStaffContract = async (id, payload = {}) => {
+  const context = await getActionContext(payload, CONTRACT_DELETE_PERMISSIONS)
+
+  if (!context.authorized) return { success: false, code: context.code, error: context.error }
+
+  const contractId = normalizeId(id)
+
+  if (!contractId) return { success: false, code: 'CONTRACT_NOT_FOUND', error: context.translations.messages.notFound }
+
+  try {
+    const deleted = await prisma.$transaction(async transaction => {
+      const contract = await transaction.hrmstaffcontract.findUnique({
+        where: { id: contractId },
+        select: {
+          id: true,
+          contract_number: true,
+          staff_id: true,
+          status: { select: { value: true } }
+        }
+      })
+
+      if (!contract) return { notFound: true }
+      if (contract.status.value !== 'DRAFT') return { notAllowed: true }
+
+      await transaction.hrmstaffcontract.delete({ where: { id: contractId } })
+
+      await transaction.auditlog.create({
+        data: {
+          user_id: context.session.user.id,
+          action: 'HRM_CONTRACT_DRAFT_DELETED',
+          module: 'HRM',
+          entity_type: 'hrmstaffcontract',
+          entity_id: contract.id,
+          details: {
+            contractId: contract.id,
+            contractNumber: contract.contract_number,
+            staffId: contract.staff_id
+          }
+        }
+      })
+
+      return { contract }
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
+
+    if (deleted.notFound)
+      return { success: false, code: 'CONTRACT_NOT_FOUND', error: context.translations.messages.notFound }
+
+    if (deleted.notAllowed)
+      return {
+        success: false,
+        code: 'CONTRACT_DELETE_NOT_ALLOWED',
+        error: context.translations.messages.deleteNotAllowed
+      }
+
+    revalidateContractPaths(contractId)
+
+    return { success: true, message: context.translations.messages.deleted }
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025')
+      return { success: false, code: 'CONTRACT_NOT_FOUND', error: context.translations.messages.notFound }
+
+    return { success: false, code: 'CONTRACT_DELETE_FAILED', error: context.translations.messages.operationFailed }
   }
 }
 

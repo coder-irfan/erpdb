@@ -36,6 +36,7 @@ const StaffContractsPage = async props => {
       initialError={contractsResult.success ? null : contractsResult.error}
       formOptions={optionsResult.success ? optionsResult.data : EMPTY_OPTIONS}
       canWrite={hasAnyPermission(session, ['hrm:write', 'hrm_contract:write'])}
+      canDelete={hasAnyPermission(session, ['hrm:delete', 'hrm_contract:delete'])}
       locale={lang}
       dictionary={dictionary.hrmContracts}
       contractDictionary={dictionary.contractsMain}

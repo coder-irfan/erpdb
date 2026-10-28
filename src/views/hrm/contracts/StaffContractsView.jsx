@@ -22,8 +22,9 @@ import Typography from '@mui/material/Typography'
 import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
-import { getStaffContractById, getStaffContracts, updateStaffContractStatus } from '@/actions/hrm/contracts'
+import { deleteStaffContract, getStaffContractById, getStaffContracts, updateStaffContractStatus } from '@/actions/hrm/contracts'
 import UserAvatar from '@/components/common/UserAvatar'
+import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
 import DashboardTablePagination from '@/components/table/DashboardTablePagination'
@@ -81,6 +82,7 @@ const StaffContractsView = ({
   initialError,
   formOptions,
   canWrite,
+  canDelete,
   locale,
   dictionary,
   contractDictionary
@@ -107,6 +109,8 @@ const StaffContractsView = ({
   const [renewalContract, setRenewalContract] = useState(null)
   const [viewingContract, setViewingContract] = useState(null)
   const [printingContract, setPrintingContract] = useState(null)
+  const [deleteTarget, setDeleteTarget] = useState(null)
+  const [deleteLoading, setDeleteLoading] = useState(false)
   const [terminationTarget, setTerminationTarget] = useState(null)
   const [terminationDate, setTerminationDate] = useState(new Date().toISOString().slice(0, 10))
   const [terminationReason, setTerminationReason] = useState('')
@@ -344,6 +348,38 @@ const StaffContractsView = ({
     return executeStatusChange(contract, nextStatusId)
   }
 
+  const deleteDraftContract = async () => {
+    if (!deleteTarget) return { success: false }
+
+    setDeleteLoading(true)
+
+    try {
+      const result = await deleteStaffContract(deleteTarget.id, { locale })
+
+      if (!result.success) {
+        toast.error(result.error || dictionary.messages.operationFailed)
+
+        return result
+      }
+
+      if (viewingContract?.id === deleteTarget.id) setViewingContract(null)
+
+      setDeleteTarget(null)
+      await refreshData()
+      toast.success(result.message)
+
+      return result
+    } catch {
+      const error = dictionary.messages.operationFailed
+
+      toast.error(error)
+
+      return { success: false, error }
+    } finally {
+      setDeleteLoading(false)
+    }
+  }
+
   const renderContractActions = contract => (
     <EntityActionsMenu
       locale={locale}
@@ -367,7 +403,14 @@ const StaffContractsView = ({
             icon: 'tabler-user-plus',
             onClick: () => openRehire(contract)
           },
-        canWrite && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => openEdit(contract) }
+        canWrite && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => openEdit(contract) },
+        canDelete &&
+          contract.status.value === 'DRAFT' && {
+            label: dictionary.actions.delete,
+            icon: 'tabler-trash',
+            color: 'error',
+            onClick: () => setDeleteTarget(contract)
+          }
       ]}
       statusOptions={
         canWrite
@@ -698,6 +741,18 @@ const StaffContractsView = ({
         locale={locale}
         dictionary={dictionary}
         onClose={() => setPrintingContract(null)}
+      />
+      <ConfirmationDeleteModal
+        open={Boolean(deleteTarget)}
+        title={dictionary.delete.title}
+        description={dictionary.delete.description}
+        itemName={deleteTarget?.contract_number}
+        confirmText={dictionary.actions.delete}
+        cancelText={dictionary.actions.cancel}
+        locale={locale}
+        loading={deleteLoading}
+        onConfirm={deleteDraftContract}
+        onClose={() => setDeleteTarget(null)}
       />
       <Dialog
         open={Boolean(terminationTarget)}
