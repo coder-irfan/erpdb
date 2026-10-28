@@ -692,7 +692,7 @@ export const getStaffContracts = async (payload = {}) => {
     inThirtyDays.setUTCHours(23, 59, 59, 999)
 
     const currentWhere = {
-      status: { is: { value: 'ACTIVE' } },
+      status: { is: { value: { in: ['DRAFT', 'ACTIVE'] } } },
       start_date: { lte: today },
       OR: [{ end_date: null }, { end_date: { gte: today } }]
     }
@@ -746,7 +746,7 @@ export const getStaffContracts = async (payload = {}) => {
         prisma.hrmstaffcontract.count({ where: expiredWhere }),
         prisma.hrmstaffcontract.count({
           where: {
-            status: { is: { value: 'ACTIVE' } },
+            status: { is: { value: { in: ['DRAFT', 'ACTIVE'] } } },
             start_date: { lte: today },
             end_date: { gte: today, lte: inThirtyDays }
           }
