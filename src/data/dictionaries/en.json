@@ -1495,6 +1495,8 @@
       "statusNotFound": "The selected contract status could not be found.",
       "numberConflict": "A contract-number conflict occurred. Please submit again.",
       "operationFailed": "The operation could not be completed. Please try again.",
+      "contractEditLocked": "Only draft contracts can be edited. Use a status action or create a renewal for new terms.",
+      "renewalStaffLocked": "The staff member is fixed because this is a renewal of an existing contract.",
       "terminatedTermsLocked": "Term and end date are locked after termination.",
       "unauthenticated": "Sign in to access staff contracts.",
       "forbidden": "You do not have permission to access staff contracts."
@@ -1508,6 +1510,7 @@
       "dateInvalid": "Enter a valid date.",
       "endDateBeforeStart": "End date cannot be earlier than start date.",
       "contractOverlap": "This staff member already has a draft or active contract for this period.",
+      "statusChangeRequiresAction": "Use the contract status action to change this status.",
       "contractStartDateNotReached": "This contract cannot be active before its start date.",
       "statusInvalid": "Select a valid contract status.",
       "statusTransitionInvalid": "This contract status change is not allowed."

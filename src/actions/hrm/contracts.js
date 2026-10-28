@@ -15,7 +15,6 @@ import { getContractStatusOptions } from '@/libs/contractStatuses'
 import { getContractTypeOptions } from '@/libs/contractTypes'
 import { prisma } from '@/libs/prisma'
 import { nextSequentialNumber, withSequentialNumberRetry } from '@/libs/sequentialNumbers'
-import { authorizeStatusChange } from '@/libs/statusChangeAuthorization'
 import { getBrandingSettings } from '@/libs/systemSettings'
 import { createStaffContractSchema } from '@/schemas/hrm/contracts'
 import { appendContractClauses } from '@/utils/contractClauses'
@@ -1161,24 +1160,57 @@ export const updateStaffContract = async (id, payload = {}) => {
         status_id: true,
         termination_date: true,
         termination_reason: true,
-        status: { select: { value: true } }
+        status: { select: { value: true } },
+        previous_contract: {
+          select: {
+            id: true,
+            staff_id: true,
+            end_date: true,
+            status: { select: { value: true } }
+          }
+        }
       }
     })
 
     if (!existing) return { success: false, code: 'CONTRACT_NOT_FOUND', error: context.translations.messages.notFound }
 
-    const statusAuthorized = await authorizeStatusChange({
-      session: context.session,
-      currentStatus: existing.status_id,
-      requestedStatus: validation.output.status_id,
-      permission: CONTRACT_STATUS_PERMISSIONS[0],
-      action: 'HRM_CONTRACT_STATUS_CHANGE_DENIED',
-      module: 'HRM',
-      details: { contractId, contractNumber: existing.contract_number }
-    })
+    if (existing.status.value !== 'DRAFT')
+      return {
+        success: false,
+        code: 'CONTRACT_EDIT_LOCKED',
+        error: context.translations.messages.contractEditLocked
+      }
 
-    if (!statusAuthorized) {
-      return { success: false, status: 403, code: 'FORBIDDEN', error: context.translations.messages.forbidden }
+    if (existing.status_id !== validation.output.status_id)
+      return {
+        success: false,
+        code: 'STATUS_CHANGE_REQUIRES_ACTION',
+        error: context.translations.validation.statusChangeRequiresAction
+      }
+
+    if (
+      existing.previous_contract_id &&
+      (!existing.previous_contract ||
+        existing.previous_contract.staff_id !== validation.output.staff_id ||
+        !existing.previous_contract.end_date ||
+        !['ACTIVE', 'EXPIRED'].includes(existing.previous_contract.status.value))
+    ) {
+      return {
+        success: false,
+        code: 'INVALID_RENEWAL_SOURCE',
+        error: context.translations.validation.renewalSourceInvalid
+      }
+    }
+
+    if (
+      existing.previous_contract &&
+      toDate(validation.output.start_date) <= toDate(existing.previous_contract.end_date)
+    ) {
+      return {
+        success: false,
+        code: 'INVALID_RENEWAL_START_DATE',
+        error: context.translations.validation.renewalStartInvalid
+      }
     }
 
     const relations = await getValidatedRelations(validation.output, existing)
@@ -1210,19 +1242,6 @@ export const updateStaffContract = async (id, payload = {}) => {
       base_salary: relations.staff.salary,
       currency: relations.staff.salary_currency,
       exchange_rate: relations.staff.salary_exchange_rate
-    }
-
-    if (
-      existing.status.value === 'TERMINATED' &&
-      (existing.duration_id !== (validation.output.contract_duration || null) ||
-        (existing.end_date ? toDate(existing.end_date).getTime() : null) !==
-          (values.end_date ? toDate(values.end_date).getTime() : null))
-    ) {
-      return {
-        success: false,
-        code: 'TERMINATED_TERMS_LOCKED',
-        error: context.translations.messages.terminatedTermsLocked
-      }
     }
 
     const effects = lifecycleData({

@@ -137,7 +137,15 @@ const ContractFormDrawer = ({
   )
 
   const durations = useMemo(() => configuredDurations || [], [configuredDurations])
+
   const isTerminatedHrmContract = targetCategory === 'HRM' && contract?.status?.value === 'TERMINATED'
+
+  const isLockedHrmContract = targetCategory === 'HRM' && Boolean(contract) && contract.status?.value !== 'DRAFT'
+
+  const isHrmRenewalDraft =
+    targetCategory === 'HRM' && contract?.status?.value === 'DRAFT' && Boolean(contract.previous_contract_id)
+
+  const isHrmStaffLocked = isLockedHrmContract || isHrmRenewalDraft
 
   const selectedStaff = useMemo(
     () =>
@@ -175,6 +183,7 @@ const ContractFormDrawer = ({
           vendor_phone: contract.vendor?.phone || '',
           vendor_address: contract.vendor?.address || '',
           lead_id: contract.lead_id || '',
+          previous_contract_id: contract.previous_contract_id || '',
           staff_id: contract.staff_id || '',
           title: contract.title || '',
           contract_type_id: contract.contract_type_id || '',
@@ -364,6 +373,7 @@ const ContractFormDrawer = ({
       render={({ field }) => (
         <SearchableSelect
           multiple
+          disabled={isSubmitting || isLockedHrmContract}
           error={Boolean(errors.legal_clause_ids)}
           getOptionLabel={clause => clause.label}
           label={dictionary.fields.legalClauses}
@@ -426,10 +436,14 @@ const ContractFormDrawer = ({
                   'staff_id',
                   dictionary.fields.staffMember,
                   (formOptions.staff || []).map(person => ({ ...person, label: person.full_name })),
-                  { className: contract ? 'col-span-12 md:col-span-4' : 'col-span-12 md:col-span-6' }
+                  {
+                    className: contract ? 'col-span-12 md:col-span-4' : 'col-span-12 md:col-span-6',
+                    disabled: isHrmStaffLocked
+                  }
                 )}
                 {selectField('contract_type_id', dictionary.fields.contractType, typeOptions, {
-                  className: contract ? 'col-span-12 md:col-span-4' : 'col-span-12 md:col-span-6'
+                  className: contract ? 'col-span-12 md:col-span-4' : 'col-span-12 md:col-span-6',
+                  disabled: isLockedHrmContract
                 })}
                 {contract && (
                   <CustomTextField
@@ -440,9 +454,14 @@ const ContractFormDrawer = ({
                   />
                 )}
               </div>
-              {isTerminatedHrmContract && (
+              {isLockedHrmContract && (
                 <Alert severity='info' className='col-span-12'>
-                  {dictionary.messages.terminatedTermsLocked}
+                  {dictionary.messages.contractEditLocked}
+                </Alert>
+              )}
+              {isHrmRenewalDraft && (
+                <Alert severity='info' className='col-span-12'>
+                  {dictionary.messages.renewalStaffLocked}
                 </Alert>
               )}
               {selectedStaff && (
@@ -470,6 +489,7 @@ const ContractFormDrawer = ({
               <div className='col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
                 {field('start_date', dictionary.fields.startDate, {
                   type: 'date',
+                  disabled: isLockedHrmContract || isSubmitting,
                   slotProps: { inputLabel: { shrink: true } }
                 })}
                 <DateDurationHelper
@@ -479,13 +499,13 @@ const ContractFormDrawer = ({
                   durationId={durationId}
                   durationOptions={durations}
                   locale={locale}
-                  disabled={isTerminatedHrmContract || isSubmitting}
+                  disabled={isLockedHrmContract || isSubmitting}
                   onDurationChange={value => setValue('contract_duration', value, { shouldDirty: true })}
                   onEndDateChange={value => setValue('end_date', value, { shouldDirty: true, shouldValidate: true })}
                 />
                 {field('end_date', dictionary.fields.endDate, {
                   type: 'date',
-                  disabled: isTerminatedHrmContract || isSubmitting,
+                  disabled: isLockedHrmContract || isSubmitting,
                   slotProps: { inputLabel: { shrink: true } }
                 })}
               </div>
@@ -495,19 +515,24 @@ const ContractFormDrawer = ({
               <div className='col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
                 {field('probation_days', dictionary.fields.probationDays, {
                   type: 'number',
+                  disabled: isLockedHrmContract || isSubmitting,
                   inputProps: { min: 1, step: '1' }
                 })}
                 {field('notice_period_days', dictionary.fields.noticePeriodDays, {
                   type: 'number',
+                  disabled: isLockedHrmContract || isSubmitting,
                   inputProps: { min: 1, step: '1' }
                 })}
                 {field('annual_leave_days', dictionary.fields.annualLeaveDays, {
                   type: 'number',
+                  disabled: isLockedHrmContract || isSubmitting,
                   inputProps: { min: 0, step: '1' }
                 })}
               </div>
               <div className='form-field-full contract-form-field-pair'>
-                {selectField('template_id', dictionary.fields.template, formOptions.templates || [])}
+                {selectField('template_id', dictionary.fields.template, formOptions.templates || [], {
+                  disabled: isLockedHrmContract
+                })}
                 {legalClausesField}
               </div>
             </div>
@@ -737,9 +762,11 @@ const ContractFormDrawer = ({
             <div className='col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
               {field('termination_date', dictionary.fields.terminationDate, {
                 type: 'date',
+                disabled: true,
                 slotProps: { inputLabel: { shrink: true } }
               })}
               {field('termination_reason', dictionary.fields.terminationReason, {
+                disabled: true,
                 inputProps: { maxLength: 2000 }
               })}
             </div>
@@ -749,7 +776,7 @@ const ContractFormDrawer = ({
           <Button variant='tonal' color='secondary' onClick={onClose} disabled={isSubmitting}>
             {dictionary.actions.cancel}
           </Button>
-          <Button type='submit' variant='contained' disabled={isSubmitting}>
+          <Button type='submit' variant='contained' disabled={isSubmitting || isLockedHrmContract}>
             <LoadingButtonContent loading={isSubmitting} loadingLabel={dictionary.actions.saving}>
               {contract ? dictionary.actions.save : dictionary.actions.create}
             </LoadingButtonContent>

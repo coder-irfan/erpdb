@@ -26,8 +26,8 @@ export const canTransitionCustomerContractStatus = (currentStatus, nextStatus) =
 export const STAFF_CONTRACT_STATUS_TRANSITIONS = Object.freeze({
   DRAFT: Object.freeze(['ACTIVE', 'TERMINATED', 'CANCELLED']),
   PENDING: Object.freeze(['DRAFT', 'ACTIVE', 'TERMINATED', 'CANCELLED']),
-  ACTIVE: Object.freeze(['DRAFT', 'EXPIRED', 'TERMINATED']),
-  EXPIRED: Object.freeze(['ACTIVE', 'TERMINATED']),
+  ACTIVE: Object.freeze(['TERMINATED']),
+  EXPIRED: Object.freeze(['TERMINATED']),
   TERMINATED: Object.freeze([]),
   CANCELLED: Object.freeze([])
 })

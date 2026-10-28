@@ -403,7 +403,12 @@ const StaffContractsView = ({
             icon: 'tabler-user-plus',
             onClick: () => openRehire(contract)
           },
-        canWrite && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => openEdit(contract) },
+        canWrite &&
+          contract.status.value === 'DRAFT' && {
+            label: dictionary.actions.edit,
+            icon: 'tabler-edit',
+            onClick: () => openEdit(contract)
+          },
         canDelete &&
           contract.status.value === 'DRAFT' && {
             label: dictionary.actions.delete,
@@ -731,7 +736,7 @@ const StaffContractsView = ({
         locale={locale}
         dictionary={{ ...dictionary, currencyCode }}
         onClose={() => setViewingContract(null)}
-        onEdit={canWrite ? openEdit : undefined}
+        onEdit={canWrite && viewingContract?.status?.value === 'DRAFT' ? openEdit : undefined}
         onViewRelated={openRelatedContract}
       />
       <ContractPrintModal
