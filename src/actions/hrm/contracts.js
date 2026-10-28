@@ -491,13 +491,19 @@ const lifecycleData = ({ status, values, previousStatus = null, translations = n
   }
 }
 
-const assertNoActiveContractOverlap = async (transaction, { contractId = null, staffId, startDate, endDate, translations }) => {
+const assertNoStaffContractOverlap = async (
+  transaction,
+  { contractId = null, excludedContractIds = [], staffId, startDate, endDate, translations }
+) => {
+
+  const excludedIds = [contractId, ...excludedContractIds].filter(Boolean)
+
   const overlappingContract = await transaction.hrmstaffcontract.findFirst({
     where: {
       staff_id: staffId,
-      ...(contractId && { NOT: { id: contractId } }),
-      status: { is: { category: 'CONTRACT_STATUS', value: 'ACTIVE' } },
-      start_date: { lte: endDate },
+      ...(excludedIds.length && { id: { notIn: excludedIds } }),
+      status: { is: { category: 'CONTRACT_STATUS', value: { in: ['DRAFT', 'PENDING', 'ACTIVE'] } } },
+      ...(endDate && { start_date: { lte: endDate } }),
       OR: [{ end_date: null }, { end_date: { gte: startDate } }]
     },
     select: { id: true }
@@ -507,7 +513,7 @@ const assertNoActiveContractOverlap = async (transaction, { contractId = null, s
 
   const error = new Error(translations.validation.contractOverlap)
 
-  error.code = 'ACTIVE_CONTRACT_OVERLAP'
+  error.code = 'STAFF_CONTRACT_OVERLAP'
   throw error
 }
 
@@ -536,23 +542,14 @@ const activateRenewalPredecessor = async (
     throw error
   }
 
-  const overlappingContract = await transaction.hrmstaffcontract.findFirst({
-    where: {
-      staff_id: staffId,
-      id: { notIn: [contractId, previousContract.id].filter(Boolean) },
-      status: { is: { category: 'CONTRACT_STATUS', value: 'ACTIVE' } },
-      start_date: { lte: endDate },
-      OR: [{ end_date: null }, { end_date: { gte: startDate } }]
-    },
-    select: { id: true }
+  await assertNoStaffContractOverlap(transaction, {
+    contractId,
+    excludedContractIds: [previousContract.id],
+    staffId,
+    startDate,
+    endDate,
+    translations
   })
-
-  if (overlappingContract) {
-    const error = new Error(translations.validation.contractOverlap)
-
-    error.code = 'ACTIVE_CONTRACT_OVERLAP'
-    throw error
-  }
 
   return previousContract
 }
@@ -993,53 +990,19 @@ export const createStaffContract = async (payload = {}) => {
 
     const effects = lifecycleData({ status: relations.status.value, values, translations: context.translations })
 
-    // Check before entering the serializable transaction so the expected business
-    // validation reaches the client as a normal action result. The same check is
-    // retained in the transaction below to protect against concurrent requests.
-    if (relations.status.value === 'ACTIVE' && !previousContract) {
-      const overlappingContract = await prisma.hrmstaffcontract.findFirst({
-        where: {
-          staff_id: values.staff_id,
-          status: { is: { category: 'CONTRACT_STATUS', value: 'ACTIVE' } },
-          start_date: { lte: toDate(values.end_date) },
-          OR: [{ end_date: null }, { end_date: { gte: toDate(validation.output.start_date) } }]
-        },
-        select: { id: true }
-      })
-
-      if (overlappingContract) {
-        return {
-          success: false,
-          code: 'ACTIVE_CONTRACT_OVERLAP',
-          error: context.translations.validation.contractOverlap
-        }
-      }
-    }
-
     const contract = await withSequentialNumberRetry(() =>
       prisma.$transaction(
         async transaction => {
           const startDate = toDate(validation.output.start_date)
           const endDate = toDate(values.end_date)
 
-          if (relations.status.value === 'ACTIVE' && !previousContract) {
-            const overlappingContract = await transaction.hrmstaffcontract.findFirst({
-              where: {
-                staff_id: values.staff_id,
-                status: { is: { category: 'CONTRACT_STATUS', value: 'ACTIVE' } },
-                start_date: { lte: endDate },
-                OR: [{ end_date: null }, { end_date: { gte: startDate } }]
-              },
-              select: { id: true }
+          if (['DRAFT', 'PENDING', 'ACTIVE'].includes(relations.status.value))
+            await assertNoStaffContractOverlap(transaction, {
+              staffId: values.staff_id,
+              startDate,
+              endDate,
+              translations: context.translations
             })
-
-            if (overlappingContract) {
-              const error = new Error(context.translations.validation.contractOverlap)
-
-              error.code = 'ACTIVE_CONTRACT_OVERLAP'
-              throw error
-            }
-          }
 
           if (previousContract) {
             const existingRenewal = await transaction.hrmstaffcontract.findFirst({
@@ -1143,7 +1106,7 @@ export const createStaffContract = async (payload = {}) => {
         'INVALID_TERMINATION_DATE',
         'ACTIVE_END_DATE_REQUIRED',
         'CONTRACT_START_DATE_NOT_REACHED',
-        'ACTIVE_CONTRACT_OVERLAP',
+        'STAFF_CONTRACT_OVERLAP',
         'CONTRACT_ALREADY_RENEWED',
         'INVALID_RENEWAL_SOURCE',
         'INVALID_RENEWAL_START_DATE',
@@ -1295,8 +1258,8 @@ export const updateStaffContract = async (id, payload = {}) => {
           translations: context.translations
         })
 
-      if (relations.status.value === 'ACTIVE' && !renewalActivated)
-        await assertNoActiveContractOverlap(transaction, {
+      if (['DRAFT', 'PENDING', 'ACTIVE'].includes(relations.status.value) && !renewalActivated)
+        await assertNoStaffContractOverlap(transaction, {
           contractId,
           staffId: values.staff_id,
           startDate: toDate(validation.output.start_date),
@@ -1367,7 +1330,7 @@ export const updateStaffContract = async (id, payload = {}) => {
         'EXTENSION_REQUIRED',
         'INVALID_RENEWAL_SOURCE',
         'INVALID_RENEWAL_START_DATE',
-        'ACTIVE_CONTRACT_OVERLAP',
+        'STAFF_CONTRACT_OVERLAP',
         'STATUS_NOT_FOUND'
       ].includes(error?.code)
     ) {
@@ -1454,8 +1417,8 @@ export const updateStaffContractStatus = async (id, statusId, payload = {}) => {
           translations: context.translations
         })
 
-      if (status.value === 'ACTIVE' && !renewalActivated)
-        await assertNoActiveContractOverlap(transaction, {
+      if (['DRAFT', 'PENDING', 'ACTIVE'].includes(status.value) && !renewalActivated)
+        await assertNoStaffContractOverlap(transaction, {
           contractId,
           staffId: existing.staff_id,
           startDate: existing.start_date,
@@ -1510,7 +1473,7 @@ export const updateStaffContractStatus = async (id, statusId, payload = {}) => {
         'EXTENSION_REQUIRED',
         'INVALID_RENEWAL_SOURCE',
         'INVALID_RENEWAL_START_DATE',
-        'ACTIVE_CONTRACT_OVERLAP',
+        'STAFF_CONTRACT_OVERLAP',
         'STATUS_NOT_FOUND'
       ].includes(error?.code)
     ) {

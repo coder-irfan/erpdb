@@ -1492,6 +1492,7 @@
       "salaryPositive": "معاش باید له صفر څخه زیات وي.",
       "dateInvalid": "سمه نېټه ولیکئ.",
       "endDateBeforeStart": "د پای نېټه د پیل له نېټې مخکې نه شي کېدای.",
+      "contractOverlap": "دا کارکوونکی د دې مودې لپاره مخکې له مخکې مسوده یا فعال قرارداد لري.",
       "contractStartDateNotReached": "دا قرارداد د پیل له نېټې مخکې نه شي فعالېدای.",
       "statusInvalid": "د قرارداد سم حالت وټاکئ.",
       "statusTransitionInvalid": "د قرارداد د حالت دا بدلون اجازه نه لري."

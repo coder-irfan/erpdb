@@ -1500,6 +1500,7 @@
       "salaryPositive": "Salary must be greater than zero.",
       "dateInvalid": "Enter a valid date.",
       "endDateBeforeStart": "End date cannot be earlier than start date.",
+      "contractOverlap": "This staff member already has a draft or active contract for this period.",
       "contractStartDateNotReached": "This contract cannot be active before its start date.",
       "statusInvalid": "Select a valid contract status.",
       "statusTransitionInvalid": "This contract status change is not allowed."
