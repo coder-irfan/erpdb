@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
+import dynamic from 'next/dynamic'
+
 import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
@@ -12,8 +14,11 @@ import DialogActions from '@mui/material/DialogActions'
 import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
 import MenuItem from '@mui/material/MenuItem'
+import Tab from '@mui/material/Tab'
+import Tabs from '@mui/material/Tabs'
 import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
+
 import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
@@ -36,13 +41,14 @@ import { EMPTY_TABLE_CELL, formatTableCellValue } from '@/libs/tableCell'
 import { canTransitionStaffContractStatus } from '@/data/contracts'
 
 import StaffContractDetailDialog from './StaffContractDetailDialog'
-import ContractPrintModal from './ContractPrintModal'
 import ContractFormDrawer from '@/views/contracts/ContractFormDrawer'
 import StaffContractStatsCards from './StaffContractStatsCards'
 
 import tableStyles from '@core/styles/table.module.css'
 
 const localeMap = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
+
+const ContractPrintModal = dynamic(() => import('./ContractPrintModal'), { ssr: false })
 
 const STATUS_COLORS = {
   ACTIVE: 'success',
@@ -83,7 +89,7 @@ const StaffContractsView = ({
   const [totalCount, setTotalCount] = useState(initialResult.totalCount)
 
   const [summary, setSummary] = useState(
-    initialResult.summary || { active: 0, expiringSoon: 0, draft: 0, totalValue: 0 }
+    initialResult.summary || { current: 0, upcoming: 0, expired: 0, expiringSoon: 0 }
   )
 
   const [page, setPage] = useState(Math.max(0, initialResult.page - 1))
@@ -92,6 +98,7 @@ const StaffContractsView = ({
   const [search, setSearch] = useState('')
   const [statusId, setStatusId] = useState('')
   const [contractTypeId, setContractTypeId] = useState('')
+  const [period, setPeriod] = useState('current')
   const [loading, setLoading] = useState(false)
   const [busyId, setBusyId] = useState(null)
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -110,6 +117,11 @@ const StaffContractsView = ({
   const activeContractStatusId = useMemo(
     () => formOptions.statuses.find(status => status.value === 'ACTIVE')?.id || '',
     [formOptions.statuses]
+  )
+
+  const draftContractStatusId = useMemo(
+    () => formOptions.statuses.find(status => status.value === 'DRAFT')?.id || activeContractStatusId,
+    [activeContractStatusId, formOptions.statuses]
   )
 
   const drawerFormOptions = useMemo(() => {
@@ -141,12 +153,12 @@ const StaffContractsView = ({
       legal_clause_ids: sourceContract.legal_clause_ids || [],
       start_date: renewalStartDate.toISOString().slice(0, 10),
       end_date: '',
-      status_id: activeContractStatusId,
+      status_id: renewalContract ? draftContractStatusId : activeContractStatusId,
       probation_days: sourceContract.probation_days,
       notice_period_days: sourceContract.notice_period_days,
       annual_leave_days: sourceContract.annual_leave_days
     }
-  }, [activeContractStatusId, rehireContract, renewalContract])
+  }, [activeContractStatusId, draftContractStatusId, rehireContract, renewalContract])
 
   const renderContractPeriod = contract => (
     <Tooltip title={getPeriodTooltip(contract, dictionary.table)} arrow placement='top'>
@@ -193,6 +205,7 @@ const StaffContractsView = ({
         search,
         statusId,
         contractTypeId,
+        period,
         locale
       })
 
@@ -210,7 +223,7 @@ const StaffContractsView = ({
     } finally {
       setLoading(false)
     }
-  }, [contractTypeId, dictionary.messages.loadFailed, locale, page, rowsPerPage, search, statusId])
+  }, [contractTypeId, dictionary.messages.loadFailed, locale, page, period, rowsPerPage, search, statusId])
 
   useEffect(() => {
     refreshData()
@@ -373,15 +386,34 @@ const StaffContractsView = ({
     />
   )
 
+  const tableEmptyState =
+    period === 'upcoming'
+      ? { title: dictionary.table.emptyUpcomingTitle, description: dictionary.table.emptyUpcomingDescription }
+      : period === 'expired'
+        ? { title: dictionary.table.emptyExpiredTitle, description: dictionary.table.emptyExpiredDescription }
+        : { title: dictionary.table.emptyTitle, description: dictionary.table.emptyDescription }
+
   return (
     <div className='flex flex-col md:gap-4 gap-2'>
       <StaffContractStatsCards
         summary={summary}
-        locale={locale}
-        currency={currencyCode}
         dictionary={dictionary.stats}
       />
       <Card className='border border-divider/70 shadow-sm'>
+        <Tabs
+          value={period}
+          onChange={(_, nextPeriod) => {
+            setPeriod(nextPeriod)
+            setPage(0)
+          }}
+          variant='scrollable'
+          scrollButtons='auto'
+          className='border-be border-divider'
+        >
+          <Tab value='current' label={dictionary.tabs.current} />
+          <Tab value='upcoming' label={dictionary.tabs.upcoming} />
+          <Tab value='expired' label={dictionary.tabs.expired} />
+        </Tabs>
         <CardContent className='flex flex-wrap items-center justify-between gap-4'>
           <CustomTextField
             className='is-full sm:max-is-[320px]'
@@ -529,10 +561,10 @@ const StaffContractsView = ({
           ]}
           emptyState={{
             icon: 'tabler-file-certificate',
-            title: dictionary.table.emptyTitle,
-            description: dictionary.table.emptyDescription,
-            actionLabel: canWrite ? dictionary.actions.addFirst : undefined,
-            onAction: canWrite ? openCreate : undefined
+            title: tableEmptyState.title,
+            description: tableEmptyState.description,
+            actionLabel: canWrite && period === 'current' ? dictionary.actions.addFirst : undefined,
+            onAction: canWrite && period === 'current' ? openCreate : undefined
           }}
           onPrimaryClick={contract => setViewingContract(contract)}
         >
@@ -556,10 +588,10 @@ const StaffContractsView = ({
                   <TableEmptyStateRow
                     colSpan={7}
                     icon='tabler-file-certificate'
-                    title={dictionary.table.emptyTitle}
-                    description={dictionary.table.emptyDescription}
-                    actionLabel={canWrite ? dictionary.actions.addFirst : undefined}
-                    onAction={canWrite ? openCreate : undefined}
+                      title={tableEmptyState.title}
+                      description={tableEmptyState.description}
+                      actionLabel={canWrite && period === 'current' ? dictionary.actions.addFirst : undefined}
+                      onAction={canWrite && period === 'current' ? openCreate : undefined}
                   />
                 ) : (
                   contracts.map(contract => (

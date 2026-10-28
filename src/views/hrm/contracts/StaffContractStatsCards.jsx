@@ -4,27 +4,18 @@ import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Typography from '@mui/material/Typography'
 
-import { useCurrency } from '@/contexts/CurrencyContext'
 import { toFiniteNumber } from '@/utils/formatCurrency'
 
-const StaffContractStatsCards = ({ summary, locale, currency, dictionary }) => {
-  const { formatCurrency } = useCurrency()
-
+const StaffContractStatsCards = ({ summary, dictionary }) => {
   const cards = [
-    { key: 'active', label: dictionary.active, icon: 'tabler-file-check', classes: 'bg-successLighter text-success' },
+    { key: 'current', label: dictionary.current, icon: 'tabler-file-check', classes: 'bg-successLighter text-success' },
+    { key: 'upcoming', label: dictionary.upcoming, icon: 'tabler-calendar-event', classes: 'bg-primaryLighter text-primary' },
+    { key: 'expired', label: dictionary.expired, icon: 'tabler-file-off', classes: 'bg-errorLighter text-error' },
     {
       key: 'expiringSoon',
       label: dictionary.expiringSoon,
       icon: 'tabler-calendar-time',
       classes: 'bg-secondaryLighter text-warning'
-    },
-    { key: 'draft', label: dictionary.draft, icon: 'tabler-file-pencil', classes: 'bg-primaryLighter text-primary' },
-    {
-      key: 'totalValue',
-      label: dictionary.totalValue,
-      icon: 'tabler-cash-banknote',
-      classes: 'bg-infoLighter text-info',
-      money: true
     }
   ]
 
@@ -44,9 +35,7 @@ const StaffContractStatsCards = ({ summary, locale, currency, dictionary }) => {
                 {card.label}
               </Typography>
               <Typography variant='h5' className='mt-1 truncate'>
-                {card.money
-                  ? formatCurrency(summary?.[card.key], locale, currency)
-                  : toFiniteNumber(summary?.[card.key])}
+                {toFiniteNumber(summary?.[card.key])}
               </Typography>
             </div>
             <div className={`flex size-12 shrink-0 items-center justify-center rounded ${card.classes}`}>

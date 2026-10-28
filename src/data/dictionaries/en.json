@@ -1259,7 +1259,15 @@
       "taxId": "License / TIN"
     },
     "export": {
-      "columns": ["Staff Name", "Position", "Status", "Check-In", "Check-Out", "Hours", "Notes"]
+      "columns": [
+        "Staff Name",
+        "Position",
+        "Status",
+        "Check-In",
+        "Check-Out",
+        "Hours",
+        "Notes"
+      ]
     },
     "messages": {
       "leaveLocked": "Attendance linked to an approved leave request must be corrected through the leave request.",
@@ -1300,11 +1308,17 @@
       "contractInformation": "Contract Information",
       "probationAndTerms": "Probation & Terms"
     },
+    "tabs": {
+      "current": "Current",
+      "upcoming": "Upcoming",
+      "expired": "Expired"
+    },
     "stats": {
-      "active": "Active Contracts",
+      "current": "Current Contracts",
+      "upcoming": "Upcoming Contracts",
+      "expired": "Expired Contracts",
       "expiringSoon": "Expiring Soon",
-      "draft": "Draft Contracts",
-      "totalValue": "Total Value"
+      "active": "Active Contracts"
     },
     "fields": {
       "contractNumber": "Contract Number",
@@ -1373,6 +1387,10 @@
       "actions": "Actions",
       "emptyTitle": "No Staff Contracts Found",
       "emptyDescription": "Create the first employment contract from an active policy template.",
+      "emptyUpcomingTitle": "No Upcoming Contracts",
+      "emptyUpcomingDescription": "Future contracts and renewals will appear here.",
+      "emptyExpiredTitle": "No Expired Contracts",
+      "emptyExpiredDescription": "Contracts whose end date has passed will appear here.",
       "rowsPerPage": "Rows per page:",
       "of": "of"
     },
@@ -1813,8 +1831,14 @@
       "status": "Status",
       "actions": "Actions"
     },
-    "type": { "PAID": "Paid", "UNPAID": "Unpaid" },
-    "status": { "active": "Active", "inactive": "Inactive" },
+    "type": {
+      "PAID": "Paid",
+      "UNPAID": "Unpaid"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
     "filters": {
       "search": "Search",
       "searchPlaceholder": "Search name or description",
@@ -5682,7 +5706,12 @@
       "description": "You have unsaved changes. Are you sure you want to discard them?",
       "discard": "Discard",
       "keepEditing": "Keep Editing",
-      "closeLabels": ["Cancel", "Close", "Dismiss", "Back"]
+      "closeLabels": [
+        "Cancel",
+        "Close",
+        "Dismiss",
+        "Back"
+      ]
     },
     "tableFilters": {
       "filters": "Filters",
@@ -5726,7 +5755,15 @@
         "Dalw",
         "Hoot"
       ],
-      "weekdays": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+      "weekdays": [
+        "Sunday",
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday"
+      ]
     }
   },
   "systemPages": {

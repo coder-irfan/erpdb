@@ -681,54 +681,76 @@ export const getStaffContracts = async (payload = {}) => {
   const search = typeof payload.search === 'string' ? payload.search.trim() : ''
   const statusId = normalizeId(payload.statusId)
   const contractTypeId = normalizeId(payload.contractTypeId)
+  const period = ['current', 'upcoming', 'expired'].includes(payload.period) ? payload.period : 'current'
   const searchTokens = search.split(/\s+/).filter(Boolean)
 
-  const where = {
-    ...(search && {
-      OR: [
-        { contract_number: { contains: search } },
-        {
-          staff: {
-            is: {
-              AND: searchTokens.map(token => ({
-                OR: [{ first_name: { contains: token } }, { last_name: { contains: token } }]
-              }))
-            }
-          }
-        }
-      ]
-    }),
-    ...(statusId && { status_id: statusId }),
-    ...(contractTypeId && { contract_type_id: contractTypeId })
-  }
-
   try {
-    const today = new Date()
+    const today = toDate(new Date())
     const inThirtyDays = new Date(today)
 
-    today.setUTCHours(0, 0, 0, 0)
     inThirtyDays.setUTCDate(inThirtyDays.getUTCDate() + 30)
     inThirtyDays.setUTCHours(23, 59, 59, 999)
 
-    const [totalCount, contracts, activeCount, expiringSoonCount, draftCount, compensation] = await prisma.$transaction(
+    const currentWhere = {
+      status: { is: { value: 'ACTIVE' } },
+      start_date: { lte: today },
+      OR: [{ end_date: null }, { end_date: { gte: today } }]
+    }
+
+    const upcomingWhere = { start_date: { gt: today } }
+    const expiredWhere = { end_date: { lt: today } }
+    const periodWhere = { current: currentWhere, upcoming: upcomingWhere, expired: expiredWhere }[period]
+    const filters = [periodWhere]
+
+    if (search) {
+      filters.push({
+        OR: [
+          { contract_number: { contains: search } },
+          {
+            staff: {
+              is: {
+                AND: searchTokens.map(token => ({
+                  OR: [{ first_name: { contains: token } }, { last_name: { contains: token } }]
+                }))
+              }
+            }
+          }
+        ]
+      })
+    }
+
+    if (statusId) filters.push({ status_id: statusId })
+    if (contractTypeId) filters.push({ contract_type_id: contractTypeId })
+
+    const where = { AND: filters }
+
+    const orderBy =
+      period === 'upcoming'
+        ? [{ start_date: 'asc' }, { created_at: 'desc' }]
+        : period === 'expired'
+          ? [{ end_date: 'desc' }, { created_at: 'desc' }]
+          : [{ end_date: 'asc' }, { created_at: 'desc' }]
+
+    const [totalCount, contracts, currentCount, upcomingCount, expiredCount, expiringSoonCount] = await prisma.$transaction(
       [
         prisma.hrmstaffcontract.count({ where }),
         prisma.hrmstaffcontract.findMany({
           where,
           select: contractSelect,
-          orderBy: [{ status: { value: 'asc' } }, { start_date: 'desc' }, { created_at: 'desc' }],
+          orderBy,
           skip: (page - 1) * limit,
           take: limit
         }),
-        prisma.hrmstaffcontract.count({ where: { status: { is: { value: 'ACTIVE' } } } }),
+        prisma.hrmstaffcontract.count({ where: currentWhere }),
+        prisma.hrmstaffcontract.count({ where: upcomingWhere }),
+        prisma.hrmstaffcontract.count({ where: expiredWhere }),
         prisma.hrmstaffcontract.count({
           where: {
             status: { is: { value: 'ACTIVE' } },
+            start_date: { lte: today },
             end_date: { gte: today, lte: inThirtyDays }
           }
-        }),
-        prisma.hrmstaffcontract.count({ where: { status: { is: { value: 'DRAFT' } } } }),
-        prisma.hrmstaffcontract.findMany({ select: { staff: { select: { amount_base: true } } } })
+        })
       ]
     )
 
@@ -740,13 +762,11 @@ export const getStaffContracts = async (payload = {}) => {
         page,
         totalPages: Math.max(1, Math.ceil(totalCount / limit)),
         summary: {
-          active: activeCount,
+          current: currentCount,
+          upcoming: upcomingCount,
+          expired: expiredCount,
           expiringSoon: expiringSoonCount,
-          draft: draftCount,
-          pendingOnboarding: draftCount,
-          totalValue: compensation
-            .reduce((total, contract) => total.plus(contract.staff.amount_base), new Prisma.Decimal(0))
-            .toFixed(2)
+          active: currentCount
         }
       }
     }

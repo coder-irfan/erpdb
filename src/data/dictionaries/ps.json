@@ -1300,11 +1300,17 @@
       "contractInformation": "د قرارداد معلومات",
       "probationAndTerms": "آزمایښتي موده او شرایط"
     },
+    "tabs": {
+      "current": "اوسنی",
+      "upcoming": "راتلونکی",
+      "expired": "پای ته رسېدلی"
+    },
     "stats": {
-      "active": "فعال قراردادونه",
+      "current": "اوسني قراردادونه",
+      "upcoming": "راتلونکي قراردادونه",
+      "expired": "پای ته رسېدلي قراردادونه",
       "expiringSoon": "ژر پای ته رسېږي",
-      "draft": "مسوده قراردادونه",
-      "totalValue": "ټول ارزښت"
+      "active": "فعال قراردادونه"
     },
     "fields": {
       "contractNumber": "د قرارداد شمېره",
@@ -1373,6 +1379,10 @@
       "actions": "کړنې",
       "emptyTitle": "د کارکوونکي قرارداد ونه موندل شو",
       "emptyDescription": "لومړی کاري قرارداد له یوې فعالې پالیسۍ جوړ کړئ.",
+      "emptyUpcomingTitle": "راتلونکی قرارداد نشته",
+      "emptyUpcomingDescription": "راتلونکي قراردادونه او نوي کېدنې به دلته ښکاره شي.",
+      "emptyExpiredTitle": "پای ته رسېدلی قرارداد نشته",
+      "emptyExpiredDescription": "هغه قراردادونه چې د پای نېټه یې تېره شوې وي دلته ښکاره شي.",
       "rowsPerPage": "په پاڼه کې کتارونه:",
       "of": "له"
     },

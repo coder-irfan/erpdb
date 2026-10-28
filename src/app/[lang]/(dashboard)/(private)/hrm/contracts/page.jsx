@@ -11,7 +11,7 @@ const EMPTY_RESULT = {
   totalCount: 0,
   page: 1,
   totalPages: 1,
-  summary: { active: 0, expiringSoon: 0, draft: 0, totalValue: 0 }
+  summary: { current: 0, upcoming: 0, expired: 0, expiringSoon: 0 }
 }
 
 const EMPTY_OPTIONS = {

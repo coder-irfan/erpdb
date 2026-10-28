@@ -279,13 +279,14 @@ const ContractFormDrawer = ({
     )
   }
 
-  const selectField = (name, label, options, { disabled = false } = {}) => (
+  const selectField = (name, label, options, { disabled = false, className } = {}) => (
     <Controller
       name={name}
       control={control}
       render={({ field }) =>
         SEARCHABLE_SELECT_FIELDS.has(name) ? (
           <SearchableSelect
+            className={className}
             disabled={isSubmitting || disabled}
             error={Boolean(errors[name])}
             getOptionDisabled={option => Boolean(option.disabled)}
@@ -304,6 +305,7 @@ const ContractFormDrawer = ({
         ) : (
           <CustomTextField
             {...field}
+            className={className}
             select
             disabled={isSubmitting || disabled}
             value={field.value || ''}
@@ -419,15 +421,19 @@ const ContractFormDrawer = ({
           {targetCategory === 'HRM' && [
             <div key='hrm-contract-information-fields' className='contents'>
               <FormSectionTitle>{dictionary.form.generalSection}</FormSectionTitle>
-              <div className='col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
+              <div className='col-span-12 w-full grid grid-cols-12 gap-4'>
                 {selectField(
                   'staff_id',
                   dictionary.fields.staffMember,
-                  (formOptions.staff || []).map(person => ({ ...person, label: person.full_name }))
+                  (formOptions.staff || []).map(person => ({ ...person, label: person.full_name })),
+                  { className: contract ? 'col-span-12 md:col-span-4' : 'col-span-12 md:col-span-6' }
                 )}
-                {selectField('contract_type_id', dictionary.fields.contractType, typeOptions)}
+                {selectField('contract_type_id', dictionary.fields.contractType, typeOptions, {
+                  className: contract ? 'col-span-12 md:col-span-4' : 'col-span-12 md:col-span-6'
+                })}
                 {contract && (
                   <CustomTextField
+                    className='col-span-12 md:col-span-4'
                     label={dictionary.fields.status}
                     value={contract.status?.label || contract.status?.value || ''}
                     slotProps={{ input: { readOnly: true } }}
