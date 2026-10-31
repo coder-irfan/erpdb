@@ -106,6 +106,7 @@ export async function PUT(request) {
     app_name: payload?.app_name || DEFAULT_COMPANY_SETUP.app_name,
     company_name: payload?.company_name,
     company_logo: payload?.company_logo || '',
+    letterhead_url: payload?.letterhead_url || '',
     company_email: payload?.company_email || '',
     company_phone: payload?.company_phone || '',
     company_address: payload?.company_address || '',
@@ -133,12 +134,13 @@ export async function PUT(request) {
   }
 
   const companyLogo = normalizeLocalPath(validation.output.company_logo, SAFE_IMAGE_PATH)
+  const letterheadUrl = normalizeLocalPath(validation.output.letterhead_url, SAFE_IMAGE_PATH)
   const signatoryStamp = normalizeLocalPath(validation.output.signatory_stamp, SAFE_IMAGE_PATH)
   const lightLogoUrl = normalizeLocalPath(validation.output.lightLogoUrl, SAFE_IMAGE_PATH)
   const darkLogoUrl = normalizeLocalPath(validation.output.darkLogoUrl, SAFE_IMAGE_PATH)
   const faviconUrl = normalizeLocalPath(validation.output.faviconUrl, SAFE_FAVICON_PATH)
 
-  if ([companyLogo, signatoryStamp, lightLogoUrl, darkLogoUrl, faviconUrl].some(value => value === undefined)) {
+  if ([companyLogo, letterheadUrl, signatoryStamp, lightLogoUrl, darkLogoUrl, faviconUrl].some(value => value === undefined)) {
     return jsonError('Select valid locally uploaded image files.', 400, 'INVALID_IMAGE_PATH')
   }
 
@@ -165,6 +167,7 @@ export async function PUT(request) {
           app_name: validation.output.app_name,
           company_name: validation.output.company_name,
           company_logo: companyLogo,
+          letterhead_url: letterheadUrl,
           company_email: nullableText(validation.output.company_email),
           company_phone: nullableText(validation.output.company_phone),
           company_address: nullableText(validation.output.company_address),
@@ -183,6 +186,7 @@ export async function PUT(request) {
           app_name: validation.output.app_name,
           company_name: validation.output.company_name,
           company_logo: companyLogo,
+          letterhead_url: letterheadUrl,
           company_email: nullableText(validation.output.company_email),
           company_phone: nullableText(validation.output.company_phone),
           company_address: nullableText(validation.output.company_address),

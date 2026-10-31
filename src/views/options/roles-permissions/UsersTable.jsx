@@ -379,7 +379,7 @@ const UsersTable = ({
         onClose={closeRoleDialog}
         fullWidth
         maxWidth='xs'
-        PaperProps={{ className: 'form-dialog-paper role-assignment-dialog' }}
+        PaperProps={{ className: 'role-assignment-dialog' }}
       >
         <DialogTitle className='flex items-start justify-between gap-3 pb-2'>
           <div className='flex items-start gap-3'>
@@ -435,7 +435,7 @@ const UsersTable = ({
         onClose={isConfirmingRoleReplacement ? undefined : () => setRoleReplacementConfirmation(null)}
         fullWidth
         maxWidth='xs'
-        PaperProps={{ className: 'form-dialog-paper role-replacement-dialog' }}
+        PaperProps={{ className: 'role-replacement-dialog' }}
       >
         <DialogTitle className='flex items-start gap-3 pb-2'>
           <span className='flex size-10 shrink-0 items-center justify-center rounded-lg bg-warningLighter text-warning'>

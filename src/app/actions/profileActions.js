@@ -45,7 +45,7 @@ const selectProfile = {
   created_by: { select: { id: true, name: true, email: true } },
   profile_security: { select: { mfa_enabled: true, recovery_code_hashes: true, email_notifications: true, in_app_notifications: true, approval_notifications: true, support_notifications: true } },
   active_sessions: { where: { revoked_at: null }, select: { id: true, issued_at: true, last_active_at: true, ip_address: true, user_agent: true }, orderBy: { last_active_at: 'desc' } },
-  staff: { select: { id: true, first_name: true, last_name: true, father_name: true, phone: true, email: true, address: true, educations: true, tazkira_no: true, position: true, join_date: true, contract_period: true, status: true } },
+  staff: { select: { id: true, first_name: true, last_name: true, father_name: true, phone: true, email: true, profile_image: true, address: true, educations: true, tazkira_no: true, position: true, join_date: true, contract_period: true, status: true } },
   audit_logs: { select: { id: true, action: true, module: true, details: true, created_at: true }, orderBy: { created_at: 'desc' }, take: 5 }
 }
 
@@ -66,10 +66,10 @@ const normalize = (user, session) => {
 
   return {
     id: user.id, name: user.name, email: user.email, emailVerifiedAt: user.emailVerified?.toISOString() || null,
-    pendingEmail: user.pending_email, image: user.image, status: user.account_status, locale: user.locale,
+    pendingEmail: user.pending_email, image: user.staff?.profile_image || user.image || null, status: user.account_status, locale: user.locale,
     roles: user.roles.map(role => ({ id: role.id, name: role.name, displayName: role.display_name })),
     createdBy: user.created_by ? { id: user.created_by.id, name: user.created_by.name, email: user.created_by.email } : null,
-    staff: user.staff ? { id: user.staff.id, name: `${user.staff.first_name} ${user.staff.last_name}`.trim(), fatherName: user.staff.father_name, phone: user.staff.phone, email: user.staff.email, address: user.staff.address, educations: user.staff.educations, tazkiraNumber: user.staff.tazkira_no, position: user.staff.position, joinDate: user.staff.join_date?.toISOString() || null, contractPeriod: user.staff.contract_period, status: user.staff.status } : null,
+    staff: user.staff ? { id: user.staff.id, name: `${user.staff.first_name} ${user.staff.last_name}`.trim(), fatherName: user.staff.father_name, phone: user.staff.phone, email: user.staff.email, profileImage: user.staff.profile_image, address: user.staff.address, educations: user.staff.educations, tazkiraNumber: user.staff.tazkira_no, position: user.staff.position, joinDate: user.staff.join_date?.toISOString() || null, contractPeriod: user.staff.contract_period, status: user.staff.status } : null,
     preferences: { emailNotifications: security.email_notifications ?? true, inAppNotifications: security.in_app_notifications ?? true, approvalNotifications: security.approval_notifications ?? true, supportNotifications: security.support_notifications ?? true },
     mfa: { enabled: security.mfa_enabled === true, recoveryCodesRemaining: recoveryCodes.length },
     activeSessions: user.active_sessions.map(item => ({ id: item.id, issuedAt: item.issued_at.toISOString(), lastActiveAt: item.last_active_at.toISOString(), ipAddress: item.ip_address, userAgent: item.user_agent, isCurrent: item.id === currentSessionId })),
@@ -106,7 +106,10 @@ export const updateCurrentUserProfile = async payload => {
   if (!validation.success) return { success: false, code: 'VALIDATION_ERROR', error: validation.issues[0]?.message || context.translations.validation.invalidSubmission }
 
   try {
-    const existing = await prisma.user.findUnique({ where: { id: context.session.user.id }, select: { id: true, name: true, image: true, locale: true } })
+    const existing = await prisma.user.findUnique({
+      where: { id: context.session.user.id },
+      select: { id: true, name: true, image: true, locale: true, staff: { select: { id: true, profile_image: true } } }
+    })
 
     if (!existing) return { success: false, code: 'PROFILE_NOT_FOUND', error: context.translations.messages.profileNotFound }
     if (validation.output.image && validation.output.image !== existing.image && !SAFE_PROFILE_IMAGE.test(validation.output.image)) return { success: false, code: 'INVALID_IMAGE', error: context.translations.validation.imageInvalid }
@@ -115,6 +118,9 @@ export const updateCurrentUserProfile = async payload => {
 
     await prisma.$transaction([
       prisma.user.update({ where: { id: existing.id }, data: after }),
+      ...(existing.staff
+        ? [prisma.hrmstaff.update({ where: { id: existing.staff.id }, data: { profile_image: validation.output.image } })]
+        : []),
       prisma.auditlog.create({ data: { user_id: existing.id, action: 'PROFILE_UPDATED', module: 'AUTH', details: { entityType: 'USER', entityId: existing.id, before: { name: existing.name, image: existing.image, locale: existing.locale }, after } } })
     ])
     const profile = await findProfile(existing.id)

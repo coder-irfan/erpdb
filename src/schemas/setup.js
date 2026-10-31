@@ -53,6 +53,7 @@ export const createCompanySetupSchema = customMessages => {
     app_name: requiredText(messages),
     company_name: requiredText(messages),
     company_logo: optionalText(messages, 2000),
+    letterhead_url: optionalText(messages, 2000),
     company_email: optionalEmail(messages),
     company_phone: optionalText(messages, 100),
     company_address: optionalText(messages, 2000),

@@ -57,7 +57,8 @@ const getInitialForm = (settings, themeSettings = {}) => ({
 
 const getSavedState = (settings, themeSettings = {}) => ({
   form: getInitialForm(settings, themeSettings),
-  companyLogo: settings.company_logo || null,
+  printReportLogo: settings.company_logo || null,
+  documentLetterhead: settings.letterhead_url || null,
   signatoryStamp: settings.signatory_stamp || null,
   lightLogoUrl: settings.lightLogoUrl || null,
   darkLogoUrl: settings.darkLogoUrl || null,
@@ -142,7 +143,8 @@ const SetupView = ({ dictionary, initialSettings, locale, canUpdate }) => {
   const [activeTab, setActiveTab] = useState('general')
   const [savedState, setSavedState] = useState(() => getSavedState(initialSettings, settings))
   const [form, setForm] = useState(() => savedState.form)
-  const [companyLogo, setCompanyLogo] = useState(() => savedState.companyLogo)
+  const [printReportLogo, setPrintReportLogo] = useState(() => savedState.printReportLogo)
+  const [documentLetterhead, setDocumentLetterhead] = useState(() => savedState.documentLetterhead)
   const [signatoryStamp, setSignatoryStamp] = useState(() => savedState.signatoryStamp)
   const [lightLogoUrl, setLightLogoUrl] = useState(() => savedState.lightLogoUrl)
   const [darkLogoUrl, setDarkLogoUrl] = useState(() => savedState.darkLogoUrl)
@@ -152,9 +154,9 @@ const SetupView = ({ dictionary, initialSettings, locale, canUpdate }) => {
 
   const isDirty = useMemo(
     () =>
-      JSON.stringify({ form, companyLogo, signatoryStamp, lightLogoUrl, darkLogoUrl, faviconUrl }) !==
+      JSON.stringify({ form, printReportLogo, documentLetterhead, signatoryStamp, lightLogoUrl, darkLogoUrl, faviconUrl }) !==
       JSON.stringify(savedState),
-    [companyLogo, darkLogoUrl, faviconUrl, form, lightLogoUrl, savedState, signatoryStamp]
+    [darkLogoUrl, documentLetterhead, faviconUrl, form, lightLogoUrl, printReportLogo, savedState, signatoryStamp]
   )
 
   const updateField = event => setForm(current => ({ ...current, [event.target.name]: event.target.value }))
@@ -165,7 +167,8 @@ const SetupView = ({ dictionary, initialSettings, locale, canUpdate }) => {
 
   const resetToSavedState = () => {
     setForm(savedState.form)
-    setCompanyLogo(savedState.companyLogo)
+    setPrintReportLogo(savedState.printReportLogo)
+    setDocumentLetterhead(savedState.documentLetterhead)
     setSignatoryStamp(savedState.signatoryStamp)
     setLightLogoUrl(savedState.lightLogoUrl)
     setDarkLogoUrl(savedState.darkLogoUrl)
@@ -227,7 +230,8 @@ const SetupView = ({ dictionary, initialSettings, locale, canUpdate }) => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...form,
-          company_logo: companyLogo,
+          company_logo: printReportLogo,
+          letterhead_url: documentLetterhead,
           signatory_stamp: signatoryStamp,
           lightLogoUrl,
           darkLogoUrl,
@@ -250,7 +254,8 @@ const SetupView = ({ dictionary, initialSettings, locale, canUpdate }) => {
 
       setSavedState(nextSavedState)
       setForm(nextSavedState.form)
-      setCompanyLogo(nextSavedState.companyLogo)
+      setPrintReportLogo(nextSavedState.printReportLogo)
+      setDocumentLetterhead(nextSavedState.documentLetterhead)
       setSignatoryStamp(nextSavedState.signatoryStamp)
       setLightLogoUrl(nextSavedState.lightLogoUrl)
       setDarkLogoUrl(nextSavedState.darkLogoUrl)
@@ -432,15 +437,25 @@ const SetupView = ({ dictionary, initialSettings, locale, canUpdate }) => {
         {activeTab === 'branding' && (
           <SettingsCard title={dictionary.sections.brandingTitle} description={dictionary.sections.brandingDescription}>
             <div className='flex flex-col gap-6 md:gap-10 lg:gap-12'>
-              <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+              <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
                 <FileUpload
                   compact
-                  value={companyLogo}
-                  onChange={setCompanyLogo}
-                  label={dictionary.companyLogo}
+                  value={printReportLogo}
+                  onChange={setPrintReportLogo}
+                  label={dictionary.printReportLogo}
                   accept={LOGO_ACCEPT}
                   maxSizeMB={2}
                   uploadType='logo'
+                  translations={dictionary.upload}
+                />
+                <FileUpload
+                  compact
+                  value={documentLetterhead}
+                  onChange={setDocumentLetterhead}
+                  label={dictionary.documentLetterhead}
+                  accept={LOGO_ACCEPT}
+                  maxSizeMB={2}
+                  uploadType='image'
                   translations={dictionary.upload}
                 />
                 <FileUpload

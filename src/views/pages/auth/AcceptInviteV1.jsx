@@ -84,14 +84,12 @@ const AcceptInviteV1 = ({ dictionary, locale, token, invitation, invitationError
     }
 
     toast.success(result.message)
-    await new Promise(resolve => setTimeout(resolve, 1200))
     router.replace(getLocalizedUrl('/login', locale))
   }
 
   return (
     <AuthIllustrationWrapper>
       <Card className='flex flex-col overflow-hidden border border-divider/80 shadow-lg sm:is-[500px]'>
-        <div className='h-1 bg-primary' />
         <CardContent className='sm:!p-12'>
           <Link href={getLocalizedUrl('/login', locale)} className='flex justify-center mbe-6'>
             <Logo />
@@ -113,9 +111,6 @@ const AcceptInviteV1 = ({ dictionary, locale, token, invitation, invitationError
           ) : (
             <>
               <div className='mb-7 flex items-start gap-4'>
-                <span className='flex size-11 shrink-0 items-center justify-center rounded-xl bg-primaryLighter text-primary'>
-                  <i className='tabler-shield-check text-2xl' />
-                </span>
                 <div className='flex flex-col gap-1'>
                   <Typography variant='h4'>{dictionary.title}</Typography>
                   <Typography color='text.secondary'>{dictionary.description}</Typography>

@@ -8,6 +8,7 @@ export const DEFAULT_COMPANY_SETUP = {
   app_name: 'ERP System',
   company_name: 'Company',
   company_logo: null,
+  letterhead_url: null,
   company_email: null,
   company_phone: null,
   company_address: null,

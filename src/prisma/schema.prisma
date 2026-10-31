@@ -1052,6 +1052,7 @@ model setup {
   app_name              String      @default("ERP System")
   company_name          String
   company_logo          String?     @db.Text
+  letterhead_url        String?     @db.Text
   currency_code         String      @default("AFN")
   currency_symbol       String      @default("؋")
   date_format           String      @default("YYYY-MM-DD")

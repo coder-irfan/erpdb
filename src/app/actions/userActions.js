@@ -137,6 +137,7 @@ const userDetailsSelect = {
       first_name: true,
       last_name: true,
       email: true,
+      profile_image: true,
       position: true,
       status: true
     }
@@ -148,6 +149,7 @@ const normalizeUser = (user, currentUserId) => ({
   name: user.name,
   email: user.email,
   image: user.image,
+  profile_image: user.staff?.profile_image || user.image || null,
   status: user.account_status,
   roles: user.roles.map(role => ({ id: role.id, name: role.name, displayName: role.display_name })),
   invitedBy: user.created_by
