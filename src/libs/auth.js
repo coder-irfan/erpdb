@@ -31,7 +31,7 @@ const getUserAccess = userId =>
       account_status: true,
       session_version: true,
       last_login_at: true,
-      staff: { select: { status: true } },
+      staff: { select: { status: true, profile_image: true } },
       roles: {
         where: { is_active: true },
         select: {
@@ -300,7 +300,7 @@ export const authOptions = {
       token.id = accessUser.id
       token.name = accessUser.name
       token.email = accessUser.email
-      token.picture = accessUser.image
+      token.picture = accessUser.staff?.profile_image || accessUser.image
       token.locale = accessUser.locale
       token.accountStatus = accessUser.account_status
       token.staffStatus = accessUser.staff?.status ?? null
