@@ -40,7 +40,7 @@ const optionalText = (messages, maxLengthValue = 500) =>
   optional(pipe(string(), trim(), maxLength(maxLengthValue, messages.valueTooLong)), '')
 
 const salaryValue = messages =>
-  pipe(
+  optional(pipe(
     union(
       [
         pipe(number(messages.salaryInvalid), finite(messages.salaryInvalid)),
@@ -56,6 +56,17 @@ const salaryValue = messages =>
       messages.salaryInvalid
     ),
     minValue(0.01, messages.salaryPositive)
+  ), 0)
+
+const optionalEmail = messages =>
+  optional(
+    pipe(
+      string(),
+      trim(),
+      transform(value => value || undefined),
+      optional(pipe(string(), email(messages.emailInvalid), maxLength(191, messages.emailTooLong), toLowerCase()))
+    ),
+    undefined
   )
 
 const joinDateValue = messages =>
@@ -80,14 +91,7 @@ export const createStaffSchema = customMessages => {
     last_name: requiredText(messages, 100),
     father_name: optionalText(messages, 100),
     phone: requiredText(messages, 50),
-    email: pipe(
-      string(messages.required),
-      trim(),
-      nonEmpty(messages.required),
-      email(messages.emailInvalid),
-      maxLength(191, messages.emailTooLong),
-      toLowerCase()
-    ),
+    email: optionalEmail(messages),
     profile_image: optionalText(messages, 500),
     address: optionalText(messages, 2000),
     educations: optionalText(messages, 2000),

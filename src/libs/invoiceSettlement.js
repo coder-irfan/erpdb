@@ -17,7 +17,7 @@ export class InvoiceSettlementError extends Error {
 
 const getSettlementStatus = (paidAmount, invoiceAmount) => deriveSettlementStatus(invoiceAmount, paidAmount)
 
-export const syncInvoiceSettlement = async (transaction, invoiceId) => {
+export const syncInvoiceSettlement = async (transaction, invoiceId, { allowReopen = false } = {}) => {
   if (!invoiceId) return null
 
   const invoice = await transaction.contractinvoice.findUnique({
@@ -137,10 +137,14 @@ export const syncInvoiceSettlement = async (transaction, invoiceId) => {
     })
   }
 
-  // Once money has been recorded, an invoice cannot be reopened to UNPAID by
-  // editing, deleting, or reversing its linked income entry. Corrections need
-  // a dedicated accounting reversal rather than a silent lifecycle rollback.
-  if (['PARTIALLY_PAID', 'PAID'].includes(invoice.status.value) && statusValue === 'UNPAID') {
+  // A paid invoice can only return to UNPAID through an explicit income refund
+  // that posts a reversing journal entry. Ordinary edits and deletes cannot
+  // silently roll back the invoice lifecycle.
+  if (
+    !allowReopen &&
+    ['PARTIALLY_PAID', 'PAID'].includes(invoice.status.value) &&
+    statusValue === 'UNPAID'
+  ) {
     throw new InvoiceSettlementError(
       'INVOICE_STATUS_IMMUTABLE',
       'A partially paid or paid invoice cannot be reopened to unpaid.'

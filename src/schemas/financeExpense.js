@@ -17,8 +17,8 @@ export const createFinanceExpenseSchema = customMessages => {
   }
 
   return object({
-    vendor_payee: pipe(string(messages.required), trim(), nonEmpty(messages.required), maxLength(191, messages.vendorTooLong)),
-    details: optional(pipe(string(), trim(), maxLength(5000, messages.detailsTooLong)), ''),
+    vendor_payee: optional(pipe(string(), trim(), maxLength(191, messages.vendorTooLong)), ''),
+    details: pipe(string(messages.required), trim(), nonEmpty(messages.required), maxLength(5000, messages.detailsTooLong)),
     expense_type_id: pipe(string(messages.required), trim(), nonEmpty(messages.required)),
     project_id: optional(pipe(string(), trim()), ''),
     spent_by_id: optional(pipe(string(), trim()), ''),

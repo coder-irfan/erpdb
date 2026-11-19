@@ -83,7 +83,14 @@ const convertAmount = (amount, currency, lockedRate, displayCurrency, amountBase
   }
 }
 
-const optionName = option => option?.label || option?.value || ''
+const humanize = value =>
+  String(value || '')
+    .replaceAll(/[_-]+/g, ' ')
+    .replaceAll(/([a-z])([A-Z])/g, '$1 $2')
+    .toLowerCase()
+    .replace(/\b\w/g, character => character.toUpperCase())
+
+const optionName = option => option?.label || humanize(option?.value)
 
 const paymentMethodLabel = details => {
   if (typeof details !== 'string' || !details.trim()) return ''
@@ -121,7 +128,7 @@ const multiSeriesChart = series => {
   }
 }
 
-const getIncomeReport = async ({ start, end, displayCurrency, fallbackExchangeRate }) => {
+const getIncomeReport = async ({ start, end, displayCurrency, fallbackExchangeRate, dictionary }) => {
   const [invoices, collections] = await Promise.all([
     prisma.contractinvoice.findMany({
       where: { issued_date: { lte: end } },
@@ -152,8 +159,12 @@ const getIncomeReport = async ({ start, end, displayCurrency, fallbackExchangeRa
       select: {
         id: true,
         name: true,
+        receipt_voucher_number: true,
         status: true,
         is_reversal: true,
+        reversal_reason: true,
+        reversal: { select: { id: true, receipt_voucher_number: true, reversal_reason: true, payment_date: true } },
+        reversal_of: { select: { id: true, receipt_voucher_number: true, payment_date: true } },
         pay_details: true,
         total_amount: true,
         paid_amount: true,
@@ -213,7 +224,10 @@ const getIncomeReport = async ({ start, end, displayCurrency, fallbackExchangeRa
         date: dateKey(invoice.issued_date),
         reference: invoice.invoice_number,
         name: invoice.contract?.title || invoice.client?.company_name || invoice.invoice_number,
-        source: invoice.invoice_type === 'DIRECT' ? 'DIRECT' : 'CONTRACT',
+        source:
+          invoice.invoice_type === 'DIRECT'
+            ? dictionary.sourceLabels?.directInvoice || 'Direct Invoice'
+            : dictionary.sourceLabels?.contractInvoice || 'Contract Invoice',
         source_detail: invoice.client?.company_name || invoice.client?.primary_contact_name || invoice.contract?.contract_number || '',
         amount_local: money(invoice.amount),
         currency: invoice.currency,
@@ -251,7 +265,7 @@ const getIncomeReport = async ({ start, end, displayCurrency, fallbackExchangeRa
       fallbackExchangeRate
     )
 
-    const source = optionName(record.income_type) || 'Uncategorized'
+    const source = optionName(record.income_type) || dictionary.sourceLabels?.uncategorized || 'Uncategorized'
 
     cashCollected += converted.display
     addToMap(collectedMonthly, dateKey(record.payment_date).slice(0, 7), converted.display)
@@ -261,6 +275,7 @@ const getIncomeReport = async ({ start, end, displayCurrency, fallbackExchangeRa
       id: record.id,
       date: dateKey(record.payment_date),
       reference:
+        record.receipt_voucher_number ||
         record.invoice?.invoice_number ||
         record.contract?.contract_number ||
         record.project?.project_code ||
@@ -274,7 +289,9 @@ const getIncomeReport = async ({ start, end, displayCurrency, fallbackExchangeRa
       amount_base: converted.afn,
       amount_display: converted.display,
       payment_method: optionName(record.payment_method) || paymentMethodLabel(record.pay_details),
-      status: record.is_reversal ? 'REVERSED' : 'COLLECTED'
+      status: record.is_reversal || record.reversal ? 'REVERSED' : 'COLLECTED',
+      is_refund: record.is_reversal,
+      refund_reason: record.is_reversal ? record.reversal_reason || '' : record.reversal?.reversal_reason || ''
     }
   })
 
@@ -304,11 +321,8 @@ const getExpenseReport = async ({ start, end, displayCurrency, fallbackExchangeR
   const records = await prisma.financeexpense.findMany({
     where: {
       is_inventory_allocation: false,
-      is_reversal: false,
-      OR: [
-        { approval_status: 'PAID', paid_at: { gte: start, lte: end } },
-        { approval_status: 'APPROVED', approved_at: { gte: start, lte: end } }
-      ]
+      expense_date: { gte: start, lte: end },
+      OR: [{ approval_status: { in: ['PAID', 'APPROVED', 'REVERSED'] } }, { is_reversal: true }]
     },
     select: {
       id: true,
@@ -321,6 +335,9 @@ const getExpenseReport = async ({ start, end, displayCurrency, fallbackExchangeR
       currency: true,
       exchange_rate: true,
       approval_status: true,
+      is_reversal: true,
+      reversal_reason: true,
+      reversal: { select: { id: true, voucher_number: true, reversal_reason: true, expense_date: true } },
       vendor_payee: true,
       expense_type: { select: { label: true, value: true } },
       payment_method: { select: { label: true, value: true } },
@@ -341,6 +358,8 @@ const getExpenseReport = async ({ start, end, displayCurrency, fallbackExchangeR
 
   let cashOutflow = 0
   let committedExpense = 0
+  let cashOutflowSecondary = 0
+  let committedExpenseSecondary = 0
   const paidCategoryTotals = new Map()
   const paidMonthly = new Map()
   const committedMonthly = new Map()
@@ -357,15 +376,22 @@ const getExpenseReport = async ({ start, end, displayCurrency, fallbackExchangeR
       )
 
       const category = optionName(record.expense_type) || 'Uncategorized'
+      const isRefund = record.is_reversal
+      const isReversed = record.is_reversal || Boolean(record.reversal)
       const isPaid = record.approval_status === 'PAID'
-      const reportDate = isPaid ? record.paid_at : record.approved_at
+      const reportDate = record.expense_date
+      const alternateAmount = displayCurrency === 'USD' ? converted.afn : money(toMoneyDecimal(converted.afn).div(converted.historic_rate))
 
-      if (isPaid) {
+      if (isReversed) {
+        // Refunds remain visible in the register, but do not increase cash outflow or commitments.
+      } else if (isPaid) {
         cashOutflow += converted.display
+        cashOutflowSecondary += alternateAmount
         addToMap(paidCategoryTotals, category, converted.display)
         addToMap(paidMonthly, dateKey(reportDate).slice(0, 7), converted.display)
       } else {
         committedExpense += converted.display
+        committedExpenseSecondary += alternateAmount
         addToMap(committedMonthly, dateKey(reportDate).slice(0, 7), converted.display)
       }
 
@@ -382,7 +408,9 @@ const getExpenseReport = async ({ start, end, displayCurrency, fallbackExchangeR
         currency: record.currency,
         exchange_rate: converted.historic_rate,
         payment_method: optionName(record.payment_method),
-        status: record.approval_status
+        status: record.is_reversal || record.reversal ? 'REVERSED' : record.approval_status,
+        is_refund: isRefund,
+        refund_reason: record.reversal_reason || record.reversal?.reversal_reason || ''
       }
     })
     .sort((left, right) => right.date.localeCompare(left.date))
@@ -393,8 +421,10 @@ const getExpenseReport = async ({ start, end, displayCurrency, fallbackExchangeR
     summary: {
       cash_outflow: money(cashOutflow),
       committed_expense: money(committedExpense),
+      cash_outflow_secondary: money(cashOutflowSecondary),
+      committed_expense_secondary: money(committedExpenseSecondary),
       top_expense_category: topCategory,
-      paid_count: records.filter(record => record.approval_status === 'PAID').length,
+      paid_count: records.filter(record => record.approval_status === 'PAID' && !record.reversal).length,
       committed_count: records.filter(record => record.approval_status === 'APPROVED').length
     },
     rows,
@@ -958,7 +988,7 @@ export async function GET(request, context) {
     })
 
     const fallbackExchangeRate = resolveHistoricRate(setup?.usd_afn_exchange_rate, FALLBACK_USD_AFN_RATE)
-    const report = await reportLoaders[tab]({ start, end, displayCurrency, fallbackExchangeRate })
+    const report = await reportLoaders[tab]({ start, end, displayCurrency, fallbackExchangeRate, dictionary })
 
     return Response.json({
       success: true,

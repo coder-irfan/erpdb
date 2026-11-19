@@ -236,9 +236,6 @@ const ContractPolicyTable = ({ initialResult, initialError, canCreate, canUpdate
               <Typography color='text.primary' className='truncate font-medium'>
                 {option.name}
               </Typography>
-              <Typography color='text.secondary' className='line-clamp-2'>
-                {getDescriptionPreview(option.description) || dictionary.common.noDescription}
-              </Typography>
             </div>
           )}
           renderMobileStatus={option => (
@@ -270,7 +267,6 @@ const ContractPolicyTable = ({ initialResult, initialError, canCreate, canUpdate
               <thead>
                 <tr>
                   <th>{dictionary.contractPolicies.table.title}</th>
-                  <th>{dictionary.contractPolicies.table.description}</th>
                   <th>{dictionary.common.status}</th>
                   <th>{dictionary.common.createdDate}</th>
                   <th className='text-end'>{dictionary.common.actions}</th>
@@ -278,10 +274,10 @@ const ContractPolicyTable = ({ initialResult, initialError, canCreate, canUpdate
               </thead>
               <tbody>
                 {loading ? (
-                  <TableSkeletonRows columns={5} />
+                  <TableSkeletonRows columns={4} />
                 ) : options.length === 0 ? (
                   <TableEmptyStateRow
-                    colSpan={5}
+                    colSpan={4}
                     icon='tabler-file-description'
                     title={dictionary.contractPolicies.emptyTitle}
                     description={dictionary.contractPolicies.emptyDescription}
@@ -290,18 +286,11 @@ const ContractPolicyTable = ({ initialResult, initialError, canCreate, canUpdate
                   />
                 ) : (
                   options.map(option => {
-                    const description = getDescriptionPreview(option.description)
-
                     return (
                       <tr key={option.id}>
                         <td>
                           <Typography color='text.primary' className='min-is-[200px] font-medium'>
                             {option.name}
-                          </Typography>
-                        </td>
-                        <td>
-                          <Typography color='text.secondary' className='max-is-[440px] truncate'>
-                            {description || dictionary.common.noDescription}
                           </Typography>
                         </td>
                         <td>

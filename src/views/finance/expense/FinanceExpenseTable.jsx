@@ -1,6 +1,7 @@
 'use client'
 
 import Chip from '@mui/material/Chip'
+import Checkbox from '@mui/material/Checkbox'
 import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 
@@ -11,6 +12,7 @@ import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 import TableSkeletonRows from '@/components/table/TableSkeletonRows'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
 import { useCurrency } from '@/contexts/CurrencyContext'
+import { formatDisplayDate } from '@/utils/afghanDate'
 
 import tableStyles from '@core/styles/table.module.css'
 
@@ -22,7 +24,7 @@ const STATUS_COLORS = {
   APPROVED: 'info',
   PAID: 'success',
   REJECTED: 'error',
-  REVERSED: 'secondary'
+  REVERSED: 'error'
 }
 
 const typeChipProps = option => {
@@ -38,6 +40,11 @@ const typeChipProps = option => {
 
   return { color: 'info' }
 }
+
+const expenseTitle = expense => (expense.is_reversal ? expense.reversal_of?.details || '—' : expense.details || '—')
+
+const quantityAndUnitPrice = (expense, formatCurrency, locale) =>
+  `${expense.quantity} × ${formatCurrency(Math.abs(Number(expense.unit_price || 0)), locale, expense.currency)}`
 
 const FinanceExpenseTable = ({
   data,
@@ -64,7 +71,9 @@ const FinanceExpenseTable = ({
   onReject,
   onPay,
   onRefund,
-  onAdd
+  onAdd,
+  selectedIds,
+  onSelectionChange
 }) => {
   const { formatCurrency } = useCurrency()
 
@@ -107,7 +116,7 @@ const FinanceExpenseTable = ({
         canReverse &&
           expense.approval_status === 'PAID' && {
             label: dictionary.actions.refund,
-            icon: 'tabler-cash-refund',
+            icon: 'tabler-receipt-refund',
             color: 'warning',
             skipConfirmation: true,
             onClick: () => onRefund(expense)
@@ -133,9 +142,12 @@ const FinanceExpenseTable = ({
         renderMobilePrimary={expense => (
           <div className='flex min-is-0 items-center gap-3'>
             <span className='flex size-9 shrink-0 items-center justify-center rounded bg-errorLighter text-error'>
-              <i className='tabler-receipt-tax' />
+              <i className='tabler-file-invoice' />
             </span>
-            <Typography className='min-is-0 truncate font-medium'>{expense.details}</Typography>
+            <div className='min-is-0'>
+              <Typography className='truncate font-medium'>{expenseTitle(expense)}</Typography>
+              <Typography variant='caption' color='text.secondary'>{expense.voucher_number || '—'}</Typography>
+            </div>
           </div>
         )}
         renderMobileStatus={expense => (
@@ -151,7 +163,7 @@ const FinanceExpenseTable = ({
           {
             id: 'quantity',
             label: dictionary.table.quantity,
-            render: expense => `${expense.quantity} × ${formatCurrency(expense.unit_price, locale, expense.currency)}`
+            render: expense => quantityAndUnitPrice(expense, formatCurrency, locale)
           },
           {
             id: 'subtotal',
@@ -165,6 +177,11 @@ const FinanceExpenseTable = ({
                 locale={locale}
               />
             )
+          },
+          {
+            id: 'date',
+            label: dictionary.table.date,
+            render: expense => formatDisplayDate(expense.expense_date, locale)
           }
         ]}
         emptyState={{
@@ -179,20 +196,30 @@ const FinanceExpenseTable = ({
           <table className={tableStyles.table}>
             <thead>
               <tr>
+                <th className='is-12'>
+                  <Checkbox
+                    size='small'
+                    checked={data.expenses.length > 0 && data.expenses.every(item => selectedIds.includes(item.id))}
+                    indeterminate={data.expenses.some(item => selectedIds.includes(item.id)) && !data.expenses.every(item => selectedIds.includes(item.id))}
+                    onChange={event => onSelectionChange(event.target.checked ? data.expenses.map(item => item.id) : [])}
+                    inputProps={{ 'aria-label': 'Select all visible expenses' }}
+                  />
+                </th>
                 <th>{dictionary.table.details}</th>
                 <th>{dictionary.table.type}</th>
                 <th>{dictionary.table.quantity}</th>
                 <th className='text-end'>{dictionary.table.subtotal}</th>
+                <th>{dictionary.table.date}</th>
                 <th>{dictionary.table.status}</th>
                 <th className='text-end'>{dictionary.table.actions}</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                <TableSkeletonRows columns={6} />
+                <TableSkeletonRows columns={8} selectionColumn />
               ) : data.expenses.length === 0 ? (
                 <TableEmptyStateRow
-                  colSpan={6}
+                  colSpan={8}
                   icon='tabler-receipt-off'
                   title={dictionary.empty.title}
                   description={dictionary.empty.description}
@@ -202,22 +229,30 @@ const FinanceExpenseTable = ({
               ) : (
                 data.expenses.map(expense => (
                   <tr key={expense.id}>
+                    <td onClick={event => event.stopPropagation()}>
+                      <Checkbox
+                        size='small'
+                        checked={selectedIds.includes(expense.id)}
+                        onChange={event => onSelectionChange(event.target.checked ? [...selectedIds, expense.id] : selectedIds.filter(id => id !== expense.id))}
+                        inputProps={{ 'aria-label': `Select ${expenseTitle(expense) || expense.voucher_number}` }}
+                      />
+                    </td>
                     <td className='cursor-pointer' onClick={() => onView(expense)}>
                       <div className='flex min-is-[230px] items-center gap-3'>
                         <span className='flex size-9 shrink-0 items-center justify-center rounded bg-errorLighter text-error'>
-                          <i className='tabler-receipt-tax' />
+                          <i className='tabler-file-invoice' />
                         </span>
                         <div className='min-is-0'>
                           <Typography className='max-is-[240px] truncate font-medium'>
-                            {expense.vendor_payee}
+                            {expenseTitle(expense)}
                           </Typography>
-                          <Tooltip title={expense.details}>
+                          <Tooltip title={expense.voucher_number || ''}>
                             <Typography
                               variant='caption'
                               color='text.secondary'
                               className='block max-is-[240px] truncate'
                             >
-                              {expense.details}
+                              {expense.voucher_number || '—'}
                             </Typography>
                           </Tooltip>
                         </div>
@@ -238,7 +273,7 @@ const FinanceExpenseTable = ({
                     </td>
                     <td>
                       <Typography variant='body2' className='min-is-[170px] whitespace-nowrap'>
-                        {expense.quantity} × {formatCurrency(expense.unit_price, locale, expense.currency)}
+                        {quantityAndUnitPrice(expense, formatCurrency, locale)}
                       </Typography>
                     </td>
                     <td className='text-end'>
@@ -251,6 +286,7 @@ const FinanceExpenseTable = ({
                         className='min-is-[150px] items-end'
                       />
                     </td>
+                    <td className='whitespace-nowrap'>{formatDisplayDate(expense.expense_date, locale)}</td>
                     <td>
                       <Chip
                         size='small'

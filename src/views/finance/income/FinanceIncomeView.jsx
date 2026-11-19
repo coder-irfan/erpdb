@@ -6,7 +6,13 @@ import Autocomplete from '@mui/material/Autocomplete'
 import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
+import Dialog from '@mui/material/Dialog'
+import DialogActions from '@mui/material/DialogActions'
+import DialogContent from '@mui/material/DialogContent'
+import DialogTitle from '@mui/material/DialogTitle'
 import MenuItem from '@mui/material/MenuItem'
+import Tab from '@mui/material/Tab'
+import Tabs from '@mui/material/Tabs'
 import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
@@ -17,6 +23,7 @@ import {
   markFinanceIncomePaid
 } from '@/actions/financeIncome'
 import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
+import CustomDatePicker from '@/components/inputs/CustomDatePicker'
 import TableFiltersPopover from '@/components/table/TableFiltersPopover'
 
 import FinanceIncomeDetailModal from './FinanceIncomeDetailModal'
@@ -30,7 +37,16 @@ const EMPTY_DATA = {
   incomes: [],
   totalCount: 0,
   baseCurrency: 'AFN',
-  summary: { totalIncome: 0, totalCollected: 0, pendingReceivables: 0, overdueReceivables: 0 }
+  summary: {
+    totalIncome: 0,
+    totalCollected: 0,
+    pendingReceivables: 0,
+    overdueReceivables: 0,
+    refundTotal: 0,
+    refundCount: 0,
+    refundMonth: 0,
+    refundAverage: 0
+  }
 }
 
 const EMPTY_OPTIONS = {
@@ -57,12 +73,14 @@ const FinanceIncomeView = ({
   canPrint,
   setup
 }) => {
+  const listTabs = dictionary.listTabs || { incomes: 'Income', refunds: 'Refunds' }
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const [clientId, setClientId] = useState('')
   const [projectId, setProjectId] = useState('')
   const [typeId, setTypeId] = useState('')
   const [status, setStatus] = useState('')
+  const [recordKind, setRecordKind] = useState('INCOMES')
   const [startDate, setStartDate] = useState('')
   const [endDate, setEndDate] = useState('')
   const [page, setPage] = useState(0)
@@ -79,6 +97,8 @@ const FinanceIncomeView = ({
   const [busyId, setBusyId] = useState(null)
   const [printTarget, setPrintTarget] = useState(null)
   const [reversalTarget, setReversalTarget] = useState(null)
+  const [markPaidTarget, setMarkPaidTarget] = useState(null)
+  const [markPaidMethodId, setMarkPaidMethodId] = useState('')
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -100,6 +120,7 @@ const FinanceIncomeView = ({
       projectId,
       typeId,
       status,
+      recordKind,
       startDate,
       endDate,
       locale
@@ -116,6 +137,7 @@ const FinanceIncomeView = ({
     page,
     projectId,
     rowsPerPage,
+    recordKind,
     search,
     startDate,
     status,
@@ -152,12 +174,22 @@ const FinanceIncomeView = ({
     setFormOpen(true)
   }
 
-  const markPaid = async income => {
+  const openMarkPaid = income => {
+    setMarkPaidTarget(income)
+    setMarkPaidMethodId(income.payment_method_id || options.paymentMethods.find(item => item.is_default)?.id || options.paymentMethods[0]?.id || '')
+  }
+
+  const markPaid = async () => {
+    if (!markPaidTarget || !markPaidMethodId) return toast.error(dictionary.validation.required)
+
+    const income = markPaidTarget
+
     setBusyId(income.id)
-    const result = await markFinanceIncomePaid(income.id, { locale })
+    const result = await markFinanceIncomePaid(income.id, { locale, payment_method_id: markPaidMethodId })
 
     if (result.success) {
       toast.success(result.message)
+      setMarkPaidTarget(null)
       await refresh()
     } else toast.error(result.error || dictionary.messages.operationFailed)
 
@@ -203,8 +235,23 @@ const FinanceIncomeView = ({
         locale={locale}
         currency={data.baseCurrency}
         dictionary={dictionary}
+        mode={recordKind}
       />
       <Card className='border border-divider/70 shadow-sm'>
+        <Tabs
+          value={recordKind}
+          variant='scrollable'
+          scrollButtons='auto'
+          className='border-be border-divider px-3'
+          onChange={(_, value) => {
+            setRecordKind(value)
+            setStatus('')
+            setPage(0)
+          }}
+        >
+          <Tab value='INCOMES' icon={<i className='tabler-receipt-2' />} iconPosition='start' label={listTabs.incomes} />
+          <Tab value='REFUNDS' icon={<i className='tabler-receipt-refund' />} iconPosition='start' label={listTabs.refunds} />
+        </Tabs>
         <CardContent className='flex flex-wrap items-center justify-between gap-4'>
           <CustomTextField
             label={dictionary.filters.search}
@@ -215,7 +262,7 @@ const FinanceIncomeView = ({
             slotProps={{ input: { startAdornment: <i className='tabler-search' /> } }}
           />
           <div className='grid is-full grid-cols-2 gap-2 sm:flex sm:is-auto sm:flex-wrap sm:gap-3 sm:justify-end'>
-            <TableFiltersPopover activeCount={activeFilters} locale={locale} paperClassName='lg:w-[560px]'>
+            <TableFiltersPopover activeCount={activeFilters} locale={locale} paperClassName='lg:w-[360px]'>
               <Autocomplete
                 options={options.clients}
                 value={options.clients.find(client => client.id === clientId) || null}
@@ -287,26 +334,24 @@ const FinanceIncomeView = ({
                 ))}
               </CustomTextField>
               <div className='grid grid-cols-1 gap-2.5 lg:grid-cols-2'>
-                <CustomTextField
-                  type='date'
+                <CustomDatePicker
                   label={dictionary.filters.startDate}
                   value={startDate}
-                  onChange={event => {
-                    setStartDate(event.target.value)
+                  onChange={value => {
+                    setStartDate(value || '')
                     setPage(0)
                   }}
-                  slotProps={{ inputLabel: { shrink: true } }}
+                  locale={locale}
                   className='is-full'
                 />
-                <CustomTextField
-                  type='date'
+                <CustomDatePicker
                   label={dictionary.filters.endDate}
                   value={endDate}
-                  onChange={event => {
-                    setEndDate(event.target.value)
+                  onChange={value => {
+                    setEndDate(value || '')
                     setPage(0)
                   }}
-                  slotProps={{ inputLabel: { shrink: true } }}
+                  locale={locale}
                   className='is-full'
                 />
               </div>
@@ -350,7 +395,7 @@ const FinanceIncomeView = ({
           onView={income => setDetailId(income.id)}
           onPrint={setPrintTarget}
           onEdit={openEdit}
-          onMarkPaid={markPaid}
+          onMarkPaid={openMarkPaid}
           onReverse={setReversalTarget}
           onDelete={setDeleteTarget}
           onAdd={openCreate}
@@ -396,6 +441,38 @@ const FinanceIncomeView = ({
         onClose={() => setReversalTarget(null)}
         onSaved={refresh}
       />
+      <Dialog
+        open={Boolean(markPaidTarget)}
+        onClose={busyId ? undefined : () => setMarkPaidTarget(null)}
+        fullWidth
+        maxWidth='xs'
+        PaperProps={{ className: 'form-dialog-paper w-[calc(100%-32px)] max-w-[500px]' }}
+      >
+        <DialogTitle>{dictionary.actions.markPaid}</DialogTitle>
+        <DialogContent dividers>
+          <CustomTextField
+            fullWidth
+            select
+            label={dictionary.fields.paymentMethod}
+            value={markPaidMethodId}
+            onChange={event => setMarkPaidMethodId(event.target.value)}
+          >
+            {options.paymentMethods.map(method => (
+              <MenuItem key={method.id} value={method.id}>
+                {method.label}
+              </MenuItem>
+            ))}
+          </CustomTextField>
+        </DialogContent>
+        <DialogActions>
+          <Button variant='tonal' color='secondary' disabled={Boolean(busyId)} onClick={() => setMarkPaidTarget(null)}>
+            {dictionary.actions.cancel}
+          </Button>
+          <Button variant='contained' disabled={Boolean(busyId) || !markPaidMethodId} onClick={markPaid}>
+            {dictionary.actions.markPaid}
+          </Button>
+        </DialogActions>
+      </Dialog>
       <ConfirmationDeleteModal
         open={Boolean(deleteTarget)}
         title={dictionary.delete.title}

@@ -98,7 +98,7 @@ const normalizeStaff = staff => ({
   educations: staff.educations,
   tazkira_no: staff.tazkira_no,
   position: staff.position,
-  salary: staff.salary.toFixed(2),
+  salary: staff.salary?.toFixed(2) ?? '0.00',
   salary_currency: staff.salary_currency,
   salary_exchange_rate: staff.salary_exchange_rate.toFixed(4),
   amount_base: staff.amount_base.toFixed(2),
@@ -218,17 +218,17 @@ const toStaffData = (values, exchangeRate, baseCurrency) => ({
   last_name: values.last_name,
   father_name: nullableText(values.father_name),
   phone: values.phone,
-  email: values.email,
+  email: nullableText(values.email),
   profile_image: isProfileImageUpload(values.profile_image) ? nullableText(values.profile_image) : null,
   address: nullableText(values.address),
   educations: nullableText(values.educations),
   tazkira_no: nullableText(values.tazkira_no),
   position: values.position,
-  salary: new Prisma.Decimal(values.salary),
+  salary: new Prisma.Decimal(values.salary || 0),
   salary_currency: values.salary_currency,
   salary_exchange_rate: new Prisma.Decimal(exchangeRate),
   amount_base: new Prisma.Decimal(
-    convertToBaseCurrency(values.salary, values.salary_currency, exchangeRate, baseCurrency)
+    convertToBaseCurrency(values.salary || 0, values.salary_currency, exchangeRate, baseCurrency)
   ),
   guarantor_name: nullableText(values.guarantor_name),
   guarantor_phone: nullableText(values.guarantor_phone),
@@ -464,7 +464,9 @@ export const createStaff = async payload => {
 
   try {
     const [existingStaff, setup] = await Promise.all([
-      prisma.hrmstaff.findUnique({ where: { email: validation.output.email }, select: { id: true } }),
+      validation.output.email
+        ? prisma.hrmstaff.findUnique({ where: { email: validation.output.email }, select: { id: true } })
+        : Promise.resolve(null),
       getCompanySetupRecord()
     ])
 
@@ -552,10 +554,12 @@ export const updateStaff = async (id, payload = {}) => {
         where: { id: staffId },
         select: { id: true, salary_exchange_rate: true, user_id: true, status: true, termination_date: true }
       }),
-      prisma.hrmstaff.findFirst({
-        where: { email: validation.output.email, NOT: { id: staffId } },
-        select: { id: true }
-      }),
+      validation.output.email
+        ? prisma.hrmstaff.findFirst({
+            where: { email: validation.output.email, NOT: { id: staffId } },
+            select: { id: true }
+          })
+        : Promise.resolve(null),
       getCompanySetupRecord()
     ])
 
@@ -586,18 +590,9 @@ export const updateStaff = async (id, payload = {}) => {
         ? currentStaff.termination_date
         : toUtcDateOnly(new Date())
 
-    const requiresActiveContract = currentStaff.status !== 'ACTIVE' && validation.output.status === 'ACTIVE'
-
     const updatedStaff = await prisma.$transaction(
       async transaction => {
         const isOffboarding = OFFBOARDING_STATUSES.has(validation.output.status)
-
-        if (requiresActiveContract)
-          await assertStaffHasCurrentActiveContract(
-            transaction,
-            staffId,
-            context.translations.messages.activeContractRequired
-          )
 
         const staff = await transaction.hrmstaff.update({
           where: { id: staffId },
@@ -730,18 +725,9 @@ export const updateStaffStatus = async (id, newStatus, payload = {}) => {
         ? currentStaff.termination_date
         : suppliedEffectiveDate || toUtcDateOnly(new Date())
 
-    const requiresActiveContract = currentStaff.status !== 'ACTIVE' && newStatus === 'ACTIVE'
-
     const updatedStaff = await prisma.$transaction(
       async transaction => {
         const isOffboarding = OFFBOARDING_STATUSES.has(newStatus)
-
-        if (requiresActiveContract)
-          await assertStaffHasCurrentActiveContract(
-            transaction,
-            staffId,
-            context.translations.messages.activeContractRequired
-          )
 
         const staff = await transaction.hrmstaff.update({
           where: { id: staffId },

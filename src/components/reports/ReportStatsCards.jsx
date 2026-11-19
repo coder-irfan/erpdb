@@ -41,9 +41,16 @@ const ReportStatsCards = ({ items, loading, className = '' }) => {
                 {loading ? (
                   <Skeleton variant='rounded' width={120} height={32} className='mt-2' animation='wave' />
                 ) : (
-                  <Typography variant='h5' className='mt-1 font-semibold'>
-                    {item.value}
-                  </Typography>
+                  <>
+                    <Typography variant='h5' className='mt-1 font-semibold'>
+                      {item.value}
+                    </Typography>
+                    {item.secondaryValue ? (
+                      <Typography variant='caption' color='text.secondary' className='mt-0.5 block'>
+                        {item.secondaryValue}
+                      </Typography>
+                    ) : null}
+                  </>
                 )}
               </div>
               <div className={`flex size-12 shrink-0 items-center justify-center rounded-xl ${accentClasses}`}>

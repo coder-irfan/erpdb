@@ -6,35 +6,64 @@ import Typography from '@mui/material/Typography'
 
 import { useCurrency } from '@/contexts/CurrencyContext'
 
-const FinanceExpenseStatsCards = ({ summary, locale, currency, dictionary }) => {
+const FinanceExpenseStatsCards = ({ summary, locale, currency, dictionary, mode = 'EXPENSES' }) => {
   const { formatCurrency } = useCurrency()
 
-  const cards = [
-    {
-      label: dictionary.metrics.total,
-      value: summary.total,
-      icon: 'tabler-receipt-tax',
-      tone: 'bg-errorLighter text-error'
-    },
-    {
-      label: dictionary.metrics.project,
-      value: summary.project,
-      icon: 'tabler-briefcase',
-      tone: 'bg-primaryLighter text-primary'
-    },
-    {
-      label: dictionary.metrics.overhead,
-      value: summary.overhead,
-      icon: 'tabler-building-bank',
-      tone: 'bg-secondaryLighter text-warning'
-    },
-    {
-      label: dictionary.metrics.month,
-      value: summary.month,
-      icon: 'tabler-calendar-dollar',
-      tone: 'bg-infoLighter text-info'
-    }
-  ]
+  const cards =
+    mode === 'REFUNDS'
+      ? [
+          {
+            label: dictionary.metrics.refundTotal,
+            value: summary.refundTotal,
+      icon: 'tabler-receipt-refund',
+            tone: 'bg-errorLighter text-error'
+          },
+          {
+            label: dictionary.metrics.refundCount,
+            value: summary.refundCount,
+            isCount: true,
+            icon: 'tabler-list-numbers',
+            tone: 'bg-secondaryLighter text-secondary'
+          },
+          {
+            label: dictionary.metrics.refundMonth,
+            value: summary.refundMonth,
+            icon: 'tabler-calendar-dollar',
+            tone: 'bg-secondaryLighter text-warning'
+          },
+          {
+            label: dictionary.metrics.refundAverage,
+            value: summary.refundAverage,
+            icon: 'tabler-calculator',
+            tone: 'bg-infoLighter text-info'
+          }
+        ]
+      : [
+          {
+            label: dictionary.metrics.pending,
+            value: summary.pending,
+            icon: 'tabler-clock-dollar',
+            tone: 'bg-secondaryLighter text-warning'
+          },
+          {
+            label: dictionary.metrics.approved,
+            value: summary.approved,
+            icon: 'tabler-circle-check',
+            tone: 'bg-primaryLighter text-primary'
+          },
+          {
+            label: dictionary.metrics.paid,
+            value: summary.paid,
+            icon: 'tabler-cash',
+            tone: 'bg-successLighter text-success'
+          },
+          {
+            label: dictionary.metrics.reversed,
+            value: summary.reversed,
+      icon: 'tabler-receipt-refund',
+            tone: 'bg-secondaryLighter text-secondary'
+          }
+        ]
 
   return (
     <div
@@ -52,7 +81,9 @@ const FinanceExpenseStatsCards = ({ summary, locale, currency, dictionary }) => 
                 {card.label}
               </Typography>
               <Typography variant='h5' className='mt-1 truncate'>
-                {formatCurrency(card.value, locale, currency)}
+                {card.isCount
+                  ? Number(card.value || 0).toLocaleString(locale)
+                  : formatCurrency(card.value, locale, currency)}
               </Typography>
             </div>
             <span className={`flex size-12 shrink-0 items-center justify-center rounded ${card.tone}`}>

@@ -142,8 +142,8 @@ const FinanceChartCard = ({ chart, title, dictionary, locale, currency, loading 
 
   return (
     <Card className='report-chart-card min-is-0'>
-      <CardContent>
-        <Typography variant='h6' className='mb-4'>
+      <CardContent className='pt-6'>
+        <Typography variant='h6' className='mb-5'>
           {title}
         </Typography>
         {loading ? (

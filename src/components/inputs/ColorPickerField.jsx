@@ -32,6 +32,19 @@ const ColorPickerField = ({ value, onChange, name, label, disabled = false, comp
       >
         <Typography variant='body2' className='mb-3 font-medium'>{label}</Typography>
         <HexColorPicker color={value} onChange={emit} />
+        <CustomTextField
+          fullWidth
+          className='mt-3'
+          label='HEX'
+          value={value}
+          placeholder='#000000'
+          slotProps={{ htmlInput: { maxLength: 9, className: 'font-mono uppercase' } }}
+          onChange={event => {
+            const next = event.target.value.trim()
+
+            if (/^#[0-9a-f]{3,8}$/i.test(next)) emit(next)
+          }}
+        />
       </Popover>
     </div>
   )

@@ -1,10 +1,14 @@
 const translations = {
   en: {
     metrics: {
-      total: 'Paid Expenses',
-      project: 'Paid Project Expenses',
-      overhead: 'Paid Operational Overhead',
-      month: "This Month's Paid Expenses"
+      pending: 'Pending Approval',
+      approved: 'Approved — Awaiting Payment',
+      paid: 'Paid Expenses',
+      reversed: 'Refunded / Reversed',
+      refundTotal: 'Total Refunded',
+      refundCount: 'Refund Records',
+      refundMonth: 'Refunded This Month',
+      refundAverage: 'Average Refund'
     },
     filters: {
       search: 'Search expenses',
@@ -22,7 +26,7 @@ const translations = {
       clear: 'Clear filters'
     },
     table: {
-      details: 'Details & Receipt',
+      details: 'Expense Title & Receipt',
       type: 'Type',
       scope: 'Scope & Spent By',
       date: 'Expense Date',
@@ -46,6 +50,11 @@ const translations = {
       approve: 'Approve Expense',
       reject: 'Reject',
       markPaid: 'Mark as Paid',
+      selected: '{count} selected',
+      approveSelected: 'Approve selected',
+      rejectSelected: 'Reject selected',
+      markSelectedPaid: 'Mark selected as paid',
+      noBulkAction: 'No action available',
       refund: 'Refund'
     },
     form: {
@@ -59,8 +68,9 @@ const translations = {
       statusManagedHint: 'New and revised expenses enter Pending Approval.'
     },
     tabs: { general: 'Expense information', payment: 'Payment and evidence' },
+    listTabs: { expenses: 'Expenses', refunds: 'Refunds' },
     fields: {
-      details: 'Expense Details',
+      details: 'Expense Title',
       expenseType: 'Expense Type',
       project: 'Project',
       spentBy: 'Spent By',
@@ -87,7 +97,7 @@ const translations = {
       systemReference: 'System Reference'
     },
     placeholders: {
-      details: 'Describe what was purchased or paid for',
+      details: 'e.g. November office rent',
       expenseType: 'Select expense type',
       project: 'General overhead / no project',
       spentBy: 'No assigned staff',
@@ -170,7 +180,7 @@ const translations = {
       approved: 'Expense approved successfully.',
       rejected: 'Expense rejected successfully.',
       paid: 'Expense marked as paid and posted to the general ledger.',
-      locked: 'Approved and paid expenses cannot be edited or deleted.',
+      locked: 'Approved, paid, and reversed expenses cannot be edited or deleted.',
       invalidTransition: 'This expense cannot move to the requested status.',
       approvalForbidden: 'Only a Finance Director or the linked Project Manager may approve this expense.',
       refunded: 'Expense refund recorded successfully.'
@@ -253,7 +263,16 @@ translations.fa = {
     title: 'هیچ رکورد مصرف یافت نشد',
     description: 'یک مصرف ثبت کنید یا جستجو و فلترهای فعلی را تغییر دهید.'
   },
-  metrics: { total: 'مجموع مصارف', project: 'مصارف پروژه', overhead: 'هزینه‌های عملیاتی', month: 'مصارف این ماه' },
+  metrics: {
+    pending: 'در انتظار تأیید',
+    approved: 'تأییدشده — در انتظار پرداخت',
+    paid: 'مصارف پرداخت‌شده',
+    reversed: 'بازپرداخت / برگشت‌شده',
+    refundTotal: 'مجموع بازپرداخت',
+    refundCount: 'تعداد بازپرداخت‌ها',
+    refundMonth: 'بازپرداخت این ماه',
+    refundAverage: 'میانگین بازپرداخت'
+  },
   filters: {
     search: 'جستجوی مصارف',
     searchPlaceholder: 'جزئیات، پروژه یا نام کارمند...',
@@ -276,6 +295,7 @@ translations.fa = {
     status: 'وضعیت تأیید'
   },
   tabs: { general: 'معلومات مصرف', payment: 'پرداخت و اسناد' },
+  listTabs: { expenses: 'مصارف', refunds: 'بازپرداخت‌ها' },
   actions: {
     add: 'ثبت مصرف',
     view: 'مشاهده جزئیات',
@@ -396,7 +416,16 @@ translations.ps = {
     title: 'د لګښت هېڅ ریکارډ ونه موندل شو',
     description: 'یو لګښت ثبت کړئ یا اوسنۍ لټون او فلټرونه بدل کړئ.'
   },
-  metrics: { total: 'ټول لګښتونه', project: 'د پروژې لګښتونه', overhead: 'عملي لګښتونه', month: 'د دې میاشتې لګښت' },
+  metrics: {
+    pending: 'د تایید په تمه',
+    approved: 'تایید شوی — د ورکړې په تمه',
+    paid: 'ورکړل شوي لګښتونه',
+    reversed: 'بېرته ورکړل / بېرته ګرځول شوي',
+    refundTotal: 'ټوله بېرته ورکړه',
+    refundCount: 'د بېرته ورکړو شمېر',
+    refundMonth: 'د دې میاشتې بېرته ورکړه',
+    refundAverage: 'منځنۍ بېرته ورکړه'
+  },
   filters: {
     search: 'لګښتونه لټول',
     searchPlaceholder: 'تفصیل، پروژه یا د کارکوونکي نوم...',
@@ -419,6 +448,7 @@ translations.ps = {
     status: 'د تایید حالت'
   },
   tabs: { general: 'د لګښت معلومات', payment: 'ورکړه او اسناد' },
+  listTabs: { expenses: 'لګښتونه', refunds: 'بېرته ورکړې' },
   actions: {
     add: 'لګښت ثبتول',
     view: 'تفصیل کتل',
@@ -524,7 +554,7 @@ Object.assign(translations.fa, {
     startDate: 'تاریخ شروع',
     endDate: 'تاریخ پایان'
   },
-  actions: { ...translations.fa.actions, refund: 'بازپرداخت' },
+  actions: { ...translations.fa.actions, refund: 'بازپرداخت', noBulkAction: 'عملیاتی در دسترس نیست' },
   fields: {
     ...translations.fa.fields,
     refundReason: 'دلیل بازپرداخت',
@@ -562,7 +592,7 @@ Object.assign(translations.ps, {
     startDate: 'د پیل نېټه',
     endDate: 'د پای نېټه'
   },
-  actions: { ...translations.ps.actions, refund: 'بېرته ورکول' },
+  actions: { ...translations.ps.actions, refund: 'بېرته ورکول', noBulkAction: 'کوم عمل نشته' },
   fields: {
     ...translations.ps.fields,
     refundReason: 'د بېرته ورکولو دلیل',

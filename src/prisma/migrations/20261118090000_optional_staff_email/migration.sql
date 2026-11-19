@@ -1,0 +1,1 @@
+ALTER TABLE `hrmstaff` MODIFY `email` VARCHAR(191) NULL;

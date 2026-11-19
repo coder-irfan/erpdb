@@ -21,7 +21,7 @@ import { formatDisplayDate } from '@/utils/afghanDate'
 import { formatCurrency } from '@/utils/formatCurrency'
 import { formatLedgerText, formatPaymentMethod } from '@/utils/ledgerDisplay'
 
-const STATUS_COLORS = { PAID: 'success', PARTIAL: 'warning', PENDING: 'error', REVERSED: 'secondary' }
+const STATUS_COLORS = { PAID: 'success', PARTIAL: 'warning', PENDING: 'error', REVERSED: 'error' }
 
 const DetailItem = ({ label, value, valueClassName = '' }) => (
   <div className='min-is-0'>
@@ -317,6 +317,19 @@ const FinanceIncomeDetailModal = ({
                         value={income.received_by?.full_name || dictionary.common.unassigned}
                       />
                       <DetailItem label={dictionary.detail.receiptVoucher} value={income.receipt_voucher_number} />
+                      {income.reversal && (
+                        <>
+                          <DetailItem label={dictionary.detail.refundReceipt} value={income.reversal.receipt_voucher_number} />
+                          <DetailItem
+                            label={dictionary.fields.refundDate}
+                            value={income.reversal.payment_date ? formatDisplayDate(income.reversal.payment_date, locale) : 'â€”'}
+                          />
+                          <DetailItem label={dictionary.fields.reversalReason} value={income.reversal.reversal_reason} />
+                        </>
+                      )}
+                      {income.reversal_of && (
+                        <DetailItem label={dictionary.detail.originalReceipt} value={income.reversal_of.receipt_voucher_number} />
+                      )}
                       <DetailItem
                         label={dictionary.fields.systemReference}
                         value={income.id ? `#${income.id.slice(-6).toUpperCase()}` : null}

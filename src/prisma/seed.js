@@ -691,7 +691,10 @@ const main = async () => {
         }
       })
     },
-    { timeout: 300_000 }
+    {
+      maxWait: 600000, // Maximum time Prisma will wait to acquire a transaction (10 mins)
+      timeout: 900000 // Maximum time the transaction is allowed to run (15 mins)
+    }
   )
   process.stdout.write('Permissions, roles, Super Admin, and system options seeded successfully.\n')
 }

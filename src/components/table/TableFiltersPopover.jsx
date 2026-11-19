@@ -33,7 +33,7 @@ const TableFiltersPopover = ({ activeCount = 0, children, locale = 'en', onReset
         transformOrigin={{ vertical: 'top', horizontal: 'right' }}
         slotProps={{
           paper: {
-            className: `mt-2 w-[min(360px,calc(100vw-2rem))] overflow-visible p-3 sm:p-3.5 ${paperClassName}`
+            className: `mt-2 w-[min(260px,calc(100vw-2rem))] overflow-visible p-3 sm:p-3.5 ${paperClassName}`
           }
         }}
       >

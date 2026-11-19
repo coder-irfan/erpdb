@@ -1,7 +1,5 @@
 'use server'
 
-import { randomUUID } from 'node:crypto'
-
 import { revalidatePath } from 'next/cache'
 
 import { Prisma } from '@prisma/client'
@@ -105,7 +103,7 @@ const expenseSelect = {
   approved_by: { select: staffSelect },
   processed_by: { select: staffSelect },
   reversal: { select: { id: true, voucher_number: true, reversal_reason: true, expense_date: true } },
-  reversal_of: { select: { id: true, voucher_number: true } }
+  reversal_of: { select: { id: true, voucher_number: true, details: true } }
 }
 
 const normalizeLocale = locale => (i18n.locales.includes(locale) ? locale : i18n.defaultLocale)
@@ -121,6 +119,11 @@ const withFullName = staff => (staff ? { ...staff, full_name: `${staff.first_nam
 const normalizeExpense = expense =>
   serializeData({
     ...expense,
+
+    // The linked refund is the accounting source of truth. This also keeps
+    // historic records, created before the original status was updated, from
+    // being presented as paid after they have been refunded.
+    approval_status: expense.reversal && !expense.is_reversal ? 'REVERSED' : expense.approval_status,
     unit_price: numberString(expense.unit_price),
     sub_total: numberString(expense.sub_total),
     exchange_rate: numberString(expense.exchange_rate, 4),
@@ -162,8 +165,23 @@ const revalidateExpensePages = () => {
   revalidatePath('/[lang]/projects', 'page')
 }
 
-const buildExpenseVoucherNumber = () =>
-  `EXP-${String(new Date().getUTCFullYear()).slice(-2).padStart(2, '0')}-${randomUUID().replaceAll('-', '').slice(-8).toUpperCase()}`
+const buildExpenseVoucherNumber = async (transaction = prisma) => {
+  const year = String(new Date().getUTCFullYear()).slice(-2)
+  const prefix = `EXP-${year}-`
+
+  const existing = await transaction.financeexpense.findMany({
+    where: { voucher_number: { startsWith: prefix } },
+    select: { voucher_number: true }
+  })
+
+  const lastSequence = existing.reduce((highest, item) => {
+    const suffix = item.voucher_number?.slice(prefix.length) || ''
+
+    return /^\d+$/.test(suffix) ? Math.max(highest, Number.parseInt(suffix, 10)) : highest
+  }, 0)
+
+  return `${prefix}${String(lastSequence + 1).padStart(3, '0')}`
+}
 
 const validationPayload = payload => ({
   vendor_payee: payload?.vendor_payee ?? '',
@@ -238,7 +256,7 @@ const prepareExpenseData = async (values, translations, current = null) => {
   return {
     success: true,
     data: {
-      vendor_payee: values.vendor_payee,
+      vendor_payee: values.vendor_payee || '',
       project_id: projectId || null,
       spent_by_id: staffId || null,
       payment_method_id: paymentMethodId || null,
@@ -269,6 +287,7 @@ export const getFinanceExpenses = async (payload = {}) => {
   const projectId = normalizeId(payload.projectId)
   const staffId = normalizeId(payload.staffId)
   const approvalStatus = APPROVAL_STATUSES.has(payload.approvalStatus) ? payload.approvalStatus : ''
+  const recordKind = payload.recordKind === 'REFUNDS' ? 'REFUNDS' : 'EXPENSES'
   const startDate = parseFilterDate(payload.startDate)
   const endDate = parseFilterDate(payload.endDate)
 
@@ -285,7 +304,13 @@ export const getFinanceExpenses = async (payload = {}) => {
       typeId && { expense_type_id: typeId },
       projectId && { project_id: projectId },
       staffId && { spent_by_id: staffId },
-      approvalStatus && { approval_status: approvalStatus },
+      approvalStatus &&
+        (approvalStatus === 'REVERSED'
+          ? { OR: [{ approval_status: 'REVERSED' }, { reversal: { isNot: null } }] }
+          : approvalStatus === 'PAID'
+            ? { AND: [{ approval_status: 'PAID' }, { reversal: { is: null } }] }
+            : { approval_status: approvalStatus }),
+      { is_reversal: recordKind === 'REFUNDS' },
       (startDate || endDate) && {
         expense_date: {
           ...(startDate && { gte: startDate }),
@@ -306,17 +331,12 @@ export const getFinanceExpenses = async (payload = {}) => {
     ].filter(Boolean)
   }
 
-  const now = new Date()
-  const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1))
-  const nextMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1))
-  const paidWhere = { AND: [...where.AND, { approval_status: 'PAID' }] }
-
-  const currentMonthWhere = {
-    AND: [...where.AND, { approval_status: 'PAID' }, { expense_date: { gte: monthStart, lt: nextMonth } }]
-  }
+  const statusWhere = status => ({
+    AND: [...where.AND, { approval_status: status }, ...(status === 'PAID' ? [{ reversal: { is: null } }] : [])]
+  })
 
   try {
-    const [totalCount, expenses, total, project, overhead, month] = await Promise.all([
+    const [totalCount, expenses, pending, approved, paid, reversed, refundTotal, refundMonth] = await Promise.all([
       prisma.financeexpense.count({ where }),
       prisma.financeexpense.findMany({
         where,
@@ -325,17 +345,41 @@ export const getFinanceExpenses = async (payload = {}) => {
         skip: (page - 1) * limit,
         take: limit
       }),
-      prisma.financeexpense.aggregate({ where: paidWhere, _sum: { amount_base: true } }),
       prisma.financeexpense.aggregate({
-        where: { AND: [...paidWhere.AND, { project_id: { not: null } }] },
+        where: statusWhere('PENDING_APPROVAL'),
         _sum: { amount_base: true }
       }),
       prisma.financeexpense.aggregate({
-        where: { AND: [...paidWhere.AND, { project_id: null }] },
+        where: statusWhere('APPROVED'),
         _sum: { amount_base: true }
       }),
       prisma.financeexpense.aggregate({
-        where: currentMonthWhere,
+        where: statusWhere('PAID'),
+        _sum: { amount_base: true }
+      }),
+      prisma.financeexpense.aggregate({
+        where: {
+          AND: [
+            ...where.AND,
+            { is_reversal: false },
+            { OR: [{ approval_status: 'REVERSED' }, { reversal: { isNot: null } }] }
+          ]
+        },
+        _sum: { amount_base: true }
+      }),
+      prisma.financeexpense.aggregate({ where, _sum: { amount_base: true } }),
+      prisma.financeexpense.aggregate({
+        where: {
+          AND: [
+            ...where.AND,
+            {
+              expense_date: {
+                gte: new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), 1)),
+                lt: new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() + 1, 1))
+              }
+            }
+          ]
+        },
         _sum: { amount_base: true }
       })
     ])
@@ -347,12 +391,20 @@ export const getFinanceExpenses = async (payload = {}) => {
         totalCount,
         page,
         baseCurrency: SYSTEM_BASE_CURRENCY,
-        summary: {
-          total: roundMoney(total._sum.amount_base),
-          project: roundMoney(project._sum.amount_base),
-          overhead: roundMoney(overhead._sum.amount_base),
-          month: roundMoney(month._sum.amount_base)
-        }
+        summary:
+          recordKind === 'REFUNDS'
+            ? {
+                refundTotal: Math.abs(roundMoney(refundTotal._sum.amount_base)),
+                refundCount: totalCount,
+                refundMonth: Math.abs(roundMoney(refundMonth._sum.amount_base)),
+                refundAverage: totalCount ? Math.abs(roundMoney(refundTotal._sum.amount_base)) / totalCount : 0
+              }
+            : {
+                pending: roundMoney(pending._sum.amount_base),
+                approved: roundMoney(approved._sum.amount_base),
+                paid: roundMoney(paid._sum.amount_base),
+                reversed: roundMoney(reversed._sum.amount_base)
+              }
       }
     }
   } catch {
@@ -477,7 +529,7 @@ export const createFinanceExpense = async (payload = {}) => {
         data: {
           ...prepared.data,
           approval_status: 'PENDING_APPROVAL',
-          voucher_number: buildExpenseVoucherNumber()
+          voucher_number: await buildExpenseVoucherNumber()
         },
         select: { id: true, approval_status: true }
       })
@@ -556,14 +608,6 @@ export const updateFinanceExpense = async (id, payload = {}) => {
     const prepared = await prepareExpenseData(validation.output, context.translations, current)
 
     if (!prepared.success) return { success: false, code: 'VALIDATION_ERROR', error: prepared.error }
-    if (
-      prepared.data.currency !== current.currency ||
-      !prepared.data.exchange_rate.equals(current.exchange_rate) ||
-      !prepared.data.sub_total.equals(current.sub_total) ||
-      !prepared.data.amount_base.equals(current.amount_base)
-    )
-      return { success: false, code: 'EXPENSE_LOCKED', error: context.translations.messages.locked }
-
     await prisma.$transaction([
       prisma.financeexpense.update({
         where: { id: expenseId },
@@ -787,7 +831,8 @@ export const markFinanceExpensePaid = async (id, payload = {}) => {
           sub_total: true,
           amount_base: true,
           currency: true,
-          exchange_rate: true
+          exchange_rate: true,
+          expense_date: true
         }
       }),
       prisma.option.findFirst({
@@ -808,7 +853,7 @@ export const markFinanceExpensePaid = async (id, payload = {}) => {
     }
 
     const paidAt = new Date()
-    const entryDate = toUtcDateOnly(paidAt)
+    const entryDate = expense.expense_date
 
     await prisma.$transaction(async transaction => {
       await transaction.financeexpense.update({
@@ -838,7 +883,6 @@ export const markFinanceExpensePaid = async (id, payload = {}) => {
             description: `${expense.vendor_payee}: ${expense.details}`
           },
           {
-            expenseId: expense.id,
             accountCode: cashAccountCode(paymentMethod),
             creditAmount: expense.sub_total,
             creditBase: expense.amount_base,
@@ -925,7 +969,7 @@ export const reverseFinanceExpense = async (id, payload = {}) => {
 
       const reversal = await transaction.financeexpense.create({
         data: {
-          voucher_number: buildExpenseVoucherNumber(),
+          voucher_number: await buildExpenseVoucherNumber(transaction),
           reversal_of_id: expense.id,
           reversal_reason: reason,
           is_reversal: true,
@@ -936,7 +980,7 @@ export const reverseFinanceExpense = async (id, payload = {}) => {
           paid_at: postedAt,
           payment_method_id: paymentMethod.id,
           expense_date: refundDate,
-          details: `Expense refund: ${reason}`,
+          details: expense.details,
           expense_type_id: expense.expense_type_id,
           quantity: 1,
           unit_price: expense.sub_total.negated(),
@@ -972,7 +1016,6 @@ export const reverseFinanceExpense = async (id, payload = {}) => {
             description: `Expense refund via ${paymentMethod.label}`
           },
           {
-            expenseId: reversal.id,
             accountCode: expense.project_id ? 'EXPENSE-PROJECT' : 'EXPENSE-OVERHEAD',
             creditAmount: expense.sub_total,
             creditBase: expense.amount_base,

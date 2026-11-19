@@ -6,10 +6,39 @@ import Typography from '@mui/material/Typography'
 
 import { useCurrency } from '@/contexts/CurrencyContext'
 
-const FinanceIncomeStatsCards = ({ summary, locale, currency, dictionary }) => {
+const FinanceIncomeStatsCards = ({ summary, locale, currency, dictionary, mode = 'INCOMES' }) => {
   const { formatCurrency } = useCurrency()
 
-  const cards = [
+  const cards =
+    mode === 'REFUNDS'
+      ? [
+          {
+            label: dictionary.metrics.refundTotal,
+            value: summary.refundTotal,
+            icon: 'tabler-receipt-refund',
+            tone: 'bg-errorLighter text-error'
+          },
+          {
+            label: dictionary.metrics.refundCount,
+            value: summary.refundCount,
+            isCount: true,
+            icon: 'tabler-list-numbers',
+            tone: 'bg-secondaryLighter text-secondary'
+          },
+          {
+            label: dictionary.metrics.refundMonth,
+            value: summary.refundMonth,
+            icon: 'tabler-calendar-dollar',
+            tone: 'bg-secondaryLighter text-warning'
+          },
+          {
+            label: dictionary.metrics.refundAverage,
+            value: summary.refundAverage,
+            icon: 'tabler-calculator',
+            tone: 'bg-infoLighter text-info'
+          }
+        ]
+      : [
     {
       label: dictionary.metrics.totalIncome,
       value: summary.totalIncome,
@@ -34,7 +63,7 @@ const FinanceIncomeStatsCards = ({ summary, locale, currency, dictionary }) => {
       icon: 'tabler-alert-triangle',
       tone: 'bg-errorLighter text-error'
     }
-  ]
+        ]
 
   return (
     <div
@@ -52,7 +81,7 @@ const FinanceIncomeStatsCards = ({ summary, locale, currency, dictionary }) => {
                 {card.label}
               </Typography>
               <Typography variant='h5' className='mt-1 truncate'>
-                {formatCurrency(card.value, locale, currency)}
+                {card.isCount ? Number(card.value || 0).toLocaleString(locale) : formatCurrency(card.value, locale, currency)}
               </Typography>
             </div>
             <span className={`flex size-12 shrink-0 items-center justify-center rounded ${card.tone}`}>

@@ -32,7 +32,7 @@ const styles = StyleSheet.create({
   metric: { width: '25%', minHeight: 46, padding: 5, borderWidth: 0.5, borderColor: '#334155' },
   metricLabel: { color: '#475569', fontSize: 7.1, fontWeight: 700, textAlign: 'center', textTransform: 'uppercase' },
   metricValue: { fontSize: 10.5, fontWeight: 700, textAlign: 'center', marginTop: 3 },
-  sectionTitle: { fontSize: 9.5, fontWeight: 700, marginBottom: 4 },
+  metricSecondary: { color: '#64748b', fontSize: 6.2, textAlign: 'center', marginTop: 1 },
   table: { borderTopWidth: 0.5, borderLeftWidth: 0.5, borderColor: '#797e85' },
   row: { flexDirection: 'row', minHeight: 20 },
   headerRow: { flexDirection: 'row', minHeight: 22 },
@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
     borderColor: '#64748b',
     paddingTop: 4,
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
     color: '#64748b',
     fontSize: 7.5
   }
@@ -86,7 +86,6 @@ const IncomeReportPdf = ({
   endDate,
   displayCurrency,
   generatedAt,
-  sectionTitle,
   section = 'billed'
 }) => {
   const report = dictionary || {}
@@ -102,6 +101,7 @@ const IncomeReportPdf = ({
   }
 
   const currency = normalizeCurrency(displayCurrency)
+  const alternateCurrency = currency === 'AFN' ? 'USD' : 'AFN'
   const safeRows = Array.isArray(rows) ? rows.filter(Boolean) : []
 
   const headers = [
@@ -115,7 +115,11 @@ const IncomeReportPdf = ({
   const metrics =
     section === 'collections'
       ? [
-          [report.kpis?.cashCollected, formatCurrency(summary.cash_collected, locale, currency)],
+          [
+            report.sections?.collected || report.kpis?.cashCollected,
+            formatCurrency(summary.cash_collected, locale, currency),
+            formatCurrency(summary.cash_collected_secondary, locale, alternateCurrency)
+          ],
           [report.kpis?.totalTransactions, summary.collection_count || 0],
           [report.kpis?.incomeSources, new Set(safeRows.map(row => row.source).filter(Boolean)).size],
           [
@@ -124,7 +128,11 @@ const IncomeReportPdf = ({
           ]
         ]
       : [
-          [report.kpis?.billedRevenue, formatCurrency(summary.billed_revenue, locale, currency)],
+          [
+            report.sections?.billed || report.kpis?.billedRevenue,
+            formatCurrency(summary.billed_revenue, locale, currency),
+            formatCurrency(summary.billed_revenue_secondary, locale, alternateCurrency)
+          ],
           [report.kpis?.outstandingBalance, formatCurrency(summary.outstanding_balance, locale, currency)],
           [report.kpis?.billedInvoices, summary.billed_count || 0],
           [
@@ -163,18 +171,16 @@ const IncomeReportPdf = ({
           </View>
         )}
         <View style={[styles.metrics, rowStyle]} wrap={false}>
-          {metrics.map(([label, value]) => (
+          {metrics.map(([label, value, secondaryValue]) => (
             <View key={label} style={styles.metric}>
               <Text style={styles.metricLabel}>{display(label)}</Text>
               <Text style={styles.metricValue}>{display(value)}</Text>
+              {secondaryValue ? <Text style={styles.metricSecondary}>{display(secondaryValue)}</Text> : null}
             </View>
           ))}
         </View>
-        <Text style={styles.sectionTitle}>
-          {sectionTitle || print.transactionRegister || report.tabs?.income?.tableTitle || 'Income Transactions'}
-        </Text>
         <View style={styles.table}>
-          <View style={[styles.headerRow, rowStyle, { backgroundColor: '#e2e8f0' }]} wrap={false}>
+          <View style={[styles.headerRow, rowStyle, { backgroundColor: '#e2e8f0' }]} wrap={false} fixed>
             {headers.map(([label, width], index) => (
               <Text key={label} style={[styles.cell, styles.headerText, { width }, index === 3 ? styles.amount : null]}>
                 {display(label)}

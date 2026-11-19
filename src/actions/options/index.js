@@ -269,6 +269,7 @@ const sanitizeDescription = (description, category) => {
           'background-color': [/^#[0-9a-f]{3,8}$/i, /^rgb\(/i],
           'font-family': [/^[a-z0-9 ,"'-]+$/i],
           'font-size': [/^[0-9.]+(?:px|rem|em|pt|%)$/],
+          'font-weight': [/^(?:[1-9]00|normal|bold)$/],
           'line-height': [/^[0-9.]+$/],
           'margin-left': [/^[0-9.]+(?:px|rem|em)$/]
         }

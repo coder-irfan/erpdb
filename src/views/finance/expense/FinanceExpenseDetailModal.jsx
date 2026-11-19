@@ -37,7 +37,7 @@ const STATUS_COLORS = {
   APPROVED: 'info',
   PAID: 'success',
   REJECTED: 'error',
-  REVERSED: 'secondary'
+  REVERSED: 'error'
 }
 
 const FinanceExpenseDetailModal = ({
@@ -209,7 +209,7 @@ const FinanceExpenseDetailModal = ({
                     size='small'
                     color='warning'
                     variant='tonal'
-                    startIcon={<i className='tabler-cash-refund' />}
+                    startIcon={<i className='tabler-receipt-refund' />}
                     onClick={() => onRefund(expense)}
                   >
                     {dictionary.actions.refund}
@@ -425,7 +425,14 @@ const FinanceExpenseDetailModal = ({
                         <InfoItem label={dictionary.fields.refundReason} value={expense.reversal_reason} />
                       )}
                       {expense.reversal && (
-                        <InfoItem label={dictionary.detail.refundVoucher} value={expense.reversal.voucher_number} />
+                        <>
+                          <InfoItem label={dictionary.detail.refundVoucher} value={expense.reversal.voucher_number} />
+                          <InfoItem
+                            label={dictionary.fields.refundDate}
+                            value={formatDisplayDate(expense.reversal.expense_date, locale)}
+                          />
+                          <InfoItem label={dictionary.fields.refundReason} value={expense.reversal.reversal_reason} />
+                        </>
                       )}
                       {expense.reversal_of && (
                         <InfoItem

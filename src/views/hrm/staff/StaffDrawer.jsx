@@ -203,7 +203,6 @@ const StaffDrawer = ({ open, staff, locale, dictionary, baseCurrency, onClose, o
                 className='col-span-12 md:col-span-4'
                 fullWidth
                 type='email'
-                required
                 label={dictionary.fields.email}
                 {...fieldProps('email')}
               />
@@ -285,7 +284,6 @@ const StaffDrawer = ({ open, staff, locale, dictionary, baseCurrency, onClose, o
                 <CustomTextField
                   fullWidth
                   type='number'
-                  required
                   label={dictionary.fields.salary}
                   slotProps={{ htmlInput: { min: 0.01, step: 0.01 } }}
                   {...fieldProps('salary')}

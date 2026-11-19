@@ -11,10 +11,11 @@ import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 import TableSkeletonRows from '@/components/table/TableSkeletonRows'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
 import { useCurrency } from '@/contexts/CurrencyContext'
+import { formatDisplayDate } from '@/utils/afghanDate'
 
 import tableStyles from '@core/styles/table.module.css'
 
-const STATUS_COLORS = { PAID: 'success', PARTIAL: 'warning', PENDING: 'error', REVERSED: 'secondary' }
+const STATUS_COLORS = { PAID: 'success', PARTIAL: 'warning', PENDING: 'error', REVERSED: 'error' }
 const PALETTE_COLORS = new Set(['primary', 'secondary', 'success', 'error', 'info', 'warning'])
 
 const typeChipProps = option => {
@@ -73,6 +74,7 @@ const FinanceIncomeTable = ({
             label: dictionary.actions.markPaid,
             icon: 'tabler-circle-check',
             disabled: busyId === income.id,
+            skipConfirmation: true,
             onClick: () => onMarkPaid(income)
           },
         canReverse && posted && !income.reversal && {
@@ -102,14 +104,14 @@ const FinanceIncomeTable = ({
         renderMobilePrimary={income => (
           <div className='flex min-is-0 items-center gap-3'>
             <span className='flex size-9 shrink-0 items-center justify-center rounded bg-successLighter text-success'>
-              <i className='tabler-cash-banknote' />
+              <i className='tabler-file-invoice' />
             </span>
             <div className='min-is-0'>
-              <Typography className='truncate font-medium'>{income.name}</Typography>
+              <Tooltip title={income.client?.company_name || ''} disableHoverListener={!income.client?.company_name}>
+                <Typography className='truncate font-medium'>{income.name}</Typography>
+              </Tooltip>
               <Typography variant='caption' color='text.secondary' className='block truncate'>
-                {income.project
-                  ? `${income.project.project_code} · ${income.project.title}`
-                  : income.client?.company_name || dictionary.common.notAvailable}
+                {income.receipt_voucher_number || dictionary.common.notAvailable}
               </Typography>
             </div>
           </div>
@@ -147,6 +149,11 @@ const FinanceIncomeTable = ({
             id: 'due',
             label: dictionary.table.due,
             render: income => formatCurrency(income.remind_amount, locale, income.currency)
+          },
+          {
+            id: 'date',
+            label: dictionary.table.date,
+            render: income => formatDisplayDate(income.payment_date, locale)
           }
         ]}
         emptyState={{
@@ -166,16 +173,17 @@ const FinanceIncomeTable = ({
                 <th>{dictionary.table.amounts}</th>
                 <th className='text-end'>{dictionary.table.paid}</th>
                 <th className='text-end'>{dictionary.table.due}</th>
+                <th>{dictionary.table.date}</th>
                 <th>{dictionary.table.status}</th>
                 <th className='text-end'>{dictionary.table.actions}</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                <TableSkeletonRows columns={7} />
+                <TableSkeletonRows columns={8} />
               ) : data.incomes.length === 0 ? (
                 <TableEmptyStateRow
-                  colSpan={7}
+                  colSpan={8}
                   icon='tabler-cash-off'
                   title={dictionary.empty.title}
                   description={dictionary.empty.description}
@@ -183,31 +191,20 @@ const FinanceIncomeTable = ({
                   onAction={canCreate ? onAdd : null}
                 />
               ) : (
-                data.incomes.map(income => {
-                  const source = income.project
-                    ? `${income.project.project_code} · ${income.project.title}`
-                    : income.client?.company_name || dictionary.common.notAvailable
-
-                  return (
+                data.incomes.map(income => (
                     <tr key={income.id}>
                       <td className='cursor-pointer' onClick={() => onView(income)}>
                         <div className='flex min-is-[220px] items-center gap-3'>
                           <span className='flex size-9 shrink-0 items-center justify-center rounded bg-successLighter text-success'>
-                            <i className='tabler-cash-banknote' />
+                            <i className='tabler-file-invoice' />
                           </span>
                           <div className='min-is-0'>
-                            <Tooltip title={income.name}>
+                            <Tooltip title={income.client?.company_name || ''} disableHoverListener={!income.client?.company_name}>
                               <Typography className='max-is-[220px] truncate font-medium'>{income.name}</Typography>
                             </Tooltip>
-                            <Tooltip title={source}>
-                              <Typography
-                                variant='caption'
-                                color='text.secondary'
-                                className='block max-is-[220px] truncate'
-                              >
-                                {source}
-                              </Typography>
-                            </Tooltip>
+                            <Typography variant='caption' color='text.secondary' className='block max-is-[220px] truncate'>
+                              {income.receipt_voucher_number || dictionary.common.notAvailable}
+                            </Typography>
                           </div>
                         </div>
                       </td>
@@ -236,6 +233,7 @@ const FinanceIncomeTable = ({
                       <td className='whitespace-nowrap text-end'>
                         {formatCurrency(income.remind_amount, locale, income.currency)}
                       </td>
+                      <td className='whitespace-nowrap'>{formatDisplayDate(income.payment_date, locale)}</td>
                       <td>
                         <Chip
                           size='small'
@@ -248,8 +246,7 @@ const FinanceIncomeTable = ({
                         {renderActions(income)}
                       </td>
                     </tr>
-                  )
-                })
+                  ))
               )}
             </tbody>
           </table>

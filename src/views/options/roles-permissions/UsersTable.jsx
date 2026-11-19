@@ -398,7 +398,7 @@ const UsersTable = ({
           </IconButton>
         </DialogTitle>
         <DialogContent dividers className='flex flex-col gap-4'>
-          <div className='rounded-lg border border-warning/20 bg-warningLighter p-3'>
+          <div className='rounded-lg border border-warning/20 bg-secondaryLighter p-3'>
             <Typography variant='body2' color='text.secondary'>
               {translations.roleReplacement.description}
             </Typography>
@@ -438,7 +438,7 @@ const UsersTable = ({
         PaperProps={{ className: 'role-replacement-dialog' }}
       >
         <DialogTitle className='flex items-start gap-3 pb-2'>
-          <span className='flex size-10 shrink-0 items-center justify-center rounded-lg bg-warningLighter text-warning'>
+          <span className='flex size-10 shrink-0 items-center justify-center rounded-lg bg-secondaryLighter text-warning'>
             <i className='tabler-arrows-exchange text-xl' />
           </span>
           <div>

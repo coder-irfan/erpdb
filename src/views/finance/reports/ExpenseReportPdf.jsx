@@ -19,7 +19,7 @@ Font.register({
 })
 
 const styles = StyleSheet.create({
-  page: { paddingTop: 32, paddingHorizontal: 28, paddingBottom: 42, color: '#0f172a', fontSize: 8, lineHeight: 1.3 },
+  page: { paddingTop: 24, paddingHorizontal: 28, paddingBottom: 42, color: '#0f172a', fontSize: 8, lineHeight: 1.3 },
   header: { borderBottomWidth: 0.5, borderBottomColor: '#334155', paddingBottom: 7, marginBottom: 11 },
   title: { fontSize: 13, fontWeight: 700, letterSpacing: 0.4, marginBottom: 4 },
   subtitle: { color: '#475569', fontSize: 7 },
@@ -29,10 +29,10 @@ const styles = StyleSheet.create({
   label: { color: '#475569', fontSize: 6.2, fontWeight: 700, textTransform: 'uppercase', marginBottom: 1.5 },
   value: { fontSize: 7.5, fontWeight: 700 },
   metrics: { flexDirection: 'row', marginBottom: 10 },
-  metric: { width: '25%', minHeight: 46, padding: 5, borderWidth: 0.5, borderColor: '#334155' },
+  metric: { width: '25%', minHeight: 40, paddingTop: 5, paddingHorizontal: 5, paddingBottom: 2, borderWidth: 0.5, borderColor: '#334155' },
   metricLabel: { color: '#475569', fontSize: 6.1, fontWeight: 700, textAlign: 'center', textTransform: 'uppercase' },
   metricValue: { fontSize: 9.2, fontWeight: 700, textAlign: 'center', marginTop: 3 },
-  sectionTitle: { fontSize: 8.5, fontWeight: 700, marginBottom: 4 },
+  metricSecondary: { color: '#64748b', fontSize: 6.2, textAlign: 'center', marginTop: 1 },
   table: { borderTopWidth: 0.5, borderLeftWidth: 0.5, borderColor: '#334155' },
   row: { flexDirection: 'row', minHeight: 20 },
   headerRow: { flexDirection: 'row', minHeight: 22, backgroundColor: '#e2e8f0' },
@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
     borderColor: '#64748b',
     paddingTop: 4,
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
     color: '#64748b',
     fontSize: 6.5
   }
@@ -104,16 +104,26 @@ const ExpenseReportPdf = ({
 
   const headers = [
     [table.expenseTitle, '23%'],
-    [table.date, '12%'],
     [table.category, '17%'],
     [table.vendorPayee, '20%'],
     [table.amount, '16%'],
+    [table.date, '12%'],
     [table.status, '12%']
   ]
 
+  const alternateCurrency = currency === 'AFN' ? 'USD' : 'AFN'
+
   const metrics = [
-    [report.kpis?.cashOutflow, formatCurrency(summary.cash_outflow, locale, currency)],
-    [report.kpis?.committedExpenses, formatCurrency(summary.committed_expense, locale, currency)],
+    [
+      report.kpis?.cashOutflow,
+      formatCurrency(summary.cash_outflow, locale, currency),
+      formatCurrency(summary.cash_outflow_secondary, locale, alternateCurrency)
+    ],
+    [
+      report.kpis?.committedExpenses,
+      formatCurrency(summary.committed_expense, locale, currency),
+      formatCurrency(summary.committed_expense_secondary, locale, alternateCurrency)
+    ],
     [report.kpis?.topPaidExpenseCategory, summary.top_expense_category || report.common?.notAvailable],
     [report.kpis?.paidExpenses, summary.paid_count || 0]
   ]
@@ -151,32 +161,32 @@ const ExpenseReportPdf = ({
           </View>
         )}
         <View style={[styles.metrics, rowStyle]} wrap={false}>
-          {metrics.map(([label, value]) => (
+          {metrics.map(([label, value, secondaryValue]) => (
             <View key={label} style={styles.metric}>
               <Text style={styles.metricLabel}>{display(label)}</Text>
               <Text style={styles.metricValue}>{display(value)}</Text>
+              {secondaryValue ? <Text style={styles.metricSecondary}>{display(secondaryValue)}</Text> : null}
             </View>
           ))}
         </View>
-        <Text style={styles.sectionTitle}>
-          {print.expenseTransactionRegister || report.tabs?.expenses?.tableTitle || 'Expense Transactions'}
-        </Text>
         <View style={styles.table}>
-          <View style={[styles.headerRow, rowStyle]} wrap={false}>
-            {headers.map(([label, width], index) => (
-              <Text key={label} style={[styles.cell, styles.headerText, { width }, index === 4 ? styles.amount : null]}>
-                {display(label)}
-              </Text>
-            ))}
+          <View fixed wrap={false}>
+            <View style={[styles.headerRow, rowStyle]}>
+              {headers.map(([label, width], index) => (
+                <Text key={label} style={[styles.cell, styles.headerText, { width }, index === 3 ? styles.amount : null]}>
+                  {display(label)}
+                </Text>
+              ))}
+            </View>
           </View>
           {safeRows.length ? (
             safeRows.map((row, index) => {
               const values = [
                 [row.title, '23%'],
-                [date(row.date, locale), '12%'],
                 [row.category, '17%'],
                 [row.payee, '20%'],
                 [formatCurrency(row.amount_display, locale, currency), '16%'],
+                [date(row.date, locale), '12%'],
                 [report.status?.[row.status] || row.status, '12%']
               ]
 
@@ -189,7 +199,7 @@ const ExpenseReportPdf = ({
                   {values.map(([value, width], cellIndex) => (
                     <Text
                       key={cellIndex}
-                      style={[styles.cell, styles.cellText, { width }, cellIndex === 4 ? styles.amount : null]}
+                      style={[styles.cell, styles.cellText, { width }, cellIndex === 3 ? styles.amount : null]}
                     >
                       {display(value)}
                     </Text>

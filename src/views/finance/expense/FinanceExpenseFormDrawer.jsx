@@ -124,7 +124,7 @@ const FinanceExpenseFormDrawer = ({ open, expense, options, locale, dictionary, 
   }
 
   const requiredFields = new Set([
-    'vendor_payee',
+    'details',
     'expense_type_id',
     'expense_date',
     'quantity',
@@ -188,6 +188,7 @@ const FinanceExpenseFormDrawer = ({ open, expense, options, locale, dictionary, 
       <form className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' onSubmit={handleSubmit(submit)} noValidate>
         <FormSectionCards labels={[dictionary.tabs.general, dictionary.tabs.payment]}>
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
+            {field('details', dictionary.fields.details)}
             <Controller
               name='expense_type_id'
               control={control}
@@ -208,15 +209,15 @@ const FinanceExpenseFormDrawer = ({ open, expense, options, locale, dictionary, 
               type: 'date',
               slotProps: { inputLabel: { shrink: true } }
             })}
+          </div>
+
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             {relationField(
               'project_id',
               dictionary.fields.project,
               options.projects,
               item => `${item.project_code} · ${item.title}`
             )}
-          </div>
-
-          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             {field('vendor_payee', dictionary.fields.vendorPayee)}
             {relationField(
               'spent_by_id',
@@ -224,16 +225,10 @@ const FinanceExpenseFormDrawer = ({ open, expense, options, locale, dictionary, 
               options.staff,
               item => `${item.full_name} · ${item.position}`
             )}
-            {field('quantity', dictionary.fields.quantity, { type: 'number', inputProps: { min: 1, step: 1 } })}
           </div>
 
-          {field('details', dictionary.fields.details, {
-            className: 'form-field-full',
-            multiline: true,
-            minRows: 3
-          })}
-
-          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-3'>
+            {field('quantity', dictionary.fields.quantity, { type: 'number', inputProps: { min: 1, step: 1 } })}
             {field('unit_price', dictionary.fields.unitPrice, { type: 'number', inputProps: { min: 0, step: '0.01' } })}
             <Controller
               name='currency'

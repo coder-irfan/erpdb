@@ -119,14 +119,23 @@ const mapToDistribution = (map, valueKind) => {
 
 const addToMap = (map, key, value) => map.set(key || 'Uncategorized', (map.get(key || 'Uncategorized') || 0) + value)
 
-const getFilteredSummary = ({ reportType, incomeSection, loanPortfolio, rows, outstandingRows, startDate, endDate }) => {
+const getFilteredSummary = ({ reportType, incomeSection, loanPortfolio, rows, outstandingRows, startDate, endDate, displayCurrency }) => {
   const paidRows = rows.filter(row => String(row.status).toUpperCase() === 'PAID')
 
   if (reportType === 'income') {
+    const secondaryTotal = entries =>
+      entries.reduce((sum, row) => {
+        const baseAmount = toNumber(row.amount_base)
+        const historicRate = toNumber(row.exchange_rate)
+
+        return sum + (displayCurrency === 'USD' ? baseAmount : historicRate > 0 ? baseAmount / historicRate : 0)
+      }, 0)
+
     if (incomeSection === 'collections') {
       return {
         billed_revenue: 0,
         cash_collected: sumRows(rows, 'amount_display'),
+        cash_collected_secondary: secondaryTotal(rows),
         outstanding_balance: 0,
         billed_count: 0,
         collection_count: rows.length
@@ -135,6 +144,7 @@ const getFilteredSummary = ({ reportType, incomeSection, loanPortfolio, rows, ou
 
     return {
       billed_revenue: sumRows(rows, 'amount_display'),
+      billed_revenue_secondary: secondaryTotal(rows),
       cash_collected: 0,
       outstanding_balance: sumRows(outstandingRows, 'outstanding_display'),
       billed_count: rows.length,
@@ -143,6 +153,14 @@ const getFilteredSummary = ({ reportType, incomeSection, loanPortfolio, rows, ou
   }
 
   if (reportType === 'expenses') {
+    const secondaryTotal = entries =>
+      entries.reduce((sum, row) => {
+        const baseAmount = toNumber(row.amount_base)
+        const historicRate = toNumber(row.exchange_rate)
+
+        return sum + (displayCurrency === 'USD' ? baseAmount : historicRate > 0 ? baseAmount / historicRate : 0)
+      }, 0)
+
     const paidCategoryTotals = paidRows.reduce((totals, row) => {
       if (row.category) totals.set(row.category, (totals.get(row.category) || 0) + toNumber(row.amount_display))
 
@@ -152,6 +170,8 @@ const getFilteredSummary = ({ reportType, incomeSection, loanPortfolio, rows, ou
     return {
       cash_outflow: sumRows(paidRows, 'amount_display'),
       committed_expense: sumRows(rows.filter(row => String(row.status).toUpperCase() === 'APPROVED'), 'amount_display'),
+      cash_outflow_secondary: secondaryTotal(paidRows),
+      committed_expense_secondary: secondaryTotal(rows.filter(row => String(row.status).toUpperCase() === 'APPROVED')),
       top_expense_category: [...paidCategoryTotals.entries()].sort((left, right) => right[1] - left[1])[0]?.[0] || '',
       paid_count: paidRows.length,
       committed_count: rows.filter(row => String(row.status).toUpperCase() === 'APPROVED').length
@@ -301,7 +321,7 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
   const initialCurrency = 'AFN'
   const { currency: displayCurrency, setCurrency } = useCurrency()
   const [reportType, setReportType] = useState('income')
-  const [incomeSection, setIncomeSection] = useState('billed')
+  const [incomeSection, setIncomeSection] = useState('collections')
   const [loanPortfolio, setLoanPortfolio] = useState('internal')
   const [datePreset, setDatePreset] = useState('this_year')
   const [startDate, setStartDate] = useState(initialRange.start)
@@ -401,9 +421,10 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
         rows,
         outstandingRows,
         startDate,
-        endDate
+        endDate,
+        displayCurrency
       }),
-    [endDate, incomeSection, loanPortfolio, outstandingRows, reportType, rows, startDate]
+    [displayCurrency, endDate, incomeSection, loanPortfolio, outstandingRows, reportType, rows, startDate]
   )
 
   const filteredCharts = useMemo(
@@ -422,7 +443,11 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
       income:
         incomeSection === 'billed'
           ? [
-              { label: dictionary.kpis.billedRevenue, value: currency(filteredSummary.billed_revenue), icon: 'tabler-file-invoice' },
+              {
+                label: dictionary.sections.billed || dictionary.kpis.billedRevenue,
+                value: currency(filteredSummary.billed_revenue),
+                icon: 'tabler-file-invoice'
+              },
               { label: dictionary.kpis.outstandingBalance, value: currency(filteredSummary.outstanding_balance), icon: 'tabler-clock-dollar' },
               { label: dictionary.kpis.billedInvoices, value: filteredSummary.billed_count, icon: 'tabler-receipt' },
               {
@@ -432,7 +457,11 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
               }
             ]
           : [
-              { label: dictionary.kpis.cashCollected, value: currency(filteredSummary.cash_collected), icon: 'tabler-cash' },
+              {
+                label: dictionary.sections.collected || dictionary.kpis.cashCollected,
+                value: currency(filteredSummary.cash_collected),
+                icon: 'tabler-cash'
+              },
               { label: dictionary.kpis.totalTransactions, value: filteredSummary.collection_count, icon: 'tabler-receipt' },
               { label: dictionary.kpis.incomeSources, value: unique('source'), icon: 'tabler-category' },
               {
@@ -507,7 +536,7 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
     }
 
     return configurations[reportType]
-  }, [dictionary.common.notAvailable, dictionary.kpis, displayCurrency, filteredSummary, incomeSection, loanPortfolio, locale, reportType, rows])
+  }, [dictionary.common.notAvailable, dictionary.kpis, dictionary.sections, displayCurrency, filteredSummary, incomeSection, loanPortfolio, locale, reportType, rows])
 
   const activeFilterCount =
     Number(Boolean(search.trim())) +
@@ -688,7 +717,7 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
   }
 
   return (
-    <div className='finance-report-print hrm-report-print flex flex-col gap-6'>
+    <div className='finance-report-print hrm-report-print flex flex-col gap-5'>
 
       <div className='report-print-header hidden border-b-2 border-black pb-5 text-black'>
         <div className='flex items-start justify-between gap-6'>
@@ -724,7 +753,7 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
           className='no-print border-be border-divider px-3'
           onChange={(_, value) => {
             setReportType(value)
-            setIncomeSection('billed')
+            setIncomeSection('collections')
             setCategory('')
             setData(EMPTY_REPORT)
             setLoading(true)
@@ -756,16 +785,16 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
               }}
             >
               <Tab
-                value='billed'
-                icon={<i className='tabler-file-invoice' />}
-                iconPosition='start'
-                label={dictionary.sections.billedRevenue}
-              />
-              <Tab
                 value='collections'
                 icon={<i className='tabler-cash' />}
                 iconPosition='start'
-                label={dictionary.sections.cashCollected}
+                label={dictionary.sections.collected || dictionary.sections.cashCollected}
+              />
+              <Tab
+                value='billed'
+                icon={<i className='tabler-file-invoice' />}
+                iconPosition='start'
+                label={dictionary.sections.billed || dictionary.sections.billedRevenue}
               />
             </Tabs>
           )}
@@ -810,7 +839,7 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
             slotProps={{ input: { startAdornment: <i className='tabler-search' /> } }}
           />
           <div className='grid is-full grid-cols-2 gap-2 sm:flex sm:is-auto sm:flex-wrap sm:justify-end'>
-            <TableFiltersPopover activeCount={activeFilterCount} locale={locale}>
+            <TableFiltersPopover activeCount={activeFilterCount} locale={locale} paperClassName='lg:w-[420px]'>
               <CustomTextField
                 select
                 label={dictionary.filters.dateRange}
@@ -885,12 +914,10 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
                   variant='tonal'
                   color='secondary'
                   onClick={() => {
-                    const range = getPresetRange('this_month')
-
                     setSearch('')
-                    setDatePreset('this_month')
-                    setStartDate(range.start)
-                    setEndDate(range.end)
+                    setDatePreset('this_year')
+                    setStartDate(initialRange.start)
+                    setEndDate(initialRange.end)
                     setCategory('')
                     setCurrency(initialCurrency)
                     setPage(0)
@@ -1005,7 +1032,6 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
         endDate={endDate}
         displayCurrency={displayCurrency}
         generatedAt={incomePdfGeneratedAt || generatedAt}
-        sectionTitle={dictionary.sections[incomeSection === 'collections' ? 'cashCollected' : 'billedRevenue']}
         section={incomeSection}
         onClose={() => setIncomePdfOpen(false)}
       />

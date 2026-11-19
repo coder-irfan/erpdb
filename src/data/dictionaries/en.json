@@ -2911,10 +2911,17 @@
       "externalTable": "Corporate Liabilities and Debt Payables"
     },
     "sections": {
+      "collected": "Collected",
+      "billed": "Billed",
       "billedRevenue": "Billed / Expected Revenue",
       "cashCollected": "Cash Collected",
       "outstandingBalance": "Outstanding Balance (As of End Date)",
       "inventorySnapshot": "Inventory Valuation Snapshot (As of End Date)"
+    },
+    "sourceLabels": {
+      "directInvoice": "Direct Invoice",
+      "contractInvoice": "Contract Invoice",
+      "uncategorized": "Uncategorized"
     },
     "filters": {
       "search": "Search report",

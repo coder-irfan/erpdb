@@ -17,7 +17,7 @@ const STATUS_COLORS = {
   PAID: 'success',
   BILLED: 'info',
   COLLECTED: 'success',
-  REVERSED: 'secondary',
+  REVERSED: 'error',
   APPROVED: 'success',
   ACTIVE: 'success',
   IN_STOCK: 'success',
@@ -42,11 +42,12 @@ const normalizeStatus = value =>
     .toUpperCase()
     .replaceAll(' ', '_')
 
-const StatusBadge = ({ value, dictionary }) => {
+const StatusBadge = ({ value, dictionary, description = '' }) => {
   const normalized = normalizeStatus(value)
   const label = dictionary.status?.[normalized] || value || dictionary.common.notAvailable
+  const chip = <Chip size='small' variant='tonal' color={STATUS_COLORS[normalized] || 'secondary'} label={label} />
 
-  return <Chip size='small' variant='tonal' color={STATUS_COLORS[normalized] || 'secondary'} label={label} />
+  return description ? <Tooltip title={description}>{chip}</Tooltip> : chip
 }
 
 const PrimarySecondary = ({ primary, secondary, fallback = '-' }) => (
@@ -63,7 +64,7 @@ const PrimarySecondary = ({ primary, secondary, fallback = '-' }) => (
 )
 
 const currencyCell = (amount, currency, locale) => formatCurrency(amount, locale, currency)
-const textCell = value => (value == null || value === '' ? '-' : value)
+const textCell = value => (value == null || value === '' ? '—' : value)
 const dateCell = (value, locale) => (value == null || value === '' ? '-' : formatDisplayDate(value, locale))
 const monthCell = (value, locale) => (value == null || value === '' ? '-' : formatAfghanMonthYear(value, locale))
 
@@ -101,13 +102,13 @@ const TABLES = {
           <ReportCurrency amount={row.amount_display} currency={displayCurrency} locale={locale} />
         </td>
         <td>
-          <StatusBadge value={row.status} dictionary={dictionary} />
+          <StatusBadge value={row.status} dictionary={dictionary} description={row.refund_reason} />
         </td>
       </>
     )
   },
   expenses: {
-    headers: ['expenseTitle', 'date', 'category', 'vendorPayee', 'amount', 'status'],
+    headers: ['expenseTitle', 'category', 'vendorPayee', 'amount', 'date', 'status'],
     render: (row, { dictionary, displayCurrency, locale }) => (
       <>
         <td>
@@ -122,7 +123,6 @@ const TABLES = {
             </Tooltip>
           </div>
         </td>
-        <td className='whitespace-nowrap'>{dateCell(row.date, locale)}</td>
         <td>{row.category || dictionary.common.notAvailable}</td>
         <td>
           <PrimarySecondary primary={row.payee} fallback={dictionary.common.notAvailable} />
@@ -130,8 +130,9 @@ const TABLES = {
         <td>
           <ReportCurrency amount={row.amount_display} currency={displayCurrency} locale={locale} />
         </td>
+        <td className='whitespace-nowrap'>{dateCell(row.date, locale)}</td>
         <td>
-          <StatusBadge value={row.status} dictionary={dictionary} />
+          <StatusBadge value={row.status} dictionary={dictionary} description={row.is_refund ? row.refund_reason : ''} />
         </td>
       </>
     )
@@ -248,7 +249,7 @@ const FinanceReportTable = ({ tab, rows, loading, dictionary, locale, displayCur
 
   const renderMobilePrimary = row => {
     if (tab === 'income') return <PrimarySecondary primary={row.reference} secondary={row.name} />
-    if (tab === 'expenses') return <PrimarySecondary primary={row.title} secondary={row.payee} />
+    if (tab === 'expenses') return <PrimarySecondary primary={row.title} secondary={row.is_refund ? row.refund_reason : row.payee} />
     if (tab === 'salary') return <PrimarySecondary primary={row.staff_name} secondary={row.designation} />
     if (tab === 'inventory') return <PrimarySecondary primary={row.sku} secondary={row.name} />
 

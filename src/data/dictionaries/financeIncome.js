@@ -4,7 +4,11 @@ const translations = {
       totalIncome: 'Net Income Recorded',
       totalCollected: 'Net Collected Income',
       pendingReceivables: 'Pending Receivables',
-      overdueReceivables: 'Overdue Receivables'
+      overdueReceivables: 'Overdue Receivables',
+      refundTotal: 'Total Refunded',
+      refundCount: 'Refund Records',
+      refundMonth: 'Refunded This Month',
+      refundAverage: 'Average Refund'
     },
     filters: {
       search: 'Search income',
@@ -30,7 +34,8 @@ const translations = {
       status: 'Status',
       actions: 'Actions',
       paid: 'Paid',
-      due: 'Due'
+      due: 'Due',
+      date: 'Date'
     },
     actions: {
       add: 'Add Income',
@@ -56,6 +61,7 @@ const translations = {
       derivedStatus: 'Calculated status'
     },
     tabs: { general: 'Income information', source: 'Source and allocation' },
+    listTabs: { incomes: 'Income', refunds: 'Refunds' },
     fields: {
       name: 'Income Name',
       client: 'Client',
@@ -75,6 +81,7 @@ const translations = {
       paymentDetails: 'Payment Details',
       reminderDate: 'Reminder Date',
       reversalReason: 'Reason for refund',
+      refundDate: 'Refund Date',
       systemReference: 'System Reference',
       baseAmount: 'Base Amount',
       totalUsd: 'USD Equivalent',
@@ -102,6 +109,8 @@ const translations = {
       invoice: 'Invoice',
       receiver: 'Processing Officer',
       receiptVoucher: 'Receipt Voucher',
+      refundReceipt: 'Refund Receipt',
+      originalReceipt: 'Original Receipt',
       paymentDetails: 'Payment Details',
       exchangeRate: 'Locked Exchange Rate',
       createdAt: 'Created',
@@ -465,6 +474,14 @@ translations.ps = {
 }
 
 Object.assign(translations.fa, {
+  metrics: {
+    ...translations.fa.metrics,
+    refundTotal: 'مجموع بازپرداخت',
+    refundCount: 'تعداد بازپرداخت‌ها',
+    refundMonth: 'بازپرداخت این ماه',
+    refundAverage: 'میانگین بازپرداخت'
+  },
+  listTabs: { incomes: 'عاید', refunds: 'بازپرداخت‌ها' },
   actions: { ...translations.fa.actions, reverse: 'برگشت / بازپرداخت' },
   tabs: { ...translations.fa.tabs, general: 'معلومات عاید', source: 'منبع و تخصیص' },
   detail: {
@@ -505,6 +522,14 @@ Object.assign(translations.fa, {
 })
 
 Object.assign(translations.ps, {
+  metrics: {
+    ...translations.ps.metrics,
+    refundTotal: 'ټوله بېرته ورکړه',
+    refundCount: 'د بېرته ورکړو شمېر',
+    refundMonth: 'د دې میاشتې بېرته ورکړه',
+    refundAverage: 'منځنۍ بېرته ورکړه'
+  },
+  listTabs: { incomes: 'عاید', refunds: 'بېرته ورکړې' },
   actions: { ...translations.ps.actions, reverse: 'بېرته ګرځول / بیرته ورکول' },
   tabs: { ...translations.ps.tabs, general: 'د عاید معلومات', source: 'سرچینه او تخصیص' },
   detail: {

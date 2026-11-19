@@ -5,7 +5,7 @@ import { forwardRef, useId } from 'react'
 import { useParams } from 'next/navigation'
 
 import { DatePicker } from '@mui/x-date-pickers/DatePicker'
-import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker'
+import { MobileDateTimePicker } from '@mui/x-date-pickers/MobileDateTimePicker'
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider'
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns'
 import { AdapterDateFnsJalali } from '@mui/x-date-pickers/AdapterDateFnsJalali'
@@ -60,7 +60,11 @@ const CustomDatePicker = forwardRef(function CustomDatePicker(
   const language = normalizeAppLocale(locale || params?.lang)
   const solar = isSolarLocale(language)
   const Adapter = solar ? AdapterDateFnsJalali : AdapterDateFns
-  const Picker = mode === 'datetime' ? DateTimePicker : DatePicker
+
+  // The desktop DateTimePicker deliberately renders its calendar and clock side by side.
+  // Use the stepped picker for date-time values so the reusable field stays compact: a
+  // date is picked first, then its time, rather than showing two large controls at once.
+  const Picker = mode === 'datetime' ? MobileDateTimePicker : DatePicker
   const inputId = id || name || `date-${generatedId}`
   const resolvedMinDate = minDate || inputProps?.min
   const resolvedMaxDate = maxDate || inputProps?.max
@@ -71,7 +75,7 @@ const CustomDatePicker = forwardRef(function CustomDatePicker(
   const pickerProps = { ...props }
   const isDateTime = mode === 'datetime'
   const isMonthPicker = mode === 'month'
-  const pickerWidth = isDateTime ? 576 : isMonthPicker ? 360 : 304
+  const pickerWidth = isDateTime ? 304 : isMonthPicker ? 360 : 304
   const calendarWidth = isMonthPicker ? 352 : 296
 
   const pickerValue = isDateTime
@@ -135,7 +139,7 @@ const CustomDatePicker = forwardRef(function CustomDatePicker(
                 monthsPerRow: 3
               }
             : {})}
-          desktopModeMediaQuery='@media (min-width: 768px) and (pointer: fine)'
+          closeOnSelect={isDateTime ? true : undefined}
           sx={{
             '& .MuiPickersInputBase-root': {
               backgroundColor: 'var(--mui-palette-background-paper) !important'
@@ -166,9 +170,7 @@ const CustomDatePicker = forwardRef(function CustomDatePicker(
                 '& .MuiPickersLayout-contentWrapper': {
                   maxHeight: 'calc(100dvh - 40px)',
                   overflowY: 'auto',
-                  ...(isDateTime
-                    ? { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'center', columnGap: 16 }
-                    : {})
+                  ...(isDateTime ? { flexDirection: 'column', alignItems: 'center', rowGap: 4 } : {})
                 },
                 '& .MuiPickersToolbar-root': { minHeight: 0, padding: '10px 14px 6px' },
                 '& .MuiPickersToolbar-content': { padding: 0 },
@@ -190,19 +192,19 @@ const CustomDatePicker = forwardRef(function CustomDatePicker(
                 '& .MuiPickersDay-dayWithMargin': { margin: '0 2px' },
                 '& .MuiTimeClock-root': { width: 248, height: 248 },
                 '& .MuiMultiSectionDigitalClock-root': {
-                  width: 248,
-                  minWidth: 248,
-                  maxHeight: 272,
-                  flex: '0 0 248px',
+                  width: 288,
+                  minWidth: 288,
+                  maxHeight: 144,
+                  flex: '0 0 288px',
                   overflow: 'hidden'
                 },
                 '& .MuiMultiSectionDigitalClockSection-root': {
-                  width: 124,
-                  minWidth: 124,
-                  maxHeight: 272,
+                  width: 144,
+                  minWidth: 144,
+                  maxHeight: 144,
                   flex: '1 1 0'
                 },
-                '& .MuiDigitalClock-root': { width: 248, maxHeight: 272, flex: '0 0 248px' },
+                '& .MuiDigitalClock-root': { width: 288, maxHeight: 144, flex: '0 0 288px' },
                 '& .MuiPickersActionBar-root': { padding: '6px 10px 8px' }
               },
               ...pickerSlotProps.popper
@@ -221,7 +223,7 @@ const CustomDatePicker = forwardRef(function CustomDatePicker(
               ...pickerSlotProps.mobilePaper,
               sx: {
                 width: 'calc(100vw - 24px)',
-                maxWidth: isDateTime ? 408 : 340,
+                maxWidth: 340,
                 maxHeight: 'calc(100dvh - 24px)',
                 margin: 0,
                 overflow: 'auto',
@@ -230,7 +232,7 @@ const CustomDatePicker = forwardRef(function CustomDatePicker(
                 '& .MuiPickersLayout-contentWrapper': {
                   maxHeight: 'calc(100dvh - 88px)',
                   overflowY: 'auto',
-                  ...(isDateTime ? { flexDirection: 'column', alignItems: 'center', rowGap: 14 } : {})
+                  ...(isDateTime ? { flexDirection: 'column', alignItems: 'center', rowGap: 4 } : {})
                 },
                 '& .MuiDateCalendar-root': {
                   width: '100%',
@@ -254,20 +256,40 @@ const CustomDatePicker = forwardRef(function CustomDatePicker(
                 '& .MuiMultiSectionDigitalClock-root': {
                   width: 272,
                   minWidth: 272,
-                  maxHeight: 256,
+                  maxHeight: 272,
                   flex: '0 0 272px',
                   overflow: 'hidden'
                 },
                 '& .MuiMultiSectionDigitalClockSection-root': {
                   width: 136,
                   minWidth: 136,
-                  maxHeight: 256,
-                  flex: '1 1 0'
+                  maxHeight: 272,
+                  flex: '1 1 0',
+                  scrollbarWidth: 'none',
+                  '&::-webkit-scrollbar': { display: 'none' }
                 },
-                '& .MuiDigitalClock-root': { width: 272, maxHeight: 256, flex: '0 0 272px' },
+                '& .MuiDigitalClock-root': { width: 272, maxHeight: 272, flex: '0 0 272px', scrollbarWidth: 'none' },
+                '& .MuiDigitalClock-root::-webkit-scrollbar': { display: 'none' },
+                '& .MuiMultiSectionDigitalClockSection-item.Mui-selected, & .MuiDigitalClock-item.Mui-selected': {
+                  backgroundColor: 'var(--mui-palette-primary-main)',
+                  color: 'var(--mui-palette-primary-contrastText)',
+                  fontWeight: 700,
+                  '&:hover, &:focus-visible': {
+                    backgroundColor: 'var(--mui-palette-primary-dark)',
+                    color: 'var(--mui-palette-primary-contrastText)'
+                  }
+                },
                 '& .MuiPickersActionBar-root': { padding: '5px 8px 7px' },
                 ...pickerSlotProps.mobilePaper?.sx
               }
+            },
+            actionBar: {
+              ...pickerSlotProps.actionBar,
+              ...(isDateTime ? { actions: [] } : {})
+            },
+            toolbar: {
+              ...pickerSlotProps.toolbar,
+              ...(isDateTime ? { hidden: true } : {})
             },
             field: {
               clearable: !required && !disabled,

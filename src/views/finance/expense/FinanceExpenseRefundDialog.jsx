@@ -15,6 +15,7 @@ import { toast } from 'sonner'
 import CustomTextField from '@core/components/mui/TextField'
 import { getFinanceExpensePaymentMethods, reverseFinanceExpense } from '@/actions/financeExpense'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
+import CustomDatePicker from '@/components/inputs/CustomDatePicker'
 import { toDateInputValue } from '@/utils/contractDuration'
 import { formatCurrency } from '@/utils/formatCurrency'
 
@@ -92,8 +93,8 @@ const FinanceExpenseRefundDialog = ({ open, expense, paymentMethods = [], locale
     >
       <DialogTitle className='flex items-start justify-between gap-4 border-be border-divider px-5 py-4'>
         <div className='flex min-is-0 items-center gap-3'>
-          <span className='flex size-10 shrink-0 items-center justify-center rounded-xl bg-warningLighter text-warning'>
-            <i className='tabler-cash-refund text-xl' />
+          <span className='flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondaryLighter text-warning'>
+            <i className='tabler-receipt-refund text-xl' />
           </span>
           <div>
             <Typography variant='h6' className='font-semibold'>
@@ -114,7 +115,9 @@ const FinanceExpenseRefundDialog = ({ open, expense, paymentMethods = [], locale
             <Typography variant='caption' color='text.secondary' className='block font-medium'>
               {dictionary.refund.originalExpense}
             </Typography>
-            <Typography className='mt-1 truncate font-semibold'>{expense?.vendor_payee}</Typography>
+            <Typography className='mt-1 truncate font-semibold'>
+              {expense?.details || expense?.vendor_payee || dictionary.common.notAvailable}
+            </Typography>
             <div className='mt-3 flex flex-wrap items-center justify-between gap-2'>
               <Typography variant='body2' color='text.secondary'>
                 {expense?.voucher_number || dictionary.common.notAvailable}
@@ -137,14 +140,13 @@ const FinanceExpenseRefundDialog = ({ open, expense, paymentMethods = [], locale
             helperText={reason && !reason.trim() ? dictionary.validation.required : dictionary.refund.reasonHint}
           />
           <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
-            <CustomTextField
+            <CustomDatePicker
               required
               fullWidth
-              type='date'
               label={dictionary.fields.refundDate}
               value={refundDate}
-              onChange={event => setRefundDate(event.target.value)}
-              slotProps={{ inputLabel: { shrink: true } }}
+              onChange={value => setRefundDate(value || '')}
+              locale={locale}
             />
             <CustomTextField
               required
@@ -170,7 +172,7 @@ const FinanceExpenseRefundDialog = ({ open, expense, paymentMethods = [], locale
         <Button
           color='warning'
           variant='contained'
-          startIcon={<i className='tabler-cash-refund' />}
+          startIcon={<i className='tabler-receipt-refund' />}
           onClick={submit}
           disabled={submitting || !reason.trim() || !refundDate || !paymentMethodId}
         >

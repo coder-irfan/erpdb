@@ -19,7 +19,16 @@ import SearchableSelect from '@/components/ui/SearchableSelect'
 
 const STOCK_COUNT_REASONS = ['PHYSICAL_AUDIT_DISCREPANCY', 'DAMAGED', 'LOST']
 
-const InventoryStockCountDialog = ({ open, item, options, locale, dictionary, canAllocateExpense, onClose, onSaved }) => {
+const InventoryStockCountDialog = ({
+  open,
+  item,
+  options,
+  locale,
+  dictionary,
+  canAllocateExpense,
+  onClose,
+  onSaved
+}) => {
   const [countedQuantity, setCountedQuantity] = useState('')
   const [reason, setReason] = useState('PHYSICAL_AUDIT_DISCREPANCY')
   const [notes, setNotes] = useState('')
@@ -169,13 +178,15 @@ const InventoryStockCountDialog = ({ open, item, options, locale, dictionary, ca
             }}
           >
             {availableReasons.map(value => (
-              <MenuItem key={value} value={value}>{dictionary.stockCount.reasons[value]}</MenuItem>
+              <MenuItem key={value} value={value}>
+                {dictionary.stockCount.reasons[value]}
+              </MenuItem>
             ))}
           </CustomTextField>
         </div>
 
         {difference < 0 && (
-          <div className='rounded-xl border border-warning/30 bg-warningLighter/40 p-4'>
+          <div className='rounded-xl border border-warning/30 bg-secondaryLighter/40 p-4'>
             <Typography variant='subtitle2' className='mb-3'>
               {dictionary.adjust.expenseType}
             </Typography>
@@ -204,7 +215,9 @@ const InventoryStockCountDialog = ({ open, item, options, locale, dictionary, ca
         />
       </DialogContent>
       <DialogActions className='gap-2 px-5 py-4 sm:px-6'>
-        <Button variant='tonal' color='secondary' disabled={saving} onClick={onClose}>{dictionary.actions.cancel}</Button>
+        <Button variant='tonal' color='secondary' disabled={saving} onClick={onClose}>
+          {dictionary.actions.cancel}
+        </Button>
         <Button variant='contained' disabled={saving} onClick={submit}>
           <LoadingButtonContent loading={saving} loadingLabel={dictionary.actions.saving}>
             {dictionary.stockCount.record}

@@ -22,7 +22,7 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
     borderBottomWidth: 0.5,
     paddingBottom: 8,
     marginBottom: 11
@@ -180,7 +180,7 @@ const LoanReportPdf = ({
         </View>
         <Text style={[styles.sectionTitle, { color: branding.primary }]}>{print.loanTransactionRegister || title}</Text>
         <View style={[styles.table, { borderColor: branding.primary }]}>
-          <View style={[styles.headerRow, rowStyle, { backgroundColor: branding.primaryTint }]} wrap={false}>
+          <View style={[styles.headerRow, rowStyle, { backgroundColor: branding.primaryTint }]} wrap={false} fixed>
             {headers.map(([label, width], index) => (
               <Text key={label} style={[styles.cell, styles.headerCell, { width }, index >= 3 ? styles.amount : null]}>
                 {display(label)}

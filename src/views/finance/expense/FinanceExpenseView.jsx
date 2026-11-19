@@ -11,6 +11,9 @@ import DialogActions from '@mui/material/DialogActions'
 import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
 import MenuItem from '@mui/material/MenuItem'
+import Menu from '@mui/material/Menu'
+import Tab from '@mui/material/Tab'
+import Tabs from '@mui/material/Tabs'
 import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
@@ -37,7 +40,7 @@ const EMPTY_DATA = {
   expenses: [],
   totalCount: 0,
   baseCurrency: 'AFN',
-  summary: { total: 0, project: 0, overhead: 0, month: 0 }
+  summary: { pending: 0, approved: 0, paid: 0, reversed: 0 }
 }
 
 const EMPTY_OPTIONS = {
@@ -63,12 +66,14 @@ const FinanceExpenseView = ({
   canDownloadAttachment,
   setup
 }) => {
+  const listTabs = dictionary.listTabs || { expenses: 'Expenses', refunds: 'Refunds' }
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const [typeId, setTypeId] = useState('')
   const [projectId, setProjectId] = useState('')
   const [staffId, setStaffId] = useState('')
   const [approvalStatus, setApprovalStatus] = useState('')
+  const [recordKind, setRecordKind] = useState('EXPENSES')
   const [startDate, setStartDate] = useState('')
   const [endDate, setEndDate] = useState('')
   const [page, setPage] = useState(0)
@@ -88,6 +93,8 @@ const FinanceExpenseView = ({
   const [transitionValue, setTransitionValue] = useState('')
   const [transitioning, setTransitioning] = useState(false)
   const [refundTarget, setRefundTarget] = useState(null)
+  const [selectedIds, setSelectedIds] = useState([])
+  const [bulkMenuAnchor, setBulkMenuAnchor] = useState(null)
   const mountedRef = useRef(false)
 
   useEffect(() => {
@@ -123,6 +130,7 @@ const FinanceExpenseView = ({
         projectId,
         staffId,
         approvalStatus,
+        recordKind,
         startDate,
         endDate,
         locale
@@ -144,6 +152,7 @@ const FinanceExpenseView = ({
     locale,
     page,
     projectId,
+    recordKind,
     rowsPerPage,
     search,
     staffId,
@@ -241,6 +250,7 @@ const FinanceExpenseView = ({
   }
 
   const openTransition = (expense, type) => {
+    setBulkMenuAnchor(null)
     setTransitionTarget(expense)
     setTransitionType(type)
     setTransitionValue(
@@ -252,6 +262,7 @@ const FinanceExpenseView = ({
 
   const runTransition = async () => {
     if (!transitionTarget) return
+    const targets = Array.isArray(transitionTarget) ? transitionTarget : [transitionTarget]
 
     const selectedPaymentMethod =
       transitionType === 'PAY' ? options.paymentMethods.find(method => method.id === transitionValue) : null
@@ -264,24 +275,31 @@ const FinanceExpenseView = ({
 
     setTransitioning(true)
 
-    const result =
-      transitionType === 'APPROVE'
-        ? await approveFinanceExpense(transitionTarget.id, { locale })
-        : transitionType === 'REJECT'
-          ? await rejectFinanceExpense(transitionTarget.id, { locale, reason: transitionValue })
-          : await markFinanceExpensePaid(transitionTarget.id, {
-              locale,
-              payment_method_id: selectedPaymentMethod.id
-            })
+    const results = await Promise.all(
+      targets.map(target =>
+        transitionType === 'APPROVE'
+          ? approveFinanceExpense(target.id, { locale })
+          : transitionType === 'REJECT'
+            ? rejectFinanceExpense(target.id, { locale, reason: transitionValue })
+            : markFinanceExpensePaid(target.id, { locale, payment_method_id: selectedPaymentMethod.id })
+      )
+    )
+
+    const result = results.find(item => !item.success) || results[0]
 
     if (result.success) {
       toast.success(result.message)
       setTransitionTarget(null)
+      setSelectedIds([])
       await refresh()
     } else toast.error(result.error || dictionary.messages.operationFailed)
 
     setTransitioning(false)
   }
+
+  const selectedExpenses = data.expenses.filter(expense => selectedIds.includes(expense.id))
+  const selectionIsPending = selectedExpenses.length > 0 && selectedExpenses.every(item => item.approval_status === 'PENDING_APPROVAL')
+  const selectionIsApproved = selectedExpenses.length > 0 && selectedExpenses.every(item => item.approval_status === 'APPROVED')
 
   const activeFilters = [searchInput.trim(), typeId, projectId, staffId, approvalStatus, startDate, endDate].filter(
     Boolean
@@ -306,8 +324,24 @@ const FinanceExpenseView = ({
         locale={locale}
         currency={data.baseCurrency}
         dictionary={dictionary}
+        mode={recordKind}
       />
       <Card className='border border-divider/70 shadow-sm'>
+        <Tabs
+          value={recordKind}
+          variant='scrollable'
+          scrollButtons='auto'
+          className='border-be border-divider px-3'
+          onChange={(_, value) => {
+            setRecordKind(value)
+            setSelectedIds([])
+            setApprovalStatus('')
+            setPage(0)
+          }}
+        >
+          <Tab value='EXPENSES' icon={<i className='tabler-receipt-2' />} iconPosition='start' label={listTabs.expenses} />
+          <Tab value='REFUNDS' icon={<i className='tabler-receipt-refund' />} iconPosition='start' label={listTabs.refunds} />
+        </Tabs>
         <CardContent className='flex flex-wrap items-center justify-between gap-4'>
           <CustomTextField
             label={dictionary.filters.search}
@@ -318,7 +352,7 @@ const FinanceExpenseView = ({
             slotProps={{ input: { startAdornment: <i className='tabler-search' /> } }}
           />
           <div className='grid is-full grid-cols-2 gap-2 sm:flex sm:is-auto sm:flex-wrap sm:gap-3 sm:justify-end'>
-            <TableFiltersPopover activeCount={activeFilters} locale={locale} paperClassName='lg:w-[560px]'>
+            <TableFiltersPopover activeCount={activeFilters} locale={locale} paperClassName='lg:w-[360px]'>
               <CustomTextField
                 select
                 label={dictionary.filters.type}
@@ -403,7 +437,39 @@ const FinanceExpenseView = ({
                 </Button>
               )}
             </TableFiltersPopover>
-            {canCreate && (
+            {selectedExpenses.length > 0 ? (
+              <>
+                <Button
+                  variant='contained'
+                  endIcon={<i className='tabler-chevron-down' />}
+                  onClick={event => setBulkMenuAnchor(event.currentTarget)}
+                >
+                  {dictionary.actions.selected.replace('{count}', selectedExpenses.length)}
+                </Button>
+                <Menu anchorEl={bulkMenuAnchor} open={Boolean(bulkMenuAnchor)} onClose={() => setBulkMenuAnchor(null)}>
+                  {canApprove && selectionIsPending && (
+                    <MenuItem onClick={() => openTransition(selectedExpenses, 'APPROVE')}>
+                      <i className='tabler-check me-2 text-success' /> {dictionary.actions.approveSelected}
+                    </MenuItem>
+                  )}
+                  {canReject && selectionIsPending && (
+                    <MenuItem onClick={() => openTransition(selectedExpenses, 'REJECT')}>
+                      <i className='tabler-x me-2 text-error' /> {dictionary.actions.rejectSelected}
+                    </MenuItem>
+                  )}
+                  {canPay && selectionIsApproved && (
+                    <MenuItem onClick={() => openTransition(selectedExpenses, 'PAY')}>
+                      <i className='tabler-cash me-2 text-success' /> {dictionary.actions.markSelectedPaid}
+                    </MenuItem>
+                  )}
+                  {!selectionIsPending && !selectionIsApproved && (
+                    <MenuItem disabled className='max-is-[260px] whitespace-normal text-textSecondary'>
+                      <i className='tabler-info-circle me-2 shrink-0' /> {dictionary.actions.noBulkAction}
+                    </MenuItem>
+                  )}
+                </Menu>
+              </>
+            ) : canCreate ? (
               <Button
                 data-tour='primary-action-btn'
                 variant='contained'
@@ -412,7 +478,7 @@ const FinanceExpenseView = ({
               >
                 {dictionary.actions.add}
               </Button>
-            )}
+            ) : null}
           </div>
         </CardContent>
         <FinanceExpenseTable
@@ -444,6 +510,8 @@ const FinanceExpenseView = ({
           onPay={expense => openTransition(expense, 'PAY')}
           onRefund={setRefundTarget}
           onAdd={openCreate}
+          selectedIds={selectedIds}
+          onSelectionChange={setSelectedIds}
         />
       </Card>
 

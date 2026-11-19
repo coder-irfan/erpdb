@@ -68,7 +68,7 @@ const FinanceLoanRepaymentReversalDialog = ({ open, loan, repayment, locale, dic
       onClose={saving ? undefined : onClose}
     >
       <div className='flex flex-col gap-4'>
-        <div className='rounded border border-warning/30 bg-warningLighter p-3 text-center'>
+        <div className='rounded border border-warning/30 bg-secondaryLighter p-3 text-center'>
           <Typography variant='caption' color='text.secondary'>
             {dictionary.reversal.repaymentAmount}
           </Typography>

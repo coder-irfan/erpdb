@@ -19,7 +19,7 @@ import { createFinanceIncome, updateFinanceIncome } from '@/actions/financeIncom
 import LoadingButtonContent from '@/components/LoadingButtonContent'
 import CustomDatePicker from '@/components/inputs/CustomDatePicker'
 import FormModal from '@/components/dialogs/FormModal'
-import FormSectionCards from '@/components/forms/FormSectionCards'
+import FormSectionCards, { FormSectionTitle } from '@/components/forms/FormSectionCards'
 import SearchableSelect from '@/components/ui/SearchableSelect'
 import { createFinanceIncomeSchema } from '@/schemas/financeIncome'
 import { toDateInputValue } from '@/utils/contractDuration'
@@ -54,8 +54,7 @@ const emptyValues = options => ({
   currency: options.baseCurrency || 'AFN',
   exchange_rate: String(options.exchangeRate || '65'),
   received_by_id: options.currentStaffId || '',
-  payment_method_id:
-    options.paymentMethods.find(option => option.is_default)?.id || options.paymentMethods[0]?.id || '',
+  payment_method_id: options.paymentMethods[0]?.id || '',
   payment_date: toDateInputValue(new Date()),
   notes: '',
   pay_details: '',
@@ -63,8 +62,6 @@ const emptyValues = options => ({
 })
 
 const STATUS_COLORS = { PAID: 'success', PARTIAL: 'warning', PENDING: 'error' }
-
-const SectionTitle = ({ children }) => children
 
 const FinanceIncomeFormDrawer = ({ open, income, options, locale, dictionary, onClose, onSaved }) => {
   const {
@@ -162,7 +159,6 @@ const FinanceIncomeFormDrawer = ({ open, income, options, locale, dictionary, on
     'paid_amount',
     'currency',
     'exchange_rate',
-    'payment_method_id',
     'payment_date'
   ])
 
@@ -236,6 +232,7 @@ const FinanceIncomeFormDrawer = ({ open, income, options, locale, dictionary, on
         <FormSectionCards
           labels={[dictionary.tabs.general, dictionary.tabs.source]}
         >
+          <FormSectionTitle>{dictionary.tabs.general}</FormSectionTitle>
           <div className='col-span-12 grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             {field('name', dictionary.fields.name)}
             {relationField(
@@ -260,8 +257,8 @@ const FinanceIncomeFormDrawer = ({ open, income, options, locale, dictionary, on
                   return
                 }
 
-                setValue('client_id', value.client_id, { shouldDirty: true, shouldValidate: true })
-                setValue('contract_id', value.contract_id, { shouldDirty: true, shouldValidate: true })
+                setValue('client_id', value.client_id || '', { shouldDirty: true, shouldValidate: true })
+                setValue('contract_id', value.contract_id || '', { shouldDirty: true, shouldValidate: true })
                 setValue('project_id', value.project_id || '', { shouldDirty: true, shouldValidate: true })
                 clearErrors(['client_id', 'contract_id', 'project_id', 'invoice_id'])
                 const outstanding = Number(value.remaining_balance) > 0 ? value.remaining_balance : value.amount
@@ -379,10 +376,12 @@ const FinanceIncomeFormDrawer = ({ open, income, options, locale, dictionary, on
           </div>
           {field('pay_details', dictionary.fields.paymentDetails, {
             multiline: true,
-            minRows: 3
+            minRows: 3,
+            className: 'col-span-12'
           })}
 
-          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+          <FormSectionTitle>{dictionary.tabs.source}</FormSectionTitle>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-3'>
             {field('total_amount', dictionary.fields.totalAmount, {
               type: 'number',
               inputProps: { min: 0, step: '0.01', readOnly: Boolean(invoiceId) }

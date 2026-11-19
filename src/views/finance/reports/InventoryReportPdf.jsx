@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
     borderColor: '#64748b',
     paddingTop: 4,
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
     color: '#64748b',
     fontSize: 6.5
   }
@@ -160,7 +160,7 @@ const InventoryReportPdf = ({
           {print.inventoryTransactionRegister || report.sections?.inventorySnapshot || report.tabs?.inventory?.tableTitle || 'Inventory Valuation'}
         </Text>
         <View style={styles.table}>
-          <View style={[styles.headerRow, rowStyle]} wrap={false}>
+          <View style={[styles.headerRow, rowStyle]} wrap={false} fixed>
             {headers.map(([label, width], index) => (
               <Text
                 key={label}
