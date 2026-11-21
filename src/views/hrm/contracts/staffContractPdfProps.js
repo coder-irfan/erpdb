@@ -133,13 +133,12 @@ const buildLegalClauses = contract => {
 export const buildStaffContractPdfProps = ({ contract, setup = {}, locale = 'en', dictionary = {} }) => {
   const staff = contract.staff || {}
   const print = dictionary.print || {}
-  const contractContent = splitContractContent(contract.content_html)
 
   return {
     documentTitle: print.title || 'STAFF EMPLOYMENT CONTRACT',
     contractCode: contract.contract_number,
     issueDate: formatDate(contract.created_at, locale),
-    description: htmlToTextLines(contract.template?.description).join('\n'),
+    contentHtml: contract.content_html,
     locale,
     letterheadUrl: resolveLetterheadUrl(setup),
     letterheadPagePadding: getLetterheadPagePadding(setup),
@@ -165,8 +164,6 @@ export const buildStaffContractPdfProps = ({ contract, setup = {}, locale = 'en'
       { label: print.duration || 'Duration', value: formatDuration(contract.start_date, contract.end_date, locale, print) },
       { label: print.agreedSalary || 'Agreed Salary', value: formatSalary(staff, locale) }
     ],
-    terms: contractContent.terms,
-    clauses: buildLegalClauses(contract),
     signatures: {
       partyALabel: textValue(setup.company_name),
       partyBLabel: textValue(staff.full_name),

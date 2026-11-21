@@ -6,6 +6,7 @@ import { formatContractDuration } from '@/utils/contractDuration'
 import { formatCurrency, normalizeCurrency } from '@/utils/formatCurrency'
 import { getPdfBranding } from '@/utils/pdfBranding'
 import { getLetterheadPagePadding } from '@/utils/letterheadLayout'
+import ContractRichTextPdf, { hasContractRichText } from '@/components/pdf/ContractRichTextPdf'
 import { parseDatabaseContractMetadata } from '@/utils/databaseContractMetadata'
 import { parseWebsiteContractMetadata } from '@/utils/websiteContractMetadata'
 
@@ -41,7 +42,9 @@ Font.register({
   family: 'Vazirmatn',
   fonts: [
     { src: resolveLocalFontUrl('/fonts/Vazirmatn-Regular.ttf') },
-    { src: resolveLocalFontUrl('/fonts/Vazirmatn-Bold.ttf'), fontWeight: 700 }
+    { src: resolveLocalFontUrl('/fonts/Vazirmatn-Regular.ttf'), fontStyle: 'italic' },
+    { src: resolveLocalFontUrl('/fonts/Vazirmatn-Bold.ttf'), fontWeight: 700 },
+    { src: resolveLocalFontUrl('/fonts/Vazirmatn-Bold.ttf'), fontWeight: 700, fontStyle: 'italic' }
   ]
 })
 
@@ -176,7 +179,7 @@ const stripHtml = value =>
     .map(line => line.replace(/\s+/g, ' ').trim())
     .filter(Boolean)
 
-const splitContractContent = value => {
+export const splitContractContent = value => {
   const [descriptionHtml, legalClausesHtml = ''] = String(value || '').split(
     /<hr\s*\/?>(?:\s*)<h2[^>]*>\s*Selected\s+Legal\s+Clauses\s*<\/h2>/i
   )
@@ -220,7 +223,7 @@ export default function CrmContractPdf({
     : technicalDictionary.documentTitle || print.customerAgreement || 'CUSTOMER SERVICE AGREEMENT'
 
   const duration = formatContractDuration(contract.duration_option, contract.contract_duration) || EMPTY_VALUE
-  const content = splitContractContent(contract.content_html)
+  const hasTemplateContent = hasContractRichText(contract.content_html)
   const contentLabels = CONTENT_LABELS[locale] || CONTENT_LABELS.en
   const letterheadUrl = resolvePdfRasterAsset(setup.letterhead_url || setup.company_letterhead_url)
   const totalAmount = formatCurrency(contract.total_amount, locale, normalizeCurrency(contract.currency))
@@ -333,12 +336,8 @@ export default function CrmContractPdf({
             <Text style={textStyle(isRtl, [styles.sectionTitle, { color: branding.primary }])}>
               {contentLabels.description}
             </Text>
-            {content.description.length ? (
-              content.description.map((paragraph, index) => (
-                <Text key={`${paragraph}-${index}`} style={textStyle(isRtl, styles.contractDescription)}>
-                  {paragraph}
-                </Text>
-              ))
+            {hasTemplateContent ? (
+              <ContractRichTextPdf html={contract.content_html} headingColor={branding.primary} />
             ) : (
               <Text style={textStyle(isRtl, styles.emptyTerms)}>
                 {report.detail?.noAgreementTemplate || 'No agreement template was saved with this contract.'}
@@ -346,19 +345,6 @@ export default function CrmContractPdf({
             )}
           </View>
 
-          {content.clauses.length > 0 && (
-            <View style={styles.section}>
-              <Text style={textStyle(isRtl, styles.sectionTitle)}>{contentLabels.clauses}</Text>
-              {content.clauses.map((clause, index) => (
-                <Text key={`${clause.title}-${index}`} style={textStyle(isRtl, styles.legalClause)}>
-                  <Text style={textStyle(isRtl, styles.legalClauseHeading)}>
-                    {`${index + 1}. ${clause.title || contentLabels.clauses}`}
-                  </Text>
-                  {clause.body ? `\n${clause.body}` : ''}
-                </Text>
-              ))}
-            </View>
-          )}
 
           <View style={styles.signatures} wrap={false}>
             <View style={[styles.signatureRow, { flexDirection: direction }]}>

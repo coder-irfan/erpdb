@@ -7,6 +7,7 @@ import { formatCurrency, normalizeCurrency } from '@/utils/formatCurrency'
 import { parseHostingContractMetadata } from '@/utils/hostingContractMetadata'
 import { getPdfBranding } from '@/utils/pdfBranding'
 import { getLetterheadPagePadding } from '@/utils/letterheadLayout'
+import ContractRichTextPdf, { hasContractRichText } from '@/components/pdf/ContractRichTextPdf'
 
 const RTL_LOCALES = new Set(['fa', 'ps'])
 const DATE_LOCALES = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
@@ -17,7 +18,9 @@ Font.register({
   family: 'Vazirmatn',
   fonts: [
     { src: 'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Regular.ttf' },
-    { src: 'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Bold.ttf', fontWeight: 700 }
+    { src: 'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Regular.ttf', fontStyle: 'italic' },
+    { src: 'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Bold.ttf', fontWeight: 700 },
+    { src: 'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Bold.ttf', fontWeight: 700, fontStyle: 'italic' }
   ]
 })
 
@@ -135,7 +138,7 @@ const stripHtml = value =>
     .map(line => line.replace(/\s+/g, ' ').trim())
     .filter(Boolean)
 
-const splitContractContent = value => {
+export const splitContractContent = value => {
   const [descriptionHtml, legalClausesHtml = ''] = String(value || '').split(
     /<hr\s*\/?>(?:\s*)<h2[^>]*>\s*Selected\s+Legal\s+Clauses\s*<\/h2>/i
   )
@@ -177,7 +180,7 @@ export const HostingContractDocument = ({
   const representativeTitle = setup.signatory_title || contract.account_manager?.position || EMPTY_VALUE
   const total = formatCurrency(contract.total_amount, locale, normalizeCurrency(contract.currency))
   const duration = formatContractDuration(contract.duration_option, contract.contract_duration) || EMPTY_VALUE
-  const content = splitContractContent(contract.content_html)
+  const hasTemplateContent = hasContractRichText(contract.content_html)
 
   const summaryItems = [
     [labels.agreementType || 'Agreement type', contract.contract_type?.label],
@@ -353,28 +356,12 @@ export const HostingContractDocument = ({
               <Text style={textStyle(isRtl, styles.paragraph)}>{metadata.note}</Text>
             </View>
           )}
-          {content.description.length > 0 && (
+          {hasTemplateContent && (
             <View style={styles.section}>
               <Text style={textStyle(isRtl, [styles.sectionTitle, { color: branding.primary }])}>
                 {labels.contractDescription || 'Contract Description'}
               </Text>
-              {content.description.map((paragraph, index) => (
-                <Text key={`${index}-${paragraph}`} style={textStyle(isRtl, styles.paragraph)}>
-                  {paragraph}
-                </Text>
-              ))}
-            </View>
-          )}
-          {content.clauses.length > 0 && (
-            <View style={styles.section}>
-              <Text style={textStyle(isRtl, [styles.sectionTitle, { color: branding.primary }])}>
-                {labels.legalTerms || 'Agreement & Legal Clauses'}
-              </Text>
-              {content.clauses.map((clause, index) => (
-                <Text key={`${index}-${clause}`} style={textStyle(isRtl, styles.paragraph)}>
-                  {clause}
-                </Text>
-              ))}
+              <ContractRichTextPdf html={contract.content_html} headingColor={branding.primary} />
             </View>
           )}
 

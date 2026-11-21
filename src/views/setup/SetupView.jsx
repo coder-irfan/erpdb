@@ -153,14 +153,9 @@ const LetterheadSafeArea = ({ form, imageUrl, onChange, onReset, dictionary, dis
   return (
     <div className='rounded-lg border border-divider bg-actionHover/30 p-4 md:p-5'>
       <div className='mb-5 flex flex-wrap items-start justify-between gap-3'>
-        <div className='flex gap-3'>
-          <span className='flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary'>
-            <i className='tabler-margins text-xl' />
-          </span>
-          <div>
-            <Typography className='font-semibold'>{dictionary.letterheadSafeAreaTitle}</Typography>
-            <Typography variant='body2' color='text.secondary'>{dictionary.letterheadSafeAreaDescription}</Typography>
-          </div>
+        <div>
+          <Typography className='font-semibold'>{dictionary.letterheadSafeAreaTitle}</Typography>
+          <Typography variant='body2' color='text.secondary'>{dictionary.letterheadSafeAreaDescription}</Typography>
         </div>
         <Button size='small' variant='text' startIcon={<i className='tabler-restore' />} onClick={onReset} disabled={disabled}>
           {dictionary.resetLetterheadMargins}
@@ -499,6 +494,7 @@ const SetupView = ({ dictionary, initialSettings, locale, canUpdate }) => {
                 name='default_work_start'
                 label={dictionary.fields.workStart}
                 value={form.default_work_start}
+                format24Hour
                 slotProps={{ inputLabel: { shrink: true } }}
                 onChange={updateField}
               />
@@ -509,6 +505,7 @@ const SetupView = ({ dictionary, initialSettings, locale, canUpdate }) => {
                 name='default_work_end'
                 label={dictionary.fields.workEnd}
                 value={form.default_work_end}
+                format24Hour
                 slotProps={{ inputLabel: { shrink: true } }}
                 onChange={updateField}
               />

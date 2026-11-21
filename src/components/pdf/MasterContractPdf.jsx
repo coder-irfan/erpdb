@@ -3,6 +3,7 @@
 import { Document, Font, Image, Page, PDFDownloadLink, PDFViewer, StyleSheet, Text, View } from '@react-pdf/renderer'
 
 import { getPdfBranding } from '@/utils/pdfBranding'
+import ContractRichTextPdf, { hasContractRichText } from '@/components/pdf/ContractRichTextPdf'
 
 const VAZIRMATN_REGULAR_URL =
   'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Regular.ttf'
@@ -13,7 +14,9 @@ Font.register({
   family: 'Vazirmatn',
   fonts: [
     { src: VAZIRMATN_REGULAR_URL, fontWeight: 400 },
-    { src: VAZIRMATN_BOLD_URL, fontWeight: 700 }
+    { src: VAZIRMATN_REGULAR_URL, fontWeight: 400, fontStyle: 'italic' },
+    { src: VAZIRMATN_BOLD_URL, fontWeight: 700 },
+    { src: VAZIRMATN_BOLD_URL, fontWeight: 700, fontStyle: 'italic' }
   ]
 })
 
@@ -346,6 +349,7 @@ export default function MasterContractPdf({
   contractCode,
   issueDate,
   description,
+  contentHtml,
   letterheadUrl,
   letterheadPagePadding,
   pageSize = 'A4',
@@ -484,7 +488,20 @@ export default function MasterContractPdf({
             </View>
           )}
 
-          {(description || contractTerms.length > 0) && (
+          {hasContractRichText(contentHtml) ? (
+            <View style={[styles.section, { marginBottom: density.sectionMargin }]}>
+              <Text
+                style={[
+                  styles.sectionTitle,
+                  directionStyle,
+                  { fontSize: 10 * density.fontScale, color: branding.primary }
+                ]}
+              >
+                {copy.terms}
+              </Text>
+              <ContractRichTextPdf html={contentHtml} headingColor={branding.primary} />
+            </View>
+          ) : (description || contractTerms.length > 0) && (
             <View style={[styles.section, { marginBottom: density.sectionMargin }]}>
               <Text
                 style={[
@@ -528,7 +545,6 @@ export default function MasterContractPdf({
                 <View
                   key={typeof clause === 'object' && clause?.id ? clause.id : index}
                   style={[styles.clause, rowDirectionStyle]}
-                  wrap={false}
                 >
                   <Text
                     style={[

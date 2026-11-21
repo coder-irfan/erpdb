@@ -75,6 +75,7 @@ const TimePickerInput = forwardRef(function TimePickerInput(
     slotProps,
     placeholder = 'HH:MM',
     minuteStep = 1,
+    format24Hour = false,
     locale: _locale,
     size: _size,
     sx: _sx,
@@ -87,15 +88,15 @@ const TimePickerInput = forwardRef(function TimePickerInput(
   const inputId = id || name || `time-${generatedId}`
   const pickerRef = useRef(null)
   const initial = toDisplayTime(value)
-  const [displayTime, setDisplayTime] = useState(initial.time)
+  const [displayTime, setDisplayTime] = useState(format24Hour ? normalizeTime(value) : initial.time)
   const [period, setPeriod] = useState(initial.period)
 
   useEffect(() => {
     const next = toDisplayTime(value)
 
-    setDisplayTime(next.time)
+    setDisplayTime(format24Hour ? normalizeTime(value) : next.time)
     setPeriod(next.period)
-  }, [value])
+  }, [format24Hour, value])
 
   const emitChange = nextValue => {
     onChange?.({ target: { name, value: nextValue }, currentTarget: { name, value: nextValue } })
@@ -114,23 +115,23 @@ const TimePickerInput = forwardRef(function TimePickerInput(
       return
     }
 
-    const nextValue = toValueTime(nextDisplay, period)
+    const nextValue = format24Hour ? normalizeTime(nextDisplay) : toValueTime(nextDisplay, period)
 
     if (nextValue) emitChange(nextValue)
   }
 
   const commitDisplayTime = event => {
-    const nextValue = toValueTime(displayTime, period)
+    const nextValue = format24Hour ? normalizeTime(displayTime) : toValueTime(displayTime, period)
 
     if (nextValue) {
       const next = toDisplayTime(nextValue)
 
-      setDisplayTime(next.time)
+      setDisplayTime(format24Hour ? nextValue : next.time)
       emitChange(nextValue)
     } else {
       const current = toDisplayTime(value)
 
-      setDisplayTime(current.time)
+      setDisplayTime(format24Hour ? normalizeTime(value) : current.time)
       setPeriod(current.period)
     }
 
@@ -182,7 +183,7 @@ const TimePickerInput = forwardRef(function TimePickerInput(
           type='text'
           inputMode='numeric'
           autoComplete='off'
-          placeholder={placeholder}
+          placeholder={format24Hour ? 'HH:MM' : placeholder}
           value={displayTime}
           disabled={disabled}
           required={required}
@@ -193,15 +194,17 @@ const TimePickerInput = forwardRef(function TimePickerInput(
           onBlur={commitDisplayTime}
           className='bidi-ltr min-w-0 flex-1 bg-transparent text-sm font-medium tabular-nums text-textPrimary outline-none placeholder:text-textDisabled'
         />
-        <button
-          type='button'
-          disabled={disabled}
-          onClick={togglePeriod}
-          className='rounded-md bg-actionSelected px-1.5 py-0.5 text-[10px] font-bold text-textSecondary transition-colors hover:bg-actionHover hover:text-textPrimary'
-          aria-label={`Switch to ${period === 'AM' ? 'PM' : 'AM'}`}
-        >
-          {period}
-        </button>
+        {!format24Hour && (
+          <button
+            type='button'
+            disabled={disabled}
+            onClick={togglePeriod}
+            className='rounded-md bg-actionSelected px-1.5 py-0.5 text-[10px] font-bold text-textSecondary transition-colors hover:bg-actionHover hover:text-textPrimary'
+            aria-label={`Switch to ${period === 'AM' ? 'PM' : 'AM'}`}
+          >
+            {period}
+          </button>
+        )}
         <button
           type='button'
           disabled={disabled}
@@ -224,7 +227,7 @@ const TimePickerInput = forwardRef(function TimePickerInput(
 
             const next = toDisplayTime(event.target.value)
 
-            setDisplayTime(next.time)
+            setDisplayTime(format24Hour ? normalizeTime(event.target.value) : next.time)
             setPeriod(next.period)
             emitChange(event.target.value)
           }}

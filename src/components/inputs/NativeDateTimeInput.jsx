@@ -45,6 +45,7 @@ const NativeDateTimeInput = forwardRef(function NativeDateTimeInput(
     size,
     sx,
     fullWidth,
+    format24Hour,
     slotProps,
     inputProps,
     ...props
@@ -87,6 +88,7 @@ const NativeDateTimeInput = forwardRef(function NativeDateTimeInput(
     size,
     sx,
     fullWidth,
+    format24Hour,
     inputProps,
     slotProps
   }
