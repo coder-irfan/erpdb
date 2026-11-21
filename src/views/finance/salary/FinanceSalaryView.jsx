@@ -366,7 +366,7 @@ const FinanceSalaryView = ({
                     ? dictionary.filters.futurePeriod
                     : undefined
               }
-              className='is-full sm:is-[180px]'
+              className='is-full sm:is-[240px]'
             />
           </div>
           <div className='flex is-full flex-col gap-2 sm:is-auto sm:flex-row sm:flex-wrap sm:gap-3 sm:justify-end'>

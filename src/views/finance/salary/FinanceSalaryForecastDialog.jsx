@@ -3,10 +3,47 @@
 import Dialog from '@mui/material/Dialog'
 import DialogContent from '@mui/material/DialogContent'
 import IconButton from '@mui/material/IconButton'
-import LinearProgress from '@mui/material/LinearProgress'
+import Skeleton from '@mui/material/Skeleton'
 import Typography from '@mui/material/Typography'
 
+import UserAvatar from '@/components/common/UserAvatar'
 import { formatCurrency } from '@/utils/formatCurrency'
+
+const ForecastSkeleton = () => (
+  <div className='space-y-5 px-5 py-5 sm:px-6'>
+    <div className='grid gap-3 sm:grid-cols-2'>
+      {[0, 1].map(item => (
+        <div key={item} className='flex items-center justify-between rounded border border-divider p-4'>
+          <div className='space-y-2'>
+            <Skeleton animation='wave' width={72} />
+            <Skeleton animation='wave' width={132} height={30} />
+          </div>
+          <Skeleton animation='wave' variant='rounded' width={44} height={44} />
+        </div>
+      ))}
+    </div>
+    <Skeleton animation='wave' width={128} />
+    <div className='overflow-hidden rounded border border-divider'>
+      <div className='space-y-0'>
+        {[0, 1, 2, 3].map(item => (
+          <div key={item} className='flex items-center justify-between gap-4 border-b border-divider px-4 py-3 last:border-b-0'>
+            <div className='flex items-center gap-3'>
+              <Skeleton animation='wave' variant='circular' width={32} height={32} />
+              <div className='space-y-1'>
+                <Skeleton animation='wave' width={130} />
+                <Skeleton animation='wave' width={90} />
+              </div>
+            </div>
+            <div className='flex gap-5'>
+              <Skeleton animation='wave' width={84} />
+              <Skeleton animation='wave' width={84} />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+)
 
 const FinanceSalaryForecastDialog = ({ open, loading, forecast, locale, dictionary, onClose }) => {
   const rows = forecast?.rows || []
@@ -30,9 +67,7 @@ const FinanceSalaryForecastDialog = ({ open, loading, forecast, locale, dictiona
         </div>
 
         {loading ? (
-          <div className='px-5 py-10 sm:px-6'>
-            <LinearProgress />
-          </div>
+          <ForecastSkeleton />
         ) : (
           <div className='space-y-5 px-5 py-5 sm:px-6'>
             {summary && (
@@ -83,10 +118,15 @@ const FinanceSalaryForecastDialog = ({ open, loading, forecast, locale, dictiona
                       {rows.map(row => (
                         <tr key={row.staff.id} className='border-bs border-divider transition-colors duration-150 hover:bg-actionHover'>
                           <td className='px-4 py-3'>
-                            <Typography className='font-medium'>{row.staff.full_name}</Typography>
-                            <Typography variant='caption' color='text.secondary'>
-                              {row.staff.position}
-                            </Typography>
+                            <div className='flex min-is-0 items-center gap-3'>
+                              <UserAvatar user={row.staff} size={32} />
+                              <div className='min-is-0'>
+                                <Typography className='truncate font-medium'>{row.staff.full_name}</Typography>
+                                <Typography variant='caption' color='text.secondary' className='block truncate'>
+                                  {row.staff.position}
+                                </Typography>
+                              </div>
+                            </div>
                           </td>
                           <td className='px-4 py-3 text-end font-medium'>
                             {formatCurrency(row.accrued_amount, locale, row.currency)}

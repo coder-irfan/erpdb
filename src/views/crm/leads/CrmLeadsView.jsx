@@ -394,7 +394,7 @@ const CrmLeadsView = ({
                   Number(dateRange !== 'ALL')
                 }
                 locale={locale}
-                paperStyle={{ width: '420px', maxWidth: 'calc(100vw - 2rem)' }}
+                paperStyle={{ width: '380px', maxWidth: 'calc(100vw - 2rem)' }}
                 onReset={() => {
                   setSearchInput('')
                   setSearch('')

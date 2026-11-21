@@ -352,7 +352,7 @@ const FinanceExpenseView = ({
             slotProps={{ input: { startAdornment: <i className='tabler-search' /> } }}
           />
           <div className='grid is-full grid-cols-2 gap-2 sm:flex sm:is-auto sm:flex-wrap sm:gap-3 sm:justify-end'>
-            <TableFiltersPopover activeCount={activeFilters} locale={locale} paperClassName='lg:w-[420px]'>
+            <TableFiltersPopover activeCount={activeFilters} locale={locale} paperClassName='lg:w-[380px]'>
               <CustomTextField
                 select
                 label={dictionary.filters.type}

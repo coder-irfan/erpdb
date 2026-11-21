@@ -839,7 +839,7 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
             slotProps={{ input: { startAdornment: <i className='tabler-search' /> } }}
           />
           <div className='grid is-full grid-cols-2 gap-2 sm:flex sm:is-auto sm:flex-wrap sm:justify-end'>
-            <TableFiltersPopover activeCount={activeFilterCount} locale={locale} paperClassName='lg:w-[420px]'>
+            <TableFiltersPopover activeCount={activeFilterCount} locale={locale} paperClassName='lg:w-[380px]'>
               <CustomTextField
                 select
                 label={dictionary.filters.dateRange}
