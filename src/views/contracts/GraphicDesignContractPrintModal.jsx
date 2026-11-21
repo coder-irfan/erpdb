@@ -2,13 +2,10 @@
 
 import { useEffect, useState } from 'react'
 
-import Alert from '@mui/material/Alert'
-import Button from '@mui/material/Button'
-
 import { getContractDetail } from '@/actions/contracts'
-import PdfPreviewModal from '@/components/pdf/PdfPreviewModal'
+import DirectPdfPrint from '@/components/print/DirectPdfPrint'
 
-import { GraphicDesignContractPdfDownloadLink, GraphicDesignContractPdfPreview } from './GraphicDesignContractPdf'
+import { GraphicDesignContractDocument } from './GraphicDesignContractPdf'
 
 const GraphicDesignContractPrintModal = ({
   open,
@@ -21,89 +18,36 @@ const GraphicDesignContractPrintModal = ({
   onClose
 }) => {
   const [contract, setContract] = useState(null)
-  const [loadError, setLoadError] = useState('')
-  const [pdfError, setPdfError] = useState('')
-  const [pdfReady, setPdfReady] = useState(false)
 
   useEffect(() => {
     if (!open || !contractId) return undefined
+
     let active = true
 
     setContract(null)
-    setLoadError('')
-    setPdfError('')
-    setPdfReady(false)
     getContractDetail(contractId, { locale, scope: 'CUSTOMER', intent: 'print' }).then(result => {
-      if (!active) return
-      if (result.success) setContract(result.data)
-      else setLoadError(result.error || dictionary.messages.loadFailed)
+      if (active && result.success) setContract(result.data)
     })
 
     return () => {
       active = false
     }
-  }, [contractId, dictionary.messages.loadFailed, locale, open])
-
-  useEffect(() => {
-    if (!open || !contract || pdfError || pdfReady) return undefined
-
-    const timeout = setTimeout(
-      () => setPdfError(dictionary.messages.pdfPreviewFailed || dictionary.messages.operationFailed),
-      20000
-    )
-
-    return () => clearTimeout(timeout)
-  }, [contract, dictionary.messages.operationFailed, dictionary.messages.pdfPreviewFailed, open, pdfError, pdfReady])
-
-  const fileName = `${contract?.contract_number || 'graphic-design-contract'}.pdf`.replace(/[<>:"/\\|?*]+/g, '-')
-  const pdfProps = { contract, setup, labels: technicalDictionary, deliverableLabels, locale }
-  const previewError = loadError || pdfError
-  const handlePdfError = () => setPdfError(dictionary.messages.pdfPreviewFailed || dictionary.messages.operationFailed)
-
-  const handlePdfLoad = onLoad => () => {
-    setPdfReady(true)
-    onLoad?.()
-  }
+  }, [contractId, locale, open])
 
   return (
-    <PdfPreviewModal
+    <DirectPdfPrint
       open={open}
+      printKey={contract?.id || contractId}
       onClose={onClose}
-      title={technicalDictionary.documentTitle}
-      icon='tabler-palette'
-      loading={!contract && !previewError}
-      error={previewError ? <Alert severity='error'>{previewError}</Alert> : null}
-      closeLabel={dictionary.actions.close || dictionary.actions.cancel}
-      pageSize='A4'
-      orientation='portrait'
-      previewKey={contract?.id || contractId}
-      onPreviewError={handlePdfError}
-      renderPreview={({ onLoad, onError }) =>
-        contract && !pdfError ? (
-          <GraphicDesignContractPdfPreview
-            {...pdfProps}
-            onLoad={handlePdfLoad(onLoad)}
-            onError={onError}
-            viewerStyle={{ backgroundColor: '#fff' }}
+      document={
+        contract ? (
+          <GraphicDesignContractDocument
+            contract={contract}
+            setup={setup}
+            labels={technicalDictionary}
+            deliverableLabels={deliverableLabels}
+            locale={locale}
           />
-        ) : null
-      }
-      actions={
-        contract && !pdfError ? (
-          <GraphicDesignContractPdfDownloadLink {...pdfProps} fileName={fileName}>
-            {({ loading }) => (
-              <Button
-                component='span'
-                variant='contained'
-                disabled={loading}
-                startIcon={<i className='tabler-download' />}
-              >
-                {loading
-                  ? technicalDictionary.preparingPdf
-                  : dictionary.actions.printSavePdf || dictionary.actions.printDocument || 'Print Contract'}
-              </Button>
-            )}
-          </GraphicDesignContractPdfDownloadLink>
         ) : null
       }
     />

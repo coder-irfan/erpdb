@@ -130,6 +130,14 @@
     visibility: visible;
   }
 
+  .direct-print-content {
+    position: static !important;
+    inset: auto !important;
+    inline-size: 100% !important;
+    block-size: auto !important;
+    overflow: visible !important;
+  }
+
   body:has(.standard-print-preview) > *:not(.MuiDialog-root),
   body:has(.standard-print-preview) .MuiBackdrop-root,
   body:has(.standard-print-preview) .no-print {

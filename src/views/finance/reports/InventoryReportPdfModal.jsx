@@ -1,55 +1,16 @@
 'use client'
 
-import Button from '@mui/material/Button'
+import DirectPdfPrint from '@/components/print/DirectPdfPrint'
 
-import PdfPreviewModal from '@/components/pdf/PdfPreviewModal'
+import InventoryReportPdf from './InventoryReportPdf'
 
-import { InventoryReportPdfDownloadLink, InventoryReportPdfPreview } from './InventoryReportPdf'
-
-const InventoryReportPdfModal = ({
-  open,
-  rows,
-  summary,
-  setup,
-  locale,
-  dictionary,
-  startDate,
-  endDate,
-  displayCurrency,
-  generatedAt,
-  onClose
-}) => {
-  const pdfProps = { rows, summary, setup, locale, dictionary, startDate, endDate, displayCurrency, generatedAt }
-  const print = dictionary.print || {}
-  const fileName = `inventory-report-${endDate || 'report'}.pdf`.replace(/[<>:"/\\|?*]+/g, '-')
-
-  return (
-    <PdfPreviewModal
-      open={open}
-      onClose={onClose}
-      title={dictionary.tabs?.inventory?.label || 'Inventory'}
-      icon='tabler-packages'
-      pageSize='A4'
-      orientation='landscape'
-      previewKey={`${startDate}-${endDate}-${generatedAt}`}
-      closeLabel={dictionary.actions.close || 'Close'}
-      renderPreview={({ onLoad }) => <InventoryReportPdfPreview {...pdfProps} onLoad={onLoad} />}
-      actions={
-        <InventoryReportPdfDownloadLink {...pdfProps} fileName={fileName}>
-          {({ loading }) => (
-            <Button
-              component='span'
-              variant='contained'
-              disabled={loading}
-              startIcon={<i className='tabler-download' />}
-            >
-              {loading ? print.preparingPdf || 'Preparing PDF…' : print.downloadPdf || 'Download PDF'}
-            </Button>
-          )}
-        </InventoryReportPdfDownloadLink>
-      }
-    />
-  )
-}
+const InventoryReportPdfModal = ({ open, onClose, ...pdfProps }) => (
+  <DirectPdfPrint
+    open={open}
+    printKey={`${pdfProps.startDate}-${pdfProps.endDate}-${pdfProps.generatedAt}`}
+    onClose={onClose}
+    document={<InventoryReportPdf {...pdfProps} />}
+  />
+)
 
 export default InventoryReportPdfModal

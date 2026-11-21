@@ -1,10 +1,8 @@
 'use client'
 
-import Button from '@mui/material/Button'
-import CircularProgress from '@mui/material/CircularProgress'
-import { Document, Image, Page, PDFDownloadLink, PDFViewer, StyleSheet, Text, View } from '@react-pdf/renderer'
+import { Document, Image, Page, StyleSheet, Text, View } from '@react-pdf/renderer'
 
-import PrintPreviewModal from '@/components/print/PrintPreviewModal'
+import DirectPdfPrint from '@/components/print/DirectPdfPrint'
 import { formatCurrency } from '@/utils/formatCurrency'
 import { getPdfBranding } from '@/utils/pdfBranding'
 
@@ -18,7 +16,15 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', minHeight: 24 },
   heading: { backgroundColor: '#f1f5f9', fontWeight: 700 },
   cell: { borderRightWidth: 0.5, borderBottomWidth: 0.5, padding: 4, justifyContent: 'center' },
-  footer: { position: 'absolute', bottom: 18, left: 28, right: 28, flexDirection: 'row', justifyContent: 'space-between', color: '#64748b' }
+  footer: {
+    position: 'absolute',
+    bottom: 18,
+    left: 28,
+    right: 28,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    color: '#64748b'
+  }
 })
 
 const columns = [
@@ -44,10 +50,12 @@ const ContractReportPdf = ({ rows, locale, setup }) => {
             <Text style={styles.subtitle}>{rows.length} contract records</Text>
           </View>
         </View>
-        <View style={[styles.table, { borderColor: branding.primary }]}> 
+        <View style={[styles.table, { borderColor: branding.primary }]}>
           <View style={[styles.row, styles.heading, { backgroundColor: branding.primaryTint }]} fixed>
             {columns.map(([width, label]) => (
-              <View key={label} style={[styles.cell, { width, borderColor: branding.primary }]}><Text>{label}</Text></View>
+              <View key={label} style={[styles.cell, { width, borderColor: branding.primary }]}>
+                <Text>{label}</Text>
+              </View>
             ))}
           </View>
           {rows.map(row => (
@@ -72,36 +80,13 @@ const ContractReportPdf = ({ rows, locale, setup }) => {
 const ContractReportPrintModal = ({ open, loading, rows, locale, setup, onClose }) => {
   if (!open) return null
 
-  const document = <ContractReportPdf rows={rows} locale={locale} setup={setup} />
-
   return (
-    <PrintPreviewModal
+    <DirectPdfPrint
       open={open}
+      printKey={rows.map(row => row.id).join('-')}
       onClose={onClose}
-      title='Contracts Report'
-      description='Consolidated customer contracts'
-      closeLabel='Close'
-      landscape
-      actionsPosition='footer'
-      contentClassName='p-0 sm:p-0'
-      actions={!loading && (
-        <PDFDownloadLink document={document} fileName='contracts-report.pdf'>
-          {({ loading: preparing }) => (
-            <Button component='span' variant='contained' disabled={preparing} startIcon={<i className='tabler-download' />}>
-              {preparing ? 'Preparing PDF…' : 'Download PDF'}
-            </Button>
-          )}
-        </PDFDownloadLink>
-      )}
-    >
-      {loading ? (
-        <div className='flex min-h-[58vh] items-center justify-center'><CircularProgress size={36} /></div>
-      ) : (
-        <div className='h-[70vh] min-h-[560px]'>
-          <PDFViewer showToolbar style={{ width: '100%', height: '100%', border: 0 }}>{document}</PDFViewer>
-        </div>
-      )}
-    </PrintPreviewModal>
+      document={!loading ? <ContractReportPdf rows={rows} locale={locale} setup={setup} /> : null}
+    />
   )
 }
 
