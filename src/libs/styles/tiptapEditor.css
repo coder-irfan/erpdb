@@ -184,9 +184,9 @@
 .policy-document-preview th,
 .policy-document-preview td {
   min-inline-size: 56px;
-  padding: 0.2rem 0.5rem;
+  padding: 0.325rem 0.5rem;
   line-height: 1.35;
-  border: 1px solid var(--mui-palette-divider);
+  border: 1px solid rgb(var(--mui-palette-text-primaryChannel) / 0.34);
   vertical-align: top;
 }
 

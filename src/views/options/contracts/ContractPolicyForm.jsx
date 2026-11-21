@@ -39,7 +39,7 @@ const DEFAULT_VALUES = { name: '', category: 'CONTRACT_POLICY', description: '',
 const FONT_FAMILIES = ['Public Sans', 'IRANYekan', 'Vazirmatn', 'Noto Sans Arabic', 'Noto Naskh Arabic', 'Tahoma', 'Arial', 'Georgia', 'Times New Roman', 'monospace']
 const FONT_SIZES = ['12px', '14px', '16px', '18px', '20px', '24px', '28px', '32px']
 const FONT_WEIGHTS = ['300', '400', '500', '600', '700', '800', '900']
-const LINE_HEIGHTS = ['1', '1.25', '1.5', '1.75', '2']
+const LINE_HEIGHTS = Array.from({ length: 16 }, (_, index) => ((index + 5) / 10).toFixed(1))
 const TABLE_SIZES = [1, 2, 3, 4, 5, 6, 7, 8]
 
 const FontWeight = Extension.create({
