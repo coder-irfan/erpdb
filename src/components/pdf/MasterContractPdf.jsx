@@ -347,6 +347,7 @@ export default function MasterContractPdf({
   issueDate,
   description,
   letterheadUrl,
+  letterheadPagePadding,
   pageSize = 'A4',
   locale = 'en',
   companyInfo = {},
@@ -390,10 +391,10 @@ export default function MasterContractPdf({
           styles.page,
           directionStyle,
           {
-            paddingTop: density.paddingTop,
-            paddingRight: density.paddingHorizontal,
-            paddingBottom: density.paddingBottom,
-            paddingLeft: density.paddingHorizontal
+            paddingTop: letterheadPagePadding?.paddingTop ?? density.paddingTop,
+            paddingRight: letterheadPagePadding?.paddingRight ?? density.paddingHorizontal,
+            paddingBottom: letterheadPagePadding?.paddingBottom ?? density.paddingBottom,
+            paddingLeft: letterheadPagePadding?.paddingLeft ?? density.paddingHorizontal
           }
         ]}
       >

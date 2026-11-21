@@ -833,6 +833,16 @@
     "currencyDescription": "د راپور اسعار او د یوه ډالر پر وړاندې د افغانیو اندازه وټاکئ.",
     "printReportLogo": "د چاپ / راپور نښان",
     "documentLetterhead": "د سند رسمي پاڼه",
+    "letterheadSafeAreaTitle": "د رسمي پاڼې خوندي ساحه",
+    "letterheadSafeAreaDescription": "د سند د منځپانګې تشه وټاکئ. دا حاشیې په ټولو چاپي پاڼو پلي کېږي.",
+    "letterheadTop": "پورته تشه",
+    "letterheadRight": "ښۍ تشه",
+    "letterheadBottom": "لاندې تشه",
+    "letterheadLeft": "کيڼه تشه",
+    "letterheadPreview": "د پاڼې مخکتنه",
+    "letterheadContentArea": "د سند منځپانګه",
+    "millimeters": "مېلي متر (mm)",
+    "resetLetterheadMargins": "تشې بېرته اصلي کړئ",
     "signatoryStamp": "مجاز لاسلیک / مهر",
     "saveAll": "د شرکت امستنې خوندي کړئ",
     "cancel": "لغوه",
@@ -878,7 +888,8 @@
       "themeColorInvalid": "معتبر اصلي او ثانوي رنګونه دننه کړئ.",
       "companyNameRequired": "د شرکت قانوني نوم اړین دی.",
       "workEndAfterStart": "د کار پای وخت باید د پیل له وخت وروسته وي.",
-      "exchangeRatePositive": "د ډالر/افغانۍ د تبادلې نرخ باید له صفر څخه لوړ وي."
+      "exchangeRatePositive": "د ډالر/افغانۍ د تبادلې نرخ باید له صفر څخه لوړ وي.",
+      "letterheadMarginInvalid": "د رسمي پاڼې تشه د ۰ او ۱۰۰ مېلي مترو ترمنځ په بشپړ عدد ولیکئ."
     },
     "theme": {
       "lightThemeTitle": "د روښانه پوسته رنګونه",

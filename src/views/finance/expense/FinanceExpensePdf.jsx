@@ -5,6 +5,7 @@ import { Document, Font, Image, Page, PDFDownloadLink, PDFViewer, StyleSheet, Te
 import { formatCurrency, normalizeCurrency } from '@/utils/formatCurrency'
 import { toDateInputValue } from '@/utils/contractDuration'
 import { getPdfBranding } from '@/utils/pdfBranding'
+import { getLetterheadPagePadding } from '@/utils/letterheadLayout'
 
 const REGULAR_FONT = 'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Regular.ttf'
 const BOLD_FONT = 'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Bold.ttf'
@@ -149,9 +150,8 @@ const FinanceExpensePdf = ({ expense, setup = {}, locale = 'en', dictionary = {}
 
   return (
     <Document title={`${print.title || 'Expense Voucher'} ${voucherNumber}`} language={locale}>
-      <Page size='A4' orientation='portrait' style={[styles.page, bodyStyle]}>
+      <Page size='A4' orientation='portrait' style={[styles.page, bodyStyle, getLetterheadPagePadding(setup)]}>
         <Image fixed src={asset(setup.letterhead_url || setup.company_letterhead_url)} style={styles.letterhead} />
-        <View fixed style={{ height: 112 }} />
         <View style={styles.body}>
           <View style={[styles.header, rowStyle]} wrap={false}>
             <View style={[styles.titleGroup, rowStyle]}>
@@ -303,7 +303,6 @@ const FinanceExpensePdf = ({ expense, setup = {}, locale = 'en', dictionary = {}
             </View>
           </View>
         </View>
-        <View fixed style={{ height: 96 }} />
         <View style={[styles.footer, rowStyle, { borderColor: branding.primary }]} fixed>
           <Text>{print.receiptMessage || 'Retain this voucher for your records.'}</Text>
           <Text

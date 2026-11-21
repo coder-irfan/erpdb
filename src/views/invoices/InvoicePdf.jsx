@@ -4,6 +4,7 @@ import { Document, Font, Image, Page, PDFDownloadLink, PDFViewer, StyleSheet, Te
 
 import { formatCurrency, normalizeCurrency } from '@/utils/formatCurrency'
 import { getPdfBranding } from '@/utils/pdfBranding'
+import { getLetterheadPagePadding } from '@/utils/letterheadLayout'
 
 const VAZIRMATN_REGULAR_URL =
   'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Regular.ttf'
@@ -203,13 +204,12 @@ const InvoicePdf = ({ invoice, setup = {}, locale = 'en', dictionary = {} }) => 
       author={setup.company_name || 'Company'}
       language={locale}
     >
-      <Page size='A4' orientation='portrait' style={[styles.page, bodyDirection]}>
+      <Page size='A4' orientation='portrait' style={[styles.page, bodyDirection, getLetterheadPagePadding(setup)]}>
         <Image
           fixed
           src={resolveAssetUrl(setup.letterhead_url || setup.company_letterhead_url)}
           style={styles.letterhead}
         />
-        <View fixed style={{ height: 112 }} />
         <View style={styles.body}>
           <InvoicePdfHeader
             title={labels.invoice || 'INVOICE'}
@@ -377,7 +377,6 @@ const InvoicePdf = ({ invoice, setup = {}, locale = 'en', dictionary = {} }) => 
             </View>
           </View>
         </View>
-        <View fixed style={{ height: 100 }} />
         <View style={[styles.footer, rowStyle, { borderColor: branding.primary }]} fixed>
           <Text>{labels.footer || 'Please reference the invoice number when making payment.'}</Text>
           <Text

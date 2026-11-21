@@ -1,5 +1,6 @@
 import { getDateRangeDuration } from '@/utils/contractDuration'
 import { utcDateKey } from '@/utils/utcDate'
+import { getLetterheadPagePadding } from '@/utils/letterheadLayout'
 
 const DATE_LOCALES = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
 const EMPTY_VALUE = '—'
@@ -141,6 +142,7 @@ export const buildStaffContractPdfProps = ({ contract, setup = {}, locale = 'en'
     description: htmlToTextLines(contract.template?.description).join('\n'),
     locale,
     letterheadUrl: resolveLetterheadUrl(setup),
+    letterheadPagePadding: getLetterheadPagePadding(setup),
     pageSize: normalizePageSize(setup.document_page_size || setup.page_size || setup.pageSize),
     companyInfo: {
       name: setup.company_name,

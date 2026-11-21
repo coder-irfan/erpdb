@@ -6,6 +6,7 @@ import { formatContractDuration } from '@/utils/contractDuration'
 import { formatCurrency, normalizeCurrency } from '@/utils/formatCurrency'
 import { parseGraphicDesignContractMetadata } from '@/utils/graphicDesignContractMetadata'
 import { getPdfBranding } from '@/utils/pdfBranding'
+import { getLetterheadPagePadding } from '@/utils/letterheadLayout'
 
 const RTL_LOCALES = new Set(['fa', 'ps'])
 const DATE_LOCALES = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
@@ -202,7 +203,7 @@ export const GraphicDesignContractDocument = ({
       language={locale}
       onRender={onRender}
     >
-      <Page size='A4' style={styles.page}>
+      <Page size='A4' style={[styles.page, getLetterheadPagePadding(setup)]}>
         {letterheadUrl && (
           <Image
             fixed
@@ -210,7 +211,6 @@ export const GraphicDesignContractDocument = ({
             style={[styles.letterhead, { top: 0, left: 0, width: 595.28, height: 841.89 }]}
           />
         )}
-        <View fixed style={{ height: 88 }} />
         <View style={styles.body}>
           <View style={[styles.titleRow, { flexDirection: direction }]}>
             <Text style={textStyle(isRtl, [styles.title, { color: branding.primary }])}>

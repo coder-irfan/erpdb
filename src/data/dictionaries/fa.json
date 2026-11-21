@@ -833,6 +833,16 @@
     "currencyDescription": "ارز گزارش‌دهی و مقدار افغانی برابر با یک دالر را انتخاب کنید.",
     "printReportLogo": "نشان چاپ / گزارش",
     "documentLetterhead": "سربرگ سند",
+    "letterheadSafeAreaTitle": "حاشیه امن سربرگ",
+    "letterheadSafeAreaDescription": "فضای خالی محتوای سند را تنظیم کنید. این حاشیه‌ها در تمام صفحات چاپی اعمال می‌شوند.",
+    "letterheadTop": "فاصله بالا",
+    "letterheadRight": "فاصله راست",
+    "letterheadBottom": "فاصله پایین",
+    "letterheadLeft": "فاصله چپ",
+    "letterheadPreview": "پیش‌نمایش صفحه",
+    "letterheadContentArea": "محتوای سند",
+    "millimeters": "میلی‌متر (mm)",
+    "resetLetterheadMargins": "بازنشانی فاصله‌ها",
     "signatoryStamp": "امضا / مهر مجاز",
     "saveAll": "ذخیره تنظیمات شرکت",
     "cancel": "لغو",
@@ -878,7 +888,8 @@
       "themeColorInvalid": "رنگ‌های اصلی و فرعی معتبر وارد کنید.",
       "companyNameRequired": "نام قانونی شرکت الزامی است.",
       "workEndAfterStart": "زمان پایان کار باید بعد از زمان شروع باشد.",
-      "exchangeRatePositive": "نرخ تبادله دالر/افغانی باید بیشتر از صفر باشد."
+      "exchangeRatePositive": "نرخ تبادله دالر/افغانی باید بیشتر از صفر باشد.",
+      "letterheadMarginInvalid": "فاصله سربرگ را به عدد کامل از ۰ تا ۱۰۰ میلی‌متر وارد کنید."
     },
     "theme": {
       "lightThemeTitle": "رنگ‌های پوسته روشن",

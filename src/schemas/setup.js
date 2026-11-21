@@ -22,11 +22,13 @@ const defaultMessages = {
   invalidTime: 'Enter a valid time in HH:mm format.',
   invalidExchangeRate: 'Enter a valid USD/AFN exchange rate.',
   invalidWeekendDays: 'Friday is the only supported weekend day.',
-  invalidThemeColor: 'Enter a valid hexadecimal theme color.'
+  invalidThemeColor: 'Enter a valid hexadecimal theme color.',
+  invalidLetterheadMargin: 'Enter a letterhead margin from 0 to 100 millimeters.'
 }
 
 const TIME_PATTERN = /^(?:[01]\d|2[0-3]):[0-5]\d$/
 const HEX_COLOR_PATTERN = /^#(?:[\da-f]{3}|[\da-f]{6})$/i
+const LETTERHEAD_MARGIN_PATTERN = /^(?:0|[1-9]\d?|100)$/
 
 const requiredText = (messages, length = 191) =>
   pipe(string(messages.required), trim(), nonEmpty(messages.required), maxLength(length, messages.valueTooLong))
@@ -54,6 +56,10 @@ export const createCompanySetupSchema = customMessages => {
     company_name: requiredText(messages),
     company_logo: optionalText(messages, 2000),
     letterhead_url: optionalText(messages, 2000),
+    letterhead_margin_top_mm: pipe(string(messages.invalidLetterheadMargin), trim(), regex(LETTERHEAD_MARGIN_PATTERN, messages.invalidLetterheadMargin)),
+    letterhead_margin_right_mm: pipe(string(messages.invalidLetterheadMargin), trim(), regex(LETTERHEAD_MARGIN_PATTERN, messages.invalidLetterheadMargin)),
+    letterhead_margin_bottom_mm: pipe(string(messages.invalidLetterheadMargin), trim(), regex(LETTERHEAD_MARGIN_PATTERN, messages.invalidLetterheadMargin)),
+    letterhead_margin_left_mm: pipe(string(messages.invalidLetterheadMargin), trim(), regex(LETTERHEAD_MARGIN_PATTERN, messages.invalidLetterheadMargin)),
     company_email: optionalEmail(messages),
     company_phone: optionalText(messages, 100),
     company_address: optionalText(messages, 2000),

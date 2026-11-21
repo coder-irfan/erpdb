@@ -4,6 +4,7 @@ import { Document, Font, Image, Page, PDFDownloadLink, PDFViewer, StyleSheet, Te
 
 import { formatCurrency, normalizeCurrency, toFiniteNumber } from '@/utils/formatCurrency'
 import { getPdfBranding } from '@/utils/pdfBranding'
+import { getLetterheadPagePadding } from '@/utils/letterheadLayout'
 
 const REGULAR_FONT = 'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Regular.ttf'
 const BOLD_FONT = 'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Bold.ttf'
@@ -175,14 +176,13 @@ const SalaryPayslipPdf = ({ salary, company = {}, locale = 'en', dictionary = {}
       author={company.company_name || 'Company'}
       language={locale}
     >
-      <Page size='A4' orientation='portrait' style={[styles.page, bodyStyle]}>
+      <Page size='A4' orientation='portrait' style={[styles.page, bodyStyle, getLetterheadPagePadding(company)]}>
         <Image fixed src={asset(company.letterhead_url || company.company_letterhead_url)} style={styles.letterhead} />
         {isProvisional && (
           <Text fixed style={[styles.watermark, { direction: isRtl ? 'rtl' : 'ltr' }]}>
             {print.provisionalWatermark || 'PROVISIONAL — NOT AN OFFICIAL PAYSLIP'}
           </Text>
         )}
-        <View fixed style={{ height: 112 }} />
         <View style={styles.body}>
           <View style={[styles.header, rowStyle]} wrap={false}>
             <View style={[styles.titleGroup, rowStyle]}>
@@ -356,7 +356,6 @@ const SalaryPayslipPdf = ({ salary, company = {}, locale = 'en', dictionary = {}
             </View>
           </View>
         </View>
-        <View fixed style={{ height: 96 }} />
         <View style={[styles.footer, rowStyle, { borderColor: branding.primary }]} fixed>
           <Text>{print.confidentiality || 'Confidential & Proprietary'}</Text>
           <Text

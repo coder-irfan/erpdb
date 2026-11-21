@@ -5,6 +5,7 @@ import { Document, Font, Image, Page, PDFDownloadLink, PDFViewer, StyleSheet, Te
 import { toDateInputValue } from '@/utils/contractDuration'
 import { convertToBaseCurrency, formatCurrency, normalizeCurrency, toFiniteNumber } from '@/utils/formatCurrency'
 import { getPdfBranding } from '@/utils/pdfBranding'
+import { getLetterheadPagePadding } from '@/utils/letterheadLayout'
 
 const VAZIRMATN_REGULAR_URL =
   'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Regular.ttf'
@@ -196,13 +197,12 @@ const FinanceIncomePdf = ({ income, setup = {}, locale = 'en', dictionary = {} }
       author={setup.company_name || 'Company'}
       language={locale}
     >
-      <Page size='A4' orientation='portrait' style={[styles.page, bodyStyle]}>
+      <Page size='A4' orientation='portrait' style={[styles.page, bodyStyle, getLetterheadPagePadding(setup)]}>
         <Image
           fixed
           src={resolveLetterhead(setup.letterhead_url || setup.company_letterhead_url)}
           style={styles.letterhead}
         />
-        <View fixed style={{ height: 112 }} />
         <View style={styles.body}>
           <View style={[styles.header, rowStyle]} wrap={false}>
             <View style={[styles.titleGroup, rowStyle]}>
@@ -355,7 +355,6 @@ const FinanceIncomePdf = ({ income, setup = {}, locale = 'en', dictionary = {} }
             </View>
           </View>
         </View>
-        <View fixed style={{ height: 96 }} />
         <View style={[styles.footer, rowStyle, { borderColor: branding.primary }]} fixed>
           <Text>{labels.receiptMessage || 'Keep this receipt as proof of payment.'}</Text>
           <Text

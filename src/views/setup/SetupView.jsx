@@ -22,6 +22,7 @@ import ColorPickerField from '@/components/inputs/ColorPickerField'
 import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
 import NativeDateTimeInput from '@/components/inputs/NativeDateTimeInput'
 import themeConfig from '@/configs/themeConfig'
+import { LETTERHEAD_SAFE_AREA_DEFAULTS, getLetterheadSafeAreaMm } from '@/utils/letterheadLayout'
 
 const LOGO_ACCEPT =
   'image/avif,image/bmp,image/gif,image/jpeg,image/jpg,image/png,image/webp,image/svg+xml,image/x-icon,image/vnd.microsoft.icon'
@@ -41,6 +42,10 @@ const getInitialForm = (settings, themeSettings = {}) => ({
   company_phone: settings.company_phone || '',
   company_address: settings.company_address || '',
   company_tax_id: settings.company_tax_id || '',
+  letterhead_margin_top_mm: String(settings.letterhead_margin_top_mm ?? LETTERHEAD_SAFE_AREA_DEFAULTS.top),
+  letterhead_margin_right_mm: String(settings.letterhead_margin_right_mm ?? LETTERHEAD_SAFE_AREA_DEFAULTS.right),
+  letterhead_margin_bottom_mm: String(settings.letterhead_margin_bottom_mm ?? LETTERHEAD_SAFE_AREA_DEFAULTS.bottom),
+  letterhead_margin_left_mm: String(settings.letterhead_margin_left_mm ?? LETTERHEAD_SAFE_AREA_DEFAULTS.left),
   signatory_name: settings.signatory_name || '',
   signatory_title: settings.signatory_title || '',
   currency_code: settings.currency_code || 'AFN',
@@ -135,6 +140,75 @@ const SettingsCard = ({ title, description, children }) => (
   </Card>
 )
 
+const LetterheadSafeArea = ({ form, imageUrl, onChange, onReset, dictionary, disabled }) => {
+  const margins = getLetterheadSafeAreaMm(form)
+
+  const fields = [
+    ['letterhead_margin_top_mm', dictionary.letterheadTop],
+    ['letterhead_margin_right_mm', dictionary.letterheadRight],
+    ['letterhead_margin_bottom_mm', dictionary.letterheadBottom],
+    ['letterhead_margin_left_mm', dictionary.letterheadLeft]
+  ]
+
+  return (
+    <div className='rounded-lg border border-divider bg-actionHover/30 p-4 md:p-5'>
+      <div className='mb-5 flex flex-wrap items-start justify-between gap-3'>
+        <div className='flex gap-3'>
+          <span className='flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary'>
+            <i className='tabler-margins text-xl' />
+          </span>
+          <div>
+            <Typography className='font-semibold'>{dictionary.letterheadSafeAreaTitle}</Typography>
+            <Typography variant='body2' color='text.secondary'>{dictionary.letterheadSafeAreaDescription}</Typography>
+          </div>
+        </div>
+        <Button size='small' variant='text' startIcon={<i className='tabler-restore' />} onClick={onReset} disabled={disabled}>
+          {dictionary.resetLetterheadMargins}
+        </Button>
+      </div>
+      <div className='grid items-center gap-6 lg:grid-cols-[minmax(0,1fr)_180px]'>
+        <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
+          {fields.map(([name, label]) => (
+            <CustomTextField
+              key={name}
+              fullWidth
+              type='number'
+              name={name}
+              label={label}
+              value={form[name]}
+              onChange={onChange}
+              disabled={disabled}
+              helperText={dictionary.millimeters}
+              slotProps={{ htmlInput: { min: 0, max: 100, step: 1 } }}
+            />
+          ))}
+        </div>
+        <div className='mx-auto w-36'>
+          <Typography variant='caption' color='text.secondary' className='mb-2 block text-center'>
+            {dictionary.letterheadPreview}
+          </Typography>
+          <div
+            className='relative aspect-[210/297] overflow-hidden rounded-sm border border-divider bg-white shadow-sm'
+            style={imageUrl ? { backgroundImage: `url(${imageUrl})`, backgroundSize: '100% 100%' } : undefined}
+          >
+            <div
+              className='absolute flex items-center justify-center border border-dashed border-primary bg-primary/10 p-1 text-center text-[8px] font-medium text-primary'
+              style={{
+                top: `${(margins.top / 297) * 100}%`,
+                right: `${(margins.right / 210) * 100}%`,
+                bottom: `${(margins.bottom / 297) * 100}%`,
+                left: `${(margins.left / 210) * 100}%`
+              }}
+            >
+              {dictionary.letterheadContentArea}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 const SetupView = ({ dictionary, initialSettings, locale, canUpdate }) => {
   const router = useRouter()
   const topLoader = useTopLoader()
@@ -205,6 +279,14 @@ const SetupView = ({ dictionary, initialSettings, locale, canUpdate }) => {
 
     if (Number(form.usd_afn_exchange_rate) <= 0) {
       toast.error(dictionary.validation.exchangeRatePositive)
+
+      return
+    }
+
+    const letterheadMargins = ['letterhead_margin_top_mm', 'letterhead_margin_right_mm', 'letterhead_margin_bottom_mm', 'letterhead_margin_left_mm']
+
+    if (letterheadMargins.some(name => !Number.isInteger(Number(form[name])) || Number(form[name]) < 0 || Number(form[name]) > 100)) {
+      toast.error(dictionary.validation.letterheadMarginInvalid)
 
       return
     }
@@ -440,38 +522,6 @@ const SetupView = ({ dictionary, initialSettings, locale, canUpdate }) => {
               <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
                 <FileUpload
                   compact
-                  value={printReportLogo}
-                  onChange={setPrintReportLogo}
-                  label={dictionary.printReportLogo}
-                  accept={LOGO_ACCEPT}
-                  maxSizeMB={2}
-                  uploadType='logo'
-                  translations={dictionary.upload}
-                />
-                <FileUpload
-                  compact
-                  value={documentLetterhead}
-                  onChange={setDocumentLetterhead}
-                  label={dictionary.documentLetterhead}
-                  accept={LOGO_ACCEPT}
-                  maxSizeMB={2}
-                  uploadType='image'
-                  translations={dictionary.upload}
-                />
-                <FileUpload
-                  compact
-                  value={signatoryStamp}
-                  onChange={setSignatoryStamp}
-                  label={dictionary.signatoryStamp}
-                  accept={LOGO_ACCEPT}
-                  maxSizeMB={2}
-                  uploadType='image'
-                  translations={dictionary.upload}
-                />
-              </div>
-              <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
-                <FileUpload
-                  compact
                   value={lightLogoUrl}
                   onChange={setLightLogoUrl}
                   label={dictionary.lightLogo}
@@ -506,6 +556,52 @@ const SetupView = ({ dictionary, initialSettings, locale, canUpdate }) => {
                   }}
                 />
               </div>
+              <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
+                <FileUpload
+                  compact
+                  value={printReportLogo}
+                  onChange={setPrintReportLogo}
+                  label={dictionary.printReportLogo}
+                  accept={LOGO_ACCEPT}
+                  maxSizeMB={2}
+                  uploadType='logo'
+                  translations={dictionary.upload}
+                />
+                <FileUpload
+                  compact
+                  value={documentLetterhead}
+                  onChange={setDocumentLetterhead}
+                  label={dictionary.documentLetterhead}
+                  accept={LOGO_ACCEPT}
+                  maxSizeMB={2}
+                  uploadType='image'
+                  translations={dictionary.upload}
+                />
+                <FileUpload
+                  compact
+                  value={signatoryStamp}
+                  onChange={setSignatoryStamp}
+                  label={dictionary.signatoryStamp}
+                  accept={LOGO_ACCEPT}
+                  maxSizeMB={2}
+                  uploadType='image'
+                  translations={dictionary.upload}
+                />
+              </div>
+              <LetterheadSafeArea
+                form={form}
+                imageUrl={documentLetterhead}
+                onChange={updateField}
+                disabled={!canUpdate}
+                dictionary={dictionary}
+                onReset={() => setForm(current => ({
+                  ...current,
+                  letterhead_margin_top_mm: String(LETTERHEAD_SAFE_AREA_DEFAULTS.top),
+                  letterhead_margin_right_mm: String(LETTERHEAD_SAFE_AREA_DEFAULTS.right),
+                  letterhead_margin_bottom_mm: String(LETTERHEAD_SAFE_AREA_DEFAULTS.bottom),
+                  letterhead_margin_left_mm: String(LETTERHEAD_SAFE_AREA_DEFAULTS.left)
+                }))}
+              />
             </div>
           </SettingsCard>
         )}

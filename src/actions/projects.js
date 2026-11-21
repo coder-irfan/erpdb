@@ -220,12 +220,15 @@ const projectDeletionGuardSelect = {
 }
 
 const normalizeProject = (project, approvedHours = project.actual_hours, optionLabels = {}) => {
+  // Detail queries use task timesheets only to calculate logged hours. Do not
+  // return their Prisma Decimal values to the client component.
+  const { task_timesheets: _taskTimesheets, ...projectData } = project
   const estimatedHours = toFiniteNumber(project.estimated_hours)
 
   const consumedPercent = estimatedHours > 0 ? Math.round((toFiniteNumber(approvedHours) / estimatedHours) * 100) : null
 
   return {
-    ...project,
+    ...projectData,
     estimated_hours: numberString(project.estimated_hours),
     actual_hours: numberString(approvedHours),
     logged_hours: numberString(approvedHours),

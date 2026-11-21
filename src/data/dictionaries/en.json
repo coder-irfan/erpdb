@@ -833,6 +833,16 @@
     "currencyDescription": "Choose the main currency and AFN value of one USD.",
     "printReportLogo": "Print / Report Logo",
     "documentLetterhead": "Document Letterhead",
+    "letterheadSafeAreaTitle": "Letterhead safe area",
+    "letterheadSafeAreaDescription": "Set the clear space for document content. These margins apply to every printed page.",
+    "letterheadTop": "Top space",
+    "letterheadRight": "Right space",
+    "letterheadBottom": "Bottom space",
+    "letterheadLeft": "Left space",
+    "letterheadPreview": "Page preview",
+    "letterheadContentArea": "Document content",
+    "millimeters": "Millimeters (mm)",
+    "resetLetterheadMargins": "Reset spacing",
     "signatoryStamp": "Authorized Signature / Stamp",
     "saveAll": "Save Company Settings",
     "cancel": "Cancel",
@@ -878,7 +888,8 @@
       "themeColorInvalid": "Enter valid primary and secondary theme colors.",
       "companyNameRequired": "Enter the company name.",
       "workEndAfterStart": "End time must be after start time.",
-      "exchangeRatePositive": "Exchange rate must be greater than zero."
+      "exchangeRatePositive": "Exchange rate must be greater than zero.",
+      "letterheadMarginInvalid": "Enter whole-number letterhead spacing from 0 to 100 mm."
     },
     "theme": {
       "lightThemeTitle": "Light Theme Colors",

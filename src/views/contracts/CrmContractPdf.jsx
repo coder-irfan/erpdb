@@ -5,6 +5,7 @@ import { Document, Font, Image, Page, PDFDownloadLink, PDFViewer, StyleSheet, Te
 import { formatContractDuration } from '@/utils/contractDuration'
 import { formatCurrency, normalizeCurrency } from '@/utils/formatCurrency'
 import { getPdfBranding } from '@/utils/pdfBranding'
+import { getLetterheadPagePadding } from '@/utils/letterheadLayout'
 import { parseDatabaseContractMetadata } from '@/utils/databaseContractMetadata'
 import { parseWebsiteContractMetadata } from '@/utils/websiteContractMetadata'
 
@@ -264,13 +265,12 @@ export default function CrmContractPdf({
 
   return (
     <Document title={title} author={setup.company_name} language={locale} onRender={onRender} onError={onError}>
-      <Page size='A4' style={styles.page}>
+      <Page size='A4' style={[styles.page, getLetterheadPagePadding(setup)]}>
         <Image
           fixed
           src={letterheadUrl}
           style={[styles.letterheadBackground, { top: 0, left: 0, width: 595.28, height: 841.89 }]}
         />
-        <View fixed style={{ height: 88 }} />
         <View style={styles.body}>
           <View style={[styles.titleIdentity, { flexDirection: direction }]}>
             <Text style={textStyle(isRtl, [styles.title, { color: branding.primary }])}>{title}</Text>
@@ -377,7 +377,6 @@ export default function CrmContractPdf({
             </View>
           </View>
         </View>
-        <View fixed style={{ height: 86 }} />
         <View style={styles.footer} fixed>
           <Text
             style={textStyle(isRtl, styles.pageNumber)}

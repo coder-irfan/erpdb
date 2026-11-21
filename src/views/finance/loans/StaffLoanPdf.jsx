@@ -5,6 +5,7 @@ import { Document, Font, Image, Page, PDFDownloadLink, PDFViewer, StyleSheet, Te
 import { formatCurrency, normalizeCurrency, toFiniteNumber } from '@/utils/formatCurrency'
 import { formatPaymentMethod } from '@/utils/ledgerDisplay'
 import { getPdfBranding } from '@/utils/pdfBranding'
+import { getLetterheadPagePadding } from '@/utils/letterheadLayout'
 
 const REGULAR_FONT = 'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Regular.ttf'
 const BOLD_FONT = 'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Bold.ttf'
@@ -114,9 +115,8 @@ const StaffLoanPdf = ({ loan, setup = {}, locale = 'en', dictionary = {} }) => {
 
   return (
     <Document title={`${print.staffTitle || 'Staff Loan Voucher'} ${loan.loan_number || ''}`} author={setup.company_name || 'Company'} language={locale}>
-      <Page size='A4' orientation='portrait' style={[styles.page, bodyStyle]}>
+      <Page size='A4' orientation='portrait' style={[styles.page, bodyStyle, getLetterheadPagePadding(setup)]}>
         <Image fixed src={asset(setup.letterhead_url || setup.company_letterhead_url)} style={styles.letterhead} />
-        <View fixed style={{ height: 112 }} />
         <View style={styles.body}>
           <View style={[styles.header, rowStyle]} wrap={false}>
             <Text style={[styles.title, { color: branding.primary }]}>{print.staffTitle || 'STAFF LOAN DISBURSEMENT & RECOVERY VOUCHER'}</Text>
@@ -194,7 +194,6 @@ const StaffLoanPdf = ({ loan, setup = {}, locale = 'en', dictionary = {} }) => {
             <View style={[styles.signature, styles.signatureLast]}><Text style={styles.signatureLine}>{print.financeApproval || 'Approved By / Finance Director'}</Text></View>
           </View>
         </View>
-        <View fixed style={{ height: 96 }} />
         <View style={[styles.footer, rowStyle, { borderColor: branding.primary }]} fixed>
           <Text>{loan.loan_number || EMPTY}</Text>
           <Text render={({ pageNumber, totalPages }) => `${pageNumber} / ${totalPages}`} />
