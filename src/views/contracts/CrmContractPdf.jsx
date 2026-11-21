@@ -7,6 +7,7 @@ import { formatCurrency, normalizeCurrency } from '@/utils/formatCurrency'
 import { getPdfBranding } from '@/utils/pdfBranding'
 import { getLetterheadPagePadding } from '@/utils/letterheadLayout'
 import ContractRichTextPdf, { hasContractRichText } from '@/components/pdf/ContractRichTextPdf'
+import { formatDisplayDate } from '@/utils/afghanDate'
 import { parseDatabaseContractMetadata } from '@/utils/databaseContractMetadata'
 import { parseWebsiteContractMetadata } from '@/utils/websiteContractMetadata'
 
@@ -69,7 +70,7 @@ const styles = StyleSheet.create({
   title: { width: '62%', fontSize: 14, fontWeight: 700, letterSpacing: 0.4 },
   titleMeta: { fontSize: 8, color: colors.muted, textAlign: 'right', marginBottom: 2 },
   titleContractNumber: { fontSize: 9, fontWeight: 700, textAlign: 'right', marginBottom: 3 },
-  label: { fontSize: 7.5, fontWeight: 700, color: colors.muted, textTransform: 'uppercase', marginBottom: 1 },
+  label: { fontSize: 8.5, fontWeight: 700, color: colors.muted, textTransform: 'uppercase', marginBottom: 1 },
   value: { fontSize: 9, fontWeight: 700 },
   section: { marginBottom: 10 },
   sectionTitle: { fontSize: 10, fontWeight: 700, marginBottom: 6, marginTop: 12, textTransform: 'uppercase' },
@@ -266,6 +267,34 @@ export default function CrmContractPdf({
     )
   }
 
+  const websiteGridItems = websiteMetadata
+    ? [
+        [fields.client || 'Client', partyBName],
+        [fields.vendorRepresentative || 'Contact Person', partyBContact],
+        [fields.email || 'Email', partyB?.email],
+        [fields.vendorPhone || 'Phone', partyB?.phone],
+        [fields.contractType || 'Contract Type', contract.contract_type?.label],
+        [fields.duration || 'Duration', duration],
+        [fields.amount || 'Total Contract Amount', totalAmount],
+        [technicalDictionary.technologies || 'Technologies', websiteMetadata.technologies.join(', ') || EMPTY_VALUE],
+        [
+          technicalDictionary.scope || 'Website Scope',
+          websiteMetadata.pageCount
+            ? `${websiteMetadata.pageCount} ${technicalDictionary.pagesSuffix || 'pages'}`
+            : EMPTY_VALUE
+        ],
+        [technicalDictionary.languages || 'Languages', websiteMetadata.languages.join(', ') || EMPTY_VALUE],
+        [
+          technicalDictionary.hostDomain || 'Hosting / Domain',
+          [websiteMetadata.host, websiteMetadata.domain].filter(Boolean).join(' / ') || EMPTY_VALUE
+        ],
+        [
+          technicalDictionary.extendFee || 'Extension Fee',
+          websiteMetadata.extendFee ? `${websiteMetadata.extendFee} ${contract.currency}` : EMPTY_VALUE
+        ]
+      ]
+    : []
+
   return (
     <Document title={title} author={setup.company_name} language={locale} onRender={onRender} onError={onError}>
       <Page size='A4' style={[styles.page, getLetterheadPagePadding(setup)]}>
@@ -275,67 +304,85 @@ export default function CrmContractPdf({
           style={[styles.letterheadBackground, { top: 0, left: 0, width: 595.28, height: 841.89 }]}
         />
         <View style={styles.body}>
-          <View style={[styles.titleIdentity, { flexDirection: direction }]}>
+          <View
+            style={[styles.titleIdentity, { flexDirection: direction, justifyContent: 'flex-start', marginBottom: 8 }]}
+          >
             <Text style={textStyle(isRtl, [styles.title, { color: branding.primary }])}>{title}</Text>
-            <View style={{ width: '35%' }}>
-              <Text style={textStyle(isRtl, [styles.titleContractNumber, { color: branding.primary }])}>
-                {contract.contract_number}
+            <View style={{ width: '35%', marginLeft: isRtl ? 0 : 14, marginRight: isRtl ? 14 : 0 }}>
+              <Text style={[styles.titleMeta, { fontFamily: 'Vazirmatn', direction: 'rtl', textAlign: 'right' }]}>
+                {formatDisplayDate(contract.created_at, 'fa', { dateStyle: 'long' })}
               </Text>
-              <Text
-                style={textStyle(isRtl, styles.titleMeta)}
-              >{`${formatDate(contract.start_date, locale)} - ${formatDate(contract.end_date, locale)}`}</Text>
+              <Text style={styles.titleMeta}>
+                {formatDisplayDate(contract.created_at, 'en', { dateStyle: 'long' })}
+              </Text>
             </View>
           </View>
-          <View style={styles.section} wrap={false}>
-            <Text style={textStyle(isRtl, [styles.sectionTitle, { color: branding.primary }])}>
-              {print.parties || 'Parties to the Agreement'}
-            </Text>
-            <View style={[styles.partyGrid, { flexDirection: direction, borderColor: branding.primary }]}>
-              <View style={styles.party}>
-                <Text style={textStyle(isRtl, styles.partyTitle)}>
-                  {print.partyAProvider || 'Party A — Service Provider'}
-                </Text>
-                <Text style={textStyle(isRtl, styles.partyText)}>{display(setup.company_name)}</Text>
-                <Text style={textStyle(isRtl, styles.partyText)}>{display(representativeName)}</Text>
-                <Text style={textStyle(isRtl, styles.partyText)}>{display(representativeTitle)}</Text>
-              </View>
-              <View style={styles.party}>
-                <Text style={textStyle(isRtl, styles.partyTitle)}>{print.partyBClient || 'Party B — Client'}</Text>
-                <Text style={textStyle(isRtl, styles.partyText)}>{partyBName}</Text>
-                <Text style={textStyle(isRtl, styles.partyText)}>{display(partyBContact)}</Text>
-                <Text style={textStyle(isRtl, styles.partyText)}>{display(partyB?.address)}</Text>
+          {websiteMetadata ? (
+            <View style={styles.section} wrap={false}>
+              <View style={[styles.summaryGrid, { flexDirection: direction, borderColor: branding.primary }]}>
+                {websiteGridItems.map(([label, value]) => (
+                  <View
+                    key={label}
+                    style={[
+                      styles.summaryCell,
+                      {
+                        width: '25%',
+                        borderColor: branding.primary,
+                        backgroundColor: branding.primaryTint
+                      }
+                    ]}
+                  >
+                    <Text style={textStyle(isRtl, styles.label)}>{label}</Text>
+                    <Text style={textStyle(isRtl, styles.value)}>{display(value)}</Text>
+                  </View>
+                ))}
               </View>
             </View>
-          </View>
-
-          <View style={styles.section} wrap={false}>
-            <Text style={textStyle(isRtl, [styles.sectionTitle, { color: branding.primary }])}>
-              {print.contractSummary || 'Terms & Contract Summary'}
-            </Text>
-            <View style={[styles.summaryGrid, { flexDirection: direction, borderColor: branding.primary }]}>
-              {summaryItems.map(([label, value]) => (
-                <View
-                  key={label}
-                  style={[
-                    styles.summaryCell,
-                    {
-                      width: other ? '33.333%' : '50%',
-                      borderColor: branding.primary,
-                      backgroundColor: branding.primaryTint
-                    }
-                  ]}
-                >
-                  <Text style={textStyle(isRtl, styles.label)}>{label}</Text>
-                  <Text style={textStyle(isRtl, styles.value)}>{display(value)}</Text>
+          ) : (
+            <>
+              <View style={styles.section} wrap={false}>
+                <View style={[styles.partyGrid, { flexDirection: direction, borderColor: branding.primary }]}>
+                  <View style={styles.party}>
+                    <Text style={textStyle(isRtl, styles.partyTitle)}>
+                      {print.partyAProvider || 'Party A — Service Provider'}
+                    </Text>
+                    <Text style={textStyle(isRtl, styles.partyText)}>{display(setup.company_name)}</Text>
+                    <Text style={textStyle(isRtl, styles.partyText)}>{display(representativeName)}</Text>
+                    <Text style={textStyle(isRtl, styles.partyText)}>{display(representativeTitle)}</Text>
+                  </View>
+                  <View style={styles.party}>
+                    <Text style={textStyle(isRtl, styles.partyTitle)}>{print.partyBClient || 'Party B — Client'}</Text>
+                    <Text style={textStyle(isRtl, styles.partyText)}>{partyBName}</Text>
+                    <Text style={textStyle(isRtl, styles.partyText)}>{display(partyBContact)}</Text>
+                    <Text style={textStyle(isRtl, styles.partyText)}>{display(partyB?.address)}</Text>
+                  </View>
                 </View>
-              ))}
-            </View>
-          </View>
+              </View>
+
+              <View style={styles.section} wrap={false}>
+                <View style={[styles.summaryGrid, { flexDirection: direction, borderColor: branding.primary }]}>
+                  {summaryItems.map(([label, value]) => (
+                    <View
+                      key={label}
+                      style={[
+                        styles.summaryCell,
+                        {
+                          width: other ? '33.333%' : '50%',
+                          borderColor: branding.primary,
+                          backgroundColor: branding.primaryTint
+                        }
+                      ]}
+                    >
+                      <Text style={textStyle(isRtl, styles.label)}>{label}</Text>
+                      <Text style={textStyle(isRtl, styles.value)}>{display(value)}</Text>
+                    </View>
+                  ))}
+                </View>
+              </View>
+            </>
+          )}
 
           <View style={styles.section}>
-            <Text style={textStyle(isRtl, [styles.sectionTitle, { color: branding.primary }])}>
-              {contentLabels.description}
-            </Text>
             {hasTemplateContent ? (
               <ContractRichTextPdf html={contract.content_html} headingColor={branding.primary} />
             ) : (
@@ -343,24 +390,6 @@ export default function CrmContractPdf({
                 {report.detail?.noAgreementTemplate || 'No agreement template was saved with this contract.'}
               </Text>
             )}
-          </View>
-
-
-          <View style={styles.signatures} wrap={false}>
-            <View style={[styles.signatureRow, { flexDirection: direction }]}>
-              <View style={styles.signatureColumn}>
-                <Text style={textStyle(isRtl, styles.signatureName)}>{representativeName}</Text>
-                <Text style={textStyle(isRtl, styles.signatureLine)}>
-                  {print.partyASignature || 'Party A Signature'} / {fields.startDate || 'Date'}
-                </Text>
-              </View>
-              <View style={styles.signatureColumnLast}>
-                <Text style={textStyle(isRtl, styles.signatureName)}>{display(partyBContact || partyBName)}</Text>
-                <Text style={textStyle(isRtl, styles.signatureLine)}>
-                  {print.partyBSignature || 'Party B Signature'} / {fields.startDate || 'Date'}
-                </Text>
-              </View>
-            </View>
           </View>
         </View>
         <View style={styles.footer} fixed>

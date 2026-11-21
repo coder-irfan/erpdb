@@ -348,6 +348,8 @@ export default function MasterContractPdf({
   showTitleLogo = true,
   contractCode,
   issueDate,
+  issueDateSolar,
+  issueDateGregorian,
   description,
   contentHtml,
   letterheadUrl,
@@ -424,7 +426,7 @@ export default function MasterContractPdf({
               styles.titleBand,
               directionStyle,
               {
-                marginBottom: density.sectionMargin + 4
+                marginBottom: 8
               }
             ]}
             wrap={false}
@@ -435,26 +437,22 @@ export default function MasterContractPdf({
                 {documentTitle}
               </Text>
             </View>
-            {(contractCode || issueDate) && (
-              <Text style={[styles.documentMeta, { fontSize: 8 * density.fontScale }]}>
-                {[contractCode && `${copy.code}: ${contractCode}`, issueDate && `${copy.issued}: ${issueDate}`]
-                  .filter(Boolean)
-                  .join('  |  ')}
-              </Text>
+            {(issueDateSolar || issueDateGregorian || issueDate) && (
+              <View style={{ width: '35%' }}>
+                {issueDateSolar && (
+                  <Text style={[styles.documentMeta, { fontFamily: 'Vazirmatn', direction: 'rtl', textAlign: 'right', fontSize: 8 * density.fontScale }]}>
+                    {issueDateSolar}
+                  </Text>
+                )}
+                <Text style={[styles.documentMeta, { fontSize: 8 * density.fontScale }]}>
+                  {issueDateGregorian || issueDate}
+                </Text>
+              </View>
             )}
           </View>
 
           {detailFields.length > 0 && (
             <View style={[styles.section, { marginBottom: density.sectionMargin }]} wrap={false}>
-              <Text
-                style={[
-                  styles.sectionTitle,
-                  directionStyle,
-                  { fontSize: 10 * density.fontScale, color: branding.primary }
-                ]}
-              >
-                {copy.details}
-              </Text>
               <View
                 style={[
                   styles.detailsGrid,
@@ -476,7 +474,7 @@ export default function MasterContractPdf({
                       directionStyle
                     ]}
                   >
-                    <Text style={[styles.detailCellLabel, { fontSize: 7.5 * density.fontScale }]}>
+                    <Text style={[styles.detailCellLabel, { fontSize: 8.5 * density.fontScale }]}>
                       {asText(field.label).toUpperCase()}
                     </Text>
                     <Text style={[styles.detailCellValue, { fontSize: 8.5 * density.fontScale }]}>
@@ -490,28 +488,10 @@ export default function MasterContractPdf({
 
           {hasContractRichText(contentHtml) ? (
             <View style={[styles.section, { marginBottom: density.sectionMargin }]}>
-              <Text
-                style={[
-                  styles.sectionTitle,
-                  directionStyle,
-                  { fontSize: 10 * density.fontScale, color: branding.primary }
-                ]}
-              >
-                {copy.terms}
-              </Text>
               <ContractRichTextPdf html={contentHtml} headingColor={branding.primary} />
             </View>
           ) : (description || contractTerms.length > 0) && (
             <View style={[styles.section, { marginBottom: density.sectionMargin }]}>
-              <Text
-                style={[
-                  styles.sectionTitle,
-                  directionStyle,
-                  { fontSize: 10 * density.fontScale, color: branding.primary }
-                ]}
-              >
-                {copy.terms}
-              </Text>
               <View style={styles.termsBox}>
                 {description ? (
                   <Text style={[styles.termsText, directionStyle, { fontSize: 10.5 * density.fontScale }]}>

@@ -8,6 +8,7 @@ import { parseGraphicDesignContractMetadata } from '@/utils/graphicDesignContrac
 import { getPdfBranding } from '@/utils/pdfBranding'
 import { getLetterheadPagePadding } from '@/utils/letterheadLayout'
 import ContractRichTextPdf, { hasContractRichText } from '@/components/pdf/ContractRichTextPdf'
+import { formatDisplayDate } from '@/utils/afghanDate'
 
 const RTL_LOCALES = new Set(['fa', 'ps'])
 const DATE_LOCALES = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
@@ -54,7 +55,7 @@ const styles = StyleSheet.create({
   partyText: { fontSize: 8.5, marginBottom: 2 },
   summaryGrid: { flexDirection: 'row', flexWrap: 'wrap', borderTopWidth: 0.5, borderLeftWidth: 0.5 },
   summaryCell: { width: '50%', minHeight: 31, padding: 5, borderRightWidth: 0.5, borderBottomWidth: 0.5 },
-  label: { fontSize: 7.4, fontWeight: 700, color: colors.muted, textTransform: 'uppercase', marginBottom: 1 },
+  label: { fontSize: 8.5, fontWeight: 700, color: colors.muted, textTransform: 'uppercase', marginBottom: 1 },
   value: { fontSize: 9, fontWeight: 700 },
   table: { borderTopWidth: 0.5, borderLeftWidth: 0.5 },
   row: { flexDirection: 'row' },
@@ -215,26 +216,19 @@ export const GraphicDesignContractDocument = ({
           />
         )}
         <View style={styles.body}>
-          <View style={[styles.titleRow, { flexDirection: direction }]}>
+          <View style={[styles.titleRow, { flexDirection: direction, justifyContent: 'flex-start', marginBottom: 8 }]}>
             <Text style={textStyle(isRtl, [styles.title, { color: branding.primary }])}>
               {labels.documentTitle || 'Graphic Design Agreement'}
             </Text>
-            <View style={{ width: '35%' }}>
-              <Text style={textStyle(isRtl, [styles.contractNumber, { color: branding.primary }])}>
-                {contract.contract_number}
+            <View style={{ width: '35%', marginLeft: isRtl ? 0 : 14, marginRight: isRtl ? 14 : 0 }}>
+              <Text style={[styles.dateRange, { fontFamily: 'Vazirmatn', direction: 'rtl', textAlign: 'right' }]}>
+                {formatDisplayDate(contract.created_at, 'fa', { dateStyle: 'long' })}
               </Text>
-              <Text
-                style={textStyle(isRtl, styles.dateRange)}
-              >{`${formatDate(contract.start_date, locale)} - ${formatDate(contract.end_date, locale)}`}</Text>
+              <Text style={styles.dateRange}>{formatDisplayDate(contract.created_at, 'en', { dateStyle: 'long' })}</Text>
             </View>
           </View>
 
           <View style={[styles.section, styles.tableSection]} wrap={false}>
-            <Text
-              style={textStyle(isRtl, [styles.sectionTitle, styles.tableSectionTitle, { color: branding.primary }])}
-            >
-              {labels.parties || 'Parties to the Agreement'}
-            </Text>
             <View style={[styles.partyGrid, { flexDirection: direction, borderColor: branding.primary }]}>
               <View style={[styles.party, { borderColor: branding.primary }]}>
                 <Text style={textStyle(isRtl, styles.partyTitle)}>{labels.serviceProvider || 'Service Provider'}</Text>
@@ -254,11 +248,6 @@ export const GraphicDesignContractDocument = ({
           </View>
 
           <View style={[styles.section, styles.tableSection]} wrap={false}>
-            <Text
-              style={textStyle(isRtl, [styles.sectionTitle, styles.tableSectionTitle, { color: branding.primary }])}
-            >
-              {labels.contractSummary || 'Terms & Contract Summary'}
-            </Text>
             <View style={[styles.summaryGrid, { flexDirection: direction, borderColor: branding.primary }]}>
               {summaryItems.map(([label, value]) => (
                 <View
@@ -336,31 +325,9 @@ export const GraphicDesignContractDocument = ({
 
           {hasTemplateContent && (
             <View style={styles.section}>
-              <Text style={textStyle(isRtl, [styles.sectionTitle, { color: branding.primary }])}>
-                {labels.contractDescription || 'Contract Description'}
-              </Text>
               <ContractRichTextPdf html={contract.content_html} headingColor={branding.primary} />
             </View>
           )}
-
-          <View style={[styles.signatures, { borderTopColor: branding.primary }]} wrap={false}>
-            <View style={[styles.signatureRow, { flexDirection: direction }]}>
-              <View style={styles.signature}>
-                <Text style={textStyle(isRtl, styles.signatureName)}>{representativeName}</Text>
-                <Text style={textStyle(isRtl, [styles.signatureLine, { borderTopColor: branding.primary }])}>
-                  {labels.providerSignature || 'Service Provider Signature / Date'}
-                </Text>
-              </View>
-              <View style={styles.signatureLast}>
-                <Text style={textStyle(isRtl, styles.signatureName)}>
-                  {display(client.primary_contact_name || client.company_name)}
-                </Text>
-                <Text style={textStyle(isRtl, [styles.signatureLine, { borderTopColor: branding.primary }])}>
-                  {labels.clientSignature || 'Client Signature / Date'}
-                </Text>
-              </View>
-            </View>
-          </View>
         </View>
         <Text
           style={styles.footer}

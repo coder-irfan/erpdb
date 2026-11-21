@@ -1,20 +1,11 @@
 import { getDateRangeDuration } from '@/utils/contractDuration'
 import { utcDateKey } from '@/utils/utcDate'
 import { getLetterheadPagePadding } from '@/utils/letterheadLayout'
+import { formatDisplayDate } from '@/utils/afghanDate'
 
 const DATE_LOCALES = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
 const EMPTY_VALUE = '—'
 const DEFAULT_LETTERHEAD_PATH = '/images/letterhead.png'
-
-const formatDate = (value, locale) => {
-  if (!value) return EMPTY_VALUE
-
-  const date = new Date(value)
-
-  return Number.isNaN(date.getTime())
-    ? EMPTY_VALUE
-    : new Intl.DateTimeFormat(DATE_LOCALES[locale] || DATE_LOCALES.en, { dateStyle: 'long' }).format(date)
-}
 
 const formatDuration = (startDate, endDate, locale, labels = {}) => {
   if (!startDate || !endDate) return labels.openEnded || EMPTY_VALUE
@@ -136,8 +127,8 @@ export const buildStaffContractPdfProps = ({ contract, setup = {}, locale = 'en'
 
   return {
     documentTitle: print.title || 'STAFF EMPLOYMENT CONTRACT',
-    contractCode: contract.contract_number,
-    issueDate: formatDate(contract.created_at, locale),
+    issueDateSolar: formatDisplayDate(contract.created_at, 'fa', { dateStyle: 'long' }),
+    issueDateGregorian: formatDisplayDate(contract.created_at, 'en', { dateStyle: 'long' }),
     contentHtml: contract.content_html,
     locale,
     letterheadUrl: resolveLetterheadUrl(setup),
@@ -164,10 +155,5 @@ export const buildStaffContractPdfProps = ({ contract, setup = {}, locale = 'en'
       { label: print.duration || 'Duration', value: formatDuration(contract.start_date, contract.end_date, locale, print) },
       { label: print.agreedSalary || 'Agreed Salary', value: formatSalary(staff, locale) }
     ],
-    signatures: {
-      partyALabel: textValue(setup.company_name),
-      partyBLabel: textValue(staff.full_name),
-      showSealBox: true
-    }
   }
 }
