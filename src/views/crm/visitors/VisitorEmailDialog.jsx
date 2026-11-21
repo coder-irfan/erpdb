@@ -37,10 +37,18 @@ const VisitorEmailDialog = ({ open, visitor, dictionary, onClose, onConfirm }) =
   }
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth='xs' PaperProps={{ className: 'form-dialog-paper' }}>
-      <DialogTitle>{dictionary.convert.title}</DialogTitle>
+    <Dialog
+      open={open}
+      onClose={onClose}
+      fullWidth
+      maxWidth={false}
+      PaperProps={{ className: 'visitor-convert-dialog' }}
+    >
+      <DialogTitle>{dictionary.convert.emailTitle}</DialogTitle>
       <DialogContent dividers className='form-dialog-grid grid grid-cols-12 gap-4'>
-        <Typography color='text.secondary'>{dictionary.convert.description}</Typography>
+        <Typography className='col-span-12' color='text.secondary'>
+          {dictionary.convert.emailDescription}
+        </Typography>
         <CustomTextField
           autoFocus
           required

@@ -13,10 +13,20 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export async function POST(request, context) {
   const locale = localeFrom(request.nextUrl.searchParams.get('locale'))
-  const [authorization, appDictionary] = await Promise.all([authorizeAction(CRM_VISITOR_CONVERT_PERMISSIONS), getDictionary(locale)])
+
+  const [authorization, appDictionary] = await Promise.all([
+    authorizeAction(CRM_VISITOR_CONVERT_PERMISSIONS),
+    getDictionary(locale)
+  ])
+
   const dictionary = appDictionary.crmVisitors
 
-  if (!authorization.authorized) return errorResponse(authorization.code === 'FORBIDDEN' ? dictionary.messages.forbidden : dictionary.messages.unauthenticated, authorization.code === 'FORBIDDEN' ? 403 : 401, authorization.code)
+  if (!authorization.authorized)
+    return errorResponse(
+      authorization.code === 'FORBIDDEN' ? dictionary.messages.forbidden : dictionary.messages.unauthenticated,
+      authorization.code === 'FORBIDDEN' ? 403 : 401,
+      authorization.code
+    )
 
   try {
     const { id } = await context.params
@@ -34,46 +44,82 @@ export async function POST(request, context) {
     const submittedEmail = typeof payload?.email === 'string' ? payload.email : ''
     const email = cleanText(submittedEmail || visitor.email).toLowerCase()
 
-    if (!EMAIL_PATTERN.test(email) || email.length > 191) return errorResponse(dictionary.validation.emailInvalid, 400, 'INVALID_EMAIL')
-    if (!visitor.host_staff_id) return errorResponse(dictionary.messages.invalidHost, 409, 'HOST_REQUIRED')
+    if (!EMAIL_PATTERN.test(email) || email.length > 191)
+      return errorResponse(dictionary.validation.emailInvalid, 400, 'INVALID_EMAIL')
 
     const [source, status, setup] = await Promise.all([
-      prisma.option.findFirst({ where: { category: 'LEAD_SOURCE', value: 'WALK_IN', is_active: true }, select: { id: true } }),
-      prisma.option.findFirst({ where: { category: 'LEAD_STATUS', value: 'NEW', is_active: true }, select: { id: true } }),
+      prisma.option.findFirst({
+        where: { category: 'LEAD_SOURCE', value: 'WALK_IN', is_active: true },
+        select: { id: true }
+      }),
+      prisma.option.findFirst({
+        where: { category: 'LEAD_STATUS', value: 'NEW', is_active: true },
+        select: { id: true }
+      }),
       getCompanySetupRecord()
     ])
 
-    if (!source || !status) return errorResponse(dictionary.messages.pipelineOptionsMissing, 409, 'PIPELINE_OPTIONS_MISSING')
+    if (!source || !status)
+      return errorResponse(dictionary.messages.pipelineOptionsMissing, 409, 'PIPELINE_OPTIONS_MISSING')
 
     const leadTitle = cleanText(visitor.company_name || visitor.full_name)
     const leadNotes = [visitor.purpose, visitor.notes].filter(Boolean).join('\n\n')
 
     const lead = await prisma.$transaction(async transaction => {
-      const created = await transaction.crmlead.create({ data: {
-        title: leadTitle,
-        contact_name: visitor.full_name,
-        company_name: visitor.company_name,
-        email,
-        phone: visitor.phone,
-        source_id: source.id,
-        status_id: status.id,
-        assigned_to_id: visitor.host_staff_id,
-        currency: setup.currency_code,
-        exchange_rate: setup.usd_afn_exchange_rate,
-        amount_base: 0,
-        notes: leadNotes || null,
-        activities: { create: { staff_id: visitor.host_staff_id, activity_type: 'NOTE', title: dictionary.conversion.activityTitle, description: dictionary.conversion.activityDescription } }
-      }, select: { id: true, title: true } })
+      const created = await transaction.crmlead.create({
+        data: {
+          title: leadTitle,
+          contact_name: visitor.full_name,
+          company_name: visitor.company_name,
+          email,
+          phone: visitor.phone,
+          source_id: source.id,
+          status_id: status.id,
+          assigned_to_id: visitor.host_staff_id || null,
+          currency: setup.currency_code,
+          exchange_rate: setup.usd_afn_exchange_rate,
+          amount_base: 0,
+          notes: leadNotes || null,
+          ...(visitor.host_staff_id && {
+            activities: {
+              create: {
+                staff_id: visitor.host_staff_id,
+                activity_type: 'NOTE',
+                title: dictionary.conversion.activityTitle,
+                description: dictionary.conversion.activityDescription
+              }
+            }
+          })
+        },
+        select: { id: true, title: true }
+      })
 
       const conversionNote = dictionary.conversion.note.replace('{title}', created.title)
 
-      await transaction.crmvisitor.update({ where: { id }, data: { email, converted_lead_id: created.id, notes: [visitor.notes, conversionNote].filter(Boolean).join('\n\n') } })
-      await transaction.auditlog.create({ data: { user_id: authorization.session.user.id, action: 'CRM_VISITOR_CONVERTED_TO_LEAD', module: 'CRM', details: { visitorId: id, leadId: created.id } } })
+      await transaction.crmvisitor.update({
+        where: { id },
+        data: {
+          email,
+          converted_lead_id: created.id,
+          notes: [visitor.notes, conversionNote].filter(Boolean).join('\n\n')
+        }
+      })
+      await transaction.auditlog.create({
+        data: {
+          user_id: authorization.session.user.id,
+          action: 'CRM_VISITOR_CONVERTED_TO_LEAD',
+          module: 'CRM',
+          details: { visitorId: id, leadId: created.id }
+        }
+      })
 
       return created
     })
 
-    return Response.json({ success: true, data: { leadId: lead.id }, message: dictionary.messages.converted }, { status: 201 })
+    return Response.json(
+      { success: true, data: { leadId: lead.id }, message: dictionary.messages.converted },
+      { status: 201 }
+    )
   } catch (error) {
     console.error('CRM visitor lead conversion failed', error)
 

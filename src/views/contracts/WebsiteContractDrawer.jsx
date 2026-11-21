@@ -338,7 +338,7 @@ const WebsiteContractDrawer = ({
                     getOptionKey={item => item}
                     sx={compactMultiSelectSx}
                     renderOption={({ key, ...props }, item) => (
-                      <li {...props} key={`technology-${item}`}>
+                      <li {...props} key={key}>
                         <Icon
                           icon={TECHNOLOGY_ICONS[item] || 'tabler:code'}
                           className='me-2 size-5 shrink-0 object-contain'

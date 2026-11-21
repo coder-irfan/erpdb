@@ -252,7 +252,6 @@ const VisitorFormDrawer = ({ open, visitor, staff, locale, dictionary, onClose, 
                       helperText={errors.host_staff_id?.message}
                       label={dictionary.fields.host}
                       options={staff}
-                      required
                       value={field.value || ''}
                       onChange={field.onChange}
                     />

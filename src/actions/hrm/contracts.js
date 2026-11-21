@@ -570,6 +570,12 @@ const syncStaffAccess = async (transaction, { staffId, status, terminationDate =
   })
 
   const hasActiveContract = activeContractCount > 0
+  // A contract reaching its end date is not an employment termination.  The
+  // expiration job calls this function every day, and previously converted a
+  // staff record to TERMINATED whenever it found no current active contract.
+  // Reserve TERMINATED (and its date) for an explicit contract termination;
+  // expired, draft, or cancelled contracts simply deactivate the staff member.
+  const isExplicitTermination = status === 'TERMINATED'
 
   const staff = await transaction.hrmstaff.update({
     where: { id: staffId },
@@ -579,8 +585,8 @@ const syncStaffAccess = async (transaction, { staffId, status, terminationDate =
           termination_date: null
         }
       : {
-          status: 'TERMINATED',
-          termination_date: terminationDate || today
+          status: isExplicitTermination ? 'TERMINATED' : 'INACTIVE',
+          termination_date: isExplicitTermination ? terminationDate || today : null
         },
     select: { user_id: true }
   })

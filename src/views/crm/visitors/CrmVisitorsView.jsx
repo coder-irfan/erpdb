@@ -15,11 +15,13 @@ import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModa
 import TableFiltersPopover from '@/components/table/TableFiltersPopover'
 
 import VisitorConvertDialog from './VisitorConvertDialog'
+import VisitorCheckoutReviewDialog from './VisitorCheckoutReviewDialog'
 import VisitorEmailDialog from './VisitorEmailDialog'
 import VisitorFormDrawer from './VisitorFormDrawer'
 import VisitorDetailDialog from './VisitorDetailDialog'
 import VisitorReportPrintModal from './VisitorReportPrintModal'
 import VisitorTableView from './VisitorTableView'
+import { isVisitorCheckoutOverdue } from '@/utils/visitorCheckout'
 
 const EMPTY = {
   visitors: [],
@@ -79,6 +81,7 @@ const CrmVisitorsView = ({ locale, dictionary, setup, canCreate, canUpdate, canC
   const [viewingVisitor, setViewingVisitor] = useState(null)
   const [convertTarget, setConvertTarget] = useState(null)
   const [emailTarget, setEmailTarget] = useState(null)
+  const [checkoutTarget, setCheckoutTarget] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [busyId, setBusyId] = useState(null)
   const [printOpen, setPrintOpen] = useState(false)
@@ -132,21 +135,37 @@ const CrmVisitorsView = ({ locale, dictionary, setup, canCreate, canUpdate, canC
     loadData()
   }, [loadData])
 
-  const checkout = async visitor => {
+  const completeCheckout = async (visitor, checkOutTime) => {
     setBusyId(visitor.id)
 
     try {
-      const response = await fetch(`/api/crm/visitors/${visitor.id}/checkout?locale=${locale}`, { method: 'PATCH' })
+      const response = await fetch(`/api/crm/visitors/${visitor.id}/checkout?locale=${locale}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ check_out_time: checkOutTime })
+      })
+
       const result = await response.json()
 
       if (!response.ok || !result.success) return toast.error(result.error || dictionary.messages.operationFailed)
       toast.success(result.message)
+      setCheckoutTarget(null)
       await loadData()
     } catch {
       toast.error(dictionary.messages.operationFailed)
     } finally {
       setBusyId(null)
     }
+  }
+
+  const checkout = visitor => {
+    if (isVisitorCheckoutOverdue(visitor)) {
+      setCheckoutTarget(visitor)
+
+      return
+    }
+
+    completeCheckout(visitor, new Date().toISOString())
   }
 
   const convert = async () => {
@@ -276,6 +295,7 @@ const CrmVisitorsView = ({ locale, dictionary, setup, canCreate, canUpdate, canC
                 Number(dateRange !== 'TODAY')
               }
               locale={locale}
+              paperStyle={{ width: '350px', maxWidth: 'calc(100vw - 2rem)' }}
               onReset={() => {
                 setSearchInput('')
                 setSearch('')
@@ -458,6 +478,15 @@ const CrmVisitorsView = ({ locale, dictionary, setup, canCreate, canUpdate, canC
         dictionary={dictionary}
         onClose={() => setConvertTarget(null)}
         onConfirm={convert}
+      />
+      <VisitorCheckoutReviewDialog
+        open={Boolean(checkoutTarget)}
+        visitor={checkoutTarget}
+        locale={locale}
+        dictionary={dictionary}
+        loading={Boolean(checkoutTarget && busyId === checkoutTarget.id)}
+        onClose={() => setCheckoutTarget(null)}
+        onConfirm={checkOutTime => completeCheckout(checkoutTarget, checkOutTime)}
       />
       <VisitorEmailDialog
         open={Boolean(emailTarget)}

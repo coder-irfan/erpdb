@@ -1,6 +1,6 @@
 'use client'
 
-import { Document, Font, Image, Page, PDFDownloadLink, PDFViewer, StyleSheet, Text, View } from '@react-pdf/renderer'
+import { Document, Font, Page, PDFDownloadLink, PDFViewer, StyleSheet, Text, View } from '@react-pdf/renderer'
 
 import { getPdfBranding } from '@/utils/pdfBranding'
 
@@ -29,12 +29,10 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.border,
     paddingBottom: 9,
     marginBottom: 12,
-    justifyContent: 'space-between',
+    justifyContent: 'center',
     alignItems: 'center'
   },
-  brandBlock: { width: '18%', display: 'flex', justifyContent: 'center' },
-  logo: { width: 76, height: 44, objectFit: 'contain' },
-  titleBlock: { width: '78%' },
+  titleBlock: { width: '100%', alignItems: 'center' },
   title: { fontSize: 14, fontWeight: 700, letterSpacing: 0.3 },
   subtitle: { color: colors.muted, fontSize: 7.5, marginTop: 6 },
   metadata: { borderWidth: 0.5, borderColor: colors.border, marginBottom: 12 },
@@ -42,7 +40,6 @@ const styles = StyleSheet.create({
   metadataCellLast: { width: '33.333%', minHeight: 34, padding: 4 },
   label: { color: colors.muted, fontSize: 6.5, fontWeight: 700, marginBottom: 2, textTransform: 'uppercase' },
   value: { fontSize: 7.8, fontWeight: 700 },
-  sectionTitle: { fontSize: 9, fontWeight: 700, marginBottom: 4 },
   table: { borderTopWidth: 0.5, borderLeftWidth: 0.5, borderColor: colors.border },
   headerRow: { minHeight: 21 },
   row: { minHeight: 25 },
@@ -66,7 +63,7 @@ const styles = StyleSheet.create({
     borderTopColor: colors.muted,
     color: colors.muted,
     fontSize: 6.5,
-    justifyContent: 'space-between'
+    justifyContent: 'center'
   }
 })
 
@@ -117,6 +114,17 @@ const textStyle = (isRtl, extra) => [
   extra
 ]
 
+const paginateRows = (rows, firstPageSize = 12, followingPageSize = 16) => {
+  if (!rows.length) return [[]]
+
+  const pages = [rows.slice(0, firstPageSize)]
+
+  for (let index = firstPageSize; index < rows.length; index += followingPageSize)
+    pages.push(rows.slice(index, index + followingPageSize))
+
+  return pages
+}
+
 const VisitorReportPdf = ({
   rows = [],
   totalCount = 0,
@@ -145,6 +153,7 @@ const VisitorReportPdf = ({
   ].filter(Boolean)
 
   const filterSummary = filterItems.join(' - ') || print.allRecords || 'All records'
+  const pages = paginateRows(safeRows)
 
   const columns = [
     {
@@ -175,94 +184,93 @@ const VisitorReportPdf = ({
 
   return (
     <Document title={print.title || 'Visitors Report'} author={setup.company_name || ''} language={locale}>
-      <Page size='A4' orientation='landscape' style={styles.page}>
-        <View style={[styles.header, { flexDirection: direction, borderBottomColor: branding.primary }]} wrap={false}>
-          <View style={[styles.brandBlock, { alignItems: isRtl ? 'flex-end' : 'flex-start' }]}>
-            {branding.logoUrl ? <Image src={branding.logoUrl} style={styles.logo} /> : null}
-          </View>
-          <View style={styles.titleBlock}>
-            <Text
-              style={textStyle(isRtl, [styles.title, { color: branding.primary, textAlign: isRtl ? 'left' : 'right' }])}
-            >
-              {print.title || 'Visitors Report'}
-            </Text>
-            <Text style={textStyle(isRtl, [styles.subtitle, { textAlign: isRtl ? 'left' : 'right' }])}>{period}</Text>
-          </View>
-        </View>
-
-        <View style={[styles.metadata, { flexDirection: direction, borderColor: branding.primary }]} wrap={false}>
-          {[
-            [print.reportPeriod || 'Visit Date Range', period],
-            [print.activeFilters || 'Active Filters', filterSummary],
-            [print.totalRecords || 'Total Records', totalCount]
-          ].map(([label, value], index) => (
-            <View
-              key={label}
-              style={[
-                index === 2 ? styles.metadataCellLast : styles.metadataCell,
-                {
-                  backgroundColor: branding.primaryTint,
-                  borderColor: branding.primary,
-                  ...(isRtl ? { borderLeftWidth: index === 2 ? 0 : 0.5, borderRightWidth: 0 } : {})
-                }
-              ]}
-            >
-              <Text style={textStyle(isRtl, styles.label)}>{display(label)}</Text>
-              <Text style={textStyle(isRtl, styles.value)}>{display(value)}</Text>
+      {pages.map((pageRows, pageIndex) => (
+        <Page key={`page-${pageIndex + 1}`} size='A4' orientation='landscape' style={styles.page}>
+          <View style={[styles.header, { borderBottomColor: branding.primary }]} wrap={false}>
+            <View style={styles.titleBlock}>
+              <Text style={textStyle(isRtl, [styles.title, { color: branding.primary, textAlign: 'center' }])}>
+                {print.title || 'Visitors Report'}
+              </Text>
+              <Text style={textStyle(isRtl, [styles.subtitle, { textAlign: 'center' }])}>
+                {print.generated || 'Generated'}: {formatDateTime(generatedAt, locale)}
+              </Text>
             </View>
-          ))}
-        </View>
-
-        <Text style={textStyle(isRtl, [styles.sectionTitle, { color: branding.primary }])}>
-          {dictionary.table?.visitor || 'Visitor Information'}
-        </Text>
-        <View style={[styles.table, { borderColor: branding.primary }]}>
-          <View
-            style={[styles.headerRow, { flexDirection: direction, backgroundColor: branding.primaryTint }]}
-            wrap={false}
-          >
-            {columns.map(column => (
-              <View key={column.label} style={[styles.cell, { width: column.width, borderColor: branding.primary }]}>
-                <Text style={textStyle(isRtl, styles.headerText)}>{display(column.label)}</Text>
-              </View>
-            ))}
           </View>
-          {safeRows.length ? (
-            safeRows.map((row, index) => (
-              <View
-                key={row.id || `${row.full_name}-${row.visited_at}-${index}`}
-                style={[styles.row, { flexDirection: direction }, index % 2 ? { backgroundColor: colors.soft } : null]}
-                wrap={false}
-              >
-                {columns.map(column => (
-                  <View
-                    key={column.label}
-                    style={[styles.cell, { width: column.width, borderColor: branding.primary }]}
-                  >
-                    <Text style={textStyle(isRtl, styles.cellText)}>{display(column.value(row))}</Text>
-                  </View>
-                ))}
-              </View>
-            ))
-          ) : (
-            <Text style={textStyle(isRtl, styles.empty)}>
-              {print.noRecords || 'No visitor records match the current filters.'}
-            </Text>
-          )}
-        </View>
 
-        <View style={[styles.footer, { flexDirection: direction }]} fixed>
-          <Text style={textStyle(isRtl)}>
-            {print.generated || 'Generated'}: {formatDateTime(generatedAt, locale)}
-          </Text>
-          <Text
-            style={textStyle(isRtl)}
-            render={({ pageNumber, totalPages }) =>
-              `${print.page || 'Page'} ${pageNumber} ${print.of || 'of'} ${totalPages}`
-            }
-          />
-        </View>
-      </Page>
+          {pageIndex === 0 && (
+            <View style={[styles.metadata, { flexDirection: direction, borderColor: branding.primary }]} wrap={false}>
+              {[
+                [print.reportPeriod || 'Visit Date Range', period],
+                [print.activeFilters || 'Active Filters', filterSummary],
+                [print.totalRecords || 'Total Records', totalCount]
+              ].map(([label, value], index) => (
+                <View
+                  key={label}
+                  style={[
+                    index === 2 ? styles.metadataCellLast : styles.metadataCell,
+                    {
+                      backgroundColor: branding.primaryTint,
+                      borderColor: branding.primary,
+                      ...(isRtl ? { borderLeftWidth: index === 2 ? 0 : 0.5, borderRightWidth: 0 } : {})
+                    }
+                  ]}
+                >
+                  <Text style={textStyle(isRtl, styles.label)}>{display(label)}</Text>
+                  <Text style={textStyle(isRtl, styles.value)}>{display(value)}</Text>
+                </View>
+              ))}
+            </View>
+          )}
+
+          <View style={[styles.table, { borderColor: branding.primary }]}>
+            <View
+              style={[styles.headerRow, { flexDirection: direction, backgroundColor: branding.primaryTint }]}
+              wrap={false}
+            >
+              {columns.map(column => (
+                <View key={column.label} style={[styles.cell, { width: column.width, borderColor: branding.primary }]}>
+                  <Text style={textStyle(isRtl, styles.headerText)}>{display(column.label)}</Text>
+                </View>
+              ))}
+            </View>
+            {pageRows.length ? (
+              pageRows.map((row, index) => (
+                <View
+                  key={row.id || `${row.full_name}-${row.visited_at}-${index}`}
+                  style={[
+                    styles.row,
+                    { flexDirection: direction },
+                    index % 2 ? { backgroundColor: colors.soft } : null
+                  ]}
+                  wrap={false}
+                >
+                  {columns.map(column => (
+                    <View
+                      key={column.label}
+                      style={[styles.cell, { width: column.width, borderColor: branding.primary }]}
+                    >
+                      <Text style={textStyle(isRtl, styles.cellText)}>{display(column.value(row))}</Text>
+                    </View>
+                  ))}
+                </View>
+              ))
+            ) : (
+              <Text style={textStyle(isRtl, styles.empty)}>
+                {print.noRecords || 'No visitor records match the current filters.'}
+              </Text>
+            )}
+          </View>
+
+          <View style={styles.footer} fixed>
+            <Text
+              style={textStyle(isRtl, { textAlign: 'center' })}
+              render={({ pageNumber, totalPages }) =>
+                `${print.page || 'Page'} ${pageNumber} ${print.of || 'of'} ${totalPages}`
+              }
+            />
+          </View>
+        </Page>
+      ))}
     </Document>
   )
 }

@@ -137,7 +137,18 @@ const CrmClientsView = ({
     } finally {
       setLoading(false)
     }
-  }, [dateRange, dictionary.messages.loadFailed, fromDate, locale, managerId, page, rowsPerPage, search, status, toDate])
+  }, [
+    dateRange,
+    dictionary.messages.loadFailed,
+    fromDate,
+    locale,
+    managerId,
+    page,
+    rowsPerPage,
+    search,
+    status,
+    toDate
+  ])
 
   useEffect(() => {
     loadData()
@@ -279,6 +290,7 @@ const CrmClientsView = ({
                 Number(dateRange !== 'ALL')
               }
               locale={locale}
+              paperStyle={{ width: '350px', maxWidth: 'calc(100vw - 2rem)' }}
               onReset={() => {
                 setSearchInput('')
                 setSearch('')
@@ -482,9 +494,7 @@ const CrmClientsView = ({
       <ConfirmationDeleteModal
         open={Boolean(statusTarget)}
         title={
-          statusTarget?.status === 'ACTIVE'
-            ? dictionary.confirmInactivate.title
-            : dictionary.confirmReactivate.title
+          statusTarget?.status === 'ACTIVE' ? dictionary.confirmInactivate.title : dictionary.confirmReactivate.title
         }
         message={
           statusTarget?.status === 'ACTIVE'

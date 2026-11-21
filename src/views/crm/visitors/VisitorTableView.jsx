@@ -12,6 +12,7 @@ import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 import TableSkeletonRows from '@/components/table/TableSkeletonRows'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
 import { formatStatusLabel } from '@/utils/formatStatusLabel'
+import { isVisitorCheckoutOverdue } from '@/utils/visitorCheckout'
 
 import tableStyles from '@core/styles/table.module.css'
 
@@ -82,20 +83,20 @@ const VisitorTableView = ({
           },
         canUpdate &&
           !visitor.converted_lead && {
-          label: dictionary.actions.edit,
-          icon: 'tabler-edit',
-          disabled: busyId === visitor.id,
-          onClick: () => onEdit(visitor)
-        },
+            label: dictionary.actions.edit,
+            icon: 'tabler-edit',
+            disabled: busyId === visitor.id,
+            onClick: () => onEdit(visitor)
+          },
         canDelete &&
           visitor.status === 'CHECKED_IN' &&
           !visitor.converted_lead && {
-          label: dictionary.actions.delete,
-          icon: 'tabler-trash',
-          color: 'error',
-          disabled: busyId === visitor.id,
-          onClick: () => onDelete(visitor)
-        }
+            label: dictionary.actions.delete,
+            icon: 'tabler-trash',
+            color: 'error',
+            disabled: busyId === visitor.id,
+            onClick: () => onDelete(visitor)
+          }
       ]}
       moreActionsLabel={dictionary.table.actions}
     />
@@ -121,12 +122,17 @@ const VisitorTableView = ({
           </div>
         )}
         renderMobileStatus={visitor => (
-          <Chip
-            size='small'
-            variant='tonal'
-            color={visitor.status === 'CHECKED_IN' ? 'warning' : 'success'}
-            label={formatStatusLabel(visitor.status, dictionary.status[visitor.status])}
-          />
+          <div className='flex flex-wrap items-center justify-end gap-1'>
+            <Chip
+              size='small'
+              variant='tonal'
+              color={visitor.status === 'CHECKED_IN' ? 'warning' : 'success'}
+              label={formatStatusLabel(visitor.status, dictionary.status[visitor.status])}
+            />
+            {isVisitorCheckoutOverdue(visitor) && (
+              <Chip size='small' variant='tonal' color='error' label={dictionary.checkout.delayed} />
+            )}
+          </div>
         )}
         renderMobileActions={renderActions}
         mobileMetadata={[
@@ -202,11 +208,9 @@ const VisitorTableView = ({
                           <Typography className='font-semibold' color='text.primary'>
                             {visitor.full_name}
                           </Typography>
-                          <Tooltip
-                             title={visitor.company_name || '—'}
-                          >
+                          <Tooltip title={visitor.company_name || '—'}>
                             <Typography variant='body2' color='text.secondary' className='max-is-[240px] truncate'>
-                               {visitor.company_name || '—'}
+                              {visitor.company_name || '—'}
                             </Typography>
                           </Tooltip>
                         </div>
@@ -259,6 +263,9 @@ const VisitorTableView = ({
                           color={visitor.status === 'CHECKED_IN' ? 'warning' : 'success'}
                           label={formatStatusLabel(visitor.status, dictionary.status[visitor.status])}
                         />
+                        {isVisitorCheckoutOverdue(visitor) && (
+                          <Chip size='small' variant='tonal' color='error' label={dictionary.checkout.delayed} />
+                        )}
                         {visitor.converted_lead && (
                           <Chip
                             size='small'

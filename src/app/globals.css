@@ -1281,6 +1281,16 @@ input[name$='_phone'] {
   margin: 0.75rem !important;
 }
 
+/* Focused CRM confirmations must not inherit the broad form-dialog canvas. */
+.MuiDialog-paper:is(.visitor-convert-dialog, .visitor-checkout-review-dialog) {
+  inline-size: min(420px, calc(100% - 32px)) !important;
+  max-inline-size: min(420px, calc(100% - 32px)) !important;
+  block-size: auto !important;
+  min-block-size: 0 !important;
+  max-block-size: calc(100dvh - 32px) !important;
+  margin: 1rem !important;
+}
+
 .MuiDialog-paper.contract-termination-dialog > form > .MuiDialogContent-root {
   display: flex !important;
   flex-direction: column;

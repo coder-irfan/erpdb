@@ -394,6 +394,7 @@ const CrmLeadsView = ({
                   Number(dateRange !== 'ALL')
                 }
                 locale={locale}
+                paperStyle={{ width: '350px', maxWidth: 'calc(100vw - 2rem)' }}
                 onReset={() => {
                   setSearchInput('')
                   setSearch('')
@@ -473,8 +474,8 @@ const CrmLeadsView = ({
                   <MenuItem value='ALL'>{dictionary.ranges.ALL}</MenuItem>
                   <MenuItem value='CUSTOM'>{dictionary.ranges.CUSTOM}</MenuItem>
                 </CustomTextField>
-              {dateRange === 'CUSTOM' && (
-                <div className='grid grid-cols-2 gap-3'>
+                {dateRange === 'CUSTOM' && (
+                  <div className='grid grid-cols-2 gap-3'>
                     <CustomDatePicker
                       label={dictionary.filters.fromDate}
                       value={fromDate}
@@ -494,8 +495,8 @@ const CrmLeadsView = ({
                       className='is-full'
                       minDate={fromDate || undefined}
                     />
-                </div>
-              )}
+                  </div>
+                )}
               </TableFiltersPopover>
               {canCreate && (
                 <Button

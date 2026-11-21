@@ -2397,7 +2397,7 @@
     "form": {
       "addTitle": "Log New Visitor",
       "editTitle": "Edit Visitor",
-      "description": "Record guest contact details and assign an active staff host."
+      "description": "Record guest contact details and optionally select their staff host."
     },
     "placeholders": {
       "purpose": "Select visit purpose...",
@@ -2424,7 +2424,19 @@
     },
     "convert": {
       "title": "Convert Visitor to Lead",
-      "description": "Create a new CRM lead from this visitor and assign it to the host staff member?"
+      "description": "Create a new CRM lead from this visitor? It will be assigned to the host when one is selected.",
+      "emailTitle": "Add email to continue",
+      "emailDescription": "An email is required to create a lead. You will review and confirm the conversion next."
+    },
+    "checkout": {
+      "title": "Review delayed check-out",
+      "description": "This visitor is still checked in from a previous day. Enter their actual departure date and time before checking them out.",
+      "actualTime": "Actual check-out date & time",
+      "timeHint": "Choose a time after check-in and not in the future.",
+      "invalidTime": "Choose a check-out time after check-in and not in the future.",
+      "confirm": "Confirm check-out",
+      "confirming": "Checking out...",
+      "delayed": "Check-out needs review"
     },
     "conversion": {
       "activityTitle": "Visitor Converted to Lead",
@@ -2468,6 +2480,7 @@
       "forbidden": "You do not have permission to manage visitor records.",
       "notFound": "The selected visitor could not be found.",
       "invalidHost": "Select a valid active host staff member.",
+      "invalidCheckoutTime": "Choose a valid check-out time after check-in and not in the future.",
       "alreadyCheckedOut": "This visitor has already checked out.",
       "alreadyConverted": "This visitor has already been converted to a lead.",
       "emailRequiredForLead": "Add an email address to the visitor before converting to a lead.",
@@ -2528,7 +2541,7 @@
       "email": "Email Address",
       "phone": "Phone Number",
       "address": "Address",
-      "country": "Billing Country",
+      "country": "Client Country",
       "tax": "Tax ID / Registration Number",
       "manager": "Account Manager",
       "status": "Status",

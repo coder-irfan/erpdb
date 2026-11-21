@@ -43,27 +43,32 @@ export async function PUT(request, context) {
 
     const values = parsed.output
 
-    const [visitor, host] = await Promise.all([
-      prisma.crmvisitor.findUnique({
-        where: { id },
-        select: {
-          id: true,
-          converted_lead_id: true,
-          full_name: true,
-          phone: true,
-          email: true,
-          company_name: true,
-          purpose: true,
-          host_staff_id: true,
-          notes: true
-        }
-      }),
-      prisma.hrmstaff.findFirst({ where: { id: values.host_staff_id, status: 'ACTIVE' }, select: { id: true } })
-    ])
+    const visitor = await prisma.crmvisitor.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        converted_lead_id: true,
+        full_name: true,
+        phone: true,
+        email: true,
+        company_name: true,
+        purpose: true,
+        host_staff_id: true,
+        notes: true
+      }
+    })
 
     if (!visitor) return errorResponse(dictionary.messages.notFound, 404, 'VISITOR_NOT_FOUND')
     if (visitor.converted_lead_id) return errorResponse(dictionary.messages.visitorLocked, 409, 'VISITOR_LOCKED')
-    if (!host) return errorResponse(dictionary.messages.invalidHost, 400, 'INVALID_HOST')
+
+    if (values.host_staff_id) {
+      const host = await prisma.hrmstaff.findFirst({
+        where: { id: values.host_staff_id, status: 'ACTIVE' },
+        select: { id: true }
+      })
+
+      if (!host) return errorResponse(dictionary.messages.invalidHost, 400, 'INVALID_HOST')
+    }
 
     const updated = await prisma.$transaction(async transaction => {
       const record = await transaction.crmvisitor.update({
@@ -74,7 +79,7 @@ export async function PUT(request, context) {
           email: values.email.toLowerCase() || null,
           company_name: cleanText(values.company_name) || null,
           purpose: cleanText(values.purpose),
-          host_staff_id: values.host_staff_id,
+          host_staff_id: values.host_staff_id || null,
           notes: cleanText(values.notes) || null
         },
         include: visitorInclude
@@ -102,7 +107,7 @@ export async function PUT(request, context) {
               email: values.email.toLowerCase() || null,
               company_name: cleanText(values.company_name) || null,
               purpose: cleanText(values.purpose),
-              host_staff_id: values.host_staff_id,
+              host_staff_id: values.host_staff_id || null,
               notes: cleanText(values.notes) || null
             }
           }
