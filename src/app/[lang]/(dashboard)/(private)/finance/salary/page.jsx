@@ -13,6 +13,7 @@ const SalaryPage = async props => {
     <FinanceSalaryView
       locale={lang}
       dictionary={getFinanceSalaryDictionary(lang)}
+      canForecast={hasAnyPermission(session, ['finance_salary:read'])}
       canGenerate={hasAnyPermission(session, ['finance_salary:generate'])}
       canUpdate={hasAnyPermission(session, ['finance_salary:update'])}
       canFinalize={hasAnyPermission(session, ['finance_salary:finalize'])}

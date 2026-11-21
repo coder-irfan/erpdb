@@ -5216,7 +5216,7 @@
     "filters": {
       "search": "Search payroll",
       "searchPlaceholder": "Staff name or email...",
-      "month": "Payroll Month",
+      "month": "Month",
       "status": "Status",
       "allStatuses": "All statuses",
       "currentPeriod": "Current Period (In Progress)",
@@ -5234,10 +5234,10 @@
       "actions": "Actions"
     },
     "actions": {
-      "generate": "Generate Payslips for {month}",
+      "generate": "Generate",
       "generating": "Generating payroll...",
       "payrollGenerated": "Payroll Generated",
-      "finalize": "Finalize Payroll for {month}",
+      "finalize": "Finalize",
       "payrollFinalized": "Payroll Finalized",
       "currentPeriod": "Current Period (In Progress)",
       "view": "View Details",
@@ -5251,6 +5251,17 @@
       "close": "Close",
       "preview": "Preview Payroll",
       "print": "Print Payslip"
+    },
+    "forecast": {
+      "action": "Forecast",
+      "title": "Forecast",
+      "description": "Estimated current-month payroll. It does not alter payroll or attendance.",
+      "accrued": "Accrued",
+      "estimated": "Estimated",
+      "staff": "Staff",
+      "updated": "Updated {date}",
+      "empty": "No eligible staff found.",
+      "close": "Close"
     },
     "fields": {
       "workedDays": "Worked Days",

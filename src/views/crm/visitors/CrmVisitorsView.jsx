@@ -295,7 +295,7 @@ const CrmVisitorsView = ({ locale, dictionary, setup, canCreate, canUpdate, canC
                 Number(dateRange !== 'TODAY')
               }
               locale={locale}
-              paperStyle={{ width: '350px', maxWidth: 'calc(100vw - 2rem)' }}
+              paperStyle={{ width: '420px', maxWidth: 'calc(100vw - 2rem)' }}
               onReset={() => {
                 setSearchInput('')
                 setSearch('')

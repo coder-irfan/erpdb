@@ -139,6 +139,7 @@ const CustomDatePicker = forwardRef(function CustomDatePicker(
                 monthsPerRow: 3
               }
             : {})}
+          {...(isDateTime ? { ampm: false } : {})}
           closeOnSelect={isDateTime ? true : undefined}
           sx={{
             '& .MuiPickersInputBase-root': {
@@ -270,13 +271,18 @@ const CustomDatePicker = forwardRef(function CustomDatePicker(
                 },
                 '& .MuiDigitalClock-root': { width: 272, maxHeight: 272, flex: '0 0 272px', scrollbarWidth: 'none' },
                 '& .MuiDigitalClock-root::-webkit-scrollbar': { display: 'none' },
-                '& .MuiMultiSectionDigitalClockSection-item.Mui-selected, & .MuiDigitalClock-item.Mui-selected': {
-                  backgroundColor: 'var(--mui-palette-primary-main)',
-                  color: 'var(--mui-palette-primary-contrastText)',
+                '& .MuiMultiSectionDigitalClock-root .MuiMultiSectionDigitalClockSection-item, & .MuiDigitalClock-root .MuiDigitalClock-item': {
+                  color: 'var(--mui-palette-text-primary) !important',
+                  opacity: '1 !important',
+                  '&.Mui-disabled': { color: 'var(--mui-palette-text-disabled) !important' }
+                },
+                '& .MuiMultiSectionDigitalClock-root .MuiMultiSectionDigitalClockSection-item.Mui-selected, & .MuiDigitalClock-root .MuiDigitalClock-item.Mui-selected': {
+                  backgroundColor: 'var(--mui-palette-primary-main) !important',
+                  color: 'var(--mui-palette-primary-contrastText) !important',
                   fontWeight: 700,
                   '&:hover, &:focus-visible': {
-                    backgroundColor: 'var(--mui-palette-primary-dark)',
-                    color: 'var(--mui-palette-primary-contrastText)'
+                    backgroundColor: 'var(--mui-palette-primary-dark) !important',
+                    color: 'var(--mui-palette-primary-contrastText) !important'
                   }
                 },
                 '& .MuiPickersActionBar-root': { padding: '5px 8px 7px' },

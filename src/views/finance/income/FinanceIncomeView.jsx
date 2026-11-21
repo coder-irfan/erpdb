@@ -262,7 +262,7 @@ const FinanceIncomeView = ({
             slotProps={{ input: { startAdornment: <i className='tabler-search' /> } }}
           />
           <div className='grid is-full grid-cols-2 gap-2 sm:flex sm:is-auto sm:flex-wrap sm:gap-3 sm:justify-end'>
-            <TableFiltersPopover activeCount={activeFilters} locale={locale} paperClassName='lg:w-[360px]'>
+            <TableFiltersPopover activeCount={activeFilters} locale={locale} paperClassName='lg:w-[420px]'>
               <Autocomplete
                 options={options.clients}
                 value={options.clients.find(client => client.id === clientId) || null}

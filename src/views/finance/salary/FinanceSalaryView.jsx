@@ -17,6 +17,7 @@ import CustomDatePicker from '@/components/inputs/CustomDatePicker'
 import {
   deleteFinanceSalary,
   finalizeMonthlyPayroll,
+  getCurrentPayrollForecast,
   generateMonthlyPayroll,
   getFinanceSalaries,
   getFinanceSalaryOptions,
@@ -31,6 +32,7 @@ import { formatCurrency } from '@/utils/formatCurrency'
 
 import FinanceSalaryAdjustmentDrawer from './FinanceSalaryAdjustmentDrawer'
 import FinanceSalaryDetailModal from './FinanceSalaryDetailModal'
+import FinanceSalaryForecastDialog from './FinanceSalaryForecastDialog'
 import FinanceSalaryPayslipModal from './FinanceSalaryPayslipModal'
 import FinanceSalaryStatsCards from './FinanceSalaryStatsCards'
 import FinanceSalaryTable from './FinanceSalaryTable'
@@ -83,6 +85,7 @@ const EMPTY_OPTIONS = { staff: [], paymentMethods: [], baseCurrency: 'AFN', exch
 const FinanceSalaryView = ({
   locale,
   dictionary,
+  canForecast,
   canGenerate,
   canUpdate,
   canFinalize,
@@ -114,6 +117,9 @@ const FinanceSalaryView = ({
   const [paymentMethodId, setPaymentMethodId] = useState('')
   const [reverseTarget, setReverseTarget] = useState(null)
   const [reverseReason, setReverseReason] = useState('')
+  const [forecastOpen, setForecastOpen] = useState(false)
+  const [forecastLoading, setForecastLoading] = useState(false)
+  const [forecast, setForecast] = useState(null)
 
   useEffect(() => {
     if (!payTarget && !bulkPayOpen) return
@@ -185,6 +191,21 @@ const FinanceSalaryView = ({
       await refresh()
     } else toast.error(result.error || dictionary.messages.operationFailed)
     setGenerating(false)
+  }
+
+  const openForecast = async () => {
+    setForecastOpen(true)
+    setForecastLoading(true)
+
+    const result = await getCurrentPayrollForecast({ locale })
+
+    if (result.success) setForecast(result.data)
+    else {
+      setForecastOpen(false)
+      toast.error(result.error || dictionary.messages.operationFailed)
+    }
+
+    setForecastLoading(false)
   }
 
   const pay = async () => {
@@ -270,6 +291,7 @@ const FinanceSalaryView = ({
   const payrollGenerated = data.hasGeneratedPayroll
   const ongoingMonth = data.payoutContext.currentDate?.slice(0, 7) || currentMonth()
   const activeOrFuturePeriod = month >= ongoingMonth
+  const showPayrollAction = (!payrollGenerated && canGenerate) || (payrollGenerated && canFinalize)
   const canMarkAllPaid = canPay && data.allSalariesFinalized && !activeOrFuturePeriod
 
   const localeTag = LOCALE_TAGS[locale] || LOCALE_TAGS.en
@@ -280,6 +302,18 @@ const FinanceSalaryView = ({
     )
 
   const selectedMonthLabel = formatMonth(month)
+
+  const forecastDictionary = dictionary.forecast || {
+    title: 'Forecast',
+    description: 'Estimated payroll for the current month. It does not change payroll or attendance.',
+    accrued: 'Accrued',
+    estimated: 'Estimated',
+    staff: 'Staff',
+    updated: 'Updated {date}',
+    empty: 'No eligible staff found.',
+    close: 'Close'
+  }
+
   const payDescriptionParts = dictionary.pay.description.split('{name}')
   const hasPayNameToken = payDescriptionParts.length > 1
 
@@ -332,7 +366,7 @@ const FinanceSalaryView = ({
                     ? dictionary.filters.futurePeriod
                     : undefined
               }
-              className='is-full sm:is-[230px]'
+              className='is-full sm:is-[180px]'
             />
           </div>
           <div className='flex is-full flex-col gap-2 sm:is-auto sm:flex-row sm:flex-wrap sm:gap-3 sm:justify-end'>
@@ -371,7 +405,18 @@ const FinanceSalaryView = ({
                 </Button>
               )}
             </TableFiltersPopover>
-            {((!payrollGenerated && canGenerate) || (payrollGenerated && canFinalize)) && (
+            {month === ongoingMonth && canForecast ? (
+              <Button
+                data-tour='primary-action-btn'
+                variant='outlined'
+                startIcon={<i className='tabler-chart-bar' />}
+                disabled={forecastLoading}
+                onClick={openForecast}
+                className='w-full whitespace-nowrap sm:w-auto'
+              >
+                {dictionary.actions.forecast || 'Forecast'}
+              </Button>
+            ) : showPayrollAction ? (
               <Button
                 data-tour='primary-action-btn'
                 variant={data.isPayrollFinalized ? 'tonal' : 'contained'}
@@ -403,7 +448,7 @@ const FinanceSalaryView = ({
                         : dictionary.actions.generate.replace('{month}', selectedMonthLabel)}
                 </LoadingButtonContent>
               </Button>
-            )}
+            ) : null}
             {canMarkAllPaid && (
               <Button
                 data-tour='primary-action-btn'
@@ -469,6 +514,14 @@ const FinanceSalaryView = ({
         dictionary={dictionary}
         refreshKey={detailRefresh}
         onClose={() => setDetailId(null)}
+      />
+      <FinanceSalaryForecastDialog
+        open={forecastOpen}
+        loading={forecastLoading}
+        forecast={forecast}
+        locale={locale}
+        dictionary={forecastDictionary}
+        onClose={() => setForecastOpen(false)}
       />
       <FinanceSalaryPayslipModal
         open={Boolean(printId)}

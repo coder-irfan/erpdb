@@ -371,6 +371,258 @@ const getActiveLoans = (client, staffIds, repaymentThrough = null) =>
     orderBy: [{ issue_date: 'asc' }, { created_at: 'asc' }]
   })
 
+// Forecasts intentionally use the same sources as payroll generation but never
+// create a salary row, audit record, ledger entry, or timesheet lock.  Past
+// days reflect recorded attendance; remaining covered working days are assumed
+// payable unless a known unpaid leave or unpaid holiday applies.
+export const getCurrentPayrollForecast = async (payload = {}) => {
+  const context = await getContext(payload, READ_PERMISSIONS)
+
+  if (!context.authorized) return { success: false, code: context.code, error: context.error }
+
+  const month = currentPayrollMonth()
+  const range = getMonthRange(month)
+  const asOfDate = getDateKeyInTimeZone('Asia/Kabul')
+
+  try {
+    const [staffMembers, timesheets, approvedLeaves, holidays, setup, contractSnapshots] = await Promise.all([
+      prisma.hrmstaff.findMany({
+        where: payrollPeriodStaffWhere(range),
+        select: staffSelect,
+        orderBy: [{ first_name: 'asc' }, { last_name: 'asc' }]
+      }),
+      prisma.hrmstafftimesheet.findMany({
+        where: { date: { gte: range.start, lt: range.end } },
+        select: { staff_id: true, date: true, status: true }
+      }),
+      prisma.hrmstaffleave.findMany({
+        where: {
+          start_date: { lt: range.end },
+          end_date: { gte: range.start },
+          status: { is: { category: 'LEAVE_STATUS', value: 'APPROVED' } }
+        },
+        select: {
+          staff_id: true,
+          start_date: true,
+          end_date: true,
+          duration_type: true,
+          leave_type: { select: { leave_behavior: true } }
+        }
+      }),
+      prisma.companyholiday.findMany({
+        where: { is_active: true, date: { lt: range.end }, end_date: { gte: range.start } },
+        select: { date: true, end_date: true, type: true }
+      }),
+      getCompanySetupRecord(),
+      prisma.hrmstaffcontract.findMany({
+        where: payrollPeriodContractWhere(range),
+        select: {
+          id: true,
+          staff_id: true,
+          contract_number: true,
+          start_date: true,
+          end_date: true,
+          termination_date: true,
+          base_salary: true,
+          salary_currency: true,
+          salary_exchange_rate: true
+        },
+        orderBy: [{ start_date: 'desc' }, { created_at: 'desc' }]
+      })
+    ])
+
+    const loans = staffMembers.length
+      ? await getActiveLoans(
+          prisma,
+          staffMembers.map(staff => staff.id),
+          range.end
+        )
+      : []
+
+    const workingDateKeys = new Set(range.workingDates.map(dateKey))
+
+    const paidHolidayDateKeys = new Set(
+      expandHolidayDateKeys(
+        holidays.filter(holiday => holiday.type !== 'UNPAID'),
+        range.start,
+        new Date(range.end.getTime() - 86_400_000)
+      ).filter(key => workingDateKeys.has(key))
+    )
+
+    const unpaidHolidayDateKeys = new Set(
+      expandHolidayDateKeys(
+        holidays.filter(holiday => holiday.type === 'UNPAID'),
+        range.start,
+        new Date(range.end.getTime() - 86_400_000)
+      ).filter(key => workingDateKeys.has(key))
+    )
+
+    const attendanceByStaff = new Map()
+
+    for (const row of timesheets) {
+      if (!WORK_ATTENDANCE_STATUS_VALUES.includes(row.status?.toUpperCase())) continue
+
+      const dates = attendanceByStaff.get(row.staff_id) || new Set()
+
+      dates.add(dateKey(row.date))
+      attendanceByStaff.set(row.staff_id, dates)
+    }
+
+    const paidLeavesByStaff = new Map()
+    const unpaidLeavesByStaff = new Map()
+
+    for (const leave of approvedLeaves) {
+      const target = leave.leave_type.leave_behavior === 'UNPAID' ? unpaidLeavesByStaff : paidLeavesByStaff
+
+      target.set(leave.staff_id, [...(target.get(leave.staff_id) || []), leave])
+    }
+
+    const loansByStaff = new Map()
+
+    for (const loan of loans) {
+      loansByStaff.set(loan.staff_id, [...(loansByStaff.get(loan.staff_id) || []), loan])
+    }
+
+    const rows = []
+
+    for (const staff of staffMembers) {
+      const coverage = buildContractCoverage({
+        staff,
+        contracts: contractSnapshots.filter(contract => contract.staff_id === staff.id),
+        workingDates: range.workingDates
+      })
+
+      if (coverage.length === 0) continue
+
+      const latestCoverage = coverage[coverage.length - 1]
+      const currency = payrollCurrencyFor(latestCoverage.contract)
+
+      const exchangeRate =
+        currency === 'USD'
+          ? toFiniteNumber(latestCoverage.contract.salary_exchange_rate) || toFiniteNumber(setup.usd_afn_exchange_rate) || 65
+          : 1
+
+      const coverageByDate = new Map()
+
+      for (const item of coverage) {
+        const contractCurrency = payrollCurrencyFor(item.contract)
+
+        const contractExchangeRate =
+          contractCurrency === 'USD'
+            ? toFiniteNumber(item.contract.salary_exchange_rate) || toFiniteNumber(setup.usd_afn_exchange_rate) || 65
+            : 1
+
+        const nativeDailyRate = toFiniteNumber(item.contract.base_salary) / range.workingDates.length
+
+        coverageByDate.set(item.key, {
+          ...item,
+          payrollDailyRate: convertCurrency(
+            nativeDailyRate,
+            contractCurrency,
+            contractExchangeRate,
+            currency,
+            exchangeRate,
+            SYSTEM_BASE_CURRENCY
+          )
+        })
+      }
+
+      const coveredDateKeys = new Set(coverageByDate.keys())
+
+      const presentDates = new Set(
+        [...(attendanceByStaff.get(staff.id) || new Set())].filter(key => coveredDateKeys.has(key))
+      )
+
+      const paidHolidayDates = new Set([...paidHolidayDateKeys].filter(key => coveredDateKeys.has(key)))
+      const presentPayableDates = new Set([...presentDates, ...paidHolidayDates])
+
+      const paidLeavePortions = addLeavePortions({
+        leaves: paidLeavesByStaff.get(staff.id) || [],
+        range,
+        coveredDateKeys,
+        excludedDateKeys: presentPayableDates
+      })
+
+      const unpaidLeavePortions = addLeavePortions({
+        leaves: unpaidLeavesByStaff.get(staff.id) || [],
+        range,
+        coveredDateKeys,
+        excludedDateKeys: presentPayableDates
+      })
+
+      const accruedPortions = new Map()
+      const projectedPortions = new Map()
+
+      for (const key of coveredDateKeys) {
+        if (key <= asOfDate) {
+          const portion = presentPayableDates.has(key) ? 1 : paidLeavePortions.get(key) || 0
+
+          if (portion > 0) {
+            accruedPortions.set(key, portion)
+            projectedPortions.set(key, portion)
+          }
+        } else if (!unpaidHolidayDateKeys.has(key) && !unpaidLeavePortions.has(key)) {
+          // Future regular and paid-leave days are projected as payable. Actual
+          // attendance will replace this estimate when payroll is generated.
+          projectedPortions.set(key, 1)
+        }
+      }
+
+      const amountFor = portions =>
+        roundMoney(
+          [...portions.entries()].reduce(
+            (total, [key, portion]) => total + toFiniteNumber(coverageByDate.get(key)?.payrollDailyRate) * portion,
+            0
+          )
+        )
+
+      const accruedAmount = amountFor(accruedPortions)
+      const projectedEarnings = amountFor(projectedPortions)
+
+      const scheduledLoanDeduction = (loansByStaff.get(staff.id) || []).reduce((total, loan) => {
+        const loanAmount = Math.min(toFiniteNumber(loan.monthly_deduction), toFiniteNumber(loan.remaining_balance))
+
+        return total + convertCurrency(loanAmount, loan.currency, loan.exchange_rate, currency, exchangeRate, SYSTEM_BASE_CURRENCY)
+      }, 0)
+
+      const projectedAmount = Math.max(0, roundMoney(projectedEarnings - Math.min(scheduledLoanDeduction, projectedEarnings)))
+
+      rows.push({
+        staff: withStaffName(staff),
+        currency,
+        accrued_amount: moneyString(accruedAmount),
+        projected_amount: moneyString(projectedAmount),
+        accrued_base_amount: moneyString(convertToBaseCurrency(accruedAmount, currency, exchangeRate, SYSTEM_BASE_CURRENCY)),
+        projected_base_amount: moneyString(convertToBaseCurrency(projectedAmount, currency, exchangeRate, SYSTEM_BASE_CURRENCY))
+      })
+    }
+
+    const summary = rows.reduce(
+      (totals, row) => ({
+        accrued_amount: roundMoney(totals.accrued_amount + toFiniteNumber(row.accrued_base_amount)),
+        projected_amount: roundMoney(totals.projected_amount + toFiniteNumber(row.projected_base_amount))
+      }),
+      { accrued_amount: 0, projected_amount: 0 }
+    )
+
+    return {
+      success: true,
+      data: {
+        month,
+        as_of_date: asOfDate,
+        base_currency: SYSTEM_BASE_CURRENCY,
+        summary: {
+          accrued_amount: moneyString(summary.accrued_amount),
+          projected_amount: moneyString(summary.projected_amount)
+        },
+        rows
+      }
+    }
+  } catch {
+    return { success: false, code: 'PAYROLL_FORECAST_FAILED', error: context.translations.messages.operationFailed }
+  }
+}
+
 const applyPayrollLoanDeductions = async (transaction, salary, userId, executionTimestamp) => {
   if (salary.loan_status === 'DEDUCTED') {
     return {
