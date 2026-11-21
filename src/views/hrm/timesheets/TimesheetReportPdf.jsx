@@ -1,9 +1,9 @@
 'use client'
 
-import { Document, Font, Image, Page, PDFDownloadLink, PDFViewer, StyleSheet, Text, View } from '@react-pdf/renderer'
+import { Document, Font, Page, PDFDownloadLink, PDFViewer, StyleSheet, Text, View } from '@react-pdf/renderer'
 
-import { getPdfBranding } from '@/utils/pdfBranding'
 import { formatStatusLabel } from '@/utils/formatStatusLabel'
+import FinanceReportPdfHeader, { getFinanceReportPdfTheme } from '@/views/finance/reports/FinanceReportPdfHeader'
 
 const RTL_LOCALES = new Set(['fa', 'ps'])
 const DATE_LOCALES = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
@@ -20,7 +20,7 @@ Font.register({
   ]
 })
 
-const colors = { ink: '#0f172a', muted: '#475569', border: '#cbd5e1', soft: '#f8fafc', accent: '#e2e8f0' }
+const colors = { ink: '#000000', muted: '#000000', border: '#000000', soft: '#ffffff', accent: '#ffffff' }
 
 const styles = StyleSheet.create({
   page: {
@@ -32,17 +32,6 @@ const styles = StyleSheet.create({
     lineHeight: 1.35
   },
   body: { flex: 1 },
-  brandHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    borderBottomWidth: 0.8,
-    paddingBottom: 7,
-    marginBottom: 10
-  },
-  brandBlock: { width: '35%' },
-  companyLogo: { width: 72, height: 40, objectFit: 'contain', marginBottom: 3 },
-  documentTitle: { width: '60%', fontSize: 14, fontWeight: 700, letterSpacing: 0.4, textAlign: 'right' },
   metadata: { flexDirection: 'row', borderWidth: 0.6, borderColor: colors.border, marginBottom: 8 },
   metadataCell: { width: '25%', minHeight: 33, padding: 5, borderRightWidth: 0.6, borderRightColor: colors.border },
   metadataCellLast: { width: '25%', minHeight: 33, padding: 5 },
@@ -50,9 +39,8 @@ const styles = StyleSheet.create({
   value: { fontSize: 9, fontWeight: 700 },
   metrics: { flexDirection: 'row', marginBottom: 10 },
   metric: { width: '25%', padding: 6, backgroundColor: colors.soft, borderWidth: 0.6, borderColor: colors.border },
-  metricLabel: { color: colors.muted, fontSize: 7.5, fontWeight: 700, textAlign: 'center' },
-  metricValue: { fontSize: 12, fontWeight: 700, textAlign: 'center', marginTop: 2 },
-  sectionTitle: { fontSize: 9.5, fontWeight: 700, marginBottom: 4 },
+  metricLabel: { color: '#000000', fontSize: 7.1, fontWeight: 700, textAlign: 'center' },
+  metricValue: { fontSize: 10.2, fontWeight: 700, textAlign: 'center', marginTop: 3 },
   table: { borderTopWidth: 0.7, borderColor: colors.border },
   row: { flexDirection: 'row', minHeight: 21 },
   headerRow: { flexDirection: 'row', minHeight: 24, backgroundColor: colors.accent },
@@ -64,10 +52,10 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     justifyContent: 'center'
   },
-  headerText: { fontSize: 7.7, fontWeight: 700 },
-  cellText: { fontSize: 8.2 },
-  totalText: { fontSize: 8.5, fontWeight: 700 },
-  empty: { width: '100%', padding: 12, borderRightWidth: 0.7, borderBottomWidth: 0.7, borderColor: colors.border },
+  headerText: { fontSize: 7.2, fontWeight: 700 },
+  cellText: { fontSize: 7.8 },
+  totalText: { fontSize: 7.8, fontWeight: 700 },
+  empty: { width: '100%', padding: 12, borderRightWidth: 0.7, borderBottomWidth: 0.7, borderColor: colors.border, textAlign: 'center' },
   signatures: { marginTop: 'auto', marginBottom: 16, paddingTop: 7, borderTopWidth: 0.5, borderTopColor: colors.muted },
   signatureHeading: { fontSize: 9.5, fontWeight: 700, marginBottom: 8 },
   signatureRow: { flexDirection: 'row', width: '100%' },
@@ -78,7 +66,7 @@ const styles = StyleSheet.create({
   signatureName: { fontSize: 8, color: colors.muted, marginTop: 2 },
   signatureLine: { borderTopWidth: 0.5, borderTopColor: colors.muted, paddingTop: 4, fontSize: 8, color: colors.muted },
   footer: { position: 'absolute', bottom: 20, left: 28, right: 28, flexDirection: 'row', justifyContent: 'flex-end' },
-  pageNumber: { width: '100%', fontSize: 8, color: colors.muted, textAlign: 'right' }
+  pageNumber: { width: '100%', fontSize: 7.5, color: colors.muted, textAlign: 'right' }
 })
 
 const formatDate = (value, locale, options = { dateStyle: 'long' }) => {
@@ -127,7 +115,6 @@ export default function TimesheetReportPdf({
   const presentDays = records.filter(record => record.status === 'PRESENT').length
   const leaveDays = records.filter(record => record.status === 'ABSENT' || record.status?.startsWith('LEAVE')).length
   const totalStaff = new Set(records.map(record => record.staff_id || record.staff?.id).filter(Boolean)).size
-  const issueDate = formatDate(new Date().toISOString(), locale)
 
   const reportDateLabel = reportDate
     ? formatDate(reportDate, locale)
@@ -135,20 +122,11 @@ export default function TimesheetReportPdf({
       ? formatPeriod(period, locale)
       : EMPTY_VALUE
 
-  const branding = getPdfBranding(setup)
-
-  const metadata = [
-    [
-      print.month,
-      period ? formatPeriod(period, locale) : formatDate(reportDate, locale, { month: 'long', year: 'numeric' })
-    ],
-    [print.generatedOn, issueDate],
-    [print.reportReference, reportDateLabel],
-    [print.totalStaffCount, isIndividual ? 1 : totalStaff]
-  ]
+  const theme = getFinanceReportPdfTheme(setup)
+  const managementName = setup.signatory_name || ''
 
   const metrics = [
-    [print.totalRecords, records.length],
+    [print.totalStaffCount, isIndividual ? 1 : totalStaff],
     [print.totalLoggedHours, `${totalHours.toFixed(2)} ${dictionary.hoursShort}`],
     [print.presentDays, presentDays],
     [print.offLeaveDays, leaveDays]
@@ -180,60 +158,43 @@ export default function TimesheetReportPdf({
     }
   ]
 
-  const managementName = setup.signatory_name || ''
-  const { logoUrl, primary: primaryColor, primaryTint, secondaryTint } = branding
-
   const documentTitle = isIndividual ? print.individualTitle : print.title
 
   return (
     <Document title={documentTitle} author={setup.company_name} language={locale}>
       <Page size='A4' orientation='landscape' style={[styles.page, textStyle(isRtl)]}>
         <View style={styles.body}>
-          <View style={[styles.brandHeader, { borderBottomColor: primaryColor }]} wrap={false}>
-            <View style={styles.brandBlock}>{logoUrl ? <Image src={logoUrl} style={styles.companyLogo} /> : null}</View>
-            <Text style={textStyle(isRtl, [styles.documentTitle, { color: primaryColor }])}>{documentTitle}</Text>
-          </View>
-
-          <View style={[styles.metadata, { flexDirection: direction, borderColor: primaryColor }]} wrap={false}>
-            {metadata.map(([label, value], index) => (
-              <View
-                key={label}
-                style={[
-                  index === metadata.length - 1 ? styles.metadataCellLast : styles.metadataCell,
-                  { backgroundColor: primaryTint, borderColor: primaryColor }
-                ]}
-              >
-                <Text style={textStyle(isRtl, styles.label)}>{label}</Text>
-                <Text style={textStyle(isRtl, styles.value)}>{String(value)}</Text>
-              </View>
-            ))}
-          </View>
+          <FinanceReportPdfHeader
+            setup={setup}
+            title={documentTitle}
+            subtitle={reportDateLabel}
+            isRtl={isRtl}
+          />
 
           <View style={[styles.metrics, { flexDirection: direction }]} wrap={false}>
             {metrics.map(([label, value]) => (
-              <View key={label} style={[styles.metric, { backgroundColor: secondaryTint, borderColor: primaryColor }]}>
+              <View key={label} style={[styles.metric, { backgroundColor: theme.rowTint, borderColor: theme.border }]}>
                 <Text style={textStyle(isRtl, styles.metricLabel)}>{label}</Text>
                 <Text style={textStyle(isRtl, styles.metricValue)}>{String(value)}</Text>
               </View>
             ))}
           </View>
 
-          <Text style={textStyle(isRtl, [styles.sectionTitle, { color: primaryColor }])}>{print.dailyLog}</Text>
-          <View style={[styles.table, { borderColor: primaryColor }]}>
+          <View style={[styles.table, { borderColor: theme.border }]}>
             <View
               style={[
                 styles.headerRow,
                 {
                   flexDirection: direction,
-                  backgroundColor: primaryTint,
-                  borderTopColor: primaryColor,
+                  backgroundColor: theme.headerTint,
+                  borderTopColor: theme.border,
                   borderTopWidth: 0.8
                 }
               ]}
               fixed
             >
               {columns.map(column => (
-                <View key={column.label} style={[styles.cell, { width: column.width }]}>
+                <View key={column.label} style={[styles.cell, { width: column.width, borderColor: theme.border }]}>
                   <Text style={textStyle(isRtl, styles.headerText)}>{column.label}</Text>
                 </View>
               ))}
@@ -242,11 +203,11 @@ export default function TimesheetReportPdf({
               orderedRecords.map((record, index) => (
                 <View
                   key={record.id || `${record.date}-${index}`}
-                  style={[styles.row, { flexDirection: direction }, index % 2 ? styles.alternateRow : null]}
+                  style={[styles.row, { flexDirection: direction }, index % 2 ? { backgroundColor: theme.rowTint } : null]}
                   wrap={false}
                 >
                   {columns.map(column => (
-                    <View key={column.label} style={[styles.cell, { width: column.width }]}>
+                    <View key={column.label} style={[styles.cell, { width: column.width, borderColor: theme.border }]}>
                       <Text style={textStyle(isRtl, styles.cellText)}>{column.value(record)}</Text>
                     </View>
                   ))}
@@ -257,7 +218,7 @@ export default function TimesheetReportPdf({
                 <Text style={textStyle(isRtl, styles.empty)}>{print.noRecords}</Text>
               </View>
             )}
-            <View style={[styles.row, styles.alternateRow, { flexDirection: direction }]} wrap={false}>
+            <View style={[styles.row, { backgroundColor: theme.rowTint, flexDirection: direction }]} wrap={false}>
               <View style={[styles.cell, { width: '85%' }]}>
                 <Text style={textStyle(isRtl, styles.totalText)}>{print.totalLoggedHours}</Text>
               </View>
@@ -269,7 +230,7 @@ export default function TimesheetReportPdf({
             </View>
           </View>
 
-          <View style={[styles.signatures, { borderTopColor: primaryColor }]} wrap={false}>
+          <View style={[styles.signatures, { borderTopColor: theme.border }]} wrap={false}>
             <Text style={textStyle(isRtl, styles.signatureHeading)}>{print.approvals}</Text>
             <View style={[styles.signatureRow, { flexDirection: direction }]}>
               <View style={styles.signatureColumn}>

@@ -179,26 +179,32 @@ const StaffDrawer = ({ open, staff, locale, dictionary, baseCurrency, onClose, o
           >
             <div className='grid grid-cols-12 gap-5'>
               <CustomTextField
-                className='col-span-12 md:col-span-4'
+                className='col-span-12 md:col-span-3'
                 fullWidth
                 required
                 label={dictionary.fields.firstName}
                 {...fieldProps('first_name')}
               />
               <CustomTextField
-                className='col-span-12 md:col-span-4'
+                className='col-span-12 md:col-span-3'
                 fullWidth
                 required
                 label={dictionary.fields.lastName}
                 {...fieldProps('last_name')}
               />
               <CustomTextField
-                className='col-span-12 md:col-span-4'
+                className='col-span-12 md:col-span-3'
                 fullWidth
                 label={dictionary.fields.fatherName}
                 {...fieldProps('father_name')}
               />
-
+              <CustomTextField
+                className='col-span-12 md:col-span-3'
+                fullWidth
+                required
+                label={dictionary.fields.phone}
+                {...fieldProps('phone')}
+              />
               <CustomTextField
                 className='col-span-12 md:col-span-4'
                 fullWidth
@@ -209,22 +215,12 @@ const StaffDrawer = ({ open, staff, locale, dictionary, baseCurrency, onClose, o
               <CustomTextField
                 className='col-span-12 md:col-span-4'
                 fullWidth
-                required
-                label={dictionary.fields.phone}
-                {...fieldProps('phone')}
+                label={dictionary.fields.tazkiraNo}
+                {...fieldProps('tazkira_no')}
               />
               <CustomTextField
                 className='col-span-12 md:col-span-4'
                 fullWidth
-                label={dictionary.fields.tazkiraNo}
-                {...fieldProps('tazkira_no')}
-              />
-
-              <CustomTextField
-                fullWidth
-                multiline
-                minRows={2}
-                className='col-span-12'
                 label={dictionary.fields.address}
                 {...fieldProps('address')}
               />

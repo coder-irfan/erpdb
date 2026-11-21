@@ -27,6 +27,7 @@ const translations = {
     },
     table: {
       income: 'Income Name & Source',
+      incomeTitleAndClient: 'Income Title & Client',
       type: 'Type',
       amounts: 'Amounts & Currency',
       receiver: 'Receiver',
@@ -474,6 +475,7 @@ translations.ps = {
 }
 
 Object.assign(translations.fa, {
+  table: { ...translations.fa.table, incomeTitleAndClient: '\u0639\u0646\u0648\u0627\u0646 \u0639\u0627\u06cc\u062f \u0648 \u0645\u0634\u062a\u0631\u06cc' },
   metrics: {
     ...translations.fa.metrics,
     refundTotal: 'مجموع بازپرداخت',
@@ -522,6 +524,7 @@ Object.assign(translations.fa, {
 })
 
 Object.assign(translations.ps, {
+  table: { ...translations.ps.table, incomeTitleAndClient: '\u062f \u0639\u0627\u06cc\u062f \u0633\u0631\u0644\u06cc\u06a9 \u0627\u0648 \u067e\u06d0\u0631\u0648\u062f\u0648\u0646\u06a9\u06cc' },
   metrics: {
     ...translations.ps.metrics,
     refundTotal: 'ټوله بېرته ورکړه',

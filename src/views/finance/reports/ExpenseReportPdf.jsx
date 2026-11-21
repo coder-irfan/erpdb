@@ -5,7 +5,7 @@ import { Document, Font, Page, PDFDownloadLink, PDFViewer, StyleSheet, Text, Vie
 import { formatCurrency, normalizeCurrency } from '@/utils/formatCurrency'
 import { formatDisplayDate } from '@/utils/afghanDate'
 
-import FinanceReportPdfHeader from './FinanceReportPdfHeader'
+import FinanceReportPdfHeader, { getFinanceReportPdfTheme } from './FinanceReportPdfHeader'
 
 const RTL_LOCALES = new Set(['fa', 'ps'])
 const EMPTY = '—'
@@ -19,20 +19,20 @@ Font.register({
 })
 
 const styles = StyleSheet.create({
-  page: { paddingTop: 24, paddingHorizontal: 28, paddingBottom: 42, color: '#0f172a', fontSize: 8, lineHeight: 1.3 },
+  page: { paddingTop: 24, paddingHorizontal: 28, paddingBottom: 42, color: '#000000', fontSize: 9, lineHeight: 1.3 },
   header: { borderBottomWidth: 0.5, borderBottomColor: '#334155', paddingBottom: 7, marginBottom: 11 },
-  title: { fontSize: 13, fontWeight: 700, letterSpacing: 0.4, marginBottom: 4 },
-  subtitle: { color: '#475569', fontSize: 7 },
+  title: { fontSize: 14, fontWeight: 700, letterSpacing: 0.4, marginBottom: 4 },
+  subtitle: { color: '#000000', fontSize: 8 },
   metadata: { flexDirection: 'row', borderWidth: 0.5, borderColor: '#334155', marginBottom: 10 },
   meta: { width: '33.333%', minHeight: 31, padding: 4, borderRightWidth: 0.5, borderRightColor: '#334155' },
   metaLast: { width: '33.333%', minHeight: 31, padding: 4 },
-  label: { color: '#475569', fontSize: 6.2, fontWeight: 700, textTransform: 'uppercase', marginBottom: 1.5 },
-  value: { fontSize: 7.5, fontWeight: 700 },
+  label: { color: '#000000', fontSize: 7.2, fontWeight: 700, textTransform: 'uppercase', marginBottom: 1.5 },
+  value: { fontSize: 8.5, fontWeight: 700 },
   metrics: { flexDirection: 'row', marginBottom: 10 },
   metric: { width: '25%', minHeight: 40, paddingTop: 5, paddingHorizontal: 5, paddingBottom: 2, borderWidth: 0.5, borderColor: '#334155' },
-  metricLabel: { color: '#475569', fontSize: 6.1, fontWeight: 700, textAlign: 'center', textTransform: 'uppercase' },
-  metricValue: { fontSize: 9.2, fontWeight: 700, textAlign: 'center', marginTop: 3 },
-  metricSecondary: { color: '#64748b', fontSize: 6.2, textAlign: 'center', marginTop: 1 },
+  metricLabel: { color: '#000000', fontSize: 7.1, fontWeight: 700, textAlign: 'center', textTransform: 'uppercase' },
+  metricValue: { fontSize: 10.2, fontWeight: 700, textAlign: 'center', marginTop: 3 },
+  metricSecondary: { color: '#000000', fontSize: 7.2, textAlign: 'center', marginTop: 1 },
   table: { borderTopWidth: 0.5, borderLeftWidth: 0.5, borderColor: '#334155' },
   row: { flexDirection: 'row', minHeight: 20 },
   headerRow: { flexDirection: 'row', minHeight: 22, backgroundColor: '#e2e8f0' },
@@ -43,8 +43,8 @@ const styles = StyleSheet.create({
     borderColor: '#334155',
     justifyContent: 'center'
   },
-  headerText: { fontSize: 6.2, fontWeight: 700 },
-  cellText: { fontSize: 6.8 },
+  headerText: { fontSize: 7.2, fontWeight: 700 },
+  cellText: { fontSize: 7.8 },
   amount: { textAlign: 'right', fontWeight: 700 },
   empty: {
     width: '100%',
@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 0.5,
     borderColor: '#334155',
     textAlign: 'center',
-    color: '#475569'
+    color: '#000000'
   },
   footer: {
     position: 'absolute',
@@ -61,12 +61,12 @@ const styles = StyleSheet.create({
     left: 28,
     right: 28,
     borderTopWidth: 0.5,
-    borderColor: '#64748b',
+    borderColor: '#000000',
     paddingTop: 4,
     flexDirection: 'row',
     justifyContent: 'center',
-    color: '#64748b',
-    fontSize: 6.5
+    color: '#000000',
+    fontSize: 7.5
   }
 })
 
@@ -88,6 +88,7 @@ const ExpenseReportPdf = ({
   generatedAt
 }) => {
   const report = dictionary || {}
+  const theme = getFinanceReportPdfTheme(setup)
   const table = report.table || {}
   const print = report.print || {}
   const isRtl = RTL_LOCALES.has(locale)
@@ -133,7 +134,7 @@ const ExpenseReportPdf = ({
       title={`${report.tabs?.expenses?.label || 'Expenses'} ${startDate || ''}-${endDate || ''}`}
       language={locale}
     >
-      <Page size='A4' orientation='landscape' style={[styles.page, textStyle]}>
+      <Page size='A4' orientation='landscape' style={[styles.page, textStyle, { color: theme.ink }]}>
         <FinanceReportPdfHeader
           setup={setup}
           title={report.tabs?.expenses?.tableTitle || 'Expense Transactions'}
@@ -162,18 +163,18 @@ const ExpenseReportPdf = ({
         )}
         <View style={[styles.metrics, rowStyle]} wrap={false}>
           {metrics.map(([label, value, secondaryValue]) => (
-            <View key={label} style={styles.metric}>
+            <View key={label} style={[styles.metric, { borderColor: theme.border }]}>
               <Text style={styles.metricLabel}>{display(label)}</Text>
               <Text style={styles.metricValue}>{display(value)}</Text>
               {secondaryValue ? <Text style={styles.metricSecondary}>{display(secondaryValue)}</Text> : null}
             </View>
           ))}
         </View>
-        <View style={styles.table}>
+        <View style={[styles.table, { borderColor: theme.border }]}>
           <View fixed wrap={false}>
-            <View style={[styles.headerRow, rowStyle]}>
+            <View style={[styles.headerRow, rowStyle, { backgroundColor: theme.headerTint }]}>
               {headers.map(([label, width], index) => (
-                <Text key={label} style={[styles.cell, styles.headerText, { width }, index === 3 ? styles.amount : null]}>
+                <Text key={label} style={[styles.cell, styles.headerText, { width, borderColor: theme.border }, index === 3 ? styles.amount : null]}>
                   {display(label)}
                 </Text>
               ))}
@@ -193,13 +194,13 @@ const ExpenseReportPdf = ({
               return (
                 <View
                   key={row.id || `${row.title}-${index}`}
-                  style={[styles.row, rowStyle, index % 2 ? { backgroundColor: '#f8fafc' } : null]}
+                  style={[styles.row, rowStyle, index % 2 ? { backgroundColor: theme.rowTint } : null]}
                   wrap={false}
                 >
                   {values.map(([value, width], cellIndex) => (
                     <Text
                       key={cellIndex}
-                      style={[styles.cell, styles.cellText, { width }, cellIndex === 3 ? styles.amount : null]}
+                      style={[styles.cell, styles.cellText, { width, borderColor: theme.border }, cellIndex === 3 ? styles.amount : null]}
                     >
                       {display(value)}
                     </Text>
@@ -208,7 +209,7 @@ const ExpenseReportPdf = ({
               )
             })
           ) : (
-            <Text style={styles.empty}>{print.noRecords || 'No records for the selected report period.'}</Text>
+            <Text style={[styles.empty, { borderColor: theme.border }]}>{print.noRecords || 'No records for the selected report period.'}</Text>
           )}
         </View>
         <View style={[styles.footer, rowStyle]} fixed>

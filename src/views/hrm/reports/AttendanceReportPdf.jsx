@@ -1,8 +1,8 @@
 'use client'
 
-import { Document, Font, Image, Page, PDFDownloadLink, PDFViewer, StyleSheet, Text, View } from '@react-pdf/renderer'
+import { Document, Font, Page, PDFDownloadLink, PDFViewer, StyleSheet, Text, View } from '@react-pdf/renderer'
 
-import { getPdfBranding } from '@/utils/pdfBranding'
+import FinanceReportPdfHeader, { getFinanceReportPdfTheme } from '@/views/finance/reports/FinanceReportPdfHeader'
 
 const RTL_LOCALES = new Set(['fa', 'ps'])
 const DATE_LOCALES = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
@@ -16,14 +16,14 @@ Font.register({
   ]
 })
 
-const colors = { ink: '#0f172a', muted: '#475569', border: '#334155', soft: '#f8fafc', accent: '#e2e8f0' }
+const colors = { ink: '#000000', muted: '#000000', border: '#000000', soft: '#ffffff', accent: '#ffffff' }
 
 const styles = StyleSheet.create({
-  page: { position: 'relative', color: colors.ink, fontFamily: 'Helvetica', fontSize: 9, lineHeight: 1.3 },
+  page: { position: 'relative', paddingTop: 24, color: colors.ink, fontFamily: 'Helvetica', fontSize: 9, lineHeight: 1.3 },
   layoutRoot: { flex: 1 },
   firstPageContent: { flex: 1, paddingTop: 70 },
   continuationPageContent: { flex: 1, paddingTop: 100 },
-  body: { flex: 1, paddingTop: 70, paddingHorizontal: 28, paddingBottom: 48 },
+  body: { flex: 1, paddingTop: 0, paddingHorizontal: 28, paddingBottom: 48 },
   repeatingHeader: {
     position: 'absolute',
     top: 28,
@@ -49,9 +49,8 @@ const styles = StyleSheet.create({
   value: { fontSize: 8.5, fontWeight: 700 },
   metrics: { flexDirection: 'row', marginBottom: 10 },
   metric: { width: '25%', padding: 5, backgroundColor: colors.soft, borderWidth: 0.5, borderColor: colors.border },
-  metricLabel: { color: colors.muted, fontSize: 7.2, fontWeight: 700, textAlign: 'center', textTransform: 'uppercase' },
-  metricValue: { fontSize: 10.5, fontWeight: 700, textAlign: 'center', marginTop: 2 },
-  sectionTitle: { fontSize: 9.5, fontWeight: 700, marginBottom: 4 },
+  metricLabel: { color: '#000000', fontSize: 7.1, fontWeight: 700, textAlign: 'center', textTransform: 'uppercase' },
+  metricValue: { fontSize: 10.2, fontWeight: 700, textAlign: 'center', marginTop: 3 },
   table: { borderTopWidth: 0.5, borderColor: colors.border },
   row: { flexDirection: 'row', minHeight: 19 },
   headerRow: { flexDirection: 'row', minHeight: 22, backgroundColor: colors.accent },
@@ -65,8 +64,8 @@ const styles = StyleSheet.create({
   },
   headerText: { fontSize: 7.2, fontWeight: 700 },
   cellText: { fontSize: 7.8 },
-  totalText: { fontSize: 8, fontWeight: 700 },
-  empty: { width: '100%', padding: 10, borderRightWidth: 0.5, borderBottomWidth: 0.5, borderColor: colors.border },
+  totalText: { fontSize: 7.8, fontWeight: 700 },
+  empty: { width: '100%', padding: 10, borderRightWidth: 0.5, borderBottomWidth: 0.5, borderColor: colors.border, textAlign: 'center' },
   signatures: { marginTop: 'auto', paddingTop: 7, borderTopWidth: 0.5, borderTopColor: colors.muted },
   signatureRow: { flexDirection: 'row', width: '100%' },
   signatureColumn: { width: '33.333%', minHeight: 46, paddingRight: 10, justifyContent: 'space-between' },
@@ -159,8 +158,7 @@ export function AttendanceReportPdf({
   const table = report.table || {}
   const print = report.print || {}
   const pdf = print.pdf || report.pdf || {}
-  const branding = getPdfBranding(setup)
-  const companyLogo = branding.logoUrl
+  const theme = getFinanceReportPdfTheme(setup)
 
   const expirationLabel = row =>
     row.days_remaining < 0
@@ -200,21 +198,12 @@ export function AttendanceReportPdf({
   const headerTitle = report.tabs?.[reportType]?.label || 'HRM REPORT'
 
   const Header = () => (
-    <View fixed style={[styles.repeatingHeader, { flexDirection: direction, borderBottomColor: branding.primary }]}>
-      <View style={[styles.brandBlock, { alignItems: isRtl ? 'flex-end' : 'flex-start' }]}>
-        {companyLogo ? <Image src={companyLogo} style={styles.companyLogo} /> : null}
-      </View>
-      <View style={styles.headerTitleBlock}>
-        <Text
-          style={textStyle(isRtl, [
-            styles.documentTitle,
-            { textAlign: isRtl ? 'left' : 'right', color: branding.primary }
-          ])}
-        >
-          {headerTitle}
-        </Text>
-      </View>
-    </View>
+    <FinanceReportPdfHeader
+      setup={setup}
+      title={headerTitle}
+      subtitle={`${formatDate(startDate, locale)} - ${formatDate(endDate, locale)}`}
+      isRtl={isRtl}
+    />
   )
 
   const Footer = () => (
@@ -230,28 +219,19 @@ export function AttendanceReportPdf({
 
   const TableHeader = ({ style }) => (
     <View
+      fixed
       style={[
         style,
-        { flexDirection: direction, backgroundColor: branding.primaryTint, borderColor: branding.primary }
+        { flexDirection: direction, backgroundColor: theme.headerTint, borderColor: theme.border }
       ]}
     >
       {columns.map(column => (
-        <View key={column.label} style={[styles.cell, { width: column.width }]}>
+        <View key={column.label} style={[styles.cell, { width: column.width, borderColor: theme.border }]}>
           <Text style={textStyle(isRtl, styles.headerText)}>{column.label}</Text>
         </View>
       ))}
     </View>
   )
-
-  const metadata = [
-    [
-      report.filters?.dateRange || 'Filter Date Range',
-      `${formatDate(startDate, locale)} - ${formatDate(endDate, locale)}`
-    ],
-    [report.filters?.staff || 'Staff', selectedStaff?.full_name || report.filters?.allStaff || 'All Staff'],
-    [print.generated || 'Generated Date & Time', formatDateTime(generatedAt, locale)],
-    [pdf.totalRecords || 'Total Records', safeRows.length]
-  ]
 
   const metrics = isContractReport
     ? [
@@ -269,29 +249,14 @@ export function AttendanceReportPdf({
 
   return (
     <Document title={report.tabs?.[reportType]?.label || 'HRM Report'} language={locale} onRender={onRender}>
-      <Page size='A4' orientation='landscape' style={styles.page}>
+      <Page size='A4' orientation='landscape' style={[styles.page, { color: theme.ink }]}>
         <Header />
         <View style={styles.body}>
-          <View style={[styles.metadata, { flexDirection: direction, borderColor: branding.primary }]} wrap={false}>
-            {metadata.map(([label, value], index) => (
-              <View
-                key={label}
-                style={[
-                  index === metadata.length - 1 ? styles.metadataCellLast : styles.metadataCell,
-                  { backgroundColor: branding.primaryTint, borderColor: branding.primary }
-                ]}
-              >
-                <Text style={textStyle(isRtl, styles.label)}>{label}</Text>
-                <Text style={textStyle(isRtl, styles.value)}>{String(value)}</Text>
-              </View>
-            ))}
-          </View>
-
           <View style={[styles.metrics, { flexDirection: direction }]} wrap={false}>
             {metrics.map(([label, value]) => (
               <View
                 key={label}
-                style={[styles.metric, { backgroundColor: branding.secondaryTint, borderColor: branding.primary }]}
+                style={[styles.metric, { backgroundColor: theme.rowTint, borderColor: theme.border }]}
               >
                 <Text style={textStyle(isRtl, styles.metricLabel)}>{label}</Text>
                 <Text style={textStyle(isRtl, styles.metricValue)}>{String(value)}</Text>
@@ -299,20 +264,17 @@ export function AttendanceReportPdf({
             ))}
           </View>
 
-          <Text style={textStyle(isRtl, [styles.sectionTitle, { color: branding.primary }])}>
-            {report.tabs?.[reportType]?.tableTitle || 'Report Register'}
-          </Text>
-          <View style={[styles.table, { borderColor: branding.primary }]}>
+          <View style={[styles.table, { borderColor: theme.border }]}>
             <TableHeader style={styles.headerRow} />
             {safeRows.length ? (
               safeRows.map((row, index) => (
                 <View
                   key={row.id || `${row.staff_name}-${index}`}
-                  style={[styles.row, { flexDirection: direction }, index % 2 ? styles.alternateRow : null]}
+                  style={[styles.row, { flexDirection: direction }, index % 2 ? { backgroundColor: theme.rowTint } : null]}
                   wrap={false}
                 >
                   {columns.map(column => (
-                    <View key={column.label} style={[styles.cell, { width: column.width }]}>
+                    <View key={column.label} style={[styles.cell, { width: column.width, borderColor: theme.border }]}>
                       <Text style={textStyle(isRtl, styles.cellText)}>{String(column.value(row))}</Text>
                     </View>
                   ))}
@@ -326,17 +288,17 @@ export function AttendanceReportPdf({
               </View>
             )}
             {isContractReport ? (
-              <View style={[styles.row, styles.alternateRow, { flexDirection: direction }]} wrap={false}>
-                <View style={[styles.cell, { width: '85%' }]}>
+              <View style={[styles.row, { backgroundColor: theme.rowTint, flexDirection: direction }]} wrap={false}>
+                <View style={[styles.cell, { width: '85%', borderColor: theme.border }]}>
                   <Text style={textStyle(isRtl, styles.totalText)}>{pdf.total || 'Total'}</Text>
                 </View>
-                <View style={[styles.cell, { width: '15%' }]}>
+                <View style={[styles.cell, { width: '15%', borderColor: theme.border }]}>
                   <Text style={textStyle(isRtl, styles.totalText)}>{safeRows.length}</Text>
                 </View>
               </View>
             ) : (
-              <View style={[styles.row, styles.alternateRow, { flexDirection: direction }]} wrap={false}>
-                <View style={[styles.cell, { width: '40%' }]}>
+              <View style={[styles.row, { backgroundColor: theme.rowTint, flexDirection: direction }]} wrap={false}>
+                <View style={[styles.cell, { width: '40%', borderColor: theme.border }]}>
                   <Text style={textStyle(isRtl, styles.totalText)}>{pdf.total || 'Total'}</Text>
                 </View>
                 <View style={[styles.cell, { width: '10%' }]}>

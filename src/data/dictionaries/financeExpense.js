@@ -27,6 +27,7 @@ const translations = {
     },
     table: {
       details: 'Expense Title & Receipt',
+      expenseTitleAndVendor: 'Expense Title & Vendor',
       type: 'Type',
       scope: 'Scope & Spent By',
       date: 'Expense Date',
@@ -540,6 +541,7 @@ translations.ps = {
 }
 
 Object.assign(translations.fa, {
+  table: { ...translations.fa.table, expenseTitleAndVendor: '\u0639\u0646\u0648\u0627\u0646 \u0645\u0635\u0631\u0641 \u0648 \u0641\u0631\u0648\u0634\u0646\u062f\u0647' },
   metrics: {
     ...translations.fa.metrics,
     total: 'مصارف پرداخت‌شده',
@@ -578,6 +580,7 @@ Object.assign(translations.fa, {
 })
 
 Object.assign(translations.ps, {
+  table: { ...translations.ps.table, expenseTitleAndVendor: '\u062f \u0644\u06ab\u069a\u062a \u0633\u0631\u0644\u06cc\u06a9 \u0627\u0648 \u067e\u0644\u0648\u0631\u0648\u0646\u06a9\u06cc' },
   metrics: {
     ...translations.ps.metrics,
     total: 'ورکړل شوي لګښتونه',

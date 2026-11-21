@@ -18,7 +18,7 @@ import CustomTextField from '@core/components/mui/TextField'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
 import CustomDatePicker from '@/components/inputs/CustomDatePicker'
 import FormModal from '@/components/dialogs/FormModal'
-import FormSectionCards from '@/components/forms/FormSectionCards'
+import FormSectionCards, { FormSectionTitle } from '@/components/forms/FormSectionCards'
 import SearchableSelect from '@/components/ui/SearchableSelect'
 import { createFinanceLoanSchema } from '@/schemas/financeLoan'
 import { toDateInputValue } from '@/utils/contractDuration'
@@ -186,37 +186,40 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
         onSubmit={handleSubmit(submit, submitInvalid)}
         noValidate
       >
-        <FormSectionCards labels={[dictionary.tabs.general, dictionary.tabs.terms, dictionary.tabs.schedule]}>
+        <FormSectionCards labels={[dictionary.tabs.general, dictionary.tabs.schedule, dictionary.tabs.terms]}>
+          <FormSectionTitle>{dictionary.tabs.general}</FormSectionTitle>
           {loanType === 'STAFF' && (
-            <Controller
-              name='staff_id'
-              control={control}
-              render={({ field }) => (
-                <SearchableSelect
-                  className='form-field-full'
-                  error={Boolean(errors.staff_id)}
-                  getOptionLabel={item => `${item.full_name} · ${item.position}`}
-                  helperText={errors.staff_id?.message}
-                  label={dictionary.fields.staff}
-                  options={options.staff}
-                  required
-                  value={field.value || ''}
-                  onChange={field.onChange}
-                />
-              )}
-            />
+            <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
+              <Controller
+                name='staff_id'
+                control={control}
+                render={({ field }) => (
+                  <SearchableSelect
+                    className='form-field-full'
+                    error={Boolean(errors.staff_id)}
+                    getOptionLabel={item => `${item.full_name} · ${item.position}`}
+                    helperText={errors.staff_id?.message}
+                    label={dictionary.fields.staff}
+                    options={options.staff}
+                    required
+                    value={field.value || ''}
+                    onChange={field.onChange}
+                  />
+                )}
+              />
+              {field('total_amount', dictionary.fields.total, {
+                type: 'number',
+                inputProps: { min: 0.01, step: '0.01' }
+              })}
+              {field('monthly_deduction', dictionary.fields.monthly, {
+                type: 'number',
+                inputProps: { min: 0.01, step: '0.01' }
+              })}
+            </div>
           )}
           {loanType === 'STAFF' ? (
             <>
-              <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
-                {field('total_amount', dictionary.fields.total, {
-                  type: 'number',
-                  inputProps: { min: 0.01, step: '0.01' }
-                })}
-                {field('monthly_deduction', dictionary.fields.monthly, {
-                  type: 'number',
-                  inputProps: { min: 0.01, step: '0.01' }
-                })}
+              <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-3'>
                 <Controller
                   name='currency'
                   control={control}
@@ -227,8 +230,6 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
                     </CustomTextField>
                   )}
                 />
-              </div>
-              <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
                 {field('exchange_rate', dictionary.fields.exchangeRate, {
                   type: 'number',
                   inputProps: { min: 0.0001, step: '0.0001' }
@@ -244,7 +245,8 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
               </div>
             </>
           ) : (
-            <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
+            <>
+              <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
               {field('entity_name', fieldLabels.lenderName)}
               <Controller
                 name='lender_type'
@@ -277,6 +279,8 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
                   </CustomTextField>
                 )}
               />
+              </div>
+              <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
               {field('total_amount', fieldLabels.total, {
                 type: 'number',
                 inputProps: { min: 0.01, step: '0.01' }
@@ -295,37 +299,36 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
                 type: 'number',
                 inputProps: { min: 0.0001, step: '0.0001' }
               })}
-              {field('issue_date', fieldLabels.issueDate, {
-                type: 'date',
-                slotProps: { inputLabel: { shrink: true } }
-              })}
-              {field('repayment_start_date', fieldLabels.repaymentStartDate, {
-                type: 'date',
-                slotProps: { inputLabel: { shrink: true } }
-              })}
-              {field('annual_interest_rate', fieldLabels.interestRate, {
-                type: 'number',
-                inputProps: { min: 0, step: '0.0001' }
-              })}
-              {field('tenure_months', fieldLabels.tenureMonths, {
-                type: 'number',
-                inputProps: { min: 1, step: 1 }
-              })}
-            </div>
+              </div>
+              <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-3'>
+                <div className='col-span-12 md:col-span-3'>
+                  {field('issue_date', fieldLabels.issueDate, {
+                    type: 'date',
+                    slotProps: { inputLabel: { shrink: true } }
+                  })}
+                </div>
+                <div className='col-span-12 md:col-span-3'>
+                  {field('repayment_start_date', fieldLabels.repaymentStartDate, {
+                    type: 'date',
+                    slotProps: { inputLabel: { shrink: true } }
+                  })}
+                </div>
+                <div className='col-span-12 md:col-span-3'>
+                  {field('annual_interest_rate', fieldLabels.interestRate, {
+                    type: 'number',
+                    inputProps: { min: 0, step: '0.0001' }
+                  })}
+                </div>
+                <div className='col-span-12 md:col-span-3'>
+                  {field('tenure_months', fieldLabels.tenureMonths, {
+                    type: 'number',
+                    inputProps: { min: 1, step: 1 }
+                  })}
+                </div>
+              </div>
+            </>
           )}
-          {loanType === 'STAFF' && (
-            <Controller
-              name='auto_deduct'
-              control={control}
-              render={({ field }) => (
-                <FormControlLabel
-                  control={<Switch checked={field.value} onChange={event => field.onChange(event.target.checked)} />}
-                  label={dictionary.fields.autoDeduct}
-                />
-              )}
-            />
-          )}
-          {field('reason', fieldLabels.reason, { multiline: true, minRows: 3 })}
+          <FormSectionTitle>{dictionary.tabs.schedule}</FormSectionTitle>
           <Card variant='outlined'>
             <CardContent>
               <Typography variant='h6' className='mb-3'>
@@ -439,6 +442,20 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
               </CardContent>
             </Card>
           )}
+          <FormSectionTitle>{dictionary.tabs.terms}</FormSectionTitle>
+          {loanType === 'STAFF' && (
+            <Controller
+              name='auto_deduct'
+              control={control}
+              render={({ field }) => (
+                <FormControlLabel
+                  control={<Switch checked={field.value} onChange={event => field.onChange(event.target.checked)} />}
+                  label={dictionary.fields.autoDeduct}
+                />
+              )}
+            />
+          )}
+          {field('reason', fieldLabels.reason, { multiline: true, minRows: 3 })}
         </FormSectionCards>
         <div className='form-surface-actions -mx-5 -mb-5 mt-auto flex justify-end gap-3 px-5 pt-5'>
           <Button variant='tonal' color='secondary' disabled={isSubmitting} onClick={onClose}>

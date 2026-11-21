@@ -126,7 +126,7 @@ const InventoryFormDrawer = ({ open, item, options, locale, dictionary, onClose,
         noValidate
       >
         <FormSectionCards labels={[dictionary.tabs.general, dictionary.tabs.valuation]}>
-          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             {field('name', dictionary.fields.name)}
             <Controller
               name='category_id'
@@ -144,14 +144,15 @@ const InventoryFormDrawer = ({ open, item, options, locale, dictionary, onClose,
                 />
               )}
             />
-          </div>
-          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
             {field('quantity_in_stock', dictionary.fields.quantity, {
               type: 'number',
               disabled: Boolean(item),
               inputProps: { min: 0, step: 1 }
             })}
-            <Controller
+          </div>
+          <div className='grid grid-cols-12 gap-4'>
+            <div className='col-span-12 md:col-span-3'>
+              <Controller
               name='reorder_level'
               control={control}
               render={({ field: controllerField }) => (
@@ -167,15 +168,17 @@ const InventoryFormDrawer = ({ open, item, options, locale, dictionary, onClose,
                   helperText={errors.reorder_level?.message}
                 />
               )}
-            />
-          </div>
-          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
-            {field('unit_price', dictionary.fields.unitPrice, {
-              type: 'number',
-              disabled: valuationLocked,
-              inputProps: { min: 0.01, step: '0.01' }
-            })}
-            <Controller
+              />
+            </div>
+            <div className='col-span-12 md:col-span-3'>
+              {field('unit_price', dictionary.fields.unitPrice, {
+                type: 'number',
+                disabled: valuationLocked,
+                inputProps: { min: 0.01, step: '0.01' }
+              })}
+            </div>
+            <div className='col-span-12 md:col-span-3'>
+              <Controller
               name='currency'
               control={control}
               render={({ field }) => (
@@ -184,12 +187,15 @@ const InventoryFormDrawer = ({ open, item, options, locale, dictionary, onClose,
                   <MenuItem value='USD'>USD</MenuItem>
                 </CustomTextField>
               )}
-            />
-            {field('exchange_rate', dictionary.fields.exchangeRate, {
-              type: 'number',
-              disabled: valuationLocked,
-              inputProps: { min: 0.0001, step: '0.0001' }
-            })}
+              />
+            </div>
+            <div className='col-span-12 md:col-span-3'>
+              {field('exchange_rate', dictionary.fields.exchangeRate, {
+                type: 'number',
+                disabled: valuationLocked,
+                inputProps: { min: 0.0001, step: '0.0001' }
+              })}
+            </div>
           </div>
           <div className='grid grid-cols-12 gap-4 rounded-xl bg-actionHover p-4 [&>*]:col-span-12 sm:[&>*]:col-span-6'>
             <div className='rounded-lg bg-backgroundPaper/70 p-3'>

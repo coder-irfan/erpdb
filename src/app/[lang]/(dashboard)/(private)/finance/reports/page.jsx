@@ -23,7 +23,6 @@ const FinanceReportsPage = async props => {
       setup={serializeData(setup)}
       generatedAt={new Date().toISOString()}
       canExportCsv={hasAnyPermission(session, ['finance_reports:export_csv'])}
-      canExportPdf={hasAnyPermission(session, ['finance_reports:export_pdf'])}
       canPrint={hasAnyPermission(session, ['finance_reports:print'])}
     />
   )

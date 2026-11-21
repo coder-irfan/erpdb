@@ -8,6 +8,7 @@ import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
 import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
+import CustomDatePicker from '@/components/inputs/CustomDatePicker'
 import { toDateInputValue } from '@/utils/contractDuration'
 import { formatCurrency, toFiniteNumber } from '@/utils/formatCurrency'
 
@@ -85,6 +86,8 @@ const FinanceLoanRepaymentDialog = ({ open, loan, paymentMethods = [], locale, d
       cancelText={dictionary.actions.cancel}
       locale={locale}
       color='success'
+      maxWidth={false}
+      paperSx={{ width: 'calc(100% - 64px)', maxWidth: '544px' }}
       loading={saving}
       confirmDisabled={
         enteredAmount <= 0 || !paymentMethodId || !repaymentDate || Boolean(overBalanceError)
@@ -112,13 +115,14 @@ const FinanceLoanRepaymentDialog = ({ open, loan, paymentMethods = [], locale, d
           inputProps={{ min: 0.01, max: remainingBalance, step: '0.01' }}
           className='col-span-12'
         />
-        <CustomTextField
-          type='date'
+        <CustomDatePicker
           required
           label={dictionary.fields.paymentDate}
           value={repaymentDate}
-          onChange={event => setRepaymentDate(event.target.value)}
-          inputProps={{ min: toDateInputValue(loan?.issue_date), max: toDateInputValue(new Date()) }}
+          onChange={setRepaymentDate}
+          minDate={toDateInputValue(loan?.issue_date)}
+          maxDate={toDateInputValue(new Date())}
+          locale={locale}
           className='col-span-12 lg:col-span-6'
         />
         <CustomTextField

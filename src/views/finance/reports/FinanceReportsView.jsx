@@ -316,7 +316,7 @@ const getFilteredCharts = ({ reportType, incomeSection, loanPortfolio, rows, sta
   }
 }
 
-const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportCsv, canExportPdf, canPrint }) => {
+const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportCsv, canPrint }) => {
   const initialRange = getPresetRange('this_year')
   const initialCurrency = 'AFN'
   const { currency: displayCurrency, setCurrency } = useCurrency()
@@ -497,7 +497,8 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
       inventory: [
         { label: dictionary.kpis.stockValuation, value: currency(filteredSummary.stock_valuation), icon: 'tabler-building-warehouse' },
         { label: dictionary.kpis.lowStockCount, value: filteredSummary.low_stock_count, icon: 'tabler-alert-triangle' },
-        { label: dictionary.kpis.totalUnits, value: filteredSummary.total_units, icon: 'tabler-packages' }
+        { label: dictionary.kpis.totalUnits, value: filteredSummary.total_units, icon: 'tabler-packages' },
+        { label: dictionary.kpis.allocatedStockCost, value: currency(filteredSummary.allocated_stock_cost), icon: 'tabler-package-export' }
       ],
       loans:
         loanPortfolio === 'external'
@@ -927,17 +928,6 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
                 </Button>
               )}
             </TableFiltersPopover>
-            {canExportPdf && (
-              <Button
-                variant='tonal'
-                color='secondary'
-                startIcon={<i className='tabler-file-type-pdf' />}
-                disabled={loading || rows.length === 0}
-                onClick={() => printReport('pdf')}
-              >
-                {dictionary.actions.exportPdf}
-              </Button>
-            )}
             {canExportCsv && (
               <Button
                 variant='tonal'

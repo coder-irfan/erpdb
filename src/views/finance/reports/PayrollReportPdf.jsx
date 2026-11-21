@@ -1,10 +1,10 @@
 'use client'
 
-import { Document, Font, Image, Page, PDFDownloadLink, PDFViewer, StyleSheet, Text, View } from '@react-pdf/renderer'
+import { Document, Font, Page, PDFDownloadLink, PDFViewer, StyleSheet, Text, View } from '@react-pdf/renderer'
 
 import { formatCurrency, normalizeCurrency, toFiniteNumber } from '@/utils/formatCurrency'
 import { formatAfghanDateTime, formatAfghanMonthYear, formatDisplayDate } from '@/utils/afghanDate'
-import { getPdfBranding } from '@/utils/pdfBranding'
+import FinanceReportPdfHeader, { getFinanceReportPdfTheme } from './FinanceReportPdfHeader'
 
 const RTL_LOCALES = new Set(['fa', 'ps'])
 const EMPTY_VALUE = '—'
@@ -20,14 +20,14 @@ Font.register({
   ]
 })
 
-const colors = { ink: '#0f172a', muted: '#475569', border: '#334155', soft: '#f8fafc', accent: '#e2e8f0' }
+const colors = { ink: '#000000', muted: '#000000', border: '#000000', soft: '#ffffff', accent: '#ffffff' }
 
 const styles = StyleSheet.create({
-  page: { position: 'relative', color: colors.ink, fontFamily: 'Helvetica', fontSize: 9, lineHeight: 1.3 },
+  page: { position: 'relative', paddingTop: 24, color: colors.ink, fontFamily: 'Helvetica', fontSize: 9, lineHeight: 1.3 },
   layoutRoot: { flex: 1 },
   firstPageContent: { flex: 1, paddingTop: 70 },
   continuationPageContent: { flex: 1, paddingTop: 100 },
-  body: { flex: 1, paddingTop: 78, paddingHorizontal: 28, paddingBottom: 48 },
+  body: { flex: 1, paddingTop: 0, paddingHorizontal: 28, paddingBottom: 48 },
   repeatingHeader: {
     position: 'absolute',
     top: 28,
@@ -54,10 +54,9 @@ const styles = StyleSheet.create({
   value: { fontSize: 8.5, fontWeight: 700 },
   metrics: { flexDirection: 'row', marginBottom: 10 },
   metric: { width: '25%', padding: 5, backgroundColor: colors.soft, borderWidth: 0.5, borderColor: colors.border },
-  metricLabel: { color: colors.muted, fontSize: 7.2, fontWeight: 700, textAlign: 'center', textTransform: 'uppercase' },
-  metricValue: { fontSize: 10.5, fontWeight: 700, textAlign: 'center', marginTop: 2 },
-  metricNote: { color: colors.muted, fontSize: 7.2, textAlign: 'center', marginTop: 1 },
-  sectionTitle: { fontSize: 9.5, fontWeight: 700, marginBottom: 4 },
+  metricLabel: { color: '#000000', fontSize: 7.1, fontWeight: 700, textAlign: 'center', textTransform: 'uppercase' },
+  metricValue: { fontSize: 10.2, fontWeight: 700, textAlign: 'center', marginTop: 3 },
+  metricNote: { color: '#000000', fontSize: 7.2, textAlign: 'center', marginTop: 1 },
   table: { borderTopWidth: 0.5, borderColor: colors.border },
   row: { flexDirection: 'row', minHeight: 19 },
   headerRow: { flexDirection: 'row', minHeight: 22, backgroundColor: colors.accent },
@@ -73,7 +72,7 @@ const styles = StyleSheet.create({
   cellText: { fontSize: 7.8 },
   netPayout: { fontSize: 7.8, fontWeight: 700 },
   totalText: { fontSize: 8, fontWeight: 700 },
-  empty: { width: '100%', padding: 10, borderRightWidth: 0.5, borderBottomWidth: 0.5, borderColor: colors.border },
+  empty: { width: '100%', padding: 10, borderRightWidth: 0.5, borderBottomWidth: 0.5, borderColor: colors.border, textAlign: 'center' },
   signatures: { marginTop: 'auto', paddingTop: 7, borderTopWidth: 0.5, borderTopColor: colors.muted },
   signatureRow: { flexDirection: 'row', width: '100%' },
   signatureColumn: { width: '33.333%', minHeight: 46, paddingRight: 10, justifyContent: 'space-between' },
@@ -145,8 +144,7 @@ export default function PayrollReportPdf({
   const direction = isRtl ? 'row-reverse' : 'row'
   const currency = normalizeCurrency(displayCurrency || setup.currency_code)
   const safeRows = Array.isArray(rows) ? rows.filter(Boolean) : []
-  const branding = getPdfBranding(setup)
-  const companyLogo = branding.logoUrl
+  const theme = getFinanceReportPdfTheme(setup)
   const report = dictionary || {}
   const table = report.table || {}
   const print = report.print || {}
@@ -201,35 +199,12 @@ export default function PayrollReportPdf({
   const headerTitle = report.tabs?.payroll?.label || report.tabs?.salary?.label || 'Payroll & Financials Report'
 
   const Header = () => (
-    <View
-      fixed
-      style={[
-        styles.repeatingHeader,
-        {
-          flexDirection: direction,
-          justifyContent: 'space-between',
-          alignItems: 'flex-start',
-          borderBottomColor: branding.primary
-        }
-      ]}
-    >
-      <View style={[styles.brandBlock, { alignItems: isRtl ? 'flex-end' : 'flex-start' }]}>
-        {companyLogo ? <Image src={companyLogo} style={styles.companyLogo} /> : null}
-      </View>
-      <View style={styles.headerTitleBlock}>
-        <Text
-          style={textStyle(isRtl, [
-            styles.documentTitle,
-            { textAlign: isRtl ? 'left' : 'right', color: branding.primary }
-          ])}
-        >
-          {headerTitle}
-        </Text>
-        <Text style={textStyle(isRtl, [styles.headerDate, { textAlign: isRtl ? 'left' : 'right' }])}>
-          {`${print.reportPeriod || 'Filter Date Range'}: ${formatDate(startDate, locale)} - ${formatDate(endDate, locale)}`}
-        </Text>
-      </View>
-    </View>
+    <FinanceReportPdfHeader
+      setup={setup}
+      title={headerTitle}
+      subtitle={`${formatDate(startDate, locale)} - ${formatDate(endDate, locale)}`}
+      isRtl={isRtl}
+    />
   )
 
   const Footer = () => (
@@ -245,13 +220,14 @@ export default function PayrollReportPdf({
 
   const TableHeader = ({ style }) => (
     <View
+      fixed
       style={[
         style,
-        { flexDirection: direction, backgroundColor: branding.primaryTint, borderColor: branding.primary }
+        { flexDirection: direction, backgroundColor: theme.headerTint, borderColor: theme.border }
       ]}
     >
       {columns.map(column => (
-        <View key={column.label} style={[styles.cell, { width: column.width }]}>
+        <View key={column.label} style={[styles.cell, { width: column.width, borderColor: theme.border }]}>
           <Text style={textStyle(isRtl, styles.headerText)}>{column.label}</Text>
         </View>
       ))}
@@ -275,8 +251,7 @@ export default function PayrollReportPdf({
     ],
     [table.bonuses || table.allowances || 'Total Bonuses', money(totalBonuses)],
     [table.deductions || 'Total Deductions', money(totalDeductions)],
-    [report.kpis?.paidCash || 'Paid Cash', money(totalPaidCash)],
-    [report.kpis?.pendingLiability || 'Pending Payroll Liability', money(totalPendingLiability)]
+    [report.kpis?.paidCash || 'Paid Cash', money(totalPaidCash)]
   ]
 
   return (
@@ -285,7 +260,7 @@ export default function PayrollReportPdf({
       language={locale}
       onRender={onRender}
     >
-      <Page size='A4' orientation='landscape' style={styles.page}>
+      <Page size='A4' orientation='landscape' style={[styles.page, { color: theme.ink }]}>
         <Header />
         <View style={styles.body}>
           {false && (
@@ -316,8 +291,8 @@ export default function PayrollReportPdf({
                   styles.metric,
                   {
                     width: `${100 / metrics.length}%`,
-                    backgroundColor: branding.secondaryTint,
-                    borderColor: branding.primary
+                    backgroundColor: theme.rowTint,
+                    borderColor: theme.border
                   }
                 ]}
               >
@@ -328,20 +303,17 @@ export default function PayrollReportPdf({
             ))}
           </View>
 
-          <Text style={textStyle(isRtl, [styles.sectionTitle, { color: branding.primary }])}>
-            {report.tabs?.payroll?.tableTitle || report.tabs?.salary?.tableTitle || 'Payroll Financial Register'}
-          </Text>
-          <View style={[styles.table, { borderColor: branding.primary }]}>
+          <View style={[styles.table, { borderColor: theme.border }]}>
             <TableHeader style={styles.headerRow} />
             {safeRows.length ? (
               safeRows.map((row, index) => (
                 <View
                   key={row.id || `${row.staff_name}-${row.month || row.period}-${index}`}
-                  style={[styles.row, { flexDirection: direction }, index % 2 ? styles.alternateRow : null]}
+                  style={[styles.row, { flexDirection: direction }, index % 2 ? { backgroundColor: theme.rowTint } : null]}
                   wrap={false}
                 >
                   {columns.map(column => (
-                    <View key={column.label} style={[styles.cell, { width: column.width }]}>
+                    <View key={column.label} style={[styles.cell, { width: column.width, borderColor: theme.border }]}>
                       <Text style={textStyle(isRtl, column.net ? styles.netPayout : styles.cellText)}>
                         {column.value(row)}
                       </Text>

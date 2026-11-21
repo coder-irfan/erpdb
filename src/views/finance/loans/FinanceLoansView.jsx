@@ -17,6 +17,7 @@ import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
+import CustomDatePicker from '@/components/inputs/CustomDatePicker'
 import TableFiltersPopover from '@/components/table/TableFiltersPopover'
 
 import FinanceLoanDetailModal from './FinanceLoanDetailModal'
@@ -396,18 +397,16 @@ const FinanceLoansView = ({
               </Typography>
             </div>
           )}
-          <CustomTextField
+          <CustomDatePicker
             required
-            type='date'
             fullWidth
             className='mt-4 text-start'
             label={dictionary.fields.cancellationEffectiveDate}
             value={cancellationDate}
-            onChange={event => setCancellationDate(event.target.value)}
-            inputProps={{
-              min: toDateInputValue(cancellationTarget?.issue_date),
-              max: toDateInputValue(new Date())
-            }}
+            onChange={setCancellationDate}
+            minDate={toDateInputValue(cancellationTarget?.issue_date)}
+            maxDate={toDateInputValue(new Date())}
+            locale={locale}
           />
           <CustomTextField
             required

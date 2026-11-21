@@ -77,6 +77,11 @@ const FinanceExpenseTable = ({
 }) => {
   const { formatCurrency } = useCurrency()
 
+  const displayExpenses = data.expenses.map(expense => ({
+    ...expense,
+    voucher_number: expense.vendor_payee || dictionary.common.notAvailable
+  }))
+
   const renderActions = expense => (
     <EntityActionsMenu
       moreActionsLabel={dictionary.table.actions}
@@ -135,7 +140,7 @@ const FinanceExpenseTable = ({
   return (
     <>
       <ResponsiveDataTable
-        mobileRows={data.expenses}
+        mobileRows={displayExpenses}
         loading={loading}
         getMobileRowId={expense => expense.id}
         onPrimaryClick={onView}
@@ -205,7 +210,7 @@ const FinanceExpenseTable = ({
                     inputProps={{ 'aria-label': 'Select all visible expenses' }}
                   />
                 </th>
-                <th>{dictionary.table.details}</th>
+                <th>{dictionary.table.expenseTitleAndVendor}</th>
                 <th>{dictionary.table.type}</th>
                 <th>{dictionary.table.quantity}</th>
                 <th className='text-end'>{dictionary.table.subtotal}</th>
@@ -227,7 +232,7 @@ const FinanceExpenseTable = ({
                   onAction={canCreate ? onAdd : null}
                 />
               ) : (
-                data.expenses.map(expense => (
+                displayExpenses.map(expense => (
                   <tr key={expense.id}>
                     <td onClick={event => event.stopPropagation()}>
                       <Checkbox

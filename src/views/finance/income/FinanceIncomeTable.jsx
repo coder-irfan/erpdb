@@ -58,6 +58,11 @@ const FinanceIncomeTable = ({
 }) => {
   const { formatCurrency } = useCurrency()
 
+  const displayIncomes = data.incomes.map(income => ({
+    ...income,
+    receipt_voucher_number: income.client?.company_name || income.client?.primary_contact_name || dictionary.common.notAvailable
+  }))
+
   const renderActions = income => {
     const posted = ['PAID', 'PARTIAL'].includes(income.status)
     const immutable = posted || income.is_reversal || income.status === 'REVERSED'
@@ -97,7 +102,7 @@ const FinanceIncomeTable = ({
   return (
     <>
       <ResponsiveDataTable
-        mobileRows={data.incomes}
+        mobileRows={displayIncomes}
         loading={loading}
         getMobileRowId={income => income.id}
         onPrimaryClick={onView}
@@ -168,7 +173,7 @@ const FinanceIncomeTable = ({
           <table className={tableStyles.table}>
             <thead>
               <tr>
-                <th>{dictionary.table.income}</th>
+                <th>{dictionary.table.incomeTitleAndClient}</th>
                 <th>{dictionary.table.type}</th>
                 <th>{dictionary.table.amounts}</th>
                 <th className='text-end'>{dictionary.table.paid}</th>
@@ -191,7 +196,7 @@ const FinanceIncomeTable = ({
                   onAction={canCreate ? onAdd : null}
                 />
               ) : (
-                data.incomes.map(income => (
+                displayIncomes.map(income => (
                     <tr key={income.id}>
                       <td className='cursor-pointer' onClick={() => onView(income)}>
                         <div className='flex min-is-[220px] items-center gap-3'>

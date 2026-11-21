@@ -33,6 +33,8 @@ const ConfirmationDeleteModal = ({
   error = '',
   confirmDisabled = false,
   color = 'error',
+  maxWidth = 'xs',
+  paperSx,
   children,
   onConfirm,
   onClose
@@ -82,9 +84,9 @@ const ConfirmationDeleteModal = ({
       open={open}
       onClose={handleClose}
       fullWidth
-      maxWidth='xs'
+      maxWidth={maxWidth}
       aria-labelledby='confirmation-delete-title'
-      PaperProps={{ className: 'confirmation-dialog' }}
+      PaperProps={{ className: 'confirmation-dialog', sx: paperSx }}
     >
       <DialogContent className='flex flex-col items-center px-5 pb-6 pt-7 text-center sm:px-8 sm:pb-8'>
         <div
