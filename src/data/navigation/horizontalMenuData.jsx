@@ -9,38 +9,14 @@ const horizontalMenuData = dictionary => {
     {
       label: dictionary.navigation.hrm,
       icon: 'tabler-users',
-      permission: 'hrm:read',
-      children: [
-        {
-          label: dictionary.navigation.staffList,
-          href: '/hrm/staff',
-          permission: 'hrm_staff:read'
-        },
-        {
-          label: dictionary.navigation.staffContracts,
-          href: '/hrm/contracts',
-          permission: 'hrm_contract:read'
-        },
-        {
-          label: dictionary.navigation.leaves,
-          href: '/hrm/leaves',
-          permission: 'hrm_leave:read'
-        },
-        {
-          label: dictionary.navigation.timesheets,
-          href: '/hrm/timesheets',
-          permission: 'hrm_timesheet:read'
-        },
-        {
-          label: dictionary.navigation.payroll,
-          href: '/hrm/payroll',
-          permission: 'hrm_payroll:read'
-        },
-        {
-          label: dictionary.navigation.hrmReports,
-          href: '/hrm/reports',
-          permission: 'hrm_reports:read'
-        }
+      href: '/hrm',
+      anyOf: [
+        'hrm:read',
+        'hrm_staff:read',
+        'hrm_contract:read',
+        'hrm_leave:read',
+        'hrm_timesheet:read',
+        'hrm_reports:read'
       ]
     },
     {
@@ -70,38 +46,15 @@ const horizontalMenuData = dictionary => {
     {
       label: dictionary.navigation.finance,
       icon: 'tabler-currency-dollar',
-      permission: 'finance:read',
-      children: [
-        {
-          label: dictionary.navigation.incomes,
-          href: '/finance/income',
-          permission: 'finance_income:read'
-        },
-        {
-          label: dictionary.navigation.expenses,
-          href: '/finance/expenses',
-          permission: 'finance_expense:read'
-        },
-        {
-          label: dictionary.navigation.salary,
-          href: '/finance/salary',
-          permission: 'finance_salary:read'
-        },
-        {
-          label: dictionary.navigation.loans,
-          href: '/finance/loans',
-          permission: 'finance_loan:read'
-        },
-        {
-          label: dictionary.navigation.inventory,
-          href: '/finance/inventory',
-          permission: 'finance_inventory:read'
-        },
-        {
-          label: dictionary.navigation.financeReports,
-          href: '/finance/reports',
-          permission: 'finance_reports:read'
-        }
+      href: '/finance',
+      anyOf: [
+        'finance:read',
+        'finance_income:read',
+        'finance_expense:read',
+        'finance_salary:read',
+        'finance_loan:read',
+        'finance_inventory:read',
+        'finance_reports:read'
       ]
     },
     {

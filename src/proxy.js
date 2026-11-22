@@ -108,7 +108,18 @@ const routePermissionRules = [
   },
   { matches: routePath => routeMatches(routePath, '/finance/expenses'), permissions: ['finance_expense:read'] },
   { matches: routePath => routeMatches(routePath, '/finance/salary'), permissions: ['finance_salary:read'] },
-  { matches: routePath => routeMatches(routePath, '/finance'), permissions: ['finance:read'] },
+  {
+    matches: routePath => routeMatches(routePath, '/finance'),
+    permissions: [
+      'finance:read',
+      'finance_income:read',
+      'finance_expense:read',
+      'finance_salary:read',
+      'finance_loan:read',
+      'finance_inventory:read',
+      'finance_reports:read'
+    ]
+  },
   {
     matches: routePath => routeMatches(routePath, '/hrm/staff') || routeMatches(routePath, '/hrm/staff-list'),
     permissions: ['hrm_staff:read']
@@ -116,11 +127,18 @@ const routePermissionRules = [
   { matches: routePath => routeMatches(routePath, '/hrm/contracts'), permissions: ['hrm_contract:read'] },
   { matches: routePath => routeMatches(routePath, '/hrm/leaves'), permissions: ['hrm_leave:read'] },
   { matches: routePath => routeMatches(routePath, '/hrm/timesheets'), permissions: ['hrm_timesheet:read'] },
-  {
-    matches: routePath => routeMatches(routePath, '/hrm/payroll'),
-    permissions: ['hrm_payroll:read', 'finance_salary:read']
-  },
   { matches: routePath => routeMatches(routePath, '/hrm/reports'), permissions: ['hrm_reports:read'] },
+  {
+    matches: routePath => routeMatches(routePath, '/hrm'),
+    permissions: [
+      'hrm:read',
+      'hrm_staff:read',
+      'hrm_contract:read',
+      'hrm_leave:read',
+      'hrm_timesheet:read',
+      'hrm_reports:read'
+    ]
+  },
   { matches: routePath => routeMatches(routePath, '/projects'), permissions: ['projects:read'] },
   { matches: routePath => routeMatches(routePath, '/tasks'), permissions: ['tasks:read', 'tasks:read_assigned'] },
   { matches: routePath => routeMatches(routePath, '/crm/leads'), permissions: ['crm_lead:read'] },

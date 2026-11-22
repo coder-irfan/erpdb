@@ -63,8 +63,10 @@ const Breadcrumbs = () => {
 
   const isCrmWorkspace = segments.length === 1 && segments[0] === 'crm'
   const isContractsWorkspace = segments.length === 1 && segments[0] === 'contracts'
+  const isHrmWorkspace = segments.length === 1 && segments[0] === 'hrm'
+  const isFinanceWorkspace = segments.length === 1 && segments[0] === 'finance'
   const isRolesPage = segments.length === 2 && segments[0] === 'setup' && segments[1] === 'roles'
-  const hasHeaderAction = isCrmWorkspace || isContractsWorkspace || isRolesPage
+  const hasHeaderAction = isCrmWorkspace || isContractsWorkspace || isHrmWorkspace || isFinanceWorkspace || isRolesPage
 
   return (
     <div
@@ -106,6 +108,18 @@ const Breadcrumbs = () => {
       {isContractsWorkspace && (
         <div
           id='contracts-workspace-tabs'
+          className='w-full min-w-0 max-w-full overflow-hidden sm:ms-auto sm:w-auto sm:max-w-[70%]'
+        />
+      )}
+      {isHrmWorkspace && (
+        <div
+          id='hrm-workspace-tabs'
+          className='w-full min-w-0 max-w-full overflow-hidden sm:ms-auto sm:w-auto sm:max-w-[70%]'
+        />
+      )}
+      {isFinanceWorkspace && (
+        <div
+          id='finance-workspace-tabs'
           className='w-full min-w-0 max-w-full overflow-hidden sm:ms-auto sm:w-auto sm:max-w-[70%]'
         />
       )}

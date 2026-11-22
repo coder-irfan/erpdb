@@ -23,8 +23,8 @@ const DATE_LOCALES = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
 const EMPTY_VALUE = '—'
 
 const styles = StyleSheet.create({
-  page: { padding: 28, color: '#172033', fontSize: 9.2, lineHeight: 1.3 },
-  receipt: { minHeight: 355, borderWidth: 1, borderColor: '#64748b ', borderRadius: 3, padding: 14 },
+  page: { padding: 28, color: '#000000', fontSize: 9.2, lineHeight: 1.3 },
+  receipt: { minHeight: 355, borderWidth: 1, borderColor: '#000000', borderRadius: 3, padding: 14 },
   header: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -32,30 +32,29 @@ const styles = StyleSheet.create({
     marginTop: 5,
     marginBottom: 7
   },
-  company: { flexDirection: 'row', alignItems: 'center', flex: 1, paddingRight: 10 },
-  logo: { width: 64, height: 40, objectFit: 'contain', marginRight: 6 },
-  companyText: { color: '#475569', fontSize: 8.4, lineHeight: 1.35 },
-  documentTitle: { color: '#0f172a', fontSize: 15, fontWeight: 700, textAlign: 'right', letterSpacing: 0.5 },
+  company: { flexDirection: 'column', flex: 1, paddingRight: 10 },
+  logo: { width: 64, height: 40, objectFit: 'contain', marginBottom: 4 },
+  companyText: { color: '#000000', fontSize: 8.4, lineHeight: 1.35 },
+  documentTitle: { color: '#000000', fontSize: 15, fontWeight: 700, textAlign: 'right', letterSpacing: 0.5 },
   metadata: {
     flexDirection: 'row',
     flexWrap: 'wrap'
   },
   metaCell: {
-    width: '20%',
+    width: '33.333%',
     minHeight: 27,
     padding: 4,
     borderRightWidth: 0.5,
     borderBottomWidth: 0.5,
-    borderColor: '#cbd5e1',
-    backgroundColor: '#f8fafc'
+    borderColor: '#000000'
   },
-  metaLabel: { color: '#64748b', fontSize: 7.5, fontWeight: 700, textTransform: 'uppercase', marginBottom: 1.5 },
-  metaValue: { color: '#1e293b', fontSize: 8.8, fontWeight: 700 },
+  metaLabel: { color: '#000000', fontSize: 7.5, fontWeight: 700, textTransform: 'uppercase', marginBottom: 1.5 },
+  metaValue: { color: '#000000', fontSize: 8.8, fontWeight: 700 },
   informationRow: { flexDirection: 'row', marginTop: 10 },
-  informationColumn: { width: '50%', minHeight: 84, padding: 8, borderWidth: 0.5, borderColor: '#64748b' },
+  informationColumn: { width: '50%', minHeight: 84, padding: 8, borderWidth: 0.5, borderColor: '#000000' },
   informationFirst: { borderRightWidth: 0 },
   sectionTitle: {
-    color: '#334155',
+    color: '#000000',
     fontSize: 8.4,
     fontWeight: 700,
     letterSpacing: 0.35,
@@ -63,8 +62,8 @@ const styles = StyleSheet.create({
     marginBottom: 4
   },
   keyValue: { flexDirection: 'row', marginBottom: 4 },
-  key: { color: '#64748b', width: '42%', fontSize: 8 },
-  value: { color: '#1e293b', width: '58%', fontSize: 8.4, fontWeight: 700 },
+  key: { color: '#000000', width: '42%', fontSize: 8 },
+  value: { color: '#000000', width: '58%', fontSize: 8.4, fontWeight: 700 },
   bottom: { flexDirection: 'row', marginTop: 'auto', paddingTop: 12, alignItems: 'stretch' },
   terms: {
     flex: 1,
@@ -75,7 +74,7 @@ const styles = StyleSheet.create({
     padding: 5,
     backgroundColor: '#f8fafc'
   },
-  termsText: { color: '#64748b', fontSize: 7.6, lineHeight: 1.35 },
+  termsText: { color: '#000000', fontSize: 7.6, lineHeight: 1.35 },
   signature: {
     width: 150,
     minHeight: 54,
@@ -88,7 +87,7 @@ const styles = StyleSheet.create({
   },
   signatureLine: {
     paddingTop: 3,
-    color: '#475569',
+    color: '#000000',
     fontSize: 7.2,
     textAlign: 'center'
   },
@@ -102,7 +101,7 @@ const styles = StyleSheet.create({
     borderColor: '#64748b',
     borderStyle: 'dashed'
   },
-  cutLabel: { backgroundColor: '#ffffff', paddingHorizontal: 8, color: '#64748b', fontSize: 8, fontWeight: 700 }
+  cutLabel: { backgroundColor: '#ffffff', paddingHorizontal: 8, color: '#000000', fontSize: 8, fontWeight: 700 }
 })
 
 const display = value => (value === null || value === undefined || value === '' ? EMPTY_VALUE : String(value))
@@ -165,7 +164,7 @@ const ReceiptCopy = ({ receipt, locale, dictionary }) => {
       wrap={false}
     >
       <View style={[styles.header, rowStyle, { paddingBottom: 5 }]}>
-        <View style={[styles.company, rowStyle]}>
+        <View style={[styles.company, { alignItems: isRtl ? 'flex-end' : 'flex-start' }]}>
           {logoUrl && <Image src={logoUrl} style={styles.logo} />}
           <View>
             <Text style={[styles.companyText, { textAlign }]}>{display(setup.company_address)}</Text>
@@ -174,17 +173,13 @@ const ReceiptCopy = ({ receipt, locale, dictionary }) => {
             </Text>
           </View>
         </View>
-        <Text style={[styles.documentTitle, { textAlign, color: branding.primary }]}>
-          {labels.title || 'PAYMENT RECEIPT'}
-        </Text>
+        <Text style={[styles.documentTitle, { textAlign }]}>{labels.title || 'PAYMENT RECEIPT'}</Text>
       </View>
       <View style={[styles.metadata, rowStyle, { borderColor: branding.primary }]}>
         {[
           [labels.receiptNumber, payment.receipt_number],
           [labels.paymentDate, formatDate(payment.payment_date, locale)],
-          [labels.paymentMethod, method],
-          [labels.invoiceCode, invoice.invoice_number],
-          [labels.transactionReference, payment.transaction_reference]
+          [labels.paymentMethod, method]
         ].map(([label, value]) => (
           <View
             key={label}
@@ -197,7 +192,7 @@ const ReceiptCopy = ({ receipt, locale, dictionary }) => {
       </View>
       <View style={[styles.informationRow, rowStyle]}>
         <View style={[styles.informationColumn, styles.informationFirst]}>
-          <Text style={[styles.sectionTitle, { textAlign, color: branding.primary }]}>{labels.clientProfile}</Text>
+          <Text style={[styles.sectionTitle, { textAlign }]}>{labels.clientProfile}</Text>
           <KeyValue
             isRtl={isRtl}
             borderColor={branding.primary}
@@ -214,7 +209,7 @@ const ReceiptCopy = ({ receipt, locale, dictionary }) => {
           <KeyValue isRtl={isRtl} borderColor={branding.primary} label={labels.email} value={invoice.client?.email} />
         </View>
         <View style={styles.informationColumn}>
-          <Text style={[styles.sectionTitle, { textAlign, color: branding.primary }]}>{labels.programService}</Text>
+          <Text style={[styles.sectionTitle, { textAlign }]}>{labels.programService}</Text>
           <KeyValue isRtl={isRtl} borderColor={branding.primary} label={labels.serviceProgram} value={service} />
           <KeyValue
             isRtl={isRtl}
@@ -238,7 +233,7 @@ const ReceiptCopy = ({ receipt, locale, dictionary }) => {
       </View>
       <View style={[styles.bottom, rowStyle]}>
         <View style={[styles.terms, { borderColor: branding.primary, backgroundColor: branding.primaryTint }]}>
-          <Text style={[styles.sectionTitle, { textAlign, color: branding.primary }]}>{labels.termsConditions}</Text>
+          <Text style={[styles.sectionTitle, { textAlign }]}>{labels.termsConditions}</Text>
           <Text style={[styles.termsText, { textAlign }]}>{display(legalTerms)}</Text>
         </View>
         <View style={[styles.signature, { borderColor: branding.primary, backgroundColor: branding.secondaryTint }]}>

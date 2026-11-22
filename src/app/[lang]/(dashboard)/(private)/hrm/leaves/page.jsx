@@ -1,11 +1,8 @@
-import { getDictionary } from '@/utils/getDictionary'
-import StaffLeavesView from '@/views/hrm/leaves/StaffLeavesView'
+import { redirect } from 'next/navigation'
 
 const LeavesPage = async props => {
   const { lang } = await props.params
-  const dictionary = await getDictionary(lang)
-
-  return <StaffLeavesView locale={lang} dictionary={dictionary.hrmLeaves} />
+  redirect(`/${lang}/hrm?tab=leaves`)
 }
 
 export default LeavesPage

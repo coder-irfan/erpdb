@@ -335,72 +335,102 @@ const InvoiceFormDrawer = ({
         <FormSectionCards labels={[dictionary.tabs?.general || 'Invoice information']}>
           <FormSectionTitle>{dictionary.tabs?.general || 'Invoice & Client'}</FormSectionTitle>
           {isDirect ? (
-            <div className='col-span-12 flex flex-col gap-3'>
-              <Controller
-                name='client_id'
-                control={control}
-                render={({ field: clientField }) => (
-                  <SearchableSelect
-                    disabled={hasPayments || quickAddClient}
-                    error={Boolean(errors.client_id)}
-                    getOptionLabel={option =>
-                      [option.company_name, option.contact_person || option.primary_contact_name]
-                        .filter(Boolean)
-                        .join(' • ')
-                    }
-                    helperText={errors.client_id?.message}
-                    label={dictionary.direct.selectClient}
-                    options={clientOptions}
-                    placeholder={dictionary.direct.searchClient}
-                    required={!quickAddClient}
-                    textFieldProps={{
-                      sx: {
-                        '& .MuiInputBase-input': {
-                          direction: 'ltr',
-                          textAlign: 'left'
-                        }
-                      }
-                    }}
-                    value={clientField.value || ''}
-                    onChange={clientField.onChange}
-                    filterOptions={(clientOptions, state) => {
-                      const query = state.inputValue.toLowerCase().trim()
-
-                      if (!query) return clientOptions
-
-                      return clientOptions.filter(option =>
-                        [option.company_name, option.contact_person, option.email, option.phone]
-                          .filter(Boolean)
-                          .some(value => value.toLowerCase().includes(query))
-                      )
-                    }}
-                    renderOption={(props, option) => (
-                      <li {...props} key={option.id} dir='ltr' className={`${props.className || ''} text-left`}>
-                        <Typography variant='body2' className='truncate font-medium'>
-                          {[option.company_name, option.contact_person || option.primary_contact_name]
+            <>
+              <div className='col-span-12 grid grid-cols-12 gap-4'>
+                <div className='col-span-12 flex flex-col gap-3 md:col-span-4'>
+                  <Controller
+                    name='client_id'
+                    control={control}
+                    render={({ field: clientField }) => (
+                      <SearchableSelect
+                        disabled={hasPayments || quickAddClient}
+                        error={Boolean(errors.client_id)}
+                        getOptionLabel={option =>
+                          [option.company_name, option.contact_person || option.primary_contact_name]
                             .filter(Boolean)
-                            .join(' • ')}
-                        </Typography>
-                      </li>
+                            .join(' • ')
+                        }
+                        helperText={errors.client_id?.message}
+                        label={dictionary.direct.selectClient}
+                        options={clientOptions}
+                        placeholder={dictionary.direct.searchClient}
+                        required={!quickAddClient}
+                        textFieldProps={{
+                          sx: {
+                            '& .MuiInputBase-input': {
+                              direction: 'ltr',
+                              textAlign: 'left'
+                            }
+                          }
+                        }}
+                        value={clientField.value || ''}
+                        onChange={clientField.onChange}
+                        filterOptions={(clientOptions, state) => {
+                          const query = state.inputValue.toLowerCase().trim()
+
+                          if (!query) return clientOptions
+
+                          return clientOptions.filter(option =>
+                            [option.company_name, option.contact_person, option.email, option.phone]
+                              .filter(Boolean)
+                              .some(value => value.toLowerCase().includes(query))
+                          )
+                        }}
+                        renderOption={(props, option) => (
+                          <li {...props} key={option.id} dir='ltr' className={`${props.className || ''} text-left`}>
+                            <Typography variant='body2' className='truncate font-medium'>
+                              {[option.company_name, option.contact_person || option.primary_contact_name]
+                                .filter(Boolean)
+                                .join(' • ')}
+                            </Typography>
+                          </li>
+                        )}
+                      />
                     )}
                   />
-                )}
-              />
-              {!hasPayments && canQuickAddClient && (
-                <div>
-                  <Button
-                    size='small'
-                    variant={quickAddClient ? 'contained' : 'tonal'}
-                    color={quickAddClient ? 'primary' : 'secondary'}
-                    startIcon={<i className={quickAddClient ? 'tabler-user-check' : 'tabler-user-plus'} />}
-                    onClick={toggleQuickAdd}
-                  >
-                    {quickAddClient ? dictionary.direct.useExistingClient : dictionary.direct.quickAddClient}
-                  </Button>
+                  {!hasPayments && canQuickAddClient && (
+                    <div>
+                      <Button
+                        size='small'
+                        variant={quickAddClient ? 'contained' : 'tonal'}
+                        color={quickAddClient ? 'primary' : 'secondary'}
+                        startIcon={<i className={quickAddClient ? 'tabler-user-check' : 'tabler-user-plus'} />}
+                        onClick={toggleQuickAdd}
+                      >
+                        {quickAddClient ? dictionary.direct.useExistingClient : dictionary.direct.quickAddClient}
+                      </Button>
+                    </div>
+                  )}
                 </div>
-              )}
+                <Controller
+                  name='currency'
+                  control={control}
+                  render={({ field: currencyField }) => (
+                    <CustomTextField
+                      className='col-span-12 md:col-span-4'
+                      {...currencyField}
+                      select
+                      required
+                      disabled={hasPayments}
+                      value={currencyField.value || options.baseCurrency || 'AFN'}
+                      label={dictionary.fields.currency}
+                      error={Boolean(errors.currency)}
+                      helperText={errors.currency?.message}
+                    >
+                      <MenuItem value='AFN'>AFN</MenuItem>
+                      <MenuItem value='USD'>USD</MenuItem>
+                    </CustomTextField>
+                  )}
+                />
+                {field('exchange_rate', dictionary.fields.exchangeRate, {
+                  type: 'number',
+                  disabled: hasPayments,
+                  inputProps: { min: 0, step: '0.0001' },
+                  className: 'col-span-12 md:col-span-4'
+                })}
+              </div>
               {quickAddClient && (
-                <div className='grid grid-cols-12 gap-3 rounded-lg border border-divider bg-actionHover p-4 [&>*]:col-span-12 sm:[&>*]:col-span-6'>
+                <div className='col-span-12 grid grid-cols-12 gap-3 rounded-lg border border-divider bg-actionHover p-4 [&>*]:col-span-12 sm:[&>*]:col-span-6'>
                   {directClientFields.map(([name, label, type]) => (
                     <Controller
                       key={name}
@@ -422,7 +452,7 @@ const InvoiceFormDrawer = ({
                 </div>
               )}
               {showClientDetails && (
-                <div className='rounded-lg border border-divider bg-paper p-4 shadow-sm' dir='ltr'>
+                <div className='col-span-12 rounded-lg border border-divider bg-paper p-4 shadow-sm' dir='ltr'>
                   <Typography variant='subtitle2' className='mb-3'>
                     {dictionary.direct.clientDetails}
                   </Typography>
@@ -448,7 +478,7 @@ const InvoiceFormDrawer = ({
                   </div>
                 </div>
               )}
-            </div>
+            </>
           ) : (
             <div className='col-span-12 grid grid-cols-12 gap-4'>
               <Controller
@@ -487,37 +517,6 @@ const InvoiceFormDrawer = ({
                 value={client?.company_name || ''}
                 disabled
               />
-            </div>
-          )}
-
-          {isDirect && (
-            <div className='col-span-12 grid grid-cols-12 gap-4'>
-              <Controller
-                name='currency'
-                control={control}
-                render={({ field: currencyField }) => (
-                  <CustomTextField
-                    className='col-span-12 md:col-span-6'
-                    {...currencyField}
-                    select
-                    required
-                    disabled={hasPayments}
-                    value={currencyField.value || options.baseCurrency || 'AFN'}
-                    label={dictionary.fields.currency}
-                    error={Boolean(errors.currency)}
-                    helperText={errors.currency?.message}
-                  >
-                    <MenuItem value='AFN'>AFN</MenuItem>
-                    <MenuItem value='USD'>USD</MenuItem>
-                  </CustomTextField>
-                )}
-              />
-              {field('exchange_rate', dictionary.fields.exchangeRate, {
-                type: 'number',
-                disabled: hasPayments,
-                inputProps: { min: 0, step: '0.0001' },
-                className: 'col-span-12 md:col-span-6'
-              })}
             </div>
           )}
 
