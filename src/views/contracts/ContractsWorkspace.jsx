@@ -14,6 +14,7 @@ import InvoicesView from '@/views/invoices/InvoicesView'
 
 import ContractsOverview from './ContractsOverview'
 import ContractsView from './ContractsView'
+import CancelledContractsView from './CancelledContractsView'
 import DatabaseContractsView from './DatabaseContractsView'
 import ExpiringContractsView from './ExpiringContractsView'
 import GraphicDesignContractsView from './GraphicDesignContractsView'
@@ -27,7 +28,8 @@ const TAB_STYLES = [
   ['tabler-server', 'var(--mui-palette-warning-main)', 'var(--mui-palette-warning-contrastText)'],
   ['tabler-database', 'var(--mui-palette-success-main)', 'var(--mui-palette-success-contrastText)'],
   ['tabler-building-store', '#7C3AED', '#FFFFFF'],
-  ['tabler-clock-exclamation', 'var(--mui-palette-error-main)', 'var(--mui-palette-error-contrastText)'],
+  ['tabler-clock-exclamation', 'var(--mui-palette-warning-main)', 'var(--mui-palette-warning-contrastText)'],
+  ['tabler-file-x', 'var(--mui-palette-error-main)', 'var(--mui-palette-error-contrastText)'],
   ['tabler-receipt', '#0891B2', '#FFFFFF']
 ]
 
@@ -39,10 +41,11 @@ const AGENCY_TABS = [
   'database',
   'others',
   'expiring',
+  'cancelled',
   'invoices'
 ]
 
-const GENERIC_TABS = ['overview', 'clients', 'others', 'expiring', 'invoices']
+const GENERIC_TABS = ['overview', 'clients', 'others', 'expiring', 'cancelled', 'invoices']
 
 const ContractsWorkspace = ({ locale, mode, dictionaries, setup, permissions }) => {
   const [tabsTarget, setTabsTarget] = useState(null)
@@ -56,6 +59,7 @@ const ContractsWorkspace = ({ locale, mode, dictionaries, setup, permissions }) 
   const availableTabs = configuredTabs.filter(tab => {
     if (tab === 'others') return permissions.others.read
     if (tab === 'invoices') return permissions.invoices.read
+    if (tab === 'cancelled') return permissions.customer.read || permissions.others.read
 
     return permissions.customer.read
   })
@@ -151,6 +155,15 @@ const ContractsWorkspace = ({ locale, mode, dictionaries, setup, permissions }) 
             database: dictionaries.database,
             graphic: dictionaries.graphic
           }}
+        />
+      )}
+      {activeTab === 'cancelled' && (
+        <CancelledContractsView
+          locale={locale}
+          dictionary={dictionaries.contracts}
+          workspaceDictionary={dictionaries.workspace}
+          setup={setup}
+          permissions={permissions}
         />
       )}
       {activeTab === 'website-development' && mode === 'AGENCY' && (

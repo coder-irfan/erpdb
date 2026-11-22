@@ -55,12 +55,14 @@ const StaffPage = async props => {
       canUpdate={canUpdate}
       canChangeStatus={canChangeStatus}
       canDelete={canDelete}
+      canManageDocuments={hasAnyPermission(session, ['hrm_staff_documents:manage'])}
       canAssignContract={canAssignContract}
       contractFormOptions={contractOptionsResult.success ? contractOptionsResult.data : EMPTY_CONTRACT_OPTIONS}
       detailPermissions={{
         salary: hasAnyPermission(session, ['hrm_staff_salary:read']),
         contracts: hasAnyPermission(session, ['hrm_staff_contracts:read']),
         attendance: hasAnyPermission(session, ['hrm_staff_attendance:read']),
+        documents: hasAnyPermission(session, ['hrm_staff_documents:read']),
         printContracts: hasAnyPermission(session, ['hrm_staff_contracts:print', 'hrm_contract:print'])
       }}
       baseCurrency={setup.currency_code}

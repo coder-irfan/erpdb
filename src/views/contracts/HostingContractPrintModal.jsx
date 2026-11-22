@@ -7,7 +7,16 @@ import DirectPdfPrint from '@/components/print/DirectPdfPrint'
 
 import { HostingContractDocument } from './HostingContractPdf'
 
-const HostingContractPrintModal = ({ open, contractId, setup, locale, dictionary, hostingDictionary, planLabels, onClose }) => {
+const HostingContractPrintModal = ({
+  open,
+  contractId,
+  setup,
+  locale,
+  dictionary,
+  hostingDictionary,
+  planLabels,
+  onClose
+}) => {
   const [contract, setContract] = useState(null)
 
   useEffect(() => {
@@ -35,7 +44,10 @@ const HostingContractPrintModal = ({ open, contractId, setup, locale, dictionary
           <HostingContractDocument
             contract={contract}
             setup={setup}
-            labels={hostingDictionary}
+            labels={{
+              ...hostingDictionary,
+              phone: dictionary?.fields?.vendorPhone || hostingDictionary?.phone || 'Phone'
+            }}
             planLabels={planLabels}
             locale={locale}
           />

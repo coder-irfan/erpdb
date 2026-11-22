@@ -259,6 +259,22 @@ const UPLOAD_POLICIES = {
     maxSizeMB: 4,
     permissions: ['support.tickets.create']
   },
+  staffDocument: {
+    allowedMimeTypes: [
+      'image/avif',
+      'image/bmp',
+      'image/gif',
+      'image/jpeg',
+      'image/png',
+      'image/webp',
+      'application/pdf',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'text/plain'
+    ],
+    directory: 'staff-documents',
+    maxSizeMB: 8,
+    permissions: ['hrm_staff_documents:manage']
+  },
   taskAttachment: {
     allowedMimeTypes: [...IMAGE_MIME_TYPES, 'application/pdf'],
     directory: 'task-attachments',

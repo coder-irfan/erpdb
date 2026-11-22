@@ -19,9 +19,16 @@ Font.register({
   family: 'Vazirmatn',
   fonts: [
     { src: 'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Regular.ttf' },
-    { src: 'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Regular.ttf', fontStyle: 'italic' },
+    {
+      src: 'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Regular.ttf',
+      fontStyle: 'italic'
+    },
     { src: 'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Bold.ttf', fontWeight: 700 },
-    { src: 'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Bold.ttf', fontWeight: 700, fontStyle: 'italic' }
+    {
+      src: 'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Bold.ttf',
+      fontWeight: 700,
+      fontStyle: 'italic'
+    }
   ]
 })
 
@@ -177,22 +184,21 @@ export const HostingContractDocument = ({
   const metadata = parseHostingContractMetadata(contract.service_metadata)
   const letterheadUrl = resolvePdfRasterAsset(setup.letterhead_url || setup.company_letterhead_url)
   const client = contract.client || {}
-  const representativeName = setup.signatory_name || contract.account_manager?.full_name || EMPTY_VALUE
-  const representativeTitle = setup.signatory_title || contract.account_manager?.position || EMPTY_VALUE
   const total = formatCurrency(contract.total_amount, locale, normalizeCurrency(contract.currency))
-  const duration = formatContractDuration(contract.duration_option, contract.contract_duration) || EMPTY_VALUE
+  const duration = formatContractDuration(contract.duration_option, contract.contract_duration, locale) || EMPTY_VALUE
   const hasTemplateContent = hasContractRichText(contract.content_html)
+  const durationWithEndDate = contract.end_date ? `${duration} (${formatDate(contract.end_date, locale)})` : duration
 
-  const summaryItems = [
-    [labels.agreementType || 'Agreement type', contract.contract_type?.label],
-    [labels.renewalTerm || 'Duration', duration],
-    [labels.contractTotal || 'Contract total', total],
-    [labels.status || 'Status', contract.status?.label],
-    [labels.currency || 'Currency', contract.currency],
+  const overviewItems = [
+    [labels.client || 'Client', client.company_name],
+    [labels.phone || 'Phone', client.phone, true],
+    [labels.renewalTerm || 'Duration', durationWithEndDate],
     [
       labels.extendFee || 'Extension fee',
       metadata.extendFee ? `${metadata.extendFee} ${contract.currency}` : EMPTY_VALUE
-    ]
+    ],
+    [labels.hostingItems || 'Hosting plans', metadata.hostingItems.length],
+    [labels.domainItems || 'Domain registrations', metadata.domainItems.length]
   ]
 
   return (
@@ -211,7 +217,9 @@ export const HostingContractDocument = ({
           />
         )}
         <View style={styles.body}>
-          <View style={[styles.titleRow, { flexDirection: direction, justifyContent: 'flex-start', marginBottom: 8 }]}>
+          <View
+            style={[styles.titleRow, { flexDirection: direction, justifyContent: 'space-between', marginBottom: 8 }]}
+          >
             <Text style={textStyle(isRtl, [styles.title, { color: branding.primary }])}>
               {labels.documentTitle || 'Hosting & Domain Agreement'}
             </Text>
@@ -219,38 +227,35 @@ export const HostingContractDocument = ({
               <Text style={[styles.dateRange, { fontFamily: 'Vazirmatn', direction: 'rtl', textAlign: 'right' }]}>
                 {formatDisplayDate(contract.created_at, 'fa', { dateStyle: 'long' })}
               </Text>
-              <Text style={styles.dateRange}>{formatDisplayDate(contract.created_at, 'en', { dateStyle: 'long' })}</Text>
-            </View>
-          </View>
-
-          <View style={styles.section} wrap={false}>
-            <View style={[styles.partyGrid, { flexDirection: direction, borderColor: branding.primary }]}>
-              <View style={[styles.party, { borderColor: branding.primary }]}>
-                <Text style={textStyle(isRtl, styles.partyTitle)}>{labels.serviceProvider || 'Service Provider'}</Text>
-                <Text style={textStyle(isRtl, styles.partyText)}>{display(setup.company_name)}</Text>
-                <Text style={textStyle(isRtl, styles.partyText)}>{representativeName}</Text>
-                <Text style={textStyle(isRtl, styles.partyText)}>{representativeTitle}</Text>
-              </View>
-              <View style={[styles.party, { borderColor: branding.primary }]}>
-                <Text style={textStyle(isRtl, styles.partyTitle)}>{labels.client || 'Client'}</Text>
-                <Text style={textStyle(isRtl, styles.partyText)}>{display(client.company_name)}</Text>
-                <Text style={textStyle(isRtl, styles.partyText)}>
-                  {display(client.primary_contact_name || client.email)}
-                </Text>
-                <Text style={textStyle(isRtl, styles.partyText)}>{display(client.address)}</Text>
-              </View>
+              <Text style={styles.dateRange}>
+                {formatDisplayDate(contract.created_at, 'en', { dateStyle: 'long' })}
+              </Text>
             </View>
           </View>
 
           <View style={styles.section} wrap={false}>
             <View style={[styles.summaryGrid, { flexDirection: direction, borderColor: branding.primary }]}>
-              {summaryItems.map(([label, value]) => (
+              {overviewItems.map(([label, value, isPhoneNumber]) => (
                 <View
                   key={label}
-                  style={[styles.summaryCell, { borderColor: branding.primary, backgroundColor: branding.primaryTint }]}
+                  style={[
+                    styles.summaryCell,
+                    { width: '33.333%', borderColor: branding.primary, backgroundColor: branding.primaryTint }
+                  ]}
                 >
                   <Text style={textStyle(isRtl, styles.label)}>{label}</Text>
-                  <Text style={textStyle(isRtl, styles.value)}>{display(value)}</Text>
+                  <Text
+                    style={
+                      isPhoneNumber
+                        ? [
+                            styles.value,
+                            { direction: 'ltr', fontFamily: 'Helvetica', textAlign: isRtl ? 'right' : 'left' }
+                          ]
+                        : textStyle(isRtl, styles.value)
+                    }
+                  >
+                    {display(value)}
+                  </Text>
                 </View>
               ))}
             </View>
@@ -341,14 +346,6 @@ export const HostingContractDocument = ({
           <Text
             style={textStyle(isRtl, [styles.total, { backgroundColor: branding.primaryTint, color: branding.primary }])}
           >{`${labels.contractTotal || 'Contract total'}: ${total}`}</Text>
-          {metadata.note && (
-            <View style={styles.section}>
-              <Text style={textStyle(isRtl, [styles.sectionTitle, { color: branding.primary }])}>
-                {labels.note || 'Note'}
-              </Text>
-              <Text style={textStyle(isRtl, styles.paragraph)}>{metadata.note}</Text>
-            </View>
-          )}
           {hasTemplateContent && (
             <View style={styles.section}>
               <ContractRichTextPdf html={contract.content_html} headingColor={branding.primary} />

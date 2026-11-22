@@ -27,6 +27,7 @@ import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModa
 import ContractFormDrawer from '@/views/contracts/ContractFormDrawer'
 
 import StaffDetailModal from './StaffDetailModal'
+import StaffDocumentsDialog from './StaffDocumentsDialog'
 import StaffDrawer from './StaffDrawer'
 import StaffStatsCards from './StaffStatsCards'
 
@@ -41,6 +42,7 @@ const StaffListTable = ({
   canUpdate,
   canChangeStatus,
   canDelete,
+  canManageDocuments,
   canAssignContract,
   contractFormOptions,
   detailPermissions,
@@ -69,6 +71,7 @@ const StaffListTable = ({
   const [contractStaff, setContractStaff] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [deleteLoading, setDeleteLoading] = useState(false)
+  const [documentStaff, setDocumentStaff] = useState(null)
 
   const activeContractStatusId = useMemo(
     () => contractFormOptions.options.CONTRACT_STATUS?.find(option => option.value === 'ACTIVE')?.id || '',
@@ -305,6 +308,11 @@ const StaffListTable = ({
                   icon: 'tabler-edit',
                   onClick: () => openEditDrawer(employee)
                 },
+                canManageDocuments && {
+                  label: dictionary.documents.action,
+                  icon: 'tabler-paperclip',
+                  onClick: () => setDocumentStaff(employee)
+                },
                 canDelete &&
                   employee.can_delete && {
                     label: dictionary.actions.delete || 'Delete',
@@ -336,6 +344,7 @@ const StaffListTable = ({
       busyStaffId,
       canChangeStatus,
       canDelete,
+      canManageDocuments,
       canUpdate,
       dictionary,
       handleStatusChange,
@@ -484,13 +493,26 @@ const StaffListTable = ({
         onSaved={refreshData}
       />
 
+      <StaffDocumentsDialog
+        open={Boolean(documentStaff)}
+        staff={documentStaff}
+        locale={locale}
+        dictionary={dictionary.documents}
+        canManage={canManageDocuments}
+        onClose={() => setDocumentStaff(null)}
+      />
+
       <StaffDetailModal
         open={Boolean(detailStaffId)}
         staffId={detailStaffId}
         locale={locale}
         dictionary={dictionary}
         contractDictionary={contractDictionary}
-        detailPermissions={{ ...detailPermissions, assignContracts: canAssignContract }}
+        detailPermissions={{
+          ...detailPermissions,
+          assignContracts: canAssignContract,
+          manageDocuments: canManageDocuments
+        }}
         canDelete={canDelete}
         onDelete={employee => setDeleteTarget(employee)}
         onAssignContract={employee => {

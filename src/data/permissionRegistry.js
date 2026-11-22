@@ -39,6 +39,18 @@ export const permissionRegistry = [
   permission('hrm_staff:delete', 'HRM', 'Employee profiles', 'Delete eligible employee profiles', {
     impliedBy: ['hrm:delete']
   }),
+  permission('hrm_staff_documents:read', 'HRM', 'Employee profile tabs', 'View employee documents', {
+    impliedBy: ['hrm_staff:read', 'hrm:read']
+  }),
+  permission(
+    'hrm_staff_documents:manage',
+    'HRM',
+    'Employee profile tabs',
+    'Upload, replace, and delete employee documents',
+    {
+      impliedBy: ['hrm_staff:update', 'hrm:write']
+    }
+  ),
   permission('hrm_staff_salary:read', 'HRM', 'Employee profile tabs', 'View salary details in employee profiles', {
     impliedBy: ['hrm_staff:read', 'hrm:read']
   }),

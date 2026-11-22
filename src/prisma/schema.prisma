@@ -687,6 +687,7 @@ model hrmstaff {
   salaries                 financesalary[]            @relation("financesalary_staff_idTohrmstaff")
   user                     user?                      @relation(fields: [user_id], references: [id], map: "HrmStaff_user_id_fkey")
   contracts                hrmstaffcontract[]
+  documents                hrmstaffdocument[]
   approved_leaves          hrmstaffleave[]            @relation("hrmstaffleave_approved_by_idTohrmstaff")
   leaves                   hrmstaffleave[]            @relation("hrmstaffleave_staff_idTohrmstaff")
   timesheets               hrmstafftimesheet[]
@@ -698,6 +699,21 @@ model hrmstaff {
   task_timesheets          tasktimesheet[]
   task_comments            taskcomment[]
   created_subtasks         tasksubtask[]
+}
+
+model hrmstaffdocument {
+  id            String   @id @default(cuid())
+  staff_id      String
+  name          String
+  original_name String
+  url           String   @unique
+  mime_type     String
+  file_size     Int
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+  staff         hrmstaff @relation(fields: [staff_id], references: [id], onDelete: Cascade, map: "HrmStaffDocument_staff_id_fkey")
+
+  @@index([staff_id, created_at], map: "HrmStaffDocument_staff_id_created_at_idx")
 }
 
 model hrmstaffcontract {

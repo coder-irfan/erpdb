@@ -19,9 +19,16 @@ Font.register({
   family: 'Vazirmatn',
   fonts: [
     { src: 'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Regular.ttf' },
-    { src: 'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Regular.ttf', fontStyle: 'italic' },
+    {
+      src: 'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Regular.ttf',
+      fontStyle: 'italic'
+    },
     { src: 'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Bold.ttf', fontWeight: 700 },
-    { src: 'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Bold.ttf', fontWeight: 700, fontStyle: 'italic' }
+    {
+      src: 'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Bold.ttf',
+      fontWeight: 700,
+      fontStyle: 'italic'
+    }
   ]
 })
 
@@ -42,7 +49,7 @@ const styles = StyleSheet.create({
   letterhead: { position: 'absolute', objectFit: 'fill' },
   body: { flex: 1 },
   titleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 },
-  title: { width: '62%', fontSize: 14, fontWeight: 700, letterSpacing: 0.35 },
+  title: { width: '62%', fontSize: 14, fontWeight: 700, letterSpacing: 0.4 },
   contractNumber: { fontSize: 9, fontWeight: 700, textAlign: 'right', marginBottom: 3 },
   dateRange: { fontSize: 8, color: colors.muted, textAlign: 'right' },
   section: { marginBottom: 10 },
@@ -182,22 +189,24 @@ export const GraphicDesignContractDocument = ({
   const metadata = parseGraphicDesignContractMetadata(contract.service_metadata)
   const letterheadUrl = resolvePdfRasterAsset(setup.letterhead_url || setup.company_letterhead_url)
   const client = contract.client || {}
-  const representativeName = setup.signatory_name || contract.account_manager?.full_name || EMPTY_VALUE
-  const representativeTitle = setup.signatory_title || contract.account_manager?.position || EMPTY_VALUE
   const total = formatCurrency(contract.total_amount, locale, normalizeCurrency(contract.currency))
-  const duration = formatContractDuration(contract.duration_option, contract.contract_duration) || EMPTY_VALUE
+  const duration = formatContractDuration(contract.duration_option, contract.contract_duration, locale) || EMPTY_VALUE
   const hasTemplateContent = hasContractRichText(contract.content_html)
+  const durationWithEndDate = contract.end_date ? `${duration} (${formatDate(contract.end_date, locale)})` : duration
 
-  const summaryItems = [
-    [labels.agreementType || 'Agreement type', contract.contract_type?.label],
-    [labels.duration || 'Duration', duration],
+  const overviewItems = [
+    [labels.client || 'Client', client.company_name],
+    [labels.phone || 'Phone', client.phone, true],
+    [labels.renewalTerm || 'Duration', durationWithEndDate],
     [labels.totalAmount || 'Total amount', total],
-    [labels.status || 'Status', contract.status?.label],
     [labels.currency || 'Currency', contract.currency],
     [
       labels.extendFee || 'Extension fee',
       metadata.extendFee ? `${metadata.extendFee} ${contract.currency}` : EMPTY_VALUE
-    ]
+    ],
+    [labels.designTools || 'Design tools used', metadata.designTools.join(', ')],
+    [labels.scopeDeliverables || 'Deliverables', metadata.designItems.length],
+    [labels.note || 'Notes', metadata.note]
   ]
 
   return (
@@ -216,7 +225,9 @@ export const GraphicDesignContractDocument = ({
           />
         )}
         <View style={styles.body}>
-          <View style={[styles.titleRow, { flexDirection: direction, justifyContent: 'flex-start', marginBottom: 8 }]}>
+          <View
+            style={[styles.titleRow, { flexDirection: direction, justifyContent: 'space-between', marginBottom: 8 }]}
+          >
             <Text style={textStyle(isRtl, [styles.title, { color: branding.primary }])}>
               {labels.documentTitle || 'Graphic Design Agreement'}
             </Text>
@@ -224,38 +235,35 @@ export const GraphicDesignContractDocument = ({
               <Text style={[styles.dateRange, { fontFamily: 'Vazirmatn', direction: 'rtl', textAlign: 'right' }]}>
                 {formatDisplayDate(contract.created_at, 'fa', { dateStyle: 'long' })}
               </Text>
-              <Text style={styles.dateRange}>{formatDisplayDate(contract.created_at, 'en', { dateStyle: 'long' })}</Text>
-            </View>
-          </View>
-
-          <View style={[styles.section, styles.tableSection]} wrap={false}>
-            <View style={[styles.partyGrid, { flexDirection: direction, borderColor: branding.primary }]}>
-              <View style={[styles.party, { borderColor: branding.primary }]}>
-                <Text style={textStyle(isRtl, styles.partyTitle)}>{labels.serviceProvider || 'Service Provider'}</Text>
-                <Text style={textStyle(isRtl, styles.partyText)}>{display(setup.company_name)}</Text>
-                <Text style={textStyle(isRtl, styles.partyText)}>{representativeName}</Text>
-                <Text style={textStyle(isRtl, styles.partyText)}>{representativeTitle}</Text>
-              </View>
-              <View style={[styles.party, { borderColor: branding.primary }]}>
-                <Text style={textStyle(isRtl, styles.partyTitle)}>{labels.client || 'Client'}</Text>
-                <Text style={textStyle(isRtl, styles.partyText)}>{display(client.company_name)}</Text>
-                <Text style={textStyle(isRtl, styles.partyText)}>
-                  {display(client.primary_contact_name || client.email)}
-                </Text>
-                <Text style={textStyle(isRtl, styles.partyText)}>{display(client.address)}</Text>
-              </View>
+              <Text style={styles.dateRange}>
+                {formatDisplayDate(contract.created_at, 'en', { dateStyle: 'long' })}
+              </Text>
             </View>
           </View>
 
           <View style={[styles.section, styles.tableSection]} wrap={false}>
             <View style={[styles.summaryGrid, { flexDirection: direction, borderColor: branding.primary }]}>
-              {summaryItems.map(([label, value]) => (
+              {overviewItems.map(([label, value, isPhoneNumber]) => (
                 <View
                   key={label}
-                  style={[styles.summaryCell, { borderColor: branding.primary, backgroundColor: branding.primaryTint }]}
+                  style={[
+                    styles.summaryCell,
+                    { width: '33.333%', borderColor: branding.primary, backgroundColor: branding.primaryTint }
+                  ]}
                 >
                   <Text style={textStyle(isRtl, styles.label)}>{label}</Text>
-                  <Text style={textStyle(isRtl, styles.value)}>{display(value)}</Text>
+                  <Text
+                    style={
+                      isPhoneNumber
+                        ? [
+                            styles.value,
+                            { direction: 'ltr', fontFamily: 'Helvetica', textAlign: isRtl ? 'right' : 'left' }
+                          ]
+                        : textStyle(isRtl, styles.value)
+                    }
+                  >
+                    {display(value)}
+                  </Text>
                 </View>
               ))}
             </View>
@@ -304,24 +312,6 @@ export const GraphicDesignContractDocument = ({
               ])}
             >{`${labels.totalAmount || 'Total amount'}: ${total}`}</Text>
           </View>
-
-          {metadata.designTools.length > 0 && (
-            <View style={styles.section}>
-              <Text style={textStyle(isRtl, [styles.sectionTitle, { color: branding.primary }])}>
-                {labels.designTools || 'Design Tools Used'}
-              </Text>
-              <Text style={textStyle(isRtl, styles.paragraph)}>{metadata.designTools.join(', ')}</Text>
-            </View>
-          )}
-
-          {metadata.note && (
-            <View style={styles.section}>
-              <Text style={textStyle(isRtl, [styles.sectionTitle, { color: branding.primary }])}>
-                {labels.notes || 'Notes'}
-              </Text>
-              <Text style={textStyle(isRtl, styles.paragraph)}>{metadata.note}</Text>
-            </View>
-          )}
 
           {hasTemplateContent && (
             <View style={styles.section}>

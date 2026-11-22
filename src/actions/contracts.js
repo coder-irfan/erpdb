@@ -19,6 +19,7 @@ import { prisma } from '@/libs/prisma'
 import { nextSequentialNumber, withSequentialNumberRetry } from '@/libs/sequentialNumbers'
 import { createContractSchema } from '@/schemas/contracts'
 import { appendContractClauses } from '@/utils/contractClauses'
+import { hasAnyPermission } from '@/utils/rbac'
 import {
   calculateContractEndDate,
   formatDateRangeDuration,
@@ -250,7 +251,9 @@ const getTabWhere = tab => {
     }
   }
 
-  return {}
+  if (tab === 'CANCELLED') return { status: { is: { value: 'CANCELLED' } } }
+
+  return { status: { isNot: { value: 'CANCELLED' } } }
 }
 
 const validateRelations = async (values, currentContract = null) => {
@@ -686,8 +689,11 @@ const upsertContractVendor = (transaction, values) =>
   })
 
 export const getContracts = async (payload = {}) => {
-  const scope = normalizeContractContext(payload.scope) || 'CUSTOMER'
-  const context = await getContext(payload, [getContractPermission(scope, 'read')])
+  const scope = payload.scope === 'ALL' ? 'ALL' : normalizeContractContext(payload.scope) || 'CUSTOMER'
+  const context = await getContext(
+    payload,
+    scope === 'ALL' ? ['contracts:read', 'contracts_other:read'] : [getContractPermission(scope, 'read')]
+  )
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
@@ -715,7 +721,15 @@ export const getContracts = async (payload = {}) => {
 
   const statusWhere = getTabWhere(statusFilter)
 
-  const scopeWhere = getContractScopeWhere(scope)
+  const scopeWhere =
+    scope === 'ALL'
+      ? {
+          OR: [
+            ...(hasAnyPermission(context.session, ['contracts:read']) ? [getContractScopeWhere('CUSTOMER')] : []),
+            ...(hasAnyPermission(context.session, ['contracts_other:read']) ? [getContractScopeWhere('OTHERS')] : [])
+          ]
+        }
+      : getContractScopeWhere(scope)
 
   const where = {
     AND: [

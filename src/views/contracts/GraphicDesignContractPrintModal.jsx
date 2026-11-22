@@ -44,7 +44,10 @@ const GraphicDesignContractPrintModal = ({
           <GraphicDesignContractDocument
             contract={contract}
             setup={setup}
-            labels={technicalDictionary}
+            labels={{
+              ...technicalDictionary,
+              phone: dictionary?.fields?.vendorPhone || technicalDictionary?.phone || 'Phone'
+            }}
             deliverableLabels={deliverableLabels}
             locale={locale}
           />

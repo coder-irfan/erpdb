@@ -22,6 +22,7 @@ const STAFF_CREATE_PERMISSIONS = ['hrm_staff:create']
 const STAFF_UPDATE_PERMISSIONS = ['hrm_staff:update']
 const STAFF_STATUS_PERMISSIONS = ['hrm_staff:change_status']
 const STAFF_DELETE_PERMISSIONS = ['hrm_staff:delete']
+const STAFF_DOCUMENT_MANAGE_PERMISSIONS = ['hrm_staff_documents:manage']
 const DEFAULT_PAGE_SIZE = 10
 const MAX_PAGE_SIZE = 100
 
@@ -142,6 +143,17 @@ const normalizeStaff = staff => ({
       status: contract.status
         ? { id: contract.status.id, label: contract.status.label, value: contract.status.value }
         : null
+    })) ?? [],
+  documents:
+    staff.documents?.map(document => ({
+      id: document.id,
+      name: document.name,
+      original_name: document.original_name,
+      url: document.url,
+      mime_type: document.mime_type,
+      file_size: document.file_size,
+      created_at: document.created_at.toISOString(),
+      updated_at: document.updated_at.toISOString()
     })) ?? []
 })
 
@@ -914,6 +926,19 @@ export const getStaffById = async (id, payload = {}) => {
             leave_type: { is: { leave_behavior: 'PAID_BALANCE' } }
           },
           select: { start_date: true, end_date: true, total_days: true }
+        },
+        documents: {
+          select: {
+            id: true,
+            name: true,
+            original_name: true,
+            url: true,
+            mime_type: true,
+            file_size: true,
+            created_at: true,
+            updated_at: true
+          },
+          orderBy: { created_at: 'desc' }
         }
       }
     })
@@ -923,6 +948,7 @@ export const getStaffById = async (id, payload = {}) => {
     const normalizedStaff = normalizeStaff(staff)
 
     if (!hasPermission(context.session, 'hrm_staff_contracts:read')) normalizedStaff.contracts = []
+    if (!hasPermission(context.session, 'hrm_staff_documents:read')) normalizedStaff.documents = []
 
     if (!hasPermission(context.session, 'hrm_staff_salary:read')) {
       normalizedStaff.salary = null
@@ -934,5 +960,192 @@ export const getStaffById = async (id, payload = {}) => {
     return { success: true, data: normalizedStaff }
   } catch {
     return { success: false, code: 'STAFF_LOAD_FAILED', error: context.translations.messages.loadFailed }
+  }
+}
+
+const STAFF_DOCUMENT_URL =
+  /^\/api\/uploads\/staff-documents\/[a-zA-Z0-9_-]+\.(?:avif|bmp|gif|jpe?g|pdf|png|txt|webp|docx)$/
+
+const STAFF_DOCUMENT_MIME_TYPES = new Set([
+  'image/avif',
+  'image/bmp',
+  'image/gif',
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'application/pdf',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'text/plain'
+])
+
+export const getStaffDocuments = async (staffIdValue, payload = {}) => {
+  const context = await getActionContext(payload, ['hrm_staff_documents:read'])
+
+  if (!context.authorized) return { success: false, code: context.code, error: context.error }
+
+  const staffId = normalizeId(staffIdValue)
+
+  if (!staffId) return { success: false, code: 'INVALID_STAFF', error: context.translations.messages.notFound }
+
+  try {
+    const staff = await prisma.hrmstaff.findUnique({
+      where: { id: staffId },
+      select: {
+        documents: {
+          select: {
+            id: true,
+            name: true,
+            original_name: true,
+            url: true,
+            mime_type: true,
+            file_size: true,
+            created_at: true,
+            updated_at: true
+          },
+          orderBy: { created_at: 'desc' }
+        }
+      }
+    })
+
+    if (!staff) return { success: false, code: 'STAFF_NOT_FOUND', error: context.translations.messages.notFound }
+
+    return {
+      success: true,
+      data: staff.documents.map(document => ({
+        ...document,
+        created_at: document.created_at.toISOString(),
+        updated_at: document.updated_at.toISOString()
+      }))
+    }
+  } catch {
+    return { success: false, code: 'DOCUMENT_LOAD_FAILED', error: context.translations.documents.operationFailed }
+  }
+}
+
+const normalizeDocumentInput = payload => {
+  const name = typeof payload?.name === 'string' ? payload.name.trim() : ''
+  const originalName = typeof payload?.original_name === 'string' ? payload.original_name.trim() : ''
+  const url = typeof payload?.url === 'string' ? payload.url.trim() : ''
+  const mimeType = typeof payload?.mime_type === 'string' ? payload.mime_type.trim() : ''
+  const fileSize = Number(payload?.file_size)
+
+  if (
+    !name ||
+    !originalName ||
+    name.length > 191 ||
+    originalName.length > 191 ||
+    !STAFF_DOCUMENT_URL.test(url) ||
+    !STAFF_DOCUMENT_MIME_TYPES.has(mimeType) ||
+    !Number.isInteger(fileSize) ||
+    fileSize < 1 ||
+    fileSize > 8 * 1024 * 1024
+  ) {
+    return null
+  }
+
+  return { name, original_name: originalName, url, mime_type: mimeType, file_size: fileSize }
+}
+
+export const addStaffDocument = async (staffIdValue, payload = {}) => {
+  const context = await getActionContext(payload, STAFF_DOCUMENT_MANAGE_PERMISSIONS)
+
+  if (!context.authorized) return { success: false, code: context.code, error: context.error }
+
+  const staffId = normalizeId(staffIdValue)
+  const document = normalizeDocumentInput(payload)
+
+  if (!staffId || !document)
+    return { success: false, code: 'INVALID_DOCUMENT', error: context.translations.documents.invalidDocument }
+
+  try {
+    const created = await prisma.$transaction(async transaction => {
+      const staff = await transaction.hrmstaff.findUnique({
+        where: { id: staffId },
+        select: { id: true, first_name: true, last_name: true }
+      })
+
+      if (!staff) return null
+
+      const staffDocument = await transaction.hrmstaffdocument.create({ data: { ...document, staff_id: staffId } })
+
+      await transaction.auditlog.create({
+        data: {
+          user_id: context.session.user.id,
+          action: 'HRM_STAFF_DOCUMENT_ADDED',
+          module: 'HRM',
+          details: {
+            staffId,
+            staffName: `${staff.first_name} ${staff.last_name}`.trim(),
+            documentId: staffDocument.id,
+            name: document.name
+          }
+        }
+      })
+
+      return staffDocument
+    })
+
+    if (!created) return { success: false, code: 'STAFF_NOT_FOUND', error: context.translations.messages.notFound }
+
+    revalidateStaffPage()
+
+    return {
+      success: true,
+      data: { ...created, created_at: created.created_at.toISOString(), updated_at: created.updated_at.toISOString() },
+      message: context.translations.documents.uploaded
+    }
+  } catch (error) {
+    if (error?.code === 'P2002')
+      return { success: false, code: 'DOCUMENT_EXISTS', error: context.translations.documents.documentExists }
+
+    return { success: false, code: 'DOCUMENT_CREATE_FAILED', error: context.translations.documents.operationFailed }
+  }
+}
+
+export const deleteStaffDocument = async (staffIdValue, documentIdValue, payload = {}) => {
+  const context = await getActionContext(payload, STAFF_DOCUMENT_MANAGE_PERMISSIONS)
+
+  if (!context.authorized) return { success: false, code: context.code, error: context.error }
+
+  const staffId = normalizeId(staffIdValue)
+  const documentId = normalizeId(documentIdValue)
+
+  if (!staffId || !documentId)
+    return { success: false, code: 'INVALID_DOCUMENT', error: context.translations.documents.invalidDocument }
+
+  try {
+    const deleted = await prisma.$transaction(async transaction => {
+      const document = await transaction.hrmstaffdocument.findFirst({
+        where: { id: documentId, staff_id: staffId },
+        select: { id: true, name: true, staff: { select: { first_name: true, last_name: true } } }
+      })
+
+      if (!document) return null
+
+      await transaction.hrmstaffdocument.delete({ where: { id: documentId } })
+      await transaction.auditlog.create({
+        data: {
+          user_id: context.session.user.id,
+          action: 'HRM_STAFF_DOCUMENT_DELETED',
+          module: 'HRM',
+          details: {
+            staffId,
+            staffName: `${document.staff.first_name} ${document.staff.last_name}`.trim(),
+            documentId,
+            name: document.name
+          }
+        }
+      })
+
+      return document
+    })
+
+    if (!deleted) return { success: false, code: 'DOCUMENT_NOT_FOUND', error: context.translations.documents.notFound }
+
+    revalidateStaffPage()
+
+    return { success: true, message: context.translations.documents.deleted }
+  } catch {
+    return { success: false, code: 'DOCUMENT_DELETE_FAILED', error: context.translations.documents.operationFailed }
   }
 }

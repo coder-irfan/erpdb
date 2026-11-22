@@ -1664,6 +1664,34 @@
       "rehire": "New Contract / Rehire",
       "printContract": "Print Contract"
     },
+    "documents": {
+      "action": "Attachments",
+      "title": "Staff Documents",
+      "description": "Upload and organize this employee's documents securely.",
+      "tab": "Documents",
+      "add": "Upload document",
+      "drop": "Drag and drop a document here, or browse your files.",
+      "fileHint": "Images, PDF, Word, or text files up to 8 MB",
+      "emptyTitle": "No documents yet",
+      "emptyDescription": "Add identity records, certificates, contracts, or other employee documents.",
+      "preview": "Preview",
+      "replace": "Replace",
+      "delete": "Delete",
+      "deleteTitle": "Delete document",
+      "deleteDescription": "Delete {name}? This document will no longer be available in the staff profile.",
+      "uploaded": "Document uploaded successfully.",
+      "deleted": "Document deleted successfully.",
+      "invalidDocument": "The document details are invalid.",
+      "documentExists": "This document has already been attached.",
+      "notFound": "The selected document could not be found.",
+      "operationFailed": "Could not update the document. Try again.",
+      "uploadFailed": "The document could not be uploaded. Try again.",
+      "uploadInvalid": "Choose an image, PDF, Word, or text file no larger than 8 MB.",
+      "uploading": "Uploading…",
+      "close": "Close",
+      "fileSize": "{size}",
+      "uploadedOn": "Uploaded {date}"
+    },
     "messages": {
       "created": "Staff member created successfully.",
       "updated": "Staff member updated successfully.",
@@ -4269,6 +4297,9 @@
     "clients": "Clients",
     "others": "Others",
     "expiring": "Expiring Soon",
+    "cancelled": "Cancelled",
+    "noCancelledTitle": "No cancelled contracts",
+    "noCancelledDescription": "Cancelled contracts from every contract area appear here.",
     "invoices": "Invoices",
     "tabsLabel": "Contracts workspace",
     "servicePlaceholder": "The service workspace is ready. Service-specific fields and workflows will be added in a later step."
@@ -4514,7 +4545,7 @@
     "emptyDescription": "Create the first database or enterprise system contract."
   },
   "hostingContracts": {
-    "add": "Add Hosting/Domain Contract",
+    "add": "Add Hosting / Domain",
     "newTitle": "New Hosting & Domain Contract",
     "editTitle": "Edit Hosting & Domain Contract",
     "description": "Hosting subscriptions, domain registrations, commercial terms, and agreement details.",

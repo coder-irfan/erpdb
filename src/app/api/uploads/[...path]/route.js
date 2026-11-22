@@ -64,6 +64,14 @@ const canReadTaskAttachment = async (session, uploadUrls) => {
   )
 }
 
+const canReadStaffDocument = async uploadUrls =>
+  Boolean(
+    await prisma.hrmstaffdocument.findFirst({
+      where: { url: { in: uploadUrls } },
+      select: { id: true }
+    })
+  )
+
 export async function GET(_request, { params }) {
   const routeParams = await params
   const segments = Array.isArray(routeParams?.path) ? routeParams.path : []
@@ -90,6 +98,10 @@ export async function GET(_request, { params }) {
     const uploadUrls = [getUploadUrl(segments), getLegacyUploadUrl(segments)]
 
     if (policy.enforceTaskVisibility && !(await canReadTaskAttachment(authorization.session, uploadUrls))) {
+      return errorResponse('You do not have permission to access this file.', 403, 'FORBIDDEN')
+    }
+
+    if (policy.enforceStaffDocumentVisibility && !(await canReadStaffDocument(uploadUrls))) {
       return errorResponse('You do not have permission to access this file.', 403, 'FORBIDDEN')
     }
   }

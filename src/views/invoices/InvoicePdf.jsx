@@ -37,17 +37,9 @@ const styles = StyleSheet.create({
   },
   letterhead: { position: 'absolute', top: 0, left: 0, width: 595.28, height: 841.89, objectFit: 'fill' },
   body: { flex: 1 },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 },
-  title: { color: '#0f172a', fontSize: 20, fontWeight: 700, letterSpacing: 1.2 },
-  status: {
-    borderRadius: 3,
-    paddingHorizontal: 6,
-    paddingVertical: 3,
-    backgroundColor: '#e0e7ff',
-    color: '#3730a3',
-    fontSize: 8,
-    fontWeight: 700
-  },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 },
+  title: { width: '62%', color: '#0f172a', fontSize: 14, fontWeight: 700, letterSpacing: 0.4 },
+  headerDate: { width: '35%', color: '#475569', fontSize: 8.5, textAlign: 'right' },
   metaGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -57,7 +49,7 @@ const styles = StyleSheet.create({
     marginBottom: 12
   },
   meta: {
-    width: '25%',
+    width: '33.333%',
     minHeight: 34,
     padding: 5,
     borderRightWidth: 0.5,
@@ -65,8 +57,8 @@ const styles = StyleSheet.create({
     borderColor: '#797e85',
     backgroundColor: '#f8fafc'
   },
-  metaLabel: { color: '#64748b', fontSize: 7.5, fontWeight: 700, textTransform: 'uppercase', marginBottom: 2 },
-  metaValue: { fontSize: 8.5, fontWeight: 700 },
+  metaLabel: { color: '#475569', fontSize: 8.5, fontWeight: 700, textTransform: 'uppercase', marginBottom: 1 },
+  metaValue: { fontSize: 9, fontWeight: 700 },
   sectionTitle: {
     marginBottom: 5,
     color: '#334155',
@@ -116,7 +108,7 @@ const styles = StyleSheet.create({
   totalRow: { backgroundColor: '#0f172a', color: '#ffffff', borderBottomWidth: 0 },
   terms: { borderWidth: 0.5, borderColor: '#cbd5e1', padding: 7, marginBottom: 12 },
   termsText: { color: '#475569', fontSize: 9.4, lineHeight: 1.5 },
-  signatures: { flexDirection: 'row', borderTopWidth: 0.5, borderColor: '#cbd5e1', paddingTop: 10, marginTop: 'auto' },
+  signatures: { flexDirection: 'row', paddingTop: 10, paddingBottom: 20, marginTop: 'auto' },
   signature: { width: '50%', minHeight: 45 },
   signatureFirst: { paddingRight: 18 },
   signatureSecond: { paddingLeft: 18 },
@@ -156,10 +148,10 @@ const resolveAssetUrl = value => {
   return base ? `${base.replace(/\/$/, '')}${url}` : url
 }
 
-export const InvoicePdfHeader = ({ title, status, rowStyle, branding }) => (
+export const InvoicePdfHeader = ({ title, issuedDate, rowStyle, branding }) => (
   <View style={[styles.header, rowStyle]} wrap={false}>
     <Text style={[styles.title, { color: branding.primary }]}>{title}</Text>
-    <Text style={[styles.status, { backgroundColor: branding.secondary, color: '#ffffff' }]}>{display(status)}</Text>
+    <Text style={styles.headerDate}>{issuedDate}</Text>
   </View>
 )
 
@@ -171,10 +163,6 @@ const InvoicePdf = ({ invoice, setup = {}, locale = 'en', dictionary = {} }) => 
   const direction = isRtl ? 'row-reverse' : 'row'
   const textAlign = isRtl ? 'right' : 'left'
   const invoiceType = invoice.invoice_type === 'DIRECT' ? 'DIRECT' : 'CONTRACT'
-
-  const status = invoice.is_overdue
-    ? dictionary.status?.OVERDUE
-    : dictionary.statusLabels?.[invoice.status?.value] || invoice.status?.label
 
   const documentCurrency = normalizeCurrency(invoice.currency)
   const baseCurrency = normalizeCurrency(setup.currency_code)
@@ -213,18 +201,21 @@ const InvoicePdf = ({ invoice, setup = {}, locale = 'en', dictionary = {} }) => 
         <View style={styles.body}>
           <InvoicePdfHeader
             title={labels.invoice || 'INVOICE'}
-            status={status}
+            issuedDate={date(invoice.issued_date, locale)}
             rowStyle={rowStyle}
             branding={branding}
           />
           <View style={[styles.metaGrid, rowStyle, { borderColor: branding.primary }]} wrap={false}>
             {[
               [fields.invoiceNumber, invoice.invoice_number],
-              [fields.issueDate, date(invoice.issued_date, locale)],
               [fields.dueDate, date(invoice.due_date, locale)],
-              invoiceType === 'CONTRACT'
-                ? [labels.associatedContract, invoice.contract?.contract_number]
-                : [labels.amountDue || fields.remainingBalance, formatCurrency(remaining, locale, documentCurrency)]
+              [labels.associatedContract || fields.contract, invoice.contract?.contract_number],
+              [labels.billTo || 'Client', invoice.client?.company_name],
+              [labels.contactPerson || 'Contact', invoice.client?.primary_contact_name],
+              [fields.currency, documentCurrency],
+              [fields.amount, formatCurrency(invoice.amount, locale, documentCurrency)],
+              [labels.amountDue || fields.remainingBalance, formatCurrency(remaining, locale, documentCurrency)],
+              [labels.paymentTerms || 'Payment Terms', invoice.payment_terms]
             ].map(([label, value]) => (
               <View
                 key={label}
@@ -235,32 +226,40 @@ const InvoicePdf = ({ invoice, setup = {}, locale = 'en', dictionary = {} }) => 
               </View>
             ))}
           </View>
-          <Text style={[styles.sectionTitle, { color: branding.primary }]}>
-            {labels.billingInformation || labels.billTo || 'Billing Information'}
-          </Text>
-          <View style={[styles.partyRow, rowStyle]} wrap={false}>
-            <View style={[styles.party, styles.partyFirst]}>
+          {false && (
+            <>
               <Text style={[styles.sectionTitle, { color: branding.primary }]}>
-                {labels.billedFrom || labels.from || 'Billed From'}
+                {labels.billingInformation || labels.billTo || 'Billing Information'}
               </Text>
-              <Text style={styles.partyName}>{display(setup.company_name || setup.app_name)}</Text>
-              <Text style={styles.partyText}>{display(setup.company_address)}</Text>
-              <Text style={styles.partyText}>
-                {[setup.company_email, setup.company_phone].filter(Boolean).join(' · ') || EMPTY_VALUE}
-              </Text>
-              <Text style={styles.partyText}>{`${labels.taxId || 'Tax ID'}: ${display(setup.company_tax_id)}`}</Text>
-            </View>
-            <View style={styles.party}>
-              <Text style={[styles.sectionTitle, { color: branding.primary }]}>{labels.billTo || 'Billed To'}</Text>
-              <Text style={styles.partyName}>{display(invoice.client?.company_name)}</Text>
-              <Text style={styles.partyText}>{display(invoice.client?.primary_contact_name)}</Text>
-              <Text style={styles.partyText}>
-                {[invoice.client?.email, invoice.client?.phone].filter(Boolean).join(' · ') || EMPTY_VALUE}
-              </Text>
-              <Text style={styles.partyText}>{display(invoice.client?.address)}</Text>
-              <Text style={styles.partyText}>{`${labels.taxId || 'Tax ID'}: ${display(invoice.client?.tax_id)}`}</Text>
-            </View>
-          </View>
+              <View style={[styles.partyRow, rowStyle]} wrap={false}>
+                <View style={[styles.party, styles.partyFirst]}>
+                  <Text style={[styles.sectionTitle, { color: branding.primary }]}>
+                    {labels.billedFrom || labels.from || 'Billed From'}
+                  </Text>
+                  <Text style={styles.partyName}>{display(setup.company_name || setup.app_name)}</Text>
+                  <Text style={styles.partyText}>{display(setup.company_address)}</Text>
+                  <Text style={styles.partyText}>
+                    {[setup.company_email, setup.company_phone].filter(Boolean).join(' · ') || EMPTY_VALUE}
+                  </Text>
+                  <Text
+                    style={styles.partyText}
+                  >{`${labels.taxId || 'Tax ID'}: ${display(setup.company_tax_id)}`}</Text>
+                </View>
+                <View style={styles.party}>
+                  <Text style={[styles.sectionTitle, { color: branding.primary }]}>{labels.billTo || 'Billed To'}</Text>
+                  <Text style={styles.partyName}>{display(invoice.client?.company_name)}</Text>
+                  <Text style={styles.partyText}>{display(invoice.client?.primary_contact_name)}</Text>
+                  <Text style={styles.partyText}>
+                    {[invoice.client?.email, invoice.client?.phone].filter(Boolean).join(' · ') || EMPTY_VALUE}
+                  </Text>
+                  <Text style={styles.partyText}>{display(invoice.client?.address)}</Text>
+                  <Text
+                    style={styles.partyText}
+                  >{`${labels.taxId || 'Tax ID'}: ${display(invoice.client?.tax_id)}`}</Text>
+                </View>
+              </View>
+            </>
+          )}
           <Text style={[styles.sectionTitle, { color: branding.primary }]}>
             {labels.lineItems || labels.paymentBreakdown || 'Line Items'}
           </Text>

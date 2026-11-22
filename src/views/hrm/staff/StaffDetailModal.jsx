@@ -11,10 +11,12 @@ import Dialog from '@mui/material/Dialog'
 import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
 import IconButton from '@mui/material/IconButton'
+import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 import { toast } from 'sonner'
 
-import { getStaffById } from '@/actions/hrm/staff'
+import { deleteStaffDocument, getStaffById } from '@/actions/hrm/staff'
+import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
 import { getStaffContractById } from '@/actions/hrm/contracts'
 import QuickContact from '@/components/common/QuickContact'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
@@ -27,6 +29,7 @@ import { formatCurrency } from '@/utils/formatCurrency'
 import { formatStatusLabel } from '@/utils/formatStatusLabel'
 
 import StaffAttendanceHistory from './StaffAttendanceHistory'
+import StaffDocumentsDialog from './StaffDocumentsDialog'
 import StaffContractPrintModal from '../contracts/StaffContractPrintModal'
 
 import tableStyles from '@core/styles/table.module.css'
@@ -64,6 +67,23 @@ const annualLeaveValue = (days, used, usedLabel) => (
   </>
 )
 
+const formatDocumentSize = (size, locale) => {
+  if (!Number.isFinite(Number(size))) return ''
+  if (size < 1024) return `${size} B`
+  if (size < 1024 * 1024) return `${(size / 1024).toLocaleString(locale, { maximumFractionDigits: 1 })} KB`
+
+  return `${(size / (1024 * 1024)).toLocaleString(locale, { maximumFractionDigits: 1 })} MB`
+}
+
+const documentIcon = document => {
+  if (document.mime_type?.startsWith('image/')) return 'tabler-photo'
+  if (document.mime_type === 'application/pdf') return 'tabler-file-type-pdf'
+  if (document.mime_type?.includes('wordprocessingml')) return 'tabler-file-type-docx'
+  if (document.mime_type === 'text/plain') return 'tabler-file-text'
+
+  return 'tabler-file'
+}
+
 const StaffDetailModal = ({
   open,
   staffId,
@@ -84,6 +104,8 @@ const StaffDetailModal = ({
   const [activeTab, setActiveTab] = useState('profile')
   const [printingContract, setPrintingContract] = useState(null)
   const [printLoadingId, setPrintLoadingId] = useState(null)
+  const [documentsOpen, setDocumentsOpen] = useState(false)
+  const [documentToDelete, setDocumentToDelete] = useState(null)
 
   useEffect(() => {
     if (!open || !staffId) return undefined
@@ -135,6 +157,23 @@ const StaffDetailModal = ({
   }
 
   const activeContract = staff?.contracts?.find(contract => contract.status?.value === 'ACTIVE')
+
+  const deleteDocument = async () => {
+    if (!staff || !documentToDelete) return { success: false }
+
+    const result = await deleteStaffDocument(staff.id, documentToDelete.id, { locale })
+
+    if (result.success) {
+      toast.success(result.message || dictionary.documents.deleted)
+      setStaff(current => ({
+        ...current,
+        documents: current.documents.filter(document => document.id !== documentToDelete.id)
+      }))
+      setDocumentToDelete(null)
+    }
+
+    return result
+  }
 
   return (
     <Dialog
@@ -238,6 +277,11 @@ const StaffDetailModal = ({
                   value: 'attendance',
                   icon: <i className='tabler-calendar-time' />,
                   label: dictionary.details.attendanceTab
+                },
+                detailPermissions.documents && {
+                  value: 'documents',
+                  icon: <i className='tabler-files' />,
+                  label: `${dictionary.documents.tab} (${staff.documents.length})`
                 }
               ].filter(Boolean)}
             />
@@ -314,6 +358,87 @@ const StaffDetailModal = ({
                     <DetailItem label={dictionary.fields.guarantorLicense} value={staff.guarantor_license} />
                   </div>
                 </section>
+              </div>
+            ) : activeTab === 'documents' && detailPermissions.documents ? (
+              <div className='flex flex-col gap-3 sm:gap-4'>
+                <div className='flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-divider/70 bg-backgroundPaper p-3.5 shadow-sm sm:p-4'>
+                  <div>
+                    <Typography className='font-semibold'>{dictionary.documents.title}</Typography>
+                    <Typography variant='body2' color='text.secondary' className='mt-0.5'>
+                      {dictionary.documents.description}
+                    </Typography>
+                  </div>
+                  {detailPermissions.manageDocuments && (
+                    <Button
+                      variant='contained'
+                      size='small'
+                      startIcon={<i className='tabler-paperclip' />}
+                      onClick={() => setDocumentsOpen(true)}
+                    >
+                      {dictionary.documents.add}
+                    </Button>
+                  )}
+                </div>
+                {staff.documents.length ? (
+                  <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
+                    {staff.documents.map(document => (
+                      <Card key={document.id} variant='outlined' className='rounded-2xl border-divider/70 shadow-sm'>
+                        <CardContent className='p-3.5 sm:p-4'>
+                          <div className='flex min-is-0 items-start gap-3'>
+                            <div className='flex size-11 shrink-0 items-center justify-center rounded-xl bg-primaryLighter text-primary'>
+                              <i className={`${documentIcon(document)} text-xl`} />
+                            </div>
+                            <div className='min-is-0 grow'>
+                              <Typography className='truncate text-sm font-semibold' title={document.name}>
+                                {document.name}
+                              </Typography>
+                              <Typography variant='caption' color='text.secondary' className='mt-0.5 block'>
+                                {formatDocumentSize(document.file_size, locale)} ·{' '}
+                                {new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(
+                                  new Date(document.created_at)
+                                )}
+                              </Typography>
+                            </div>
+                          </div>
+                          <div className='mt-3 flex justify-end gap-1 border-t border-divider pt-2'>
+                            <Tooltip title={dictionary.documents.preview}>
+                              <IconButton
+                                component='a'
+                                href={document.url}
+                                target='_blank'
+                                rel='noreferrer'
+                                size='small'
+                                aria-label={dictionary.documents.preview}
+                              >
+                                <i className='tabler-eye' />
+                              </IconButton>
+                            </Tooltip>
+                            {detailPermissions.manageDocuments && (
+                              <Tooltip title={dictionary.documents.delete}>
+                                <IconButton
+                                  size='small'
+                                  color='error'
+                                  aria-label={dictionary.documents.delete}
+                                  onClick={() => setDocumentToDelete(document)}
+                                >
+                                  <i className='tabler-trash' />
+                                </IconButton>
+                              </Tooltip>
+                            )}
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                ) : (
+                  <div className='flex flex-col items-center rounded-2xl border border-dashed border-divider bg-backgroundPaper px-5 py-10 text-center'>
+                    <i className='tabler-files mb-3 text-3xl text-textSecondary' />
+                    <Typography className='font-semibold'>{dictionary.documents.emptyTitle}</Typography>
+                    <Typography variant='body2' color='text.secondary' className='mt-1'>
+                      {dictionary.documents.emptyDescription}
+                    </Typography>
+                  </div>
+                )}
               </div>
             ) : activeTab === 'contracts' && detailPermissions.contracts && staff.contracts.length === 0 ? (
               <div className='overflow-hidden rounded-2xl border border-divider bg-backgroundPaper shadow-sm'>
@@ -414,6 +539,32 @@ const StaffDetailModal = ({
         locale={locale}
         dictionary={contractDictionary}
         onClose={() => setPrintingContract(null)}
+      />
+      <StaffDocumentsDialog
+        open={documentsOpen}
+        staff={staff}
+        locale={locale}
+        dictionary={dictionary.documents}
+        canManage={detailPermissions.manageDocuments}
+        onClose={() => setDocumentsOpen(false)}
+        onDocumentsChanged={() => {
+          if (staffId) {
+            getStaffById(staffId, { locale }).then(result => {
+              if (result.success) setStaff(result.data)
+            })
+          }
+        }}
+      />
+      <ConfirmationDeleteModal
+        open={Boolean(documentToDelete)}
+        title={dictionary.documents.deleteTitle}
+        description={dictionary.documents.deleteDescription}
+        itemName={documentToDelete?.name}
+        confirmText={dictionary.documents.delete}
+        cancelText={dictionary.actions.cancel}
+        locale={locale}
+        onConfirm={deleteDocument}
+        onClose={() => setDocumentToDelete(null)}
       />
     </Dialog>
   )

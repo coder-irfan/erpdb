@@ -223,7 +223,7 @@ export default function CrmContractPdf({
     ? contract.title || print.officialAgreement || 'OFFICIAL AGREEMENT'
     : technicalDictionary.documentTitle || print.customerAgreement || 'CUSTOMER SERVICE AGREEMENT'
 
-  const duration = formatContractDuration(contract.duration_option, contract.contract_duration) || EMPTY_VALUE
+  const duration = formatContractDuration(contract.duration_option, contract.contract_duration, locale) || EMPTY_VALUE
   const hasTemplateContent = hasContractRichText(contract.content_html)
   const contentLabels = CONTENT_LABELS[locale] || CONTENT_LABELS.en
   const letterheadUrl = resolvePdfRasterAsset(setup.letterhead_url || setup.company_letterhead_url)
@@ -267,33 +267,48 @@ export default function CrmContractPdf({
     )
   }
 
-  const websiteGridItems = websiteMetadata
+  const technicalDuration = contract.end_date ? `${duration} (${formatDate(contract.end_date, locale)})` : duration
+
+  const technicalGridItems = technicalMetadata
     ? [
         [fields.client || 'Client', partyBName],
-        [fields.vendorRepresentative || 'Contact Person', partyBContact],
-        [fields.email || 'Email', partyB?.email],
-        [fields.vendorPhone || 'Phone', partyB?.phone],
-        [fields.contractType || 'Contract Type', contract.contract_type?.label],
-        [fields.duration || 'Duration', duration],
+        [fields.vendorPhone || 'Phone', partyB?.phone, true],
+        [fields.duration || 'Duration', technicalDuration],
         [fields.amount || 'Total Contract Amount', totalAmount],
-        [technicalDictionary.technologies || 'Technologies', websiteMetadata.technologies.join(', ') || EMPTY_VALUE],
+        [technicalDictionary.technologies || 'Technologies', technicalMetadata.technologies.join(', ') || EMPTY_VALUE],
         [
-          technicalDictionary.scope || 'Website Scope',
-          websiteMetadata.pageCount
-            ? `${websiteMetadata.pageCount} ${technicalDictionary.pagesSuffix || 'pages'}`
+          technicalDictionary.scope || (databaseMetadata ? 'System Scope' : 'Website Scope'),
+          technicalMetadata.pageCount
+            ? `${technicalMetadata.pageCount} ${technicalDictionary.pagesSuffix || (databaseMetadata ? 'views' : 'pages')}`
             : EMPTY_VALUE
         ],
-        [technicalDictionary.languages || 'Languages', websiteMetadata.languages.join(', ') || EMPTY_VALUE],
+        [technicalDictionary.languages || 'Languages', technicalMetadata.languages.join(', ') || EMPTY_VALUE],
         [
           technicalDictionary.hostDomain || 'Hosting / Domain',
-          [websiteMetadata.host, websiteMetadata.domain].filter(Boolean).join(' / ') || EMPTY_VALUE
+          [technicalMetadata.host, technicalMetadata.domain].filter(Boolean).join(' / ') || EMPTY_VALUE
         ],
         [
           technicalDictionary.extendFee || 'Extension Fee',
-          websiteMetadata.extendFee ? `${websiteMetadata.extendFee} ${contract.currency}` : EMPTY_VALUE
+          technicalMetadata.extendFee ? `${technicalMetadata.extendFee} ${contract.currency}` : EMPTY_VALUE
         ]
       ]
     : []
+
+  const otherGridItems = other
+    ? [
+        [fields.vendorName || 'Vendor', partyBName],
+        [fields.vendorRepresentative || 'Contact Person', partyBContact],
+        [fields.vendorPhone || 'Phone', partyB?.phone, true],
+        [fields.vendorEmail || 'Email', partyB?.email],
+        [fields.vendorAddress || 'Address', partyB?.address],
+        [fields.contractType || 'Contract Type', contract.contract_type?.label],
+        [fields.duration || 'Duration', technicalDuration],
+        [fields.amount || 'Total Contract Amount', totalAmount],
+        [fields.currency || 'Currency', contract.currency]
+      ]
+    : []
+
+  const sharedGridItems = technicalMetadata ? technicalGridItems : otherGridItems
 
   return (
     <Document title={title} author={setup.company_name} language={locale} onRender={onRender} onError={onError}>
@@ -305,7 +320,14 @@ export default function CrmContractPdf({
         />
         <View style={styles.body}>
           <View
-            style={[styles.titleIdentity, { flexDirection: direction, justifyContent: 'flex-start', marginBottom: 8 }]}
+            style={[
+              styles.titleIdentity,
+              {
+                flexDirection: direction,
+                justifyContent: technicalMetadata || other ? 'space-between' : 'flex-start',
+                marginBottom: 8
+              }
+            ]}
           >
             <Text style={textStyle(isRtl, [styles.title, { color: branding.primary }])}>{title}</Text>
             <View style={{ width: '35%', marginLeft: isRtl ? 0 : 14, marginRight: isRtl ? 14 : 0 }}>
@@ -317,23 +339,34 @@ export default function CrmContractPdf({
               </Text>
             </View>
           </View>
-          {websiteMetadata ? (
+          {sharedGridItems.length ? (
             <View style={styles.section} wrap={false}>
               <View style={[styles.summaryGrid, { flexDirection: direction, borderColor: branding.primary }]}>
-                {websiteGridItems.map(([label, value]) => (
+                {sharedGridItems.map(([label, value, isPhoneNumber]) => (
                   <View
                     key={label}
                     style={[
                       styles.summaryCell,
                       {
-                        width: '25%',
+                        width: '33.333%',
                         borderColor: branding.primary,
                         backgroundColor: branding.primaryTint
                       }
                     ]}
                   >
                     <Text style={textStyle(isRtl, styles.label)}>{label}</Text>
-                    <Text style={textStyle(isRtl, styles.value)}>{display(value)}</Text>
+                    <Text
+                      style={
+                        isPhoneNumber
+                          ? [
+                              styles.value,
+                              { direction: 'ltr', fontFamily: 'Helvetica', textAlign: isRtl ? 'right' : 'left' }
+                            ]
+                          : textStyle(isRtl, styles.value)
+                      }
+                    >
+                      {display(value)}
+                    </Text>
                   </View>
                 ))}
               </View>
