@@ -714,6 +714,7 @@ model hrmstaffdocument {
   staff         hrmstaff @relation(fields: [staff_id], references: [id], onDelete: Cascade, map: "HrmStaffDocument_staff_id_fkey")
 
   @@index([staff_id, created_at], map: "HrmStaffDocument_staff_id_created_at_idx")
+  @@map("HrmStaffDocument")
 }
 
 model hrmstaffcontract {
