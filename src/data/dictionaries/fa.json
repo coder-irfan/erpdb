@@ -5430,6 +5430,8 @@
         "exchangeRate": "نرخ تبادله",
         "approvals": "تأییدها",
         "employeeSignature": "امضای کارمند",
+        "financeSignature": "امضای مالی",
+        "approvedBy": "تأییدکننده",
         "processedApprovedBy": "اجرا / تأیید توسط",
         "officialSeal": "مهر رسمی",
         "date": "تاریخ",

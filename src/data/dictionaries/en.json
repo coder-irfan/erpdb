@@ -5435,6 +5435,8 @@
         "exchangeRate": "Exchange Rate",
         "approvals": "Approvals",
         "employeeSignature": "Employee Signature",
+        "financeSignature": "Finance Signature",
+        "approvedBy": "Approved By",
         "processedApprovedBy": "Processed / Approved By",
         "officialSeal": "Official Seal",
         "date": "Date",

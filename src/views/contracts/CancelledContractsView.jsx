@@ -24,13 +24,21 @@ import { formatContractDuration } from '@/utils/contractDuration'
 
 import ContractDetailModal from './ContractDetailModal'
 import ContractPrintModal from './ContractPrintModal'
+import GraphicDesignContractPrintModal from './GraphicDesignContractPrintModal'
 import tableStyles from '@core/styles/table.module.css'
 
 const EMPTY_DATA = { contracts: [], totalCount: 0, baseCurrency: 'AFN' }
 
 const contractParty = contract => contract.client?.company_name || contract.vendor?.company_name || '—'
 
-const CancelledContractsView = ({ locale, dictionary, workspaceDictionary = {}, setup, permissions = {} }) => {
+const CancelledContractsView = ({
+  locale,
+  dictionary,
+  workspaceDictionary = {},
+  setup,
+  permissions = {},
+  serviceDictionaries = {}
+}) => {
   const [data, setData] = useState(EMPTY_DATA)
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
@@ -290,15 +298,27 @@ const CancelledContractsView = ({ locale, dictionary, workspaceDictionary = {}, 
         contractContext={detailTarget ? contractContext(detailTarget) : 'CUSTOMER'}
         onClose={() => setDetailTarget(null)}
       />
-      <ContractPrintModal
-        open={Boolean(printTarget)}
-        contractId={printTarget?.id}
-        setup={setup}
-        locale={locale}
-        dictionary={dictionary}
-        other={Boolean(printTarget?.vendor_id)}
-        onClose={() => setPrintTarget(null)}
-      />
+      {printTarget?.service_type?.value === 'GRAPHIC_DESIGN' ? (
+        <GraphicDesignContractPrintModal
+          open={Boolean(printTarget)}
+          contractId={printTarget.id}
+          setup={setup}
+          locale={locale}
+          dictionary={dictionary}
+          technicalDictionary={serviceDictionaries.graphic}
+          onClose={() => setPrintTarget(null)}
+        />
+      ) : (
+        <ContractPrintModal
+          open={Boolean(printTarget)}
+          contractId={printTarget?.id}
+          setup={setup}
+          locale={locale}
+          dictionary={dictionary}
+          other={Boolean(printTarget?.vendor_id)}
+          onClose={() => setPrintTarget(null)}
+        />
+      )}
     </Card>
   )
 }

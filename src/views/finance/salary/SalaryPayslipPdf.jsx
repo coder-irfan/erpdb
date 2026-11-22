@@ -5,6 +5,7 @@ import { Document, Font, Image, Page, PDFDownloadLink, PDFViewer, StyleSheet, Te
 import { formatCurrency, normalizeCurrency, toFiniteNumber } from '@/utils/formatCurrency'
 import { getPdfBranding } from '@/utils/pdfBranding'
 import { getLetterheadPagePadding } from '@/utils/letterheadLayout'
+import { formatDisplayDate } from '@/utils/afghanDate'
 
 const REGULAR_FONT = 'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Regular.ttf'
 const BOLD_FONT = 'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Bold.ttf'
@@ -22,7 +23,7 @@ const styles = StyleSheet.create({
     paddingRight: 36,
     paddingBottom: 0,
     paddingLeft: 36,
-    color: '#1e293b',
+    color: '#000000',
     fontSize: 9,
     lineHeight: 1.35
   },
@@ -30,21 +31,15 @@ const styles = StyleSheet.create({
   body: { flex: 1 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 },
   titleGroup: { flexDirection: 'row', alignItems: 'center' },
-  logo: { width: 70, height: 40, objectFit: 'contain', marginRight: 7 },
   title: { fontSize: 15, fontWeight: 700, letterSpacing: 0.7 },
-  status: { borderRadius: 3, paddingHorizontal: 7, paddingVertical: 4, fontSize: 8, fontWeight: 700 },
-  metaGrid: { flexDirection: 'row', flexWrap: 'wrap', borderTopWidth: 0.5, borderLeftWidth: 0.5, marginBottom: 12 },
-  meta: { width: '25%', minHeight: 34, padding: 5, borderRightWidth: 0.5, borderBottomWidth: 0.5 },
-  metaLabel: { color: '#64748b', fontSize: 7.3, fontWeight: 700, textTransform: 'uppercase', marginBottom: 2 },
-  metaValue: { fontSize: 8.5, fontWeight: 700 },
+  headerDates: { width: '35%' },
+  localDate: { fontSize: 8.3, textAlign: 'right', marginBottom: 2 },
+  englishDate: { fontSize: 8.3, textAlign: 'right' },
   sectionTitle: { fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 5 },
-  infoRow: { flexDirection: 'row', marginBottom: 13 },
-  infoCard: { width: '50%', minHeight: 92, borderWidth: 0.5, padding: 7 },
-  infoFirst: { borderRightWidth: 0 },
-  personName: { color: '#0f172a', fontSize: 10, fontWeight: 700, marginBottom: 4 },
-  detail: { flexDirection: 'row', paddingBottom: 2, marginBottom: 2, borderBottomWidth: 0.35 },
-  detailLabel: { width: '44%', color: '#64748b', fontSize: 7.5 },
-  detailValue: { width: '56%', color: '#1e293b', fontSize: 7.7, fontWeight: 700 },
+  employeeGrid: { flexDirection: 'row', flexWrap: 'wrap', borderTopWidth: 0.5, borderLeftWidth: 0.5, marginBottom: 13 },
+  employeeCell: { width: '33.333%', minHeight: 38, padding: 5, borderRightWidth: 0.5, borderBottomWidth: 0.5 },
+  employeeLabel: { color: '#000000', fontSize: 7.3, fontWeight: 700, textTransform: 'uppercase', marginBottom: 2 },
+  employeeValue: { color: '#000000', fontSize: 8.5, fontWeight: 700 },
   table: { borderTopWidth: 0.5, borderLeftWidth: 0.5, marginBottom: 12 },
   row: { flexDirection: 'row' },
   headerCell: {
@@ -56,7 +51,7 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase'
   },
   cell: { padding: 5, minHeight: 24, borderRightWidth: 0.5, borderBottomWidth: 0.5, fontSize: 8.2 },
-  alternate: { backgroundColor: '#f8fafc' },
+  alternate: { backgroundColor: '#ffffff' },
   amount: { textAlign: 'right', fontWeight: 700 },
   summaryArea: { flexDirection: 'row', justifyContent: 'flex-end', marginBottom: 12 },
   summary: { width: 220, borderWidth: 0.5, borderRadius: 3, overflow: 'hidden' },
@@ -68,13 +63,9 @@ const styles = StyleSheet.create({
     borderBottomWidth: 0.5,
     borderColor: '#797e85'
   },
-  terms: { borderWidth: 0.5, padding: 7, marginBottom: 12 },
-  termsText: { color: '#475569', fontSize: 8.2, lineHeight: 1.45 },
-  signatures: { flexDirection: 'row', marginTop: 'auto', paddingTop: 10, borderTopWidth: 0.5 },
-  signature: { width: '50%', minHeight: 45 },
-  signatureFirst: { paddingRight: 18 },
-  signatureLast: { paddingLeft: 18 },
-  signatureLine: { borderTopWidth: 0.5, borderColor: '#64748b', paddingTop: 4, color: '#475569', fontSize: 8.2 },
+  signatures: { flexDirection: 'row', marginTop: 'auto', paddingTop: 14 },
+  signature: { width: '33.333%', minHeight: 50, paddingHorizontal: 10 },
+  signatureLine: { borderTopWidth: 0.5, borderColor: '#000000', paddingTop: 4, color: '#000000', fontSize: 8.2 },
   footer: {
     position: 'absolute',
     bottom: 31,
@@ -84,20 +75,8 @@ const styles = StyleSheet.create({
     paddingTop: 5,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    color: '#64748b',
+    color: '#000000',
     fontSize: 7.8
-  },
-  watermark: {
-    position: 'absolute',
-    top: 370,
-    left: 42,
-    width: 510,
-    color: '#b45309',
-    opacity: 0.16,
-    fontSize: 29,
-    fontWeight: 700,
-    textAlign: 'center',
-    transform: 'rotate(-32deg)'
   }
 })
 
@@ -121,13 +100,6 @@ const asset = value => {
   return base ? `${base.replace(/\/$/, '')}${source}` : source
 }
 
-const Detail = ({ label, value, isRtl, borderColor }) => (
-  <View style={[styles.detail, { flexDirection: isRtl ? 'row-reverse' : 'row', borderBottomColor: borderColor }]}>
-    <Text style={styles.detailLabel}>{label}</Text>
-    <Text style={styles.detailValue}>{display(value)}</Text>
-  </View>
-)
-
 const SalaryPayslipPdf = ({ salary, company = {}, locale = 'en', dictionary = {} }) => {
   const print = dictionary.payslip?.print || {}
   const fields = dictionary.fields || {}
@@ -147,6 +119,7 @@ const SalaryPayslipPdf = ({ salary, company = {}, locale = 'en', dictionary = {}
   const baseCurrency = normalizeCurrency(company.currency_code)
   const processor = salary.processed_by?.full_name || salary.processor_identity?.full_name || EMPTY
   const paymentDate = salary.payment_date || null
+  const documentDate = paymentDate || salary.created_at
   const paymentLabel = formatDate(paymentDate, locale, print.pending)
 
   const rows = [
@@ -164,11 +137,16 @@ const SalaryPayslipPdf = ({ salary, company = {}, locale = 'en', dictionary = {}
 
   const showEquivalent = currency !== baseCurrency || toFiniteNumber(salary.amount_base) > 0
 
-  const metadata = [
-    [print.payPeriod, salary.timesheet_month],
-    [print.paymentDate, paymentLabel],
-    [fields.currency || 'Currency', currency],
-    [print.status, dictionary.status?.[salary.status] || salary.status]
+  const employeeInformation = [
+    [print.staffMember || 'Staff Member', salary.staff?.full_name],
+    [print.position || 'Position / Role', salary.staff?.position],
+    [fields.email || 'Email', salary.staff?.email],
+    [print.joinDate || 'Join Date', formatDisplayDate(salary.staff?.join_date, locale)],
+    [print.totalDays || 'Paid Working Days', salary.total_month_days],
+    [print.daysWorked || 'Days Worked', salary.worked_days],
+    [print.offDays || 'Off Days / Leave', salary.off_days],
+    [print.unpaidLeaveDays || 'Unpaid Leave Days', salary.unpaid_leave_days],
+    [print.dailyRate || 'Daily Rate', formatCurrency(salary.base_daily_rate, locale, currency)]
   ]
 
   return (
@@ -179,7 +157,7 @@ const SalaryPayslipPdf = ({ salary, company = {}, locale = 'en', dictionary = {}
     >
       <Page size='A4' orientation='portrait' style={[styles.page, bodyStyle, getLetterheadPagePadding(company)]}>
         <Image fixed src={asset(company.letterhead_url || company.company_letterhead_url)} style={styles.letterhead} />
-        {isProvisional && (
+        {false && isProvisional && (
           <Text fixed style={[styles.watermark, { direction: isRtl ? 'rtl' : 'ltr' }]}>
             {print.provisionalWatermark || 'PROVISIONAL — NOT AN OFFICIAL PAYSLIP'}
           </Text>
@@ -187,86 +165,34 @@ const SalaryPayslipPdf = ({ salary, company = {}, locale = 'en', dictionary = {}
         <View style={styles.body}>
           <View style={[styles.header, rowStyle]} wrap={false}>
             <View style={[styles.titleGroup, rowStyle]}>
-              <Image src={branding.logoUrl} style={styles.logo} />
-              <Text style={[styles.title, { color: branding.primary }]}>
+              <Text style={[styles.title, { color: '#000000' }]}>
                 {isProvisional
                   ? print.provisionalTitle || 'PROVISIONAL PAYROLL PREVIEW'
                   : print.title || 'OFFICIAL SALARY PAYSLIP'}
               </Text>
             </View>
-            <Text style={[styles.status, { backgroundColor: branding.secondary, color: '#ffffff' }]}>
-              {display(dictionary.status?.[salary.status] || salary.status)}
-            </Text>
+            <View style={styles.headerDates}>
+              <Text style={[styles.localDate, { fontFamily: 'Vazirmatn', direction: 'rtl' }]}>
+                {formatDisplayDate(documentDate, 'fa', { dateStyle: 'long' })}
+              </Text>
+              <Text style={styles.englishDate}>{formatDisplayDate(documentDate, 'en', { dateStyle: 'long' })}</Text>
+            </View>
           </View>
-          <View style={[styles.metaGrid, rowStyle, { borderColor: branding.primary }]} wrap={false}>
-            {metadata.map(([label, value]) => (
+          <Text style={[styles.sectionTitle, { color: '#000000' }]}>
+            {print.employeeInformation || 'Employee Information'}
+          </Text>
+          <View style={[styles.employeeGrid, rowStyle, { borderColor: branding.primary }]}>
+            {employeeInformation.map(([label, value]) => (
               <View
                 key={label}
-                style={[styles.meta, { borderColor: branding.primary, backgroundColor: branding.primaryTint }]}
+                style={[styles.employeeCell, { borderColor: branding.primary, backgroundColor: branding.primaryTint }]}
               >
-                <Text style={styles.metaLabel}>{display(label)}</Text>
-                <Text style={styles.metaValue}>{display(value)}</Text>
+                <Text style={styles.employeeLabel}>{display(label)}</Text>
+                <Text style={styles.employeeValue}>{display(value)}</Text>
               </View>
             ))}
           </View>
-          <Text style={[styles.sectionTitle, { color: branding.primary }]}>
-            {print.employeeInformation || 'Employee Information'}
-          </Text>
-          <View style={[styles.infoRow, rowStyle]} wrap={false}>
-            <View style={[styles.infoCard, styles.infoFirst, { borderColor: branding.primary }]}>
-              <Text style={styles.personName}>{display(salary.staff?.full_name)}</Text>
-              <Detail
-                label={print.position || 'Position / Role'}
-                value={salary.staff?.position}
-                isRtl={isRtl}
-                borderColor={branding.primary}
-              />
-              <Detail
-                label={print.employeeId || 'Employee ID'}
-                value={salary.staff?.id}
-                isRtl={isRtl}
-                borderColor={branding.primary}
-              />
-              <Detail
-                label={print.payPeriod || 'Pay Period / Month'}
-                value={salary.timesheet_month}
-                isRtl={isRtl}
-                borderColor={branding.primary}
-              />
-            </View>
-            <View style={[styles.infoCard, { borderColor: branding.primary }]}>
-              <Text style={[styles.sectionTitle, { color: branding.primary }]}>
-                {print.attendanceRate || 'Attendance & Rate Summary'}
-              </Text>
-              <Detail
-                label={print.totalDays || 'Paid Working Days'}
-                value={salary.total_month_days}
-                isRtl={isRtl}
-                borderColor={branding.primary}
-              />
-              <Detail
-                label={print.daysWorked || 'Days Worked'}
-                value={salary.worked_days}
-                isRtl={isRtl}
-                borderColor={branding.primary}
-              />
-              <Detail
-                label={print.offDays || 'Off Days / Leave'}
-                value={salary.off_days}
-                isRtl={isRtl}
-                borderColor={branding.primary}
-              />
-              <Detail
-                label={print.dailyRate || 'Daily Rate'}
-                value={formatCurrency(salary.base_daily_rate, locale, currency)}
-                isRtl={isRtl}
-                borderColor={branding.primary}
-              />
-            </View>
-          </View>
-          <Text style={[styles.sectionTitle, { color: branding.primary }]}>
-            {print.salaryBreakdown || 'Salary Breakdown'}
-          </Text>
+          <Text style={[styles.sectionTitle, { color: '#000000' }]}>{print.salaryBreakdown || 'Salary Breakdown'}</Text>
           <View style={[styles.table, { borderColor: branding.primary }]}>
             <View style={[styles.row, rowStyle]}>
               {[
@@ -294,12 +220,20 @@ const SalaryPayslipPdf = ({ salary, company = {}, locale = 'en', dictionary = {}
             {rows.map(([description, type, amount], index) => (
               <View key={description} style={[styles.row, rowStyle]} wrap={false}>
                 <Text
-                  style={[styles.cell, index % 2 ? styles.alternate : null, { width: '48%', borderColor: '#797e85' }]}
+                  style={[
+                    styles.cell,
+                    index % 2 ? styles.alternate : null,
+                    { width: '48%', borderColor: branding.primary }
+                  ]}
                 >
                   {display(description)}
                 </Text>
                 <Text
-                  style={[styles.cell, index % 2 ? styles.alternate : null, { width: '22%', borderColor: '#797e85' }]}
+                  style={[
+                    styles.cell,
+                    index % 2 ? styles.alternate : null,
+                    { width: '22%', borderColor: branding.primary }
+                  ]}
                 >
                   {display(type)}
                 </Text>
@@ -307,7 +241,7 @@ const SalaryPayslipPdf = ({ salary, company = {}, locale = 'en', dictionary = {}
                   style={[
                     styles.cell,
                     index % 2 ? styles.alternate : null,
-                    { width: '30%', borderColor: '#797e85' },
+                    { width: '30%', borderColor: branding.primary },
                     styles.amount
                   ]}
                 >
@@ -337,23 +271,28 @@ const SalaryPayslipPdf = ({ salary, company = {}, locale = 'en', dictionary = {}
               </View>
             </View>
           </View>
-          <View
-            style={[styles.terms, { borderColor: branding.primary, backgroundColor: branding.primaryTint }]}
-            wrap={false}
-          >
-            <Text style={[styles.sectionTitle, { color: branding.primary }]}>
-              {print.transactionDetails || 'Payment Details'}
-            </Text>
-            <Text
-              style={styles.termsText}
-            >{`${print.paymentDate || 'Payment Date'}: ${paymentLabel} · ${fields.processor || 'Processing Officer'}: ${processor} · ${print.exchangeRate || 'Exchange Rate'}: ${display(salary.exchange_rate)}`}</Text>
-          </View>
-          <View style={[styles.signatures, rowStyle, { borderColor: branding.primary }]} wrap={false}>
-            <View style={[styles.signature, styles.signatureFirst]}>
+          {false && (
+            <View
+              style={[styles.terms, { borderColor: branding.primary, backgroundColor: branding.primaryTint }]}
+              wrap={false}
+            >
+              <Text style={[styles.sectionTitle, { color: branding.primary }]}>
+                {print.transactionDetails || 'Payment Details'}
+              </Text>
+              <Text
+                style={styles.termsText}
+              >{`${print.paymentDate || 'Payment Date'}: ${paymentLabel} · ${fields.processor || 'Processing Officer'}: ${processor} · ${print.exchangeRate || 'Exchange Rate'}: ${display(salary.exchange_rate)}`}</Text>
+            </View>
+          )}
+          <View style={[styles.signatures, rowStyle]} wrap={false}>
+            <View style={styles.signature}>
               <Text style={styles.signatureLine}>{print.employeeSignature || 'Employee Signature'}</Text>
             </View>
-            <View style={[styles.signature, styles.signatureLast]}>
-              <Text style={styles.signatureLine}>{print.processedApprovedBy || 'Processed / Approved By'}</Text>
+            <View style={styles.signature}>
+              <Text style={styles.signatureLine}>{print.financeSignature || 'Finance Signature'}</Text>
+            </View>
+            <View style={styles.signature}>
+              <Text style={styles.signatureLine}>{print.approvedBy || 'Approved By'}</Text>
             </View>
           </View>
         </View>

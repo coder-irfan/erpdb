@@ -5430,6 +5430,8 @@
         "exchangeRate": "د تبادلې نرخ",
         "approvals": "تأییدونه",
         "employeeSignature": "د کارکوونکي لاسلیک",
+        "financeSignature": "مالي لاسلیک",
+        "approvedBy": "تایید کوونکی",
         "processedApprovedBy": "اجرا / تأیید کوونکی",
         "officialSeal": "رسمي مهر",
         "date": "نېټه",

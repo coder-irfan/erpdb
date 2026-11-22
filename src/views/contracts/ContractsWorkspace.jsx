@@ -164,6 +164,12 @@ const ContractsWorkspace = ({ locale, mode, dictionaries, setup, permissions }) 
           workspaceDictionary={dictionaries.workspace}
           setup={setup}
           permissions={permissions}
+          serviceDictionaries={{
+            website: dictionaries.website,
+            hosting: dictionaries.hosting,
+            database: dictionaries.database,
+            graphic: dictionaries.graphic
+          }}
         />
       )}
       {activeTab === 'website-development' && mode === 'AGENCY' && (

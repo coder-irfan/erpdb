@@ -5,6 +5,7 @@ import { Document, Font, Image, Page, PDFDownloadLink, PDFViewer, StyleSheet, Te
 import { formatCurrency, normalizeCurrency } from '@/utils/formatCurrency'
 import { getPdfBranding } from '@/utils/pdfBranding'
 import { getLetterheadPagePadding } from '@/utils/letterheadLayout'
+import { formatDisplayDate } from '@/utils/afghanDate'
 
 const VAZIRMATN_REGULAR_URL =
   'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/ttf/Vazirmatn-Regular.ttf'
@@ -39,7 +40,9 @@ const styles = StyleSheet.create({
   body: { flex: 1 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 },
   title: { width: '62%', color: '#0f172a', fontSize: 14, fontWeight: 700, letterSpacing: 0.4 },
-  headerDate: { width: '35%', color: '#475569', fontSize: 8.5, textAlign: 'right' },
+  headerDate: { width: '35%', color: '#000000', textAlign: 'right' },
+  headerDateLocal: { fontSize: 8.5, marginBottom: 2 },
+  headerDateEnglish: { fontSize: 8.5 },
   metaGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -151,7 +154,12 @@ const resolveAssetUrl = value => {
 export const InvoicePdfHeader = ({ title, issuedDate, rowStyle, branding }) => (
   <View style={[styles.header, rowStyle]} wrap={false}>
     <Text style={[styles.title, { color: branding.primary }]}>{title}</Text>
-    <Text style={styles.headerDate}>{issuedDate}</Text>
+    <View style={styles.headerDate}>
+      <Text style={[styles.headerDateLocal, { fontFamily: 'Vazirmatn', direction: 'rtl' }]}>
+        {formatDisplayDate(issuedDate, 'fa', { dateStyle: 'long' })}
+      </Text>
+      <Text style={styles.headerDateEnglish}>{formatDisplayDate(issuedDate, 'en', { dateStyle: 'long' })}</Text>
+    </View>
   </View>
 )
 
@@ -201,7 +209,7 @@ const InvoicePdf = ({ invoice, setup = {}, locale = 'en', dictionary = {} }) => 
         <View style={styles.body}>
           <InvoicePdfHeader
             title={labels.invoice || 'INVOICE'}
-            issuedDate={date(invoice.issued_date, locale)}
+            issuedDate={invoice.issued_date}
             rowStyle={rowStyle}
             branding={branding}
           />
@@ -350,19 +358,21 @@ const InvoicePdf = ({ invoice, setup = {}, locale = 'en', dictionary = {} }) => 
               ))}
             </View>
           </View>
-          <View
-            style={[styles.terms, { borderColor: branding.primary, backgroundColor: branding.primaryTint }]}
-            wrap={false}
-          >
-            <Text style={[styles.sectionTitle, { color: branding.primary }]}>
-              {labels.paymentInstructions || labels.paymentTerms || 'Payment Instructions'}
-            </Text>
-            <Text style={styles.termsText}>
-              {bankDetails.length
-                ? bankDetails.join(' · ')
-                : `${labels.paymentReference || 'Please use the invoice number as your payment reference.'} ${display(invoice.invoice_number)}`}
-            </Text>
-          </View>
+          {false && (
+            <View
+              style={[styles.terms, { borderColor: branding.primary, backgroundColor: branding.primaryTint }]}
+              wrap={false}
+            >
+              <Text style={[styles.sectionTitle, { color: branding.primary }]}>
+                {labels.paymentInstructions || labels.paymentTerms || 'Payment Instructions'}
+              </Text>
+              <Text style={styles.termsText}>
+                {bankDetails.length
+                  ? bankDetails.join(' · ')
+                  : `${labels.paymentReference || 'Please use the invoice number as your payment reference.'} ${display(invoice.invoice_number)}`}
+              </Text>
+            </View>
+          )}
           <View style={[styles.signatures, rowStyle, { borderColor: branding.primary }]} wrap={false}>
             <View style={[styles.signature, styles.signatureFirst]}>
               <Text style={styles.signatureLine}>
