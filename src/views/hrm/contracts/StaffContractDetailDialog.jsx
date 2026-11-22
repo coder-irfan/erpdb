@@ -21,7 +21,11 @@ const STATUS_COLORS = { ACTIVE: 'success', EXPIRED: 'warning', TERMINATED: 'erro
 
 const DetailItem = ({ label, value }) => (
   <div className='min-is-0 rounded-xl border border-divider/70 bg-backgroundPaper px-3 py-2.5 sm:px-3.5 sm:py-3'>
-    <Typography variant='caption' color='text.secondary' className='block text-[11px] font-semibold uppercase tracking-wide'>
+    <Typography
+      variant='caption'
+      color='text.secondary'
+      className='block text-[11px] font-semibold uppercase tracking-wide'
+    >
       {label}
     </Typography>
     <Typography color='text.primary' className='mt-1 break-words text-sm font-medium leading-6 sm:text-[0.9375rem]'>
@@ -58,7 +62,10 @@ const StaffContractDetailDialog = ({ contract, open, locale, dictionary, onClose
           : dictionary.table.daysRemaining.replace('{count}', contract.remaining_days)
 
   const relatedContract = contract.renewed_contract || contract.previous_contract
-  const relatedLabel = contract.renewed_contract ? dictionary.details.scheduledRenewal : dictionary.details.currentContract
+
+  const relatedLabel = contract.renewed_contract
+    ? dictionary.details.scheduledRenewal
+    : dictionary.details.currentContract
 
   return (
     <Dialog
@@ -66,7 +73,9 @@ const StaffContractDetailDialog = ({ contract, open, locale, dictionary, onClose
       onClose={onClose}
       fullWidth
       maxWidth='lg'
-      slotProps={{ paper: { className: 'flex max-h-[calc(100dvh-1.5rem)] flex-col rounded-2xl sm:max-h-[calc(100dvh-3rem)]' } }}
+      slotProps={{
+        paper: { className: 'flex max-h-[calc(100dvh-1.5rem)] flex-col rounded-2xl sm:max-h-[calc(100dvh-3rem)]' }
+      }}
     >
       <DialogTitle className='flex items-start justify-between gap-3 px-4 py-4 sm:px-6 sm:py-5'>
         <div className='min-is-0'>
@@ -82,7 +91,10 @@ const StaffContractDetailDialog = ({ contract, open, locale, dictionary, onClose
         </IconButton>
       </DialogTitle>
 
-      <DialogContent dividers className='min-h-0 flex-1 overflow-y-auto overscroll-contain bg-backgroundDefault/40 px-3 py-4 sm:px-6 sm:py-5'>
+      <DialogContent
+        dividers
+        className='min-h-0 flex-1 overflow-y-auto overscroll-contain bg-backgroundDefault/40 px-3 py-4 sm:px-6 sm:py-5'
+      >
         <div className='flex flex-col gap-4 sm:gap-5'>
           <div className='flex items-start justify-between gap-3 rounded-2xl border border-divider/70 bg-backgroundPaper p-4 shadow-sm sm:p-5'>
             <div className='flex min-is-0 flex-1 items-center gap-3'>
@@ -157,7 +169,8 @@ const StaffContractDetailDialog = ({ contract, open, locale, dictionary, onClose
                       />
                     </div>
                     <Typography variant='body2' color='text.secondary' className='mt-1'>
-                      {formatDisplayDate(relatedContract.start_date, locale)} — {formatDisplayDate(relatedContract.end_date, locale)}
+                      {formatDisplayDate(relatedContract.start_date, locale)} —{' '}
+                      {formatDisplayDate(relatedContract.end_date, locale)}
                     </Typography>
                   </div>
                 </div>
@@ -176,10 +189,24 @@ const StaffContractDetailDialog = ({ contract, open, locale, dictionary, onClose
             variant='scrollable'
             allowScrollButtonsMobile
             className='rounded-xl border border-divider/70 bg-backgroundPaper px-1.5 sm:px-2'
-            sx={{ minHeight: 52, '& .MuiTabs-flexContainer': { gap: { xs: 0.5, sm: 1 } }, '& .MuiTab-root': { minHeight: 52, minWidth: 'auto', px: { xs: 1.5, sm: 2.25 } } }}
+            sx={{
+              minHeight: 52,
+              '& .MuiTabs-flexContainer': { gap: { xs: 0.5, sm: 1 } },
+              '& .MuiTab-root': { minHeight: 52, minWidth: 'auto', px: { xs: 1.5, sm: 2.25 } }
+            }}
           >
-            <Tab value='details' icon={<i className='tabler-list-details' />} iconPosition='start' label={dictionary.details.title} />
-            <Tab value='contract' icon={<i className='tabler-file-text' />} iconPosition='start' label={dictionary.details.documentSnapshot} />
+            <Tab
+              value='details'
+              icon={<i className='tabler-list-details' />}
+              iconPosition='start'
+              label={dictionary.details.title}
+            />
+            <Tab
+              value='contract'
+              icon={<i className='tabler-file-text' />}
+              iconPosition='start'
+              label={dictionary.details.documentSnapshot}
+            />
           </Tabs>
 
           {activeTab === 'details' ? (
@@ -193,24 +220,58 @@ const StaffContractDetailDialog = ({ contract, open, locale, dictionary, onClose
                   <DetailItem label={dictionary.fields.position} value={contract.staff.position} />
                   <DetailItem label={dictionary.fields.contractType} value={contract.contract_type.label} />
                   <DetailItem label={dictionary.fields.template} value={contract.template?.label} />
-                  <DetailItem label={dictionary.fields.startDate} value={formatDisplayDate(contract.start_date, locale)} />
+                  <DetailItem
+                    label={dictionary.fields.startDate}
+                    value={formatDisplayDate(contract.start_date, locale)}
+                  />
                   <DetailItem label={dictionary.fields.endDate} value={formatDisplayDate(contract.end_date, locale)} />
                   <DetailItem label={dictionary.fields.duration} value={contract.duration_label} />
                   <DetailItem
-                    label={dictionary.fields.annualLeaveDays}
-                    value={annualLeaveValue(contract.annual_leave_days, contract.paid_leave_days_used, dictionary.fields.leaveDaysUsed)}
+                    label={dictionary.fields.compensationType}
+                    value={dictionary.compensation.types[contract.compensation_type] || contract.compensation_type}
                   />
                   <DetailItem
-                    label={dictionary.fields.baseSalary}
-                    value={formatCurrency(contract.staff.salary, locale, contract.staff.salary_currency || dictionary.currencyCode || 'AFN')}
+                    label={dictionary.fields.annualLeaveDays}
+                    value={annualLeaveValue(
+                      contract.annual_leave_days,
+                      contract.paid_leave_days_used,
+                      dictionary.fields.leaveDaysUsed
+                    )}
                   />
+                  {contract.compensation_type !== 'PROJECT_ONLY' && (
+                    <DetailItem
+                      label={dictionary.fields.baseSalary}
+                      value={formatCurrency(
+                        contract.base_salary,
+                        locale,
+                        contract.salary_currency || dictionary.currencyCode || 'AFN'
+                      )}
+                    />
+                  )}
                   <DetailItem
                     label={dictionary.fields.exchangeRate}
-                    value={contract.staff.salary_currency === 'USD' ? contract.staff.salary_exchange_rate : '1.0000'}
+                    value={contract.salary_currency === 'USD' ? contract.salary_exchange_rate : '1.0000'}
                   />
+                  {contract.compensation_type !== 'FIXED' && (
+                    <DetailItem
+                      label={dictionary.fields.projectPayType}
+                      value={
+                        contract.project_pay_type === 'PERCENTAGE'
+                          ? `${contract.project_pay_value}%`
+                          : formatCurrency(contract.project_pay_value, locale, contract.salary_currency || 'AFN')
+                      }
+                    />
+                  )}
+                  {contract.compensation_type !== 'FIXED' && (
+                    <DetailItem
+                      label={dictionary.fields.earningTrigger}
+                      value={
+                        dictionary.compensation.triggers[contract.project_pay_trigger] || contract.project_pay_trigger
+                      }
+                    />
+                  )}
                 </div>
               </section>
-
             </div>
           ) : (
             <section className='overflow-hidden rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>

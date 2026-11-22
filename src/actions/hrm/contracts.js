@@ -19,7 +19,7 @@ import { getBrandingSettings } from '@/libs/systemSettings'
 import { createStaffContractSchema } from '@/schemas/hrm/contracts'
 import { appendContractClauses } from '@/utils/contractClauses'
 import { calculateContractEndDate, formatDateRangeDuration, getRemainingDays } from '@/utils/contractDuration'
-import { SYSTEM_BASE_CURRENCY } from '@/utils/formatCurrency'
+import { SYSTEM_BASE_CURRENCY, convertToBaseCurrency } from '@/utils/formatCurrency'
 import { getDictionary } from '@/utils/getDictionary'
 import { toUtcDateOnly, utcDateKey } from '@/utils/utcDate'
 import { replaceContractTemplateTokens } from '@/utils/contractTemplateTokens'
@@ -104,11 +104,24 @@ const compileTemplate = ({ template, clauses, staff, values, setup, contractNumb
   const endDate = values.end_date ? toDateOnly(toDate(values.end_date)) : 'Open-ended'
   const amount = `${new Prisma.Decimal(values.base_salary).toFixed(2)} ${values.currency}`
 
+  const projectPay =
+    values.project_pay_type === 'PERCENTAGE'
+      ? `${new Prisma.Decimal(values.project_pay_value || 0).toFixed(2)}% per eligible project`
+      : `${new Prisma.Decimal(values.project_pay_value || 0).toFixed(2)} ${values.currency} per eligible project`
+
+  const compensationTerms =
+    values.compensation_type === 'FIXED'
+      ? `Monthly salary: ${amount}`
+      : values.compensation_type === 'PROJECT_ONLY'
+        ? projectPay
+        : `Monthly salary: ${amount}; project pay: ${projectPay}`
+
   const replacements = {
     STAFF_NAME: staffName,
     TAZKIRA_NO: staff.tazkira_no || 'N/A',
     POSITION: values.position_title,
     BASE_SALARY: amount,
+    COMPENSATION_TERMS: compensationTerms,
     START_DATE: startDate,
     END_DATE: endDate,
     MONTHLY_SALARY: amount,
@@ -149,7 +162,8 @@ const compileTemplate = ({ template, clauses, staff, values, setup, contractNumb
     currency: values.currency,
     exchange_rate: new Prisma.Decimal(values.exchange_rate).toFixed(4),
     amount_base: staff.amount_base.toFixed(2),
-    payment_terms: 'Monthly salary',
+    payment_terms: compensationTerms,
+    compensation_terms: compensationTerms,
     start_date: startDate,
     end_date: endDate,
     created_date: toDateOnly(new Date()),
@@ -187,6 +201,10 @@ const contractSelect = {
   base_salary: true,
   salary_currency: true,
   salary_exchange_rate: true,
+  compensation_type: true,
+  project_pay_type: true,
+  project_pay_value: true,
+  project_pay_trigger: true,
   termination_date: true,
   termination_reason: true,
   payroll_frozen: true,
@@ -221,7 +239,17 @@ const contractSelect = {
   },
   contract_type: { select: { id: true, label: true, value: true, category: true, is_active: true } },
   template: { select: { id: true, label: true, value: true, description: true, is_active: true } },
-  duration: { select: { id: true, label: true, value: true, description: true, duration_amount: true, duration_unit: true, is_active: true } },
+  duration: {
+    select: {
+      id: true,
+      label: true,
+      value: true,
+      description: true,
+      duration_amount: true,
+      duration_unit: true,
+      is_active: true
+    }
+  },
   status: { select: { id: true, label: true, value: true, color_code: true, is_active: true } },
   previous_contract: {
     select: {
@@ -275,14 +303,14 @@ const normalizeContract = contract => ({
   // Prisma Decimal instances cannot cross the Server Component to Client Component boundary.
   base_salary: contract.base_salary.toFixed(2),
   salary_exchange_rate: contract.salary_exchange_rate.toFixed(4),
-  lifecycle_classification:
-    ['DRAFT', 'PENDING'].includes(contract.status.value)
-      ? 'PENDING_ONBOARDING'
-      : contract.status.value === 'TERMINATED'
-        ? 'FINAL_SETTLEMENT'
-        : contract.status.value === 'EXPIRED'
-          ? 'RENEWAL_REVIEW'
-          : 'ACTIVE_EMPLOYEE',
+  project_pay_value: contract.project_pay_value.toFixed(2),
+  lifecycle_classification: ['DRAFT', 'PENDING'].includes(contract.status.value)
+    ? 'PENDING_ONBOARDING'
+    : contract.status.value === 'TERMINATED'
+      ? 'FINAL_SETTLEMENT'
+      : contract.status.value === 'EXPIRED'
+        ? 'RENEWAL_REVIEW'
+        : 'ACTIVE_EMPLOYEE',
   start_date: contract.start_date.toISOString(),
   end_date: contract.end_date?.toISOString() ?? null,
   previous_contract: normalizeRelatedContract(contract.previous_contract),
@@ -338,6 +366,13 @@ const validateContract = (payload, translations) =>
     probation_days: payload?.probation_days ?? 90,
     notice_period_days: payload?.notice_period_days ?? 30,
     annual_leave_days: payload?.annual_leave_days ?? 25,
+    compensation_type: payload?.compensation_type || 'FIXED',
+    base_salary: payload?.base_salary ?? 0,
+    salary_currency: payload?.salary_currency || SYSTEM_BASE_CURRENCY,
+    salary_exchange_rate: payload?.salary_exchange_rate ?? 1,
+    project_pay_type: payload?.project_pay_type || 'NONE',
+    project_pay_value: payload?.project_pay_value ?? 0,
+    project_pay_trigger: payload?.project_pay_trigger || 'PROJECT_APPROVED',
     termination_date: payload?.termination_date || '',
     termination_reason: payload?.termination_reason || ''
   })
@@ -346,6 +381,54 @@ const validateDateRange = values => {
   if (!values.end_date) return true
 
   return toDate(values.end_date) >= toDate(values.start_date)
+}
+
+const validateCompensation = (values, translations) => {
+  const baseSalary = Number(values.base_salary)
+  const projectPayValue = Number(values.project_pay_value)
+  const hasFixedSalary = ['FIXED', 'FIXED_PLUS_PROJECT'].includes(values.compensation_type)
+  const hasProjectPay = ['PROJECT_ONLY', 'FIXED_PLUS_PROJECT'].includes(values.compensation_type)
+
+  if (hasFixedSalary && baseSalary <= 0) return translations.validation.baseSalaryRequired
+  if (hasProjectPay && (values.project_pay_type === 'NONE' || projectPayValue <= 0))
+    return translations.validation.projectPayRequired
+  if (values.project_pay_type === 'PERCENTAGE' && projectPayValue > 100) return translations.validation.percentageRange
+
+  return null
+}
+
+const compensationData = values => {
+  const hasFixedSalary = ['FIXED', 'FIXED_PLUS_PROJECT'].includes(values.compensation_type)
+  const hasProjectPay = ['PROJECT_ONLY', 'FIXED_PLUS_PROJECT'].includes(values.compensation_type)
+  const currency = values.salary_currency
+  const exchangeRate = currency === SYSTEM_BASE_CURRENCY ? 1 : Number(values.salary_exchange_rate)
+
+  return {
+    compensation_type: values.compensation_type,
+    base_salary: new Prisma.Decimal(hasFixedSalary ? values.base_salary : 0),
+    salary_currency: currency,
+    salary_exchange_rate: new Prisma.Decimal(exchangeRate),
+    project_pay_type: hasProjectPay ? values.project_pay_type : 'NONE',
+    project_pay_value: new Prisma.Decimal(hasProjectPay ? values.project_pay_value : 0),
+    project_pay_trigger: hasProjectPay ? values.project_pay_trigger : 'PROJECT_APPROVED'
+  }
+}
+
+const syncStaffCompensationSummary = async (transaction, staffId, compensation) => {
+  const baseSalary = Number(compensation.base_salary)
+  const exchangeRate = Number(compensation.salary_exchange_rate)
+
+  await transaction.hrmstaff.update({
+    where: { id: staffId },
+    data: {
+      salary: compensation.base_salary,
+      salary_currency: compensation.salary_currency,
+      salary_exchange_rate: compensation.salary_exchange_rate,
+      amount_base: new Prisma.Decimal(
+        convertToBaseCurrency(baseSalary, compensation.salary_currency, exchangeRate, SYSTEM_BASE_CURRENCY)
+      )
+    }
+  })
 }
 
 const getValidatedRelations = async (values, currentContract = null) => {
@@ -496,7 +579,6 @@ const assertNoStaffContractOverlap = async (
   transaction,
   { contractId = null, excludedContractIds = [], staffId, startDate, endDate, translations }
 ) => {
-
   const excludedIds = [contractId, ...excludedContractIds].filter(Boolean)
 
   const overlappingContract = await transaction.hrmstaffcontract.findFirst({
@@ -570,6 +652,7 @@ const syncStaffAccess = async (transaction, { staffId, status, terminationDate =
   })
 
   const hasActiveContract = activeContractCount > 0
+
   // A contract reaching its end date is not an employment termination.  The
   // expiration job calls this function every day, and previously converted a
   // staff record to TERMINATED whenever it found no current active contract.
@@ -617,51 +700,54 @@ export const runStaffContractExpiration = async () => {
 
   const today = toDate(new Date())
 
-  return prisma.$transaction(async transaction => {
-    const dueContracts = await transaction.hrmstaffcontract.findMany({
-      where: {
-        status: { is: { value: 'ACTIVE' } },
-        end_date: { lt: today }
-      },
-      select: { staff_id: true, end_date: true }
-    })
+  return prisma.$transaction(
+    async transaction => {
+      const dueContracts = await transaction.hrmstaffcontract.findMany({
+        where: {
+          status: { is: { value: 'ACTIVE' } },
+          end_date: { lt: today }
+        },
+        select: { staff_id: true, end_date: true }
+      })
 
-    if (dueContracts.length === 0) return { expiredContracts: 0, affectedStaff: 0 }
+      if (dueContracts.length === 0) return { expiredContracts: 0, affectedStaff: 0 }
 
-    await transaction.hrmstaffcontract.updateMany({
-      where: {
-        status: { is: { value: 'ACTIVE' } },
-        end_date: { lt: today }
-      },
-      data: {
-        status_id: expiredStatus.id,
-        payroll_frozen: true,
-        renewal_review_required: true
+      await transaction.hrmstaffcontract.updateMany({
+        where: {
+          status: { is: { value: 'ACTIVE' } },
+          end_date: { lt: today }
+        },
+        data: {
+          status_id: expiredStatus.id,
+          payroll_frozen: true,
+          renewal_review_required: true
+        }
+      })
+
+      const latestEndDateByStaff = new Map()
+
+      for (const contract of dueContracts) {
+        const previous = latestEndDateByStaff.get(contract.staff_id)
+
+        if (!previous || contract.end_date > previous) latestEndDateByStaff.set(contract.staff_id, contract.end_date)
       }
-    })
 
-    const latestEndDateByStaff = new Map()
-
-    for (const contract of dueContracts) {
-      const previous = latestEndDateByStaff.get(contract.staff_id)
-
-      if (!previous || contract.end_date > previous) latestEndDateByStaff.set(contract.staff_id, contract.end_date)
-    }
-
-    for (const [staffId, endDate] of latestEndDateByStaff) {
-      await syncStaffAccess(transaction, { staffId, status: 'EXPIRED', terminationDate: endDate })
-    }
-
-    await transaction.auditlog.create({
-      data: {
-        action: 'HRM_CONTRACTS_AUTO_EXPIRED',
-        module: 'HRM',
-        details: { contractCount: dueContracts.length, staffCount: latestEndDateByStaff.size }
+      for (const [staffId, endDate] of latestEndDateByStaff) {
+        await syncStaffAccess(transaction, { staffId, status: 'EXPIRED', terminationDate: endDate })
       }
-    })
 
-    return { expiredContracts: dueContracts.length, affectedStaff: latestEndDateByStaff.size }
-  }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
+      await transaction.auditlog.create({
+        data: {
+          action: 'HRM_CONTRACTS_AUTO_EXPIRED',
+          module: 'HRM',
+          details: { contractCount: dueContracts.length, staffCount: latestEndDateByStaff.size }
+        }
+      })
+
+      return { expiredContracts: dueContracts.length, affectedStaff: latestEndDateByStaff.size }
+    },
+    { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }
+  )
 }
 
 const revalidateContractPaths = (id = null) => {
@@ -735,8 +821,8 @@ export const getStaffContracts = async (payload = {}) => {
           ? [{ end_date: 'desc' }, { created_at: 'desc' }]
           : [{ end_date: 'asc' }, { created_at: 'desc' }]
 
-    const [totalCount, contracts, currentCount, upcomingCount, expiredCount, expiringSoonCount] = await prisma.$transaction(
-      [
+    const [totalCount, contracts, currentCount, upcomingCount, expiredCount, expiringSoonCount] =
+      await prisma.$transaction([
         prisma.hrmstaffcontract.count({ where }),
         prisma.hrmstaffcontract.findMany({
           where,
@@ -755,8 +841,7 @@ export const getStaffContracts = async (payload = {}) => {
             end_date: { gte: today, lte: inThirtyDays }
           }
         })
-      ]
-    )
+      ])
 
     return {
       success: true,
@@ -832,7 +917,16 @@ export const getContractFormOptions = async (payload = {}) => {
         }),
         prisma.option.findMany({
           where: { category: { in: ['CONTRACT_DURATION', 'CONTRACT_COUNTRY', 'CONTRACT_LEVEL'] }, is_active: true },
-          select: { id: true, category: true, label: true, value: true, description: true, duration_amount: true, duration_unit: true, is_default: true },
+          select: {
+            id: true,
+            category: true,
+            label: true,
+            value: true,
+            description: true,
+            duration_amount: true,
+            duration_unit: true,
+            is_default: true
+          },
           orderBy: [{ category: 'asc' }, { sort_order: 'asc' }, { label: 'asc' }]
         })
       ])
@@ -927,6 +1021,10 @@ export const createStaffContract = async (payload = {}) => {
     return { success: false, code: 'INVALID_DATE_RANGE', error: context.translations.validation.endDateBeforeStart }
   }
 
+  const compensationError = validateCompensation(validation.output, context.translations)
+
+  if (compensationError) return { success: false, code: 'INVALID_COMPENSATION', error: compensationError }
+
   try {
     let relations = await getValidatedRelations(validation.output)
 
@@ -990,9 +1088,10 @@ export const createStaffContract = async (payload = {}) => {
       end_date:
         calculateContractEndDate(validation.output.start_date, relations.duration) || validation.output.end_date,
       position_title: relations.staff.position,
-      base_salary: relations.staff.salary,
-      currency: relations.staff.salary_currency,
-      exchange_rate: relations.staff.salary_exchange_rate
+      base_salary: validation.output.base_salary,
+      currency: validation.output.salary_currency,
+      exchange_rate:
+        validation.output.salary_currency === SYSTEM_BASE_CURRENCY ? 1 : validation.output.salary_exchange_rate
     }
 
     const effects = lifecycleData({ status: relations.status.value, values, translations: context.translations })
@@ -1068,9 +1167,7 @@ export const createStaffContract = async (payload = {}) => {
               probation_days: Math.trunc(validation.output.probation_days),
               notice_period_days: Math.trunc(validation.output.notice_period_days),
               annual_leave_days: Math.trunc(validation.output.annual_leave_days),
-              base_salary: relations.staff.salary,
-              salary_currency: relations.staff.salary_currency,
-              salary_exchange_rate: relations.staff.salary_exchange_rate,
+              ...compensationData(values),
               ...effects
             },
             select: contractSelect
@@ -1082,11 +1179,14 @@ export const createStaffContract = async (payload = {}) => {
             terminationDate: effects.termination_date
           })
 
+          if (relations.status.value === 'ACTIVE') {
+            await syncStaffCompensationSummary(transaction, created.staff_id, created)
+          }
+
           await transaction.auditlog.create({
             data: {
               user_id: context.session.user.id,
-              action:
-                previousContract ? 'CONTRACT_RENEWED' : 'HRM_CONTRACT_CREATED',
+              action: previousContract ? 'CONTRACT_RENEWED' : 'HRM_CONTRACT_CREATED',
               module: 'HRM',
               details: {
                 contractId: created.id,
@@ -1150,6 +1250,10 @@ export const updateStaffContract = async (id, payload = {}) => {
   if (!validateDateRange(validation.output)) {
     return { success: false, code: 'INVALID_DATE_RANGE', error: context.translations.validation.endDateBeforeStart }
   }
+
+  const compensationError = validateCompensation(validation.output, context.translations)
+
+  if (compensationError) return { success: false, code: 'INVALID_COMPENSATION', error: compensationError }
 
   try {
     const existing = await prisma.hrmstaffcontract.findUnique({
@@ -1246,9 +1350,10 @@ export const updateStaffContract = async (id, payload = {}) => {
       termination_date: validation.output.termination_date || existing.termination_date,
       termination_reason: validation.output.termination_reason || existing.termination_reason,
       position_title: relations.staff.position,
-      base_salary: relations.staff.salary,
-      currency: relations.staff.salary_currency,
-      exchange_rate: relations.staff.salary_exchange_rate
+      base_salary: validation.output.base_salary,
+      currency: validation.output.salary_currency,
+      exchange_rate:
+        validation.output.salary_currency === SYSTEM_BASE_CURRENCY ? 1 : validation.output.salary_exchange_rate
     }
 
     const effects = lifecycleData({
@@ -1269,80 +1374,85 @@ export const updateStaffContract = async (id, payload = {}) => {
       duration: { label: formatDateRangeDuration(values.start_date, values.end_date) }
     })
 
-    const contract = await prisma.$transaction(async transaction => {
-      const renewalActivated =
-        relations.status.value === 'ACTIVE' &&
-        existing.status.value !== 'ACTIVE' &&
-        Boolean(existing.previous_contract_id)
+    const contract = await prisma.$transaction(
+      async transaction => {
+        const renewalActivated =
+          relations.status.value === 'ACTIVE' &&
+          existing.status.value !== 'ACTIVE' &&
+          Boolean(existing.previous_contract_id)
 
-      if (renewalActivated)
-        await activateRenewalPredecessor(transaction, {
-          contractId,
-          previousContractId: existing.previous_contract_id,
-          staffId: values.staff_id,
-          startDate: toDate(validation.output.start_date),
-          endDate: toDate(values.end_date),
-          translations: context.translations
+        if (renewalActivated)
+          await activateRenewalPredecessor(transaction, {
+            contractId,
+            previousContractId: existing.previous_contract_id,
+            staffId: values.staff_id,
+            startDate: toDate(validation.output.start_date),
+            endDate: toDate(values.end_date),
+            translations: context.translations
+          })
+
+        if (['DRAFT', 'PENDING', 'ACTIVE'].includes(relations.status.value) && !renewalActivated)
+          await assertNoStaffContractOverlap(transaction, {
+            contractId,
+            staffId: values.staff_id,
+            startDate: toDate(validation.output.start_date),
+            endDate: toDate(values.end_date),
+            translations: context.translations
+          })
+
+        const updated = await transaction.hrmstaffcontract.update({
+          where: { id: contractId },
+          data: {
+            staff_id: values.staff_id,
+            contract_type_id: values.contract_type_id,
+            template_id: values.template_id,
+            duration_id: values.contract_duration || null,
+            legal_clause_ids: values.legal_clause_ids,
+            start_date: toDate(validation.output.start_date),
+            end_date: toDate(values.end_date),
+            document_url: nullableText(validation.output.document_url),
+            content_html: contentHtml,
+            status_id: validation.output.status_id,
+            probation_days: Math.trunc(validation.output.probation_days),
+            notice_period_days: Math.trunc(validation.output.notice_period_days),
+            annual_leave_days: Math.trunc(validation.output.annual_leave_days),
+            ...compensationData(values),
+            ...effects
+          },
+          select: contractSelect
         })
 
-      if (['DRAFT', 'PENDING', 'ACTIVE'].includes(relations.status.value) && !renewalActivated)
-        await assertNoStaffContractOverlap(transaction, {
-          contractId,
-          staffId: values.staff_id,
-          startDate: toDate(validation.output.start_date),
-          endDate: toDate(values.end_date),
-          translations: context.translations
+        const accessSync = await syncStaffAccess(transaction, {
+          staffId: updated.staff_id,
+          status: relations.status.value,
+          terminationDate: effects.termination_date || (relations.status.value === 'EXPIRED' ? updated.end_date : null)
         })
 
-      const updated = await transaction.hrmstaffcontract.update({
-        where: { id: contractId },
-        data: {
-          staff_id: values.staff_id,
-          contract_type_id: values.contract_type_id,
-          template_id: values.template_id,
-          duration_id: values.contract_duration || null,
-          legal_clause_ids: values.legal_clause_ids,
-          start_date: toDate(validation.output.start_date),
-          end_date: toDate(values.end_date),
-          document_url: nullableText(validation.output.document_url),
-          content_html: contentHtml,
-          status_id: validation.output.status_id,
-          probation_days: Math.trunc(validation.output.probation_days),
-          notice_period_days: Math.trunc(validation.output.notice_period_days),
-          annual_leave_days: Math.trunc(validation.output.annual_leave_days),
-          base_salary: relations.staff.salary,
-          salary_currency: relations.staff.salary_currency,
-          salary_exchange_rate: relations.staff.salary_exchange_rate,
-          ...effects
-        },
-        select: contractSelect
-      })
-
-      const accessSync = await syncStaffAccess(transaction, {
-        staffId: updated.staff_id,
-        status: relations.status.value,
-        terminationDate: effects.termination_date || (relations.status.value === 'EXPIRED' ? updated.end_date : null)
-      })
-
-      if (existing.staff_id !== updated.staff_id) {
-        await syncStaffAccess(transaction, {
-          staffId: existing.staff_id,
-          status: 'TERMINATED',
-          terminationDate: toDate(new Date())
-        })
-      }
-
-      await transaction.auditlog.create({
-        data: {
-          user_id: context.session.user.id,
-          action: renewalActivated ? 'CONTRACT_RENEWED' : 'HRM_CONTRACT_UPDATED',
-          module: 'HRM',
-          details: { contractId, contractNumber: updated.contract_number, staffId: updated.staff_id, accessSync }
+        if (relations.status.value === 'ACTIVE') {
+          await syncStaffCompensationSummary(transaction, updated.staff_id, updated)
         }
-      })
 
-      return updated
-    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
+        if (existing.staff_id !== updated.staff_id) {
+          await syncStaffAccess(transaction, {
+            staffId: existing.staff_id,
+            status: 'TERMINATED',
+            terminationDate: toDate(new Date())
+          })
+        }
+
+        await transaction.auditlog.create({
+          data: {
+            user_id: context.session.user.id,
+            action: renewalActivated ? 'CONTRACT_RENEWED' : 'HRM_CONTRACT_UPDATED',
+            module: 'HRM',
+            details: { contractId, contractNumber: updated.contract_number, staffId: updated.staff_id, accessSync }
+          }
+        })
+
+        return updated
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }
+    )
 
     revalidateContractPaths(contract.id)
 
@@ -1378,39 +1488,42 @@ export const deleteStaffContract = async (id, payload = {}) => {
   if (!contractId) return { success: false, code: 'CONTRACT_NOT_FOUND', error: context.translations.messages.notFound }
 
   try {
-    const deleted = await prisma.$transaction(async transaction => {
-      const contract = await transaction.hrmstaffcontract.findUnique({
-        where: { id: contractId },
-        select: {
-          id: true,
-          contract_number: true,
-          staff_id: true,
-          status: { select: { value: true } }
-        }
-      })
-
-      if (!contract) return { notFound: true }
-      if (contract.status.value !== 'DRAFT') return { notAllowed: true }
-
-      await transaction.hrmstaffcontract.delete({ where: { id: contractId } })
-
-      await transaction.auditlog.create({
-        data: {
-          user_id: context.session.user.id,
-          action: 'HRM_CONTRACT_DRAFT_DELETED',
-          module: 'HRM',
-          entity_type: 'hrmstaffcontract',
-          entity_id: contract.id,
-          details: {
-            contractId: contract.id,
-            contractNumber: contract.contract_number,
-            staffId: contract.staff_id
+    const deleted = await prisma.$transaction(
+      async transaction => {
+        const contract = await transaction.hrmstaffcontract.findUnique({
+          where: { id: contractId },
+          select: {
+            id: true,
+            contract_number: true,
+            staff_id: true,
+            status: { select: { value: true } }
           }
-        }
-      })
+        })
 
-      return { contract }
-    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
+        if (!contract) return { notFound: true }
+        if (contract.status.value !== 'DRAFT') return { notAllowed: true }
+
+        await transaction.hrmstaffcontract.delete({ where: { id: contractId } })
+
+        await transaction.auditlog.create({
+          data: {
+            user_id: context.session.user.id,
+            action: 'HRM_CONTRACT_DRAFT_DELETED',
+            module: 'HRM',
+            entity_type: 'hrmstaffcontract',
+            entity_id: contract.id,
+            details: {
+              contractId: contract.id,
+              contractNumber: contract.contract_number,
+              staffId: contract.staff_id
+            }
+          }
+        })
+
+        return { contract }
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }
+    )
 
     if (deleted.notFound)
       return { success: false, code: 'CONTRACT_NOT_FOUND', error: context.translations.messages.notFound }
@@ -1493,64 +1606,69 @@ export const updateStaffContractStatus = async (id, statusId, payload = {}) => {
       translations: context.translations
     })
 
-    const contract = await prisma.$transaction(async transaction => {
-      const renewalActivated =
-        status.value === 'ACTIVE' &&
-        existing.status.value !== 'ACTIVE' &&
-        Boolean(existing.previous_contract_id)
+    const contract = await prisma.$transaction(
+      async transaction => {
+        const renewalActivated =
+          status.value === 'ACTIVE' && existing.status.value !== 'ACTIVE' && Boolean(existing.previous_contract_id)
 
-      if (renewalActivated)
-        await activateRenewalPredecessor(transaction, {
-          contractId,
-          previousContractId: existing.previous_contract_id,
-          staffId: existing.staff_id,
-          startDate: existing.start_date,
-          endDate: existing.end_date,
-          translations: context.translations
-        })
-
-      if (['DRAFT', 'PENDING', 'ACTIVE'].includes(status.value) && !renewalActivated)
-        await assertNoStaffContractOverlap(transaction, {
-          contractId,
-          staffId: existing.staff_id,
-          startDate: existing.start_date,
-          endDate: existing.end_date,
-          translations: context.translations
-        })
-
-      const updated = await transaction.hrmstaffcontract.update({
-        where: { id: contractId },
-        data: { status_id: status.id, ...effects },
-        select: contractSelect
-      })
-
-      const accessSync = await syncStaffAccess(transaction, {
-        staffId: updated.staff_id,
-        status: status.value,
-        terminationDate: effects.termination_date || (status.value === 'EXPIRED' ? updated.end_date : null)
-      })
-
-      await transaction.auditlog.create({
-        data: {
-          user_id: context.session.user.id,
-          action: renewalActivated ? 'CONTRACT_RENEWED' : 'HRM_CONTRACT_STATUS_UPDATED',
-          module: 'HRM',
-          details: {
+        if (renewalActivated)
+          await activateRenewalPredecessor(transaction, {
             contractId,
-            contractNumber: updated.contract_number,
-            previousStatus: existing.status.value,
-            status: status.value,
-            terminationDate: effects.termination_date,
-            terminationReason: effects.termination_reason,
-            payrollFrozen: effects.payroll_frozen,
-            finalSettlementRequired: effects.final_settlement_required,
-            accessSync
-          }
-        }
-      })
+            previousContractId: existing.previous_contract_id,
+            staffId: existing.staff_id,
+            startDate: existing.start_date,
+            endDate: existing.end_date,
+            translations: context.translations
+          })
 
-      return updated
-    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
+        if (['DRAFT', 'PENDING', 'ACTIVE'].includes(status.value) && !renewalActivated)
+          await assertNoStaffContractOverlap(transaction, {
+            contractId,
+            staffId: existing.staff_id,
+            startDate: existing.start_date,
+            endDate: existing.end_date,
+            translations: context.translations
+          })
+
+        const updated = await transaction.hrmstaffcontract.update({
+          where: { id: contractId },
+          data: { status_id: status.id, ...effects },
+          select: contractSelect
+        })
+
+        const accessSync = await syncStaffAccess(transaction, {
+          staffId: updated.staff_id,
+          status: status.value,
+          terminationDate: effects.termination_date || (status.value === 'EXPIRED' ? updated.end_date : null)
+        })
+
+        if (status.value === 'ACTIVE') {
+          await syncStaffCompensationSummary(transaction, updated.staff_id, updated)
+        }
+
+        await transaction.auditlog.create({
+          data: {
+            user_id: context.session.user.id,
+            action: renewalActivated ? 'CONTRACT_RENEWED' : 'HRM_CONTRACT_STATUS_UPDATED',
+            module: 'HRM',
+            details: {
+              contractId,
+              contractNumber: updated.contract_number,
+              previousStatus: existing.status.value,
+              status: status.value,
+              terminationDate: effects.termination_date,
+              terminationReason: effects.termination_reason,
+              payrollFrozen: effects.payroll_frozen,
+              finalSettlementRequired: effects.final_settlement_required,
+              accessSync
+            }
+          }
+        })
+
+        return updated
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }
+    )
 
     revalidateContractPaths(contract.id)
 

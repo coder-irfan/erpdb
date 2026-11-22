@@ -1331,6 +1331,11 @@
       "template": "منل شوي شرایط / قالب",
       "position": "دنده",
       "baseSalary": "منل شوی معاش",
+      "compensationType": "د معاش جوړښت",
+      "projectPayType": "د پروژې معاش",
+      "projectAmount": "د هرې پروژې اندازه",
+      "projectPercentage": "د پروژې سلنه",
+      "earningTrigger": "د مستحق کېدو وخت",
       "currency": "اسعار",
       "startDate": "د پیل نېټه",
       "endDate": "د پای نېټه",
@@ -1349,6 +1354,23 @@
       "legalClauses": "اضافي مادې (اختیاري)",
       "terminationDate": "د فسخ نېټه",
       "terminationReason": "د فسخ دلیل"
+    },
+    "compensation": {
+      "title": "معاش او امتیازات",
+      "description": "د دې قرارداد میاشتنۍ او پروژوي ورکړه وټاکئ.",
+      "types": {
+        "FIXED": "ثابت میاشتنی معاش",
+        "PROJECT_ONLY": "یوازې د پروژې معاش",
+        "FIXED_PLUS_PROJECT": "معاش + د پروژې ورکړه"
+      },
+      "projectPayTypes": {
+        "FIXED": "ثابت مبلغ",
+        "PERCENTAGE": "سلنه"
+      },
+      "triggers": {
+        "PROJECT_APPROVED": "پروژه تایید شي",
+        "PAYMENT_COLLECTED": "د پېرودونکي پیسې ترلاسه شي"
+      }
     },
     "filters": {
       "search": "د قراردادونو لټون",
@@ -1511,6 +1533,12 @@
       "valueTooLong": "دا ارزښت ډېر اوږد دی.",
       "salaryInvalid": "سم معاش ولیکئ.",
       "salaryPositive": "معاش باید له صفر څخه زیات وي.",
+      "amountInvalid": "سم مبلغ ولیکئ.",
+      "amountNegative": "مبلغ منفي نه شي کېدای.",
+      "exchangeRatePositive": "د تبادلې نرخ باید له صفر څخه زیات وي.",
+      "baseSalaryRequired": "میاشتنی معاش ولیکئ.",
+      "projectPayRequired": "د پروژې د معاش ډول او اندازه ولیکئ.",
+      "percentageRange": "سلنه باید د ۰ او ۱۰۰ ترمنځ وي.",
       "dateInvalid": "سمه نېټه ولیکئ.",
       "endDateBeforeStart": "د پای نېټه د پیل له نېټې مخکې نه شي کېدای.",
       "contractOverlap": "دا کارکوونکی د دې مودې لپاره مخکې له مخکې مسوده یا فعال قرارداد لري.",
@@ -1548,6 +1576,8 @@
       "tazkiraNo": "د تذکرې شمېره",
       "position": "دنده",
       "salary": "معاش",
+      "projectPay": "د پروژې معاش",
+      "perProject": "د هرې پروژې لپاره",
       "currency": "اسعار",
       "joinDate": "د کار پیل نېټه",
       "contractPeriod": "د قرارداد موده",
@@ -4107,6 +4137,8 @@
       "description": "د پېرودونکي هوکړه، موده، ارزښت او مسئول اداره کړئ.",
       "moduleDescription": "د قرارداد جزئیات او د کار شرایط د ټاکل شوې برخې له مخې تنظیمېږي.",
       "generalSection": "د قرارداد معلومات",
+      "compensationSection": "معاش او امتیازات",
+      "compensationDescription": "د دې قرارداد میاشتنۍ او پروژوي ورکړه وټاکئ.",
       "probationTermsSection": "ازمایښتي دوره او شرایط",
       "agreementSection": "د تړون جزیات",
       "termsSection": "شرایط او خواوې",
@@ -4130,6 +4162,11 @@
       "template": "منل شوي شرایط / قالب",
       "positionTitle": "د دندې عنوان",
       "baseSalary": "اساسي معاش",
+      "compensationType": "د معاش جوړښت",
+      "projectPayType": "د پروژې معاش",
+      "projectAmount": "د هرې پروژې اندازه",
+      "projectPercentage": "د پروژې سلنه",
+      "earningTrigger": "د مستحق کېدو وخت",
       "probationDays": "د آزمایښتي مودې ورځې",
       "noticePeriodDays": "د مخکینۍ خبرتیا ورځې",
       "annualLeaveDays": "د معاش لرونکې کلنۍ رخصتۍ ورځې",
@@ -4162,6 +4199,22 @@
       "terminationReason": "د فسخ دلیل",
       "terminationEffectiveDate": "د فسخ اغېزمنه نېټه",
       "autoRenewTooltip": "?? ??? ?? ????? ???? ? ????? ??????? ?????? ????? ???? ??????? ?? ??????? ??? ?? ????? ?? ?? ??????."
+    },
+    "compensation": {
+      "types": {
+        "FIXED": "ثابت میاشتنی معاش",
+        "PROJECT_ONLY": "یوازې د پروژې معاش",
+        "FIXED_PLUS_PROJECT": "معاش + د پروژې ورکړه"
+      },
+      "projectPayTypes": {
+        "NONE": "د پروژې معاش وټاکئ",
+        "FIXED": "ثابت مبلغ",
+        "PERCENTAGE": "سلنه"
+      },
+      "triggers": {
+        "PROJECT_APPROVED": "پروژه تایید شي",
+        "PAYMENT_COLLECTED": "د پېرودونکي پیسې ترلاسه شي"
+      }
     },
     "placeholders": {
       "client": "پېرودونکی ولټوئ او وټاکئ",

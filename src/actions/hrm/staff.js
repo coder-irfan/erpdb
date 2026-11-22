@@ -60,6 +60,19 @@ const staffDependencyCountSelect = {
 
 const canDeleteStaff = staff => Object.values(staff._count || {}).every(count => Number(count) === 0)
 
+const getCurrentCompensation = staff => {
+  const today = toUtcDateOnly(new Date())
+
+  return (
+    staff.contracts?.find(
+      contract =>
+        contract.status?.value === 'ACTIVE' &&
+        contract.start_date <= today &&
+        (!contract.end_date || contract.end_date >= today)
+    ) || null
+  )
+}
+
 const normalizeLocale = locale => (i18n.locales.includes(locale) ? locale : i18n.defaultLocale)
 const nullableText = value => value || null
 const normalizeId = value => (typeof value === 'string' ? value.trim() : '')
@@ -86,76 +99,96 @@ const getPaidLeaveDaysUsed = (leaves = [], contract) => {
   )
 }
 
-const normalizeStaff = staff => ({
-  id: staff.id,
-  first_name: staff.first_name,
-  last_name: staff.last_name,
-  full_name: `${staff.first_name} ${staff.last_name}`.trim(),
-  father_name: staff.father_name,
-  phone: staff.phone,
-  email: staff.email,
-  profile_image: staff.profile_image,
-  address: staff.address,
-  educations: staff.educations,
-  tazkira_no: staff.tazkira_no,
-  position: staff.position,
-  salary: staff.salary?.toFixed(2) ?? '0.00',
-  salary_currency: staff.salary_currency,
-  salary_exchange_rate: staff.salary_exchange_rate.toFixed(4),
-  amount_base: staff.amount_base.toFixed(2),
-  guarantor_name: staff.guarantor_name,
-  guarantor_phone: staff.guarantor_phone,
-  guarantor_license: staff.guarantor_license,
-  join_date: staff.join_date.toISOString(),
-  termination_date: staff.termination_date?.toISOString() ?? null,
-  user_id: staff.user_id,
-  status: staff.status,
-  created_at: staff.created_at.toISOString(),
-  updated_at: staff.updated_at.toISOString(),
-  can_delete: canDeleteStaff(staff),
-  user: staff.user
-    ? {
-        id: staff.user.id,
-        name: staff.user.name,
-        email: staff.user.email,
-        image: staff.user.image,
-        account_status: staff.user.account_status
-      }
-    : null,
-  contracts:
-    staff.contracts?.map(contract => ({
-      id: contract.id,
-      contract_number: contract.contract_number,
-      position: staff.position,
-      salary: staff.salary.toFixed(2),
-      salary_currency: staff.salary_currency,
-      salary_exchange_rate: staff.salary_exchange_rate.toFixed(4),
-      amount_base: staff.amount_base.toFixed(2),
-      start_date: contract.start_date.toISOString(),
-      end_date: contract.end_date?.toISOString() ?? null,
-      annual_leave_days: contract.annual_leave_days,
-      paid_leave_days_used: getPaidLeaveDaysUsed(staff.leaves, contract),
-      document_url: contract.document_url,
-      content_html: contract.content_html,
-      contract_type: contract.contract_type
-        ? { id: contract.contract_type.id, label: contract.contract_type.label, value: contract.contract_type.value }
-        : null,
-      status: contract.status
-        ? { id: contract.status.id, label: contract.status.label, value: contract.status.value }
-        : null
-    })) ?? [],
-  documents:
-    staff.documents?.map(document => ({
-      id: document.id,
-      name: document.name,
-      original_name: document.original_name,
-      url: document.url,
-      mime_type: document.mime_type,
-      file_size: document.file_size,
-      created_at: document.created_at.toISOString(),
-      updated_at: document.updated_at.toISOString()
-    })) ?? []
-})
+const normalizeStaff = staff => {
+  const currentCompensation = getCurrentCompensation(staff)
+
+  return {
+    id: staff.id,
+    first_name: staff.first_name,
+    last_name: staff.last_name,
+    full_name: `${staff.first_name} ${staff.last_name}`.trim(),
+    father_name: staff.father_name,
+    phone: staff.phone,
+    email: staff.email,
+    profile_image: staff.profile_image,
+    address: staff.address,
+    educations: staff.educations,
+    tazkira_no: staff.tazkira_no,
+    position: staff.position,
+    salary: (currentCompensation?.base_salary ?? staff.salary)?.toFixed(2) ?? '0.00',
+    salary_currency: currentCompensation?.salary_currency ?? staff.salary_currency,
+    salary_exchange_rate: (currentCompensation?.salary_exchange_rate ?? staff.salary_exchange_rate).toFixed(4),
+    amount_base: currentCompensation
+      ? convertToBaseCurrency(
+          Number(currentCompensation.base_salary),
+          currentCompensation.salary_currency,
+          Number(currentCompensation.salary_exchange_rate),
+          SYSTEM_BASE_CURRENCY
+        ).toFixed(2)
+      : staff.amount_base.toFixed(2),
+    compensation_type: currentCompensation?.compensation_type ?? null,
+    project_pay_type: currentCompensation?.project_pay_type ?? 'NONE',
+    project_pay_value: currentCompensation?.project_pay_value?.toFixed(2) ?? '0.00',
+    project_pay_trigger: currentCompensation?.project_pay_trigger ?? null,
+    guarantor_name: staff.guarantor_name,
+    guarantor_phone: staff.guarantor_phone,
+    guarantor_license: staff.guarantor_license,
+    join_date: staff.join_date.toISOString(),
+    termination_date: staff.termination_date?.toISOString() ?? null,
+    user_id: staff.user_id,
+    status: staff.status,
+    created_at: staff.created_at.toISOString(),
+    updated_at: staff.updated_at.toISOString(),
+    can_delete: canDeleteStaff(staff),
+    user: staff.user
+      ? {
+          id: staff.user.id,
+          name: staff.user.name,
+          email: staff.user.email,
+          image: staff.user.image,
+          account_status: staff.user.account_status
+        }
+      : null,
+    contracts:
+      staff.contracts?.map(contract => ({
+        id: contract.id,
+        contract_number: contract.contract_number,
+        position: staff.position,
+        salary: contract.base_salary.toFixed(2),
+        salary_currency: contract.salary_currency,
+        salary_exchange_rate: contract.salary_exchange_rate.toFixed(4),
+        amount_base: convertToBaseCurrency(
+          Number(contract.base_salary),
+          contract.salary_currency,
+          Number(contract.salary_exchange_rate),
+          SYSTEM_BASE_CURRENCY
+        ).toFixed(2),
+        start_date: contract.start_date.toISOString(),
+        end_date: contract.end_date?.toISOString() ?? null,
+        annual_leave_days: contract.annual_leave_days,
+        paid_leave_days_used: getPaidLeaveDaysUsed(staff.leaves, contract),
+        document_url: contract.document_url,
+        content_html: contract.content_html,
+        contract_type: contract.contract_type
+          ? { id: contract.contract_type.id, label: contract.contract_type.label, value: contract.contract_type.value }
+          : null,
+        status: contract.status
+          ? { id: contract.status.id, label: contract.status.label, value: contract.status.value }
+          : null
+      })) ?? [],
+    documents:
+      staff.documents?.map(document => ({
+        id: document.id,
+        name: document.name,
+        original_name: document.original_name,
+        url: document.url,
+        mime_type: document.mime_type,
+        file_size: document.file_size,
+        created_at: document.created_at.toISOString(),
+        updated_at: document.updated_at.toISOString()
+      })) ?? []
+  }
+}
 
 const staffListSelect = {
   id: true,
@@ -184,6 +217,33 @@ const staffListSelect = {
   updated_at: true,
   user: {
     select: { id: true, name: true, email: true, image: true, account_status: true }
+  },
+  contracts: {
+    where: {
+      status: { is: { value: 'ACTIVE' } },
+      start_date: { lte: toUtcDateOnly(new Date()) },
+      OR: [{ end_date: null }, { end_date: { gte: toUtcDateOnly(new Date()) } }]
+    },
+    select: {
+      id: true,
+      contract_number: true,
+      start_date: true,
+      end_date: true,
+      annual_leave_days: true,
+      base_salary: true,
+      salary_currency: true,
+      salary_exchange_rate: true,
+      compensation_type: true,
+      project_pay_type: true,
+      project_pay_value: true,
+      project_pay_trigger: true,
+      document_url: true,
+      content_html: true,
+      contract_type: { select: { id: true, label: true, value: true } },
+      status: { select: { id: true, label: true, value: true } }
+    },
+    orderBy: { start_date: 'desc' },
+    take: 1
   },
   _count: { select: staffDependencyCountSelect }
 }
@@ -216,16 +276,13 @@ const validateStaff = (payload, translations) =>
     educations: payload?.educations ?? '',
     tazkira_no: payload?.tazkira_no ?? '',
     position: payload?.position,
-    salary: payload?.salary,
-    salary_currency: payload?.salary_currency,
     guarantor_name: payload?.guarantor_name ?? '',
     guarantor_phone: payload?.guarantor_phone ?? '',
     guarantor_license: payload?.guarantor_license ?? '',
-    join_date: payload?.join_date,
-    status: payload?.status || 'ACTIVE'
+    join_date: payload?.join_date
   })
 
-const toStaffData = (values, exchangeRate, baseCurrency) => ({
+const toStaffData = values => ({
   first_name: values.first_name,
   last_name: values.last_name,
   father_name: nullableText(values.father_name),
@@ -236,17 +293,10 @@ const toStaffData = (values, exchangeRate, baseCurrency) => ({
   educations: nullableText(values.educations),
   tazkira_no: nullableText(values.tazkira_no),
   position: values.position,
-  salary: new Prisma.Decimal(values.salary || 0),
-  salary_currency: values.salary_currency,
-  salary_exchange_rate: new Prisma.Decimal(exchangeRate),
-  amount_base: new Prisma.Decimal(
-    convertToBaseCurrency(values.salary || 0, values.salary_currency, exchangeRate, baseCurrency)
-  ),
   guarantor_name: nullableText(values.guarantor_name),
   guarantor_phone: nullableText(values.guarantor_phone),
   guarantor_license: nullableText(values.guarantor_license),
-  join_date: toUtcDateOnly(values.join_date),
-  status: values.status
+  join_date: toUtcDateOnly(values.join_date)
 })
 
 const revalidateStaffPage = () => revalidatePath('/[lang]/hrm/staff', 'page')
@@ -487,28 +537,20 @@ export const createStaff = async payload => {
     }
 
     const createdStaff = await prisma.$transaction(async transaction => {
-      const isOffboarding = OFFBOARDING_STATUSES.has(validation.output.status)
-      const effectiveDate = toUtcDateOnly(new Date())
-
       const staff = await transaction.hrmstaff.create({
         data: {
-          ...toStaffData(validation.output, setup.usd_afn_exchange_rate, SYSTEM_BASE_CURRENCY),
-          termination_date: isOffboarding ? effectiveDate : null
+          ...toStaffData(validation.output),
+          salary: new Prisma.Decimal(0),
+          salary_currency: SYSTEM_BASE_CURRENCY,
+          salary_exchange_rate: new Prisma.Decimal(setup.usd_afn_exchange_rate || 65),
+          amount_base: new Prisma.Decimal(0),
+          status: 'ACTIVE',
+          termination_date: null
         },
         select: staffListSelect
       })
 
-      const offboarding = isOffboarding
-        ? await applyStaffOffboarding(transaction, {
-            staffId: staff.id,
-            userIds: [staff.user_id],
-            effectiveDate
-          })
-        : null
-
-      const reactivation = isOffboarding
-        ? null
-        : await restoreStaffAccess(transaction, { staffId: staff.id, userId: staff.user_id })
+      const reactivation = await restoreStaffAccess(transaction, { staffId: staff.id, userId: staff.user_id })
 
       await transaction.auditlog.create({
         data: {
@@ -520,7 +562,6 @@ export const createStaff = async payload => {
             staffName: `${staff.first_name} ${staff.last_name}`.trim(),
             email: staff.email,
             status: staff.status,
-            offboarding,
             reactivation
           }
         }
@@ -561,71 +602,34 @@ export const updateStaff = async (id, payload = {}) => {
   }
 
   try {
-    const [currentStaff, duplicateEmail, setup] = await Promise.all([
+    const [currentStaff, duplicateEmail] = await Promise.all([
       prisma.hrmstaff.findUnique({
         where: { id: staffId },
-        select: { id: true, salary_exchange_rate: true, user_id: true, status: true, termination_date: true }
+        select: { id: true, status: true }
       }),
       validation.output.email
         ? prisma.hrmstaff.findFirst({
             where: { email: validation.output.email, NOT: { id: staffId } },
             select: { id: true }
           })
-        : Promise.resolve(null),
-      getCompanySetupRecord()
+        : Promise.resolve(null)
     ])
 
     if (!currentStaff) {
       return { success: false, code: 'STAFF_NOT_FOUND', error: context.translations.messages.notFound }
     }
 
-    const statusAuthorized = await authorizeStatusChange({
-      session: context.session,
-      currentStatus: currentStaff.status,
-      requestedStatus: validation.output.status,
-      permission: STAFF_STATUS_PERMISSIONS[0],
-      action: 'HRM_STAFF_STATUS_CHANGE_DENIED',
-      module: 'HRM',
-      details: { staffId }
-    })
-
-    if (!statusAuthorized) {
-      return { success: false, status: 403, code: 'FORBIDDEN', error: context.translations.messages.forbidden }
-    }
-
     if (duplicateEmail) {
       return { success: false, code: 'EMAIL_EXISTS', error: context.translations.messages.emailExists }
     }
 
-    const effectiveDate =
-      OFFBOARDING_STATUSES.has(currentStaff.status) && currentStaff.termination_date
-        ? currentStaff.termination_date
-        : toUtcDateOnly(new Date())
-
     const updatedStaff = await prisma.$transaction(
       async transaction => {
-        const isOffboarding = OFFBOARDING_STATUSES.has(validation.output.status)
-
         const staff = await transaction.hrmstaff.update({
           where: { id: staffId },
-          data: {
-            ...toStaffData(validation.output, setup.usd_afn_exchange_rate, SYSTEM_BASE_CURRENCY),
-            termination_date: isOffboarding ? effectiveDate : null
-          },
+          data: toStaffData(validation.output),
           select: staffListSelect
         })
-
-        const offboarding = isOffboarding
-          ? await applyStaffOffboarding(transaction, {
-              staffId,
-              userIds: [currentStaff.user_id, staff.user_id],
-              effectiveDate
-            })
-          : null
-
-        const reactivation = isOffboarding
-          ? null
-          : await restoreStaffAccess(transaction, { staffId, userId: staff.user_id })
 
         await transaction.auditlog.create({
           data: {
@@ -636,9 +640,7 @@ export const updateStaff = async (id, payload = {}) => {
               staffId: staff.id,
               staffName: `${staff.first_name} ${staff.last_name}`.trim(),
               previousStatus: currentStaff.status,
-              status: staff.status,
-              offboarding,
-              reactivation
+              status: staff.status
             }
           }
         })
@@ -913,6 +915,13 @@ export const getStaffById = async (id, payload = {}) => {
             start_date: true,
             end_date: true,
             annual_leave_days: true,
+            base_salary: true,
+            salary_currency: true,
+            salary_exchange_rate: true,
+            compensation_type: true,
+            project_pay_type: true,
+            project_pay_value: true,
+            project_pay_trigger: true,
             document_url: true,
             content_html: true,
             contract_type: { select: { id: true, label: true, value: true } },
@@ -955,6 +964,10 @@ export const getStaffById = async (id, payload = {}) => {
       normalizedStaff.salary_currency = null
       normalizedStaff.salary_exchange_rate = null
       normalizedStaff.amount_base = null
+      normalizedStaff.compensation_type = null
+      normalizedStaff.project_pay_type = null
+      normalizedStaff.project_pay_value = null
+      normalizedStaff.project_pay_trigger = null
     }
 
     return { success: true, data: normalizedStaff }

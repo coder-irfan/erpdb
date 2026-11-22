@@ -18,16 +18,15 @@ import { createStaffContract, updateStaffContract } from '@/actions/hrm/contract
 import DateDurationHelper from '@/components/contracts/DateDurationHelper'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
 import FormModal from '@/components/dialogs/FormModal'
-import FormSectionCards from '@/components/forms/FormSectionCards'
+import FormSectionCards, { FormSectionTitle } from '@/components/forms/FormSectionCards'
 import NativeDateTimeInput from '@/components/inputs/NativeDateTimeInput'
 import SearchableSelect from '@/components/ui/SearchableSelect'
 import { createStaffContractSchema } from '@/schemas/hrm/contracts'
-import { formatCurrency } from '@/utils/formatCurrency'
 import { formatStatusLabel } from '@/utils/formatStatusLabel'
 
 const toInputDate = value => (value ? new Date(value).toISOString().slice(0, 10) : '')
 
-const getDefaultValues = (contract, statuses) => ({
+const getDefaultValues = (contract, statuses, setup = {}) => ({
   staff_id: contract?.staff_id || '',
   contract_type_id: contract?.contract_type_id || '',
   template_id: contract?.contract_type?.category === 'CONTRACT_POLICY' ? contract.contract_type_id : '',
@@ -38,6 +37,13 @@ const getDefaultValues = (contract, statuses) => ({
   probation_days: String(contract?.probation_days ?? 90),
   notice_period_days: String(contract?.notice_period_days ?? 30),
   annual_leave_days: String(contract?.annual_leave_days ?? 25),
+  compensation_type: contract?.compensation_type || 'FIXED',
+  base_salary: contract?.base_salary || '',
+  salary_currency: contract?.salary_currency || setup.currency_code || 'AFN',
+  salary_exchange_rate: contract?.salary_exchange_rate || String(setup.usd_afn_exchange_rate || 65),
+  project_pay_type: contract?.project_pay_type || 'NONE',
+  project_pay_value: contract?.project_pay_value || '0',
+  project_pay_trigger: contract?.project_pay_trigger || 'PROJECT_APPROVED',
   document_url: contract?.document_url || '',
   status_id: contract?.status_id || statuses.find(status => status.value === 'DRAFT')?.id || statuses[0]?.id || ''
 })
@@ -82,13 +88,16 @@ const StaffContractDrawer = ({ open, contract, options, locale, dictionary, onCl
     formState: { errors, isSubmitting }
   } = useForm({
     resolver: valibotResolver(createStaffContractSchema(dictionary.validation)),
-    defaultValues: getDefaultValues(contract, statusOptions)
+    defaultValues: getDefaultValues(contract, statusOptions, options.setup)
   })
 
   const staffId = useWatch({ control, name: 'staff_id' })
   const startDate = useWatch({ control, name: 'start_date' })
   const endDate = useWatch({ control, name: 'end_date' })
   const durationId = useWatch({ control, name: 'contract_duration' })
+  const compensationType = useWatch({ control, name: 'compensation_type' })
+  const projectPayType = useWatch({ control, name: 'project_pay_type' })
+  const salaryCurrency = useWatch({ control, name: 'salary_currency' })
   const configuredDurations = options.options?.CONTRACT_DURATION
   const durationOptions = useMemo(() => configuredDurations || [], [configuredDurations])
   const selectedStaff = staffOptions.find(staff => staff.id === staffId) || null
@@ -96,7 +105,7 @@ const StaffContractDrawer = ({ open, contract, options, locale, dictionary, onCl
   useEffect(() => {
     if (!open) return
 
-    const resetValues = getDefaultValues(contract, statusOptions)
+    const resetValues = getDefaultValues(contract, statusOptions, options.setup)
 
     reset(resetValues)
   }, [contract, open, options, reset, statusOptions])
@@ -136,9 +145,8 @@ const StaffContractDrawer = ({ open, contract, options, locale, dictionary, onCl
       </div>
       <Divider />
       <form className='form-surface-scroll flex flex-1 flex-col gap-5 p-5 ' onSubmit={handleSubmit(submitForm)}>
-        <FormSectionCards
-          labels={[dictionary.tabs?.general || 'Contract assignment', dictionary.tabs?.terms || 'Employment terms']}
-        >
+        <FormSectionCards labels={[dictionary.tabs?.general || 'Contract assignment']}>
+          <FormSectionTitle>{dictionary.sections.contractInformation}</FormSectionTitle>
           {contract && (
             <CustomTextField
               fullWidth
@@ -186,16 +194,9 @@ const StaffContractDrawer = ({ open, contract, options, locale, dictionary, onCl
           {selectedStaff && (
             <div className='rounded border border-primary/20 bg-primaryLighter p-4'>
               <Typography variant='caption' color='text.secondary'>
-                {dictionary.fields.position} · {dictionary.fields.baseSalary}
+                {dictionary.fields.position}
               </Typography>
-              <Typography className='font-medium'>
-                {selectedStaff.position || '—'} ·{' '}
-                {formatCurrency(
-                  selectedStaff.salary,
-                  locale,
-                  selectedStaff.salary_currency || options.setup.currency_code || 'AFN'
-                )}
-              </Typography>
+              <Typography className='font-medium'>{selectedStaff.position || '—'}</Typography>
             </div>
           )}
           <div className='grid grid-cols-1 md:grid-cols-3 gap-5'>
@@ -253,6 +254,155 @@ const StaffContractDrawer = ({ open, contract, options, locale, dictionary, onCl
               </CustomTextField>
             )}
           />
+
+          <FormSectionTitle>{dictionary.compensation.title}</FormSectionTitle>
+          <Typography className='form-field-full' variant='body2' color='text.secondary'>
+            {dictionary.compensation.description}
+          </Typography>
+          <div className='form-field-full grid grid-cols-12 gap-5'>
+            <Controller
+              name='compensation_type'
+              control={control}
+              render={({ field }) => (
+                <CustomTextField
+                  {...field}
+                  select
+                  required
+                  className='col-span-12 md:col-span-4'
+                  label={dictionary.fields.compensationType}
+                  error={Boolean(errors.compensation_type)}
+                  helperText={errors.compensation_type?.message}
+                  onChange={event => {
+                    field.onChange(event)
+                    const nextType = event.target.value
+
+                    if (nextType === 'FIXED') {
+                      setValue('project_pay_type', 'NONE', { shouldDirty: true })
+                      setValue('project_pay_value', '0', { shouldDirty: true })
+                    } else if (projectPayType === 'NONE') {
+                      setValue('project_pay_type', 'FIXED', { shouldDirty: true, shouldValidate: true })
+                    }
+
+                    if (nextType === 'PROJECT_ONLY') setValue('base_salary', '0', { shouldDirty: true })
+                  }}
+                >
+                  {['FIXED', 'PROJECT_ONLY', 'FIXED_PLUS_PROJECT'].map(type => (
+                    <MenuItem key={type} value={type}>
+                      {dictionary.compensation.types[type]}
+                    </MenuItem>
+                  ))}
+                </CustomTextField>
+              )}
+            />
+            {compensationType !== 'PROJECT_ONLY' && (
+              <CustomTextField
+                required
+                type='number'
+                className='col-span-12 md:col-span-4'
+                label={dictionary.fields.baseSalary}
+                slotProps={{ htmlInput: { min: 0.01, step: 0.01 } }}
+                error={Boolean(errors.base_salary)}
+                helperText={errors.base_salary?.message}
+                {...register('base_salary')}
+              />
+            )}
+            <Controller
+              name='salary_currency'
+              control={control}
+              render={({ field }) => (
+                <CustomTextField
+                  {...field}
+                  select
+                  required
+                  className='col-span-12 md:col-span-2'
+                  label={dictionary.fields.currency}
+                  onChange={event => {
+                    field.onChange(event)
+                    setValue(
+                      'salary_exchange_rate',
+                      event.target.value === 'AFN' ? '1' : String(options.setup.usd_afn_exchange_rate || 65),
+                      { shouldDirty: true, shouldValidate: true }
+                    )
+                  }}
+                >
+                  <MenuItem value='AFN'>AFN</MenuItem>
+                  <MenuItem value='USD'>USD</MenuItem>
+                </CustomTextField>
+              )}
+            />
+            <CustomTextField
+              required
+              type='number'
+              className='col-span-12 md:col-span-2'
+              disabled={salaryCurrency === 'AFN'}
+              label={dictionary.fields.exchangeRate}
+              slotProps={{ htmlInput: { min: 0.0001, step: 0.0001 } }}
+              error={Boolean(errors.salary_exchange_rate)}
+              helperText={errors.salary_exchange_rate?.message}
+              {...register('salary_exchange_rate')}
+            />
+          </div>
+
+          {compensationType !== 'FIXED' && (
+            <div className='form-field-full grid grid-cols-12 gap-5'>
+              <Controller
+                name='project_pay_type'
+                control={control}
+                render={({ field }) => (
+                  <CustomTextField
+                    {...field}
+                    select
+                    required
+                    className='col-span-12 md:col-span-4'
+                    label={dictionary.fields.projectPayType}
+                  >
+                    {['FIXED', 'PERCENTAGE'].map(type => (
+                      <MenuItem key={type} value={type}>
+                        {dictionary.compensation.projectPayTypes[type]}
+                      </MenuItem>
+                    ))}
+                  </CustomTextField>
+                )}
+              />
+              <CustomTextField
+                required
+                type='number'
+                className='col-span-12 md:col-span-4'
+                label={
+                  projectPayType === 'PERCENTAGE'
+                    ? dictionary.fields.projectPercentage
+                    : dictionary.fields.projectAmount
+                }
+                slotProps={{
+                  htmlInput: { min: 0.01, max: projectPayType === 'PERCENTAGE' ? 100 : undefined, step: 0.01 }
+                }}
+                error={Boolean(errors.project_pay_value)}
+                helperText={errors.project_pay_value?.message}
+                {...register('project_pay_value')}
+              />
+              <Controller
+                name='project_pay_trigger'
+                control={control}
+                render={({ field }) => (
+                  <CustomTextField
+                    {...field}
+                    select
+                    required
+                    className='col-span-12 md:col-span-4'
+                    label={dictionary.fields.earningTrigger}
+                  >
+                    {['PROJECT_APPROVED', 'PAYMENT_COLLECTED'].map(trigger => (
+                      <MenuItem key={trigger} value={trigger}>
+                        {dictionary.compensation.triggers[trigger]}
+                      </MenuItem>
+                    ))}
+                  </CustomTextField>
+                )}
+              />
+            </div>
+          )}
+
+          <FormSectionTitle>{dictionary.sections.probationAndTerms}</FormSectionTitle>
 
           <div className='form-field-full contract-form-field-pair'>
             <Controller

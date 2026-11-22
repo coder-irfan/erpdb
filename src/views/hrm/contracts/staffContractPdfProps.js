@@ -98,9 +98,9 @@ const splitContractContent = contentHtml => {
   }
 }
 
-const formatSalary = (staff, locale) => {
-  const currency = (staff?.salary_currency || 'AFN').toUpperCase()
-  const amount = Number(staff?.salary)
+const formatSalary = (contract, locale) => {
+  const currency = (contract?.salary_currency || 'AFN').toUpperCase()
+  const amount = Number(contract?.base_salary)
   const value = Number.isFinite(amount) ? amount : 0
 
   const formatted = new Intl.NumberFormat(DATE_LOCALES[locale] || DATE_LOCALES.en, {
@@ -152,8 +152,11 @@ export const buildStaffContractPdfProps = ({ contract, setup = {}, locale = 'en'
     showTitleLogo: false,
     metadataGrid: [
       { label: print.contractType || 'Contract Type', value: textValue(contract.contract_type?.label) },
-      { label: print.duration || 'Duration', value: formatDuration(contract.start_date, contract.end_date, locale, print) },
-      { label: print.agreedSalary || 'Agreed Salary', value: formatSalary(staff, locale) }
-    ],
+      {
+        label: print.duration || 'Duration',
+        value: formatDuration(contract.start_date, contract.end_date, locale, print)
+      },
+      { label: print.agreedSalary || 'Agreed Salary', value: formatSalary(contract, locale) }
+    ]
   }
 }

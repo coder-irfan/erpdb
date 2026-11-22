@@ -739,6 +739,10 @@ model hrmstaffcontract {
   base_salary               Decimal           @default(0.00) @db.Decimal(12, 2)
   salary_currency           String            @default("AFN")
   salary_exchange_rate      Decimal           @default(65.0000) @db.Decimal(12, 4)
+  compensation_type         String            @default("FIXED") @db.VarChar(40)
+  project_pay_type          String            @default("NONE") @db.VarChar(30)
+  project_pay_value         Decimal           @default(0.00) @db.Decimal(12, 2)
+  project_pay_trigger       String            @default("PROJECT_APPROVED") @db.VarChar(30)
   termination_date          DateTime?         @db.Date
   termination_reason        String?           @db.Text
   payroll_frozen            Boolean           @default(true)

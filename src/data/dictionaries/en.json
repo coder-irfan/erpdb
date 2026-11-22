@@ -1339,6 +1339,11 @@
       "template": "Agreed Terms / Template",
       "position": "Position",
       "baseSalary": "Agreed Salary",
+      "compensationType": "Pay Structure",
+      "projectPayType": "Project Pay",
+      "projectAmount": "Amount per Project",
+      "projectPercentage": "Project Percentage",
+      "earningTrigger": "Earned When",
       "currency": "Currency",
       "startDate": "Start Date",
       "endDate": "End Date",
@@ -1357,6 +1362,23 @@
       "legalClauses": "Additional Clauses (Optional)",
       "terminationDate": "Termination Date",
       "terminationReason": "Termination Reason"
+    },
+    "compensation": {
+      "title": "Compensation",
+      "description": "Set the agreed monthly and project-based pay for this contract.",
+      "types": {
+        "FIXED": "Fixed monthly salary",
+        "PROJECT_ONLY": "Project pay only",
+        "FIXED_PLUS_PROJECT": "Salary + project pay"
+      },
+      "projectPayTypes": {
+        "FIXED": "Fixed amount",
+        "PERCENTAGE": "Percentage"
+      },
+      "triggers": {
+        "PROJECT_APPROVED": "Project is approved",
+        "PAYMENT_COLLECTED": "Client payment is received"
+      }
     },
     "filters": {
       "search": "Search Contracts",
@@ -1519,6 +1541,12 @@
       "valueTooLong": "This value is too long.",
       "salaryInvalid": "Enter a valid salary.",
       "salaryPositive": "Salary must be greater than zero.",
+      "amountInvalid": "Enter a valid amount.",
+      "amountNegative": "Amount cannot be negative.",
+      "exchangeRatePositive": "Exchange rate must be greater than zero.",
+      "baseSalaryRequired": "Enter the monthly salary.",
+      "projectPayRequired": "Choose project pay and enter its value.",
+      "percentageRange": "Percentage must be between 0 and 100.",
       "dateInvalid": "Enter a valid date.",
       "endDateBeforeStart": "End date cannot be earlier than start date.",
       "contractOverlap": "This staff member already has a draft or active contract for this period.",
@@ -1552,6 +1580,8 @@
       "tazkiraNo": "Tazkira Number",
       "position": "Position",
       "salary": "Salary",
+      "projectPay": "Project Pay",
+      "perProject": "per project",
       "currency": "Currency",
       "joinDate": "Joining Date",
       "contractPeriod": "Contract Period",
@@ -4101,6 +4131,8 @@
       "description": "Maintain the client agreement, term, value, and owner.",
       "moduleDescription": "Contract details and employment terms are tailored to the selected module.",
       "generalSection": "Contract information",
+      "compensationSection": "Compensation",
+      "compensationDescription": "Set the agreed monthly and project-based pay for this contract.",
       "probationTermsSection": "Probation & terms",
       "agreementSection": "Agreement details",
       "termsSection": "Terms and parties",
@@ -4124,6 +4156,11 @@
       "template": "Agreed Terms / Template",
       "positionTitle": "Position Title",
       "baseSalary": "Base Salary",
+      "compensationType": "Pay Structure",
+      "projectPayType": "Project Pay",
+      "projectAmount": "Amount per Project",
+      "projectPercentage": "Project Percentage",
+      "earningTrigger": "Earned When",
       "probationDays": "Probation Period (Days)",
       "noticePeriodDays": "Notice Period (Days)",
       "annualLeaveDays": "Annual Paid Leave Days",
@@ -4156,6 +4193,22 @@
       "terminationReason": "Termination Reason",
       "terminationEffectiveDate": "Effective termination date",
       "autoRenewTooltip": "Sends a renewal-review reminder before expiry. It does not create or activate a replacement contract automatically."
+    },
+    "compensation": {
+      "types": {
+        "FIXED": "Fixed monthly salary",
+        "PROJECT_ONLY": "Project pay only",
+        "FIXED_PLUS_PROJECT": "Salary + project pay"
+      },
+      "projectPayTypes": {
+        "NONE": "Select project pay",
+        "FIXED": "Fixed amount",
+        "PERCENTAGE": "Percentage"
+      },
+      "triggers": {
+        "PROJECT_APPROVED": "Project is approved",
+        "PAYMENT_COLLECTED": "Client payment is received"
+      }
     },
     "placeholders": {
       "client": "Search and select a client",

@@ -1331,6 +1331,11 @@
       "template": "شرایط توافق‌شده / قالب",
       "position": "بست",
       "baseSalary": "معاش توافق‌شده",
+      "compensationType": "ساختار پرداخت",
+      "projectPayType": "پرداخت پروژه",
+      "projectAmount": "مبلغ هر پروژه",
+      "projectPercentage": "فیصدی پروژه",
+      "earningTrigger": "زمان استحقاق",
       "currency": "ارز",
       "startDate": "تاریخ شروع",
       "endDate": "تاریخ پایان",
@@ -1349,6 +1354,23 @@
       "legalClauses": "بندهای اضافی (اختیاری)",
       "terminationDate": "تاریخ فسخ",
       "terminationReason": "دلیل فسخ"
+    },
+    "compensation": {
+      "title": "جبران خدمات",
+      "description": "معاش ماهانه و پرداخت پروژه‌ای این قرارداد را تعیین کنید.",
+      "types": {
+        "FIXED": "معاش ثابت ماهانه",
+        "PROJECT_ONLY": "فقط پرداخت پروژه‌ای",
+        "FIXED_PLUS_PROJECT": "معاش + پرداخت پروژه‌ای"
+      },
+      "projectPayTypes": {
+        "FIXED": "مبلغ ثابت",
+        "PERCENTAGE": "فیصدی"
+      },
+      "triggers": {
+        "PROJECT_APPROVED": "پروژه تأیید شود",
+        "PAYMENT_COLLECTED": "پرداخت مشتری دریافت شود"
+      }
     },
     "filters": {
       "search": "جستجوی قراردادها",
@@ -1511,6 +1533,12 @@
       "valueTooLong": "این مقدار بیش از حد طولانی است.",
       "salaryInvalid": "معاش معتبر وارد کنید.",
       "salaryPositive": "معاش باید بیشتر از صفر باشد.",
+      "amountInvalid": "مبلغ معتبر وارد کنید.",
+      "amountNegative": "مبلغ نمی‌تواند منفی باشد.",
+      "exchangeRatePositive": "نرخ تبادله باید بیشتر از صفر باشد.",
+      "baseSalaryRequired": "معاش ماهانه را وارد کنید.",
+      "projectPayRequired": "نوع و مقدار پرداخت پروژه را وارد کنید.",
+      "percentageRange": "فیصدی باید بین ۰ و ۱۰۰ باشد.",
       "dateInvalid": "تاریخ معتبر وارد کنید.",
       "endDateBeforeStart": "تاریخ پایان نمی‌تواند پیش از تاریخ شروع باشد.",
       "contractOverlap": "این کارمند برای این دوره یک قرارداد پیش‌نویس یا فعال دارد.",
@@ -1548,6 +1576,8 @@
       "tazkiraNo": "شماره تذکره",
       "position": "بست",
       "salary": "معاش",
+      "projectPay": "پرداخت پروژه‌ای",
+      "perProject": "برای هر پروژه",
       "currency": "واحد پول",
       "joinDate": "تاریخ آغاز کار",
       "contractPeriod": "مدت قرارداد",
@@ -4107,6 +4137,8 @@
       "description": "توافق مشتری، مدت، ارزش و مسئول قرارداد را مدیریت کنید.",
       "moduleDescription": "جزئیات قرارداد و شرایط استخدام مطابق بخش انتخاب‌شده تنظیم می‌شود.",
       "generalSection": "اطلاعات قرارداد",
+      "compensationSection": "جبران خدمات",
+      "compensationDescription": "معاش ماهانه و پرداخت پروژه‌ای این قرارداد را تعیین کنید.",
       "probationTermsSection": "دوره آزمایشی و شرایط",
       "agreementSection": "جزئیات توافق‌نامه",
       "termsSection": "شرایط و طرف‌ها",
@@ -4130,6 +4162,11 @@
       "template": "شرایط توافق‌شده / قالب",
       "positionTitle": "عنوان وظیفه",
       "baseSalary": "معاش اساسی",
+      "compensationType": "ساختار پرداخت",
+      "projectPayType": "پرداخت پروژه",
+      "projectAmount": "مبلغ هر پروژه",
+      "projectPercentage": "فیصدی پروژه",
+      "earningTrigger": "زمان استحقاق",
       "probationDays": "دوره آزمایشی (روز)",
       "noticePeriodDays": "مدت اطلاع قبلی (روز)",
       "annualLeaveDays": "روزهای رخصتی سالانه با معاش",
@@ -4162,6 +4199,22 @@
       "terminationReason": "دلیل فسخ",
       "terminationEffectiveDate": "تاریخ مؤثر فسخ",
       "autoRenewTooltip": "??? ?? ????? ??????? ????? ????? ????? ??????? ??????? ??????? ?? ??????? ?????? ????? ?? ???? ???????."
+    },
+    "compensation": {
+      "types": {
+        "FIXED": "معاش ثابت ماهانه",
+        "PROJECT_ONLY": "فقط پرداخت پروژه‌ای",
+        "FIXED_PLUS_PROJECT": "معاش + پرداخت پروژه‌ای"
+      },
+      "projectPayTypes": {
+        "NONE": "نوع پرداخت را انتخاب کنید",
+        "FIXED": "مبلغ ثابت",
+        "PERCENTAGE": "فیصدی"
+      },
+      "triggers": {
+        "PROJECT_APPROVED": "پروژه تأیید شود",
+        "PAYMENT_COLLECTED": "پرداخت مشتری دریافت شود"
+      }
     },
     "placeholders": {
       "client": "مشتری را جستجو و انتخاب کنید",

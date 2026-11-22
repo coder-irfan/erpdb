@@ -22,7 +22,12 @@ import Typography from '@mui/material/Typography'
 import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
-import { deleteStaffContract, getStaffContractById, getStaffContracts, updateStaffContractStatus } from '@/actions/hrm/contracts'
+import {
+  deleteStaffContract,
+  getStaffContractById,
+  getStaffContracts,
+  updateStaffContractStatus
+} from '@/actions/hrm/contracts'
 import UserAvatar from '@/components/common/UserAvatar'
 import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
@@ -160,7 +165,14 @@ const StaffContractsView = ({
       status_id: renewalContract ? draftContractStatusId : activeContractStatusId,
       probation_days: sourceContract.probation_days,
       notice_period_days: sourceContract.notice_period_days,
-      annual_leave_days: sourceContract.annual_leave_days
+      annual_leave_days: sourceContract.annual_leave_days,
+      compensation_type: sourceContract.compensation_type,
+      base_salary: sourceContract.base_salary,
+      salary_currency: sourceContract.salary_currency,
+      salary_exchange_rate: sourceContract.salary_exchange_rate,
+      project_pay_type: sourceContract.project_pay_type,
+      project_pay_value: sourceContract.project_pay_value,
+      project_pay_trigger: sourceContract.project_pay_trigger
     }
   }, [activeContractStatusId, draftContractStatusId, rehireContract, renewalContract])
 
@@ -419,11 +431,13 @@ const StaffContractsView = ({
       ]}
       statusOptions={
         canWrite
-          ? formOptions.statuses.filter(status => canTransitionStaffContractStatus(contract.status.value, status.value)).map(status => ({
-              ...status,
-              skipConfirmation: status.value === 'TERMINATED',
-              label: dictionary.status[status.value] || status.label
-            }))
+          ? formOptions.statuses
+              .filter(status => canTransitionStaffContractStatus(contract.status.value, status.value))
+              .map(status => ({
+                ...status,
+                skipConfirmation: status.value === 'TERMINATED',
+                label: dictionary.status[status.value] || status.label
+              }))
           : []
       }
       currentStatus={contract.status_id}
@@ -443,10 +457,7 @@ const StaffContractsView = ({
 
   return (
     <div className='flex flex-col md:gap-4 gap-2'>
-      <StaffContractStatsCards
-        summary={summary}
-        dictionary={dictionary.stats}
-      />
+      <StaffContractStatsCards summary={summary} dictionary={dictionary.stats} />
       <Card className='border border-divider/70 shadow-sm'>
         <Tabs
           value={period}
@@ -561,15 +572,15 @@ const StaffContractsView = ({
             <div className='flex min-is-0 items-center gap-3'>
               <UserAvatar user={contract.staff} size={40} />
               <div className='min-is-0'>
-              <Typography className='font-semibold' color='primary.main'>
-                {contract.contract_number}
-              </Typography>
-              <Typography variant='body2' color='text.secondary'>
-                {contract.staff.full_name}
-              </Typography>
-              <Typography variant='caption' color='text.secondary'>
-                {formatTableCellValue(contract.staff?.position)}
-              </Typography>
+                <Typography className='font-semibold' color='primary.main'>
+                  {contract.contract_number}
+                </Typography>
+                <Typography variant='body2' color='text.secondary'>
+                  {contract.staff.full_name}
+                </Typography>
+                <Typography variant='caption' color='text.secondary'>
+                  {formatTableCellValue(contract.staff?.position)}
+                </Typography>
               </div>
             </div>
           )}
@@ -592,10 +603,9 @@ const StaffContractsView = ({
               label: dictionary.table.salary,
               render: contract => (
                 <DualCurrencyAmount
-                  amount={contract.staff?.salary}
-                  amountBase={contract.staff?.amount_base}
-                  currency={contract.staff?.salary_currency || currencyCode}
-                  exchangeRate={contract.staff?.salary_exchange_rate}
+                  amount={contract.base_salary}
+                  currency={contract.salary_currency || currencyCode}
+                  exchangeRate={contract.salary_exchange_rate}
                   locale={locale}
                   className='font-bold'
                 />
@@ -636,10 +646,10 @@ const StaffContractsView = ({
                   <TableEmptyStateRow
                     colSpan={7}
                     icon='tabler-file-certificate'
-                      title={tableEmptyState.title}
-                      description={tableEmptyState.description}
-                      actionLabel={canWrite && period === 'current' ? dictionary.actions.addFirst : undefined}
-                      onAction={canWrite && period === 'current' ? openCreate : undefined}
+                    title={tableEmptyState.title}
+                    description={tableEmptyState.description}
+                    actionLabel={canWrite && period === 'current' ? dictionary.actions.addFirst : undefined}
+                    onAction={canWrite && period === 'current' ? openCreate : undefined}
                   />
                 ) : (
                   contracts.map(contract => (
@@ -658,7 +668,9 @@ const StaffContractsView = ({
                         <div className='flex min-is-[190px] items-center gap-3'>
                           <UserAvatar user={contract.staff} size={40} />
                           <div className='min-is-0'>
-                            <Typography color='text.primary' className='truncate'>{contract.staff.full_name}</Typography>
+                            <Typography color='text.primary' className='truncate'>
+                              {contract.staff.full_name}
+                            </Typography>
                             <Typography variant='body2' color='text.secondary' className='truncate'>
                               {formatTableCellValue(contract.staff?.position)}
                             </Typography>
@@ -668,17 +680,14 @@ const StaffContractsView = ({
                       <td>{contract.contract_type.label}</td>
                       <td>
                         <DualCurrencyAmount
-                          amount={contract.staff?.salary}
-                          amountBase={contract.staff?.amount_base}
-                          currency={contract.staff?.salary_currency || currencyCode}
-                          exchangeRate={contract.staff?.salary_exchange_rate}
+                          amount={contract.base_salary}
+                          currency={contract.salary_currency || currencyCode}
+                          exchangeRate={contract.salary_exchange_rate}
                           locale={locale}
                           className='font-bold'
                         />
                       </td>
-                      <td className='whitespace-nowrap'>
-                        {renderContractPeriod(contract)}
-                      </td>
+                      <td className='whitespace-nowrap'>{renderContractPeriod(contract)}</td>
                       <td>
                         <Chip
                           size='small'
@@ -726,7 +735,9 @@ const StaffContractsView = ({
         }}
         contractContext='HRM'
         initialValues={newContractInitialValues}
-        drawerTitle={rehireContract ? dictionary.actions.rehire : renewalContract ? dictionary.actions.renewContract : null}
+        drawerTitle={
+          rehireContract ? dictionary.actions.rehire : renewalContract ? dictionary.actions.renewContract : null
+        }
         onClose={closeDrawer}
         onSaved={handleSaved}
       />

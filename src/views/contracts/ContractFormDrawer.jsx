@@ -28,9 +28,16 @@ import { CONTRACT_TYPE_DOMAINS } from '@/data/contractTypes'
 import { createContractSchema } from '@/schemas/contracts'
 import { createStaffContractSchema } from '@/schemas/hrm/contracts'
 import { toDateInputValue } from '@/utils/contractDuration'
-import { formatCurrency } from '@/utils/formatCurrency'
 
-const REQUIRED_FIELDS = new Set(['title', 'total_amount', 'currency', 'exchange_rate', 'start_date', 'end_date'])
+const REQUIRED_FIELDS = new Set([
+  'title',
+  'total_amount',
+  'currency',
+  'exchange_rate',
+  'start_date',
+  'end_date',
+  'base_salary'
+])
 
 const SEARCHABLE_SELECT_FIELDS = new Set([
   'account_manager_id',
@@ -69,6 +76,13 @@ const getEmptyValues = (formOptions, contractContext = 'CUSTOMER') => ({
   probation_days: 90,
   notice_period_days: 30,
   annual_leave_days: 25,
+  compensation_type: 'FIXED',
+  base_salary: '',
+  salary_currency: formOptions.baseCurrency || 'AFN',
+  salary_exchange_rate: formOptions.baseCurrency === 'AFN' ? '1' : String(formOptions.exchangeRate || '65'),
+  project_pay_type: 'NONE',
+  project_pay_value: '0',
+  project_pay_trigger: 'PROJECT_APPROVED',
   total_amount: '',
   currency: formOptions.baseCurrency || 'AFN',
   exchange_rate: String(formOptions.exchangeRate || '65'),
@@ -125,6 +139,11 @@ const ContractFormDrawer = ({
   const endDate = useWatch({ control, name: 'end_date' })
   const durationId = useWatch({ control, name: 'contract_duration' })
   const staffId = useWatch({ control, name: 'staff_id' })
+  const compensationType = useWatch({ control, name: 'compensation_type' })
+  const projectPayType = useWatch({ control, name: 'project_pay_type' })
+  const salaryCurrency = useWatch({ control, name: 'salary_currency' })
+  const compensationFieldSpan =
+    compensationType === 'PROJECT_ONLY' ? 'col-span-12 md:col-span-4' : 'col-span-12 md:col-span-3'
   const configuredDurations = formOptions.options.CONTRACT_DURATION
   const countries = useActiveCountries(open, formOptions.options.COUNTRY || [])
 
@@ -205,6 +224,13 @@ const ContractFormDrawer = ({
           probation_days: contract.probation_days || 90,
           notice_period_days: contract.notice_period_days || 30,
           annual_leave_days: contract.annual_leave_days ?? 25,
+          compensation_type: contract.compensation_type || 'FIXED',
+          base_salary: contract.base_salary || '',
+          salary_currency: contract.salary_currency || formOptions.baseCurrency || 'AFN',
+          salary_exchange_rate: String(contract.salary_exchange_rate || formOptions.exchangeRate || '65'),
+          project_pay_type: contract.project_pay_type || 'NONE',
+          project_pay_value: contract.project_pay_value || '0',
+          project_pay_trigger: contract.project_pay_trigger || 'PROJECT_APPROVED',
           termination_date: toDateInputValue(contract.termination_date),
           termination_reason: contract.termination_reason || ''
         }
@@ -305,7 +331,13 @@ const ContractFormDrawer = ({
             noOptionsText={dictionary.form.noActiveOptions}
             options={options}
             required={
-              ['contract_type_id', 'template_id'].includes(name) ||
+              [
+                'contract_type_id',
+                'template_id',
+                'compensation_type',
+                'project_pay_type',
+                'project_pay_trigger'
+              ].includes(name) ||
               (targetCategory === 'OTHERS' && ['country_id', 'account_manager_id'].includes(name))
             }
             value={field.value || ''}
@@ -320,7 +352,13 @@ const ContractFormDrawer = ({
             value={field.value || ''}
             label={label}
             required={
-              ['contract_type_id', 'template_id'].includes(name) ||
+              [
+                'contract_type_id',
+                'template_id',
+                'compensation_type',
+                'project_pay_type',
+                'project_pay_trigger'
+              ].includes(name) ||
               (targetCategory === 'OTHERS' && ['country_id', 'account_manager_id'].includes(name))
             }
             error={Boolean(errors[name])}
@@ -465,24 +503,12 @@ const ContractFormDrawer = ({
                 </Alert>
               )}
               {selectedStaff && (
-                <div className='col-span-12 w-full grid grid-cols-12 gap-3 rounded border border-primary/20 bg-primaryLighter p-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+                <div className='col-span-12 w-full rounded border border-primary/20 bg-primaryLighter p-4'>
                   <div>
                     <Typography variant='caption' color='text.secondary'>
                       {dictionary.fields.position || dictionary.fields.positionTitle}
                     </Typography>
                     <Typography className='font-medium'>{selectedStaff.position || '—'}</Typography>
-                  </div>
-                  <div>
-                    <Typography variant='caption' color='text.secondary'>
-                      {dictionary.fields.baseSalary}
-                    </Typography>
-                    <Typography className='font-medium'>
-                      {formatCurrency(
-                        selectedStaff.salary,
-                        locale,
-                        selectedStaff.salary_currency || formOptions.baseCurrency || 'AFN'
-                      )}
-                    </Typography>
                   </div>
                 </div>
               )}
@@ -509,6 +535,98 @@ const ContractFormDrawer = ({
                   slotProps: { inputLabel: { shrink: true } }
                 })}
               </div>
+            </div>,
+            <div key='hrm-compensation-fields' className='contents'>
+              <FormSectionTitle>{dictionary.form.compensationSection}</FormSectionTitle>
+              <div className='col-span-12 w-full grid grid-cols-12 gap-4'>
+                {selectField(
+                  'compensation_type',
+                  dictionary.fields.compensationType,
+                  ['FIXED', 'PROJECT_ONLY', 'FIXED_PLUS_PROJECT'].map(value => ({
+                    id: value,
+                    label: dictionary.compensation.types[value]
+                  })),
+                  { className: compensationFieldSpan, disabled: isLockedHrmContract }
+                )}
+                {compensationType !== 'PROJECT_ONLY' && (
+                  <div className={compensationFieldSpan}>
+                    {field('base_salary', dictionary.fields.baseSalary, {
+                      type: 'number',
+                      disabled: isLockedHrmContract || isSubmitting,
+                      inputProps: { min: 0.01, step: '0.01' }
+                    })}
+                  </div>
+                )}
+                <Controller
+                  name='salary_currency'
+                  control={control}
+                  render={({ field: controllerField }) => (
+                    <CustomTextField
+                      {...controllerField}
+                      select
+                      required
+                      className={compensationFieldSpan}
+                      label={dictionary.fields.currency}
+                      disabled={isLockedHrmContract || isSubmitting}
+                      onChange={event => {
+                        controllerField.onChange(event)
+                        setValue(
+                          'salary_exchange_rate',
+                          event.target.value === 'AFN' ? '1' : String(formOptions.exchangeRate || 65),
+                          { shouldDirty: true, shouldValidate: true }
+                        )
+                      }}
+                    >
+                      <MenuItem value='AFN'>AFN</MenuItem>
+                      <MenuItem value='USD'>USD</MenuItem>
+                    </CustomTextField>
+                  )}
+                />
+                <div className={compensationFieldSpan}>
+                  {field('salary_exchange_rate', dictionary.fields.exchangeRate, {
+                    type: 'number',
+                    disabled: isLockedHrmContract || isSubmitting || salaryCurrency === 'AFN',
+                    inputProps: { min: 0.0001, step: '0.0001' }
+                  })}
+                </div>
+              </div>
+              {compensationType !== 'FIXED' && (
+                <div className='col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
+                  {selectField(
+                    'project_pay_type',
+                    dictionary.fields.projectPayType,
+                    ['NONE', 'FIXED', 'PERCENTAGE'].map(value => ({
+                      id: value,
+                      label: dictionary.compensation.projectPayTypes[value]
+                    })),
+                    { disabled: isLockedHrmContract }
+                  )}
+                  {field(
+                    'project_pay_value',
+                    projectPayType === 'PERCENTAGE'
+                      ? dictionary.fields.projectPercentage
+                      : dictionary.fields.projectAmount,
+                    {
+                      type: 'number',
+                      disabled: isLockedHrmContract || isSubmitting,
+                      inputProps: {
+                        min: 0.01,
+                        max: projectPayType === 'PERCENTAGE' ? 100 : undefined,
+                        step: '0.01'
+                      }
+                    }
+                  )}
+                  {selectField(
+                    'project_pay_trigger',
+                    dictionary.fields.earningTrigger,
+                    ['PROJECT_APPROVED', 'PAYMENT_COLLECTED'].map(value => ({
+                      id: value,
+                      label: dictionary.compensation.triggers[value]
+                    })),
+                    { disabled: isLockedHrmContract }
+                  )}
+                </div>
+              )}
             </div>,
             <div key='hrm-probation-terms-fields' className='contents'>
               <FormSectionTitle>{dictionary.form.termsSection}</FormSectionTitle>
@@ -705,7 +823,11 @@ const ContractFormDrawer = ({
                           onChange={event => field.onChange(event.target.checked)}
                         />
                       }
-                      label={<Tooltip title={dictionary.fields.autoRenewTooltip}><span>{dictionary.fields.autoRenew}</span></Tooltip>}
+                      label={
+                        <Tooltip title={dictionary.fields.autoRenewTooltip}>
+                          <span>{dictionary.fields.autoRenew}</span>
+                        </Tooltip>
+                      }
                     />
                   )}
                 />
@@ -748,7 +870,11 @@ const ContractFormDrawer = ({
                               onChange={event => field.onChange(event.target.checked)}
                             />
                           }
-                          label={<Tooltip title={dictionary.fields.autoRenewTooltip}><span>{dictionary.fields.autoRenew}</span></Tooltip>}
+                          label={
+                            <Tooltip title={dictionary.fields.autoRenewTooltip}>
+                              <span>{dictionary.fields.autoRenew}</span>
+                            </Tooltip>
+                          }
                         />
                       )}
                     />

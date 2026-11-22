@@ -1,15 +1,11 @@
 import {
   date,
   email,
-  finite,
   isoDate,
   maxLength,
-  minValue,
   nonEmpty,
-  number,
   object,
   optional,
-  picklist,
   pipe,
   string,
   toLowerCase,
@@ -27,8 +23,6 @@ const defaultMessages = {
   emailInvalid: 'Enter a valid email address.',
   emailTooLong: 'Email must not exceed 191 characters.',
   valueTooLong: 'This value is too long.',
-  salaryInvalid: 'Enter a valid salary.',
-  salaryPositive: 'Salary must be greater than zero.',
   joinDateInvalid: 'Enter a valid joining date.',
   statusInvalid: 'Select a valid staff status.'
 }
@@ -38,25 +32,6 @@ const requiredText = (messages, maxLengthValue = 191) =>
 
 const optionalText = (messages, maxLengthValue = 500) =>
   optional(pipe(string(), trim(), maxLength(maxLengthValue, messages.valueTooLong)), '')
-
-const salaryValue = messages =>
-  optional(pipe(
-    union(
-      [
-        pipe(number(messages.salaryInvalid), finite(messages.salaryInvalid)),
-        pipe(
-          string(messages.salaryInvalid),
-          trim(),
-          nonEmpty(messages.salaryInvalid),
-          transform(value => Number(value)),
-          number(messages.salaryInvalid),
-          finite(messages.salaryInvalid)
-        )
-      ],
-      messages.salaryInvalid
-    ),
-    minValue(0.01, messages.salaryPositive)
-  ), 0)
 
 const optionalEmail = messages =>
   optional(
@@ -97,13 +72,10 @@ export const createStaffSchema = customMessages => {
     educations: optionalText(messages, 2000),
     tazkira_no: optionalText(messages, 100),
     position: requiredText(messages, 150),
-    salary: salaryValue(messages),
-    salary_currency: picklist(['AFN', 'USD'], messages.currencyInvalid || messages.required),
     guarantor_name: optionalText(messages, 100),
     guarantor_phone: optionalText(messages, 50),
     guarantor_license: optionalText(messages, 150),
-    join_date: joinDateValue(messages),
-    status: optional(picklist(STAFF_STATUSES, messages.statusInvalid), 'ACTIVE')
+    join_date: joinDateValue(messages)
   })
 }
 

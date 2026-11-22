@@ -11,6 +11,7 @@ import {
   number,
   object,
   optional,
+  picklist,
   pipe,
   string,
   transform,
@@ -22,8 +23,15 @@ const defaultMessages = {
   required: 'This field is required.',
   valueTooLong: 'This value is too long.',
   wholeNumberInvalid: 'Enter a whole number of days.',
-  dateInvalid: 'Enter a valid date.'
+  dateInvalid: 'Enter a valid date.',
+  amountInvalid: 'Enter a valid amount.',
+  amountNegative: 'Amount cannot be negative.',
+  exchangeRatePositive: 'Exchange rate must be greater than zero.'
 }
+
+export const COMPENSATION_TYPES = ['FIXED', 'PROJECT_ONLY', 'FIXED_PLUS_PROJECT']
+export const PROJECT_PAY_TYPES = ['NONE', 'FIXED', 'PERCENTAGE']
+export const PROJECT_PAY_TRIGGERS = ['PROJECT_APPROVED', 'PAYMENT_COLLECTED']
 
 const requiredText = (messages, length = 191) =>
   pipe(string(messages.required), trim(), nonEmpty(messages.required), maxLength(length, messages.valueTooLong))
@@ -64,6 +72,25 @@ const nonNegativeIntegerValue = messages =>
     minValue(0, messages.wholeNumberInvalid)
   )
 
+const nonNegativeMoneyValue = messages =>
+  pipe(
+    union([
+      pipe(number(messages.amountInvalid), finite(messages.amountInvalid)),
+      pipe(
+        string(messages.amountInvalid),
+        trim(),
+        nonEmpty(messages.amountInvalid),
+        transform(value => Number(value)),
+        number(messages.amountInvalid),
+        finite(messages.amountInvalid)
+      )
+    ]),
+    minValue(0, messages.amountNegative)
+  )
+
+const positiveRateValue = messages =>
+  pipe(nonNegativeMoneyValue(messages), minValue(0.0001, messages.exchangeRatePositive))
+
 export const createStaffContractSchema = customMessages => {
   const messages = { ...defaultMessages, ...customMessages }
 
@@ -82,6 +109,13 @@ export const createStaffContractSchema = customMessages => {
     probation_days: optional(nonNegativeIntegerValue(messages), 90),
     notice_period_days: optional(nonNegativeIntegerValue(messages), 30),
     annual_leave_days: optional(nonNegativeIntegerValue(messages), 25),
+    compensation_type: optional(picklist(COMPENSATION_TYPES, messages.required), 'FIXED'),
+    base_salary: nonNegativeMoneyValue(messages),
+    salary_currency: picklist(['AFN', 'USD'], messages.required),
+    salary_exchange_rate: positiveRateValue(messages),
+    project_pay_type: optional(picklist(PROJECT_PAY_TYPES, messages.required), 'NONE'),
+    project_pay_value: optional(nonNegativeMoneyValue(messages), 0),
+    project_pay_trigger: optional(picklist(PROJECT_PAY_TRIGGERS, messages.required), 'PROJECT_APPROVED'),
     termination_date: optionalDateValue(messages),
     termination_reason: optionalText(messages)
   })

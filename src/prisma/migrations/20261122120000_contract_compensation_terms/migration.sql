@@ -1,0 +1,5 @@
+ALTER TABLE `hrmstaffcontract`
+  ADD COLUMN `compensation_type` VARCHAR(40) NOT NULL DEFAULT 'FIXED',
+  ADD COLUMN `project_pay_type` VARCHAR(30) NOT NULL DEFAULT 'NONE',
+  ADD COLUMN `project_pay_value` DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+  ADD COLUMN `project_pay_trigger` VARCHAR(30) NOT NULL DEFAULT 'PROJECT_APPROVED';

@@ -271,15 +271,39 @@ const StaffListTable = ({
       }),
       columnHelper.accessor('salary', {
         header: dictionary.table.salary,
-        cell: info => (
-          <DualCurrencyAmount
-            amount={info.getValue()}
-            amountBase={info.row.original.amount_base}
-            currency={info.row.original.salary_currency || baseCurrency}
-            exchangeRate={info.row.original.salary_exchange_rate}
-            locale={locale}
-          />
-        )
+        cell: info => {
+          const staff = info.row.original
+
+          if (staff.compensation_type === 'PROJECT_ONLY') {
+            return (
+              <div>
+                {staff.project_pay_type === 'PERCENTAGE' ? (
+                  <Typography className='font-medium'>{staff.project_pay_value}%</Typography>
+                ) : (
+                  <DualCurrencyAmount
+                    amount={staff.project_pay_value}
+                    currency={staff.salary_currency || baseCurrency}
+                    exchangeRate={staff.salary_exchange_rate}
+                    locale={locale}
+                  />
+                )}
+                <Typography variant='caption' color='text.secondary'>
+                  {dictionary.fields.perProject}
+                </Typography>
+              </div>
+            )
+          }
+
+          return (
+            <DualCurrencyAmount
+              amount={info.getValue()}
+              amountBase={staff.amount_base}
+              currency={staff.salary_currency || baseCurrency}
+              exchangeRate={staff.salary_exchange_rate}
+              locale={locale}
+            />
+          )
+        }
       }),
       columnHelper.accessor('status', {
         header: dictionary.table.status,

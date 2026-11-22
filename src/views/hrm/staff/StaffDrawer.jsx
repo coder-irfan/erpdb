@@ -5,7 +5,6 @@ import { useEffect, useMemo, useState } from 'react'
 import Button from '@mui/material/Button'
 import Divider from '@mui/material/Divider'
 import IconButton from '@mui/material/IconButton'
-import MenuItem from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import { Controller, useForm } from 'react-hook-form'
@@ -20,7 +19,7 @@ import NativeDateTimeInput from '@/components/inputs/NativeDateTimeInput'
 import SearchableSelect from '@/components/ui/SearchableSelect'
 import { createStaff, updateStaff } from '@/actions/hrm/staff'
 import { getOptionsByCategory } from '@/actions/options'
-import { createStaffSchema, STAFF_STATUSES } from '@/schemas/hrm/staff'
+import { createStaffSchema } from '@/schemas/hrm/staff'
 import { toDateInputValue } from '@/utils/contractDuration'
 
 const PROFILE_IMAGE_ACCEPT = 'image/avif,image/bmp,image/gif,image/jpeg,image/jpg,image/png,image/webp,image/svg+xml'
@@ -35,18 +34,15 @@ const DEFAULT_VALUES = {
   address: '',
   tazkira_no: '',
   position: '',
-  salary: '',
-  salary_currency: 'AFN',
   join_date: toDateInputValue(new Date()),
-  status: 'ACTIVE',
   guarantor_name: '',
   guarantor_phone: '',
   guarantor_license: '',
   educations: ''
 }
 
-const getFormValues = (staff, baseCurrency) => {
-  if (!staff) return { ...DEFAULT_VALUES, salary_currency: baseCurrency }
+const getFormValues = staff => {
+  if (!staff) return { ...DEFAULT_VALUES }
 
   return {
     first_name: staff.first_name || '',
@@ -58,10 +54,7 @@ const getFormValues = (staff, baseCurrency) => {
     address: staff.address || '',
     tazkira_no: staff.tazkira_no || '',
     position: staff.position || '',
-    salary: staff.salary || '',
-    salary_currency: staff.salary_currency || baseCurrency,
     join_date: staff.join_date ? toDateInputValue(staff.join_date) : toDateInputValue(new Date()),
-    status: staff.status || 'ACTIVE',
     guarantor_name: staff.guarantor_name || '',
     guarantor_phone: staff.guarantor_phone || '',
     guarantor_license: staff.guarantor_license || '',
@@ -69,7 +62,7 @@ const getFormValues = (staff, baseCurrency) => {
   }
 }
 
-const StaffDrawer = ({ open, staff, locale, dictionary, baseCurrency, onClose, onSaved }) => {
+const StaffDrawer = ({ open, staff, locale, dictionary, onClose, onSaved }) => {
   const [positionOptions, setPositionOptions] = useState([])
   const [positionsLoading, setPositionsLoading] = useState(false)
 
@@ -93,8 +86,8 @@ const StaffDrawer = ({ open, staff, locale, dictionary, baseCurrency, onClose, o
   })
 
   useEffect(() => {
-    if (open) reset(getFormValues(staff, baseCurrency))
-  }, [baseCurrency, open, reset, staff])
+    if (open) reset(getFormValues(staff))
+  }, [open, reset, staff])
 
   useEffect(() => {
     if (!open) return undefined
@@ -251,62 +244,6 @@ const StaffDrawer = ({ open, staff, locale, dictionary, baseCurrency, onClose, o
 
               <div className='col-span-12 md:col-span-4'>
                 <CustomTextField fullWidth label={dictionary.fields.educations} {...fieldProps('educations')} />
-              </div>
-
-              <div className='col-span-12 md:col-span-4'>
-                <Controller
-                  name='status'
-                  control={control}
-                  render={({ field }) => (
-                    <CustomTextField
-                      {...field}
-                      fullWidth
-                      select
-                      label={dictionary.fields.status}
-                      value={field.value || 'ACTIVE'}
-                      disabled={isSubmitting}
-                    >
-                      {STAFF_STATUSES.map(status => (
-                        <MenuItem key={status} value={status}>
-                          {dictionary.status[status]}
-                        </MenuItem>
-                      ))}
-                    </CustomTextField>
-                  )}
-                />
-              </div>
-
-              <div className='col-span-12 md:col-span-4'>
-                <CustomTextField
-                  fullWidth
-                  type='number'
-                  label={dictionary.fields.salary}
-                  slotProps={{ htmlInput: { min: 0.01, step: 0.01 } }}
-                  {...fieldProps('salary')}
-                />
-              </div>
-
-              <div className='col-span-12 md:col-span-4'>
-                <Controller
-                  name='salary_currency'
-                  control={control}
-                  render={({ field }) => (
-                    <CustomTextField
-                      {...field}
-                      fullWidth
-                      select
-                      required
-                      label={dictionary.fields.currency}
-                      value={field.value || baseCurrency}
-                      error={Boolean(errors.salary_currency)}
-                      helperText={errors.salary_currency?.message}
-                      disabled={isSubmitting}
-                    >
-                      <MenuItem value='AFN'>AFN</MenuItem>
-                      <MenuItem value='USD'>USD</MenuItem>
-                    </CustomTextField>
-                  )}
-                />
               </div>
 
               <div className='col-span-12 md:col-span-4'>

@@ -313,7 +313,7 @@ const StaffDetailModal = ({
                   </Typography>
                   <div className='grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3'>
                     <DetailItem label={dictionary.fields.position} value={staff.position} />
-                    {detailPermissions.salary && (
+                    {detailPermissions.salary && staff.compensation_type !== 'PROJECT_ONLY' && (
                       <DetailItem
                         label={dictionary.fields.salary}
                         value={
@@ -325,6 +325,23 @@ const StaffDetailModal = ({
                             exchangeRate={staff.salary_exchange_rate}
                             locale={locale}
                           />
+                        }
+                      />
+                    )}
+                    {detailPermissions.salary && staff.compensation_type && staff.compensation_type !== 'FIXED' && (
+                      <DetailItem
+                        label={dictionary.fields.projectPay}
+                        value={
+                          staff.project_pay_type === 'PERCENTAGE' ? (
+                            `${staff.project_pay_value}%`
+                          ) : (
+                            <DualCurrencyAmount
+                              amount={staff.project_pay_value}
+                              currency={staff.salary_currency}
+                              exchangeRate={staff.salary_exchange_rate}
+                              locale={locale}
+                            />
+                          )
                         }
                       />
                     )}
