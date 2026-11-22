@@ -184,9 +184,6 @@ const InventoryTable = ({
                       <td>
                         <div className='min-is-[170px]'>
                           <Typography className='max-is-[220px] truncate font-medium'>{item.name}</Typography>
-                          <Typography variant='caption' color='text.secondary'>
-                            {dictionary.stockStatus[item.stock_state]}
-                          </Typography>
                         </div>
                       </td>
                       <td>

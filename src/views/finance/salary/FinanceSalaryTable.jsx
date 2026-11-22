@@ -283,6 +283,12 @@ const FinanceSalaryTable = ({
                             +{formatCurrency(salary.bonus_amount, locale, salary.currency)}
                           </Typography>
                         )}
+                        {toFiniteNumber(salary.commission_amount) > 0 && (
+                          <Typography variant='caption' color='success.main' className='block whitespace-nowrap'>
+                            +{formatCurrency(salary.commission_amount, locale, salary.currency)}{' '}
+                            {dictionary.table.projectCommission}
+                          </Typography>
+                        )}
                       </div>
                     </td>
                     <td>

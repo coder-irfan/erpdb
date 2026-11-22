@@ -14,6 +14,7 @@ import DialogActions from '@mui/material/DialogActions'
 import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
 import MenuItem from '@mui/material/MenuItem'
+import Skeleton from '@mui/material/Skeleton'
 import Tab from '@mui/material/Tab'
 import Tabs from '@mui/material/Tabs'
 import Tooltip from '@mui/material/Tooltip'
@@ -119,6 +120,7 @@ const StaffContractsView = ({
   const [terminationTarget, setTerminationTarget] = useState(null)
   const [terminationDate, setTerminationDate] = useState(new Date().toISOString().slice(0, 10))
   const [terminationReason, setTerminationReason] = useState('')
+  const [isHydrated, setIsHydrated] = useState(false)
 
   const currencyCode = formOptions.setup.currency_code || 'AFN'
   const filterContractTypes = useMemo(() => formOptions.contractTypes || [], [formOptions.contractTypes])
@@ -244,6 +246,10 @@ const StaffContractsView = ({
   useEffect(() => {
     refreshData()
   }, [refreshData])
+
+  useEffect(() => {
+    setIsHydrated(true)
+  }, [])
 
   const openCreate = () => {
     setPage(0)
@@ -454,6 +460,33 @@ const StaffContractsView = ({
       : period === 'expired'
         ? { title: dictionary.table.emptyExpiredTitle, description: dictionary.table.emptyExpiredDescription }
         : { title: dictionary.table.emptyTitle, description: dictionary.table.emptyDescription }
+
+  if (!isHydrated)
+    return (
+      <div className='flex flex-col gap-4'>
+        <StaffContractStatsCards summary={summary} dictionary={dictionary.stats} />
+        <Card className='border border-divider/70 shadow-sm'>
+          <CardContent className='flex flex-col gap-4 p-4 sm:p-6'>
+            <div className='flex flex-wrap items-center justify-between gap-4'>
+              <Skeleton animation='wave' variant='rounded' width={190} height={42} />
+              <Skeleton animation='wave' variant='rounded' width={132} height={42} />
+            </div>
+            <Skeleton animation='wave' variant='rounded' height={42} />
+            <div className='overflow-hidden rounded-xl border border-divider/70'>
+              {Array.from({ length: 5 }, (_, index) => (
+                <Skeleton
+                  key={index}
+                  animation='wave'
+                  className='m-3 block sm:m-4'
+                  variant='rounded'
+                  height={42}
+                />
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    )
 
   return (
     <div className='flex flex-col md:gap-4 gap-2'>

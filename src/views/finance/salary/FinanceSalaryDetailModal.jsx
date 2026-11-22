@@ -10,12 +10,11 @@ import Dialog from '@mui/material/Dialog'
 import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
 import IconButton from '@mui/material/IconButton'
-import Tab from '@mui/material/Tab'
-import Tabs from '@mui/material/Tabs'
 import Typography from '@mui/material/Typography'
 
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import DetailSkeleton from '@/components/dialogs/DetailSkeleton'
+import ResponsiveDetailTabs from '@/components/tabs/ResponsiveDetailTabs'
 import UserAvatar from '@/components/common/UserAvatar'
 import useFinanceSalaryDetail from '@/hooks/useFinanceSalaryDetail'
 import { parseSalaryTimesheetSummary } from '@/libs/salaryTimesheetSummary'
@@ -23,7 +22,7 @@ import { toDateInputValue } from '@/utils/contractDuration'
 import { formatCurrency } from '@/utils/formatCurrency'
 
 const InfoItem = ({ label, value }) => (
-  <div className='min-is-0 rounded-lg bg-backgroundPaper/70 p-3'>
+  <div className='min-is-0 rounded-lg bg-actionHover p-3'>
     <Typography variant='caption' color='text.secondary'>
       {label}
     </Typography>
@@ -76,8 +75,14 @@ const FinanceSalaryDetailModal = ({ open, salaryId, locale, dictionary, refreshK
   }, [open, salaryId])
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth='md' slotProps={{ paper: { className: 'flex max-h-[calc(100dvh-1.5rem)] flex-col sm:max-h-[calc(100dvh-3rem)]' } }}>
-      <DialogTitle className='flex items-start justify-between gap-4'>
+    <Dialog
+      open={open}
+      onClose={onClose}
+      fullWidth
+      maxWidth='md'
+      slotProps={{ paper: { className: 'flex max-h-[calc(100dvh-1.5rem)] flex-col rounded-2xl sm:max-h-[calc(100dvh-3rem)]' } }}
+    >
+      <DialogTitle className='flex items-start justify-between gap-4 px-4 py-4 sm:px-6 sm:py-5'>
         <div className='flex min-is-0 items-center gap-3'>
           {salary && <UserAvatar user={salary.staff} size={48} />}
           <div className='min-is-0'>
@@ -101,46 +106,31 @@ const FinanceSalaryDetailModal = ({ open, salaryId, locale, dictionary, refreshK
           </IconButton>
         </div>
       </DialogTitle>
-      <DialogContent dividers className='min-h-0 flex-1 overflow-y-auto overscroll-contain'>
+      <DialogContent
+        dividers
+        className='min-h-0 flex-1 overflow-y-auto overscroll-contain bg-backgroundDefault/40 px-3 py-4 sm:px-6 sm:py-5'
+      >
         {loading ? (
           <DetailSkeleton rows={7} />
         ) : error ? (
           <Alert severity='error'>{error}</Alert>
         ) : salary ? (
           <div className='flex flex-col gap-5'>
-            <Tabs
+            <ResponsiveDetailTabs
               value={activeTab}
-              onChange={(_, value) => setActiveTab(value)}
-              variant='scrollable'
-              allowScrollButtonsMobile
-              className='rounded-xl border border-divider/70 bg-backgroundPaper px-1.5 sm:px-2'
-              sx={{ minHeight: 52, '& .MuiTabs-flexContainer': { gap: { xs: 0.5, sm: 1 } }, '& .MuiTab-root': { minHeight: 52, minWidth: 'auto', px: { xs: 1.5, sm: 2.25 } } }}
-            >
-              <Tab
-                value='employee'
-                icon={<i className='tabler-user' />}
-                iconPosition='start'
-                label={dictionary.detailTabs.employee}
-              />
-              <Tab
-                value='compensation'
-                icon={<i className='tabler-cash' />}
-                iconPosition='start'
-                label={dictionary.detailTabs.compensation}
-              />
-              <Tab
-                value='timesheet'
-                icon={<i className='tabler-clock-hour-4' />}
-                iconPosition='start'
-                label={dictionary.detailTabs.timesheet}
-              />
-            </Tabs>
+              onChange={setActiveTab}
+              tabs={[
+                { value: 'employee', icon: <i className='tabler-user' />, label: dictionary.detailTabs.employee },
+                { value: 'compensation', icon: <i className='tabler-cash' />, label: dictionary.detailTabs.compensation },
+                { value: 'timesheet', icon: <i className='tabler-clock-hour-4' />, label: dictionary.detailTabs.timesheet }
+              ]}
+            />
 
             {activeTab === 'employee' && (
               <div className='flex flex-col gap-4'>
-                <Card className='bg-actionHover shadow-none'>
-                  <CardContent className='p-4'>
-                    <Typography variant='h6' className='mb-4'>
+                <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
+                  <CardContent className='p-3.5 sm:p-5'>
+                    <Typography variant='subtitle1' className='mb-3 font-semibold sm:mb-4'>
                       {print.employeeInformation}
                     </Typography>
                     <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3'>
@@ -153,9 +143,9 @@ const FinanceSalaryDetailModal = ({ open, salaryId, locale, dictionary, refreshK
                     </div>
                   </CardContent>
                 </Card>
-                <Card className='bg-actionHover shadow-none'>
-                  <CardContent className='p-4'>
-                    <Typography variant='h6' className='mb-4'>
+                <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
+                  <CardContent className='p-3.5 sm:p-5'>
+                    <Typography variant='subtitle1' className='mb-3 font-semibold sm:mb-4'>
                       {print.attendanceRate}
                     </Typography>
                     <div className='grid grid-cols-2 gap-4 sm:grid-cols-4'>
@@ -175,8 +165,8 @@ const FinanceSalaryDetailModal = ({ open, salaryId, locale, dictionary, refreshK
             {activeTab === 'compensation' && (
               <div className='flex flex-col gap-4'>
                 <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-                  <Card className='bg-actionHover shadow-none'>
-                    <CardContent className='p-4'>
+                  <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
+                    <CardContent className='p-3.5 sm:p-5'>
                       <Typography variant='h6'>{dictionary.payslip.earnings}</Typography>
                       <AmountRow
                         label={dictionary.payslip.baseSalary}
@@ -197,10 +187,17 @@ const FinanceSalaryDetailModal = ({ open, salaryId, locale, dictionary, refreshK
                         locale={locale}
                         tone='text-success'
                       />
+                      <AmountRow
+                        label={dictionary.payslip.commission}
+                        amount={salary.commission_amount}
+                        salary={salary}
+                        locale={locale}
+                        tone='text-success'
+                      />
                     </CardContent>
                   </Card>
-                  <Card className='bg-actionHover shadow-none'>
-                    <CardContent className='p-4'>
+                  <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
+                    <CardContent className='p-3.5 sm:p-5'>
                       <Typography variant='h6'>{dictionary.payslip.deductions}</Typography>
                       <AmountRow
                         label={dictionary.payslip.loan}
@@ -210,7 +207,7 @@ const FinanceSalaryDetailModal = ({ open, salaryId, locale, dictionary, refreshK
                         tone='text-error'
                       />
                       <AmountRow
-                        label={`${dictionary.payslip.offDays} (${salary.unpaid_leave_days || 0} ${dictionary.common.days || 'days'})`}
+                        label={dictionary.detailTabs.unpaidDays.replace('{count}', salary.unpaid_leave_days || 0)}
                         amount={salary.unpaid_leave_deduction}
                         salary={salary}
                         locale={locale}
@@ -220,9 +217,9 @@ const FinanceSalaryDetailModal = ({ open, salaryId, locale, dictionary, refreshK
                   </Card>
                 </div>
 
-                <Card className='bg-actionHover shadow-none'>
-                  <CardContent className='flex flex-wrap items-center justify-between gap-4 p-4'>
-                    <div>
+                <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
+                  <CardContent className='flex flex-wrap items-start justify-between gap-4 p-3.5 sm:p-5'>
+                    <div className='flex flex-col items-start gap-1'>
                       <Typography variant='caption' color='text.secondary'>
                         {dictionary.payslip.netPayable}{' '}
                       </Typography>
@@ -234,6 +231,7 @@ const FinanceSalaryDetailModal = ({ open, salaryId, locale, dictionary, refreshK
                         exchangeRate={salary.exchange_rate}
                         locale={locale}
                         primaryClassName='text-xl font-semibold text-primary'
+                        className='items-start text-start'
                       />
                     </div>
                     <InfoItem label={dictionary.fields.exchangeRate} value={salary.exchange_rate} />
@@ -243,8 +241,8 @@ const FinanceSalaryDetailModal = ({ open, salaryId, locale, dictionary, refreshK
             )}
 
             {activeTab === 'timesheet' && (
-              <Card className='bg-actionHover shadow-none'>
-                <CardContent className='p-4'>
+              <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
+                <CardContent className='p-3.5 sm:p-5'>
                   <Typography variant='h6' className='mb-4'>
                     {dictionary.detailTabs.timesheet}
                   </Typography>

@@ -30,6 +30,8 @@ import { formatCurrency, toFiniteNumber } from '@/utils/formatCurrency'
 import { sanitizeRichText } from '@/utils/richText'
 import TasksView from '@/views/tasks/TasksView'
 
+import ProjectCommissionsPanel from './ProjectCommissionsPanel'
+
 const COLORS = {
   ACTIVE: 'success',
   IN_PROGRESS: 'primary',
@@ -230,6 +232,8 @@ const ProjectDetailModal = ({
   canUpdate,
   canManageMembers,
   canManageContract,
+  canManageCommissions,
+  canApproveCommissions,
   canAttachTimesheet,
   detailPermissions,
   taskPermissions,
@@ -455,6 +459,11 @@ const ProjectDetailModal = ({
                   value: 'finances',
                   icon: <i className='tabler-chart-pie' />,
                   label: dictionary.detail.finances
+                },
+                detailPermissions.commissions && {
+                  value: 'commissions',
+                  icon: <i className='tabler-coins' />,
+                  label: dictionary.commissions.title
                 }
               ].filter(Boolean)}
             />
@@ -465,16 +474,6 @@ const ProjectDetailModal = ({
                     <Typography variant='h6' className='mb-4'>
                       {dictionary.detail.scope}
                     </Typography>
-                    {project.description ? (
-                      <div
-                        className='mb-5 text-textSecondary [&_blockquote]:border-is-4 [&_blockquote]:border-primary [&_blockquote]:pis-3 [&_li]:mb-1 [&_ol]:list-decimal [&_ol]:pis-6 [&_ul]:list-disc [&_ul]:pis-6'
-                        dangerouslySetInnerHTML={{ __html: sanitizeRichText(project.description) }}
-                      />
-                    ) : (
-                      <Typography color='text.secondary' className='mb-5'>
-                        —
-                      </Typography>
-                    )}
                     <div className='grid grid-cols-2 gap-4'>
                       <Item label={dictionary.fields.area} value={project.project_area} />
                       <Item label={dictionary.fields.sponsor} value={project.project_sponsor} />
@@ -483,6 +482,21 @@ const ProjectDetailModal = ({
                         label={dictionary.fields.client}
                         value={project.client?.company_name || dictionary.common.notAvailable}
                       />
+                    </div>
+                    <div className='mt-4'>
+                      <Typography variant='caption' color='text.secondary' className='mb-1.5 block font-semibold'>
+                        {dictionary.detail.note}
+                      </Typography>
+                      {project.description ? (
+                        <div
+                          className='rounded-xl bg-actionHover p-3 text-textSecondary [&_blockquote]:border-is-4 [&_blockquote]:border-primary [&_blockquote]:pis-3 [&_li]:mb-1 [&_ol]:list-decimal [&_ol]:pis-6 [&_ul]:list-disc [&_ul]:pis-6'
+                          dangerouslySetInnerHTML={{ __html: sanitizeRichText(project.description) }}
+                        />
+                      ) : (
+                        <Typography color='text.secondary' className='rounded-xl bg-actionHover p-3'>
+                          —
+                        </Typography>
+                      )}
                     </div>
                   </CardContent>
                 </Card>
@@ -764,6 +778,16 @@ const ProjectDetailModal = ({
                   <ProjectFinanceTable project={project} dictionary={dictionary} locale={locale} />
                 )}
               </div>
+            )}
+            {tab === 'commissions' && detailPermissions.commissions && (
+              <ProjectCommissionsPanel
+                projectId={project.id}
+                locale={locale}
+                dictionary={dictionary}
+                canManage={canManageCommissions}
+                canApprove={canApproveCommissions}
+                onChanged={onChanged}
+              />
             )}
           </div>
         ) : null}

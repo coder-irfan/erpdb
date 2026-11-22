@@ -3604,6 +3604,10 @@
       "projects:read": "مشاهده پروژه‌ها",
       "projects:write": "ایجاد و به‌روزرسانی پروژه‌ها",
       "projects:delete": "حذف پروژه‌ها",
+      "projects_commissions:read": "مشاهده کمیسیون‌های پروژه",
+      "projects_commissions:manage": "ایجاد و لغو پیش‌نویس کمیسیون",
+      "projects_commissions:approve": "تأیید کمیسیون برای معاش",
+      "projects_commissions:reverse": "برگشت کمیسیون واجد شرایط",
       "projects_members:read": "مشاهده اعضای پروژه",
       "projects_members:write": "تعیین اعضای پروژه",
       "projects_contracts:read": "مشاهده قراردادهای پروژه",
@@ -5372,6 +5376,7 @@
     "form": {
       "title": "تعدیلات معاش",
       "description": "حضور، امتیاز، کسورات و مقادیر قفل‌شده را پیش از پرداخت تنظیم کنید.",
+      "timesheetSummary": "خلاصه حاضری",
       "liveCalculation": "محاسبه زنده معاش",
       "paidLocked": "رکوردهای پرداخت‌شده قفل‌اند و قابل تغییر نیستند."
     },

@@ -51,6 +51,7 @@ const staffDependencyCountSelect = {
   leave_attendance_backups: true,
   managed_projects: true,
   project_members: true,
+  project_commissions: true,
   created_tasks: true,
   task_assignees: true,
   task_timesheets: true,

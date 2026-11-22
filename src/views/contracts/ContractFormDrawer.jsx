@@ -142,8 +142,10 @@ const ContractFormDrawer = ({
   const compensationType = useWatch({ control, name: 'compensation_type' })
   const projectPayType = useWatch({ control, name: 'project_pay_type' })
   const salaryCurrency = useWatch({ control, name: 'salary_currency' })
+
   const compensationFieldSpan =
     compensationType === 'PROJECT_ONLY' ? 'col-span-12 md:col-span-4' : 'col-span-12 md:col-span-3'
+
   const configuredDurations = formOptions.options.CONTRACT_DURATION
   const countries = useActiveCountries(open, formOptions.options.COUNTRY || [])
 
@@ -314,7 +316,7 @@ const ContractFormDrawer = ({
     )
   }
 
-  const selectField = (name, label, options, { disabled = false, className } = {}) => (
+  const selectField = (name, label, options, { disabled = false, className, onChange } = {}) => (
     <Controller
       name={name}
       control={control}
@@ -341,7 +343,10 @@ const ContractFormDrawer = ({
               (targetCategory === 'OTHERS' && ['country_id', 'account_manager_id'].includes(name))
             }
             value={field.value || ''}
-            onChange={field.onChange}
+            onChange={value => {
+              field.onChange(value)
+              onChange?.(value)
+            }}
           />
         ) : (
           <CustomTextField
@@ -363,6 +368,10 @@ const ContractFormDrawer = ({
             }
             error={Boolean(errors[name])}
             helperText={errors[name]?.message}
+            onChange={event => {
+              field.onChange(event)
+              onChange?.(event.target.value)
+            }}
             slotProps={{
               select: {
                 displayEmpty: true,
@@ -546,7 +555,20 @@ const ContractFormDrawer = ({
                     id: value,
                     label: dictionary.compensation.types[value]
                   })),
-                  { className: compensationFieldSpan, disabled: isLockedHrmContract }
+                  {
+                    className: compensationFieldSpan,
+                    disabled: isLockedHrmContract,
+                    onChange: nextType => {
+                      if (nextType === 'FIXED') {
+                        setValue('project_pay_type', 'NONE', { shouldDirty: true })
+                        setValue('project_pay_value', '0', { shouldDirty: true })
+                      } else if (projectPayType === 'NONE') {
+                        setValue('project_pay_type', 'FIXED', { shouldDirty: true, shouldValidate: true })
+                      }
+
+                      if (nextType === 'PROJECT_ONLY') setValue('base_salary', '0', { shouldDirty: true })
+                    }
+                  }
                 )}
                 {compensationType !== 'PROJECT_ONLY' && (
                   <div className={compensationFieldSpan}>
@@ -595,7 +617,7 @@ const ContractFormDrawer = ({
                   {selectField(
                     'project_pay_type',
                     dictionary.fields.projectPayType,
-                    ['NONE', 'FIXED', 'PERCENTAGE'].map(value => ({
+                    ['FIXED', 'PERCENTAGE'].map(value => ({
                       id: value,
                       label: dictionary.compensation.projectPayTypes[value]
                     })),

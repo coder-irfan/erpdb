@@ -3604,6 +3604,10 @@
       "projects:read": "پروژې کتل",
       "projects:write": "پروژې جوړول او تازه کول",
       "projects:delete": "پروژې ړنګول",
+      "projects_commissions:read": "د پروژې کمېشنونه کتل",
+      "projects_commissions:manage": "د کمېشن مسوده جوړول او لغوه کول",
+      "projects_commissions:approve": "د معاش لپاره کمېشن منظورول",
+      "projects_commissions:reverse": "وړ کمېشن بېرته ګرځول",
       "projects_members:read": "د پروژې غړي کتل",
       "projects_members:write": "د پروژې غړي ټاکل",
       "projects_contracts:read": "د پروژې قراردادونه کتل",
@@ -5372,6 +5376,7 @@
     "form": {
       "title": "د معاش سمون",
       "description": "له ورکړې مخکې حاضري، امتیاز، کسر او تړل شوي ارزښتونه برابر کړئ.",
+      "timesheetSummary": "د وختپاڼې لنډیز",
       "liveCalculation": "ژوندۍ محاسبه",
       "paidLocked": "ورکړل شوي معاشونه تړلي دي او نه شي بدلېدلی."
     },

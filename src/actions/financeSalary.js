@@ -95,6 +95,7 @@ const salarySelect = {
   base_daily_rate: true,
   earned_salary: true,
   bonus_amount: true,
+  commission_amount: true,
   loan_deduction: true,
   unpaid_leave_days: true,
   unpaid_leave_deduction: true,
@@ -149,6 +150,7 @@ const normalizeSalary = salary =>
     base_daily_rate: moneyString(salary.base_daily_rate),
     earned_salary: moneyString(salary.earned_salary),
     bonus_amount: moneyString(salary.bonus_amount),
+    commission_amount: moneyString(salary.commission_amount),
     loan_deduction: moneyString(salary.loan_deduction),
     unpaid_leave_days: moneyString(salary.unpaid_leave_days, 1),
     unpaid_leave_deduction: moneyString(salary.unpaid_leave_deduction),
@@ -318,6 +320,7 @@ const calculateSalary = ({
   workedDays,
   unpaidLeaveDays = 0,
   bonusAmount,
+  commissionAmount = 0,
   loanDeduction,
   currency,
   exchangeRate,
@@ -331,7 +334,7 @@ const calculateSalary = ({
 
   const appliedLoanDeduction = roundMoney(Math.min(Math.max(0, toFiniteNumber(loanDeduction)), availableForLoan))
 
-  const grossPay = roundMoney(earnedSalary + bonusAmount)
+  const grossPay = roundMoney(earnedSalary + bonusAmount + commissionAmount)
   const totalDeductions = roundMoney(appliedLoanDeduction + unpaidLeaveDeduction)
   const payableAmount = Math.max(0, subtractMoney(grossPay, totalDeductions))
   const amountBase = convertToBaseCurrency(payableAmount, currency, exchangeRate, baseCurrency)
@@ -735,6 +738,7 @@ const salaryAuditSnapshot = salary => ({
   dailyRate: moneyString(salary.base_daily_rate),
   earnedSalary: moneyString(salary.earned_salary),
   bonusAmount: moneyString(salary.bonus_amount),
+  commissionAmount: moneyString(salary.commission_amount),
   loanDeduction: moneyString(salary.loan_deduction),
   unpaidLeaveDays: moneyString(salary.unpaid_leave_days, 1),
   unpaidLeaveDeduction: moneyString(salary.unpaid_leave_deduction),
@@ -759,6 +763,17 @@ const getPreparedAdjustment = async (salary, values, translations) => {
   const baseCurrency = SYSTEM_BASE_CURRENCY
   const sourceCurrency = salary.currency || values.currency
   const sourceRate = toFiniteNumber(salary.exchange_rate) || exchangeRate
+
+  const commissionAmount = roundMoney(
+    convertCurrency(
+      salary.commission_amount || 0,
+      sourceCurrency,
+      sourceRate,
+      values.currency,
+      exchangeRate,
+      baseCurrency
+    )
+  )
 
   const baseSalary = convertCurrency(
     salary.base_salary,
@@ -816,7 +831,7 @@ const getPreparedAdjustment = async (salary, values, translations) => {
           const payableAmount = Math.max(
             0,
             subtractMoney(
-              roundMoney(earnedSalary + bonusAmount),
+              roundMoney(earnedSalary + bonusAmount + commissionAmount),
               roundMoney(unpaidLeaveDeduction + appliedLoanDeduction)
             )
           )
@@ -837,6 +852,7 @@ const getPreparedAdjustment = async (salary, values, translations) => {
           workedDays,
           unpaidLeaveDays: toFiniteNumber(salary.unpaid_leave_days),
           bonusAmount,
+          commissionAmount,
           loanDeduction,
           currency: values.currency,
           exchangeRate,
@@ -852,6 +868,7 @@ const getPreparedAdjustment = async (salary, values, translations) => {
       base_daily_rate: new Prisma.Decimal(calculation.dailyRate),
       earned_salary: new Prisma.Decimal(calculation.earnedSalary),
       bonus_amount: new Prisma.Decimal(bonusAmount),
+      commission_amount: new Prisma.Decimal(commissionAmount),
       loan_deduction: new Prisma.Decimal(calculation.loanDeduction),
       unpaid_leave_days: new Prisma.Decimal(calculation.unpaidLeaveDays),
       unpaid_leave_deduction: new Prisma.Decimal(calculation.unpaidLeaveDeduction),
@@ -1112,7 +1129,8 @@ export const generateMonthlyPayroll = async (month, payload = {}) => {
   const range = getMonthRange(validation.output.month)
 
   try {
-    const [staffMembers, existing, timesheets, approvedLeaves, holidays, setup, contractSnapshots] = await Promise.all([
+    const [staffMembers, existing, timesheets, approvedLeaves, holidays, setup, contractSnapshots, approvedCommissions] =
+      await Promise.all([
       prisma.hrmstaff.findMany({
         where: {
           ...payrollPeriodStaffWhere(range)
@@ -1162,6 +1180,10 @@ export const generateMonthlyPayroll = async (month, payload = {}) => {
           salary_exchange_rate: true
         },
         orderBy: [{ start_date: 'desc' }, { created_at: 'desc' }]
+      }),
+      prisma.projectcommission.findMany({
+        where: { payroll_month: validation.output.month, status: 'APPROVED', finance_salary_id: null },
+        select: { id: true, staff_id: true, amount: true, amount_base: true, currency: true }
       })
     ])
 
@@ -1260,6 +1282,17 @@ export const generateMonthlyPayroll = async (month, payload = {}) => {
               toFiniteNumber(setup.usd_afn_exchange_rate) ||
               65
             : 1
+
+        const staffCommissions = approvedCommissions.filter(commission => commission.staff_id === staff.id)
+
+        const commissionAmount = roundMoney(
+          staffCommissions.reduce((total, commission) => {
+            if (commission.currency === currency) return total + toFiniteNumber(commission.amount)
+            if (currency === SYSTEM_BASE_CURRENCY) return total + toFiniteNumber(commission.amount_base)
+
+            return total + toFiniteNumber(commission.amount_base) / exchangeRate
+          }, 0)
+        )
 
         const coveredDateKeys = new Set(coverage.map(item => item.key))
         const coverageByDate = new Map(coverage.map(item => [item.key, item]))
@@ -1368,7 +1401,12 @@ export const generateMonthlyPayroll = async (month, payload = {}) => {
         }, 0)
 
         const loanDeduction = roundMoney(Math.min(scheduledLoanDeduction, Math.max(0, payableEarnings)))
-        const payableAmount = Math.max(0, roundMoney(earnedSalary - unpaidLeaveDeduction - loanDeduction))
+
+        const payableAmount = Math.max(
+          0,
+          roundMoney(earnedSalary + commissionAmount - unpaidLeaveDeduction - loanDeduction)
+        )
+
         const amountBase = convertToBaseCurrency(payableAmount, currency, exchangeRate, SYSTEM_BASE_CURRENCY)
 
         const timesheetSummary = JSON.stringify({
@@ -1385,7 +1423,7 @@ export const generateMonthlyPayroll = async (month, payload = {}) => {
           }))
         })
 
-        await transaction.financesalary.create({
+        const salary = await transaction.financesalary.create({
           data: {
             staff_id: staff.id,
             timesheet_month: validation.output.month,
@@ -1396,6 +1434,7 @@ export const generateMonthlyPayroll = async (month, payload = {}) => {
             base_daily_rate: new Prisma.Decimal(averageDailyRate),
             earned_salary: new Prisma.Decimal(earnedSalary),
             bonus_amount: new Prisma.Decimal(0),
+            commission_amount: new Prisma.Decimal(commissionAmount),
             loan_deduction: new Prisma.Decimal(loanDeduction),
             unpaid_leave_days: new Prisma.Decimal(unpaidLeaveDays),
             unpaid_leave_deduction: new Prisma.Decimal(unpaidLeaveDeduction),
@@ -1407,8 +1446,17 @@ export const generateMonthlyPayroll = async (month, payload = {}) => {
             currency,
             status: 'DRAFT',
             timesheet_summary: timesheetSummary
-          }
+          },
+          select: { id: true }
         })
+
+        if (staffCommissions.length) {
+          await transaction.projectcommission.updateMany({
+            where: { id: { in: staffCommissions.map(commission => commission.id) }, status: 'APPROVED' },
+            data: { status: 'INCLUDED', finance_salary_id: salary.id }
+          })
+        }
+
         count += 1
       }
 
@@ -1461,7 +1509,7 @@ export const createFinanceSalary = async (payload = {}) => {
   try {
     const range = getMonthRange(validation.output.timesheet_month)
 
-    const [staff, setup] = await Promise.all([
+    const [staff, approvedCommissions] = await Promise.all([
       prisma.hrmstaff.findFirst({
         where: {
           id: validation.output.staff_id,
@@ -1469,7 +1517,15 @@ export const createFinanceSalary = async (payload = {}) => {
         },
         select: staffSelect
       }),
-      getCompanySetupRecord()
+      prisma.projectcommission.findMany({
+        where: {
+          staff_id: validation.output.staff_id,
+          payroll_month: validation.output.timesheet_month,
+          status: 'APPROVED',
+          finance_salary_id: null
+        },
+        select: { id: true, amount: true, amount_base: true, currency: true }
+      })
     ])
 
     if (!staff) return { success: false, code: 'INVALID_STAFF', error: context.translations.validation.invalidStaff }
@@ -1480,11 +1536,24 @@ export const createFinanceSalary = async (payload = {}) => {
       return { success: false, code: 'EMPTY_WORKING_CALENDAR', error: context.translations.messages.operationFailed }
     }
 
+    const salaryCurrency = validation.output.currency
+    const salaryExchangeRate = toFiniteNumber(validation.output.exchange_rate) || 1
+
+    const commissionAmount = roundMoney(
+      approvedCommissions.reduce((total, commission) => {
+        if (commission.currency === salaryCurrency) return total + toFiniteNumber(commission.amount)
+        if (salaryCurrency === SYSTEM_BASE_CURRENCY) return total + toFiniteNumber(commission.amount_base)
+
+        return total + toFiniteNumber(commission.amount_base) / salaryExchangeRate
+      }, 0)
+    )
+
     const salaryShell = {
       base_salary: staff.salary,
       total_month_days: totalDays,
       currency: validation.output.currency,
-      exchange_rate: validation.output.exchange_rate
+      exchange_rate: validation.output.exchange_rate,
+      commission_amount: commissionAmount
     }
 
     const prepared = await getPreparedAdjustment(salaryShell, validation.output, context.translations)
@@ -1503,6 +1572,13 @@ export const createFinanceSalary = async (payload = {}) => {
         },
         select: salarySelect
       })
+
+      if (approvedCommissions.length) {
+        await transaction.projectcommission.updateMany({
+          where: { id: { in: approvedCommissions.map(commission => commission.id) }, status: 'APPROVED' },
+          data: { status: 'INCLUDED', finance_salary_id: salary.id }
+        })
+      }
 
       await transaction.auditlog.create({
         data: {
@@ -1554,6 +1630,7 @@ export const updateFinanceSalary = async (id, payload = {}) => {
         base_daily_rate: true,
         earned_salary: true,
         bonus_amount: true,
+        commission_amount: true,
         loan_deduction: true,
         unpaid_leave_days: true,
         unpaid_leave_deduction: true,
@@ -1784,6 +1861,11 @@ const settleSalaryPayment = async (
       loan_status: appliedDeduction > 0.005 ? 'DEDUCTED' : 'NOT_APPLICABLE'
     },
     select: salarySelect
+  })
+
+  await transaction.projectcommission.updateMany({
+    where: { finance_salary_id: salary.id, status: 'INCLUDED' },
+    data: { status: 'PAID' }
   })
 
   const expense = await transaction.financeexpense.create({
@@ -2244,6 +2326,10 @@ export const reverseSalaryPayment = async (salaryId, payload = {}) => {
         where: { id: salary.id },
         data: { status: 'REVERSED', reversal_reason: reason }
       })
+      await transaction.projectcommission.updateMany({
+        where: { finance_salary_id: salary.id, status: 'PAID' },
+        data: { status: 'REVERSED', reversal_reason: reason }
+      })
       await transaction.auditlog.create({
         data: {
           user_id: context.session.user.id,
@@ -2284,6 +2370,11 @@ export const deleteFinanceSalary = async (id, payload = {}) => {
 
     const deleted = await prisma.$transaction(
       async transaction => {
+        await transaction.projectcommission.updateMany({
+          where: { finance_salary_id: current.id, status: 'INCLUDED' },
+          data: { status: 'APPROVED', finance_salary_id: null }
+        })
+
         const deleteResult = await transaction.financesalary.deleteMany({
           where: { id: current.id, status: PAYROLL_EDITABLE_STATUS }
         })

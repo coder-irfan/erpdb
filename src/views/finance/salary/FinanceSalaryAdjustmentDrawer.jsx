@@ -58,9 +58,21 @@ const FinanceSalaryAdjustmentDrawer = ({ open, salary, baseCurrency, locale, dic
     const dailyRate = baseSalary / totalDays
     const earned = dailyRate * Math.max(0, toFiniteNumber(workedDays))
     const unpaidLeaveDeduction = dailyRate * toFiniteNumber(salary?.unpaid_leave_days)
-    const payable = Math.max(0, earned + toFiniteNumber(bonus) - unpaidLeaveDeduction - toFiniteNumber(deduction))
+    const commission = toFiniteNumber(salary?.commission_amount)
 
-    return { dailyRate, earned, unpaidLeaveDeduction, payable, base: convertToBaseCurrency(payable, currency, rate, baseCurrency) }
+    const payable = Math.max(
+      0,
+      earned + toFiniteNumber(bonus) + commission - unpaidLeaveDeduction - toFiniteNumber(deduction)
+    )
+
+    return {
+      dailyRate,
+      earned,
+      commission,
+      unpaidLeaveDeduction,
+      payable,
+      base: convertToBaseCurrency(payable, currency, rate, baseCurrency)
+    }
   }, [baseCurrency, bonus, currency, deduction, rate, salary, workedDays])
 
   const timesheetSummary = useMemo(() => parseSalaryTimesheetSummary(salary?.timesheet_summary, salary), [salary])
@@ -105,8 +117,7 @@ const FinanceSalaryAdjustmentDrawer = ({ open, salary, baseCurrency, locale, dic
       </div>
       <form className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' onSubmit={handleSubmit(submit)} noValidate>
         <FormSectionCards labels={[dictionary.tabs?.general || 'Salary adjustment']}>
-          <Typography color='text.secondary'>{dictionary.form.description}</Typography>
-          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-3'>
             {field('worked_days', dictionary.fields.workedDays, {
               type: 'number',
               inputProps: { min: 0, max: salary?.total_month_days, step: 0.5 }
@@ -120,14 +131,9 @@ const FinanceSalaryAdjustmentDrawer = ({ open, salary, baseCurrency, locale, dic
               type: 'number',
               inputProps: { min: 0, step: '0.01' }
             })}
-            <div className='md:col-span-12'>
-              {field('adjustment_reason', dictionary.fields.adjustmentReason, {
-                required: true,
-                multiline: true,
-                minRows: 3,
-                inputProps: { maxLength: 2000 }
-              })}
-            </div>
+          </div>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
+            {field('adjustment_reason', dictionary.fields.adjustmentReason, { required: true, inputProps: { maxLength: 2000 } })}
             <Controller
               name='currency'
               control={control}
@@ -152,27 +158,33 @@ const FinanceSalaryAdjustmentDrawer = ({ open, salary, baseCurrency, locale, dic
           <Card variant='outlined' className='border border-divider bg-backgroundDefault/40'>
             <CardContent>
               <Typography variant='h6' className='mb-4'>
-                Timesheet Summary
+                {dictionary.form.timesheetSummary}
               </Typography>
               <div className='grid grid-cols-12 gap-3 [&>*]:col-span-12 sm:[&>*]:col-span-6 md:[&>*]:col-span-4'>
                 <div className='rounded-lg bg-actionHover p-3'>
                   <Typography variant='caption' color='text.secondary'>
-                    Working Days
-                  </Typography>
-                  <Typography className='mt-1 font-semibold'>{timesheetSummary.workingDays ?? '---'} Days</Typography>
-                </div>
-                <div className='rounded-lg bg-actionHover p-3'>
-                  <Typography variant='caption' color='text.secondary'>
-                    Payable Days
-                  </Typography>
-                  <Typography className='mt-1 font-semibold'>{timesheetSummary.payableDays ?? '---'} Days</Typography>
-                </div>
-                <div className='rounded-lg bg-actionHover p-3'>
-                  <Typography variant='caption' color='text.secondary'>
-                    Absent / Leave
+                    {dictionary.detailTabs.workingDays}
                   </Typography>
                   <Typography className='mt-1 font-semibold'>
-                    {timesheetSummary.absentDays ?? '---'} Absent · {timesheetSummary.paidLeaveDays ?? 0} Paid Leave
+                    {dictionary.detailTabs.days.replace('{count}', timesheetSummary.workingDays ?? '---')}
+                  </Typography>
+                </div>
+                <div className='rounded-lg bg-actionHover p-3'>
+                  <Typography variant='caption' color='text.secondary'>
+                    {dictionary.detailTabs.payableDays}
+                  </Typography>
+                  <Typography className='mt-1 font-semibold'>
+                    {dictionary.detailTabs.days.replace('{count}', timesheetSummary.payableDays ?? '---')}
+                  </Typography>
+                </div>
+                <div className='rounded-lg bg-actionHover p-3'>
+                  <Typography variant='caption' color='text.secondary'>
+                    {dictionary.detailTabs.absentLeave}
+                  </Typography>
+                  <Typography className='mt-1 font-semibold'>
+                    {dictionary.detailTabs.absentLeaveValue
+                      .replace('{absent}', timesheetSummary.absentDays ?? '---')
+                      .replace('{paid}', timesheetSummary.paidLeaveDays ?? 0)}
                   </Typography>
                 </div>
               </div>
@@ -214,6 +226,14 @@ const FinanceSalaryAdjustmentDrawer = ({ open, salary, baseCurrency, locale, dic
                   </Typography>
                   <Typography className='font-semibold'>
                     {formatCurrency(calculation.earned, locale, currency)}
+                  </Typography>
+                </div>
+                <div>
+                  <Typography variant='caption' color='text.secondary'>
+                    {dictionary.fields.commission}
+                  </Typography>
+                  <Typography className='font-semibold text-success'>
+                    +{formatCurrency(calculation.commission, locale, currency)}
                   </Typography>
                 </div>
                 <div>

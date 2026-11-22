@@ -1,0 +1,51 @@
+ALTER TABLE `financesalary`
+  ADD COLUMN `commission_amount` DECIMAL(12, 2) NOT NULL DEFAULT 0.00;
+
+CREATE TABLE `projectcommission` (
+  `id` VARCHAR(191) NOT NULL,
+  `dedupe_key` VARCHAR(191) NOT NULL,
+  `project_id` VARCHAR(191) NOT NULL,
+  `staff_id` VARCHAR(191) NOT NULL,
+  `staff_contract_id` VARCHAR(191) NOT NULL,
+  `finance_income_id` VARCHAR(191) NULL,
+  `finance_salary_id` VARCHAR(191) NULL,
+  `trigger_type` VARCHAR(30) NOT NULL,
+  `pay_type` VARCHAR(30) NOT NULL,
+  `pay_value` DECIMAL(12, 2) NOT NULL,
+  `source_amount` DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+  `amount` DECIMAL(12, 2) NOT NULL,
+  `currency` VARCHAR(10) NOT NULL DEFAULT 'AFN',
+  `exchange_rate` DECIMAL(12, 4) NOT NULL DEFAULT 1.0000,
+  `amount_base` DECIMAL(14, 2) NOT NULL DEFAULT 0.00,
+  `earned_date` DATE NOT NULL,
+  `payroll_month` VARCHAR(7) NOT NULL,
+  `status` VARCHAR(20) NOT NULL DEFAULT 'DRAFT',
+  `notes` TEXT NULL,
+  `approved_at` DATETIME(3) NULL,
+  `approved_by_user_id` VARCHAR(191) NULL,
+  `created_by_user_id` VARCHAR(191) NULL,
+  `reversal_of_id` VARCHAR(191) NULL,
+  `reversal_reason` TEXT NULL,
+  `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updated_at` DATETIME(3) NOT NULL,
+  UNIQUE INDEX `ProjectCommission_dedupe_key_key`(`dedupe_key`),
+  UNIQUE INDEX `ProjectCommission_reversal_of_id_key`(`reversal_of_id`),
+  INDEX `ProjectCommission_project_id_status_idx`(`project_id`, `status`),
+  INDEX `ProjectCommission_staff_month_status_idx`(`staff_id`, `payroll_month`, `status`),
+  INDEX `ProjectCommission_staff_contract_id_idx`(`staff_contract_id`),
+  INDEX `ProjectCommission_finance_income_id_idx`(`finance_income_id`),
+  INDEX `ProjectCommission_finance_salary_id_idx`(`finance_salary_id`),
+  INDEX `ProjectCommission_approved_by_user_id_idx`(`approved_by_user_id`),
+  INDEX `ProjectCommission_created_by_user_id_idx`(`created_by_user_id`),
+  PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+ALTER TABLE `projectcommission`
+  ADD CONSTRAINT `ProjectCommission_project_id_fkey` FOREIGN KEY (`project_id`) REFERENCES `project`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  ADD CONSTRAINT `ProjectCommission_staff_id_fkey` FOREIGN KEY (`staff_id`) REFERENCES `hrmstaff`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  ADD CONSTRAINT `ProjectCommission_staff_contract_id_fkey` FOREIGN KEY (`staff_contract_id`) REFERENCES `hrmstaffcontract`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  ADD CONSTRAINT `ProjectCommission_finance_income_id_fkey` FOREIGN KEY (`finance_income_id`) REFERENCES `financeincome`(`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  ADD CONSTRAINT `ProjectCommission_finance_salary_id_fkey` FOREIGN KEY (`finance_salary_id`) REFERENCES `financesalary`(`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  ADD CONSTRAINT `ProjectCommission_approved_by_user_id_fkey` FOREIGN KEY (`approved_by_user_id`) REFERENCES `user`(`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  ADD CONSTRAINT `ProjectCommission_created_by_user_id_fkey` FOREIGN KEY (`created_by_user_id`) REFERENCES `user`(`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  ADD CONSTRAINT `ProjectCommission_reversal_of_id_fkey` FOREIGN KEY (`reversal_of_id`) REFERENCES `projectcommission`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;

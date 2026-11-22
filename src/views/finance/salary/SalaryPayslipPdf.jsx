@@ -153,6 +153,7 @@ const SalaryPayslipPdf = ({ salary, company = {}, locale = 'en', dictionary = {}
     [print.baseSalary, print.base, salary.base_salary],
     [print.earnedSalary, print.earning, salary.earned_salary],
     [print.bonus, print.earning, salary.bonus_amount],
+    [print.commission, print.earning, salary.commission_amount],
     [
       `${print.unpaidLeaveDeduction} (${salary.unpaid_leave_days || 0} ${print.days || 'days'})`,
       print.deduction,

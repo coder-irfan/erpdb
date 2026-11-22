@@ -50,7 +50,7 @@ const FinanceSalaryStatsCards = ({ summary, locale, currency, dictionary }) => {
       {cards.map(card => (
         <Card
           key={card.label}
-          className='min-w-[265px] snap-start border border-divider/70 shadow-sm'
+          className='min-w-[315px] snap-start border border-divider/70 shadow-sm'
         >
           <CardContent className='flex min-h-[96px] items-center justify-between gap-4'>
             <div className='min-is-0'>

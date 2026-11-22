@@ -34,11 +34,24 @@ const forecastTranslations = {
   }
 }
 
+const commissionTranslations = {
+  en: 'Project commission',
+  fa: '\u06a9\u0645\u06cc\u0634\u0646 \u067e\u0631\u0648\u0698\u0647',
+  ps: '\u062f \u067e\u0631\u0648\u0698\u06d0 \u06a9\u0645\u06cc\u0634\u0646'
+}
+
 const withForecastLabels = (dictionary, locale) => {
   const forecast = forecastTranslations[locale]
+  const commission = commissionTranslations[locale]
 
   return {
     ...dictionary,
+    table: { ...dictionary.table, projectCommission: commission },
+    payslip: {
+      ...dictionary.payslip,
+      commission,
+      print: { ...dictionary.payslip.print, commission }
+    },
     filters: { ...dictionary.filters, month: forecast.month || dictionary.filters.month },
     actions: {
       ...dictionary.actions,

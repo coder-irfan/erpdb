@@ -3598,6 +3598,10 @@
       "projects:read": "View projects",
       "projects:write": "Create and update projects",
       "projects:delete": "Delete projects",
+      "projects_commissions:read": "View project commissions",
+      "projects_commissions:manage": "Create and cancel commission drafts",
+      "projects_commissions:approve": "Approve commissions for payroll",
+      "projects_commissions:reverse": "Reverse eligible commissions",
       "projects_members:read": "View project members",
       "projects_members:write": "Assign project members",
       "projects_contracts:read": "View project contracts",
@@ -5377,6 +5381,7 @@
     "form": {
       "title": "Payroll Adjustments",
       "description": "Adjust attendance, bonus, deduction, and locked transaction values before payment.",
+      "timesheetSummary": "Timesheet Summary",
       "liveCalculation": "Live Payroll Calculation",
       "paidLocked": "Paid payroll records are locked and cannot be adjusted."
     },

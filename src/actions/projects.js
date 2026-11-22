@@ -14,6 +14,11 @@ import { isOverdue } from '@/libs/financialStatuses'
 import { activeStaffContractRelation } from '@/libs/hrmContractAccess'
 import { WORK_ATTENDANCE_STATUSES } from '@/libs/hrmTimesheets'
 import { canReopenProject, canTransitionProjectStatus, PROJECT_TERMINAL_STATUSES } from '@/libs/projectLifecycle'
+import {
+  COMMISSION_TRIGGERS,
+  cancelUnpaidProjectCommissions,
+  createEligibleCommissionDrafts
+} from '@/libs/projectCommissions'
 import { prisma } from '@/libs/prisma'
 import { nextSequentialNumber, withSequentialNumberRetry } from '@/libs/sequentialNumbers'
 import { createProjectSchema } from '@/schemas/projects'
@@ -184,7 +189,8 @@ const projectSelect = {
       expenses: true,
       incomes: true,
       tasks: true,
-      inventory_movements: true
+      inventory_movements: true,
+      commissions: true
     }
   }
 }
@@ -1014,6 +1020,21 @@ export const updateProjectStatus = async (id, statusId, payload = {}) => {
         select: projectSelect
       })
 
+      const commissionEffect =
+        status.value === 'COMPLETED'
+          ? await createEligibleCommissionDrafts(transaction, {
+              projectId,
+              triggerType: COMMISSION_TRIGGERS.PROJECT_APPROVED,
+              eventDate: result.actual_end_date || new Date(),
+              actorUserId: context.session.user.id
+            })
+          : status.value === 'CANCELLED'
+            ? await cancelUnpaidProjectCommissions(transaction, {
+                projectId,
+                reason: `Project cancelled: ${reason}`
+              })
+            : null
+
       await transaction.auditlog.create({
         data: {
           user_id: context.session.user.id,
@@ -1024,7 +1045,8 @@ export const updateProjectStatus = async (id, statusId, payload = {}) => {
             projectCode: project.project_code,
             previousStatus: project.status?.value,
             nextStatus: status.value,
-            reason: status.value === 'CANCELLED' ? reason : null
+            reason: status.value === 'CANCELLED' ? reason : null,
+            commissionEffect
           }
         }
       })
@@ -1132,6 +1154,11 @@ export const reopenProject = async (id, payload = {}) => {
         select: projectSelect
       })
 
+      const cancelledCommissions = await cancelUnpaidProjectCommissions(transaction, {
+        projectId,
+        reason: `Project reopened: ${reason}`
+      })
+
       await transaction.auditlog.create({
         data: {
           user_id: context.session.user.id,
@@ -1142,7 +1169,8 @@ export const reopenProject = async (id, payload = {}) => {
             projectCode: project.project_code,
             previousStatus: project.status?.value,
             nextStatus: 'IN_PROGRESS',
-            reason
+            reason,
+            commissionsCancelled: cancelledCommissions.count
           }
         }
       })

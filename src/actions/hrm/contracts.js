@@ -1496,12 +1496,14 @@ export const deleteStaffContract = async (id, payload = {}) => {
             id: true,
             contract_number: true,
             staff_id: true,
-            status: { select: { value: true } }
+            status: { select: { value: true } },
+            _count: { select: { project_commissions: true } }
           }
         })
 
         if (!contract) return { notFound: true }
         if (contract.status.value !== 'DRAFT') return { notAllowed: true }
+        if (contract._count.project_commissions > 0) return { notAllowed: true }
 
         await transaction.hrmstaffcontract.delete({ where: { id: contractId } })
 

@@ -15,6 +15,11 @@ import { getCompanySetupRecord } from '@/libs/companySetup'
 import { deriveReceivableStatus, isOverdue } from '@/libs/financialStatuses'
 import { cashAccountCode, postBalancedJournal } from '@/libs/generalLedger'
 import { InvoiceSettlementError, settlementTransactionOptions, syncInvoiceSettlement } from '@/libs/invoiceSettlement'
+import {
+  COMMISSION_TRIGGERS,
+  cancelUnpaidProjectCommissions,
+  createEligibleCommissionDrafts
+} from '@/libs/projectCommissions'
 import { prisma } from '@/libs/prisma'
 import { serializeData } from '@/libs/serialize'
 import { createFinanceIncomeSchema, reverseFinanceIncomeSchema } from '@/schemas/financeIncome'
@@ -824,6 +829,7 @@ export const createFinanceIncome = async (payload = {}) => {
           currency: true,
           exchange_rate: true,
           payment_date: true,
+          project_id: true,
           is_reversal: true
         }
       })
@@ -850,6 +856,17 @@ export const createFinanceIncome = async (payload = {}) => {
         ? await syncInvoiceSettlement(transaction, prepared.data.invoice_id)
         : null
 
+      const commissionEffect =
+        income.project_id && income.paid_amount.greaterThan(0)
+          ? await createEligibleCommissionDrafts(transaction, {
+              projectId: income.project_id,
+              triggerType: COMMISSION_TRIGGERS.PAYMENT_COLLECTED,
+              incomeId: income.id,
+              eventDate: income.payment_date,
+              actorUserId: context.session.user.id
+            })
+          : null
+
       await transaction.auditlog.create({
         data: {
           user_id: context.session.user.id,
@@ -860,7 +877,8 @@ export const createFinanceIncome = async (payload = {}) => {
             status: income.status,
             totalAmount: prepared.data.total_amount.toString(),
             invoiceId: prepared.data.invoice_id,
-            invoiceStatus: settlement?.status.value || null
+            invoiceStatus: settlement?.status.value || null,
+            commissionEffect
           }
         }
       })
@@ -994,6 +1012,7 @@ export const markFinanceIncomePaid = async (id, payload = {}) => {
         payment_date: true,
         client_id: true,
         contract_id: true,
+        project_id: true,
         currency: true,
         exchange_rate: true,
         amount_base: true,
@@ -1089,6 +1108,16 @@ export const markFinanceIncomePaid = async (id, payload = {}) => {
         actorUserId: context.session.user.id
       })
 
+      const commissionEffect = income.project_id
+        ? await createEligibleCommissionDrafts(transaction, {
+            projectId: income.project_id,
+            triggerType: COMMISSION_TRIGGERS.PAYMENT_COLLECTED,
+            incomeId: income.id,
+            eventDate: paymentDate,
+            actorUserId: context.session.user.id
+          })
+        : null
+
       await transaction.auditlog.create({
         data: {
           user_id: context.session.user.id,
@@ -1101,7 +1130,8 @@ export const markFinanceIncomePaid = async (id, payload = {}) => {
             paidAmount: income.total_amount.toString(),
             amountBaseAfn: amountBase.toFixed(2),
             fxRate: snapshotRate.toFixed(4),
-            fxSnapshotAt: executionTimestamp.toISOString()
+            fxSnapshotAt: executionTimestamp.toISOString(),
+            commissionEffect
           }
         }
       })
@@ -1266,6 +1296,15 @@ export const reverseFinanceIncome = async (id, payload = {}) => {
         ? await syncInvoiceSettlement(transaction, income.invoice_id, { allowReopen: true })
         : null
 
+      const cancelledCommissions = income.project_id
+        ? await cancelUnpaidProjectCommissions(transaction, {
+            projectId: income.project_id,
+            triggerType: COMMISSION_TRIGGERS.PAYMENT_COLLECTED,
+            incomeId: income.id,
+            reason: `Client payment reversed: ${validation.output.reason}`
+          })
+        : { count: 0 }
+
       await transaction.auditlog.create({
         data: {
           user_id: context.session.user.id,
@@ -1279,7 +1318,8 @@ export const reverseFinanceIncome = async (id, payload = {}) => {
             currency: income.currency,
             reason: validation.output.reason,
             invoiceId: income.invoice_id,
-            invoiceStatus: settlement?.status.value || null
+            invoiceStatus: settlement?.status.value || null,
+            commissionsCancelled: cancelledCommissions.count
           }
         }
       })

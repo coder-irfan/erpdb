@@ -207,6 +207,18 @@ export const permissionRegistry = [
   permission('projects_finance:read', 'Projects', 'Project detail tabs', 'View project income and expense summaries', {
     impliedBy: ['projects:read', 'finance:read']
   }),
+  permission('projects_commissions:read', 'Projects', 'Project commissions', 'View project commission records', {
+    impliedBy: ['projects:read', 'hrm_contract:read', 'finance_salary:read']
+  }),
+  permission('projects_commissions:manage', 'Projects', 'Project commissions', 'Create and cancel draft commissions', {
+    impliedBy: ['projects:update', 'projects:write']
+  }),
+  permission('projects_commissions:approve', 'Projects', 'Project commissions', 'Approve commissions for payroll', {
+    impliedBy: ['finance_salary:update', 'finance_salary:write', 'hrm_payroll:write']
+  }),
+  permission('projects_commissions:reverse', 'Projects', 'Project commissions', 'Reverse eligible commission records', {
+    impliedBy: ['finance_salary:reverse']
+  }),
 
   permission('contracts:read', 'Contracts', 'Customer contracts', 'View customer contracts'),
   legacy('contracts:write', 'Contracts', 'Legacy contract and invoice write access'),

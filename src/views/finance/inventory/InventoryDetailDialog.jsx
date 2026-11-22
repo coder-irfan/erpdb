@@ -21,6 +21,17 @@ const Item = ({ label, value }) => (
   </div>
 )
 
+const MovementDetail = ({ label, value, className = '' }) => (
+  <div className={`min-is-0 ${className}`}>
+    <Typography variant='caption' color='text.secondary' className='block'>
+      {label}
+    </Typography>
+    <Typography variant='body2' className='mt-0.5 break-words font-medium'>
+      {value || '—'}
+    </Typography>
+  </div>
+)
+
 const InventoryDetailDialog = ({ item, open, locale, dictionary, canViewMovements, canUpdate, onClose, onEdit }) => {
   const [movements, setMovements] = useState([])
 
@@ -111,45 +122,52 @@ const InventoryDetailDialog = ({ item, open, locale, dictionary, canViewMovement
             <Typography variant='subtitle2' className='mb-3'>
               {dictionary.audit.title}
             </Typography>
-            <div className='overflow-x-auto'>
-              <table className='w-full min-w-[760px] text-sm'>
-                <thead>
-                  <tr className='border-be border-divider'>
-                    <th className='p-2 text-start'>{dictionary.audit.date}</th>
-                    <th className='p-2 text-start'>{dictionary.audit.movement}</th>
-                    <th className='p-2 text-end'>{dictionary.audit.quantity}</th>
-                    <th className='p-2 text-start'>{dictionary.audit.sourceReason}</th>
-                    <th className='p-2 text-start'>{dictionary.audit.assignedStaff}</th>
-                    <th className='p-2 text-start'>{dictionary.audit.notesReference}</th>
-                    <th className='p-2 text-end'>{dictionary.audit.balance}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {movements.length ? (
-                    movements.map(movement => (
-                      <tr key={movement.id} className='border-be border-divider'>
-                        <td className='p-2'>{formatDisplayDate(movement.occurred_at, locale)}</td>
-                        <td className='p-2'>{movementLabel(movement)}</td>
-                        <td className={`p-2 text-end ${movement.direction === 'OUT' ? 'text-error' : 'text-success'}`}>
-                          {movement.direction === 'OUT' ? '-' : '+'}
-                          {movement.quantity}
-                        </td>
-                        <td className='p-2'>{movementReason(movement)}</td>
-                        <td className='p-2'>{movement.assigned_staff?.full_name || '—'}</td>
-                        <td className='p-2'>{movementNotes(movement)}</td>
-                        <td className='p-2 text-end font-semibold'>{movement.quantity_after}</td>
-                      </tr>
-                    ))
-                  ) : (
-                    <tr>
-                      <td colSpan='7' className='p-4 text-center text-textSecondary'>
-                        {dictionary.audit.empty}
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
+            {movements.length ? (
+              <div className='grid grid-cols-1 gap-3 lg:grid-cols-2'>
+                {movements.map(movement => {
+                  const quantityClass = movement.direction === 'OUT' ? 'text-error' : 'text-success'
+
+                  return (
+                    <article key={movement.id} className='rounded-lg border border-divider/70 bg-actionHover/30 p-4'>
+                      <div className='mb-4 flex flex-wrap items-start justify-between gap-3 border-be border-divider pb-3'>
+                        <div>
+                          <Typography variant='subtitle2'>{movementLabel(movement)}</Typography>
+                          <Typography variant='caption' color='text.secondary'>
+                            {formatDisplayDate(movement.occurred_at, locale)}
+                          </Typography>
+                        </div>
+                        <div className='text-end'>
+                          <Typography className={`font-semibold ${quantityClass}`}>
+                            {movement.direction === 'OUT' ? '-' : '+'}
+                            {movement.quantity}
+                          </Typography>
+                          <Typography variant='caption' color='text.secondary'>
+                            {dictionary.audit.quantity}
+                          </Typography>
+                        </div>
+                      </div>
+                      <div className='grid grid-cols-1 gap-x-5 gap-y-4 sm:grid-cols-2'>
+                        <MovementDetail label={dictionary.audit.sourceReason} value={movementReason(movement)} />
+                        <MovementDetail
+                          label={dictionary.audit.assignedStaff}
+                          value={movement.assigned_staff?.full_name || '—'}
+                        />
+                        <MovementDetail
+                          label={dictionary.audit.notesReference}
+                          value={movementNotes(movement)}
+                          className='sm:col-span-2'
+                        />
+                        <MovementDetail label={dictionary.audit.balance} value={movement.quantity_after} />
+                      </div>
+                    </article>
+                  )
+                })}
+              </div>
+            ) : (
+              <Typography className='p-4 text-center' color='text.secondary'>
+                {dictionary.audit.empty}
+              </Typography>
+            )}
           </section>
         )}
       </div>

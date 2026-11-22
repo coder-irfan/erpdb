@@ -52,6 +52,8 @@ const ProjectsView = ({
   canDelete,
   canManageMembers,
   canManageContract,
+  canManageCommissions,
+  canApproveCommissions,
   canAttachTimesheet,
   detailPermissions,
   taskPermissions
@@ -440,6 +442,8 @@ const ProjectsView = ({
         canUpdate={canUpdate}
         canManageMembers={canManageMembers}
         canManageContract={canManageContract}
+        canManageCommissions={canManageCommissions}
+        canApproveCommissions={canApproveCommissions}
         canAttachTimesheet={canAttachTimesheet}
         detailPermissions={detailPermissions}
         taskPermissions={taskPermissions}

@@ -602,7 +602,7 @@ const FinanceSalaryView = ({
             select
             required
             fullWidth
-            className='mt-4'
+            className='mt-4 text-start'
             label={dictionary.fields.paymentMethod}
             value={paymentMethodId}
             onChange={event => setPaymentMethodId(event.target.value)}

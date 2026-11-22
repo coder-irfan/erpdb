@@ -463,42 +463,43 @@ model generalledgerjournal {
 }
 
 model financeincome {
-  id                     String           @id @default(cuid())
-  receipt_voucher_number String?          @unique(map: "FinanceIncome_receipt_voucher_number_key")
-  reversal_of_id         String?          @unique(map: "FinanceIncome_reversal_of_id_key")
+  id                     String              @id @default(cuid())
+  receipt_voucher_number String?             @unique(map: "FinanceIncome_receipt_voucher_number_key")
+  reversal_of_id         String?             @unique(map: "FinanceIncome_reversal_of_id_key")
   invoice_id             String?
   payment_method_id      String?
   payment_date           DateTime?
-  notes                  String?          @db.Text
+  notes                  String?             @db.Text
   client_id              String?
   contract_id            String?
   project_id             String?
   received_by_id         String?
-  status                 String           @default("PENDING")
+  status                 String              @default("PENDING")
   name                   String
-  pay_details            String?          @db.Text
+  pay_details            String?             @db.Text
   income_type_id         String
-  total_amount           Decimal          @db.Decimal(12, 2)
-  paid_amount            Decimal          @default(0.00) @db.Decimal(12, 2)
-  remind_amount          Decimal          @default(0.00) @db.Decimal(12, 2)
-  exchange_rate          Decimal          @db.Decimal(12, 4)
+  total_amount           Decimal             @db.Decimal(12, 2)
+  paid_amount            Decimal             @default(0.00) @db.Decimal(12, 2)
+  remind_amount          Decimal             @default(0.00) @db.Decimal(12, 2)
+  exchange_rate          Decimal             @db.Decimal(12, 4)
   fx_snapshot_at         DateTime?
   remind_date            DateTime?
-  created_at             DateTime         @default(now())
-  updated_at             DateTime         @updatedAt
-  amount_base            Decimal          @default(0.00) @db.Decimal(14, 2)
-  currency               String           @default("AFN")
-  reversal_reason        String?          @db.Text
-  is_reversal            Boolean          @default(false)
-  client                 crmclient?       @relation(fields: [client_id], references: [id], map: "FinanceIncome_client_id_fkey")
-  contract               contract?        @relation(fields: [contract_id], references: [id], map: "FinanceIncome_contract_id_fkey")
-  income_type            option           @relation(fields: [income_type_id], references: [id], map: "FinanceIncome_income_type_id_fkey")
-  project                project?         @relation(fields: [project_id], references: [id], map: "FinanceIncome_project_id_fkey")
-  received_by            hrmstaff?        @relation(fields: [received_by_id], references: [id], map: "FinanceIncome_received_by_id_fkey")
-  invoice                contractinvoice? @relation(fields: [invoice_id], references: [id], onDelete: SetNull, map: "FinanceIncome_invoice_id_fkey")
-  payment_method         option?          @relation("financeincome_payment_method_idTooption", fields: [payment_method_id], references: [id], onDelete: SetNull, map: "FinanceIncome_payment_method_id_fkey")
-  reversal_of            financeincome?   @relation("financeincome_reversal", fields: [reversal_of_id], references: [id], onDelete: Restrict, map: "FinanceIncome_reversal_of_id_fkey")
-  reversal               financeincome?   @relation("financeincome_reversal")
+  created_at             DateTime            @default(now())
+  updated_at             DateTime            @updatedAt
+  amount_base            Decimal             @default(0.00) @db.Decimal(14, 2)
+  currency               String              @default("AFN")
+  reversal_reason        String?             @db.Text
+  is_reversal            Boolean             @default(false)
+  client                 crmclient?          @relation(fields: [client_id], references: [id], map: "FinanceIncome_client_id_fkey")
+  contract               contract?           @relation(fields: [contract_id], references: [id], map: "FinanceIncome_contract_id_fkey")
+  income_type            option              @relation(fields: [income_type_id], references: [id], map: "FinanceIncome_income_type_id_fkey")
+  project                project?            @relation(fields: [project_id], references: [id], map: "FinanceIncome_project_id_fkey")
+  received_by            hrmstaff?           @relation(fields: [received_by_id], references: [id], map: "FinanceIncome_received_by_id_fkey")
+  invoice                contractinvoice?    @relation(fields: [invoice_id], references: [id], onDelete: SetNull, map: "FinanceIncome_invoice_id_fkey")
+  payment_method         option?             @relation("financeincome_payment_method_idTooption", fields: [payment_method_id], references: [id], onDelete: SetNull, map: "FinanceIncome_payment_method_id_fkey")
+  reversal_of            financeincome?      @relation("financeincome_reversal", fields: [reversal_of_id], references: [id], onDelete: Restrict, map: "FinanceIncome_reversal_of_id_fkey")
+  reversal               financeincome?      @relation("financeincome_reversal")
+  project_commissions    projectcommission[]
 
   @@index([client_id])
   @@index([contract_id])
@@ -612,6 +613,7 @@ model financesalary {
   base_daily_rate        Decimal               @db.Decimal(12, 2)
   earned_salary          Decimal               @db.Decimal(12, 2)
   bonus_amount           Decimal               @default(0.00) @db.Decimal(12, 2)
+  commission_amount      Decimal               @default(0.00) @db.Decimal(12, 2)
   loan_deduction         Decimal               @default(0.00) @db.Decimal(12, 2)
   unpaid_leave_days      Decimal               @default(0.0) @db.Decimal(5, 1)
   unpaid_leave_deduction Decimal               @default(0.00) @db.Decimal(12, 2)
@@ -632,6 +634,7 @@ model financesalary {
   payment_method         option?               @relation("financesalary_payment_method_idTooption", fields: [payment_method_id], references: [id], onDelete: SetNull, map: "FinanceSalary_payment_method_id_fkey")
   staff                  hrmstaff              @relation("financesalary_staff_idTohrmstaff", fields: [staff_id], references: [id], map: "FinanceSalary_staff_id_fkey")
   expense                financeexpense?
+  project_commissions    projectcommission[]
 
   @@unique([staff_id, timesheet_month], map: "FinanceSalary_staff_id_timesheet_month_key")
   @@index([processed_by_id])
@@ -699,6 +702,7 @@ model hrmstaff {
   task_timesheets          tasktimesheet[]
   task_comments            taskcomment[]
   created_subtasks         tasksubtask[]
+  project_commissions      projectcommission[]
 }
 
 model hrmstaffdocument {
@@ -718,43 +722,44 @@ model hrmstaffdocument {
 }
 
 model hrmstaffcontract {
-  id                        String            @id @default(cuid())
-  previous_contract_id      String?           @unique(map: "HrmStaffContract_previous_contract_id_key")
+  id                        String              @id @default(cuid())
+  previous_contract_id      String?             @unique(map: "HrmStaffContract_previous_contract_id_key")
   staff_id                  String
-  contract_number           String            @unique(map: "HrmStaffContract_contract_number_key")
+  contract_number           String              @unique(map: "HrmStaffContract_contract_number_key")
   contract_type_id          String
   template_id               String?
   duration_id               String?
   start_date                DateTime
   end_date                  DateTime?
-  document_url              String?           @db.Text
+  document_url              String?             @db.Text
   status_id                 String
-  created_at                DateTime          @default(now())
-  updated_at                DateTime          @updatedAt
-  content_html              String?           @db.Text
+  created_at                DateTime            @default(now())
+  updated_at                DateTime            @updatedAt
+  content_html              String?             @db.Text
   legal_clause_ids          Json?
-  probation_days            Int               @default(90)
-  notice_period_days        Int               @default(30)
-  annual_leave_days         Int               @default(25)
-  base_salary               Decimal           @default(0.00) @db.Decimal(12, 2)
-  salary_currency           String            @default("AFN")
-  salary_exchange_rate      Decimal           @default(65.0000) @db.Decimal(12, 4)
-  compensation_type         String            @default("FIXED") @db.VarChar(40)
-  project_pay_type          String            @default("NONE") @db.VarChar(30)
-  project_pay_value         Decimal           @default(0.00) @db.Decimal(12, 2)
-  project_pay_trigger       String            @default("PROJECT_APPROVED") @db.VarChar(30)
-  termination_date          DateTime?         @db.Date
-  termination_reason        String?           @db.Text
-  payroll_frozen            Boolean           @default(true)
-  renewal_review_required   Boolean           @default(false)
-  final_settlement_required Boolean           @default(false)
-  previous_contract         hrmstaffcontract? @relation("HrmStaffContractRenewal", fields: [previous_contract_id], references: [id], onDelete: SetNull, map: "HrmStaffContract_previous_contract_id_fkey")
-  renewed_contract          hrmstaffcontract? @relation("HrmStaffContractRenewal")
-  contract_type             option            @relation("hrmstaffcontract_contract_type_idTooption", fields: [contract_type_id], references: [id], map: "HrmStaffContract_contract_type_id_fkey")
-  template                  option?           @relation("hrmstaffcontract_template_idTooption", fields: [template_id], references: [id], onDelete: SetNull, map: "HrmStaffContract_template_id_fkey")
-  duration                  option?           @relation("hrmstaffcontract_duration_idTooption", fields: [duration_id], references: [id], onDelete: SetNull, map: "HrmStaffContract_duration_id_fkey")
-  staff                     hrmstaff          @relation(fields: [staff_id], references: [id], map: "HrmStaffContract_staff_id_fkey")
-  status                    option            @relation("hrmstaffcontract_status_idTooption", fields: [status_id], references: [id], map: "HrmStaffContract_status_id_fkey")
+  probation_days            Int                 @default(90)
+  notice_period_days        Int                 @default(30)
+  annual_leave_days         Int                 @default(25)
+  base_salary               Decimal             @default(0.00) @db.Decimal(12, 2)
+  salary_currency           String              @default("AFN")
+  salary_exchange_rate      Decimal             @default(65.0000) @db.Decimal(12, 4)
+  compensation_type         String              @default("FIXED") @db.VarChar(40)
+  project_pay_type          String              @default("NONE") @db.VarChar(30)
+  project_pay_value         Decimal             @default(0.00) @db.Decimal(12, 2)
+  project_pay_trigger       String              @default("PROJECT_APPROVED") @db.VarChar(30)
+  termination_date          DateTime?           @db.Date
+  termination_reason        String?             @db.Text
+  payroll_frozen            Boolean             @default(true)
+  renewal_review_required   Boolean             @default(false)
+  final_settlement_required Boolean             @default(false)
+  previous_contract         hrmstaffcontract?   @relation("HrmStaffContractRenewal", fields: [previous_contract_id], references: [id], onDelete: SetNull, map: "HrmStaffContract_previous_contract_id_fkey")
+  renewed_contract          hrmstaffcontract?   @relation("HrmStaffContractRenewal")
+  contract_type             option              @relation("hrmstaffcontract_contract_type_idTooption", fields: [contract_type_id], references: [id], map: "HrmStaffContract_contract_type_id_fkey")
+  template                  option?             @relation("hrmstaffcontract_template_idTooption", fields: [template_id], references: [id], onDelete: SetNull, map: "HrmStaffContract_template_id_fkey")
+  duration                  option?             @relation("hrmstaffcontract_duration_idTooption", fields: [duration_id], references: [id], onDelete: SetNull, map: "HrmStaffContract_duration_id_fkey")
+  staff                     hrmstaff            @relation(fields: [staff_id], references: [id], map: "HrmStaffContract_staff_id_fkey")
+  status                    option              @relation("hrmstaffcontract_status_idTooption", fields: [status_id], references: [id], map: "HrmStaffContract_status_id_fkey")
+  project_commissions       projectcommission[]
 
   @@index([contract_type_id, status_id], map: "HrmStaffContract_contract_type_id_status_id_idx")
   @@index([template_id])
@@ -1009,6 +1014,7 @@ model project {
   tasks               task[]
   task_timesheets     tasktimesheet[]
   inventory_movements inventorymovement[]
+  commissions         projectcommission[]
 
   @@index([client_id, status_id], map: "Project_client_id_status_id_idx")
   @@index([contract_id])
@@ -1016,6 +1022,52 @@ model project {
   @@index([priority_id])
   @@index([project_manager_id])
   @@index([status_id])
+}
+
+model projectcommission {
+  id                  String             @id @default(cuid())
+  dedupe_key          String             @unique(map: "ProjectCommission_dedupe_key_key") @db.VarChar(191)
+  project_id          String
+  staff_id            String
+  staff_contract_id   String
+  finance_income_id   String?
+  finance_salary_id   String?
+  trigger_type        String             @db.VarChar(30)
+  pay_type            String             @db.VarChar(30)
+  pay_value           Decimal            @db.Decimal(12, 2)
+  source_amount       Decimal            @default(0.00) @db.Decimal(12, 2)
+  amount              Decimal            @db.Decimal(12, 2)
+  currency            String             @default("AFN") @db.VarChar(10)
+  exchange_rate       Decimal            @default(1.0000) @db.Decimal(12, 4)
+  amount_base         Decimal            @default(0.00) @db.Decimal(14, 2)
+  earned_date         DateTime           @db.Date
+  payroll_month       String             @db.VarChar(7)
+  status              String             @default("DRAFT") @db.VarChar(20)
+  notes               String?            @db.Text
+  approved_at         DateTime?
+  approved_by_user_id String?
+  created_by_user_id  String?
+  reversal_of_id      String?            @unique(map: "ProjectCommission_reversal_of_id_key")
+  reversal_reason     String?            @db.Text
+  created_at          DateTime           @default(now())
+  updated_at          DateTime           @updatedAt
+  project             project            @relation(fields: [project_id], references: [id], onDelete: Restrict, map: "ProjectCommission_project_id_fkey")
+  staff               hrmstaff           @relation(fields: [staff_id], references: [id], onDelete: Restrict, map: "ProjectCommission_staff_id_fkey")
+  staff_contract      hrmstaffcontract   @relation(fields: [staff_contract_id], references: [id], onDelete: Restrict, map: "ProjectCommission_staff_contract_id_fkey")
+  finance_income      financeincome?     @relation(fields: [finance_income_id], references: [id], onDelete: SetNull, map: "ProjectCommission_finance_income_id_fkey")
+  finance_salary      financesalary?     @relation(fields: [finance_salary_id], references: [id], onDelete: SetNull, map: "ProjectCommission_finance_salary_id_fkey")
+  approved_by_user    user?              @relation("projectcommission_approved_by", fields: [approved_by_user_id], references: [id], onDelete: SetNull, map: "ProjectCommission_approved_by_user_id_fkey")
+  created_by_user     user?              @relation("projectcommission_created_by", fields: [created_by_user_id], references: [id], onDelete: SetNull, map: "ProjectCommission_created_by_user_id_fkey")
+  reversal_of         projectcommission? @relation("ProjectCommissionReversal", fields: [reversal_of_id], references: [id], onDelete: Restrict, map: "ProjectCommission_reversal_of_id_fkey")
+  reversal            projectcommission? @relation("ProjectCommissionReversal")
+
+  @@index([project_id, status], map: "ProjectCommission_project_id_status_idx")
+  @@index([staff_id, payroll_month, status], map: "ProjectCommission_staff_month_status_idx")
+  @@index([staff_contract_id], map: "ProjectCommission_staff_contract_id_idx")
+  @@index([finance_income_id], map: "ProjectCommission_finance_income_id_idx")
+  @@index([finance_salary_id], map: "ProjectCommission_finance_salary_id_idx")
+  @@index([approved_by_user_id], map: "ProjectCommission_approved_by_user_id_idx")
+  @@index([created_by_user_id], map: "ProjectCommission_created_by_user_id_idx")
 }
 
 model projectmember {
@@ -1068,33 +1120,33 @@ model session {
 }
 
 model setup {
-  id                    String      @id @default(cuid())
-  scope                 setup_scope @unique(map: "Setup_scope_key") @default(GLOBAL)
-  app_name              String      @default("ERP System")
-  company_name          String
-  company_logo          String?     @db.Text
-  letterhead_url        String?     @db.Text
-  letterhead_margin_top_mm    Int   @default(40)
-  letterhead_margin_right_mm  Int   @default(10)
-  letterhead_margin_bottom_mm Int   @default(20)
-  letterhead_margin_left_mm   Int   @default(10)
-  currency_code         String      @default("AFN")
-  currency_symbol       String      @default("؋")
-  date_format           String      @default("YYYY-MM-DD")
-  fiscal_year_start     String      @default("01-01")
-  created_at            DateTime    @default(now())
-  updated_at            DateTime    @updatedAt
-  company_address       String?     @db.Text
-  company_email         String?
-  company_phone         String?
-  company_tax_id        String?
-  signatory_name        String?
-  signatory_stamp       String?     @db.Text
-  signatory_title       String?
-  default_work_end      String      @default("17:30")
-  default_work_start    String      @default("08:30")
-  weekend_days          String      @default("5")
-  usd_afn_exchange_rate Decimal     @db.Decimal(12, 4)
+  id                          String      @id @default(cuid())
+  scope                       setup_scope @unique(map: "Setup_scope_key") @default(GLOBAL)
+  app_name                    String      @default("ERP System")
+  company_name                String
+  company_logo                String?     @db.Text
+  letterhead_url              String?     @db.Text
+  letterhead_margin_top_mm    Int         @default(40)
+  letterhead_margin_right_mm  Int         @default(10)
+  letterhead_margin_bottom_mm Int         @default(20)
+  letterhead_margin_left_mm   Int         @default(10)
+  currency_code               String      @default("AFN")
+  currency_symbol             String      @default("؋")
+  date_format                 String      @default("YYYY-MM-DD")
+  fiscal_year_start           String      @default("01-01")
+  created_at                  DateTime    @default(now())
+  updated_at                  DateTime    @updatedAt
+  company_address             String?     @db.Text
+  company_email               String?
+  company_phone               String?
+  company_tax_id              String?
+  signatory_name              String?
+  signatory_stamp             String?     @db.Text
+  signatory_title             String?
+  default_work_end            String      @default("17:30")
+  default_work_start          String      @default("08:30")
+  weekend_days                String      @default("5")
+  usd_afn_exchange_rate       Decimal     @db.Decimal(12, 4)
 }
 
 model smtpconfig {
@@ -1245,40 +1297,42 @@ model taskassignee {
 }
 
 model user {
-  id                        String                    @id @default(cuid())
-  name                      String?
-  email                     String?                   @unique(map: "User_email_key")
-  emailVerified             DateTime?
-  image                     String?
-  password_hash             String?
-  pending_email             String?                   @unique(map: "User_pending_email_key")
-  session_version           Int                       @default(1)
-  account_status            user_account_status       @default(ACTIVE)
-  locale                    String                    @default("en")
-  last_login_at             DateTime?
-  created_by_id             String?
-  created_at                DateTime                  @default(now())
-  updated_at                DateTime                  @updatedAt
-  accounts                  account[]
-  audit_logs                auditlog[]
-  staff                     hrmstaff?
-  approved_leave_requests   hrmstaffleave[]
-  sessions                  session[]
-  active_sessions           useractivesession[]
-  profile_security          profilesecurity?
-  inventory_movements       inventorymovement[]
-  loan_repayments           loanrepayment[]
-  task_timesheets           tasktimesheet[]
-  task_attachments          taskattachment[]
-  general_ledger_entries    generalledgerentry[]
-  general_ledger_journals   generalledgerjournal[]    @relation("generalledgerjournal_posted_by_user")
-  created_by                user?                     @relation("userTouser", fields: [created_by_id], references: [id], map: "User_created_by_id_fkey")
-  created_users             user[]                    @relation("userTouser")
-  created_contracts         contract[]                @relation("contract_created_by_user")
-  roles                     role[]                    @relation("userroles")
-  targeted_notifications    notification[]            @relation("notification_target_user")
-  notification_states       notificationstate[]
-  notification_suppressions notificationsuppression[]
+  id                           String                    @id @default(cuid())
+  name                         String?
+  email                        String?                   @unique(map: "User_email_key")
+  emailVerified                DateTime?
+  image                        String?
+  password_hash                String?
+  pending_email                String?                   @unique(map: "User_pending_email_key")
+  session_version              Int                       @default(1)
+  account_status               user_account_status       @default(ACTIVE)
+  locale                       String                    @default("en")
+  last_login_at                DateTime?
+  created_by_id                String?
+  created_at                   DateTime                  @default(now())
+  updated_at                   DateTime                  @updatedAt
+  accounts                     account[]
+  audit_logs                   auditlog[]
+  staff                        hrmstaff?
+  approved_leave_requests      hrmstaffleave[]
+  sessions                     session[]
+  active_sessions              useractivesession[]
+  profile_security             profilesecurity?
+  inventory_movements          inventorymovement[]
+  loan_repayments              loanrepayment[]
+  task_timesheets              tasktimesheet[]
+  task_attachments             taskattachment[]
+  general_ledger_entries       generalledgerentry[]
+  general_ledger_journals      generalledgerjournal[]    @relation("generalledgerjournal_posted_by_user")
+  created_by                   user?                     @relation("userTouser", fields: [created_by_id], references: [id], map: "User_created_by_id_fkey")
+  created_users                user[]                    @relation("userTouser")
+  created_contracts            contract[]                @relation("contract_created_by_user")
+  roles                        role[]                    @relation("userroles")
+  targeted_notifications       notification[]            @relation("notification_target_user")
+  notification_states          notificationstate[]
+  notification_suppressions    notificationsuppression[]
+  approved_project_commissions projectcommission[]       @relation("projectcommission_approved_by")
+  created_project_commissions  projectcommission[]       @relation("projectcommission_created_by")
 
   @@index([created_by_id], map: "User_created_by_id_idx")
 }
