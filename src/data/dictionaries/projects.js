@@ -62,7 +62,6 @@ const translations = {
     form: {
       addTitle: 'Create Project',
       editTitle: 'Edit Project',
-      description: 'Set the project scope, ownership, timeline, and locked financial values.',
       basePreview: 'Base amount — {currency}',
       optional: 'Optional'
     },

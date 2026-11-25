@@ -62,7 +62,6 @@ const translations = {
     form: {
       addTitle: 'Log Expense',
       editTitle: 'Edit Expense',
-      description: 'Record the expense scope, receipt, and locked transaction values.',
       calculation: 'Live Calculation',
       subtotalPreview: 'Transaction subtotal',
       basePreview: 'Base amount — {currency}',

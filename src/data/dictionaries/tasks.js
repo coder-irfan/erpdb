@@ -80,7 +80,6 @@ const translations = {
     form: {
       addTitle: 'Create Task',
       editTitle: 'Edit Task',
-      description: 'Define ownership, priority, schedule, and working-hour estimates.',
       actualHoursLocked: 'Actual hours are read-only and can only increase through time logs.',
       migrateTimeRecords: 'Move the recorded time to this project',
       migrateTimeRecordsHint: 'Confirm this before saving. The change is recorded in the audit log.',

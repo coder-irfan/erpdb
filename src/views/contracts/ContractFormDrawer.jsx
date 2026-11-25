@@ -439,9 +439,6 @@ const ContractFormDrawer = ({
           <Typography variant='h5'>
             {drawerTitle || (contract ? dictionary.form.editTitle : dictionary.form.addTitle)}
           </Typography>
-          <Typography color='text.secondary'>
-            {dictionary.form.moduleDescription || dictionary.form.description}
-          </Typography>
         </div>
         <IconButton onClick={onClose} disabled={isSubmitting}>
           <i className='tabler-x' />

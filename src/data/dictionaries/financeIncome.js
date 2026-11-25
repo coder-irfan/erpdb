@@ -55,7 +55,6 @@ const translations = {
     form: {
       addTitle: 'Add Income',
       editTitle: 'Edit Income',
-      description: 'Record the source, linked records, and locked transaction values.',
       paymentPreview: 'Payment Summary',
       basePreview: 'Base amount — {currency}',
       usdPreview: 'USD equivalent',

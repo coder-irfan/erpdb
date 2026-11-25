@@ -136,7 +136,13 @@ const FinanceWorkspace = ({ locale, labels, dictionaries, setup, permissions, ge
       {tabsTarget ? createPortal(tabNavigation, tabsTarget) : tabNavigation}
 
       {activeTab === 'income' && (
-        <FinanceIncomeView {...permissions.income} locale={locale} dictionary={dictionaries.income} setup={setup} />
+        <FinanceIncomeView
+          {...permissions.income}
+          locale={locale}
+          dictionary={dictionaries.income}
+          invoiceDictionary={dictionaries.invoices}
+          setup={setup}
+        />
       )}
       {activeTab === 'expenses' && (
         <FinanceExpenseView

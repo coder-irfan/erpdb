@@ -190,9 +190,6 @@ const AttendanceDrawer = ({
       <div className='form-surface-header flex items-start justify-between gap-4 border-be border-divider px-4 py-5 sm:px-6'>
         <div>
           <Typography variant='h5'>{dictionary.actions.mark}</Typography>
-          <Typography color='text.secondary'>
-            {date} <span aria-hidden='true'>&middot;</span> {dictionary.drawer.description}
-          </Typography>
         </div>
         <IconButton onClick={onClose} disabled={saving} aria-label={dictionary.actions.cancel}>
           <i className='tabler-x' />

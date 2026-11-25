@@ -205,7 +205,6 @@ const StaffLeaveDrawer = ({
       <div className='form-surface-header flex items-start justify-between gap-4 border-be border-divider p-6'>
         <div>
           <Typography variant='h5'>{leave ? dictionary.drawer.editTitle : dictionary.drawer.title}</Typography>
-          <Typography color='text.secondary'>{dictionary.drawer.description}</Typography>
         </div>
         <IconButton onClick={closeDrawer} disabled={isSubmitting} aria-label={dictionary.actions.close}>
           <i className='tabler-x' />

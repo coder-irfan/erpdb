@@ -65,6 +65,7 @@ const EMPTY_OPTIONS = {
 const FinanceIncomeView = ({
   locale,
   dictionary,
+  invoiceDictionary,
   canCreate,
   canUpdate,
   canMarkPaid,
@@ -176,7 +177,12 @@ const FinanceIncomeView = ({
 
   const openMarkPaid = income => {
     setMarkPaidTarget(income)
-    setMarkPaidMethodId(income.payment_method_id || options.paymentMethods.find(item => item.is_default)?.id || options.paymentMethods[0]?.id || '')
+    setMarkPaidMethodId(
+      income.payment_method_id ||
+        options.paymentMethods.find(item => item.is_default)?.id ||
+        options.paymentMethods[0]?.id ||
+        ''
+    )
   }
 
   const markPaid = async () => {
@@ -249,8 +255,18 @@ const FinanceIncomeView = ({
             setPage(0)
           }}
         >
-          <Tab value='INCOMES' icon={<i className='tabler-receipt-2' />} iconPosition='start' label={listTabs.incomes} />
-          <Tab value='REFUNDS' icon={<i className='tabler-receipt-refund' />} iconPosition='start' label={listTabs.refunds} />
+          <Tab
+            value='INCOMES'
+            icon={<i className='tabler-receipt-2' />}
+            iconPosition='start'
+            label={listTabs.incomes}
+          />
+          <Tab
+            value='REFUNDS'
+            icon={<i className='tabler-receipt-refund' />}
+            iconPosition='start'
+            label={listTabs.refunds}
+          />
         </Tabs>
         <CardContent className='flex flex-wrap items-center justify-between gap-4'>
           <CustomTextField
@@ -431,6 +447,7 @@ const FinanceIncomeView = ({
         setup={setup}
         locale={locale}
         dictionary={dictionary}
+        invoiceDictionary={invoiceDictionary}
         onClose={() => setPrintTarget(null)}
       />
       <FinanceIncomeReversalDialog

@@ -43,6 +43,12 @@ const hasEnded = endDate => {
   return !Number.isNaN(end.getTime()) && end < today
 }
 
+const compactContractNumber = value =>
+  String(value || '').replace(
+    /^([A-Za-z]+)-(\d{4})-(\d+)$/,
+    (_, prefix, year, sequence) => `${prefix}-${year.slice(-2)}-${sequence.padStart(3, '0')}`
+  )
+
 const OthersContractTableView = ({
   data,
   loading,
@@ -128,7 +134,7 @@ const OthersContractTableView = ({
             </span>
             <div className='min-is-0'>
               <Typography variant='body2' className='truncate font-semibold text-primary'>
-                {contract.contract_number}
+                {compactContractNumber(contract.contract_number)}
               </Typography>
               <Typography variant='caption' color='text.secondary' className='block truncate'>
                 {contract.vendor?.company_name || contract.title}
@@ -243,7 +249,7 @@ const OthersContractTableView = ({
                           </span>
                           <div className='min-is-0'>
                             <Typography variant='body2' className='whitespace-nowrap font-semibold text-primary'>
-                              {contract.contract_number}
+                              {compactContractNumber(contract.contract_number)}
                             </Typography>
                             <Tooltip title={contract.title}>
                               <Typography

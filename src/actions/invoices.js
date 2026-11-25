@@ -929,9 +929,9 @@ export const updateInvoice = async (id, payload = {}) => {
       return { success: false, code: 'FORBIDDEN', error: context.translations.messages.quickClientForbidden }
     }
 
-    // Currency, FX rate, base value, and invoice amount become a historical
-    // snapshot at creation; settlements only add append-only receipts.
-    const accountingLocked = true
+    // Financial terms become immutable only after a settlement is posted. An
+    // unpaid invoice has no ledger impact yet and must remain editable.
+    const accountingLocked = hasPostedSettlement(current) || current.status?.value === 'CANCELLED'
 
     if (
       accountingLocked &&

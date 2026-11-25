@@ -138,7 +138,6 @@ const VisitorFormDrawer = ({ open, visitor, staff, serviceTypes = [], locale, di
       <div className='form-surface-header flex items-start justify-between gap-4 border-be border-divider p-5'>
         <div>
           <Typography variant='h5'>{visitor ? dictionary.form.editTitle : dictionary.form.addTitle}</Typography>
-          <Typography color='text.secondary'>{dictionary.form.description}</Typography>
         </div>
         <IconButton onClick={closeDrawer} disabled={isSubmitting} aria-label={dictionary.actions.cancel}>
           <i className='tabler-x' />
@@ -287,10 +286,7 @@ const VisitorFormDrawer = ({ open, visitor, staff, serviceTypes = [], locale, di
                     <CustomTextField
                       {...field}
                       value={field.value || ''}
-                      multiline
-                      minRows={4}
                       label={dictionary.fields.notes}
-                      className='form-field-full'
                       error={Boolean(errors.notes)}
                       helperText={errors.notes?.message}
                       disabled={isSubmitting}

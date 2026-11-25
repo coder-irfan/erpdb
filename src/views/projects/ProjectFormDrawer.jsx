@@ -224,7 +224,6 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
       <div className='form-surface-header flex items-start justify-between gap-4 border-be border-divider p-5'>
         <div>
           <Typography variant='h5'>{project ? dictionary.form.editTitle : dictionary.form.addTitle}</Typography>
-          <Typography color='text.secondary'>{dictionary.form.description}</Typography>
         </div>
         <IconButton onClick={onClose} disabled={isSubmitting}>
           <i className='tabler-x' />

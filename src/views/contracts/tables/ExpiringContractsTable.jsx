@@ -129,8 +129,7 @@ const ExpiringContractsTable = ({
         mobileMetadata={[
           { id: 'client', label: e.client, render: row => row.client?.company_name || e.notAvailable },
           { id: 'service', label: e.serviceType, render: row => row.service_type?.label || e.otherService },
-          { id: 'expiration', label: e.expiration, render: row => formatDisplayDate(row.end_date, locale) },
-          { id: 'renewal', label: e.renewalTerms, render: row => row.duration_option?.label || e.notAvailable }
+          { id: 'expiration', label: e.expiration, render: row => formatDisplayDate(row.end_date, locale) }
         ]}
         emptyState={{ icon: 'tabler-calendar-check', title: e.emptyTitle, description: e.emptyDescription }}
       >
@@ -143,17 +142,16 @@ const ExpiringContractsTable = ({
                 <th>{e.client}</th>
                 <th className='text-end'>{e.financials}</th>
                 <th>{e.expirationDays}</th>
-                <th>{e.renewalTerms}</th>
                 <th>{e.status}</th>
                 <th className='text-end'>{dictionary.table.actions}</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                <TableSkeletonRows columns={8} />
+                <TableSkeletonRows columns={7} />
               ) : data.contracts.length === 0 ? (
                 <TableEmptyStateRow
-                  colSpan={8}
+                  colSpan={7}
                   icon='tabler-calendar-check'
                   title={e.emptyTitle}
                   description={e.emptyDescription}
@@ -216,12 +214,6 @@ const ExpiringContractsTable = ({
                           }
                           label={urgencyBadge.label}
                         />
-                      </td>
-                      <td>
-                        <Typography variant='body2'>{contract.duration_option?.label || e.notAvailable}</Typography>
-                        <Typography variant='caption' color='text.secondary'>
-                          {contract.auto_renew ? e.autoRenew : e.manualRenewal}
-                        </Typography>
                       </td>
                       <td>
                         <Chip

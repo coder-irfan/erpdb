@@ -83,6 +83,7 @@ const FinancePage = async props => {
       labels={dictionary.navigation}
       dictionaries={{
         income: getFinanceIncomeDictionary(lang),
+        invoices: dictionary.contractInvoices,
         expenses: getFinanceExpenseDictionary(lang),
         salary: getFinanceSalaryDictionary(lang),
         loans: getFinanceLoanDictionary(lang),

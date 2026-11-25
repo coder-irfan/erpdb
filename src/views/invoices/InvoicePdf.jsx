@@ -163,7 +163,7 @@ export const InvoicePdfHeader = ({ title, issuedDate, rowStyle, branding }) => (
   </View>
 )
 
-const InvoicePdf = ({ invoice, setup = {}, locale = 'en', dictionary = {} }) => {
+const InvoicePdf = ({ invoice, setup = {}, locale = 'en', dictionary = {}, paymentDetails = null }) => {
   const labels = dictionary.print || {}
   const fields = dictionary.fields || {}
   const direct = dictionary.direct || {}
@@ -177,6 +177,8 @@ const InvoicePdf = ({ invoice, setup = {}, locale = 'en', dictionary = {} }) => 
   const remaining = invoice.status?.value === 'PAID' ? 0 : invoice.remaining_balance
   const items = invoiceType === 'DIRECT' ? invoice.items || [] : [invoice]
   const branding = getPdfBranding(setup)
+  const payment = paymentDetails || invoice.payment_income || invoice.payment_incomes?.[0] || null
+  const paymentMethod = payment?.payment_method?.label || payment?.payment_method?.value || EMPTY_VALUE
 
   const bankDetails = [
     setup.bank_name && `${labels.bankName}: ${setup.bank_name}`,
@@ -188,7 +190,7 @@ const InvoicePdf = ({ invoice, setup = {}, locale = 'en', dictionary = {} }) => 
   const headers =
     invoiceType === 'DIRECT'
       ? ['#', labels.description, direct.quantity, direct.unitPrice, direct.rowTotal]
-      : ['#', labels.description, fields.dueDate, fields.currency, fields.amount]
+      : ['#', labels.description, fields.dueDate, fields.exchangeRate || 'USD/AFN Exchange Rate', fields.amount]
 
   const widths = invoiceType === 'DIRECT' ? ['8%', '44%', '12%', '18%', '18%'] : ['8%', '43%', '18%', '12%', '19%']
   const bodyDirection = { direction: isRtl ? 'rtl' : 'ltr', fontFamily: isRtl ? 'Vazirmatn' : 'Helvetica', textAlign }
@@ -215,15 +217,18 @@ const InvoicePdf = ({ invoice, setup = {}, locale = 'en', dictionary = {} }) => 
           />
           <View style={[styles.metaGrid, rowStyle, { borderColor: branding.primary }]} wrap={false}>
             {[
-              [fields.invoiceNumber, invoice.invoice_number],
-              [fields.dueDate, date(invoice.due_date, locale)],
-              [labels.associatedContract || fields.contract, invoice.contract?.contract_number],
               [labels.billTo || 'Client', invoice.client?.company_name],
               [labels.contactPerson || 'Contact', invoice.client?.primary_contact_name],
-              [fields.currency, documentCurrency],
+              [
+                labels.emailPhone || 'Email / Phone',
+                [invoice.client?.email, invoice.client?.phone].filter(Boolean).join(' Â· ')
+              ],
+              [labels.address || 'Address', invoice.client?.address],
+              [labels.taxId || 'Tax ID', invoice.client?.tax_id],
+              [fields.dueDate, date(invoice.due_date, locale)],
+              [fields.exchangeRate || 'USD/AFN Exchange Rate', `${display(invoice.exchange_rate)} AFN / USD`],
               [fields.amount, formatCurrency(invoice.amount, locale, documentCurrency)],
-              [labels.amountDue || fields.remainingBalance, formatCurrency(remaining, locale, documentCurrency)],
-              [labels.paymentTerms || 'Payment Terms', invoice.payment_terms]
+              [labels.amountDue || fields.remainingBalance, formatCurrency(remaining, locale, documentCurrency)]
             ].map(([label, value]) => (
               <View
                 key={label}
@@ -305,7 +310,7 @@ const InvoicePdf = ({ invoice, setup = {}, locale = 'en', dictionary = {} }) => 
                       1,
                       `${invoice.contract?.title || EMPTY_VALUE} (${labels.invoiceInstallment || 'Installment'})`,
                       date(invoice.due_date, locale),
-                      documentCurrency,
+                      `${display(invoice.exchange_rate)} AFN / USD`,
                       formatCurrency(invoice.amount, locale, documentCurrency)
                     ]
 
@@ -338,11 +343,11 @@ const InvoicePdf = ({ invoice, setup = {}, locale = 'en', dictionary = {} }) => 
                 ...(documentCurrency !== baseCurrency
                   ? [[labels.baseEquivalent, formatCurrency(invoice.amount_base, locale, baseCurrency)]]
                   : []),
+                [labels.amountDue || fields.remainingBalance, formatCurrency(remaining, locale, documentCurrency)],
                 [
                   direct.grandTotal || labels.total || 'Grand Total',
                   formatCurrency(invoice.amount, locale, documentCurrency)
-                ],
-                [labels.amountDue || fields.remainingBalance, formatCurrency(remaining, locale, documentCurrency)]
+                ]
               ].map(([label, value], index, summary) => (
                 <View
                   key={label}
@@ -371,6 +376,19 @@ const InvoicePdf = ({ invoice, setup = {}, locale = 'en', dictionary = {} }) => 
                   ? bankDetails.join(' · ')
                   : `${labels.paymentReference || 'Please use the invoice number as your payment reference.'} ${display(invoice.invoice_number)}`}
               </Text>
+            </View>
+          )}
+          {payment && (
+            <View
+              style={[styles.terms, { borderColor: branding.primary, backgroundColor: branding.primaryTint }]}
+              wrap={false}
+            >
+              <Text style={[styles.sectionTitle, { color: branding.primary }]}>
+                {labels.transactionDetails || 'Transaction Details'}
+              </Text>
+              <Text
+                style={styles.termsText}
+              >{`${labels.paymentMethod || 'Payment Method'}: ${display(paymentMethod)} Â· ${labels.paymentDate || 'Payment Date'}: ${date(payment.payment_date || payment.created_at, locale)}`}</Text>
             </View>
           )}
           <View style={[styles.signatures, rowStyle, { borderColor: branding.primary }]} wrap={false}>

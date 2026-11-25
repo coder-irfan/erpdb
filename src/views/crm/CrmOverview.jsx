@@ -236,13 +236,9 @@ const CrmOverview = ({ locale, currencyCode, dictionary, moduleDictionaries, per
                 <Typography color='text.secondary' className='truncate text-sm font-semibold'>
                   {dictionary.kpis[item.key]}
                 </Typography>
-                {loading ? (
-                  <Skeleton width={72} height={34} animation='wave' />
-                ) : (
-                  <Typography variant='h5' className='mt-1'>
-                    {kpiValues[item.key]}
-                  </Typography>
-                )}
+                <Typography variant='h5' className='mt-1'>
+                  {kpiValues[item.key]}
+                </Typography>
               </div>
               <span className={`flex size-12 items-center justify-center rounded ${item.classes}`}>
                 <i className={`${item.icon} text-xl lg:text-2xl`} />

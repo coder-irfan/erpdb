@@ -153,7 +153,6 @@ const StaffDrawer = ({ open, staff, locale, dictionary, onClose, onSaved }) => {
       <div className='form-surface-header flex items-start justify-between gap-4 border-be border-divider p-6'>
         <div>
           <Typography variant='h5'>{staff ? dictionary.drawer.editTitle : dictionary.drawer.addTitle}</Typography>
-          <Typography color='text.secondary'>{dictionary.drawer.description}</Typography>
         </div>
         <IconButton onClick={handleClose} disabled={isSubmitting} aria-label={dictionary.actions.close}>
           <i className='tabler-x' />

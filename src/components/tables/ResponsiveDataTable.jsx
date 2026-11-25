@@ -208,23 +208,25 @@ const ResponsiveDataTable = ({
               return (
                 <Card key={rowKey} variant='outlined' className='border border-divider/70 shadow-sm'>
                   <CardContent className='flex flex-col gap-2 p-3 sm:gap-3 sm:p-4'>
-                    <div className='flex items-end justify-between gap-3'>
-                      <div
-                        role={onPrimaryClick ? 'button' : undefined}
-                        tabIndex={onPrimaryClick ? 0 : undefined}
-                        className={`min-is-0 flex-1 ${onPrimaryClick ? 'cursor-pointer' : ''}`}
-                        onClick={event => triggerPrimaryClick(event, row)}
-                        onKeyDown={event => triggerPrimaryKeyDown(event, row)}
-                      >
-                        {primaryContent}
-                      </div>
-                      <div className='flex shrink-0 items-center gap-2'>
-                        {statusContent}
+                    <div
+                      role={onPrimaryClick ? 'button' : undefined}
+                      tabIndex={onPrimaryClick ? 0 : undefined}
+                      className={`min-is-0 w-full ${onPrimaryClick ? 'cursor-pointer' : ''}`}
+                      onClick={event => triggerPrimaryClick(event, row)}
+                      onKeyDown={event => triggerPrimaryKeyDown(event, row)}
+                    >
+                      {primaryContent}
+                    </div>
+                    {(statusContent || (actionsContent && mobileActionsPlacement !== 'bottom')) && (
+                      <div className='flex flex-wrap items-center justify-between gap-2 border-t border-divider/40 pt-2.5'>
+                        <div className='flex min-is-0 flex-1 flex-wrap items-center gap-2'>{statusContent}</div>
                         {actionsContent && mobileActionsPlacement !== 'bottom' && (
-                          <div onClick={event => event.stopPropagation()}>{actionsContent}</div>
+                          <div className='shrink-0' onClick={event => event.stopPropagation()}>
+                            {actionsContent}
+                          </div>
                         )}
                       </div>
-                    </div>
+                    )}
                     {metadataCells.length > 0 && (
                       <div className='flex flex-col gap-1.5 text-xs sm:gap-2'>
                         {metadataCells.map((cell, cellIndex) => {

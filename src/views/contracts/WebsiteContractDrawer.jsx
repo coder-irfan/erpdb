@@ -257,9 +257,6 @@ const WebsiteContractDrawer = ({
             <Typography variant='h5'>
               {contract ? w.editTitle || 'Edit Website Contract' : w.newTitle || 'New Website Contract'}
             </Typography>
-            <Typography color='text.secondary'>
-              {w.description || 'Website delivery scope, commercial terms, and agreement details.'}
-            </Typography>
           </div>
           <IconButton onClick={requestClose} disabled={isSubmitting}>
             <i className='tabler-x' />

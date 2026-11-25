@@ -309,7 +309,11 @@ export default function CrmContractPdf({
         [fields.vendorAddress || 'Address', partyB?.address],
         [fields.contractType || 'Contract Type', contract.contract_type?.label],
         [fields.duration || 'Duration', technicalDuration],
-        [fields.amount || 'Total Contract Amount', totalAmount]
+        [fields.amount || 'Total Contract Amount', totalAmount],
+        [
+          fields.exchangeRate || 'USD Exchange Rate',
+          `${formatContractNumber(contract.exchange_rate, { minimumFractionDigits: 4, maximumFractionDigits: 4 })} AFN / USD`
+        ]
       ]
     : []
 

@@ -151,6 +151,7 @@ const ReceiptCopy = ({ receipt, locale, dictionary }) => {
       : [invoice.contract?.contract_number, invoice.contract?.title].filter(Boolean).join(' — ')
 
   const method = payment.payment_method?.label || payment.payment_method?.value || EMPTY_VALUE
+  const serviceTitle = invoice.invoice_type === 'DIRECT' ? service : invoice.contract?.title || EMPTY_VALUE
 
   const legalTerms = legalClauses.length
     ? legalClauses.map(clause => [clause.label, clause.description].filter(Boolean).join(': ')).join('\n')
@@ -209,8 +210,13 @@ const ReceiptCopy = ({ receipt, locale, dictionary }) => {
           <KeyValue isRtl={isRtl} borderColor={branding.primary} label={labels.email} value={invoice.client?.email} />
         </View>
         <View style={styles.informationColumn}>
-          <Text style={[styles.sectionTitle, { textAlign }]}>{labels.programService}</Text>
-          <KeyValue isRtl={isRtl} borderColor={branding.primary} label={labels.serviceProgram} value={service} />
+          <Text style={[styles.sectionTitle, { textAlign }]}>{labels.service || 'Service'}</Text>
+          <KeyValue
+            isRtl={isRtl}
+            borderColor={branding.primary}
+            label={labels.service || 'Service'}
+            value={serviceTitle}
+          />
           <KeyValue
             isRtl={isRtl}
             borderColor={branding.primary}

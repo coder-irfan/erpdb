@@ -141,6 +141,7 @@ const InvoiceFormDrawer = ({
   const exchangeRate = useWatch({ control, name: 'exchange_rate' })
   const issuedDate = useWatch({ control, name: 'issued_date' })
   const dueDate = useWatch({ control, name: 'due_date' })
+  const selectedContractId = useWatch({ control, name: 'contract_id' })
   const selectedClientId = useWatch({ control, name: 'client_id' })
   const quickClientValues = useWatch({ control, name: 'new_client' })
   const watchedItemsValue = useWatch({ control, name: 'items' })
@@ -319,9 +320,6 @@ const InvoiceFormDrawer = ({
               />
             )}
           </div>
-          <Typography color='text.secondary'>
-            {isDirect ? dictionary.direct.invoiceDescription : dictionary.form.description}
-          </Typography>
         </div>
         <IconButton onClick={onClose} disabled={isSubmitting}>
           <i className='tabler-x' />
@@ -765,7 +763,7 @@ const InvoiceFormDrawer = ({
                     {...currencyField}
                     select
                     required
-                    disabled={hasPayments}
+                    disabled={hasPayments || Boolean(selectedContractId)}
                     value={currencyField.value || options.baseCurrency || 'AFN'}
                     label={dictionary.fields.currency}
                     error={Boolean(errors.currency)}
@@ -778,7 +776,7 @@ const InvoiceFormDrawer = ({
               />
               {field('exchange_rate', dictionary.fields.exchangeRate, {
                 type: 'number',
-                disabled: hasPayments,
+                disabled: hasPayments || Boolean(selectedContractId),
                 inputProps: { min: 0, step: '0.0001' }
               })}
             </div>

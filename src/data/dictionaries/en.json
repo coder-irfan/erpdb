@@ -409,6 +409,10 @@
     "audit": {
       "title": "Audit activity",
       "subtitle": "Review recorded system and security events.",
+      "searchPlaceholder": "Search events, people, records, or IDs...",
+      "eventSummary": "Event summary",
+      "eventSummaryHelp": "Who performed the action, what record was affected, and when it occurred.",
+      "eventDetailsHelp": "Additional business information recorded with this event.",
       "filters": "Filters",
       "filterTitle": "Audit filters",
       "filterDescription": "Refine the audit trail, then apply the selected filters.",
@@ -440,8 +444,8 @@
       "entityId": "Entity ID",
       "entity": "Record",
       "view": "View",
-      "viewDetails": "View forensic details",
-      "detailTitle": "Forensic audit detail",
+      "viewDetails": "View audit details",
+      "detailTitle": "Audit log details",
       "changes": "Recorded changes",
       "field": "Field",
       "before": "Before",
@@ -1218,7 +1222,6 @@
     "drawer": {
       "title": "Mark Daily Attendance",
       "editTitle": "Edit Attendance",
-      "description": "Review and update every active staff member in one view.",
       "noStaffFound": "No matching staff found",
       "readyToSave": "attendance entries ready to save",
       "completeTitle": "Attendance is complete for this date",
@@ -1271,7 +1274,15 @@
       "taxId": "License / TIN"
     },
     "export": {
-      "columns": ["Staff Name", "Position", "Status", "Check-In", "Check-Out", "Hours", "Notes"]
+      "columns": [
+        "Staff Name",
+        "Position",
+        "Status",
+        "Check-In",
+        "Check-Out",
+        "Hours",
+        "Notes"
+      ]
     },
     "messages": {
       "leaveLocked": "Attendance linked to an approved leave request must be corrected through the leave request.",
@@ -1632,8 +1643,7 @@
     },
     "drawer": {
       "addTitle": "Add New Staff",
-      "editTitle": "Edit Staff",
-      "description": "Enter the staff details in English."
+      "editTitle": "Edit Staff"
     },
     "upload": {
       "browse": "Browse Image",
@@ -2051,7 +2061,6 @@
     "drawer": {
       "title": "Request Leave",
       "editTitle": "Edit Leave Request",
-      "description": "Enter the request details. Leave duration is calculated automatically.",
       "calculatedDays": "Calculated leave days"
     },
     "tabs": {
@@ -2252,7 +2261,6 @@
     "drawer": {
       "addTitle": "Create New Lead",
       "editTitle": "Edit Lead",
-      "description": "Enter the opportunity, contact, ownership, and follow-up details.",
       "leadContactSection": "Lead & Contact Info",
       "metricsScheduleSection": "Lead Metrics & Schedule",
       "noActiveCountries": "No active countries available"
@@ -2462,8 +2470,7 @@
     },
     "form": {
       "addTitle": "Log New Visitor",
-      "editTitle": "Edit Visitor",
-      "description": "Record guest contact details and optionally select their staff host."
+      "editTitle": "Edit Visitor"
     },
     "placeholders": {
       "purpose": "Select visit purpose...",
@@ -2627,7 +2634,6 @@
     "form": {
       "addTitle": "Add Client",
       "editTitle": "Edit Client",
-      "description": "Maintain the client contact, ownership, and account details.",
       "noActiveCountries": "No active countries available"
     },
     "tabs": {
@@ -4140,7 +4146,6 @@
       "addTitle": "Create Contract",
       "editTitle": "Edit Contract",
       "description": "Maintain the client agreement, term, value, and owner.",
-      "moduleDescription": "Contract details and employment terms are tailored to the selected module.",
       "generalSection": "Contract information",
       "compensationSection": "Compensation",
       "compensationDescription": "Set the agreed monthly and project-based pay for this contract.",
@@ -4372,7 +4377,6 @@
     "add": "Add Web Contract",
     "newTitle": "New Website Contract",
     "editTitle": "Edit Website Contract",
-    "description": "Website delivery scope, commercial terms, and agreement details.",
     "clientAgreement": "Client & commercial details",
     "websiteScope": "Website scope",
     "termFinancials": "Term & financials",
@@ -4475,7 +4479,6 @@
     "serviceProvider": "Service Provider",
     "client": "Client",
     "contractSummary": "Terms & Contract Summary",
-    "description": "Design deliverables, production tools, commercial terms, and agreement details.",
     "clientAgreement": "Client & commercial details",
     "deliverablesSection": "Itemized Deliverables",
     "toolsSection": "Design Software & Tools",
@@ -4554,7 +4557,6 @@
     "newTitle": "New Database Contract",
     "editTitle": "Edit Database Contract",
     "documentTitle": "Database Agreement",
-    "description": "System deliverables, technical scope, commercial terms, and agreement details.",
     "clientAgreement": "Client & agreement",
     "websiteScope": "System deliverables",
     "termFinancials": "Timeline & commercials",
@@ -4612,7 +4614,6 @@
     "add": "Add Hosting / Domain",
     "newTitle": "New Hosting & Domain Contract",
     "editTitle": "Edit Hosting & Domain Contract",
-    "description": "Hosting subscriptions, domain registrations, commercial terms, and agreement details.",
     "clientAgreement": "Client & agreement",
     "serviceScope": "Hosting & domain scope",
     "termFinancials": "Term & financials",
@@ -4807,7 +4808,6 @@
       "paymentDates": "Payment Dates"
     },
     "direct": {
-      "invoiceDescription": "Create an itemized invoice without a contract.",
       "selectClient": "Select Client",
       "searchClient": "Search by company, contact, email, or phone",
       "quickAddClient": "Quick Add Client",
@@ -4906,7 +4906,6 @@
     "form": {
       "createTitle": "Create Invoice",
       "editTitle": "Edit Invoice",
-      "description": "Generate and maintain an invoice against a client contract.",
       "baseAmount": "Calculated base amount — {currency}"
     },
     "fields": {
@@ -4960,6 +4959,7 @@
       "email": "Email",
       "programService": "Program / Service",
       "serviceProgram": "Service / Program",
+      "service": "Service",
       "invoiceFee": "Total Invoice Fee",
       "amountPaid": "Amount Paid",
       "remainingBalance": "Remaining Balance",
@@ -4996,6 +4996,9 @@
       "emailPhone": "Email / Phone",
       "associatedContract": "Associated Contract",
       "paymentBreakdown": "Payment Breakdown",
+      "transactionDetails": "Transaction Details",
+      "paymentMethod": "Payment Method",
+      "paymentDate": "Payment Date",
       "description": "Description",
       "invoiceInstallment": "Invoice Installment",
       "baseEquivalent": "Base Equivalent",
@@ -5152,7 +5155,6 @@
     "form": {
       "addTitle": "Add Inventory Item",
       "editTitle": "Edit Inventory Item",
-      "description": "Maintain item identity, pricing, stock thresholds, and locked currency values.",
       "statusNotice": "Low-stock and out-of-stock statuses are assigned automatically from quantity and reorder level.",
       "valuationLocked": "Unit cost, currency, and exchange rate are locked after the first stock movement to preserve the inventory audit trail."
     },
@@ -5686,7 +5688,6 @@
     },
     "form": {
       "title": "Create Loan",
-      "description": "Record a staff advance or an external financing arrangement with locked currency values.",
       "calculation": "Financial Preview",
       "afnBaseAmount": "AFN Base Amount",
       "staffTitle": "Staff Loan & Salary Advance",
@@ -5858,7 +5859,12 @@
       "description": "You have unsaved changes. Are you sure you want to discard them?",
       "discard": "Discard",
       "keepEditing": "Keep Editing",
-      "closeLabels": ["Cancel", "Close", "Dismiss", "Back"]
+      "closeLabels": [
+        "Cancel",
+        "Close",
+        "Dismiss",
+        "Back"
+      ]
     },
     "tableFilters": {
       "filters": "Filters",
@@ -5902,7 +5908,15 @@
         "Dalw",
         "Hoot"
       ],
-      "weekdays": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+      "weekdays": [
+        "Sunday",
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday"
+      ]
     }
   },
   "systemPages": {

@@ -8,7 +8,6 @@ import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Chip from '@mui/material/Chip'
 import Dialog from '@mui/material/Dialog'
-import DialogActions from '@mui/material/DialogActions'
 import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
 import Divider from '@mui/material/Divider'
@@ -112,6 +111,7 @@ const AuditLogsView = ({ initialResult, initialError, locale, dictionary }) => {
   const [rowsPerPage, setRowsPerPage] = useState(25)
   const [filters, setFilters] = useState(INITIAL_FILTERS)
   const [draftFilters, setDraftFilters] = useState(INITIAL_FILTERS)
+  const [search, setSearch] = useState('')
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [filterOptions, setFilterOptions] = useState({ modules: [], actions: [], actors: [] })
   const [loading, setLoading] = useState(false)
@@ -189,11 +189,17 @@ const AuditLogsView = ({ initialResult, initialError, locale, dictionary }) => {
     void loadLogs()
   }, [loadLogs])
 
-  const clearFilters = () => {
-    setFilters(INITIAL_FILTERS)
-    setDraftFilters(INITIAL_FILTERS)
-    setPage(0)
-  }
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      const normalizedSearch = search.trim()
+
+      setFilters(current => (current.search === normalizedSearch ? current : { ...current, search: normalizedSearch }))
+      setDraftFilters(current => (current.search === normalizedSearch ? current : { ...current, search: normalizedSearch }))
+      setPage(0)
+    }, 350)
+
+    return () => clearTimeout(timeout)
+  }, [search])
 
   const openFilters = () => {
     setDraftFilters(filters)
@@ -204,6 +210,11 @@ const AuditLogsView = ({ initialResult, initialError, locale, dictionary }) => {
     setFilters({ ...draftFilters, search: draftFilters.search.trim(), entityId: draftFilters.entityId.trim() })
     setPage(0)
     setFiltersOpen(false)
+  }
+
+  const changeSearch = nextSearch => {
+    setSearch(nextSearch)
+    setDraftFilters(current => ({ ...current, search: nextSearch }))
   }
 
   const activeFilterCount = Object.values(filters).filter(Boolean).length
@@ -333,20 +344,19 @@ const AuditLogsView = ({ initialResult, initialError, locale, dictionary }) => {
       {initialError && <Alert severity='error'>{initialError}</Alert>}
       <Card className='border border-divider/70 shadow-sm'>
         <CardContent className='flex flex-col gap-4'>
-          <div className='flex flex-wrap items-center justify-between gap-3'>
-            <div>
-              <Typography variant='h6'>{audit.title}</Typography>
-              <Typography variant='body2' color='text.secondary'>
-                {audit.subtitle}
-              </Typography>
-            </div>
-            <div className='flex flex-wrap gap-2'>
+          <div className='flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between'>
+            <CustomTextField
+              value={search}
+              onChange={event => changeSearch(event.target.value)}
+              placeholder={audit.searchPlaceholder}
+              aria-label={audit.searchLabel}
+              className='w-full lg:max-w-md'
+              slotProps={{ input: { startAdornment: <i className='tabler-search text-textSecondary' /> } }}
+            />
+            <div className='flex flex-wrap gap-2 lg:justify-end'>
               <Button size='small' variant='tonal' startIcon={<i className='tabler-filter' />} onClick={openFilters}>
                 {audit.filters}
                 {activeFilterCount ? ` (${activeFilterCount})` : ''}
-              </Button>
-              <Button size='small' variant='tonal' onClick={clearFilters} disabled={loading}>
-                {audit.clearFilters}
               </Button>
               <Button
                 size='small'
@@ -391,8 +401,8 @@ const AuditLogsView = ({ initialResult, initialError, locale, dictionary }) => {
               <CustomTextField
                 label={audit.searchLabel}
                 value={draftFilters.search}
-                onChange={event => setDraftFilters(current => ({ ...current, search: event.target.value }))}
-                placeholder={audit.search}
+                onChange={event => changeSearch(event.target.value)}
+                placeholder={audit.searchPlaceholder}
                 slotProps={{ input: { startAdornment: <i className='tabler-search text-textSecondary' /> } }}
               />
               <CustomTextField
@@ -471,15 +481,28 @@ const AuditLogsView = ({ initialResult, initialError, locale, dictionary }) => {
           mobileRows={logs}
           loading={loading}
           getMobileRowId={item => item.id}
-          renderMobilePrimary={item => <Typography className='font-medium'>{actionLabel(item)}</Typography>}
+          renderMobilePrimary={item => (
+            <div className='flex min-is-0 items-center gap-3'>
+              <span className='flex size-10 shrink-0 items-center justify-center rounded-lg bg-primaryLighter text-primary'>
+                <i className='tabler-history text-xl' />
+              </span>
+              <div className='min-is-0'>
+                <Typography className='truncate font-semibold'>{actionLabel(item)}</Typography>
+                <Typography variant='caption' color='text.secondary'>
+                  {formatDate(item.timestamp)}
+                </Typography>
+              </div>
+            </div>
+          )}
           renderMobileStatus={item => <Chip size='small' variant='tonal' label={moduleLabel(item)} />}
           renderMobileActions={item => (
             <Tooltip title={audit.viewDetails}>
-              <Button size='small' onClick={() => openDetail(item)}>
+              <Button size='small' variant='tonal' onClick={() => openDetail(item)}>
                 {audit.view}
               </Button>
             </Tooltip>
           )}
+          mobileActionsPlacement='bottom'
           mobileMetadata={[
             { id: 'actor', label: audit.actor, render: item => item.actor || dictionary.systemActor },
             { id: 'entity', label: audit.entity, render: entityLabel },
@@ -569,13 +592,25 @@ const AuditLogsView = ({ initialResult, initialError, locale, dictionary }) => {
             <i className='tabler-x' />
           </IconButton>
         </DialogTitle>
-        <Tabs value={detailTab} onChange={(_, nextValue) => setDetailTab(nextValue)} variant='fullWidth' className='border-be border-divider'>
+        <Tabs
+          value={detailTab}
+          onChange={(_, nextValue) => setDetailTab(nextValue)}
+          variant='scrollable'
+          scrollButtons='auto'
+          allowScrollButtonsMobile
+          className='border-be border-divider'
+        >
           <Tab label={audit.overview} />
           <Tab label={audit.eventDetails} />
           <Tab label={audit.technicalDetails} />
         </Tabs>
         <DialogContent className='flex flex-col gap-5'>
-          {detailTab === 0 && <><div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
+          {detailTab === 0 && <><div>
+            <Typography className='font-semibold'>{audit.eventSummary}</Typography>
+            <Typography variant='body2' color='text.secondary' className='mt-1'>
+              {audit.eventSummaryHelp}
+            </Typography>
+          </div><div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
             {[
               [audit.action, detail && actionLabel(detail)],
               [audit.actor, detail?.actor || dictionary.systemActor],
@@ -621,7 +656,10 @@ const AuditLogsView = ({ initialResult, initialError, locale, dictionary }) => {
             )}
           </div></>}
           {detailTab === 1 && <div>
-            <Typography className='mb-2 font-semibold'>{audit.eventDetails}</Typography>
+            <Typography className='font-semibold'>{audit.eventDetails}</Typography>
+            <Typography variant='body2' color='text.secondary' className='mb-3 mt-1'>
+              {audit.eventDetailsHelp}
+            </Typography>
             {detailRows.length ? (
               <div className='grid grid-cols-1 gap-2 sm:grid-cols-2'>
                 {detailRows.map(([key, item]) => (
@@ -656,9 +694,6 @@ const AuditLogsView = ({ initialResult, initialError, locale, dictionary }) => {
             ) : <Typography color='text.secondary'>{EMPTY}</Typography>}
           </div>}
         </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setDetail(null)}>{dictionary.cancel}</Button>
-        </DialogActions>
       </Dialog>
     </div>
   )
