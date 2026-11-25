@@ -103,7 +103,7 @@ const LeadDetailDialog = ({ lead, open, locale, currencyCode, dictionary, canRea
             color={COLOR_MAP[lead.source?.color_code] || 'primary'}
             label={lead.source?.label}
           />
-          {lead.converted_client && (
+          {lead.client_id && (
             <Chip
               size='small'
               variant='tonal'
@@ -111,6 +111,9 @@ const LeadDetailDialog = ({ lead, open, locale, currencyCode, dictionary, canRea
               icon={<i className='tabler-user-check' />}
               label={dictionary.activities.converted}
             />
+          )}
+          {lead.service_type && (
+            <Chip size='small' variant='tonal' color='info' icon={<i className='tabler-briefcase' />} label={lead.service_type.label} />
           )}
         </div>
         <section className='grid grid-cols-1 gap-2.5 rounded-2xl border border-divider/70 bg-backgroundPaper p-3.5 shadow-sm sm:grid-cols-2 sm:gap-3 sm:p-5 lg:grid-cols-3'>

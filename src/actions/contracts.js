@@ -280,7 +280,15 @@ const validateRelations = async (values, currentContract = null) => {
               phone: true,
               address: true,
               tax_id: true,
-              status: true
+              status: true,
+              service_leads: values.service_type_id
+                ? {
+                    where: { service_type_id: values.service_type_id },
+                    select: { id: true },
+                    orderBy: { created_at: 'desc' },
+                    take: 1
+                  }
+                : false
             }
           })
         : null,
@@ -432,6 +440,17 @@ const prepareContractData = async (values, translations, currentContract = null)
   }
 
   const serviceType = relations.serviceType || currentContract?.service_type || null
+  const eligibleServiceLead = relations.client?.service_leads?.[0] || null
+
+  if (
+    isCustomer &&
+    serviceTypeId &&
+    !eligibleServiceLead &&
+    !(currentContract?.client_id === values.client_id && currentContract?.service_type_id === serviceTypeId)
+  ) {
+    return { success: false, error: translations.validation.invalidOption }
+  }
+
   let serviceMetadata = values.service_metadata ?? currentContract?.service_metadata ?? null
   let serviceAmount = null
 
@@ -578,7 +597,7 @@ const prepareContractData = async (values, translations, currentContract = null)
     data: {
       client_id: isOther ? null : values.client_id,
       vendor_id: isOther ? values.vendor_id || null : null,
-      lead_id: values.lead_id || null,
+      lead_id: values.lead_id || eligibleServiceLead?.id || currentContract?.lead_id || null,
       title: values.title,
       status_id: values.status_id,
       total_amount: new Prisma.Decimal(amount),
@@ -688,8 +707,10 @@ const upsertContractVendor = (transaction, values) =>
     select: { id: true }
   })
 
+
 export const getContracts = async (payload = {}) => {
   const scope = payload.scope === 'ALL' ? 'ALL' : normalizeContractContext(payload.scope) || 'CUSTOMER'
+
   const context = await getContext(
     payload,
     scope === 'ALL' ? ['contracts:read', 'contracts_other:read'] : [getContractPermission(scope, 'read')]
@@ -969,10 +990,18 @@ export const getContractFormOptions = async (payload = {}) => {
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
   try {
+    const serviceTypeValue = normalizeId(payload.serviceTypeValue)
+
     const [clients, vendors, leads, staff, options, contractTypes, serviceTypes, templates, clauses, statuses, setup] =
       await Promise.all([
         prisma.crmclient.findMany({
-          where: { status: 'ACTIVE', NOT: { email: { endsWith: '.invalid' } } },
+          where: {
+            status: 'ACTIVE',
+            NOT: { email: { endsWith: '.invalid' } },
+            ...(serviceTypeValue && {
+              service_leads: { some: { service_type: { is: { value: serviceTypeValue } } } }
+            })
+          },
           select: {
             id: true,
             company_name: true,

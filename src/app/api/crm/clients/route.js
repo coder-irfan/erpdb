@@ -3,6 +3,7 @@ import sanitizeHtml from 'sanitize-html'
 import { safeParse } from 'valibot'
 
 import { authorizeAction } from '@/libs/actionAuthorization'
+import { getCompanySetupRecord } from '@/libs/companySetup'
 import { getCrmDateRange } from '@/libs/crmDateRange'
 import { canHardDeleteClient, CRM_CLIENT_CREATE_PERMISSIONS, CRM_CLIENT_READ_PERMISSIONS, normalizeClientListItem } from '@/libs/crmClients'
 import { prisma } from '@/libs/prisma'
@@ -47,7 +48,7 @@ export async function GET(request) {
   }
 
   try {
-    const [clients, totalCount, summaryClients, staff, countries] = await Promise.all([
+    const [clients, totalCount, summaryClients, staff, countries, serviceTypes] = await Promise.all([
       prisma.crmclient.findMany({
         where,
         include: {
@@ -62,6 +63,11 @@ export async function GET(request) {
             }
           },
           lead: { select: { id: true, title: true, source: { select: { id: true, label: true, value: true } } } },
+          service_leads: {
+            where: { service_type_id: { not: null } },
+            select: { service_type: { select: { id: true, label: true, value: true } } },
+            orderBy: { created_at: 'asc' }
+          },
           invoices: { select: { amount_base: true, status: { select: { value: true } } } },
           _count: { select: { projects: true, contracts: true, invoices: true, incomes: true, activities: true } }
         },
@@ -74,6 +80,12 @@ export async function GET(request) {
         : Promise.resolve(null),
       prisma.hrmstaff.findMany({ where: { status: 'ACTIVE' }, select: { id: true, first_name: true, last_name: true, position: true }, orderBy: [{ first_name: 'asc' }, { last_name: 'asc' }] }),
       prisma.option.findMany({ where: { category: 'COUNTRY', is_active: true }, select: { id: true, label: true, value: true }, orderBy: [{ sort_order: 'asc' }, { label: 'asc' }] })
+      ,
+      prisma.option.findMany({
+        where: { category: 'CONTRACT_SERVICE_TYPE', is_active: true },
+        select: { id: true, label: true, value: true },
+        orderBy: [{ sort_order: 'asc' }, { label: 'asc' }]
+      })
     ])
 
     const allInvoices = summaryClients?.flatMap(client => client.invoices) || []
@@ -98,7 +110,11 @@ export async function GET(request) {
             pendingBalance: pendingInvoices.reduce((total, invoice) => total + toFiniteNumber(invoice.amount_base), 0).toFixed(2)
           }
         }),
-        options: { staff: staff.map(item => ({ ...item, full_name: `${item.first_name} ${item.last_name}`.trim() })), countries }
+        options: {
+          staff: staff.map(item => ({ ...item, full_name: `${item.first_name} ${item.last_name}`.trim() })),
+          countries,
+          serviceTypes
+        }
       }
     })
   } catch (error) {
@@ -117,37 +133,74 @@ export async function POST(request) {
 
   try {
     const payload = await request.json()
-    const parsed = safeParse(createClientSchema(dictionary.validation, { includeStatus: false }), payload)
+    const parsed = safeParse(createClientSchema(dictionary.validation, { includeStatus: false, requireService: true }), payload)
 
     if (!parsed.success) return errorResponse(parsed.issues[0]?.message || dictionary.validation.invalid, 400, 'VALIDATION_ERROR')
 
     const values = parsed.output
 
-    const [existing, manager, country] = await Promise.all([
+    const [existing, manager, country, serviceType, source, wonStatus, setup] = await Promise.all([
       prisma.crmclient.findUnique({ where: { email: values.email.toLowerCase() }, select: { id: true } }),
       values.account_manager_id ? prisma.hrmstaff.findFirst({ where: { id: values.account_manager_id, status: 'ACTIVE' }, select: { id: true } }) : null,
-      values.country_id ? prisma.option.findFirst({ where: { id: values.country_id, category: 'COUNTRY', is_active: true }, select: { id: true } }) : null
+      values.country_id ? prisma.option.findFirst({ where: { id: values.country_id, category: 'COUNTRY', is_active: true }, select: { id: true } }) : null,
+      prisma.option.findFirst({ where: { id: values.service_type_id, category: 'CONTRACT_SERVICE_TYPE', is_active: true }, select: { id: true } }),
+      prisma.option.findFirst({ where: { category: 'LEAD_SOURCE', value: 'DIRECT_CLIENT', is_active: true }, select: { id: true } }),
+      prisma.option.findFirst({ where: { category: 'LEAD_STATUS', value: 'WON', is_active: true }, select: { id: true } }),
+      getCompanySetupRecord()
     ])
 
     if (existing) return errorResponse(dictionary.messages.emailExists, 409, 'EMAIL_EXISTS')
     if (values.account_manager_id && !manager) return errorResponse(dictionary.messages.invalidManager, 400, 'INVALID_MANAGER')
     if (values.country_id && !country) return errorResponse(dictionary.validation.invalid, 400, 'INVALID_COUNTRY')
+    if (!serviceType || !source || !wonStatus) return errorResponse(dictionary.validation.invalid, 400, 'INVALID_SERVICE_WORKFLOW')
 
     const client = await prisma.$transaction(async transaction => {
-      const created = await transaction.crmclient.create({ data: {
-        company_name: cleanText(values.company_name),
-        primary_contact_name: cleanText(values.primary_contact_name),
-        email: values.email.toLowerCase(),
-        phone: cleanText(values.phone),
-        address: cleanText(values.address) || null,
-        country_id: values.country_id || null,
-        tax_id: cleanText(values.tax_number) || null,
-        account_manager_id: values.account_manager_id || null,
-        status: 'ACTIVE',
-        notes: cleanText(values.notes) || null
-      } })
+      const lead = await transaction.crmlead.create({
+        data: {
+          title: cleanText(values.company_name),
+          company_name: cleanText(values.company_name),
+          contact_name: cleanText(values.primary_contact_name),
+          email: values.email.toLowerCase(),
+          phone: cleanText(values.phone) || null,
+          country_id: values.country_id || null,
+          source_id: source.id,
+          status_id: wonStatus.id,
+          service_type_id: serviceType.id,
+          assigned_to_id: values.account_manager_id || null,
+          estimated_value: 0,
+          currency: setup.currency_code,
+          exchange_rate: setup.usd_afn_exchange_rate,
+          amount_base: 0,
+          notes: cleanText(values.notes) || null
+        }
+      })
 
-      await transaction.auditlog.create({ data: { user_id: authorization.session.user.id, action: 'CRM_CLIENT_CREATED', module: 'CRM', details: { clientId: created.id } } })
+      const created = await transaction.crmclient.create({
+        data: {
+          lead_id: lead.id,
+          company_name: cleanText(values.company_name),
+          primary_contact_name: cleanText(values.primary_contact_name),
+          email: values.email.toLowerCase(),
+          phone: cleanText(values.phone),
+          address: cleanText(values.address) || null,
+          country_id: values.country_id || null,
+          tax_id: cleanText(values.tax_number) || null,
+          account_manager_id: values.account_manager_id || null,
+          status: 'ACTIVE',
+          notes: cleanText(values.notes) || null
+        }
+      })
+
+      await transaction.crmlead.update({ where: { id: lead.id }, data: { client_id: created.id } })
+
+      await transaction.auditlog.create({
+        data: {
+          user_id: authorization.session.user.id,
+          action: 'CRM_CLIENT_CREATED',
+          module: 'CRM',
+          details: { clientId: created.id, leadId: lead.id, serviceTypeId: serviceType.id }
+        }
+      })
 
       return created
     })

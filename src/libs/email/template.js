@@ -5,6 +5,8 @@ import packageMetadata from '../../../package.json'
 import { i18n } from '@/configs/i18n'
 import { DEFAULT_BRANDING } from '@/configs/branding'
 import { getCompanySetupRecord } from '@/libs/companySetup'
+import { getConfiguredBrandingSettings } from '@/libs/systemSettings'
+import { getDictionary } from '@/utils/getDictionary'
 
 const HEX_COLOR_PATTERN = /^#(?:[\da-f]{3}|[\da-f]{6})$/i
 const SYSTEM_VERSION = process.env.NEXT_PUBLIC_APP_VERSION || packageMetadata.version || 'Unknown'
@@ -61,7 +63,10 @@ const resolveLogoUrl = logo => {
 }
 
 export const getEmailBranding = async overrides => {
-  const setup = overrides || (await getCompanySetupRecord())
+  const [setup, configuredBranding] = await Promise.all([
+    overrides || getCompanySetupRecord(),
+    getConfiguredBrandingSettings()
+  ])
 
   const primaryColorLight = normalizeColor(
     setup.primaryColorLight || setup.primary_color_light || setup.primaryColor,
@@ -83,13 +88,23 @@ export const getEmailBranding = async overrides => {
     DEFAULT_BRANDING.secondaryColorDark
   )
 
-  const lightLogo = resolveLogoUrl(setup.lightLogoUrl || DEFAULT_BRANDING.lightLogoUrl)
+  // Email headers always use the primary brand color. Prefer the logo configured for
+  // dark surfaces so it remains legible, then fall back to the light-surface logo.
+  const configuredDarkLogo = configuredBranding?.darkLogoUrl
+  const configuredLightLogo = configuredBranding?.lightLogoUrl
+  const isDefaultLogo = logo => logo === DEFAULT_BRANDING.darkLogoUrl || logo === DEFAULT_BRANDING.lightLogoUrl
 
-  const darkLogo = resolveLogoUrl(setup.darkLogoUrl || setup.lightLogoUrl || DEFAULT_BRANDING.lightLogoUrl)
+  const darkLogo = resolveLogoUrl(
+    configuredDarkLogo && !isDefaultLogo(configuredDarkLogo)
+      ? configuredDarkLogo
+      : configuredLightLogo && !isDefaultLogo(configuredLightLogo)
+        ? configuredLightLogo
+        : null
+  )
 
   return {
     companyName: (setup.id === null ? '' : setup.company_name?.trim()) || 'ERP System',
-    companyLogo: lightLogo,
+    companyLogo: darkLogo,
     darkCompanyLogo: darkLogo,
     companyAddress: setup.company_address?.trim() || '',
     companyEmail: setup.company_email?.trim() || '',
@@ -176,6 +191,7 @@ export const getBaseEmailTemplate = ({
   title,
   reference = '',
   content,
+  footer = {},
   generatedAt = new Date()
 }) => {
   const dir = getEmailDirection(locale, direction)
@@ -187,7 +203,7 @@ export const getBaseEmailTemplate = ({
   const logo = branding.companyLogo
     ? `<img class="email-logo email-logo-light" src="${escapeEmailHtml(branding.companyLogo)}" width="150" alt="${escapeEmailHtml(branding.companyName)}" style="display:block;max-width:150px;max-height:52px;width:auto;height:auto;border:0;${dir === 'rtl' ? 'margin-left:auto;' : 'margin-right:auto;'}" />
        <img class="email-logo email-logo-dark" src="${escapeEmailHtml(branding.darkCompanyLogo || branding.companyLogo)}" width="150" alt="${escapeEmailHtml(branding.companyName)}" style="display:none;max-width:150px;max-height:52px;width:auto;height:auto;border:0;${dir === 'rtl' ? 'margin-left:auto;' : 'margin-right:auto;'}" />`
-    : `<div style="color:${headerTextColor};font-size:18px;font-weight:700;line-height:24px;">${escapeEmailHtml(branding.companyName)}</div>`
+    : `<div style="color:#FFFFFF;font-size:18px;font-weight:700;line-height:24px;">${escapeEmailHtml(branding.companyName)}</div>`
 
   return `<!doctype html>
 <html lang="${escapeEmailHtml(locale)}" dir="${dir}">
@@ -220,8 +236,8 @@ export const getBaseEmailTemplate = ({
         <tr><td class="email-footer" style="padding:22px 30px;border-top:1px solid #E2E8F0;background:#F8FAFC;text-align:center;">
           <div class="email-footer-company" style="color:#334155;font-size:13px;font-weight:700;line-height:19px;">${escapeEmailHtml(branding.companyName)}</div>
           ${contact ? `<div class="email-footer-contact" style="margin-top:5px;color:#64748B;font-size:12px;line-height:18px;">${contact}</div>` : ''}
-          <div class="email-footer-meta" style="margin-top:14px;color:#64748B;font-size:11px;line-height:17px;">This is an automated system email. Please do not reply directly to this message.</div>
-          <div class="email-footer-meta" style="margin-top:5px;color:#94A3B8;font-size:10px;line-height:16px;">Confidential system communication &bull; Generated ${escapeEmailHtml(timestamp)} &bull; System v${escapeEmailHtml(SYSTEM_VERSION)}</div>
+          <div class="email-footer-meta" style="margin-top:14px;color:#64748B;font-size:11px;line-height:17px;">${escapeEmailHtml(footer.automated || 'This is an automated system email. Please do not reply directly to this message.')}</div>
+          <div class="email-footer-meta" style="margin-top:5px;color:#94A3B8;font-size:10px;line-height:16px;">${escapeEmailHtml(footer.confidential || 'Confidential system communication')} &bull; ${escapeEmailHtml(footer.generated || 'Generated')} ${escapeEmailHtml(timestamp)} &bull; ${escapeEmailHtml(footer.systemVersion || 'System')} v${escapeEmailHtml(SYSTEM_VERSION)}</div>
         </td></tr>
       </table>
     </td></tr>
@@ -231,7 +247,17 @@ export const getBaseEmailTemplate = ({
 }
 
 export const renderBrandedEmail = async options => {
-  const branding = options.branding?.primaryColor ? options.branding : await getEmailBranding(options.branding)
+  const locale = i18n.locales.includes(options.locale) ? options.locale : i18n.defaultLocale
 
-  return getBaseEmailTemplate({ ...options, branding })
+  const [branding, dictionary] = await Promise.all([
+    options.branding?.primaryColor ? options.branding : getEmailBranding(options.branding),
+    getDictionary(locale)
+  ])
+
+  return getBaseEmailTemplate({
+    ...options,
+    locale,
+    branding,
+    footer: options.footer || dictionary.emailTemplates?.footer
+  })
 }

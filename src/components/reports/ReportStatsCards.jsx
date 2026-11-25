@@ -26,7 +26,7 @@ const ReportStatsCards = ({ items, loading, className = '' }) => {
         return (
           <Card
             key={item.label}
-            className={`report-summary-card min-w-[265px] snap-start border border-divider/70 shadow-sm ${
+            className={`report-summary-card min-w-[313px] snap-start border border-divider/70 shadow-sm ${
               hasMoreThanFourMetrics ? '' : 'md:w-full md:min-w-0'
             }`}
           >

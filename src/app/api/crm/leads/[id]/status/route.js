@@ -33,6 +33,7 @@ export async function PATCH(request, context) {
           id: true,
           status_id: true,
           assigned_to_id: true,
+          client_id: true,
           status: { select: { value: true, label: true } },
           converted_client: { select: { id: true } }
         }
@@ -46,7 +47,7 @@ export async function PATCH(request, context) {
 
     if (!lead) return Response.json({ success: false, error: dictionary.messages.notFound }, { status: 404 })
     if (!status) return Response.json({ success: false, error: dictionary.messages.invalidRelations }, { status: 400 })
-    if (lead.converted_client)
+    if (lead.converted_client || lead.client_id)
       return Response.json({ success: false, error: dictionary.messages.leadLocked }, { status: 409 })
     if (lead.status_id === status.id)
       return Response.json({ success: true, message: dictionary.messages.statusUpdated })

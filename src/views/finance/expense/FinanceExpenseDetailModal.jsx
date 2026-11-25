@@ -58,7 +58,8 @@ const FinanceExpenseDetailModal = ({
   onApprove,
   onReject,
   onPay,
-  onRefund
+  onRefund,
+  onManageReceipt
 }) => {
   const [expense, setExpense] = useState(null)
   const [loading, setLoading] = useState(false)
@@ -167,6 +168,18 @@ const FinanceExpenseDetailModal = ({
                     <span className='hidden sm:inline'>{dictionary.actions.edit}</span>
                   </Button>
                 )}
+                {canUpdate && (
+                  <Button
+                    className='detail-dialog-action !min-w-8 !px-2 sm:!px-3'
+                    size='small'
+                    variant='tonal'
+                    aria-label={dictionary.actions.receiptAttachment}
+                    startIcon={<i className='tabler-paperclip' />}
+                    onClick={() => onManageReceipt(expense)}
+                  >
+                    <span className='hidden sm:inline'>{dictionary.actions.receiptAttachment}</span>
+                  </Button>
+                )}
                 {canApprove && expense.approval_status === 'PENDING_APPROVAL' && (
                   <Button
                     className='detail-dialog-action !min-w-8 !px-2 sm:!px-3'
@@ -263,6 +276,14 @@ const FinanceExpenseDetailModal = ({
                           </Typography>
                           <Typography className='mt-1 whitespace-pre-wrap'>{expense.details}</Typography>
                         </div>
+                        {expense.notes && (
+                          <div className='rounded-xl border border-divider/70 bg-actionHover/60 p-3 sm:col-span-2'>
+                            <Typography variant='caption' color='text.secondary'>
+                              {dictionary.detail.notes}
+                            </Typography>
+                            <Typography className='mt-1 whitespace-pre-wrap'>{expense.notes}</Typography>
+                          </div>
+                        )}
                         <div className='flex items-center gap-3 rounded-xl border border-divider/70 bg-actionHover/60 p-3'>
                           <span className='flex size-11 shrink-0 items-center justify-center rounded bg-primaryLighter text-primary'>
                             <i className='tabler-briefcase text-xl' />

@@ -3,7 +3,6 @@
 import { revalidatePath } from 'next/cache'
 
 import { Prisma } from '@prisma/client'
-import sanitizeHtml from 'sanitize-html'
 import { safeParse } from 'valibot'
 
 import { i18n } from '@/configs/i18n'
@@ -23,6 +22,7 @@ import { SYSTEM_BASE_CURRENCY, convertToBaseCurrency } from '@/utils/formatCurre
 import { getDictionary } from '@/utils/getDictionary'
 import { toUtcDateOnly, utcDateKey } from '@/utils/utcDate'
 import { replaceContractTemplateTokens } from '@/utils/contractTemplateTokens'
+import { sanitizeContractTemplateHtml } from '@/utils/contractTemplateHtml'
 
 const CONTRACT_READ_PERMISSIONS = ['hrm_contract:read']
 const CONTRACT_FORM_PERMISSIONS = ['hrm_contract:read', 'hrm_contract:create', 'hrm_contract:update']
@@ -32,34 +32,6 @@ const CONTRACT_STATUS_PERMISSIONS = ['hrm_contract:change_status']
 const CONTRACT_DELETE_PERMISSIONS = ['hrm_contract:delete']
 const DEFAULT_PAGE_SIZE = 10
 const MAX_PAGE_SIZE = 100
-
-const CONTRACT_HTML_TAGS = [
-  'p',
-  'br',
-  'strong',
-  'em',
-  's',
-  'ul',
-  'ol',
-  'li',
-  'h1',
-  'h2',
-  'h3',
-  'h4',
-  'h5',
-  'h6',
-  'blockquote',
-  'hr',
-  'pre',
-  'code',
-  'span',
-  'table',
-  'thead',
-  'tbody',
-  'tr',
-  'th',
-  'td'
-]
 
 const normalizeLocale = locale => (i18n.locales.includes(locale) ? locale : i18n.defaultLocale)
 const normalizeId = value => (typeof value === 'string' ? value.trim() : '')
@@ -74,29 +46,6 @@ const escapeHtml = value =>
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#039;')
-
-const sanitizeContractHtml = html =>
-  sanitizeHtml(html || '', {
-    allowedTags: CONTRACT_HTML_TAGS,
-    allowedAttributes: {
-      '*': ['style'],
-      table: ['class'],
-      th: ['colspan', 'rowspan', 'colwidth'],
-      td: ['colspan', 'rowspan', 'colwidth']
-    },
-    allowedStyles: {
-      '*': {
-        'text-align': [/^(?:left|right|center|justify)$/],
-        color: [/^#[0-9a-f]{3,8}$/i, /^rgb\(/i],
-        'background-color': [/^#[0-9a-f]{3,8}$/i, /^rgb\(/i],
-        'font-family': [/^[a-z0-9 ,"'-]+$/i],
-        'font-size': [/^[0-9.]+(?:px|rem|em|pt|%)$/],
-        'font-weight': [/^(?:[1-9]00|normal|bold)$/],
-        'line-height': [/^[0-9.]+$/],
-        'margin-left': [/^[0-9.]+(?:px|rem|em)$/]
-      }
-    }
-  }).trim()
 
 const compileTemplate = ({ template, clauses, staff, values, setup, contractNumber, contractType, duration }) => {
   const staffName = `${staff.first_name} ${staff.last_name}`.trim()
@@ -179,7 +128,7 @@ const compileTemplate = ({ template, clauses, staff, values, setup, contractNumb
 
   const compiledMustache = replaceContractTemplateTokens(compiled, templateValues, escapeHtml)
 
-  return sanitizeContractHtml(compiledMustache)
+  return sanitizeContractTemplateHtml(compiledMustache)
 }
 
 const contractSelect = {

@@ -27,6 +27,21 @@ const formatDate = (value, locale) =>
     ? new Intl.DateTimeFormat(localeMap[locale] || localeMap.en, { dateStyle: 'medium' }).format(new Date(value))
     : '—'
 
+const activityTitle = (activity, dictionary) => {
+  const statusValue = /^LEAD_STATUS_CHANGED:([A-Z_]+)$/.exec(activity.title || '')?.[1]
+
+  if (!statusValue) return activity.title
+
+  const statusLabel =
+    dictionary.activity.leadStatuses?.[statusValue] ||
+    statusValue
+      .toLowerCase()
+      .replaceAll('_', ' ')
+      .replace(/\b\w/g, letter => letter.toUpperCase())
+
+  return (dictionary.activity.leadStatusChanged || 'Lead status changed to {status}').replace('{status}', statusLabel)
+}
+
 const EmptyPanel = ({ icon, title }) => (
   <div className='rounded border border-dashed border-divider p-10 text-center'>
     <i className={`${icon} text-5xl text-textDisabled`} />
@@ -402,7 +417,7 @@ const ClientProfileModal = ({
                           </span>
                           <div className=''>
                             <div className='flex flex-wrap items-center gap-2'>
-                              <Typography className='font-semibold'>{activity.title}</Typography>
+                              <Typography className='font-semibold'>{activityTitle(activity, dictionary)}</Typography>
                               <Chip
                                 size='small'
                                 variant='tonal'

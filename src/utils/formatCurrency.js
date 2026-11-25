@@ -60,7 +60,11 @@ export const roundAfn = value => roundMoney(value, 0)
 export const moneyToFixed = (value, fractionDigits = 2) => roundMoney(value, fractionDigits).toFixed(fractionDigits)
 
 export const subtractMoney = (minuend, subtrahend, fractionDigits = 2) =>
-  subtractMoneyDecimal(roundMoneyDecimal(minuend, fractionDigits), roundMoneyDecimal(subtrahend, fractionDigits), fractionDigits).toNumber()
+  subtractMoneyDecimal(
+    roundMoneyDecimal(minuend, fractionDigits),
+    roundMoneyDecimal(subtrahend, fractionDigits),
+    fractionDigits
+  ).toNumber()
 
 export const formatCurrency = (value, locale = 'en', currency = 'AFN') => {
   const resolvedLocale = SUPPORTED_CURRENCIES.has(locale) ? 'en' : locale
@@ -79,6 +83,27 @@ export const formatCurrency = (value, locale = 'en', currency = 'AFN') => {
 
   return isRtl ? `\u200E${valueWithCurrency}\u200E` : valueWithCurrency
 }
+
+// Contract documents keep their financial values visually stable in every
+// language: Latin digits plus exactly one ISO currency code.
+export const formatContractCurrency = (value, currency = 'AFN') => {
+  const resolvedCurrency = normalizeCurrency(currency)
+  const amount = toFiniteNumber(value)
+
+  const formatted = new Intl.NumberFormat('en-US', {
+    minimumFractionDigits: resolvedCurrency === 'USD' ? 2 : 0,
+    maximumFractionDigits: resolvedCurrency === 'USD' ? 2 : 0
+  }).format(resolvedCurrency === 'AFN' ? roundAfn(amount) : amount)
+
+  return `${formatted} ${resolvedCurrency}`
+}
+
+export const formatContractNumber = (value, options = {}) =>
+  new Intl.NumberFormat('en-US', {
+    maximumFractionDigits: options.maximumFractionDigits ?? 0,
+    minimumFractionDigits: options.minimumFractionDigits ?? 0,
+    useGrouping: options.useGrouping ?? false
+  }).format(toFiniteNumber(value))
 
 /**
  * Converts a native monetary amount to the immutable ERP ledger currency.

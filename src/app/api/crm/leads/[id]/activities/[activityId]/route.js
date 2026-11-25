@@ -26,12 +26,12 @@ export async function PATCH(request, context) {
 
   try {
     const [lead, activity] = await Promise.all([
-      prisma.crmlead.findUnique({ where: { id }, select: { id: true, converted_client: { select: { id: true } } } }),
+      prisma.crmlead.findUnique({ where: { id }, select: { id: true, client_id: true, converted_client: { select: { id: true } } } }),
       prisma.crmactivity.findFirst({ where: { id: activityId, lead_id: id }, select: { id: true, is_completed: true } })
     ])
 
     if (!lead) return Response.json({ success: false, error: dictionary.messages.notFound }, { status: 404 })
-    if (lead.converted_client)
+    if (lead.converted_client || lead.client_id)
       return Response.json({ success: false, error: dictionary.messages.leadLocked }, { status: 409 })
     if (!activity) return Response.json({ success: false, error: dictionary.messages.activityNotFound }, { status: 404 })
 

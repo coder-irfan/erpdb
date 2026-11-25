@@ -3,7 +3,7 @@
 import { Document, Font, Image, Page, PDFDownloadLink, PDFViewer, StyleSheet, Text, View } from '@react-pdf/renderer'
 
 import { formatContractDuration } from '@/utils/contractDuration'
-import { formatCurrency, normalizeCurrency } from '@/utils/formatCurrency'
+import { formatContractCurrency, formatContractNumber, normalizeCurrency } from '@/utils/formatCurrency'
 import { parseHostingContractMetadata } from '@/utils/hostingContractMetadata'
 import { getPdfBranding } from '@/utils/pdfBranding'
 import { getLetterheadPagePadding } from '@/utils/letterheadLayout'
@@ -184,10 +184,13 @@ export const HostingContractDocument = ({
   const metadata = parseHostingContractMetadata(contract.service_metadata)
   const letterheadUrl = resolvePdfRasterAsset(setup.letterhead_url || setup.company_letterhead_url)
   const client = contract.client || {}
-  const total = formatCurrency(contract.total_amount, locale, normalizeCurrency(contract.currency))
+  const total = formatContractCurrency(contract.total_amount, normalizeCurrency(contract.currency))
   const duration = formatContractDuration(contract.duration_option, contract.contract_duration, locale) || EMPTY_VALUE
   const hasTemplateContent = hasContractRichText(contract.content_html)
-  const durationWithEndDate = contract.end_date ? `${duration} (${formatDate(contract.end_date, locale)})` : duration
+
+  const durationWithEndDate = contract.end_date
+    ? `${duration} (${formatDisplayDate(contract.end_date, locale, { dateStyle: 'medium', latinNumbers: true })})`
+    : duration
 
   const overviewItems = [
     [labels.client || 'Client', client.company_name],
@@ -195,10 +198,12 @@ export const HostingContractDocument = ({
     [labels.renewalTerm || 'Duration', durationWithEndDate],
     [
       labels.extendFee || 'Extension fee',
-      metadata.extendFee ? `${metadata.extendFee} ${contract.currency}` : EMPTY_VALUE
+      metadata.extendFee
+        ? formatContractCurrency(metadata.extendFee, normalizeCurrency(contract.currency))
+        : EMPTY_VALUE
     ],
-    [labels.hostingItems || 'Hosting plans', metadata.hostingItems.length],
-    [labels.domainItems || 'Domain registrations', metadata.domainItems.length]
+    [labels.hostingItems || 'Hosting plans', formatContractNumber(metadata.hostingItems.length)],
+    [labels.domainItems || 'Domain registrations', formatContractNumber(metadata.domainItems.length)]
   ]
 
   return (
@@ -225,10 +230,10 @@ export const HostingContractDocument = ({
             </Text>
             <View style={{ width: '35%', marginLeft: isRtl ? 0 : 14, marginRight: isRtl ? 14 : 0 }}>
               <Text style={[styles.dateRange, { fontFamily: 'Vazirmatn', direction: 'rtl', textAlign: 'right' }]}>
-                {formatDisplayDate(contract.created_at, 'fa', { dateStyle: 'long' })}
+                {formatDisplayDate(contract.start_date, 'fa', { dateStyle: 'long', latinNumbers: true })}
               </Text>
               <Text style={styles.dateRange}>
-                {formatDisplayDate(contract.created_at, 'en', { dateStyle: 'long' })}
+                {formatDisplayDate(contract.start_date, 'en', { dateStyle: 'long', latinNumbers: true })}
               </Text>
             </View>
           </View>
@@ -291,11 +296,11 @@ export const HostingContractDocument = ({
                     widths={['28%', '14%', '16%', '10%', '16%', '16%']}
                     values={[
                       planLabels[item.planId] || item.planId,
-                      `${item.storageGb} GB`,
-                      item.emailAccounts,
-                      item.quantity,
-                      formatCurrency(item.unitPrice, locale, normalizeCurrency(contract.currency)),
-                      formatCurrency(item.quantity * item.unitPrice, locale, normalizeCurrency(contract.currency))
+                      `${formatContractNumber(item.storageGb)} GB`,
+                      formatContractNumber(item.emailAccounts),
+                      formatContractNumber(item.quantity),
+                      formatContractCurrency(item.unitPrice, normalizeCurrency(contract.currency)),
+                      formatContractCurrency(item.quantity * item.unitPrice, normalizeCurrency(contract.currency))
                     ]}
                   />
                 ))}
@@ -333,9 +338,9 @@ export const HostingContractDocument = ({
                     values={[
                       item.domainName,
                       item.tld,
-                      item.quantity,
-                      formatCurrency(item.unitPrice, locale, normalizeCurrency(contract.currency)),
-                      formatCurrency(item.quantity * item.unitPrice, locale, normalizeCurrency(contract.currency))
+                      formatContractNumber(item.quantity),
+                      formatContractCurrency(item.unitPrice, normalizeCurrency(contract.currency)),
+                      formatContractCurrency(item.quantity * item.unitPrice, normalizeCurrency(contract.currency))
                     ]}
                   />
                 ))}
@@ -348,7 +353,12 @@ export const HostingContractDocument = ({
           >{`${labels.contractTotal || 'Contract total'}: ${total}`}</Text>
           {hasTemplateContent && (
             <View style={styles.section}>
-              <ContractRichTextPdf html={contract.content_html} headingColor={branding.primary} />
+              <ContractRichTextPdf
+                html={contract.content_html}
+                headingColor={branding.primary}
+                noteColor={branding.primary}
+                noteTint={branding.primaryTint}
+              />
             </View>
           )}
         </View>

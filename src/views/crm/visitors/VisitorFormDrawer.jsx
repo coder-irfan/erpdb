@@ -23,11 +23,12 @@ const EMPTY_VALUES = {
   email: '',
   company_name: '',
   purpose: '',
+  service_type_id: '',
   host_staff_id: '',
   notes: ''
 }
 
-const VisitorFormDrawer = ({ open, visitor, staff, locale, dictionary, onClose, onSaved }) => {
+const VisitorFormDrawer = ({ open, visitor, staff, serviceTypes = [], locale, dictionary, onClose, onSaved }) => {
   const [purposes, setPurposes] = useState([])
   const [purposesLoading, setPurposesLoading] = useState(false)
 
@@ -52,6 +53,7 @@ const VisitorFormDrawer = ({ open, visitor, staff, locale, dictionary, onClose, 
             email: visitor.email || '',
             company_name: visitor.company_name || '',
             purpose: visitor.purpose || '',
+            service_type_id: visitor.service_type_id || '',
             host_staff_id: visitor.host_staff_id || '',
             notes: visitor.notes || ''
           }
@@ -242,6 +244,25 @@ const VisitorFormDrawer = ({ open, visitor, staff, locale, dictionary, onClose, 
               </div>
               <div className='col-span-12 md:col-span-4'>
                 <Controller
+                  name='service_type_id'
+                  control={control}
+                  render={({ field }) => (
+                    <SearchableSelect
+                      disabled={isSubmitting}
+                      error={Boolean(errors.service_type_id)}
+                      getOptionLabel={option => option.label}
+                      helperText={errors.service_type_id?.message}
+                      label={dictionary.fields.service}
+                      options={serviceTypes}
+                      required
+                      value={field.value || ''}
+                      onChange={field.onChange}
+                    />
+                  )}
+                />
+              </div>
+              <div className='col-span-12 md:col-span-6'>
+                <Controller
                   name='host_staff_id'
                   control={control}
                   render={({ field }) => (
@@ -258,7 +279,7 @@ const VisitorFormDrawer = ({ open, visitor, staff, locale, dictionary, onClose, 
                   )}
                 />
               </div>
-              <div className='col-span-12'>
+              <div className='col-span-12 md:col-span-6'>
                 <Controller
                   name='notes'
                   control={control}

@@ -19,7 +19,7 @@ import useActiveCountries from '@/hooks/useActiveCountries'
 import SearchableSelect from '@/components/ui/SearchableSelect'
 import { createLeadSchema } from '@/schemas/crm/leads'
 
-const REQUIRED_FIELDS = new Set(['title', 'contact_name', 'email', 'currency', 'source_id', 'status_id'])
+const REQUIRED_FIELDS = new Set(['title', 'contact_name', 'email', 'currency', 'source_id', 'service_type_id'])
 
 const EMPTY_FORM = {
   title: '',
@@ -30,28 +30,36 @@ const EMPTY_FORM = {
   country_id: '',
   source_id: '',
   status_id: '',
+  service_type_id: '',
   assigned_to_id: '',
   estimated_value: 0,
   currency: 'AFN',
+  exchange_rate: 1,
   next_follow_up_date: '',
   notes: ''
 }
 
-const getDefaults = (lead, options, baseCurrency) =>
+const getDefaults = (lead, options, baseCurrency, exchangeRate) =>
   lead
     ? {
         ...EMPTY_FORM,
         ...lead,
         estimated_value: Number(lead.estimated_value || 0),
+        exchange_rate: Number(lead.exchange_rate || 1),
         source_id: lead.source_id || '',
         status_id: lead.status_id || '',
         assigned_to_id: lead.assigned_to_id || '',
         country_id: lead.country_id || '',
         next_follow_up_date: lead.next_follow_up_date?.slice(0, 16) || ''
       }
-    : { ...EMPTY_FORM, currency: baseCurrency, status_id: options.statuses.find(item => item.value === 'NEW')?.id || '' }
+    : {
+        ...EMPTY_FORM,
+        currency: baseCurrency,
+        exchange_rate: Number(exchangeRate || 1),
+        status_id: options.statuses.find(item => item.value === 'NEW')?.id || ''
+      }
 
-const LeadDrawer = ({ open, lead, options, baseCurrency, locale, dictionary, onClose, onSaved }) => {
+const LeadDrawer = ({ open, lead, options, baseCurrency, exchangeRate, locale, dictionary, onClose, onSaved }) => {
   const countries = useActiveCountries(open, options.countries || [])
 
   const countryOptions = useMemo(
@@ -69,12 +77,12 @@ const LeadDrawer = ({ open, lead, options, baseCurrency, locale, dictionary, onC
     formState: { errors, isSubmitting }
   } = useForm({
     resolver: valibotResolver(createLeadSchema(dictionary.validation)),
-    defaultValues: getDefaults(lead, options, baseCurrency)
+    defaultValues: getDefaults(lead, options, baseCurrency, exchangeRate)
   })
 
   useEffect(() => {
-    if (open) reset(getDefaults(lead, options, baseCurrency))
-  }, [baseCurrency, lead, open, options, reset])
+    if (open) reset(getDefaults(lead, options, baseCurrency, exchangeRate))
+  }, [baseCurrency, exchangeRate, lead, open, options, reset])
 
   const submit = async values => {
     try {
@@ -161,7 +169,7 @@ const LeadDrawer = ({ open, lead, options, baseCurrency, locale, dictionary, onC
               )}
             />
           </div>
-          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-3'>
             <Controller
               name='estimated_value'
               control={control}
@@ -199,6 +207,25 @@ const LeadDrawer = ({ open, lead, options, baseCurrency, locale, dictionary, onC
               )}
             />
             <Controller
+              name='exchange_rate'
+              control={control}
+              render={({ field: controllerField }) => (
+                <CustomTextField
+                  {...controllerField}
+                  type='number'
+                  required
+                  value={controllerField.value ?? ''}
+                  label={dictionary.fields.exchangeRate}
+                  inputProps={{ min: 0.0001, step: '0.0001' }}
+                  error={Boolean(errors.exchange_rate)}
+                  helperText={errors.exchange_rate?.message}
+                  onChange={event =>
+                    controllerField.onChange(event.target.value === '' ? 0 : Number(event.target.value))
+                  }
+                />
+              )}
+            />
+            <Controller
               name='source_id'
               control={control}
               render={({ field: controllerField }) => (
@@ -215,25 +242,23 @@ const LeadDrawer = ({ open, lead, options, baseCurrency, locale, dictionary, onC
                 />
               )}
             />
+          </div>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             <Controller
-              name='status_id'
+              name='service_type_id'
               control={control}
               render={({ field: controllerField }) => (
-                <CustomTextField
-                  {...controllerField}
-                  select
+                <SearchableSelect
                   required
+                  disabled={Boolean(lead?.client_id)}
+                  error={Boolean(errors.service_type_id)}
+                  getOptionLabel={item => item.label}
+                  helperText={errors.service_type_id?.message}
+                  label={dictionary.fields.service}
+                  options={options.serviceTypes || []}
                   value={controllerField.value || ''}
-                  label={dictionary.fields.status}
-                  error={Boolean(errors.status_id)}
-                  helperText={errors.status_id?.message}
-                >
-                  {(lead ? options.statuses : options.statuses.filter(item => item.value === 'NEW')).map(item => (
-                    <MenuItem key={item.id} value={item.id}>
-                      {dictionary.statuses?.[item.value] || item.label}
-                    </MenuItem>
-                  ))}
-                </CustomTextField>
+                  onChange={controllerField.onChange}
+                />
               )}
             />
             <Controller

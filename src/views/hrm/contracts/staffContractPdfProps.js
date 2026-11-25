@@ -1,9 +1,9 @@
 import { getDateRangeDuration } from '@/utils/contractDuration'
+import { formatContractCurrency } from '@/utils/formatCurrency'
 import { utcDateKey } from '@/utils/utcDate'
 import { getLetterheadPagePadding } from '@/utils/letterheadLayout'
 import { formatDisplayDate } from '@/utils/afghanDate'
 
-const DATE_LOCALES = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
 const EMPTY_VALUE = '—'
 const DEFAULT_LETTERHEAD_PATH = '/images/letterhead.png'
 
@@ -17,7 +17,7 @@ const formatDuration = (startDate, endDate, locale, labels = {}) => {
   const years = Math.floor(duration.months / 12)
   const months = duration.months % 12
   const { days } = duration
-  const number = value => new Intl.NumberFormat(DATE_LOCALES[locale] || DATE_LOCALES.en).format(value)
+  const number = value => new Intl.NumberFormat('en-US').format(value)
   const unit = (value, singular, plural) => `${number(value)} ${value === 1 ? singular : plural}`
   const parts = []
 
@@ -98,17 +98,12 @@ const splitContractContent = contentHtml => {
   }
 }
 
-const formatSalary = (contract, locale) => {
+const formatSalary = contract => {
   const currency = (contract?.salary_currency || 'AFN').toUpperCase()
   const amount = Number(contract?.base_salary)
   const value = Number.isFinite(amount) ? amount : 0
 
-  const formatted = new Intl.NumberFormat(DATE_LOCALES[locale] || DATE_LOCALES.en, {
-    minimumFractionDigits: currency === 'USD' ? 2 : 0,
-    maximumFractionDigits: currency === 'USD' ? 2 : 0
-  }).format(value)
-
-  return currency === 'USD' ? `$${formatted} USD` : `${formatted} ${currency}`
+  return formatContractCurrency(value, currency)
 }
 
 const buildLegalClauses = contract => {
@@ -127,8 +122,8 @@ export const buildStaffContractPdfProps = ({ contract, setup = {}, locale = 'en'
 
   return {
     documentTitle: print.title || 'STAFF EMPLOYMENT CONTRACT',
-    issueDateSolar: formatDisplayDate(contract.created_at, 'fa', { dateStyle: 'long' }),
-    issueDateGregorian: formatDisplayDate(contract.created_at, 'en', { dateStyle: 'long' }),
+    issueDateSolar: formatDisplayDate(contract.start_date, 'fa', { dateStyle: 'long', latinNumbers: true }),
+    issueDateGregorian: formatDisplayDate(contract.start_date, 'en', { dateStyle: 'long', latinNumbers: true }),
     contentHtml: contract.content_html,
     locale,
     letterheadUrl: resolveLetterheadUrl(setup),
@@ -156,7 +151,7 @@ export const buildStaffContractPdfProps = ({ contract, setup = {}, locale = 'en'
         label: print.duration || 'Duration',
         value: formatDuration(contract.start_date, contract.end_date, locale, print)
       },
-      { label: print.agreedSalary || 'Agreed Salary', value: formatSalary(contract, locale) }
+      { label: print.agreedSalary || 'Agreed Salary', value: formatSalary(contract) }
     ]
   }
 }

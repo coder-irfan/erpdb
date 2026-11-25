@@ -4,7 +4,6 @@ import { safeParse } from 'valibot'
 
 import { authorizeAction } from '@/libs/actionAuthorization'
 import { SYSTEM_STATUS_VALUES } from '@/data/systemStatuses'
-import { getCompanySetupRecord } from '@/libs/companySetup'
 import {
   CRM_DELETE_PERMISSIONS,
   CRM_UPDATE_PERMISSIONS,
@@ -45,7 +44,8 @@ export async function PUT(request, context) {
 
     const parsed = safeParse(createLeadSchema(dictionary.validation), {
       ...payload,
-      estimated_value: Number(payload.estimated_value || 0)
+      estimated_value: Number(payload.estimated_value || 0),
+      exchange_rate: Number(payload.exchange_rate)
     })
 
     if (!parsed.success)
@@ -58,6 +58,8 @@ export async function PUT(request, context) {
       select: {
         id: true,
         country_id: true,
+        service_type_id: true,
+        client_id: true,
         currency: true,
         exchange_rate: true,
         status_id: true,
@@ -75,7 +77,7 @@ export async function PUT(request, context) {
       }
     })
 
-    const [source, status, assignedStaff, country, setup] = await Promise.all([
+    const [source, status, assignedStaff, country, serviceType] = await Promise.all([
       prisma.option.findFirst({
         where: { id: values.source_id, category: 'LEAD_SOURCE', is_active: true },
         select: { id: true }
@@ -97,14 +99,21 @@ export async function PUT(request, context) {
             select: { id: true }
           })
         : null,
-      getCompanySetupRecord()
+      prisma.option.findFirst({
+        where: {
+          id: values.service_type_id,
+          category: 'CONTRACT_SERVICE_TYPE',
+          ...(existing?.service_type_id === values.service_type_id ? {} : { is_active: true })
+        },
+        select: { id: true }
+      })
     ])
 
     if (!existing) return errorResponse(dictionary.messages.notFound, 404, 'LEAD_NOT_FOUND')
-    if (existing.converted_client) return errorResponse(dictionary.messages.leadLocked, 409, 'LEAD_LOCKED')
+    if (existing.converted_client || existing.client_id) return errorResponse(dictionary.messages.leadLocked, 409, 'LEAD_LOCKED')
     if (values.status_id !== existing.status_id)
       return errorResponse(dictionary.messages.invalidTransition, 409, 'INVALID_LEAD_TRANSITION')
-    if (!source || !status || (values.assigned_to_id && !assignedStaff) || (values.country_id && !country))
+    if (!source || !status || !serviceType || (values.assigned_to_id && !assignedStaff) || (values.country_id && !country))
       return errorResponse(dictionary.messages.invalidRelations, 400, 'INVALID_RELATIONS')
 
     const lead = await prisma.$transaction(async transaction => {
@@ -119,11 +128,13 @@ export async function PUT(request, context) {
           country_id: values.country_id || null,
           source_id: values.source_id,
           status_id: values.status_id,
+          service_type_id: serviceType.id,
           assigned_to_id: values.assigned_to_id || null,
           estimated_value: new Prisma.Decimal(values.estimated_value),
           currency: values.currency,
+          exchange_rate: new Prisma.Decimal(values.exchange_rate),
           amount_base: new Prisma.Decimal(
-            convertToBaseCurrency(values.estimated_value, values.currency, existing.exchange_rate, SYSTEM_BASE_CURRENCY)
+            convertToBaseCurrency(values.estimated_value, values.currency, values.exchange_rate, SYSTEM_BASE_CURRENCY)
           ),
           next_follow_up_date: parseOptionalDate(values.next_follow_up_date),
           notes: cleanText(values.notes) || null
@@ -149,6 +160,7 @@ export async function PUT(request, context) {
               assigned_to_id: existing.assigned_to_id,
               estimated_value: existing.estimated_value.toString(),
               currency: existing.currency,
+              exchange_rate: existing.exchange_rate.toString(),
               next_follow_up_date: existing.next_follow_up_date?.toISOString() || null,
               notes: existing.notes
             },
@@ -163,6 +175,7 @@ export async function PUT(request, context) {
               assigned_to_id: values.assigned_to_id || null,
               estimated_value: String(values.estimated_value),
               currency: values.currency,
+              exchange_rate: String(values.exchange_rate),
               next_follow_up_date: parseOptionalDate(values.next_follow_up_date)?.toISOString() || null,
               notes: cleanText(values.notes) || null
             }
@@ -198,6 +211,7 @@ export async function DELETE(request, context) {
       select: {
         id: true,
         converted_client: { select: { id: true } },
+        client_id: true,
         contracts: { select: { id: true }, take: 1 },
         activities: { select: { id: true }, take: 1 },
         status: { select: { value: true } }
@@ -205,7 +219,7 @@ export async function DELETE(request, context) {
     })
 
     if (!lead) return errorResponse(dictionary.messages.notFound, 404, 'LEAD_NOT_FOUND')
-    if (lead.converted_client || lead.contracts.length || lead.activities.length || lead.status.value !== 'NEW')
+    if (lead.converted_client || lead.client_id || lead.contracts.length || lead.activities.length || lead.status.value !== 'NEW')
       return errorResponse(dictionary.messages.deleteBlocked, 409, 'LEAD_IN_USE')
 
     await prisma.$transaction([

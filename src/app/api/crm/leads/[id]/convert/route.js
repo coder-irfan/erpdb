@@ -23,7 +23,8 @@ export async function POST(request, context) {
     ])
 
     if (!lead) return Response.json({ success: false, error: dictionary.messages.notFound }, { status: 404 })
-    if (lead.converted_client) return Response.json({ success: false, error: dictionary.messages.alreadyConverted }, { status: 409 })
+    if (lead.converted_client || lead.client_id)
+      return Response.json({ success: false, error: dictionary.messages.alreadyConverted }, { status: 409 })
     if (!wonStatus) return Response.json({ success: false, error: dictionary.messages.wonStatusMissing }, { status: 409 })
     if (lead.status.value !== 'WON' || lead.status_id !== wonStatus.id)
       return Response.json({ success: false, error: dictionary.messages.conversionRequiresWon }, { status: 409 })
@@ -34,24 +35,33 @@ export async function POST(request, context) {
 
     const existingClient = await prisma.crmclient.findUnique({ where: { email: lead.email }, select: { id: true } })
 
-    if (existingClient) return Response.json({ success: false, error: dictionary.messages.clientEmailExists }, { status: 409 })
-
     const client = await prisma.$transaction(async transaction => {
-      const created = await transaction.crmclient.create({
-        data: {
-          lead_id: lead.id,
-          company_name: lead.company_name || lead.title,
-          primary_contact_name: lead.contact_name,
-          email: lead.email,
-          phone: lead.phone,
-          country_id: lead.country_id,
-          account_manager_id: lead.assigned_to_id,
-          status: 'ACTIVE'
-        }
-      })
+      const created =
+        existingClient ||
+        (await transaction.crmclient.create({
+          data: {
+            lead_id: lead.id,
+            company_name: lead.company_name || lead.title,
+            primary_contact_name: lead.contact_name,
+            email: lead.email,
+            phone: lead.phone,
+            country_id: lead.country_id,
+            account_manager_id: lead.assigned_to_id,
+            status: 'ACTIVE'
+          }
+        }))
+
+      await transaction.crmlead.update({ where: { id }, data: { client_id: created.id } })
 
       await transaction.crmactivity.create({ data: { lead_id: id, client_id: created.id, staff_id: activityStaffId, activity_type: 'FOLLOW_UP', title: dictionary.activities.converted, is_completed: true } })
-      await transaction.auditlog.create({ data: { user_id: authorization.session.user.id, action: 'CRM_LEAD_CONVERTED', module: 'CRM', details: { leadId: id, clientId: created.id } } })
+      await transaction.auditlog.create({
+        data: {
+          user_id: authorization.session.user.id,
+          action: existingClient ? 'CRM_LEAD_ATTACHED_TO_CLIENT' : 'CRM_LEAD_CONVERTED',
+          module: 'CRM',
+          details: { leadId: id, clientId: created.id }
+        }
+      })
 
       return created
     })

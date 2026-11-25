@@ -3,7 +3,7 @@
 import { Document, Font, Image, Page, PDFDownloadLink, PDFViewer, StyleSheet, Text, View } from '@react-pdf/renderer'
 
 import { formatContractDuration } from '@/utils/contractDuration'
-import { formatCurrency, normalizeCurrency } from '@/utils/formatCurrency'
+import { formatContractCurrency, formatContractNumber, normalizeCurrency } from '@/utils/formatCurrency'
 import { getPdfBranding } from '@/utils/pdfBranding'
 import { getLetterheadPagePadding } from '@/utils/letterheadLayout'
 import ContractRichTextPdf, { hasContractRichText } from '@/components/pdf/ContractRichTextPdf'
@@ -227,7 +227,7 @@ export default function CrmContractPdf({
   const hasTemplateContent = hasContractRichText(contract.content_html)
   const contentLabels = CONTENT_LABELS[locale] || CONTENT_LABELS.en
   const letterheadUrl = resolvePdfRasterAsset(setup.letterhead_url || setup.company_letterhead_url)
-  const totalAmount = formatCurrency(contract.total_amount, locale, normalizeCurrency(contract.currency))
+  const totalAmount = formatContractCurrency(contract.total_amount, normalizeCurrency(contract.currency))
   const branding = getPdfBranding(setup)
 
   const websiteMetadata =
@@ -252,7 +252,7 @@ export default function CrmContractPdf({
       [
         technicalDictionary.scope || (databaseMetadata ? 'System Scope' : 'Website Scope'),
         technicalMetadata.pageCount
-          ? `${technicalMetadata.pageCount} ${technicalDictionary.pagesSuffix || (databaseMetadata ? 'views' : 'pages')}`
+          ? `${formatContractNumber(technicalMetadata.pageCount)} ${technicalDictionary.pagesSuffix || (databaseMetadata ? 'views' : 'pages')}`
           : EMPTY_VALUE
       ],
       [technicalDictionary.languages || 'Languages', technicalMetadata.languages.join(', ') || EMPTY_VALUE],
@@ -262,12 +262,16 @@ export default function CrmContractPdf({
       ],
       [
         technicalDictionary.extendFee || 'Extension Fee',
-        technicalMetadata.extendFee ? `${technicalMetadata.extendFee} ${contract.currency}` : EMPTY_VALUE
+        technicalMetadata.extendFee
+          ? formatContractCurrency(technicalMetadata.extendFee, normalizeCurrency(contract.currency))
+          : EMPTY_VALUE
       ]
     )
   }
 
-  const technicalDuration = contract.end_date ? `${duration} (${formatDate(contract.end_date, locale)})` : duration
+  const technicalDuration = contract.end_date
+    ? `${duration} (${formatDisplayDate(contract.end_date, locale, { dateStyle: 'medium', latinNumbers: true })})`
+    : duration
 
   const technicalGridItems = technicalMetadata
     ? [
@@ -279,7 +283,7 @@ export default function CrmContractPdf({
         [
           technicalDictionary.scope || (databaseMetadata ? 'System Scope' : 'Website Scope'),
           technicalMetadata.pageCount
-            ? `${technicalMetadata.pageCount} ${technicalDictionary.pagesSuffix || (databaseMetadata ? 'views' : 'pages')}`
+            ? `${formatContractNumber(technicalMetadata.pageCount)} ${technicalDictionary.pagesSuffix || (databaseMetadata ? 'views' : 'pages')}`
             : EMPTY_VALUE
         ],
         [technicalDictionary.languages || 'Languages', technicalMetadata.languages.join(', ') || EMPTY_VALUE],
@@ -289,7 +293,9 @@ export default function CrmContractPdf({
         ],
         [
           technicalDictionary.extendFee || 'Extension Fee',
-          technicalMetadata.extendFee ? `${technicalMetadata.extendFee} ${contract.currency}` : EMPTY_VALUE
+          technicalMetadata.extendFee
+            ? formatContractCurrency(technicalMetadata.extendFee, normalizeCurrency(contract.currency))
+            : EMPTY_VALUE
         ]
       ]
     : []
@@ -303,8 +309,7 @@ export default function CrmContractPdf({
         [fields.vendorAddress || 'Address', partyB?.address],
         [fields.contractType || 'Contract Type', contract.contract_type?.label],
         [fields.duration || 'Duration', technicalDuration],
-        [fields.amount || 'Total Contract Amount', totalAmount],
-        [fields.currency || 'Currency', contract.currency]
+        [fields.amount || 'Total Contract Amount', totalAmount]
       ]
     : []
 
@@ -332,10 +337,10 @@ export default function CrmContractPdf({
             <Text style={textStyle(isRtl, [styles.title, { color: branding.primary }])}>{title}</Text>
             <View style={{ width: '35%', marginLeft: isRtl ? 0 : 14, marginRight: isRtl ? 14 : 0 }}>
               <Text style={[styles.titleMeta, { fontFamily: 'Vazirmatn', direction: 'rtl', textAlign: 'right' }]}>
-                {formatDisplayDate(contract.created_at, 'fa', { dateStyle: 'long' })}
+                {formatDisplayDate(contract.start_date, 'fa', { dateStyle: 'long', latinNumbers: true })}
               </Text>
               <Text style={styles.titleMeta}>
-                {formatDisplayDate(contract.created_at, 'en', { dateStyle: 'long' })}
+                {formatDisplayDate(contract.start_date, 'en', { dateStyle: 'long', latinNumbers: true })}
               </Text>
             </View>
           </View>
@@ -417,7 +422,12 @@ export default function CrmContractPdf({
 
           <View style={styles.section}>
             {hasTemplateContent ? (
-              <ContractRichTextPdf html={contract.content_html} headingColor={branding.primary} />
+              <ContractRichTextPdf
+                html={contract.content_html}
+                headingColor={branding.primary}
+                noteColor={branding.primary}
+                noteTint={branding.primaryTint}
+              />
             ) : (
               <Text style={textStyle(isRtl, styles.emptyTerms)}>
                 {report.detail?.noAgreementTemplate || 'No agreement template was saved with this contract.'}

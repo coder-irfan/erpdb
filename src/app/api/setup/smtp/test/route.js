@@ -171,6 +171,7 @@ export async function POST(request) {
   try {
     const dictionary = await getDictionary(locale)
     const emailCopy = dictionary.emailSettings.testEmail
+    const templateCopy = dictionary.emailTemplates.smtp
 
     const [{ config, transporter }, branding] = await Promise.all([
       resolveCandidateTransport(payload?.config),
@@ -181,12 +182,12 @@ export async function POST(request) {
       branding,
       locale,
       preheader: emailCopy.body,
-      eyebrow: 'Email delivery verification',
+      eyebrow: templateCopy.eyebrow,
       title: emailCopy.title,
       content: `
-        <div style="margin-bottom:18px;">${getEmailBadge({ label: 'SMTP verified', branding, tone: 'success' })}</div>
+        <div style="margin-bottom:18px;">${getEmailBadge({ label: templateCopy.badge, branding, tone: 'success' })}</div>
         <p style="margin:0;color:#334155;line-height:24px;">${escapeEmailHtml(emailCopy.body)}</p>
-        ${getEmailNotice({ title: 'Configuration source', content: `Delivered through ${config.smtpHost}.`, branding, tone: 'success' })}
+        ${getEmailNotice({ title: templateCopy.noticeTitle, content: templateCopy.notice.replace('{host}', config.smtpHost), branding, tone: 'success' })}
       `
     })
 

@@ -33,6 +33,7 @@ import FinanceExpenseDetailModal from './FinanceExpenseDetailModal'
 import FinanceExpenseFormDrawer from './FinanceExpenseFormDrawer'
 import FinanceExpensePrintModal from './FinanceExpensePrintModal'
 import FinanceExpenseRefundDialog from './FinanceExpenseRefundDialog'
+import FinanceExpenseReceiptDialog from './FinanceExpenseReceiptDialog'
 import FinanceExpenseStatsCards from './FinanceExpenseStatsCards'
 import FinanceExpenseTable from './FinanceExpenseTable'
 
@@ -93,6 +94,7 @@ const FinanceExpenseView = ({
   const [transitionValue, setTransitionValue] = useState('')
   const [transitioning, setTransitioning] = useState(false)
   const [refundTarget, setRefundTarget] = useState(null)
+  const [receiptTarget, setReceiptTarget] = useState(null)
   const [selectedIds, setSelectedIds] = useState([])
   const [bulkMenuAnchor, setBulkMenuAnchor] = useState(null)
   const mountedRef = useRef(false)
@@ -298,8 +300,12 @@ const FinanceExpenseView = ({
   }
 
   const selectedExpenses = data.expenses.filter(expense => selectedIds.includes(expense.id))
-  const selectionIsPending = selectedExpenses.length > 0 && selectedExpenses.every(item => item.approval_status === 'PENDING_APPROVAL')
-  const selectionIsApproved = selectedExpenses.length > 0 && selectedExpenses.every(item => item.approval_status === 'APPROVED')
+
+  const selectionIsPending =
+    selectedExpenses.length > 0 && selectedExpenses.every(item => item.approval_status === 'PENDING_APPROVAL')
+
+  const selectionIsApproved =
+    selectedExpenses.length > 0 && selectedExpenses.every(item => item.approval_status === 'APPROVED')
 
   const activeFilters = [searchInput.trim(), typeId, projectId, staffId, approvalStatus, startDate, endDate].filter(
     Boolean
@@ -339,8 +345,18 @@ const FinanceExpenseView = ({
             setPage(0)
           }}
         >
-          <Tab value='EXPENSES' icon={<i className='tabler-receipt-2' />} iconPosition='start' label={listTabs.expenses} />
-          <Tab value='REFUNDS' icon={<i className='tabler-receipt-refund' />} iconPosition='start' label={listTabs.refunds} />
+          <Tab
+            value='EXPENSES'
+            icon={<i className='tabler-receipt-2' />}
+            iconPosition='start'
+            label={listTabs.expenses}
+          />
+          <Tab
+            value='REFUNDS'
+            icon={<i className='tabler-receipt-refund' />}
+            iconPosition='start'
+            label={listTabs.refunds}
+          />
         </Tabs>
         <CardContent className='flex flex-wrap items-center justify-between gap-4'>
           <CustomTextField
@@ -509,6 +525,7 @@ const FinanceExpenseView = ({
           onReject={expense => openTransition(expense, 'REJECT')}
           onPay={expense => openTransition(expense, 'PAY')}
           onRefund={setRefundTarget}
+          onManageReceipt={setReceiptTarget}
           onAdd={openCreate}
           selectedIds={selectedIds}
           onSelectionChange={setSelectedIds}
@@ -546,6 +563,16 @@ const FinanceExpenseView = ({
         onReject={expense => openTransition(expense, 'REJECT')}
         onPay={expense => openTransition(expense, 'PAY')}
         onRefund={setRefundTarget}
+        onManageReceipt={setReceiptTarget}
+      />
+      <FinanceExpenseReceiptDialog
+        open={Boolean(receiptTarget)}
+        expense={receiptTarget}
+        locale={locale}
+        dictionary={dictionary}
+        canManage={canUpdate}
+        onClose={() => setReceiptTarget(null)}
+        onChanged={refresh}
       />
       <FinanceExpenseRefundDialog
         open={Boolean(refundTarget)}

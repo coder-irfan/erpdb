@@ -35,7 +35,13 @@ const PAY_PERMISSIONS = ['finance_expense:pay']
 const REVERSE_PERMISSIONS = ['finance_expense:reverse']
 const DEFAULT_PAGE_SIZE = 10
 const MAX_PAGE_SIZE = 100
-const RECEIPT_PATH_PATTERN = /^\/uploads\/(?:images|expense-receipts)\/[a-zA-Z0-9._-]+$/
+
+
+// New uploads are served through the protected `/api/uploads` route. Keep the
+// legacy public image location valid as well so historic expenses remain editable.
+const RECEIPT_PATH_PATTERN =
+  /^\/(?:(?:api\/)?uploads\/expense-receipts|uploads\/images)\/[a-zA-Z0-9._-]+\.(?:avif|bmp|gif|jpe?g|pdf|png|svg|webp|docx|txt)$/i
+
 const APPROVAL_STATUSES = new Set(STATUS_GROUPS.EXPENSE_APPROVAL)
 const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 
@@ -84,6 +90,7 @@ const expenseSelect = {
   spent_by_id: true,
   payment_method_id: true,
   receipt_url: true,
+  notes: true,
   expense_date: true,
   details: true,
   expense_type_id: true,
@@ -195,7 +202,8 @@ const validationPayload = payload => ({
   unit_price: String(payload?.unit_price ?? ''),
   currency: payload?.currency ?? 'AFN',
   exchange_rate: String(payload?.exchange_rate ?? '65'),
-  receipt_url: payload?.receipt_url ?? ''
+  receipt_url: payload?.receipt_url ?? '',
+  notes: payload?.notes ?? ''
 })
 
 const prepareExpenseData = async (values, translations, current = null) => {
@@ -261,6 +269,7 @@ const prepareExpenseData = async (values, translations, current = null) => {
       spent_by_id: staffId || null,
       payment_method_id: paymentMethodId || null,
       receipt_url: receiptUrl,
+      notes: values.notes || null,
       expense_date: expenseDate,
       details: values.details,
       expense_type_id: typeId,
@@ -543,7 +552,8 @@ export const createFinanceExpense = async (payload = {}) => {
             expenseId: created.id,
             projectId: prepared.data.project_id,
             subTotal: prepared.data.sub_total.toString(),
-            currency: prepared.data.currency
+            currency: prepared.data.currency,
+            hasNotes: Boolean(prepared.data.notes)
           }
         }
       })
@@ -591,6 +601,7 @@ export const updateFinanceExpense = async (id, payload = {}) => {
         quantity: true,
         unit_price: true,
         receipt_url: true,
+        notes: true,
         currency: true,
         exchange_rate: true,
         sub_total: true,
@@ -638,7 +649,8 @@ export const updateFinanceExpense = async (id, payload = {}) => {
               expense_type_id: current.expense_type_id,
               quantity: current.quantity,
               unit_price: current.unit_price.toString(),
-              receipt_url: current.receipt_url
+              receipt_url: current.receipt_url,
+              notes: current.notes
             },
             newValues: {
               vendor_payee: prepared.data.vendor_payee,
@@ -650,7 +662,8 @@ export const updateFinanceExpense = async (id, payload = {}) => {
               expense_type_id: prepared.data.expense_type_id,
               quantity: prepared.data.quantity,
               unit_price: prepared.data.unit_price.toString(),
-              receipt_url: prepared.data.receipt_url
+              receipt_url: prepared.data.receipt_url,
+              notes: prepared.data.notes
             }
           }
         }
@@ -662,6 +675,70 @@ export const updateFinanceExpense = async (id, payload = {}) => {
     return { success: true, data: { id: expenseId }, message: context.translations.messages.updated }
   } catch {
     return { success: false, code: 'EXPENSE_UPDATE_FAILED', error: context.translations.messages.operationFailed }
+  }
+}
+
+// A receipt is supporting evidence, not an accounting value. It may be added,
+// replaced, or removed after approval/payment without reopening the expense or
+// changing its financial audit trail.
+export const updateFinanceExpenseReceipt = async (id, payload = {}) => {
+  const context = await getContext(payload, UPDATE_PERMISSIONS)
+
+  if (!context.authorized) return { success: false, code: context.code, error: context.error }
+
+  const expenseId = normalizeId(id)
+  const receiptUrl = typeof payload?.receipt_url === 'string' ? payload.receipt_url.trim() : ''
+
+  if (!expenseId) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
+
+  if (receiptUrl && !RECEIPT_PATH_PATTERN.test(receiptUrl)) {
+    return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.invalidReceipt }
+  }
+
+  try {
+    const updated = await prisma.$transaction(async transaction => {
+      const current = await transaction.financeexpense.findUnique({
+        where: { id: expenseId },
+        select: { id: true, voucher_number: true, receipt_url: true }
+      })
+
+      if (!current) return null
+
+      const expense = await transaction.financeexpense.update({
+        where: { id: expenseId },
+        data: { receipt_url: receiptUrl || null },
+        select: { id: true, receipt_url: true }
+      })
+
+      await transaction.auditlog.create({
+        data: {
+          user_id: context.session.user.id,
+          action: 'FINANCE_EXPENSE_RECEIPT_UPDATED',
+          module: 'FINANCE',
+          details: {
+            expenseId,
+            voucherNumber: current.voucher_number,
+            previousReceiptUrl: current.receipt_url,
+            receiptUrl: expense.receipt_url,
+            operation: receiptUrl ? (current.receipt_url ? 'REPLACED' : 'ADDED') : 'REMOVED'
+          }
+        }
+      })
+
+      return expense
+    })
+
+    if (!updated) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
+
+    revalidateExpensePages()
+
+    return { success: true, data: updated, message: context.translations.messages.receiptUpdated }
+  } catch {
+    return {
+      success: false,
+      code: 'EXPENSE_RECEIPT_UPDATE_FAILED',
+      error: context.translations.messages.operationFailed
+    }
   }
 }
 

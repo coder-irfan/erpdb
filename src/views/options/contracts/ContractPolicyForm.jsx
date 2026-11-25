@@ -21,6 +21,7 @@ import Color from '@tiptap/extension-color'
 import { TableKit } from '@tiptap/extension-table'
 import TextAlign from '@tiptap/extension-text-align'
 import { BackgroundColor, FontFamily, FontSize, LineHeight, TextStyle } from '@tiptap/extension-text-style'
+import Underline from '@tiptap/extension-underline'
 import { EditorContent, useEditor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import { Controller, useForm } from 'react-hook-form'
@@ -33,14 +34,13 @@ import ColorPickerField from '@/components/inputs/ColorPickerField'
 import { createOptionSchema } from '@/schemas/options'
 import { CONTRACT_TEMPLATE_TOKEN_GROUPS, contractTemplateToken } from '@/utils/contractTemplateTokens'
 
-import '@/libs/styles/tiptapEditor.css'
-
 const DEFAULT_VALUES = { name: '', category: 'CONTRACT_POLICY', description: '', is_active: true }
 const FONT_FAMILIES = ['Public Sans', 'IRANYekan', 'Vazirmatn', 'Noto Sans Arabic', 'Noto Naskh Arabic', 'Tahoma', 'Arial', 'Georgia', 'Times New Roman', 'monospace']
 const FONT_SIZES = ['12px', '14px', '16px', '18px', '20px', '24px', '28px', '32px']
 const FONT_WEIGHTS = ['300', '400', '500', '600', '700', '800', '900']
 const LINE_HEIGHTS = Array.from({ length: 16 }, (_, index) => ((index + 5) / 10).toFixed(1))
 const TABLE_SIZES = [1, 2, 3, 4, 5, 6, 7, 8]
+const TABLE_CELL_PADDINGS = ['0px', '4px', '8px', '12px', '16px', '20px', '24px']
 
 const FontWeight = Extension.create({
   name: 'fontWeight',
@@ -93,6 +93,84 @@ const Indent = Extension.create({
         }
       }
     ]
+  }
+})
+
+// Tiptap's bundled line-height command writes a text mark even when it is
+// configured for blocks. Contract documents need the property on paragraphs
+// and headings, otherwise it is lost when a renderer reads the block style.
+const BlockLineHeight = Extension.create({
+  name: 'blockLineHeight',
+  addGlobalAttributes() {
+    return [{
+      types: ['heading', 'paragraph'],
+      attributes: {
+        lineHeight: {
+          default: null,
+          parseHTML: element => element.style.lineHeight || null,
+          renderHTML: attributes => attributes.lineHeight ? { style: `line-height: ${attributes.lineHeight}` } : {}
+        }
+      }
+    }]
+  },
+  addCommands() {
+    return {
+      setBlockLineHeight: lineHeight => ({ commands }) =>
+        ['heading', 'paragraph']
+          .map(type => commands.updateAttributes(type, { lineHeight }))
+          .some(Boolean),
+      unsetBlockLineHeight: () => ({ commands }) =>
+        ['heading', 'paragraph']
+          .map(type => commands.resetAttributes(type, 'lineHeight'))
+          .some(Boolean)
+    }
+  }
+})
+
+const TableCellFormatting = Extension.create({
+  name: 'tableCellFormatting',
+  addGlobalAttributes() {
+    return [{
+      types: ['tableCell', 'tableHeader'],
+      attributes: {
+        paddingTop: {
+          default: null,
+          parseHTML: element => element.style.paddingTop || null,
+          renderHTML: attributes => attributes.paddingTop ? { style: `padding-top: ${attributes.paddingTop}` } : {}
+        },
+        paddingBottom: {
+          default: null,
+          parseHTML: element => element.style.paddingBottom || null,
+          renderHTML: attributes => attributes.paddingBottom ? { style: `padding-bottom: ${attributes.paddingBottom}` } : {}
+        }
+      }
+    }]
+  }
+})
+
+const ContractNote = Extension.create({
+  name: 'contractNote',
+  addGlobalAttributes() {
+    return [{
+      types: ['blockquote'],
+      attributes: {
+        contractNote: {
+          default: false,
+          parseHTML: element => element.getAttribute('data-contract-note') === 'true',
+          renderHTML: attributes => attributes.contractNote ? { 'data-contract-note': 'true' } : {}
+        }
+      }
+    }]
+  },
+  addCommands() {
+    return {
+      toggleContractNote: () => ({ commands, editor }) => {
+        if (editor.isActive('blockquote', { contractNote: true })) return commands.toggleBlockquote()
+        if (editor.isActive('blockquote')) return commands.updateAttributes('blockquote', { contractNote: true })
+
+        return commands.toggleBlockquote({ contractNote: true })
+      }
+    }
   }
 })
 
@@ -151,9 +229,13 @@ const ContractPolicyForm = ({ open, option, locale, dictionary, onClose, onSaved
       FontSize,
       FontWeight,
       LineHeight,
-      TextAlign.configure({ types: ['heading', 'paragraph'] }),
+      Underline,
+      BlockLineHeight,
+      TextAlign.configure({ types: ['heading', 'paragraph', 'tableCell', 'tableHeader'] }),
       TableKit.configure({ table: { resizable: true } }),
-      Indent
+      TableCellFormatting,
+      Indent,
+      ContractNote
     ],
     content: '',
     editorProps: {
@@ -241,6 +323,12 @@ const ContractPolicyForm = ({ open, option, locale, dictionary, onClose, onSaved
     return activeLevel ? String(activeLevel) : 'paragraph'
   }
 
+  const getActiveBlockAttributes = () =>
+    editor?.isActive('heading') ? editor.getAttributes('heading') : editor?.getAttributes('paragraph') || {}
+
+  const getActiveTableCellAttributes = () =>
+    editor?.getAttributes(editor.isActive('tableHeader') ? 'tableHeader' : 'tableCell') || {}
+
   const changeIndent = delta => {
     if (!editor) return
 
@@ -290,6 +378,9 @@ const ContractPolicyForm = ({ open, option, locale, dictionary, onClose, onSaved
   const editorDisabled = isSubmitting || !editor
   const textColor = editor?.getAttributes('textStyle').color || '#022483'
   const highlightColor = editor?.getAttributes('textStyle').backgroundColor || '#fff3cd'
+  const activeBlockAttributes = getActiveBlockAttributes()
+  const activeTableCellAttributes = getActiveTableCellAttributes()
+  const tableActive = Boolean(editor?.isActive('table'))
   const templateTokenGroups = dictionary.contractPolicies.templateTokenGroups || {}
   const templateTokens = dictionary.contractPolicies.templateTokens || {}
 
@@ -413,8 +504,10 @@ const ContractPolicyForm = ({ open, option, locale, dictionary, onClose, onSaved
                 </CustomTextField>
                 <CustomTextField
                   select
-                  value={editor?.getAttributes('paragraph').lineHeight || ''}
-                  onChange={event => editor?.chain().focus().setLineHeight(event.target.value).run()}
+                  value={activeBlockAttributes.lineHeight || ''}
+                  onChange={event => event.target.value
+                    ? editor?.chain().focus().setBlockLineHeight(event.target.value).run()
+                    : editor?.chain().focus().unsetBlockLineHeight().run()}
                   disabled={editorDisabled}
                   aria-label={dictionary.editor.lineHeight}
                   className='col-span-2 min-w-0'
@@ -440,6 +533,13 @@ const ContractPolicyForm = ({ open, option, locale, dictionary, onClose, onSaved
                   icon='tabler-italic'
                   active={editor?.isActive('italic')}
                   onClick={() => editor?.chain().focus().toggleItalic().run()}
+                  disabled={editorDisabled}
+                />
+                <EditorButton
+                  label={dictionary.editor.underline || 'Underline'}
+                  icon='tabler-underline'
+                  active={editor?.isActive('underline')}
+                  onClick={() => editor?.chain().focus().toggleUnderline().run()}
                   disabled={editorDisabled}
                 />
                 <EditorButton
@@ -514,6 +614,13 @@ const ContractPolicyForm = ({ open, option, locale, dictionary, onClose, onSaved
                   disabled={editorDisabled}
                 />
                 <EditorButton
+                  label={dictionary.editor.highlightNote || 'Highlight note'}
+                  icon='tabler-note'
+                  active={editor?.isActive('blockquote', { contractNote: true })}
+                  onClick={() => editor?.chain().focus().toggleContractNote().run()}
+                  disabled={editorDisabled}
+                />
+                <EditorButton
                   label={dictionary.editor.horizontalRule}
                   icon='tabler-separator-horizontal'
                   onClick={() => editor?.chain().focus().setHorizontalRule().run()}
@@ -551,6 +658,53 @@ const ContractPolicyForm = ({ open, option, locale, dictionary, onClose, onSaved
                     <CustomTextField select value={tableColumns} label={dictionary.editor.tableColumns} onChange={event => setTableColumns(Number(event.target.value))}>{TABLE_SIZES.map(size => <MenuItem key={size} value={size}>{size}</MenuItem>)}</CustomTextField>
                   </div>
                   <Button fullWidth variant='contained' className='mt-3' onClick={() => { editor?.chain().focus().insertTable({ rows: tableRows, cols: tableColumns, withHeaderRow: false }).run(); setTableAnchor(null) }}>{dictionary.editor.insertTable}</Button>
+                  <Divider className='my-3' />
+                  <div className='mb-2 text-sm font-semibold'>{dictionary.editor.tableFormatting || 'Selected cell formatting'}</div>
+                  <div className='grid grid-cols-2 gap-3'>
+                    <CustomTextField
+                      select
+                      value={activeTableCellAttributes.paddingTop || ''}
+                      label={dictionary.editor.tablePaddingTop || 'Top padding'}
+                      disabled={!tableActive}
+                      onChange={event => editor?.chain().focus().setCellAttribute('paddingTop', event.target.value || null).run()}
+                    >
+                      <MenuItem value=''>{dictionary.editor.defaultSize || 'Default'}</MenuItem>
+                      {TABLE_CELL_PADDINGS.map(padding => <MenuItem key={padding} value={padding}>{padding}</MenuItem>)}
+                    </CustomTextField>
+                    <CustomTextField
+                      select
+                      value={activeTableCellAttributes.paddingBottom || ''}
+                      label={dictionary.editor.tablePaddingBottom || 'Bottom padding'}
+                      disabled={!tableActive}
+                      onChange={event => editor?.chain().focus().setCellAttribute('paddingBottom', event.target.value || null).run()}
+                    >
+                      <MenuItem value=''>{dictionary.editor.defaultSize || 'Default'}</MenuItem>
+                      {TABLE_CELL_PADDINGS.map(padding => <MenuItem key={padding} value={padding}>{padding}</MenuItem>)}
+                    </CustomTextField>
+                  </div>
+                  <div className='mt-3'>
+                    <div className='mb-1 text-xs font-medium text-textSecondary'>{dictionary.editor.tableTextAlignment || 'Cell text alignment'}</div>
+                    <div className='grid grid-cols-4 gap-1'>
+                      {[
+                        ['left', 'tabler-align-left'],
+                        ['center', 'tabler-align-center'],
+                        ['right', 'tabler-align-right'],
+                        ['justify', 'tabler-align-justified']
+                      ].map(([alignment, icon]) => (
+                        <Button
+                          key={alignment}
+                          type='button'
+                          size='small'
+                          variant={activeTableCellAttributes.textAlign === alignment ? 'contained' : 'tonal'}
+                          disabled={!tableActive}
+                          onClick={() => editor?.chain().focus().setCellAttribute('textAlign', alignment).run()}
+                          aria-label={dictionary.editor[`align${alignment.charAt(0).toUpperCase()}${alignment.slice(1)}`]}
+                        >
+                          <i className={icon} />
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
                   <Divider className='my-3' />
                   <div className='grid grid-cols-2 gap-1'>
                     <Button size='small' startIcon={<i className='tabler-row-insert-bottom' />} onClick={() => editor?.chain().focus().addRowAfter().run()} disabled={!editor?.isActive('table')}>{dictionary.editor.addRow}</Button>

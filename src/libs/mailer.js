@@ -37,11 +37,20 @@ const dispatchMail = async (options, fallbackFromName) => {
   }
 }
 
+const replaceEmailTokens = (copy, tokens) =>
+  Object.entries(tokens).reduce(
+    (message, [token, value]) => message.replaceAll(`{${token}}`, String(value ?? '')),
+    copy
+  )
+
+const EMAIL_DATE_LOCALES = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
+
 export const sendPasswordResetEmail = async (toEmail, resetToken, requestedLocale) => {
   try {
     const locale = i18n.locales.includes(requestedLocale) ? requestedLocale : i18n.defaultLocale
     const dictionary = await getDictionary(locale)
     const translations = dictionary.auth.email
+    const emailCopy = dictionary.emailTemplates.passwordReset
     const applicationUrl = getRequiredEnvironmentValue('NEXTAUTH_URL')
     const resetUrl = new URL(`/${locale}/reset-password`, applicationUrl)
 
@@ -53,19 +62,20 @@ export const sendPasswordResetEmail = async (toEmail, resetToken, requestedLocal
       branding,
       locale,
       preheader: translations.intro,
-      eyebrow: 'Account security',
+      eyebrow: emailCopy.eyebrow,
       title: translations.title,
       content: `
         <p style="margin:0;color:#334155;line-height:24px;">${escapeEmailHtml(translations.intro)}</p>
         ${getEmailButton({ href: resetUrl.toString(), label: translations.button, branding })}
-        ${getEmailNotice({ title: 'Security notice', content: translations.expiry, branding, tone: 'warning' })}
+        <p style="margin:22px 0 0;color:#475569;font-size:14px;line-height:21px;">${escapeEmailHtml(emailCopy.details)}</p>
+        ${getEmailNotice({ title: dictionary.profile.emailChangeEmail.noticeTitle, content: translations.expiry, branding, tone: 'warning' })}
       `
     })
 
     await dispatchMail({
       to: toEmail,
       subject: translations.subject,
-      text: `${translations.intro}\n\n${translations.button}: ${resetUrl.toString()}\n\n${translations.expiry}`,
+      text: `${translations.intro}\n\n${translations.button}: ${resetUrl.toString()}\n\n${emailCopy.details}\n\n${translations.expiry}`,
       html
     })
   } catch (error) {
@@ -79,6 +89,7 @@ export const sendUserInvitationEmail = async (toEmail, invitationToken, requeste
     const locale = i18n.locales.includes(requestedLocale) ? requestedLocale : i18n.defaultLocale
     const dictionary = await getDictionary(locale)
     const translations = dictionary.auth.invitationEmail
+    const emailCopy = dictionary.emailTemplates.invitation
     const applicationUrl = getRequiredEnvironmentValue('NEXTAUTH_URL')
     const invitationUrl = new URL(`/${locale}/auth/accept-invite`, applicationUrl)
     const greeting = translations.greeting.replace('{name}', inviteeName || toEmail)
@@ -91,20 +102,21 @@ export const sendUserInvitationEmail = async (toEmail, invitationToken, requeste
       branding,
       locale,
       preheader: translations.intro,
-      eyebrow: 'Secure invitation',
+      eyebrow: emailCopy.eyebrow,
       title: translations.title,
       content: `
         <p style="margin:0 0 12px;color:#1E293B;line-height:24px;">${escapeEmailHtml(greeting)}</p>
         <p style="margin:0;color:#334155;line-height:24px;">${escapeEmailHtml(translations.intro)}</p>
         ${getEmailButton({ href: invitationUrl.toString(), label: translations.button, branding })}
-        ${getEmailNotice({ title: 'Security notice', content: translations.expiry, branding, tone: 'warning' })}
+        <p style="margin:22px 0 0;color:#475569;font-size:14px;line-height:21px;">${escapeEmailHtml(emailCopy.details)}</p>
+        ${getEmailNotice({ title: dictionary.profile.emailChangeEmail.noticeTitle, content: translations.expiry, branding, tone: 'warning' })}
       `
     })
 
     await dispatchMail({
       to: toEmail,
       subject: translations.subject,
-      text: `${greeting}\n\n${translations.intro}\n\n${translations.button}: ${invitationUrl.toString()}\n\n${translations.expiry}`,
+      text: `${greeting}\n\n${translations.intro}\n\n${translations.button}: ${invitationUrl.toString()}\n\n${emailCopy.details}\n\n${translations.expiry}`,
       html
     })
   } catch (error) {
@@ -125,35 +137,39 @@ export const sendContractExpirationEmail = async ({
   branding: brandingOverride
 }) => {
   const fromName = companyName || 'ERP System'
+  const normalizedLocale = i18n.locales.includes(locale) ? locale : i18n.defaultLocale
+  const dictionary = await getDictionary(normalizedLocale)
+  const copy = dictionary.emailTemplates.contractExpiration
 
-  const formattedEndDate = new Intl.DateTimeFormat('en-US', {
+  const formattedEndDate = new Intl.DateTimeFormat(EMAIL_DATE_LOCALES[normalizedLocale], {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
     timeZone: 'UTC'
   }).format(endDate)
 
-  const subject = `${contractNumber} expires in ${remainingDays} days`
+  const subject = replaceEmailTokens(copy.subject, { contractNumber, remainingDays })
   const branding = await getEmailBranding(brandingOverride)
 
   const html = await renderBrandedEmail({
     branding,
     locale,
     preheader: subject,
-    eyebrow: 'Contract expiration notice',
+    eyebrow: copy.eyebrow,
     reference: contractNumber,
     title: contractTitle,
     content: `
-      <p style="margin:0 0 16px;line-height:24px;">Hello ${escapeEmailHtml(clientName || toEmail)},</p>
-      <p style="margin:0 0 22px;color:#334155;line-height:24px;">Your contract will expire in <strong>${escapeEmailHtml(remainingDays)} days</strong>.</p>
+      <p style="margin:0 0 16px;line-height:24px;">${escapeEmailHtml(replaceEmailTokens(copy.greeting, { name: clientName || toEmail }))}</p>
+      <p style="margin:0 0 12px;color:#334155;line-height:24px;">${escapeEmailHtml(copy.intro)}</p>
+      <p style="margin:0 0 22px;color:#334155;line-height:24px;"><strong>${escapeEmailHtml(replaceEmailTokens(copy.remaining, { remainingDays }))}</strong></p>
       ${getEmailDetailTable({
         rows: [
-          { label: 'Contract reference', value: contractNumber },
-          { label: 'Expiration date', value: formattedEndDate }
+          { label: copy.reference, value: contractNumber },
+          { label: copy.expirationDate, value: formattedEndDate }
         ],
         branding
       })}
-      ${getEmailNotice({ title: 'Renewal assistance', content: `Please contact ${companyName || fromName} to discuss renewal or changes to your service.`, branding })}
+      ${getEmailNotice({ title: copy.noticeTitle, content: replaceEmailTokens(copy.notice, { companyName: companyName || fromName }), branding })}
     `
   })
 
@@ -161,7 +177,7 @@ export const sendContractExpirationEmail = async ({
     {
       to: toEmail,
       subject,
-      text: `Hello ${clientName || ''},\n\nContract ${contractNumber} (${contractTitle}) expires on ${formattedEndDate}, in ${remainingDays} days. Please contact ${companyName || fromName} to discuss renewal.`,
+      text: `${replaceEmailTokens(copy.greeting, { name: clientName || toEmail })}\n\n${copy.intro}\n\n${replaceEmailTokens(copy.remaining, { remainingDays })}\n${copy.reference}: ${contractNumber}\n${copy.expirationDate}: ${formattedEndDate}\n\n${copy.noticeTitle}: ${replaceEmailTokens(copy.notice, { companyName: companyName || fromName })}`,
       html
     },
     companyName
@@ -180,49 +196,51 @@ export const sendContractRenewalReviewEmail = async ({
   locale = 'en',
   branding: brandingOverride
 }) => {
-  const formattedEndDate = new Intl.DateTimeFormat('en-US', {
+  const normalizedLocale = i18n.locales.includes(locale) ? locale : i18n.defaultLocale
+  const dictionary = await getDictionary(normalizedLocale)
+  const copy = dictionary.emailTemplates.contractRenewal
+
+  const formattedEndDate = new Intl.DateTimeFormat(EMAIL_DATE_LOCALES[normalizedLocale], {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
     timeZone: 'UTC'
   }).format(endDate)
 
-  const roleMessage =
-    recipientRole === 'ACCOUNT_MANAGER'
-      ? 'Please review the agreement with the client and record the renewal decision.'
-      : 'Your agreement is ready for renewal review. Your account manager will contact you about the next term.'
+  const roleMessage = recipientRole === 'ACCOUNT_MANAGER' ? copy.managerNotice : copy.clientNotice
 
   const branding = await getEmailBranding(brandingOverride)
-  const reviewTiming = remainingDays >= 0 ? `in ${remainingDays} days` : 'now'
+  const reviewTiming = remainingDays >= 0 ? replaceEmailTokens(copy.dueIn, { remainingDays }) : copy.dueNow
 
   const html = await renderBrandedEmail({
     branding,
     locale,
-    preheader: `Renewal review required for ${contractNumber}`,
-    eyebrow: 'Renewal review',
+    preheader: replaceEmailTokens(copy.subject, { contractNumber }),
+    eyebrow: copy.eyebrow,
     reference: contractNumber,
     title: contractTitle,
     content: `
-      <p style="margin:0 0 16px;line-height:24px;">Hello ${escapeEmailHtml(recipientName || toEmail)},</p>
-      <p style="margin:0 0 22px;color:#334155;line-height:24px;">This agreement is due for renewal review <strong>${escapeEmailHtml(reviewTiming)}</strong>.</p>
+      <p style="margin:0 0 16px;line-height:24px;">${escapeEmailHtml(replaceEmailTokens(copy.greeting, { name: recipientName || toEmail }))}</p>
+      <p style="margin:0 0 12px;color:#334155;line-height:24px;">${escapeEmailHtml(copy.intro)}</p>
+      <p style="margin:0 0 22px;color:#334155;line-height:24px;"><strong>${escapeEmailHtml(reviewTiming)}</strong></p>
       ${getEmailDetailTable({
         rows: [
-          { label: 'Contract reference', value: contractNumber },
-          { label: 'Current end date', value: formattedEndDate },
-          { label: 'Review status', value: 'Action required' }
+          { label: copy.reference, value: contractNumber },
+          { label: copy.endDate, value: formattedEndDate },
+          { label: copy.status, value: copy.actionRequired }
         ],
         branding
       })}
-      <div style="margin-top:18px;">${getEmailBadge({ label: 'Renewal review required', branding, tone: 'warning' })}</div>
-      ${getEmailNotice({ title: 'Next step', content: roleMessage, branding })}
+      <div style="margin-top:18px;">${getEmailBadge({ label: copy.badge, branding, tone: 'warning' })}</div>
+      ${getEmailNotice({ title: copy.noticeTitle, content: roleMessage, branding })}
     `
   })
 
   await dispatchMail(
     {
       to: toEmail,
-      subject: `Renewal review required: ${contractNumber}`,
-      text: `Hello ${recipientName || ''},\n\nContract ${contractNumber} (${contractTitle}) reaches its end date on ${formattedEndDate}. ${roleMessage}`,
+      subject: replaceEmailTokens(copy.subject, { contractNumber }),
+      text: `${replaceEmailTokens(copy.greeting, { name: recipientName || toEmail })}\n\n${copy.intro}\n\n${reviewTiming}\n${copy.reference}: ${contractNumber}\n${copy.endDate}: ${formattedEndDate}\n${copy.status}: ${copy.actionRequired}\n\n${copy.noticeTitle}: ${roleMessage}`,
       html
     },
     companyName
@@ -285,5 +303,10 @@ export const sendEmailChangeNoticeEmail = async (previousEmail, nextEmail, reque
     `
   })
 
-  return dispatchMail({ to: previousEmail, subject: translations.subject, text: `${greeting}\n\n${intro}\n\n${translations.notice}`, html })
+  return dispatchMail({
+    to: previousEmail,
+    subject: translations.subject,
+    text: `${greeting}\n\n${intro}\n\n${translations.notice}`,
+    html
+  })
 }

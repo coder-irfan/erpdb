@@ -11,6 +11,7 @@ const styles = StyleSheet.create({
   heading3: { marginTop: 8, marginBottom: 4, fontSize: 11, fontWeight: 700, lineHeight: 1.3 },
   heading4: { marginTop: 7, marginBottom: 4, fontSize: 10, fontWeight: 700, lineHeight: 1.35 },
   quote: { borderLeftWidth: 2, borderLeftColor: '#94a3b8', paddingLeft: 8, color: '#334155' },
+  note: { marginBottom: 7, paddingTop: 8, paddingRight: 10, paddingBottom: 8, paddingLeft: 10, borderRadius: 7 },
   list: { marginBottom: 6 },
   listItem: { flexDirection: 'row', marginBottom: 3 },
   listMarker: { width: 18, fontSize: 9.5 },
@@ -26,10 +27,29 @@ const cleanText = value => String(value || '').replace(/\u00a0/g, ' ')
 
 const hasRtlText = value => RTL_TEXT.test(String(value || ''))
 
+const PDF_FONT_FAMILY_MAP = {
+  'public sans': 'Helvetica',
+  iranyekan: 'Vazirmatn',
+  vazirmatn: 'Vazirmatn',
+  'noto sans arabic': 'Vazirmatn',
+  'noto naskh arabic': 'Vazirmatn',
+  tahoma: 'Helvetica',
+  arial: 'Helvetica',
+  georgia: 'Times-Roman',
+  'times new roman': 'Times-Roman',
+  monospace: 'Courier'
+}
+
 const writingStyle = value =>
   hasRtlText(value)
     ? { direction: 'rtl', fontFamily: 'Vazirmatn', textAlign: 'right' }
     : { direction: 'ltr', fontFamily: 'Helvetica', textAlign: 'left' }
+
+const pdfFontFamily = value => {
+  const family = String(value || '').split(',')[0].trim().replace(/^['"]|['"]$/g, '').toLowerCase()
+
+  return PDF_FONT_FAMILY_MAP[family]
+}
 
 const pointValue = value => {
   const number = Number.parseFloat(value)
@@ -51,18 +71,26 @@ const styleFromElement = element => {
   const color = safeColor(css.color)
   const backgroundColor = safeColor(css.backgroundColor)
   const fontSize = pointValue(css.fontSize)
+  const lineHeight = Number.parseFloat(css.lineHeight)
   const marginStart = pointValue(css.marginInlineStart || css.marginLeft)
   const marginEnd = pointValue(css.marginInlineEnd || css.marginRight)
+  const paddingTop = pointValue(css.paddingTop)
+  const paddingBottom = pointValue(css.paddingBottom)
+  const fontFamily = pdfFontFamily(css.fontFamily)
 
   if (color) style.color = color
   if (backgroundColor) style.backgroundColor = backgroundColor
+  if (fontFamily) style.fontFamily = fontFamily
   if (fontSize) style.fontSize = Math.min(24, Math.max(6, fontSize))
   if (css.fontWeight) style.fontWeight = Number(css.fontWeight) >= 600 || css.fontWeight === 'bold' ? 700 : 400
   if (css.fontStyle === 'italic') style.fontStyle = 'italic'
   if (css.textDecorationLine?.includes('underline') || css.textDecoration?.includes('underline')) style.textDecoration = 'underline'
   if (['left', 'right', 'center', 'justify'].includes(css.textAlign)) style.textAlign = css.textAlign
+  if (Number.isFinite(lineHeight) && lineHeight > 0) style.lineHeight = Math.min(3, Math.max(0.8, lineHeight))
   if (marginStart) style.marginLeft = Math.min(72, Math.max(0, marginStart))
   if (marginEnd) style.marginRight = Math.min(72, Math.max(0, marginEnd))
+  if (paddingTop) style.paddingTop = Math.min(36, Math.max(0, paddingTop))
+  if (paddingBottom) style.paddingBottom = Math.min(36, Math.max(0, paddingBottom))
 
   return style
 }
@@ -74,7 +102,7 @@ const inlineNodes = (nodes, keyPrefix) =>
     if (node.nodeType === 3) {
       const value = cleanText(node.nodeValue)
 
-      return value ? <Text key={key} style={writingStyle(value)}>{value}</Text> : null
+      return value ? <Text key={key}>{value}</Text> : null
     }
 
     if (node.nodeType !== 1) return null
@@ -129,9 +157,11 @@ const tableRows = (element, keyPrefix) => {
               const width = `${(100 * Number(cell.getAttribute('colspan') || 1)) / columnCount}%`
               const value = cleanText(cell.textContent)
 
+              const cellStyle = styleFromElement(cell)
+
               return (
-                <View key={`${keyPrefix}-${rowIndex}-${cellIndex}`} style={[styles.cell, { width }, isHeader ? styles.headerCell : null, styleFromElement(cell)]}>
-                  <Text style={[writingStyle(value), styleFromElement(cell)]}>{inlineNodes(cell.childNodes, `${keyPrefix}-${rowIndex}-${cellIndex}`)}</Text>
+                <View key={`${keyPrefix}-${rowIndex}-${cellIndex}`} style={[styles.cell, { width }, isHeader ? styles.headerCell : null, cellStyle]}>
+                  <Text style={[writingStyle(value), cellStyle]}>{inlineNodes(cell.childNodes, `${keyPrefix}-${rowIndex}-${cellIndex}`)}</Text>
                 </View>
               )
             })}
@@ -142,7 +172,7 @@ const tableRows = (element, keyPrefix) => {
   )
 }
 
-const blockNodes = (nodes, keyPrefix, headingColor) =>
+const blockNodes = (nodes, keyPrefix, headingColor, noteTint, noteColor) =>
   [...nodes].flatMap((node, index) => {
     const key = `${keyPrefix}-${index}`
 
@@ -156,7 +186,7 @@ const blockNodes = (nodes, keyPrefix, headingColor) =>
 
     const tag = node.tagName.toLowerCase()
 
-    if (['div', 'article', 'section'].includes(tag)) return blockNodes(node.childNodes, key, headingColor)
+    if (['div', 'article', 'section'].includes(tag)) return blockNodes(node.childNodes, key, headingColor, noteTint, noteColor)
     if (tag === 'hr') return [<View key={key} style={styles.rule} />]
     if (tag === 'table') return [tableRows(node, key)]
     if (tag === 'ul' || tag === 'ol') return [<View key={key} style={styles.list}>{listItems(node, key, tag === 'ol')}</View>]
@@ -175,6 +205,18 @@ const blockNodes = (nodes, keyPrefix, headingColor) =>
       ]
     }
 
+    if (tag === 'blockquote' && node.getAttribute('data-contract-note') === 'true') {
+      const noteBorder = hasRtlText(value)
+        ? { borderRightWidth: 7, borderRightColor: noteColor }
+        : { borderLeftWidth: 7, borderLeftColor: noteColor }
+
+      return [
+        <View key={key} style={[styles.note, { backgroundColor: noteTint }, noteBorder]}>
+          <Text style={[styles.block, writingStyle(value), style]}>{inlineNodes(node.childNodes, key)}</Text>
+        </View>
+      ]
+    }
+
     if (tag === 'blockquote') style.borderLeftColor = headingColor
 
     return [
@@ -186,7 +228,7 @@ const blockNodes = (nodes, keyPrefix, headingColor) =>
 
 export const hasContractRichText = html => cleanText(String(html || '').replace(/<[^>]*>/g, '')).trim().length > 0
 
-const ContractRichTextPdf = ({ html, headingColor = '#0f172a' }) => {
+const ContractRichTextPdf = ({ html, headingColor = '#0f172a', noteColor = headingColor, noteTint = '#e7edf7' }) => {
   if (!hasContractRichText(html)) return null
 
   if (typeof DOMParser === 'undefined') {
@@ -197,7 +239,7 @@ const ContractRichTextPdf = ({ html, headingColor = '#0f172a' }) => {
 
   const document = new DOMParser().parseFromString(String(html), 'text/html')
 
-  return <View>{blockNodes(document.body.childNodes, 'contract-content', headingColor)}</View>
+  return <View>{blockNodes(document.body.childNodes, 'contract-content', headingColor, noteTint, noteColor)}</View>
 }
 
 export default ContractRichTextPdf

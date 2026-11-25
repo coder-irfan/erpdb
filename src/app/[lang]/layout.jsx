@@ -28,6 +28,7 @@ import { getAppLocale } from '@/utils/afghanDate'
 
 // Style Imports
 import '@/app/globals.css'
+import '@/libs/styles/tiptapEditor.css'
 import '@/styles/print.css'
 import '@fortawesome/fontawesome-svg-core/styles.css'
 

@@ -66,7 +66,7 @@ const LeadKanbanBoard = ({
     if (
       !lead ||
       lead.status_id === status.id ||
-      lead.converted_client ||
+      lead.client_id ||
       !canTransitionLead(lead.status?.value, status.value)
     )
       return
@@ -84,7 +84,7 @@ const LeadKanbanBoard = ({
           const acceptsDraggingLead =
             canChangeStatus &&
             draggingLead &&
-            !draggingLead.converted_client &&
+            !draggingLead.client_id &&
             canTransitionLead(draggingLead.status?.value, status.value)
 
           return (
@@ -120,11 +120,11 @@ const LeadKanbanBoard = ({
                 ) : (
                   columnLeads.map(lead => {
                     const overdue =
-                      lead.next_follow_up_date && new Date(lead.next_follow_up_date) < now && !lead.converted_client
+                      lead.next_follow_up_date && new Date(lead.next_follow_up_date) < now && !lead.client_id
 
                     const nextStatuses = statuses.filter(status => canTransitionLead(lead.status?.value, status.value))
-                    const canMove = canChangeStatus && !lead.converted_client && nextStatuses.length > 0
-                    const canReopen = canChangeStatus && !lead.converted_client && canReopenLead(lead.status?.value)
+                    const canMove = canChangeStatus && !lead.client_id && nextStatuses.length > 0
+                    const canReopen = canChangeStatus && !lead.client_id && canReopenLead(lead.status?.value)
 
                     return (
                       <Card
@@ -140,7 +140,7 @@ const LeadKanbanBoard = ({
                           setDraggingId(null)
                           setDropStatusId(null)
                         }}
-                        onClick={() => canLogActivity && !lead.converted_client && onActivity(lead)}
+                        onClick={() => canLogActivity && !lead.client_id && onActivity(lead)}
                       >
                         <CardContent className='flex flex-col gap-3'>
                           <div>
@@ -150,7 +150,7 @@ const LeadKanbanBoard = ({
                             <Typography variant='body2' color='text.secondary'>
                               {lead.company_name || lead.contact_name}
                             </Typography>
-                            {lead.converted_client && (
+                            {lead.client_id && (
                               <Chip
                                 className='mt-2'
                                 size='small'

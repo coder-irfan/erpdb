@@ -370,7 +370,8 @@ const leadSources = [
   { label: 'Referral', value: 'REFERRAL', color_code: 'success', sort_order: 2 },
   { label: 'Walk-in', value: 'WALK_IN', color_code: 'info', sort_order: 3 },
   { label: 'Email Campaign', value: 'EMAIL_CAMPAIGN', color_code: 'warning', sort_order: 4 },
-  { label: 'Other', value: 'OTHER', color_code: 'secondary', sort_order: 5 }
+  { label: 'Other', value: 'OTHER', color_code: 'secondary', sort_order: 5 },
+  { label: 'Direct Client', value: 'DIRECT_CLIENT', color_code: 'success', sort_order: 6 }
 ]
 
 const taskStatuses = [

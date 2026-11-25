@@ -164,6 +164,15 @@
   background: var(--mui-palette-action-hover);
 }
 
+/* A contract note is semantic rich content, not a visual-only highlight. The
+ * logical border follows the document direction for both LTR and RTL templates. */
+.ProseMirror.policy-document-editor blockquote[data-contract-note='true'],
+.policy-document-preview blockquote[data-contract-note='true'] {
+  border-inline-start-width: 7px;
+  border-radius: 0.75rem;
+  background: rgb(var(--mui-palette-primary-mainChannel) / 0.12);
+}
+
 .ProseMirror.policy-document-editor hr,
 .policy-document-preview hr {
   margin-block: 2rem;

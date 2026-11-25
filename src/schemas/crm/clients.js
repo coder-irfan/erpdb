@@ -9,7 +9,7 @@ const defaults = {
   tooLong: 'This value is too long.'
 }
 
-export const createClientSchema = (customMessages, { includeStatus = true } = {}) => {
+export const createClientSchema = (customMessages, { includeStatus = true, requireService = false } = {}) => {
   const messages = { ...defaults, ...customMessages }
 
   const fields = {
@@ -38,6 +38,10 @@ export const createClientSchema = (customMessages, { includeStatus = true } = {}
     tax_number: optional(pipe(string(), trim(), maxLength(191, messages.tooLong)), ''),
     account_manager_id: optional(pipe(string(), trim()), ''),
     notes: optional(pipe(string(), trim(), maxLength(10000, messages.tooLong)), '')
+  }
+
+  if (requireService) {
+    fields.service_type_id = pipe(string(messages.required), trim(), nonEmpty(messages.required))
   }
 
   if (includeStatus) {

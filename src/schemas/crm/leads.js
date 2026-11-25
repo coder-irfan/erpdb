@@ -20,6 +20,7 @@ const defaults = {
   required: 'This field is required.',
   emailInvalid: 'Enter a valid email address.',
   valueInvalid: 'Enter a valid estimated value.',
+  exchangeRateInvalid: 'Enter a valid exchange rate greater than zero.',
   dateInvalid: 'Enter a valid follow-up date.',
   tooLong: 'This value is too long.'
 }
@@ -47,9 +48,11 @@ export const createLeadSchema = customMessages => {
     country_id: optional(pipe(string(), trim()), ''),
     source_id: pipe(string(messages.required), trim(), nonEmpty(messages.required)),
     status_id: pipe(string(messages.required), trim(), nonEmpty(messages.required)),
+    service_type_id: pipe(string(messages.required), trim(), nonEmpty(messages.required)),
     assigned_to_id: optional(pipe(string(), trim()), ''),
     estimated_value: optional(pipe(number(messages.valueInvalid), minValue(0, messages.valueInvalid)), 0),
     currency: picklist(['AFN', 'USD'], messages.required),
+    exchange_rate: pipe(number(messages.exchangeRateInvalid), minValue(0.0001, messages.exchangeRateInvalid)),
     next_follow_up_date: optional(
       pipe(string(messages.dateInvalid), trim(), regex(DATE_TIME_PATTERN, messages.dateInvalid)),
       ''

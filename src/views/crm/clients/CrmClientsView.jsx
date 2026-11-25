@@ -24,7 +24,7 @@ const EMPTY = {
   clients: [],
   totalCount: 0,
   summary: { totalActive: 0, lifetimeRevenue: 0, activeProjects: 0, pendingBalance: 0 },
-  options: { staff: [], countries: [] }
+  options: { staff: [], countries: [], serviceTypes: [] }
 }
 
 const clientQueryParams = ({
@@ -452,6 +452,7 @@ const CrmClientsView = ({
         client={editingClient}
         staff={data.options.staff}
         countries={data.options.countries}
+        serviceTypes={data.options.serviceTypes}
         locale={locale}
         dictionary={dictionary}
         onClose={() => setFormOpen(false)}

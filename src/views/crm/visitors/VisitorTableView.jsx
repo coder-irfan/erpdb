@@ -145,6 +145,11 @@ const VisitorTableView = ({
               </QuickContact>
             )
           },
+          {
+            id: 'service',
+            label: dictionary.table.service || dictionary.fields.service,
+            render: visitor => visitor.service_type?.label || '—'
+          },
           { id: 'purpose', label: dictionary.table.purpose, render: getPurposeLabel },
           {
             id: 'check-in',
@@ -180,6 +185,7 @@ const VisitorTableView = ({
               <tr>
                 <th>{dictionary.table.visitor}</th>
                 <th>{dictionary.table.contact}</th>
+                <th>{dictionary.table.service || dictionary.fields.service}</th>
                 <th>{dictionary.table.purpose}</th>
                 <th>{dictionary.table.times}</th>
                 <th>{dictionary.table.status}</th>
@@ -188,10 +194,10 @@ const VisitorTableView = ({
             </thead>
             <tbody>
               {loading ? (
-                <TableSkeletonRows columns={6} />
+                <TableSkeletonRows columns={7} />
               ) : data.visitors.length === 0 ? (
                 <TableEmptyStateRow
-                  colSpan={6}
+                  colSpan={7}
                   icon='tabler-users-minus'
                   title={dictionary.empty.title}
                   description={dictionary.empty.description}
@@ -224,8 +230,18 @@ const VisitorTableView = ({
                       </div>
                     </td>
                     <td>
+                      <Chip
+                        size='small'
+                        variant='tonal'
+                        color='primary'
+                        label={visitor.service_type?.label || '—'}
+                      />
+                    </td>
+                    <td>
                       <div className='flex items-center gap-1.5'>
-                        <Chip size='small' variant='tonal' color='info' label={getPurposeLabel(visitor)} />
+                        <Typography variant='body2' color='text.primary'>
+                          {getPurposeLabel(visitor)}
+                        </Typography>
                         {visitor.notes && (
                           <Tooltip title={visitor.notes}>
                             <i className='tabler-notes text-sm lg:text-base text-textSecondary' />

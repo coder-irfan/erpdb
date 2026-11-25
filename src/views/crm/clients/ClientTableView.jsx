@@ -21,6 +21,16 @@ const MetricChip = ({ icon, value, label, color }) => (
   </Tooltip>
 )
 
+const clientServices = client =>
+  Array.from(
+    new Map(
+      (client.service_leads || [])
+        .map(lead => lead.service_type)
+        .filter(Boolean)
+        .map(service => [service.id, service])
+    ).values()
+  )
+
 const ClientTableView = ({
   data,
   loading,
@@ -127,6 +137,15 @@ const ClientTableView = ({
               )
           },
           {
+            id: 'services',
+            label: dictionary.table.service || dictionary.fields.service,
+            render: client => {
+              const services = clientServices(client)
+
+              return services.length ? services.map(service => service.label).join(', ') : '—'
+            }
+          },
+          {
             id: 'metrics',
             label: dictionary.table.metrics,
             render: client =>
@@ -152,6 +171,7 @@ const ClientTableView = ({
               <tr>
                 <th>{dictionary.table.company}</th>
                 <th>{dictionary.table.emailPhone}</th>
+                <th>{dictionary.table.service || dictionary.fields.service}</th>
                 <th>{dictionary.table.metrics}</th>
                 <th className='text-end'>{dictionary.table.revenue}</th>
                 <th>{dictionary.table.status}</th>
@@ -160,10 +180,10 @@ const ClientTableView = ({
             </thead>
             <tbody>
               {loading ? (
-                <TableSkeletonRows columns={6} />
+                <TableSkeletonRows columns={7} />
               ) : data.clients.length === 0 ? (
                 <TableEmptyStateRow
-                  colSpan={6}
+                  colSpan={7}
                   icon='tabler-building-off'
                   title={dictionary.empty.title}
                   description={dictionary.empty.description}
@@ -208,6 +228,17 @@ const ClientTableView = ({
                           )}
                         </Typography>
                       </Tooltip>
+                    </td>
+                    <td>
+                      <div className='flex min-is-[130px] flex-wrap gap-1.5'>
+                        {clientServices(client).length ? (
+                          clientServices(client).map(service => (
+                            <Chip key={service.id} size='small' variant='tonal' color='primary' label={service.label} />
+                          ))
+                        ) : (
+                          '—'
+                        )}
+                      </div>
                     </td>
                     <td>
                       <div className='flex flex-wrap gap-2'>

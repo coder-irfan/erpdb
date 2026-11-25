@@ -71,6 +71,7 @@ const FinanceExpenseTable = ({
   onReject,
   onPay,
   onRefund,
+  onManageReceipt,
   onAdd,
   selectedIds,
   onSelectionChange
@@ -94,6 +95,11 @@ const FinanceExpenseTable = ({
             icon: 'tabler-edit',
             onClick: () => onEdit(expense)
           },
+        canUpdate && {
+          label: dictionary.actions.receiptAttachment,
+          icon: expense.receipt_url ? 'tabler-paperclip' : 'tabler-paperclip-plus',
+          onClick: () => onManageReceipt(expense)
+        },
         canApprove &&
           expense.approval_status === 'PENDING_APPROVAL' && {
             label: dictionary.actions.approve,
@@ -151,7 +157,9 @@ const FinanceExpenseTable = ({
             </span>
             <div className='min-is-0'>
               <Typography className='truncate font-medium'>{expenseTitle(expense)}</Typography>
-              <Typography variant='caption' color='text.secondary'>{expense.voucher_number || '—'}</Typography>
+              <Typography variant='caption' color='text.secondary'>
+                {expense.voucher_number || '—'}
+              </Typography>
             </div>
           </div>
         )}
@@ -205,8 +213,13 @@ const FinanceExpenseTable = ({
                   <Checkbox
                     size='small'
                     checked={data.expenses.length > 0 && data.expenses.every(item => selectedIds.includes(item.id))}
-                    indeterminate={data.expenses.some(item => selectedIds.includes(item.id)) && !data.expenses.every(item => selectedIds.includes(item.id))}
-                    onChange={event => onSelectionChange(event.target.checked ? data.expenses.map(item => item.id) : [])}
+                    indeterminate={
+                      data.expenses.some(item => selectedIds.includes(item.id)) &&
+                      !data.expenses.every(item => selectedIds.includes(item.id))
+                    }
+                    onChange={event =>
+                      onSelectionChange(event.target.checked ? data.expenses.map(item => item.id) : [])
+                    }
                     inputProps={{ 'aria-label': 'Select all visible expenses' }}
                   />
                 </th>
@@ -238,7 +251,13 @@ const FinanceExpenseTable = ({
                       <Checkbox
                         size='small'
                         checked={selectedIds.includes(expense.id)}
-                        onChange={event => onSelectionChange(event.target.checked ? [...selectedIds, expense.id] : selectedIds.filter(id => id !== expense.id))}
+                        onChange={event =>
+                          onSelectionChange(
+                            event.target.checked
+                              ? [...selectedIds, expense.id]
+                              : selectedIds.filter(id => id !== expense.id)
+                          )
+                        }
                         inputProps={{ 'aria-label': `Select ${expenseTitle(expense) || expense.voucher_number}` }}
                       />
                     </td>

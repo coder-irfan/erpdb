@@ -55,7 +55,7 @@ const HostingContractsView = ({ locale, dictionary, hostingDictionary, setup, ca
 
 return () => clearTimeout(timer) }, [searchInput])
 
-  const loadOptions = useCallback(async () => { setOptionsLoading(true); const result = await getContractFormOptions({ locale });
+  const loadOptions = useCallback(async () => { setOptionsLoading(true); const result = await getContractFormOptions({ locale, serviceTypeValue: 'HOSTING_DOMAIN' });
 
  if (result.success) setOptions(result.data); else toast.error(result.error || dictionary.messages.optionsLoadFailed); setOptionsLoading(false) }, [dictionary.messages.optionsLoadFailed, locale])
 

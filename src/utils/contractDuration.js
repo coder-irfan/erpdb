@@ -11,10 +11,10 @@ const structuredDuration = option => {
 
   const amount = Number(option.duration_amount ?? option.amount)
 
-  const unit = typeof (option.duration_unit ?? option.unit) === 'string'
-    ? (option.duration_unit ?? option.unit).trim().toUpperCase()
-    : ''
-
+  const unit =
+    typeof (option.duration_unit ?? option.unit) === 'string'
+      ? (option.duration_unit ?? option.unit).trim().toUpperCase()
+      : ''
 
   if (!Number.isSafeInteger(amount) || amount <= 0 || !STRUCTURED_DURATION_UNITS.has(unit)) return null
 
@@ -65,7 +65,6 @@ const localizedUnit = (unit, amount, locale) => {
   if (locale === 'fa') return { DAY: 'روز', MONTH: 'ماه', YEAR: 'سال' }[unit]
 
   if (locale === 'ps') {
-
     const plural = amount === 1 ? null : true
 
     return {
@@ -80,17 +79,13 @@ const localizedUnit = (unit, amount, locale) => {
   return amount === 1 ? base : `${base}s`
 }
 
-const localizedNumber = (amount, locale) => {
-  const numberLocale = locale === 'fa' ? 'fa-AF' : locale === 'ps' ? 'ps-AF' : 'en-US'
-
-  return new Intl.NumberFormat(numberLocale, { useGrouping: false }).format(amount)
-}
+const localizedNumber = amount => new Intl.NumberFormat('en-US', { useGrouping: false }).format(amount)
 
 export const formatContractDuration = (option, fallback = '', locale = 'en') => {
   const parsed = parseDurationOption(option || { value: fallback })
 
   if (parsed) {
-    return `${localizedNumber(parsed.amount, locale)} ${localizedUnit(parsed.unit, parsed.amount, locale)}`
+    return `${localizedNumber(parsed.amount)} ${localizedUnit(parsed.unit, parsed.amount, locale)}`
   }
 
   const source = option?.label || option?.value || fallback

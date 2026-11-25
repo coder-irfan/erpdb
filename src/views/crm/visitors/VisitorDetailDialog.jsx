@@ -61,6 +61,7 @@ const VisitorDetailDialog = ({ visitor, open, locale, dictionary, purposeLabel, 
           <Item label={dictionary.fields.phone} value={<PhoneNumber value={visitor.phone} />} />
           <Item label={dictionary.fields.email} value={<QuickContact email={visitor.email}>{visitor.email}</QuickContact>} />
           <Item label={dictionary.fields.purpose} value={purposeLabel(visitor)} />
+          <Item label={dictionary.fields.service} value={visitor.service_type?.label} />
           <Item label={dictionary.fields.host} value={visitor.host_staff?.full_name} />
           <Item label={dictionary.fields.checkedIn} value={dateTime(visitor.visited_at, locale)} />
           <Item label={dictionary.fields.checkedOut} value={dateTime(visitor.check_out_time, locale)} />

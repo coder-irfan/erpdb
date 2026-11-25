@@ -12,6 +12,7 @@ import { authorizeAction } from '@/libs/actionAuthorization'
 import { prisma } from '@/libs/prisma'
 import { createOptionSchema, OPTION_CATEGORY_PATTERN } from '@/schemas/options'
 import { getDictionary } from '@/utils/getDictionary'
+import { sanitizeContractTemplateHtml } from '@/utils/contractTemplateHtml'
 
 const DEFAULT_PAGE_SIZE = 10
 const MAX_PAGE_SIZE = 100
@@ -227,55 +228,7 @@ const sanitizeDescription = (description, category) => {
     return sanitizeHtml(description, { allowedTags: [], allowedAttributes: {} }).trim() || null
   }
 
-  return (
-    sanitizeHtml(description, {
-      allowedTags: [
-        'p',
-        'br',
-        'strong',
-        'em',
-        's',
-        'ul',
-        'ol',
-        'li',
-        'h1',
-        'h2',
-        'h3',
-        'h4',
-        'h5',
-        'h6',
-        'blockquote',
-        'hr',
-        'pre',
-        'code',
-        'span',
-        'table',
-        'thead',
-        'tbody',
-        'tr',
-        'th',
-        'td'
-      ],
-      allowedAttributes: {
-        '*': ['style'],
-        table: ['class'],
-        th: ['colspan', 'rowspan', 'colwidth'],
-        td: ['colspan', 'rowspan', 'colwidth']
-      },
-      allowedStyles: {
-        '*': {
-          'text-align': [/^(?:left|right|center|justify)$/],
-          color: [/^#[0-9a-f]{3,8}$/i, /^rgb\(/i],
-          'background-color': [/^#[0-9a-f]{3,8}$/i, /^rgb\(/i],
-          'font-family': [/^[a-z0-9 ,"'-]+$/i],
-          'font-size': [/^[0-9.]+(?:px|rem|em|pt|%)$/],
-          'font-weight': [/^(?:[1-9]00|normal|bold)$/],
-          'line-height': [/^[0-9.]+$/],
-          'margin-left': [/^[0-9.]+(?:px|rem|em)$/]
-        }
-      }
-    }).trim() || null
-  )
+  return sanitizeContractTemplateHtml(description) || null
 }
 
 const getUniqueValue = async (category, name, excludedId = null) => {

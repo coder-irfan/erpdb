@@ -1271,15 +1271,7 @@
       "taxId": "License / TIN"
     },
     "export": {
-      "columns": [
-        "Staff Name",
-        "Position",
-        "Status",
-        "Check-In",
-        "Check-Out",
-        "Hours",
-        "Notes"
-      ]
+      "columns": ["Staff Name", "Position", "Status", "Check-In", "Check-Out", "Hours", "Notes"]
     },
     "messages": {
       "leaveLocked": "Attendance linked to an approved leave request must be corrected through the leave request.",
@@ -2220,6 +2212,7 @@
       "lead": "Lead Title / Company",
       "contact": "Contact Person",
       "source": "Source",
+      "service": "Service",
       "status": "Status",
       "value": "Estimated Value",
       "assigned": "Assigned Staff",
@@ -2234,10 +2227,12 @@
       "phone": "Phone",
       "country": "Operational Country",
       "source": "Lead Source",
+      "service": "Service",
       "status": "Pipeline Status",
       "assigned": "Assigned Staff",
       "value": "Estimated Value",
       "currency": "Currency",
+      "exchangeRate": "Exchange Rate",
       "followUp": "Next Follow-up",
       "notes": "Notes",
       "reopenReason": "Reason for reopening"
@@ -2368,6 +2363,7 @@
       "required": "This field is required.",
       "emailInvalid": "Enter a valid email address.",
       "valueInvalid": "Enter a valid estimated value.",
+      "exchangeRateInvalid": "Enter a valid exchange rate greater than zero.",
       "dateInvalid": "Enter a valid follow-up date.",
       "tooLong": "This value is too long.",
       "activityTypeInvalid": "Select a valid activity type.",
@@ -2446,6 +2442,7 @@
       "email": "Email Address",
       "company": "Company / Organization",
       "purpose": "Purpose of Visit",
+      "service": "Interested Service",
       "host": "Host Staff Member",
       "checkedIn": "Checked in",
       "checkedOut": "Checked out",
@@ -2593,6 +2590,7 @@
     "table": {
       "company": "Company & Contact",
       "emailPhone": "Email & Phone",
+      "service": "Service",
       "manager": "Account Manager",
       "metrics": "Linked Records",
       "status": "Status",
@@ -2613,6 +2611,7 @@
       "country": "Client Country",
       "tax": "Tax ID / Registration Number",
       "manager": "Account Manager",
+      "service": "Initial Service",
       "status": "Status",
       "statusReason": "Reason",
       "notes": "Notes",
@@ -2657,6 +2656,14 @@
       "dueDate": "Follow-up Due Date",
       "add": "Add Activity",
       "timeline": "Activity Timeline",
+      "leadStatusChanged": "Lead status changed to {status}",
+      "leadStatuses": {
+        "NEW": "New",
+        "CONTACTED": "Contacted",
+        "PROPOSAL_SENT": "Proposal Sent",
+        "WON": "Won",
+        "LOST": "Lost"
+      },
       "markCompleted": "Mark Completed",
       "types": {
         "CALL": "Call",
@@ -5851,12 +5858,7 @@
       "description": "You have unsaved changes. Are you sure you want to discard them?",
       "discard": "Discard",
       "keepEditing": "Keep Editing",
-      "closeLabels": [
-        "Cancel",
-        "Close",
-        "Dismiss",
-        "Back"
-      ]
+      "closeLabels": ["Cancel", "Close", "Dismiss", "Back"]
     },
     "tableFilters": {
       "filters": "Filters",
@@ -5900,15 +5902,7 @@
         "Dalw",
         "Hoot"
       ],
-      "weekdays": [
-        "Sunday",
-        "Monday",
-        "Tuesday",
-        "Wednesday",
-        "Thursday",
-        "Friday",
-        "Saturday"
-      ]
+      "weekdays": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
     }
   },
   "systemPages": {
@@ -5937,6 +5931,78 @@
       "description": "We are performing scheduled updates to improve our enterprise system. We'll be back online shortly.",
       "status": "Maintenance in progress",
       "expectedCompletion": "Expected completion: shortly"
+    }
+  },
+  "emailTemplates": {
+    "footer": {
+      "automated": "This is an automated system email. Please do not reply directly to this message.",
+      "confidential": "Confidential system communication",
+      "generated": "Generated",
+      "systemVersion": "System"
+    },
+    "passwordReset": {
+      "eyebrow": "Account security",
+      "details": "For your protection, this link can be used once and expires in one hour. If you did not request it, no action is needed."
+    },
+    "invitation": {
+      "eyebrow": "Secure invitation",
+      "details": "Create a strong password to activate your account. Do not forward this invitation; the link is personal and can be used only once."
+    },
+    "contractExpiration": {
+      "eyebrow": "Contract expiration notice",
+      "subject": "{contractNumber} expires in {remainingDays} days",
+      "greeting": "Hello {name},",
+      "intro": "This is a reminder that the contract below is approaching its end date. Please review the agreement and contact us if you need to discuss renewal, changes, or next steps.",
+      "remaining": "The contract expires in {remainingDays} days.",
+      "reference": "Contract reference",
+      "expirationDate": "Expiration date",
+      "noticeTitle": "Renewal assistance",
+      "notice": "Please contact {companyName} to discuss renewal or changes to your service."
+    },
+    "contractRenewal": {
+      "eyebrow": "Renewal review",
+      "subject": "Renewal review required: {contractNumber}",
+      "greeting": "Hello {name},",
+      "intro": "The agreement below has been marked for renewal review. Please review its current terms and make sure the appropriate next step is recorded before the end date.",
+      "dueIn": "This agreement is due for renewal review in {remainingDays} days.",
+      "dueNow": "This agreement is due for renewal review now.",
+      "reference": "Contract reference",
+      "endDate": "Current end date",
+      "status": "Review status",
+      "actionRequired": "Action required",
+      "badge": "Renewal review required",
+      "noticeTitle": "Next step",
+      "managerNotice": "Please review the agreement with the client and record the renewal decision.",
+      "clientNotice": "Your agreement is ready for renewal review. Your account manager will contact you about the next term."
+    },
+    "support": {
+      "eyebrow": "Support & Feedback",
+      "descriptionTitle": "Detailed description",
+      "diagnosticsBadge": "System diagnostics attached",
+      "category": "Category",
+      "urgency": "Urgency",
+      "module": "Module",
+      "userName": "User name",
+      "email": "Email",
+      "userId": "User ID",
+      "roleKeys": "Role key(s)",
+      "notAssigned": "Not assigned",
+      "diagnostics": "System diagnostics",
+      "activeUrl": "Active URL",
+      "routeHistory": "Route history",
+      "browser": "Browser / user agent",
+      "operatingSystem": "Operating system",
+      "screen": "Screen resolution",
+      "viewport": "Viewport",
+      "language": "Language / direction",
+      "localTime": "Local timestamp",
+      "utcTime": "UTC timestamp"
+    },
+    "smtp": {
+      "eyebrow": "Email delivery verification",
+      "badge": "SMTP verified",
+      "noticeTitle": "Configuration source",
+      "notice": "Delivered through {host}."
     }
   }
 }

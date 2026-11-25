@@ -288,6 +288,7 @@ model crmclient {
   activities           crmactivity[]
   account_manager      hrmstaff?         @relation(fields: [account_manager_id], references: [id], map: "CrmClient_account_manager_id_fkey")
   lead                 crmlead?          @relation(fields: [lead_id], references: [id], map: "CrmClient_lead_id_fkey")
+  service_leads        crmlead[]         @relation("crmclient_service_leads")
   country              option?           @relation("crmclient_country_idTooption", fields: [country_id], references: [id], map: "CrmClient_country_id_fkey")
   incomes              financeincome[]
   projects             project[]
@@ -298,6 +299,8 @@ model crmclient {
 
 model crmlead {
   id                  String        @id @default(cuid())
+  client_id           String?
+  service_type_id     String?
   title               String
   company_name        String?
   contact_name        String
@@ -318,13 +321,16 @@ model crmlead {
   contracts           contract[]
   activities          crmactivity[]
   converted_client    crmclient?
+  client              crmclient?    @relation("crmclient_service_leads", fields: [client_id], references: [id], onDelete: SetNull, map: "CrmLead_client_id_fkey")
   assigned_to         hrmstaff?     @relation(fields: [assigned_to_id], references: [id], map: "CrmLead_assigned_to_id_fkey")
   country             option?       @relation("crmlead_country_idTooption", fields: [country_id], references: [id], map: "CrmLead_country_id_fkey")
   source              option        @relation("crmlead_source_idTooption", fields: [source_id], references: [id], map: "CrmLead_source_id_fkey")
   status              option        @relation("crmlead_status_idTooption", fields: [status_id], references: [id], map: "CrmLead_status_id_fkey")
+  service_type        option?       @relation("crmlead_service_type_idTooption", fields: [service_type_id], references: [id], map: "CrmLead_service_type_id_fkey")
   origin_visitor      crmvisitor?
 
   @@index([assigned_to_id])
+  @@index([client_id, service_type_id], map: "CrmLead_client_id_service_type_id_idx")
   @@index([country_id])
   @@index([source_id])
   @@index([status_id, created_at], map: "CrmLead_status_id_created_at_idx")
@@ -332,6 +338,7 @@ model crmlead {
 
 model crmvisitor {
   id                String    @id @default(cuid())
+  service_type_id   String?
   full_name         String
   email             String?
   phone             String
@@ -347,8 +354,10 @@ model crmvisitor {
   converted_lead_id String?   @unique(map: "CrmVisitor_converted_lead_id_key")
   converted_lead    crmlead?  @relation(fields: [converted_lead_id], references: [id], map: "CrmVisitor_converted_lead_id_fkey")
   host_staff        hrmstaff? @relation(fields: [host_staff_id], references: [id], map: "CrmVisitor_host_staff_id_fkey")
+  service_type      option?   @relation("crmvisitor_service_type_idTooption", fields: [service_type_id], references: [id], map: "CrmVisitor_service_type_id_fkey")
 
   @@index([host_staff_id], map: "CrmVisitor_host_staff_id_idx")
+  @@index([service_type_id], map: "CrmVisitor_service_type_id_idx")
   @@index([status, visited_at], map: "CrmVisitor_status_visited_at_idx")
   @@index([visited_at], map: "CrmVisitor_visited_at_idx")
 }
@@ -371,6 +380,7 @@ model financeexpense {
   rejection_reason        String?             @db.Text
   reversal_reason         String?             @db.Text
   receipt_url             String?             @db.Text
+  notes                   String?             @db.Text
   expense_date            DateTime            @db.Date
   details                 String              @db.Text
   expense_type_id         String
@@ -933,6 +943,8 @@ model option {
   duration_unit                String?            @db.VarChar(16)
   contract_types_ref           contract[]         @relation("contract_contract_type_idTooption")
   contract_service_types       contract[]         @relation("contract_service_type_idTooption")
+  crm_lead_service_types       crmlead[]          @relation("crmlead_service_type_idTooption")
+  crm_visitor_service_types    crmvisitor[]       @relation("crmvisitor_service_type_idTooption")
   contract_templates_ref       contract[]         @relation("contract_template_idTooption")
   contract_countries           contract[]         @relation("contract_country_idTooption")
   crm_client_countries         crmclient[]        @relation("crmclient_country_idTooption")

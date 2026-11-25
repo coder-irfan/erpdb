@@ -226,9 +226,22 @@ const UPLOAD_POLICIES = {
     permissions: ['setup_company:update']
   },
   expenseReceipt: {
-    allowedMimeTypes: [...IMAGE_MIME_TYPES, 'application/pdf'],
+    // Receipt evidence follows the staff-document policy so a supplier's
+    // supporting PDF, scan, DOCX, or text file can be attached later.
+    allowedMimeTypes: [
+      'image/avif',
+      'image/bmp',
+      'image/gif',
+      'image/jpeg',
+      'image/png',
+      'image/svg+xml',
+      'image/webp',
+      'application/pdf',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'text/plain'
+    ],
     directory: 'expense-receipts',
-    maxSizeMB: 4,
+    maxSizeMB: 8,
     permissions: ['finance_expense:create', 'finance_expense:update']
   },
   logo: {

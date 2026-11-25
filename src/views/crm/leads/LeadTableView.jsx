@@ -61,6 +61,7 @@ const LeadTableView = ({
   const now = new Date()
 
   const renderActions = lead => {
+    const isLinkedClient = Boolean(lead.client_id || lead.converted_client)
     const statusValue = lead.status?.value
     const canAdvance = data.options.statuses?.some(status => canTransitionLead(statusValue, status.value))
     const hasActivityHistory = lead.has_activity_history ?? Boolean(lead.activities?.length)
@@ -70,27 +71,27 @@ const LeadTableView = ({
         actions={[
           { label: dictionary.actions.view || 'View details', icon: 'tabler-eye', onClick: () => onView(lead) },
           canLogActivity &&
-            !lead.converted_client && {
+            !isLinkedClient && {
               label: dictionary.actions.activity,
               icon: 'tabler-activity',
               onClick: () => onActivity(lead)
             },
           canConvert &&
-            !lead.converted_client &&
+            !isLinkedClient &&
             statusValue === 'WON' && {
               label: dictionary.actions.convert,
               icon: 'tabler-user-check',
               onClick: () => onConvert(lead)
             },
           canChangeStatus &&
-            !lead.converted_client &&
+            !isLinkedClient &&
             canAdvance && {
               label: dictionary.actions.changeStatus,
               icon: 'tabler-arrows-exchange',
               onClick: () => onStatusChange(lead)
             },
           canChangeStatus &&
-            !lead.converted_client &&
+            !isLinkedClient &&
             canReopenLead(statusValue) && {
               label: dictionary.actions.reopenLead,
               icon: 'tabler-refresh',
@@ -98,13 +99,13 @@ const LeadTableView = ({
               onClick: () => onReopen(lead)
             },
           canUpdate &&
-            !lead.converted_client && {
+            !isLinkedClient && {
               label: dictionary.actions.edit,
               icon: 'tabler-edit',
               onClick: () => onEdit(lead)
             },
           canDelete &&
-            !lead.converted_client &&
+            !isLinkedClient &&
             statusValue === 'NEW' &&
             !hasActivityHistory && {
               label: dictionary.actions.delete,
@@ -161,6 +162,11 @@ const LeadTableView = ({
             )
           },
           {
+            id: 'service',
+            label: dictionary.table.service || dictionary.fields.service,
+            render: lead => lead.service_type?.label || '—'
+          },
+          {
             id: 'value',
             label: dictionary.table.value,
             render: lead => (
@@ -194,6 +200,7 @@ const LeadTableView = ({
               <tr>
                 <th>{dictionary.table.lead}</th>
                 <th>{dictionary.table.contact}</th>
+                <th>{dictionary.table.service || dictionary.fields.service}</th>
                 <th className='text-end'>{dictionary.table.value}</th>
                 <th>{dictionary.table.status}</th>
                 <th>{dictionary.table.followUp}</th>
@@ -202,10 +209,10 @@ const LeadTableView = ({
             </thead>
             <tbody>
               {loading ? (
-                <TableSkeletonRows columns={6} />
+                <TableSkeletonRows columns={7} />
               ) : data.leads.length === 0 ? (
                 <TableEmptyStateRow
-                  colSpan={6}
+                  colSpan={7}
                   icon='tabler-filter-off'
                   title={dictionary.empty.title}
                   description={dictionary.empty.description}
@@ -215,7 +222,7 @@ const LeadTableView = ({
               ) : (
                 data.leads.map(lead => {
                   const overdue =
-                    lead.next_follow_up_date && new Date(lead.next_follow_up_date) < now && !lead.converted_client
+                    lead.next_follow_up_date && new Date(lead.next_follow_up_date) < now && !lead.client_id
 
                   return (
                     <tr key={lead.id}>
@@ -244,6 +251,14 @@ const LeadTableView = ({
                             )}
                           </Typography>
                         </Tooltip>
+                      </td>
+                      <td>
+                        <Chip
+                          size='small'
+                          variant='tonal'
+                          color='primary'
+                          label={lead.service_type?.label || '—'}
+                        />
                       </td>
                       <td className='text-end'>
                         <DualCurrencyAmount

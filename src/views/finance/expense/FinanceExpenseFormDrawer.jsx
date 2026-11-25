@@ -18,7 +18,7 @@ import FileUpload from '@/components/common/FileUpload'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
 import CustomDatePicker from '@/components/inputs/CustomDatePicker'
 import FormModal from '@/components/dialogs/FormModal'
-import FormSectionCards from '@/components/forms/FormSectionCards'
+import FormSectionCards, { FormSectionTitle } from '@/components/forms/FormSectionCards'
 import SearchableSelect from '@/components/ui/SearchableSelect'
 import { createFinanceExpenseSchema } from '@/schemas/financeExpense'
 import { toDateInputValue } from '@/utils/contractDuration'
@@ -30,6 +30,7 @@ const defaultExpenseType = options =>
 const emptyValues = options => ({
   vendor_payee: '',
   details: '',
+  notes: '',
   expense_type_id: defaultExpenseType(options),
   project_id: '',
   spent_by_id: '',
@@ -96,6 +97,7 @@ const FinanceExpenseFormDrawer = ({ open, expense, options, locale, dictionary, 
         ? {
             vendor_payee: expense.vendor_payee || '',
             details: expense.details || '',
+            notes: expense.notes || '',
             expense_type_id: expense.expense_type_id || defaultExpenseType(options),
             project_id: expense.project_id || '',
             spent_by_id: expense.spent_by_id || '',
@@ -187,6 +189,7 @@ const FinanceExpenseFormDrawer = ({ open, expense, options, locale, dictionary, 
       </div>
       <form className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' onSubmit={handleSubmit(submit)} noValidate>
         <FormSectionCards labels={[dictionary.tabs.general, dictionary.tabs.payment]}>
+          <FormSectionTitle>{dictionary.tabs.general}</FormSectionTitle>
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             {field('details', dictionary.fields.details)}
             <Controller
@@ -255,6 +258,7 @@ const FinanceExpenseFormDrawer = ({ open, expense, options, locale, dictionary, 
             })}
           </div>
 
+          <FormSectionTitle>{dictionary.tabs.payment}</FormSectionTitle>
           <Card variant='outlined'>
             <CardContent>
               <Typography variant='h6' className='mb-3'>
@@ -287,6 +291,15 @@ const FinanceExpenseFormDrawer = ({ open, expense, options, locale, dictionary, 
             </CardContent>
           </Card>
 
+          <div className='form-field-full'>
+            {field('notes', dictionary.fields.notes, {
+              multiline: true,
+              minRows: 7,
+              placeholder: dictionary.placeholders.notes || '',
+              sx: { '& .MuiInputBase-root': { alignItems: 'flex-start', minHeight: 200 } }
+            })}
+          </div>
+
           <Controller
             name='receipt_url'
             control={control}
@@ -296,12 +309,18 @@ const FinanceExpenseFormDrawer = ({ open, expense, options, locale, dictionary, 
                 value={controllerField.value || ''}
                 onChange={value => controllerField.onChange(value || '')}
                 label={dictionary.fields.receipt}
-                maxSizeMB={4}
+                maxSizeMB={8}
                 uploadType='expenseReceipt'
                 accept={{
                   'application/pdf': ['.pdf'],
+                  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'],
+                  'text/plain': ['.txt'],
+                  'image/avif': ['.avif'],
+                  'image/bmp': ['.bmp'],
+                  'image/gif': ['.gif'],
                   'image/jpeg': ['.jpg', '.jpeg'],
                   'image/png': ['.png'],
+                  'image/svg+xml': ['.svg'],
                   'image/webp': ['.webp']
                 }}
                 translations={dictionary.upload}

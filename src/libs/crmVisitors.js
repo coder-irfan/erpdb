@@ -23,5 +23,6 @@ export const normalizeVisitor = visitor => serializeData({
 
 export const visitorInclude = {
   host_staff: { select: { id: true, first_name: true, last_name: true, position: true } },
-  converted_lead: { select: { id: true, title: true } }
+  converted_lead: { select: { id: true, title: true } },
+  service_type: { select: { id: true, label: true, value: true } }
 }

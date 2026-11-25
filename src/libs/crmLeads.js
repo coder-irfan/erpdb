@@ -27,6 +27,7 @@ export const resolveActivityStaffId = async (userId, fallbackStaffIds = []) => {
 }
 
 export const leadInclude = {
+  service_type: { select: { id: true, label: true, value: true } },
   country: { select: { id: true, label: true, value: true } },
   source: { select: { id: true, label: true, value: true, color_code: true } },
   status: { select: { id: true, label: true, value: true, color_code: true } },

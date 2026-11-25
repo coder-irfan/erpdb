@@ -3,7 +3,7 @@
 import { Document, Font, Image, Page, PDFDownloadLink, PDFViewer, StyleSheet, Text, View } from '@react-pdf/renderer'
 
 import { formatContractDuration } from '@/utils/contractDuration'
-import { formatCurrency, normalizeCurrency } from '@/utils/formatCurrency'
+import { formatContractCurrency, formatContractNumber, normalizeCurrency } from '@/utils/formatCurrency'
 import { parseGraphicDesignContractMetadata } from '@/utils/graphicDesignContractMetadata'
 import { getPdfBranding } from '@/utils/pdfBranding'
 import { getLetterheadPagePadding } from '@/utils/letterheadLayout'
@@ -189,24 +189,21 @@ export const GraphicDesignContractDocument = ({
   const metadata = parseGraphicDesignContractMetadata(contract.service_metadata)
   const letterheadUrl = resolvePdfRasterAsset(setup.letterhead_url || setup.company_letterhead_url)
   const client = contract.client || {}
-  const total = formatCurrency(contract.total_amount, locale, normalizeCurrency(contract.currency))
+  const total = formatContractCurrency(contract.total_amount, normalizeCurrency(contract.currency))
   const duration = formatContractDuration(contract.duration_option, contract.contract_duration, locale) || EMPTY_VALUE
   const hasTemplateContent = hasContractRichText(contract.content_html)
-  const durationWithEndDate = contract.end_date ? `${duration} (${formatDate(contract.end_date, locale)})` : duration
+
+  const durationWithEndDate = contract.end_date
+    ? `${duration} (${formatDisplayDate(contract.end_date, locale, { dateStyle: 'medium', latinNumbers: true })})`
+    : duration
 
   const overviewItems = [
     [labels.client || 'Client', client.company_name],
     [labels.phone || 'Phone', client.phone, true],
     [labels.renewalTerm || 'Duration', durationWithEndDate],
     [labels.totalAmount || 'Total amount', total],
-    [labels.currency || 'Currency', contract.currency],
-    [
-      labels.extendFee || 'Extension fee',
-      metadata.extendFee ? `${metadata.extendFee} ${contract.currency}` : EMPTY_VALUE
-    ],
     [labels.designTools || 'Design tools used', metadata.designTools.join(', ')],
-    [labels.scopeDeliverables || 'Deliverables', metadata.designItems.length],
-    [labels.note || 'Notes', metadata.note]
+    [labels.scopeDeliverables || 'Deliverables', formatContractNumber(metadata.designItems.length)]
   ]
 
   return (
@@ -233,10 +230,10 @@ export const GraphicDesignContractDocument = ({
             </Text>
             <View style={{ width: '35%', marginLeft: isRtl ? 0 : 14, marginRight: isRtl ? 14 : 0 }}>
               <Text style={[styles.dateRange, { fontFamily: 'Vazirmatn', direction: 'rtl', textAlign: 'right' }]}>
-                {formatDisplayDate(contract.created_at, 'fa', { dateStyle: 'long' })}
+                {formatDisplayDate(contract.start_date, 'fa', { dateStyle: 'long', latinNumbers: true })}
               </Text>
               <Text style={styles.dateRange}>
-                {formatDisplayDate(contract.created_at, 'en', { dateStyle: 'long' })}
+                {formatDisplayDate(contract.start_date, 'en', { dateStyle: 'long', latinNumbers: true })}
               </Text>
             </View>
           </View>
@@ -298,9 +295,9 @@ export const GraphicDesignContractDocument = ({
                   widths={['46%', '14%', '20%', '20%']}
                   values={[
                     deliverableLabels[item.deliverableId] || item.deliverableId,
-                    item.quantity,
-                    formatCurrency(item.unitPrice, locale, normalizeCurrency(contract.currency)),
-                    formatCurrency(item.quantity * item.unitPrice, locale, normalizeCurrency(contract.currency))
+                    formatContractNumber(item.quantity),
+                    formatContractCurrency(item.unitPrice, normalizeCurrency(contract.currency)),
+                    formatContractCurrency(item.quantity * item.unitPrice, normalizeCurrency(contract.currency))
                   ]}
                 />
               ))}
@@ -315,7 +312,12 @@ export const GraphicDesignContractDocument = ({
 
           {hasTemplateContent && (
             <View style={styles.section}>
-              <ContractRichTextPdf html={contract.content_html} headingColor={branding.primary} />
+              <ContractRichTextPdf
+                html={contract.content_html}
+                headingColor={branding.primary}
+                noteColor={branding.primary}
+                noteTint={branding.primaryTint}
+              />
             </View>
           )}
         </View>

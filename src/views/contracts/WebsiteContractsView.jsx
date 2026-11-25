@@ -106,12 +106,12 @@ const WebsiteContractsView = ({
 
   const loadOptions = useCallback(async () => {
     setOptionsLoading(true)
-    const result = await getContractFormOptions({ locale })
+    const result = await getContractFormOptions({ locale, serviceTypeValue })
 
     if (result.success) setOptions(result.data)
     else toast.error(result.error || dictionary.messages.optionsLoadFailed)
     setOptionsLoading(false)
-  }, [dictionary.messages.optionsLoadFailed, locale])
+  }, [dictionary.messages.optionsLoadFailed, locale, serviceTypeValue])
 
   const loadData = useCallback(async () => {
     if (!serviceTypeId) {

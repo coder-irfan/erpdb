@@ -40,6 +40,7 @@ const translations = {
       add: 'Log Expense',
       view: 'View Details',
       edit: 'Edit Expense',
+      receiptAttachment: 'Receipt Attachment',
       printVoucher: 'Print Voucher',
       delete: 'Delete Record',
       cancel: 'Cancel',
@@ -85,6 +86,7 @@ const translations = {
       baseAmount: 'Base Amount',
       totalUsd: 'USD Equivalent',
       receipt: 'Receipt Attachment',
+      notes: 'Notes',
       vendorPayee: 'Vendor / Payee',
       approvalStatus: 'Approval Status',
       voucherNumber: 'Voucher Number',
@@ -103,7 +105,8 @@ const translations = {
       project: 'General overhead / no project',
       spentBy: 'No assigned staff',
       paymentMethod: 'No payment method selected',
-      vendorPayee: 'Google Ads, Building Landlord, Kabul Electric...'
+      vendorPayee: 'Google Ads, Building Landlord, Kabul Electric...',
+      notes: 'Add any supporting context or follow-up notes...'
     },
     detail: {
       title: 'Expense Details',
@@ -114,6 +117,7 @@ const translations = {
       project: 'Linked Project',
       staff: 'Spent By',
       receipt: 'Receipt Preview',
+      notes: 'Notes',
       exchangeRate: 'Locked Exchange Rate',
       createdAt: 'Created',
       updatedAt: 'Last Updated',
@@ -126,8 +130,8 @@ const translations = {
       upload: 'Upload',
       replace: 'Replace',
       remove: 'Remove',
-      fileHint: 'PNG, JPEG, WebP, or SVG up to {maxSizeMB} MB',
-      drop: 'Drag and drop a receipt image or PDF here.',
+      fileHint: 'Images, PDF, DOCX, or text files up to {maxSizeMB} MB',
+      drop: 'Drag and drop a receipt image or file here.',
       previewAlt: 'Receipt preview',
       uploading: 'Uploading...',
       forbidden: 'You do not have permission to upload receipts.',
@@ -136,7 +140,10 @@ const translations = {
       unsafeFile: 'The receipt did not pass the security check.',
       unsupportedType: 'Only PNG, JPEG, WebP, and PDF receipts are supported.',
       tooLarge: 'The receipt image must not exceed {maxSizeMB} MB.',
-      uploadFailed: 'The receipt could not be uploaded. Please try again.'
+      uploadFailed: 'The receipt could not be uploaded. Please try again.',
+      emptyTitle: 'No receipt attached',
+      emptyDescription: 'Add the receipt now or return later after the expense has been paid.',
+      removeDescription: 'Remove this receipt attachment from the expense record?'
     },
     common: {
       notAvailable: '—',
@@ -163,6 +170,7 @@ const translations = {
       dateInvalid: 'Enter a valid expense date.',
       invalidRelation: 'One or more selected linked records are invalid.',
       invalidReceipt: 'The receipt path is invalid. Upload the receipt again.',
+      notesTooLong: 'Notes must not exceed 5,000 characters.',
       vendorTooLong: 'Vendor / Payee must not exceed 191 characters.',
       dateRangeInvalid: 'Enter a valid date range.',
       invalidRefund: 'Enter a valid refund date and payment method.'
@@ -184,7 +192,8 @@ const translations = {
       locked: 'Approved, paid, and reversed expenses cannot be edited or deleted.',
       invalidTransition: 'This expense cannot move to the requested status.',
       approvalForbidden: 'Only a Finance Director or the linked Project Manager may approve this expense.',
-      refunded: 'Expense refund recorded successfully.'
+      refunded: 'Expense refund recorded successfully.',
+      receiptUpdated: 'Receipt attachment updated successfully.'
     },
     status: {
       DRAFT: 'Draft',
@@ -541,7 +550,11 @@ translations.ps = {
 }
 
 Object.assign(translations.fa, {
-  table: { ...translations.fa.table, expenseTitleAndVendor: '\u0639\u0646\u0648\u0627\u0646 \u0645\u0635\u0631\u0641 \u0648 \u0641\u0631\u0648\u0634\u0646\u062f\u0647' },
+  table: {
+    ...translations.fa.table,
+    expenseTitleAndVendor:
+      '\u0639\u0646\u0648\u0627\u0646 \u0645\u0635\u0631\u0641 \u0648 \u0641\u0631\u0648\u0634\u0646\u062f\u0647'
+  },
   metrics: {
     ...translations.fa.metrics,
     total: 'مصارف پرداخت‌شده',
@@ -556,15 +569,26 @@ Object.assign(translations.fa, {
     startDate: 'تاریخ شروع',
     endDate: 'تاریخ پایان'
   },
-  actions: { ...translations.fa.actions, refund: 'بازپرداخت', noBulkAction: 'عملیاتی در دسترس نیست' },
+  actions: {
+    ...translations.fa.actions,
+    receiptAttachment: translations.en.actions.receiptAttachment,
+    refund: 'بازپرداخت',
+    noBulkAction: 'عملیاتی در دسترس نیست'
+  },
   fields: {
     ...translations.fa.fields,
     refundReason: 'دلیل بازپرداخت',
     refundDate: 'تاریخ بازپرداخت',
     refundPaymentMethod: 'روش پرداخت بازپرداخت',
-    systemReference: 'مرجع سیستمی'
+    systemReference: 'مرجع سیستمی',
+    notes: translations.en.fields.notes
   },
-  detail: { ...translations.fa.detail, refundVoucher: 'سند بازپرداخت', originalVoucher: 'سند اصلی' },
+  detail: {
+    ...translations.fa.detail,
+    notes: translations.en.detail.notes,
+    refundVoucher: 'سند بازپرداخت',
+    originalVoucher: 'سند اصلی'
+  },
   validation: {
     ...translations.fa.validation,
     dateRangeInvalid: 'یک بازه تاریخ معتبر وارد کنید.',
@@ -580,7 +604,11 @@ Object.assign(translations.fa, {
 })
 
 Object.assign(translations.ps, {
-  table: { ...translations.ps.table, expenseTitleAndVendor: '\u062f \u0644\u06ab\u069a\u062a \u0633\u0631\u0644\u06cc\u06a9 \u0627\u0648 \u067e\u0644\u0648\u0631\u0648\u0646\u06a9\u06cc' },
+  table: {
+    ...translations.ps.table,
+    expenseTitleAndVendor:
+      '\u062f \u0644\u06ab\u069a\u062a \u0633\u0631\u0644\u06cc\u06a9 \u0627\u0648 \u067e\u0644\u0648\u0631\u0648\u0646\u06a9\u06cc'
+  },
   metrics: {
     ...translations.ps.metrics,
     total: 'ورکړل شوي لګښتونه',
@@ -595,15 +623,26 @@ Object.assign(translations.ps, {
     startDate: 'د پیل نېټه',
     endDate: 'د پای نېټه'
   },
-  actions: { ...translations.ps.actions, refund: 'بېرته ورکول', noBulkAction: 'کوم عمل نشته' },
+  actions: {
+    ...translations.ps.actions,
+    receiptAttachment: translations.en.actions.receiptAttachment,
+    refund: 'بېرته ورکول',
+    noBulkAction: 'کوم عمل نشته'
+  },
   fields: {
     ...translations.ps.fields,
     refundReason: 'د بېرته ورکولو دلیل',
     refundDate: 'د بېرته ورکولو نېټه',
     refundPaymentMethod: 'د بېرته ورکولو د ورکړې طریقه',
-    systemReference: 'د سیسټم مرجع'
+    systemReference: 'د سیسټم مرجع',
+    notes: translations.en.fields.notes
   },
-  detail: { ...translations.ps.detail, refundVoucher: 'د بېرته ورکولو سند', originalVoucher: 'اصلي سند' },
+  detail: {
+    ...translations.ps.detail,
+    notes: translations.en.detail.notes,
+    refundVoucher: 'د بېرته ورکولو سند',
+    originalVoucher: 'اصلي سند'
+  },
   validation: {
     ...translations.ps.validation,
     dateRangeInvalid: 'یو معتبر د نېټې لړون وارد کړئ.',

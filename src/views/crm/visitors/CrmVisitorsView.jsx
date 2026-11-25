@@ -454,6 +454,7 @@ const CrmVisitorsView = ({ locale, dictionary, setup, canCreate, canUpdate, canC
         open={formOpen}
         visitor={editingVisitor}
         staff={data.options.staff}
+        serviceTypes={data.options.serviceTypes}
         locale={locale}
         dictionary={dictionary}
         onClose={() => setFormOpen(false)}

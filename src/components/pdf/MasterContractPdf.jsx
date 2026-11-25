@@ -488,7 +488,12 @@ export default function MasterContractPdf({
 
           {hasContractRichText(contentHtml) ? (
             <View style={[styles.section, { marginBottom: density.sectionMargin }]}>
-              <ContractRichTextPdf html={contentHtml} headingColor={branding.primary} />
+              <ContractRichTextPdf
+                html={contentHtml}
+                headingColor={branding.primary}
+                noteColor={branding.primary}
+                noteTint={branding.primaryTint}
+              />
             </View>
           ) : (description || contractTerms.length > 0) && (
             <View style={[styles.section, { marginBottom: density.sectionMargin }]}>

@@ -5,7 +5,6 @@ import { safeParse } from 'valibot'
 import { authorizeAction } from '@/libs/actionAuthorization'
 import { getCrmDateRange } from '@/libs/crmDateRange'
 import { SYSTEM_STATUS_VALUES } from '@/data/systemStatuses'
-import { getCompanySetupRecord } from '@/libs/companySetup'
 import {
   CRM_CREATE_PERMISSIONS,
   CRM_READ_PERMISSIONS,
@@ -74,7 +73,7 @@ export async function GET(request) {
   }
 
   try {
-    const [leads, totalCount, summaryLeads, statuses, sources, staff, countries] = await Promise.all([
+  const [leads, totalCount, summaryLeads, statuses, sources, staff, countries, serviceTypes] = await Promise.all([
       prisma.crmlead.findMany({
         where,
         include: leadInclude,
@@ -87,6 +86,7 @@ export async function GET(request) {
         select: {
           amount_base: true,
           next_follow_up_date: true,
+          client_id: true,
           converted_client: { select: { id: true } },
           status: { select: { value: true } }
         }
@@ -95,13 +95,19 @@ export async function GET(request) {
       prisma.option.findMany({ where: { category: 'LEAD_SOURCE', is_active: true }, select: { id: true, label: true, value: true, color_code: true }, orderBy: { sort_order: 'asc' } }),
       prisma.hrmstaff.findMany({ where: { status: 'ACTIVE' }, select: { id: true, first_name: true, last_name: true, position: true }, orderBy: [{ first_name: 'asc' }, { last_name: 'asc' }] }),
       prisma.option.findMany({ where: { category: 'COUNTRY', is_active: true }, select: { id: true, label: true, value: true }, orderBy: [{ sort_order: 'asc' }, { label: 'asc' }] })
+      ,
+      prisma.option.findMany({
+        where: { category: 'CONTRACT_SERVICE_TYPE', is_active: true },
+        select: { id: true, label: true, value: true },
+        orderBy: [{ sort_order: 'asc' }, { label: 'asc' }]
+      })
     ])
 
     const today = new Date()
     const startOfToday = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()))
     const endOfToday = new Date(startOfToday.getTime() + 86_400_000 - 1)
     const activeLeads = summaryLeads?.filter(lead => !['WON', 'LOST'].includes(lead.status.value)) || []
-    const convertedCount = summaryLeads?.filter(lead => lead.converted_client).length || 0
+    const convertedCount = summaryLeads?.filter(lead => lead.client_id || lead.converted_client).length || 0
 
     return Response.json({
       success: true,
@@ -130,7 +136,8 @@ export async function GET(request) {
           statuses,
           sources,
           staff: staff.map(item => ({ ...item, full_name: `${item.first_name} ${item.last_name}`.trim() })),
-          countries
+          countries,
+          serviceTypes
         }
       }
     })
@@ -157,22 +164,26 @@ export async function POST(request) {
 
     const parsed = safeParse(createLeadSchema(dictionary.validation), {
       ...payload,
-      estimated_value: Number(payload.estimated_value || 0)
+      estimated_value: Number(payload.estimated_value || 0),
+      exchange_rate: Number(payload.exchange_rate)
     })
 
     if (!parsed.success) return errorResponse(parsed.issues[0]?.message || dictionary.validation.invalid, 400, 'VALIDATION_ERROR')
 
     const values = parsed.output
 
-    const [source, status, assignedStaff, country, setup] = await Promise.all([
+    const [source, status, assignedStaff, country, serviceType] = await Promise.all([
       prisma.option.findFirst({ where: { id: values.source_id, category: 'LEAD_SOURCE', is_active: true }, select: { id: true } }),
       prisma.option.findFirst({ where: { id: values.status_id, category: 'LEAD_STATUS', value: { in: LEAD_STATUS_VALUES }, is_active: true }, select: { id: true, value: true } }),
       values.assigned_to_id ? prisma.hrmstaff.findFirst({ where: { id: values.assigned_to_id, status: 'ACTIVE' }, select: { id: true } }) : null,
       values.country_id ? prisma.option.findFirst({ where: { id: values.country_id, category: 'COUNTRY', is_active: true }, select: { id: true } }) : null,
-      getCompanySetupRecord()
+      prisma.option.findFirst({
+        where: { id: values.service_type_id, category: 'CONTRACT_SERVICE_TYPE', is_active: true },
+        select: { id: true }
+      })
     ])
 
-    if (!source || !status || (values.assigned_to_id && !assignedStaff) || (values.country_id && !country)) return errorResponse(dictionary.messages.invalidRelations, 400, 'INVALID_RELATIONS')
+    if (!source || !status || !serviceType || (values.assigned_to_id && !assignedStaff) || (values.country_id && !country)) return errorResponse(dictionary.messages.invalidRelations, 400, 'INVALID_RELATIONS')
     if (status.value !== 'NEW') return errorResponse(dictionary.messages.newLeadStatusRequired, 409, 'NEW_STATUS_REQUIRED')
 
     const lead = await prisma.$transaction(async transaction => {
@@ -186,15 +197,16 @@ export async function POST(request) {
           country_id: values.country_id || null,
           source_id: values.source_id,
           status_id: values.status_id,
+          service_type_id: serviceType.id,
           assigned_to_id: values.assigned_to_id || null,
           estimated_value: new Prisma.Decimal(values.estimated_value),
           currency: values.currency,
-          exchange_rate: new Prisma.Decimal(setup.usd_afn_exchange_rate),
+          exchange_rate: new Prisma.Decimal(values.exchange_rate),
           amount_base: new Prisma.Decimal(
             convertToBaseCurrency(
               values.estimated_value,
               values.currency,
-              setup.usd_afn_exchange_rate,
+              values.exchange_rate,
               SYSTEM_BASE_CURRENCY
             )
           ),

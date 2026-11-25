@@ -32,6 +32,7 @@ export async function POST(request, context) {
         select: {
           id: true,
           assigned_to_id: true,
+          client_id: true,
           status: { select: { value: true } },
           converted_client: { select: { id: true } }
         }
@@ -44,7 +45,7 @@ export async function POST(request, context) {
     ])
 
     if (!lead) return Response.json({ success: false, error: dictionary.messages.notFound }, { status: 404 })
-    if (lead.converted_client)
+    if (lead.converted_client || lead.client_id)
       return Response.json({ success: false, error: dictionary.messages.leadLocked }, { status: 409 })
     if (!canReopenLead(lead.status.value) || !newStatus)
       return Response.json({ success: false, error: dictionary.messages.invalidTransition }, { status: 409 })

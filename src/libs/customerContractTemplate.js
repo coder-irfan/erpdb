@@ -1,37 +1,8 @@
 import 'server-only'
 
-import sanitizeHtml from 'sanitize-html'
-
 import { replaceContractTemplateTokens } from '@/utils/contractTemplateTokens'
+import { sanitizeContractTemplateHtml } from '@/utils/contractTemplateHtml'
 import { utcDateKey } from '@/utils/utcDate'
-
-const CONTRACT_HTML_TAGS = [
-  'p',
-  'br',
-  'strong',
-  'em',
-  's',
-  'ul',
-  'ol',
-  'li',
-  'h1',
-  'h2',
-  'h3',
-  'h4',
-  'h5',
-  'h6',
-  'blockquote',
-  'hr',
-  'pre',
-  'code',
-  'span',
-  'table',
-  'thead',
-  'tbody',
-  'tr',
-  'th',
-  'td'
-]
 
 const escapeHtml = value =>
   String(value ?? '')
@@ -97,25 +68,5 @@ export const compileCustomerContractTemplate = ({
 
   const compiled = replaceContractTemplateTokens(template, replacements, escapeHtml)
 
-  return sanitizeHtml(compiled, {
-    allowedTags: CONTRACT_HTML_TAGS,
-    allowedAttributes: {
-      '*': ['style'],
-      table: ['class'],
-      th: ['colspan', 'rowspan', 'colwidth'],
-      td: ['colspan', 'rowspan', 'colwidth']
-    },
-    allowedStyles: {
-      '*': {
-        'text-align': [/^(?:left|right|center|justify)$/],
-        color: [/^#[0-9a-f]{3,8}$/i, /^rgb\(/i],
-        'background-color': [/^#[0-9a-f]{3,8}$/i, /^rgb\(/i],
-        'font-family': [/^[a-z0-9 ,"'-]+$/i],
-        'font-size': [/^[0-9.]+(?:px|rem|em|pt|%)$/],
-        'font-weight': [/^(?:[1-9]00|normal|bold)$/],
-        'line-height': [/^[0-9.]+$/],
-        'margin-left': [/^[0-9.]+(?:px|rem|em)$/]
-      }
-    }
-  }).trim()
+  return sanitizeContractTemplateHtml(compiled)
 }

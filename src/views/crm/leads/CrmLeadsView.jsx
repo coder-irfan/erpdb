@@ -583,6 +583,7 @@ const CrmLeadsView = ({
         lead={editingLead}
         options={data.options}
         baseCurrency={currencyCode}
+        exchangeRate={setup?.usd_afn_exchange_rate}
         locale={locale}
         dictionary={dictionary}
         canReadActivities={canReadActivities}

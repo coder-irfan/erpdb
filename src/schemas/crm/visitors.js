@@ -20,6 +20,7 @@ export const createVisitorSchema = customMessages => {
     ),
     company_name: optional(pipe(string(), trim(), maxLength(191, messages.tooLong)), ''),
     purpose: pipe(string(messages.required), trim(), nonEmpty(messages.required), maxLength(500, messages.tooLong)),
+    service_type_id: pipe(string(messages.required), trim(), nonEmpty(messages.required)),
     host_staff_id: optional(nullable(pipe(string(), trim(), maxLength(191, messages.tooLong))), ''),
     notes: optional(pipe(string(), trim(), maxLength(10000, messages.tooLong)), '')
   })

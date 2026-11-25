@@ -28,12 +28,13 @@ const EMPTY = {
   country_id: '',
   tax_number: '',
   account_manager_id: '',
+  service_type_id: '',
   notes: ''
 }
 
 const SectionTitle = ({ children }) => children
 
-const ClientFormDrawer = ({ open, client, staff, countries = [], locale, dictionary, onClose, onSaved }) => {
+const ClientFormDrawer = ({ open, client, staff, countries = [], serviceTypes = [], locale, dictionary, onClose, onSaved }) => {
   const activeCountries = useActiveCountries(open, countries)
 
   const countryOptions = useMemo(
@@ -49,7 +50,10 @@ const ClientFormDrawer = ({ open, client, staff, countries = [], locale, diction
     handleSubmit,
     reset,
     formState: { errors, isSubmitting }
-  } = useForm({ resolver: valibotResolver(createClientSchema(dictionary.validation, { includeStatus: false })), defaultValues: EMPTY })
+  } = useForm({
+    resolver: valibotResolver(createClientSchema(dictionary.validation, { includeStatus: false, requireService: !client })),
+    defaultValues: EMPTY
+  })
 
   useEffect(() => {
     reset(
@@ -63,6 +67,7 @@ const ClientFormDrawer = ({ open, client, staff, countries = [], locale, diction
             country_id: client.country_id || '',
             tax_number: client.tax_id || '',
             account_manager_id: client.account_manager_id || '',
+            service_type_id: '',
             notes: client.notes || ''
           }
         : EMPTY
@@ -126,11 +131,29 @@ const ClientFormDrawer = ({ open, client, staff, countries = [], locale, diction
             {field('primary_contact_name', dictionary.fields.contact)}
             {field('email', dictionary.fields.email, { type: 'email' })}
             {field('phone', dictionary.fields.phone)}
+            {!client && (
+              <Controller
+                name='service_type_id'
+                control={control}
+                render={({ field: controllerField }) => (
+                  <SearchableSelect
+                    required
+                    error={Boolean(errors.service_type_id)}
+                    getOptionLabel={item => item.label}
+                    helperText={errors.service_type_id?.message}
+                    label={dictionary.fields.service}
+                    options={serviceTypes}
+                    value={controllerField.value || ''}
+                    onChange={controllerField.onChange}
+                  />
+                )}
+              />
+            )}
             {field('tax_number', dictionary.fields.tax)}
-            {field('address', dictionary.fields.address)}
           </div>
 
-          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>:not(:last-child)]:col-span-6'>
+          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>:not(:last-child)]:col-span-4'>
+            {field('address', dictionary.fields.address)}
             <Controller
               name='account_manager_id'
               control={control}

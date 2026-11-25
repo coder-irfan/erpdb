@@ -26,11 +26,11 @@ export async function POST(request, context) {
   try {
     const lead = await prisma.crmlead.findUnique({
       where: { id },
-      select: { id: true, assigned_to_id: true, converted_client: { select: { id: true } } }
+      select: { id: true, assigned_to_id: true, client_id: true, converted_client: { select: { id: true } } }
     })
 
     if (!lead) return Response.json({ success: false, error: dictionary.messages.notFound }, { status: 404 })
-    if (lead.converted_client)
+    if (lead.converted_client || lead.client_id)
       return Response.json({ success: false, error: dictionary.messages.leadLocked }, { status: 409 })
 
     const staffId = await resolveActivityStaffId(authorization.session.user.id, [lead.assigned_to_id])

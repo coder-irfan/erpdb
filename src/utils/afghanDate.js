@@ -30,8 +30,8 @@ const dateFrom = value => {
   return Number.isNaN(date.getTime()) ? null : date
 }
 
-const localizeNumber = (value, locale) =>
-  new Intl.NumberFormat(getAppLocale(locale), { useGrouping: false }).format(Number(value))
+const localizeNumber = (value, locale, { latinNumbers = false } = {}) =>
+  new Intl.NumberFormat(latinNumbers ? 'en-US' : getAppLocale(locale), { useGrouping: false }).format(Number(value))
 
 export const getAfghanSolarParts = (value, { timeZone = 'UTC' } = {}) => {
   const date = dateFrom(value)
@@ -96,12 +96,12 @@ export const formatAfghanDate = (value, locale = 'en', options = {}) => {
   }
 
   const parts = getAfghanSolarParts(date, options)
-  const year = localizeNumber(parts.year, language)
+  const year = localizeNumber(parts.year, language, options)
   const month = AFGHAN_SOLAR_MONTHS[language][parts.month - 1]
-  const day = localizeNumber(parts.day, language)
+  const day = localizeNumber(parts.day, language, options)
   const style = options.dateStyle || 'medium'
 
-  if (style === 'short') return `${year}/${localizeNumber(parts.month, language)}/${day}`
+  if (style === 'short') return `${year}/${localizeNumber(parts.month, language, options)}/${day}`
 
   const formatted = `${day} ${month} ${year}`
 

@@ -86,7 +86,7 @@ export async function GET(request) {
   const todayWhere = { ...sharedWhere, visited_at: getCrmDateRange('TODAY') }
 
   try {
-    const [visitors, totalCount, totalToday, activeGuests, completedToday, convertedCount, staff, purposes] =
+    const [visitors, totalCount, totalToday, activeGuests, completedToday, convertedCount, staff, purposes, serviceTypes] =
       await Promise.all([
         prisma.crmvisitor.findMany({
           where,
@@ -113,6 +113,11 @@ export async function GET(request) {
         prisma.option.findMany({
           where: { category: 'VISITOR_PURPOSE' },
           select: { id: true, label: true, value: true }
+        }),
+        prisma.option.findMany({
+          where: { category: 'CONTRACT_SERVICE_TYPE', is_active: true },
+          select: { id: true, label: true, value: true },
+          orderBy: [{ sort_order: 'asc' }, { label: 'asc' }]
         })
       ])
 
@@ -126,7 +131,8 @@ export async function GET(request) {
         ...(includeSummary && { summary: { totalToday, activeGuests, completedToday, convertedCount } }),
         options: {
           staff: staff.map(item => ({ ...item, full_name: `${item.first_name} ${item.last_name}`.trim() })),
-          purposes
+          purposes,
+          serviceTypes
         }
       }
     })
@@ -156,11 +162,18 @@ export async function POST(request) {
 
     const values = parsed.output
 
-    const host = values.host_staff_id
-      ? await prisma.hrmstaff.findFirst({ where: { id: values.host_staff_id, status: 'ACTIVE' }, select: { id: true } })
-      : null
+    const [host, serviceType] = await Promise.all([
+      values.host_staff_id
+        ? prisma.hrmstaff.findFirst({ where: { id: values.host_staff_id, status: 'ACTIVE' }, select: { id: true } })
+        : null,
+      prisma.option.findFirst({
+        where: { id: values.service_type_id, category: 'CONTRACT_SERVICE_TYPE', is_active: true },
+        select: { id: true }
+      })
+    ])
 
     if (values.host_staff_id && !host) return errorResponse(dictionary.messages.invalidHost, 400, 'INVALID_HOST')
+    if (!serviceType) return errorResponse(dictionary.validation.invalid, 400, 'INVALID_SERVICE')
 
     const visitor = await prisma.$transaction(async transaction => {
       const created = await transaction.crmvisitor.create({
@@ -170,6 +183,7 @@ export async function POST(request) {
           email: values.email.toLowerCase() || null,
           company_name: cleanText(values.company_name) || null,
           purpose: cleanText(values.purpose),
+          service_type_id: serviceType.id,
           host_staff_id: values.host_staff_id || null,
           notes: cleanText(values.notes) || null,
           status: 'CHECKED_IN',
