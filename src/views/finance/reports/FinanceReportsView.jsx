@@ -316,11 +316,12 @@ const getFilteredCharts = ({ reportType, incomeSection, loanPortfolio, rows, sta
   }
 }
 
-const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportCsv, canPrint }) => {
+const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, allowedTabs = REPORT_TYPES, canExportCsv, canPrint }) => {
   const initialRange = getPresetRange('this_year')
   const initialCurrency = 'AFN'
   const { currency: displayCurrency, setCurrency } = useCurrency()
-  const [reportType, setReportType] = useState('income')
+  const availableReportTabs = REPORT_TYPES.filter(tab => allowedTabs.includes(tab))
+  const [reportType, setReportType] = useState(() => availableReportTabs[0] || 'income')
   const [incomeSection, setIncomeSection] = useState('collections')
   const [loanPortfolio, setLoanPortfolio] = useState('internal')
   const [datePreset, setDatePreset] = useState('this_year')
@@ -343,6 +344,10 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
   const [loanPdfOpen, setLoanPdfOpen] = useState(false)
   const [loanPdfGeneratedAt, setLoanPdfGeneratedAt] = useState(null)
   const requestIdRef = useRef(0)
+
+  useEffect(() => {
+    if (!availableReportTabs.includes(reportType)) setReportType(availableReportTabs[0] || 'income')
+  }, [availableReportTabs, reportType])
 
   useEffect(() => {
     if (!startDate || !endDate || startDate > endDate) return undefined
@@ -761,7 +766,7 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, canExportC
             setPage(0)
           }}
         >
-          {REPORT_TYPES.map(type => (
+          {availableReportTabs.map(type => (
             <Tab
               key={type}
               value={type}

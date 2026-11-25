@@ -1,12 +1,16 @@
 'use server'
 
+import { createHash } from 'node:crypto'
+
 import { revalidatePath } from 'next/cache'
+
 
 import { safeParse } from 'valibot'
 
 import { i18n } from '@/configs/i18n'
 import { expandRolePermissionKeys, permissionMetadataByKey, permissionRegistry } from '@/data/permissionRegistry'
 import { authorizeAction } from '@/libs/actionAuthorization'
+import { syncPermissionRegistry } from '@/libs/permissionRegistrySync'
 import { prisma } from '@/libs/prisma'
 import { getDictionary } from '@/utils/getDictionary'
 import { createRolePermissionSchema, createRoleSchema } from '@/utils/validation/roleSchemas'
@@ -38,6 +42,22 @@ const normalizeRoleName = role =>
     .trim()
     .toLowerCase()
     .replace(/[\s-]+/g, '_')
+
+const roleKeyFromDisplayName = displayName => {
+  const slug = String(displayName || '')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .replace(/^[^a-z]+/, '')
+    .slice(0, 50)
+    .replace(/_+$/g, '')
+
+  if (slug.length >= 3) return slug
+
+  return `role_${createHash('sha256').update(String(displayName || '')).digest('hex').slice(0, 40)}`
+}
 
 const isSuperAdmin = session => (session?.user?.roles || []).some(role => normalizeRoleName(role) === 'super_admin')
 const isLegacyPermission = permission => permissionMetadataByKey.get(permission.key)?.legacy === true
@@ -248,6 +268,8 @@ export const getPermissionsGroupedByModule = async (payload = {}) => {
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
   try {
+    await syncPermissionRegistry(prisma)
+
     const permissions = await prisma.permission.findMany({
       select: { id: true, key: true, module: true, description: true },
       orderBy: [{ module: 'asc' }, { key: 'asc' }]
@@ -429,7 +451,6 @@ export const createRole = async payload => {
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
   const validation = safeParse(createRoleSchema(context.translations.validation), {
-    name: payload?.name,
     displayName: payload?.displayName,
     description: payload?.description ?? '',
     permissionIds: Array.isArray(payload?.permissionIds) ? [...new Set(payload.permissionIds)] : payload?.permissionIds
@@ -444,7 +465,12 @@ export const createRole = async payload => {
   }
 
   try {
-    const existingRole = await prisma.role.findUnique({ where: { name: validation.output.name } })
+    const roleName = roleKeyFromDisplayName(validation.output.displayName)
+
+    const existingRole = await prisma.role.findFirst({
+      where: { OR: [{ name: roleName }, { display_name: validation.output.displayName }] },
+      select: { id: true }
+    })
 
     if (existingRole) {
       return { success: false, code: 'ROLE_EXISTS', error: context.translations.messages.roleExists }
@@ -455,7 +481,7 @@ export const createRole = async payload => {
     if (!delegation.valid) {
       if (delegation.code === 'FORBIDDEN') {
         await auditPermissionDelegationDenial(context, {
-          roleName: validation.output.name,
+          roleName,
           reason: 'PERMISSION_CEILING',
           unauthorizedKeys: delegation.unauthorizedKeys
         })
@@ -476,7 +502,7 @@ export const createRole = async payload => {
     const roleId = await prisma.$transaction(async transaction => {
       const role = await transaction.role.create({
         data: {
-          name: validation.output.name,
+          name: roleName,
           display_name: validation.output.displayName,
           description: validation.output.description || null,
           is_system: false,
@@ -501,7 +527,7 @@ export const createRole = async payload => {
           module: 'SETTINGS',
           details: {
             roleId: role.id,
-            roleName: validation.output.name,
+            roleName,
             permissionKeys: sortKeys(delegation.permissions.map(permission => permission.key))
           }
         }

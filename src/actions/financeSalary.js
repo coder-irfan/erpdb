@@ -36,9 +36,19 @@ import {
   getWorkingDaysThroughDate,
   isEarlyPayrollExecution
 } from '@/utils/payrollCalendar'
+import { hasPermission } from '@/utils/rbac'
 import { getDateKeyInTimeZone } from '@/utils/utcDate'
 
-const READ_PERMISSIONS = ['finance_salary:read']
+const READ_PERMISSIONS = [
+  'finance_salary:read',
+  'finance_salary_amounts:read',
+  'finance_salary_deductions:read',
+  'finance_salary_bank_details:read',
+  'payroll_run:read',
+  'payroll_employee_amounts:read',
+  'payroll_payslip:read_all'
+]
+
 const FORM_PERMISSIONS = ['finance_salary:read', 'finance_salary:create', 'finance_salary:update']
 const GENERATE_PERMISSIONS = ['finance_salary:generate']
 const CREATE_PERMISSIONS = ['finance_salary:create']
@@ -167,6 +177,42 @@ const normalizeSalary = salary =>
     staff: withStaffName(salary.staff),
     processed_by: withStaffName(salary.processed_by)
   })
+
+const redactSalaryForViewer = (salary, session) => {
+  const normalized = { ...salary }
+  const canViewAmounts = hasPermission(session, 'finance:read') || hasPermission(session, 'finance_salary_amounts:read')
+  const canViewDeductions = hasPermission(session, 'finance:read') || hasPermission(session, 'finance_salary_deductions:read')
+  const canViewPaymentDetails = hasPermission(session, 'finance:read') || hasPermission(session, 'finance_salary_bank_details:read')
+
+  if (!canViewAmounts) {
+    ;[
+      'base_salary',
+      'base_daily_rate',
+      'earned_salary',
+      'bonus_amount',
+      'commission_amount',
+      'payable_amount',
+      'exchange_rate',
+      'payable_usd',
+      'amount_base',
+      'currency'
+    ].forEach(key => (normalized[key] = null))
+  }
+
+  if (!canViewDeductions) {
+    normalized.loan_deduction = null
+    normalized.unpaid_leave_deduction = null
+    normalized.unpaid_leave_days = null
+    normalized.loan_status = null
+  }
+
+  if (!canViewPaymentDetails) {
+    normalized.payment_method_id = null
+    normalized.payment_date = null
+  }
+
+  return normalized
+}
 
 const getContext = async (payload, permissions) => {
   const locale = normalizeLocale(payload?.locale)
@@ -985,11 +1031,20 @@ export const getFinanceSalaries = async (payload = {}) => {
       summary[key] = roundMoney(summary[key])
     })
 
+    const canViewAmounts =
+      hasPermission(context.session, 'finance:read') ||
+      hasPermission(context.session, 'finance_salary_amounts:read') ||
+      hasPermission(context.session, 'payroll_employee_amounts:read')
+
+    const visibleSummary = canViewAmounts
+      ? summary
+      : Object.fromEntries(Object.keys(summary).map(key => [key, null]))
+
     return {
       success: true,
       data: {
         salaries: salaries.map(salary => ({
-          ...normalizeSalary(salary),
+          ...redactSalaryForViewer(normalizeSalary(salary), context.session),
           contract_payable: payableStaffIds.has(salary.staff_id)
         })),
         totalCount,
@@ -1005,7 +1060,7 @@ export const getFinanceSalaries = async (payload = {}) => {
           periodRows.length > 0 && periodRows.every(row => PAYROLL_LOCKED_STATUSES.includes(row.status)),
         page,
         baseCurrency: SYSTEM_BASE_CURRENCY,
-        summary,
+        summary: visibleSummary,
         payoutContext: {
           currentDate,
           isEarlyExecution: isEarlyPayrollExecution(month, currentDate),
@@ -1107,7 +1162,10 @@ export const getFinanceSalaryDetail = async (id, payload = {}) => {
     return {
       success: true,
       data: {
-        salary: { ...normalizeSalary(salary), processor_identity: salary.processed_by ? null : auditedProcessor },
+        salary: {
+          ...redactSalaryForViewer(normalizeSalary(salary), context.session),
+          processor_identity: salary.processed_by ? null : auditedProcessor
+        },
         company: { ...setup, company_logo: setup.company_logo || branding.lightLogoUrl || null }
       }
     }

@@ -23,8 +23,15 @@ import {
 } from '@/utils/formatCurrency'
 import { formatLedgerText } from '@/utils/ledgerDisplay'
 import { calculateAmortizationSchedule } from '@/utils/loanCalculations'
+import { hasPermission } from '@/utils/rbac'
 
-export const LOAN_READ_PERMISSIONS = ['finance_loan:read']
+export const LOAN_READ_PERMISSIONS = [
+  'finance_loan:read',
+  'finance_loan_staff:read',
+  'finance_loan_corporate:read',
+  'finance_loan_amounts:read',
+  'finance_loan_repayment_schedule:read'
+]
 export const LOAN_CREATE_PERMISSIONS = ['finance_loan:create']
 export const LOAN_UPDATE_PERMISSIONS = ['finance_loan:update']
 export const LOAN_STATUS_PERMISSIONS = ['finance_loan:change_status']
@@ -250,6 +257,43 @@ export const normalizeLoan = loan => {
       notes: formatLedgerText(repayment.notes)
     }))
   })
+}
+
+export const redactLoanForViewer = (loan, session) => {
+  const normalized = { ...loan }
+  const canViewAmounts = hasPermission(session, 'finance:read') || hasPermission(session, 'finance_loan_amounts:read')
+  const canViewSchedule = hasPermission(session, 'finance:read') || hasPermission(session, 'finance_loan_repayment_schedule:read')
+  const canViewStaffLoans = hasPermission(session, 'finance:read') || hasPermission(session, 'finance_loan_staff:read')
+  const canViewCorporateLoans = hasPermission(session, 'finance:read') || hasPermission(session, 'finance_loan_corporate:read')
+
+  if ((normalized.loan_type === 'STAFF' && !canViewStaffLoans) || (normalized.loan_type === 'CORPORATE' && !canViewCorporateLoans)) {
+    return null
+  }
+
+  if (!canViewAmounts) {
+    ;[
+      'total_amount',
+      'monthly_deduction',
+      'repaid_amount',
+      'remaining_balance',
+      'principal_outstanding',
+      'future_interest',
+      'contractual_outstanding',
+      'amount_base',
+      'amount_usd',
+      'monthly_deduction_usd',
+      'repaid_amount_usd',
+      'remaining_balance_usd',
+      'exchange_rate',
+      'annual_interest_rate',
+      'currency'
+    ].forEach(key => (normalized[key] = null))
+    normalized.repayments = []
+  }
+
+  if (!canViewSchedule) normalized.repayment_schedule = []
+
+  return normalized
 }
 
 export const cleanLoanText = value => sanitizeHtml(value || '', { allowedTags: [], allowedAttributes: {} }).trim()

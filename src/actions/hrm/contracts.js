@@ -587,7 +587,10 @@ const activateRenewalPredecessor = async (
 }
 
 const syncStaffAccess = async (transaction, { staffId, status, terminationDate = null }) => {
-  if (!['ACTIVE', 'DRAFT', 'EXPIRED', 'TERMINATED', 'CANCELLED'].includes(status)) return null
+  // Draft contracts are non-operative records. Creating, editing, assigning, or
+  // deleting one must never alter a staff member's employment or account status.
+  // Only an actual employment lifecycle event may synchronize staff access.
+  if (!['ACTIVE', 'EXPIRED', 'TERMINATED', 'CANCELLED'].includes(status)) return null
 
   const today = toDate(new Date())
 
@@ -1381,7 +1384,7 @@ export const updateStaffContract = async (id, payload = {}) => {
           await syncStaffCompensationSummary(transaction, updated.staff_id, updated)
         }
 
-        if (existing.staff_id !== updated.staff_id) {
+        if (existing.staff_id !== updated.staff_id && relations.status.value !== 'DRAFT') {
           await syncStaffAccess(transaction, {
             staffId: existing.staff_id,
             status: 'TERMINATED',

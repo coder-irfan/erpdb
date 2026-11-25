@@ -24,12 +24,20 @@ const ProjectsPage = async props => {
       canManageCommissions={hasAnyPermission(session, ['projects_commissions:manage'])}
       canApproveCommissions={hasAnyPermission(session, ['projects_commissions:approve'])}
       canAttachTimesheet={hasAnyPermission(session, ['projects_timesheets:attach'])}
+      canViewBudget={hasAnyPermission(session, ['projects_budget:read'])}
       detailPermissions={{
         members: hasAnyPermission(session, ['projects_members:read']),
         tasks: hasAnyPermission(session, ['projects_tasks:read']),
         contract: hasAnyPermission(session, ['projects_contracts:read']),
         timesheets: hasAnyPermission(session, ['projects_timesheets:read']),
-        finances: hasAnyPermission(session, ['projects_finance:read']),
+        finances: hasAnyPermission(session, [
+          'projects_finance:read',
+          'projects_financials:read',
+          'projects_income:read',
+          'projects_expenses:read',
+          'projects_receivables:read',
+          'projects_profitability:read'
+        ]),
         commissions: hasAnyPermission(session, ['projects_commissions:read'])
       }}
       taskPermissions={{

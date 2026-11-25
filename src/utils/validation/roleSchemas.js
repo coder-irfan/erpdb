@@ -9,7 +9,6 @@ import {
   optional,
   picklist,
   pipe,
-  regex,
   string,
   toLowerCase,
   trim,
@@ -30,11 +29,6 @@ export const createRolePermissionSchema = messages =>
 
 export const createRoleSchema = messages =>
   object({
-    name: pipe(
-      createRequiredString(messages.roleNameRequired, 50, messages.roleNameTooLong),
-      minLength(3, messages.roleNameTooShort),
-      regex(/^[a-z][a-z0-9_]*$/, messages.roleNameFormat)
-    ),
     displayName: pipe(
       createRequiredString(messages.displayNameRequired, 80, messages.displayNameTooLong),
       minLength(2, messages.displayNameTooShort)

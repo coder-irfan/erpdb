@@ -17,18 +17,7 @@ import { createRoleSchema } from '@/utils/validation/roleSchemas'
 
 import PermissionMatrix from './PermissionMatrix'
 
-const DEFAULT_VALUES = { name: '', displayName: '', description: '', permissionIds: [] }
-
-const slugifyRoleName = value =>
-  String(value || '')
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '_')
-    .replace(/^_+|_+$/g, '')
-    .replace(/^[^a-z]+/, '')
-    .slice(0, 50)
-    .replace(/_+$/g, '')
+const DEFAULT_VALUES = { displayName: '', description: '', permissionIds: [] }
 
 const CreateRoleDialog = ({ open, groups, onClose, onSubmit, translations }) => {
   const {
@@ -44,20 +33,10 @@ const CreateRoleDialog = ({ open, groups, onClose, onSubmit, translations }) => 
   })
 
   const permissionIds = watch('permissionIds')
-  const displayName = watch('displayName')
 
   useEffect(() => {
     if (!open) reset(DEFAULT_VALUES)
   }, [open, reset])
-
-  useEffect(() => {
-    if (!open) return
-
-    setValue('name', slugifyRoleName(displayName), {
-      shouldDirty: Boolean(displayName),
-      shouldValidate: Boolean(displayName)
-    })
-  }, [displayName, open, setValue])
 
   const handleClose = () => {
     if (!isSubmitting) onClose()
@@ -95,42 +74,32 @@ const CreateRoleDialog = ({ open, groups, onClose, onSubmit, translations }) => 
       <form className='flex min-bs-0 flex-1 flex-col' onSubmit={handleSubmit(submitForm)} noValidate>
         <div className='form-surface-scroll flex flex-1 flex-col gap-6 p-6'>
           <FormSectionCards labels={[translations.createRoleForm.title, translations.permissions || 'Permissions']}>
-          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
-            <CustomTextField
-              fullWidth
-              label={translations.createRoleForm.displayName}
-              error={Boolean(errors.displayName)}
-              helperText={errors.displayName?.message}
+            <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
+              <CustomTextField
+                fullWidth
+                label={translations.createRoleForm.displayName}
+                error={Boolean(errors.displayName)}
+                helperText={errors.displayName?.message}
+                disabled={isSubmitting}
+                autoFocus
+                {...register('displayName')}
+              />
+              <CustomTextField
+                fullWidth
+                label={translations.createRoleForm.descriptionLabel}
+                error={Boolean(errors.description)}
+                helperText={errors.description?.message}
+                disabled={isSubmitting}
+                {...register('description')}
+              />
+            </div>
+            <PermissionMatrix
+              groups={groups}
+              selectedPermissionIds={permissionIds}
+              onChange={ids => setValue('permissionIds', ids, { shouldValidate: true, shouldDirty: true })}
+              translations={translations}
               disabled={isSubmitting}
-              autoFocus
-              {...register('displayName')}
             />
-            <CustomTextField
-              fullWidth
-              label={translations.createRoleForm.name}
-              error={Boolean(errors.name)}
-              helperText={errors.name?.message || translations.createRoleForm.nameHelper}
-              disabled={isSubmitting}
-              {...register('name')}
-            />
-          </div>
-          <CustomTextField
-            fullWidth
-            multiline
-            minRows={3}
-            label={translations.createRoleForm.descriptionLabel}
-            error={Boolean(errors.description)}
-            helperText={errors.description?.message}
-            disabled={isSubmitting}
-            {...register('description')}
-          />
-          <PermissionMatrix
-            groups={groups}
-            selectedPermissionIds={permissionIds}
-            onChange={ids => setValue('permissionIds', ids, { shouldValidate: true, shouldDirty: true })}
-            translations={translations}
-            disabled={isSubmitting}
-          />
           </FormSectionCards>
         </div>
         <Divider />

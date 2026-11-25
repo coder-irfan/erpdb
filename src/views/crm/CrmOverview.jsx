@@ -50,13 +50,13 @@ const SemanticStatusChip = ({ label, status, color }) => {
 
 const MiniSummaryTable = ({ title, columns, rows, loading, emptyLabel, emptyIcon, viewAllLabel, onViewAll }) => (
   <Card className='h-full border border-divider/70 shadow-sm'>
-    <CardContent className='flex items-center justify-between gap-3 border-be border-divider pb-3'>
+    <CardContent className='flex items-center justify-between gap-3 border-be border-divider pb-4 pt-4'>
       <Typography variant='h6'>{title}</Typography>
       <Button size='small' variant='tonal' endIcon={<i className='tabler-arrow-right' />} onClick={onViewAll}>
         {viewAllLabel}
       </Button>
     </CardContent>
-    <div className='hidden overflow-x-auto md:block'>
+    <div className='hidden overflow-x-auto py-3 md:block'>
       <Table size='small' className='w-full table-fixed'>
         <TableHead>
           <TableRow>
@@ -69,7 +69,7 @@ const MiniSummaryTable = ({ title, columns, rows, loading, emptyLabel, emptyIcon
         </TableHead>
         <TableBody>
           {loading ? (
-            Array.from({ length: 5 }, (_, rowIndex) => (
+            Array.from({ length: 10 }, (_, rowIndex) => (
               <TableRow key={rowIndex}>
                 {columns.map((column, index) => (
                   <TableCell key={column}>
@@ -101,9 +101,9 @@ const MiniSummaryTable = ({ title, columns, rows, loading, emptyLabel, emptyIcon
         </TableBody>
       </Table>
     </div>
-    <div className='flex flex-col gap-3 p-3 md:hidden'>
+    <div className='flex flex-col gap-3 px-3 py-4 md:hidden'>
       {loading ? (
-        Array.from({ length: 5 }, (_, rowIndex) => (
+        Array.from({ length: 10 }, (_, rowIndex) => (
           <div key={rowIndex} className='rounded border border-divider p-3'>
             {columns.map((column, index) => (
               <div key={column} className='flex items-center justify-between gap-3 py-1.5'>
@@ -160,9 +160,9 @@ const CrmOverview = ({ locale, currencyCode, dictionary, moduleDictionaries, per
 
       try {
         const [visitors, leads, clients] = await Promise.all([
-          loadModule(permissions.visitors.read, `/api/crm/visitors?page=1&limit=5&date_range=ALL&locale=${locale}`),
-          loadModule(permissions.leads.read, `/api/crm/leads?page=1&limit=5&view=table&locale=${locale}`),
-          loadModule(permissions.clients.read, `/api/crm/clients?page=1&limit=5&locale=${locale}`)
+          loadModule(permissions.visitors.read, `/api/crm/visitors?page=1&limit=10&date_range=ALL&locale=${locale}`),
+          loadModule(permissions.leads.read, `/api/crm/leads?page=1&limit=10&view=table&locale=${locale}`),
+          loadModule(permissions.clients.read, `/api/crm/clients?page=1&limit=10&locale=${locale}`)
         ])
 
         if (!controller.signal.aborted) setData({ visitors, leads, clients })
@@ -184,7 +184,7 @@ const CrmOverview = ({ locale, currencyCode, dictionary, moduleDictionaries, per
     clients: data.clients?.totalCount || 0
   }
 
-  const visitorRows = (data.visitors?.visitors || []).slice(0, 5).map(visitor => ({
+  const visitorRows = (data.visitors?.visitors || []).slice(0, 10).map(visitor => ({
     id: visitor.id,
     cells: [
       visitor.full_name,
@@ -197,7 +197,7 @@ const CrmOverview = ({ locale, currencyCode, dictionary, moduleDictionaries, per
     ]
   }))
 
-  const leadRows = (data.leads?.leads || []).slice(0, 5).map(lead => ({
+  const leadRows = (data.leads?.leads || []).slice(0, 10).map(lead => ({
     id: lead.id,
     cells: [
       lead.contact_name || lead.title,
@@ -211,7 +211,7 @@ const CrmOverview = ({ locale, currencyCode, dictionary, moduleDictionaries, per
     ]
   }))
 
-  const clientRows = (data.clients?.clients || []).slice(0, 5).map(client => ({
+  const clientRows = (data.clients?.clients || []).slice(0, 10).map(client => ({
     id: client.id,
     cells: [
       client.company_name,

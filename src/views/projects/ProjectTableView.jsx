@@ -84,6 +84,7 @@ const ProjectTableView = ({
   canUpdate,
   canChangeStatus,
   canManageMembers,
+  canViewBudget = false,
   canDelete,
   statusOptions,
   onPageChange,
@@ -173,7 +174,7 @@ const ProjectTableView = ({
         renderMobileActions={renderActions}
         mobileMetadata={[
           { id: 'client', label: dictionary.table.client, render: project => projectClientName(project, dictionary) },
-          {
+          canViewBudget && {
             id: 'team',
             label: dictionary.table.team,
             render: project => project.project_manager?.full_name || dictionary.common.unassigned
@@ -202,7 +203,7 @@ const ProjectTableView = ({
             )
           },
           { id: 'priority', label: dictionary.table.priority, render: project => project.priority.label }
-        ]}
+        ].filter(Boolean)}
         emptyState={{
           icon: 'tabler-folders-off',
           title: dictionary.empty.title,
@@ -220,7 +221,7 @@ const ProjectTableView = ({
                 <th>{dictionary.table.team}</th>
                 <th>{dictionary.table.timeline}</th>
                 <th>{dictionary.table.hours}</th>
-                <th className='text-end'>{dictionary.table.budget}</th>
+                {canViewBudget && <th className='text-end'>{dictionary.table.budget}</th>}
                 <th>{dictionary.table.status}</th>
                 <th>{dictionary.table.priority}</th>
                 <th className='text-end'>{dictionary.table.actions}</th>
@@ -228,10 +229,10 @@ const ProjectTableView = ({
             </thead>
             <tbody>
               {loading ? (
-                <TableSkeletonRows columns={9} />
+                <TableSkeletonRows columns={canViewBudget ? 9 : 8} />
               ) : data.projects.length === 0 ? (
                 <TableEmptyStateRow
-                  colSpan={9}
+                  colSpan={canViewBudget ? 9 : 8}
                   icon='tabler-folders-off'
                   title={dictionary.empty.title}
                   description={dictionary.empty.description}
@@ -349,7 +350,7 @@ const ProjectTableView = ({
                         )}
                       </div>
                     </td>
-                    <td className='text-end'>
+                    {canViewBudget && <td className='text-end'>
                       <DualCurrencyAmount
                         amount={project.budget}
                         amountBase={project.amount_base}
@@ -358,7 +359,7 @@ const ProjectTableView = ({
                         locale={locale}
                         className='min-is-[135px] items-end'
                       />
-                    </td>
+                    </td>}
                     <td>
                       <Chip size='small' variant='tonal' label={project.status.label} {...chipProps(project.status)} />
                     </td>

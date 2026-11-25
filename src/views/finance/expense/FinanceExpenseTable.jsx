@@ -61,6 +61,7 @@ const FinanceExpenseTable = ({
   canPay,
   canReverse,
   canPrint,
+  canViewAmounts,
   onPageChange,
   onRowsPerPageChange,
   onView,
@@ -96,8 +97,13 @@ const FinanceExpenseTable = ({
             onClick: () => onEdit(expense)
           },
         canUpdate && {
-          label: dictionary.actions.receiptAttachment,
-          icon: expense.receipt_url ? 'tabler-paperclip' : 'tabler-paperclip-plus',
+          label: expense.receipt_url ? dictionary.actions.manageReceipt : dictionary.actions.addReceipt,
+
+          // `tabler-paperclip-plus` is not bundled in the installed Tabler set.
+          // Keep the supported paperclip icon and make the action text describe
+          // whether a receipt already exists.
+          icon: 'tabler-paperclip',
+          color: expense.receipt_url ? 'primary' : 'secondary',
           onClick: () => onManageReceipt(expense)
         },
         canApprove &&
@@ -173,12 +179,12 @@ const FinanceExpenseTable = ({
         )}
         renderMobileActions={renderActions}
         mobileMetadata={[
-          {
+          canViewAmounts && {
             id: 'quantity',
             label: dictionary.table.quantity,
             render: expense => quantityAndUnitPrice(expense, formatCurrency, locale)
           },
-          {
+          canViewAmounts && {
             id: 'subtotal',
             label: dictionary.table.subtotal,
             render: expense => (
@@ -196,7 +202,7 @@ const FinanceExpenseTable = ({
             label: dictionary.table.date,
             render: expense => formatDisplayDate(expense.expense_date, locale)
           }
-        ]}
+        ].filter(Boolean)}
         emptyState={{
           icon: 'tabler-receipt-off',
           title: dictionary.empty.title,
@@ -225,8 +231,8 @@ const FinanceExpenseTable = ({
                 </th>
                 <th>{dictionary.table.expenseTitleAndVendor}</th>
                 <th>{dictionary.table.type}</th>
-                <th>{dictionary.table.quantity}</th>
-                <th className='text-end'>{dictionary.table.subtotal}</th>
+                {canViewAmounts && <th>{dictionary.table.quantity}</th>}
+                {canViewAmounts && <th className='text-end'>{dictionary.table.subtotal}</th>}
                 <th>{dictionary.table.date}</th>
                 <th>{dictionary.table.status}</th>
                 <th className='text-end'>{dictionary.table.actions}</th>
@@ -234,10 +240,10 @@ const FinanceExpenseTable = ({
             </thead>
             <tbody>
               {loading ? (
-                <TableSkeletonRows columns={8} selectionColumn />
+                <TableSkeletonRows columns={canViewAmounts ? 8 : 6} selectionColumn />
               ) : data.expenses.length === 0 ? (
                 <TableEmptyStateRow
-                  colSpan={8}
+                  colSpan={canViewAmounts ? 8 : 6}
                   icon='tabler-receipt-off'
                   title={dictionary.empty.title}
                   description={dictionary.empty.description}
@@ -295,21 +301,25 @@ const FinanceExpenseTable = ({
                         {...typeChipProps(expense.expense_type)}
                       />
                     </td>
-                    <td>
-                      <Typography variant='body2' className='min-is-[170px] whitespace-nowrap'>
-                        {quantityAndUnitPrice(expense, formatCurrency, locale)}
-                      </Typography>
-                    </td>
-                    <td className='text-end'>
-                      <DualCurrencyAmount
-                        amount={expense.sub_total}
-                        amountBase={expense.amount_base}
-                        currency={expense.currency}
-                        exchangeRate={expense.exchange_rate}
-                        locale={locale}
-                        className='min-is-[150px] items-end'
-                      />
-                    </td>
+                    {canViewAmounts && (
+                      <td>
+                        <Typography variant='body2' className='min-is-[170px] whitespace-nowrap'>
+                          {quantityAndUnitPrice(expense, formatCurrency, locale)}
+                        </Typography>
+                      </td>
+                    )}
+                    {canViewAmounts && (
+                      <td className='text-end'>
+                        <DualCurrencyAmount
+                          amount={expense.sub_total}
+                          amountBase={expense.amount_base}
+                          currency={expense.currency}
+                          exchangeRate={expense.exchange_rate}
+                          locale={locale}
+                          className='min-is-[150px] items-end'
+                        />
+                      </td>
+                    )}
                     <td className='whitespace-nowrap'>{formatDisplayDate(expense.expense_date, locale)}</td>
                     <td>
                       <Chip

@@ -41,6 +41,8 @@ const translations = {
       view: 'View Details',
       edit: 'Edit Expense',
       receiptAttachment: 'Receipt Attachment',
+      addReceipt: 'Add Receipt',
+      manageReceipt: 'View / Manage Receipt',
       printVoucher: 'Print Voucher',
       delete: 'Delete Record',
       cancel: 'Cancel',
@@ -571,6 +573,8 @@ Object.assign(translations.fa, {
   actions: {
     ...translations.fa.actions,
     receiptAttachment: translations.en.actions.receiptAttachment,
+    addReceipt: '\u0627\u0641\u0632\u0648\u062f\u0646 \u067e\u06cc\u0648\u0633\u062a',
+    manageReceipt: '\u0645\u0634\u0627\u0647\u062f\u0647 / \u0645\u062f\u06cc\u0631\u06cc\u062a \u067e\u06cc\u0648\u0633\u062a',
     refund: 'بازپرداخت',
     noBulkAction: 'عملیاتی در دسترس نیست'
   },
@@ -625,6 +629,8 @@ Object.assign(translations.ps, {
   actions: {
     ...translations.ps.actions,
     receiptAttachment: translations.en.actions.receiptAttachment,
+    addReceipt: '\u0631\u0633\u06cc\u062f \u0632\u06cc\u0627\u062a \u06a9\u0693\u0626',
+    manageReceipt: '\u0631\u0633\u06cc\u062f \u06a9\u062a\u0644 / \u0645\u062f\u06cc\u0631\u06cc\u062a',
     refund: 'بېرته ورکول',
     noBulkAction: 'کوم عمل نشته'
   },

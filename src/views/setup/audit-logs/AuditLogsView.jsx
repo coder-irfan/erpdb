@@ -575,7 +575,13 @@ const AuditLogsView = ({ initialResult, initialError, locale, dictionary }) => {
           }}
         />
       </Card>
-      <Dialog open={Boolean(detail)} onClose={() => setDetail(null)} fullWidth maxWidth='md'>
+      <Dialog
+        open={Boolean(detail)}
+        onClose={() => setDetail(null)}
+        fullWidth
+        maxWidth='md'
+        PaperProps={{ className: 'overflow-hidden rounded-2xl border border-divider/70 shadow-xl' }}
+      >
         <DialogTitle className='flex items-start justify-between gap-3'>
           <div className='flex items-start gap-3'>
             <span className='flex size-10 shrink-0 items-center justify-center rounded-lg bg-primaryLighter text-primary'>
@@ -655,43 +661,60 @@ const AuditLogsView = ({ initialResult, initialError, locale, dictionary }) => {
               <Typography color='text.secondary'>{audit.noStructuredChanges}</Typography>
             )}
           </div></>}
-          {detailTab === 1 && <div>
-            <Typography className='font-semibold'>{audit.eventDetails}</Typography>
-            <Typography variant='body2' color='text.secondary' className='mb-3 mt-1'>
-              {audit.eventDetailsHelp}
-            </Typography>
+          {detailTab === 1 && <div className='rounded-2xl border border-primary/15 bg-primaryLighter/30 p-4 sm:p-5'>
+            <div className='mb-5 flex items-start gap-3'>
+              <span className='flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-white shadow-sm'>
+                <i className='tabler-list-details text-xl' />
+              </span>
+              <div>
+                <Typography variant='h6' className='font-semibold'>{audit.eventDetails}</Typography>
+                <Typography variant='body2' color='text.secondary' className='mt-1'>
+                  {audit.eventDetailsHelp}
+                </Typography>
+              </div>
+            </div>
             {detailRows.length ? (
-              <div className='grid grid-cols-1 gap-2 sm:grid-cols-2'>
+              <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
                 {detailRows.map(([key, item]) => (
-                  <div key={key} className='min-is-0 rounded-lg bg-actionHover p-3'>
-                    <Typography variant='caption' color='text.secondary'>
+                  <div key={key} className='min-is-0 rounded-xl border border-divider/70 bg-backgroundPaper p-3.5 shadow-xs'>
+                    <Typography variant='caption' color='text.secondary' className='font-semibold uppercase tracking-wide'>
                       {audit.detailFields?.[key] || humanize(key)}
                     </Typography>
-                    <Typography className='break-words'>{detailValue(key, item, audit)}</Typography>
+                    <Typography className='mt-1 break-words font-semibold text-textPrimary'>{detailValue(key, item, audit)}</Typography>
                   </div>
                 ))}
               </div>
             ) : (
-              <Typography color='text.secondary'>{EMPTY}</Typography>
+              <div className='rounded-xl border border-dashed border-divider bg-backgroundPaper px-4 py-8 text-center'>
+                <i className='tabler-notes-off mb-2 block text-2xl text-textSecondary' />
+                <Typography color='text.secondary'>{EMPTY}</Typography>
+              </div>
             )}
           </div>}
-          {detailTab === 2 && <div>
-            <Typography className='mb-2 font-semibold'>{audit.technicalDetails}</Typography>
-            <Typography variant='body2' color='text.secondary' className='mb-3'>
-              {audit.technicalDetailsHelp}
-            </Typography>
+          {detailTab === 2 && <div className='rounded-2xl border border-info/20 bg-infoLighter/35 p-4 sm:p-5'>
+            <div className='mb-5 flex items-start gap-3'>
+              <span className='flex size-10 shrink-0 items-center justify-center rounded-xl bg-info text-white shadow-sm'>
+                <i className='tabler-terminal-2 text-xl' />
+              </span>
+              <div>
+                <Typography variant='h6' className='font-semibold'>{audit.technicalDetails}</Typography>
+                <Typography variant='body2' color='text.secondary' className='mt-1'>
+                  {audit.technicalDetailsHelp}
+                </Typography>
+              </div>
+            </div>
             {technicalRows.length ? (
-              <div className='grid grid-cols-1 gap-2 sm:grid-cols-2'>
+              <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
                 {technicalRows.map(([key, item]) => (
-                  <div key={key} className='min-is-0 rounded-lg border border-divider bg-actionHover p-3'>
-                    <Typography variant='caption' color='text.secondary'>
+                  <div key={key} className='min-is-0 rounded-xl border border-info/15 bg-backgroundPaper p-3.5 shadow-xs'>
+                    <Typography variant='caption' color='text.secondary' className='font-semibold uppercase tracking-wide'>
                       {audit.detailFields?.[key] || humanize(key)}
                     </Typography>
-                    <Typography className='break-all font-mono text-sm'>{value(item)}</Typography>
+                    <Typography className='mt-1 break-all rounded-lg bg-actionHover px-2.5 py-2 font-mono text-sm text-textPrimary'>{value(item)}</Typography>
                   </div>
                 ))}
               </div>
-            ) : <Typography color='text.secondary'>{EMPTY}</Typography>}
+            ) : <div className='rounded-xl border border-dashed border-divider bg-backgroundPaper px-4 py-8 text-center'><i className='tabler-code-off mb-2 block text-2xl text-textSecondary' /><Typography color='text.secondary'>{EMPTY}</Typography></div>}
           </div>}
         </DialogContent>
       </Dialog>

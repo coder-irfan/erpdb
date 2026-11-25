@@ -55,6 +55,7 @@ const ProjectsView = ({
   canManageCommissions,
   canApproveCommissions,
   canAttachTimesheet,
+  canViewBudget,
   detailPermissions,
   taskPermissions
 }) => {
@@ -290,7 +291,7 @@ const ProjectsView = ({
 
   return (
     <div className='flex flex-col gap-4'>
-      <ProjectStatsCards summary={data.summary} locale={locale} currency={data.baseCurrency} dictionary={dictionary} />
+      <ProjectStatsCards summary={data.summary} locale={locale} currency={data.baseCurrency} dictionary={dictionary} canViewBudget={canViewBudget} />
       <Card className='border border-divider/70 shadow-sm'>
         <CardContent className='flex flex-wrap items-center justify-between gap-4'>
           <CustomTextField
@@ -380,6 +381,7 @@ const ProjectsView = ({
               canUpdate={canUpdate}
               canChangeStatus={canChangeStatus}
               canManageMembers={canManageMembers}
+              canViewBudget={canViewBudget}
               canDelete={canDelete}
               onView={project => openDetail(project, 'overview')}
               onEdit={openEdit}
@@ -403,6 +405,7 @@ const ProjectsView = ({
             canUpdate={canUpdate}
             canChangeStatus={canChangeStatus}
             canManageMembers={canManageMembers}
+            canViewBudget={canViewBudget}
             canDelete={canDelete}
             statusOptions={options.statuses}
             onPageChange={(_, value) => setPage(value)}

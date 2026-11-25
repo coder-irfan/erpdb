@@ -19,7 +19,14 @@ import { toUtcDateOnly } from '@/utils/utcDate'
 
 const STAFF_READ_PERMISSIONS = ['hrm_staff:read']
 const STAFF_CREATE_PERMISSIONS = ['hrm_staff:create']
-const STAFF_UPDATE_PERMISSIONS = ['hrm_staff:update']
+
+const STAFF_UPDATE_PERMISSIONS = [
+  'hrm_staff:update',
+  'hrm_staff_personal:update',
+  'hrm_staff_employment:update',
+  'hrm_staff_private_identity:update'
+]
+
 const STAFF_STATUS_PERMISSIONS = ['hrm_staff:change_status']
 const STAFF_DELETE_PERMISSIONS = ['hrm_staff:delete']
 const STAFF_DOCUMENT_MANAGE_PERMISSIONS = ['hrm_staff_documents:manage']
@@ -191,6 +198,62 @@ const normalizeStaff = staff => {
   }
 }
 
+const redactStaffForViewer = (staff, session) => {
+  const normalized = { ...staff }
+  const canViewPrivateIdentity = hasPermission(session, 'hrm_staff_private_identity:read')
+  const canViewSalary = hasPermission(session, 'hrm_staff_salary:read')
+  const canViewCompensation = hasPermission(session, 'hrm_staff_compensation:read')
+  const canViewEmploymentTerms = hasPermission(session, 'hrm_staff_employment_terms:read')
+  const canViewContractCompensation = hasPermission(session, 'hrm_contract_compensation:read')
+  const canViewContractDocument = hasPermission(session, 'hrm_contract_document:read')
+
+  if (!canViewPrivateIdentity) {
+    normalized.father_name = null
+    normalized.address = null
+    normalized.educations = null
+    normalized.tazkira_no = null
+    normalized.guarantor_name = null
+    normalized.guarantor_phone = null
+    normalized.guarantor_license = null
+  }
+
+  if (!canViewSalary) {
+    normalized.salary = null
+    normalized.salary_currency = null
+    normalized.salary_exchange_rate = null
+    normalized.amount_base = null
+  }
+
+  if (!canViewCompensation) {
+    normalized.compensation_type = null
+    normalized.project_pay_type = null
+    normalized.project_pay_value = null
+    normalized.project_pay_trigger = null
+  }
+
+  normalized.contracts = (normalized.contracts || []).map(contract => {
+    const visibleContract = { ...contract }
+
+    if (!canViewEmploymentTerms) {
+      visibleContract.annual_leave_days = null
+      visibleContract.content_html = null
+    }
+
+    if (!canViewContractCompensation) {
+      visibleContract.salary = null
+      visibleContract.salary_currency = null
+      visibleContract.salary_exchange_rate = null
+      visibleContract.amount_base = null
+    }
+
+    if (!canViewContractDocument) visibleContract.document_url = null
+
+    return visibleContract
+  })
+
+  return normalized
+}
+
 const staffListSelect = {
   id: true,
   first_name: true,
@@ -299,6 +362,30 @@ const toStaffData = values => ({
   guarantor_license: nullableText(values.guarantor_license),
   join_date: toUtcDateOnly(values.join_date)
 })
+
+const staffUpdateDataForViewer = (session, values) => {
+  const next = toStaffData(values)
+
+  if (hasPermission(session, 'hrm_staff:update')) return next
+
+  const allowed = {}
+
+  if (hasPermission(session, 'hrm_staff_personal:update')) {
+    ;['first_name', 'last_name', 'phone', 'email', 'profile_image'].forEach(key => (allowed[key] = next[key]))
+  }
+
+  if (hasPermission(session, 'hrm_staff_employment:update')) {
+    ;['position', 'join_date'].forEach(key => (allowed[key] = next[key]))
+  }
+
+  if (hasPermission(session, 'hrm_staff_private_identity:update')) {
+    ;['father_name', 'address', 'educations', 'tazkira_no', 'guarantor_name', 'guarantor_phone', 'guarantor_license'].forEach(
+      key => (allowed[key] = next[key])
+    )
+  }
+
+  return Object.keys(allowed).length > 0 ? allowed : null
+}
 
 const revalidateStaffPage = () => revalidatePath('/[lang]/hrm/staff', 'page')
 
@@ -480,7 +567,7 @@ export const getStaffList = async (payload = {}) => {
     return {
       success: true,
       data: {
-        staff: staff.map(normalizeStaff),
+        staff: staff.map(item => redactStaffForViewer(normalizeStaff(item), context.session)),
         totalCount,
         page,
         totalPages,
@@ -624,11 +711,15 @@ export const updateStaff = async (id, payload = {}) => {
       return { success: false, code: 'EMAIL_EXISTS', error: context.translations.messages.emailExists }
     }
 
+    const staffData = staffUpdateDataForViewer(context.session, validation.output)
+
+    if (!staffData) return { success: false, code: 'FORBIDDEN', error: context.translations.messages.forbidden }
+
     const updatedStaff = await prisma.$transaction(
       async transaction => {
         const staff = await transaction.hrmstaff.update({
           where: { id: staffId },
-          data: toStaffData(validation.output),
+          data: staffData,
           select: staffListSelect
         })
 
@@ -955,21 +1046,10 @@ export const getStaffById = async (id, payload = {}) => {
 
     if (!staff) return { success: false, code: 'STAFF_NOT_FOUND', error: context.translations.messages.notFound }
 
-    const normalizedStaff = normalizeStaff(staff)
+    const normalizedStaff = redactStaffForViewer(normalizeStaff(staff), context.session)
 
     if (!hasPermission(context.session, 'hrm_staff_contracts:read')) normalizedStaff.contracts = []
     if (!hasPermission(context.session, 'hrm_staff_documents:read')) normalizedStaff.documents = []
-
-    if (!hasPermission(context.session, 'hrm_staff_salary:read')) {
-      normalizedStaff.salary = null
-      normalizedStaff.salary_currency = null
-      normalizedStaff.salary_exchange_rate = null
-      normalizedStaff.amount_base = null
-      normalizedStaff.compensation_type = null
-      normalizedStaff.project_pay_type = null
-      normalizedStaff.project_pay_value = null
-      normalizedStaff.project_pay_trigger = null
-    }
 
     return { success: true, data: normalizedStaff }
   } catch {

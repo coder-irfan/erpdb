@@ -531,7 +531,7 @@ const ProjectDetailModal = ({
                     )}
                   </CardContent>
                 </Card>
-                <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm lg:col-span-2'>
+                {project.budget != null && <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm lg:col-span-2'>
                   <CardContent>
                     <Typography variant='h6' className='mb-4'>
                       {dictionary.detail.financial}
@@ -559,7 +559,7 @@ const ProjectDetailModal = ({
                       <Item label={dictionary.detail.rate} value={project.exchange_rate} />
                     </div>
                   </CardContent>
-                </Card>
+                </Card>}
               </div>
             )}
             {tab === 'members' && detailPermissions.members && (
@@ -761,7 +761,7 @@ const ProjectDetailModal = ({
             {tab === 'finances' && detailPermissions.finances && (
               <div className='flex flex-col gap-4'>
                 <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4'>
-                  {financeCards.map(([label, value, colorClass]) => (
+                  {financeCards.filter(([, value]) => value != null).map(([label, value, colorClass]) => (
                     <Card key={label} className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
                       <CardContent>
                         <Typography color='text.secondary'>{label}</Typography>

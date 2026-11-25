@@ -10,17 +10,15 @@ import DialogTitle from '@mui/material/DialogTitle'
 import IconButton from '@mui/material/IconButton'
 import Typography from '@mui/material/Typography'
 
-import CustomTextField from '@core/components/mui/TextField'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
 
 import PermissionMatrix from './PermissionMatrix'
 
 const replaceToken = (value, token, replacement) => value.replace(`{${token}}`, replacement)
 
-const PermissionDrawer = ({ open, role, groups, onClose, onSave, translations, isEditing = false }) => {
+const PermissionDrawer = ({ open, role, groups, onClose, onSave, translations }) => {
   const [selectedPermissionIds, setSelectedPermissionIds] = useState([])
   const [isSaving, setIsSaving] = useState(false)
-  const isRoleKeyLocked = Boolean(isEditing || role?.id)
 
   useEffect(() => {
     setSelectedPermissionIds(role?.permissions?.map(permission => permission.id) ?? [])
@@ -61,31 +59,6 @@ const PermissionDrawer = ({ open, role, groups, onClose, onSave, translations, i
       </DialogTitle>
       <DialogContent dividers className='form-dialog-grid grid max-bs-none grid-cols-12 gap-5'>
         <div className='form-field-full grid grid-cols-12 gap-5'>
-          <CustomTextField
-            fullWidth
-            disabled={Boolean(isEditing || role?.id)}
-            label={translations.createRoleForm.name}
-            value={role?.name ?? ''}
-            helperText={translations.createRoleForm.lockedHelper}
-            className='form-field-pair'
-            sx={{
-              '& .MuiInputBase-root.Mui-disabled': {
-                bgcolor: 'action.hover',
-                cursor: 'not-allowed',
-                opacity: 0.75
-              }
-            }}
-            slotProps={{
-              input: {
-                readOnly: Boolean(isEditing || role?.id),
-                endAdornment: <i className='tabler-lock text-textSecondary' aria-hidden='true' />
-              },
-              htmlInput: {
-                readOnly: Boolean(isEditing || role?.id),
-                'aria-readonly': isRoleKeyLocked
-              }
-            }}
-          />
           <div className='form-field-full'>
             <PermissionMatrix
               groups={groups}

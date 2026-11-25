@@ -13,7 +13,20 @@ import {
 import { parseUtcDate, utcDateKey } from '@/utils/utcDate'
 
 const REPORT_TABS = new Set(['income', 'expenses', 'salary', 'inventory', 'loans'])
-const REPORT_PERMISSIONS = ['finance_reports:read']
+
+const REPORT_PERMISSIONS = {
+  income: [
+    'finance_reports:read',
+    'finance_reports_cashflow:read',
+    'finance_reports_income_statement:read',
+    'finance_reports_receivables:read'
+  ],
+  expenses: ['finance_reports:read', 'finance_reports_cashflow:read', 'finance_reports_expenses:read'],
+  salary: ['finance_reports:read', 'finance_reports_payroll_cost:read'],
+  inventory: ['finance_reports:read', 'finance_reports_inventory_valuation:read'],
+  loans: ['finance_reports:read', 'finance_reports_loan_exposure:read']
+}
+
 const SUPPORTED_LOCALES = new Set(['en', 'fa', 'ps'])
 const FALLBACK_USD_AFN_RATE = 65
 
@@ -960,7 +973,11 @@ export async function GET(request, context) {
   const url = new URL(request.url)
   const locale = localeFrom(url.searchParams.get('locale'))
   const dictionary = (await getDictionary(locale)).financeReports
-  const authorization = await authorizeAction(REPORT_PERMISSIONS)
+  const { tab } = await context.params
+
+  if (!REPORT_TABS.has(tab)) return responseError(dictionary.messages.reportNotFound, 404, 'REPORT_NOT_FOUND')
+
+  const authorization = await authorizeAction(REPORT_PERMISSIONS[tab])
 
   if (!authorization.authorized) {
     return responseError(
@@ -969,10 +986,6 @@ export async function GET(request, context) {
       authorization.code
     )
   }
-
-  const { tab } = await context.params
-
-  if (!REPORT_TABS.has(tab)) return responseError(dictionary.messages.reportNotFound, 404, 'REPORT_NOT_FOUND')
 
   const start = parseDate(url.searchParams.get('start_date'))
   const end = parseDate(url.searchParams.get('end_date'), true)

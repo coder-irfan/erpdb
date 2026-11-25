@@ -33,8 +33,15 @@ import {
   subtractMoney,
   toFiniteNumber
 } from '@/utils/formatCurrency'
+import { hasPermission } from '@/utils/rbac'
 
-const READ_PERMISSIONS = ['finance_income:read']
+const READ_PERMISSIONS = [
+  'finance_income:read',
+  'finance_income_amounts:read',
+  'finance_income_receipts:read',
+  'finance_income_payment_details:read'
+]
+
 const FORM_PERMISSIONS = ['finance_income:read', 'finance_income:create', 'finance_income:update']
 const CREATE_PERMISSIONS = ['finance_income:create']
 const UPDATE_PERMISSIONS = ['finance_income:update']
@@ -201,6 +208,38 @@ const normalizeIncome = (income, incomeTypesById = new Map()) =>
       : null,
     received_by: withFullName(income.received_by)
   })
+
+const redactIncomeForViewer = (income, session) => {
+  const normalized = { ...income }
+  const canViewAmounts = hasPermission(session, 'finance:read') || hasPermission(session, 'finance_income_amounts:read')
+  const canViewReceipts = hasPermission(session, 'finance:read') || hasPermission(session, 'finance_income_receipts:read')
+
+  const canViewPaymentDetails =
+    hasPermission(session, 'finance:read') || hasPermission(session, 'finance_income_payment_details:read')
+
+  if (!canViewAmounts) {
+    ;['total_amount', 'paid_amount', 'remind_amount', 'exchange_rate', 'total_usd', 'amount_base', 'currency'].forEach(
+      key => (normalized[key] = null)
+    )
+    if (normalized.contract) normalized.contract = { ...normalized.contract, total_amount: null, currency: null }
+    if (normalized.invoice)
+      normalized.invoice = { ...normalized.invoice, amount: null, paid_amount: null, remaining_balance: null, currency: null, exchange_rate: null }
+  }
+
+  if (!canViewReceipts) {
+    normalized.receipt_voucher_number = null
+    normalized.reversal = null
+    normalized.reversal_of = null
+  }
+
+  if (!canViewPaymentDetails) {
+    normalized.pay_details = null
+    normalized.payment_method = null
+    normalized.payment_method_id = null
+  }
+
+  return normalized
+}
 
 const getContext = async (payload, permissions) => {
   const locale = normalizeLocale(payload?.locale)
@@ -665,21 +704,27 @@ export const getFinanceIncomes = async (payload = {}) => {
       summary[key] = roundMoney(summary[key])
     })
 
+    const canViewAmounts = hasPermission(context.session, 'finance:read') || hasPermission(context.session, 'finance_income_amounts:read')
+
+    const visibleSummary = canViewAmounts
+      ? summary
+      : Object.fromEntries(Object.keys(summary).map(key => [key, null]))
+
     return {
       success: true,
       data: {
-        incomes: incomes.map(income => normalizeIncome(income, incomeTypesById)),
+        incomes: incomes.map(income => redactIncomeForViewer(normalizeIncome(income, incomeTypesById), context.session)),
         totalCount,
         page,
         baseCurrency: SYSTEM_BASE_CURRENCY,
         summary:
           recordKind === 'REFUNDS'
             ? {
-                ...summary,
+                ...visibleSummary,
                 refundCount: totalCount,
-                refundAverage: totalCount ? roundMoney(summary.refundTotal / totalCount) : 0
+                refundAverage: canViewAmounts && totalCount ? roundMoney(summary.refundTotal / totalCount) : null
               }
-            : summary
+            : visibleSummary
       }
     }
   } catch (error) {
@@ -793,7 +838,10 @@ export const getFinanceIncomeDetail = async (id, payload = {}) => {
 
     return {
       success: true,
-      data: normalizeIncome(income, new Map(incomeType ? [[incomeType.id, incomeType]] : []))
+      data: redactIncomeForViewer(
+        normalizeIncome(income, new Map(incomeType ? [[incomeType.id, incomeType]] : [])),
+        context.session
+      )
     }
   } catch {
     return { success: false, code: 'INCOME_DETAIL_LOAD_FAILED', error: context.translations.messages.detailLoadFailed }

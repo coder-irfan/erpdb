@@ -8,7 +8,7 @@ import { ACTIVE_OPERATIONAL_STATUSES } from '@/libs/financialStatuses'
 import { prisma } from '@/libs/prisma'
 import { formatAfghanDate, formatAfghanMonthYear } from '@/utils/afghanDate'
 import { resolveDashboardPeriod } from '@/utils/dashboardPeriod'
-import { hasPermission } from '@/utils/rbac'
+import { hasPermission, hasSuperAdminRole } from '@/utils/rbac'
 import { roundMoney, subtractMoney, toFiniteNumber } from '@/utils/formatCurrency'
 
 const DAY_IN_MS = 86_400_000
@@ -113,21 +113,20 @@ const buildPeriodBuckets = ({ range, dates = [], locale }) => {
 }
 
 const getCapabilities = session => {
-  const roles = new Set(session.user.roles || [])
   const can = (...permissions) => permissions.some(permission => hasPermission(session, permission))
-  const isAdmin = roles.has('super_admin') || roles.has('admin')
-  const isProjectManager = roles.has('project_manager') && !isAdmin
-  const contracts = isAdmin || can('contracts:read', 'contracts:write')
+  const isAdmin = hasSuperAdminRole(session)
+  const isProjectManager = !isAdmin && can('projects:read_managed')
+  const contracts = isAdmin || can('contracts:read', 'contracts:write', 'contracts_scope:read')
 
   return {
     isAdmin,
     isProjectManager,
-    finance: isAdmin || can('finance:read', 'finance:write', 'finance:delete'),
-    projects: isAdmin || can('projects:read', 'projects:write', 'projects:delete'),
-    tasks: isAdmin || can('tasks:read', 'tasks:write', 'tasks:read_assigned'),
-    hrm: isAdmin || can('hrm:read', 'hrm:write', 'hrm_timesheet:read', 'hrm_timesheet:write'),
+    finance: isAdmin || can('finance:read', 'finance:write', 'finance:delete', 'dashboard_finance_summary:read'),
+    projects: isAdmin || can('projects:read', 'projects:write', 'projects:delete', 'projects:read_assigned', 'projects:read_managed', 'dashboard_operations:read'),
+    tasks: isAdmin || can('tasks:read', 'tasks:write', 'tasks:read_assigned', 'tasks:read_project'),
+    hrm: isAdmin || can('hrm:read', 'hrm:write', 'hrm_timesheet:read', 'hrm_timesheet:write', 'dashboard_hr:read'),
     contracts,
-    salary: isAdmin || roles.has('hr_manager') || can('hrm_payroll:read', 'hrm_payroll:write', 'finance:read'),
+    salary: isAdmin || can('hrm_payroll:read', 'hrm_payroll:write', 'finance_salary:read', 'dashboard_payroll:read'),
     staffOnly: false
   }
 }

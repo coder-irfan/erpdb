@@ -100,14 +100,61 @@ const routePermissionRules = [
   },
   { matches: routePath => routeMatches(routePath, '/options'), permissions: ['options:read'] },
   { matches: routePath => routeMatches(routePath, '/finance/inventory'), permissions: ['finance_inventory:read'] },
-  { matches: routePath => routeMatches(routePath, '/finance/loans'), permissions: ['finance_loan:read'] },
-  { matches: routePath => routeMatches(routePath, '/finance/reports'), permissions: ['finance_reports:read'] },
+  {
+    matches: routePath => routeMatches(routePath, '/finance/loans'),
+    permissions: [
+      'finance_loan:read',
+      'finance_loan_staff:read',
+      'finance_loan_corporate:read',
+      'finance_loan_amounts:read',
+      'finance_loan_repayment_schedule:read'
+    ]
+  },
+  {
+    matches: routePath => routeMatches(routePath, '/finance/reports'),
+    permissions: [
+      'finance_reports:read',
+      'finance_reports_cashflow:read',
+      'finance_reports_income_statement:read',
+      'finance_reports_expenses:read',
+      'finance_reports_receivables:read',
+      'finance_reports_payroll_cost:read',
+      'finance_reports_loan_exposure:read',
+      'finance_reports_inventory_valuation:read',
+      'finance_reports_project_profitability:read'
+    ]
+  },
   {
     matches: routePath => routeMatches(routePath, '/finance/income') || routeMatches(routePath, '/finance/incomes'),
-    permissions: ['finance_income:read']
+    permissions: [
+      'finance_income:read',
+      'finance_income_amounts:read',
+      'finance_income_receipts:read',
+      'finance_income_payment_details:read'
+    ]
   },
-  { matches: routePath => routeMatches(routePath, '/finance/expenses'), permissions: ['finance_expense:read'] },
-  { matches: routePath => routeMatches(routePath, '/finance/salary'), permissions: ['finance_salary:read'] },
+  {
+    matches: routePath => routeMatches(routePath, '/finance/expenses'),
+    permissions: [
+      'finance_expense:read',
+      'finance_expense:read_own',
+      'finance_expense:read_team',
+      'finance_expense_amounts:read',
+      'finance_expense_receipts:read'
+    ]
+  },
+  {
+    matches: routePath => routeMatches(routePath, '/finance/salary'),
+    permissions: [
+      'finance_salary:read',
+      'finance_salary_amounts:read',
+      'finance_salary_deductions:read',
+      'finance_salary_bank_details:read',
+      'payroll_run:read',
+      'payroll_employee_amounts:read',
+      'payroll_payslip:read_all'
+    ]
+  },
   {
     matches: routePath => routeMatches(routePath, '/finance'),
     permissions: [
@@ -117,7 +164,31 @@ const routePermissionRules = [
       'finance_salary:read',
       'finance_loan:read',
       'finance_inventory:read',
-      'finance_reports:read'
+      'finance_reports:read',
+      'finance_income_amounts:read',
+      'finance_income_receipts:read',
+      'finance_income_payment_details:read',
+      'finance_expense:read_own',
+      'finance_expense:read_team',
+      'finance_expense_amounts:read',
+      'finance_expense_receipts:read',
+      'finance_salary_amounts:read',
+      'finance_salary_deductions:read',
+      'finance_salary_bank_details:read',
+      'payroll_run:read',
+      'payroll_employee_amounts:read',
+      'finance_loan_staff:read',
+      'finance_loan_corporate:read',
+      'finance_loan_amounts:read',
+      'finance_loan_repayment_schedule:read',
+      'finance_reports_cashflow:read',
+      'finance_reports_income_statement:read',
+      'finance_reports_expenses:read',
+      'finance_reports_receivables:read',
+      'finance_reports_payroll_cost:read',
+      'finance_reports_loan_exposure:read',
+      'finance_reports_inventory_valuation:read',
+      'finance_reports_project_profitability:read'
     ]
   },
   {
@@ -139,8 +210,14 @@ const routePermissionRules = [
       'hrm_reports:read'
     ]
   },
-  { matches: routePath => routeMatches(routePath, '/projects'), permissions: ['projects:read'] },
-  { matches: routePath => routeMatches(routePath, '/tasks'), permissions: ['tasks:read', 'tasks:read_assigned'] },
+  {
+    matches: routePath => routeMatches(routePath, '/projects'),
+    permissions: ['projects:read', 'projects:read_assigned', 'projects:read_managed']
+  },
+  {
+    matches: routePath => routeMatches(routePath, '/tasks'),
+    permissions: ['tasks:read', 'tasks:read_assigned', 'tasks:read_own', 'tasks:read_project']
+  },
   { matches: routePath => routeMatches(routePath, '/crm/leads'), permissions: ['crm_lead:read'] },
   { matches: routePath => routeMatches(routePath, '/crm/clients'), permissions: ['crm_client:read'] },
   { matches: routePath => routeMatches(routePath, '/crm/visitors'), permissions: ['crm_visitor:read'] },

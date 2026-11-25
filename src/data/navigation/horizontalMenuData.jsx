@@ -22,7 +22,7 @@ const horizontalMenuData = dictionary => {
     {
       label: dictionary.navigation.projects,
       icon: 'tabler-briefcase',
-      permission: 'projects:read',
+      anyOf: ['projects:read', 'projects:read_assigned', 'projects:read_managed'],
       href: '/projects'
     },
     {
@@ -41,7 +41,7 @@ const horizontalMenuData = dictionary => {
       label: dictionary.navigation.tasks,
       icon: 'tabler-checkbox',
       href: '/tasks',
-      permission: 'tasks:read'
+      anyOf: ['tasks:read', 'tasks:read_assigned', 'tasks:read_own', 'tasks:read_project']
     },
     {
       label: dictionary.navigation.finance,
@@ -54,7 +54,31 @@ const horizontalMenuData = dictionary => {
         'finance_salary:read',
         'finance_loan:read',
         'finance_inventory:read',
-        'finance_reports:read'
+        'finance_reports:read',
+        'finance_income_amounts:read',
+        'finance_income_receipts:read',
+        'finance_income_payment_details:read',
+        'finance_expense:read_own',
+        'finance_expense:read_team',
+        'finance_expense_amounts:read',
+        'finance_expense_receipts:read',
+        'finance_salary_amounts:read',
+        'finance_salary_deductions:read',
+        'finance_salary_bank_details:read',
+        'payroll_run:read',
+        'payroll_employee_amounts:read',
+        'finance_loan_staff:read',
+        'finance_loan_corporate:read',
+        'finance_loan_amounts:read',
+        'finance_loan_repayment_schedule:read',
+        'finance_reports_cashflow:read',
+        'finance_reports_income_statement:read',
+        'finance_reports_expenses:read',
+        'finance_reports_receivables:read',
+        'finance_reports_payroll_cost:read',
+        'finance_reports_loan_exposure:read',
+        'finance_reports_inventory_valuation:read',
+        'finance_reports_project_profitability:read'
       ]
     },
     {

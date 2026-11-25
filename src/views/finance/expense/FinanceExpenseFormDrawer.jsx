@@ -293,9 +293,9 @@ const FinanceExpenseFormDrawer = ({ open, expense, options, locale, dictionary, 
           <div className='form-field-full'>
             {field('notes', dictionary.fields.notes, {
               multiline: true,
-              minRows: 7,
+              minRows: 3,
               placeholder: dictionary.placeholders.notes || '',
-              sx: { '& .MuiInputBase-root': { alignItems: 'flex-start', minHeight: 200 } }
+              sx: { '& .MuiInputBase-root': { alignItems: 'flex-start', minHeight: 100 } }
             })}
           </div>
 

@@ -46,6 +46,7 @@ const FinanceIncomeTable = ({
   canReverse,
   canDelete,
   canPrint,
+  canViewAmounts,
   onPageChange,
   onRowsPerPageChange,
   onView,
@@ -132,7 +133,7 @@ const FinanceIncomeTable = ({
         renderMobileActions={renderActions}
         mobileMetadata={[
           { id: 'type', label: dictionary.table.type, render: income => income.income_type.label },
-          {
+          canViewAmounts && {
             id: 'amount',
             label: dictionary.table.amounts,
             render: income => (
@@ -145,12 +146,12 @@ const FinanceIncomeTable = ({
               />
             )
           },
-          {
+          canViewAmounts && {
             id: 'paid',
             label: dictionary.table.paid,
             render: income => formatCurrency(income.paid_amount, locale, income.currency)
           },
-          {
+          canViewAmounts && {
             id: 'due',
             label: dictionary.table.due,
             render: income => formatCurrency(income.remind_amount, locale, income.currency)
@@ -160,7 +161,7 @@ const FinanceIncomeTable = ({
             label: dictionary.table.date,
             render: income => formatDisplayDate(income.payment_date, locale)
           }
-        ]}
+        ].filter(Boolean)}
         emptyState={{
           icon: 'tabler-cash-off',
           title: dictionary.empty.title,
@@ -175,9 +176,9 @@ const FinanceIncomeTable = ({
               <tr>
                 <th>{dictionary.table.incomeTitleAndClient}</th>
                 <th>{dictionary.table.type}</th>
-                <th>{dictionary.table.amounts}</th>
-                <th className='text-end'>{dictionary.table.paid}</th>
-                <th className='text-end'>{dictionary.table.due}</th>
+                {canViewAmounts && <th>{dictionary.table.amounts}</th>}
+                {canViewAmounts && <th className='text-end'>{dictionary.table.paid}</th>}
+                {canViewAmounts && <th className='text-end'>{dictionary.table.due}</th>}
                 <th>{dictionary.table.date}</th>
                 <th>{dictionary.table.status}</th>
                 <th className='text-end'>{dictionary.table.actions}</th>
@@ -185,10 +186,10 @@ const FinanceIncomeTable = ({
             </thead>
             <tbody>
               {loading ? (
-                <TableSkeletonRows columns={8} />
+                <TableSkeletonRows columns={canViewAmounts ? 8 : 5} />
               ) : data.incomes.length === 0 ? (
                 <TableEmptyStateRow
-                  colSpan={8}
+                  colSpan={canViewAmounts ? 8 : 5}
                   icon='tabler-cash-off'
                   title={dictionary.empty.title}
                   description={dictionary.empty.description}
@@ -221,23 +222,29 @@ const FinanceIncomeTable = ({
                           {...typeChipProps(income.income_type)}
                         />
                       </td>
-                      <td>
-                        <div className='min-is-[225px]'>
-                          <DualCurrencyAmount
-                            amount={income.total_amount}
-                            amountBase={income.amount_base}
-                            currency={income.currency}
-                            exchangeRate={income.exchange_rate}
-                            locale={locale}
-                          />
-                        </div>
-                      </td>
-                      <td className='whitespace-nowrap text-end'>
-                        {formatCurrency(income.paid_amount, locale, income.currency)}
-                      </td>
-                      <td className='whitespace-nowrap text-end'>
-                        {formatCurrency(income.remind_amount, locale, income.currency)}
-                      </td>
+                      {canViewAmounts && (
+                        <td>
+                          <div className='min-is-[225px]'>
+                            <DualCurrencyAmount
+                              amount={income.total_amount}
+                              amountBase={income.amount_base}
+                              currency={income.currency}
+                              exchangeRate={income.exchange_rate}
+                              locale={locale}
+                            />
+                          </div>
+                        </td>
+                      )}
+                      {canViewAmounts && (
+                        <td className='whitespace-nowrap text-end'>
+                          {formatCurrency(income.paid_amount, locale, income.currency)}
+                        </td>
+                      )}
+                      {canViewAmounts && (
+                        <td className='whitespace-nowrap text-end'>
+                          {formatCurrency(income.remind_amount, locale, income.currency)}
+                        </td>
+                      )}
                       <td className='whitespace-nowrap'>{formatDisplayDate(income.payment_date, locale)}</td>
                       <td>
                         <Chip

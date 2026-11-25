@@ -269,12 +269,12 @@ const StaffListTable = ({
           </QuickContact>
         )
       }),
-      columnHelper.accessor('salary', {
+      (detailPermissions.salary || detailPermissions.compensation) && columnHelper.accessor('salary', {
         header: dictionary.table.salary,
         cell: info => {
           const staff = info.row.original
 
-          if (staff.compensation_type === 'PROJECT_ONLY') {
+          if (detailPermissions.compensation && staff.compensation_type === 'PROJECT_ONLY') {
             return (
               <div>
                 {staff.project_pay_type === 'PERCENTAGE' ? (
@@ -294,7 +294,7 @@ const StaffListTable = ({
             )
           }
 
-          return (
+          return detailPermissions.salary ? (
             <DualCurrencyAmount
               amount={info.getValue()}
               amountBase={staff.amount_base}
@@ -302,7 +302,7 @@ const StaffListTable = ({
               exchangeRate={staff.salary_exchange_rate}
               locale={locale}
             />
-          )
+          ) : null
         }
       }),
       columnHelper.accessor('status', {
@@ -362,7 +362,7 @@ const StaffListTable = ({
           )
         }
       })
-    ],
+    ].filter(Boolean),
     [
       baseCurrency,
       busyStaffId,
@@ -370,6 +370,7 @@ const StaffListTable = ({
       canDelete,
       canManageDocuments,
       canUpdate,
+      detailPermissions,
       dictionary,
       handleStatusChange,
       locale,

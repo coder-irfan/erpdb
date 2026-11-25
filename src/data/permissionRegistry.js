@@ -14,12 +14,24 @@ const permission = (key, module, section, description, options = {}) => ({
 const legacy = (key, module, description) =>
   permission(key, module, 'Module-wide access', description, { legacy: true, visible: false })
 
+const groupedPermissions = (module, section, entries) =>
+  entries.map(([key, description]) => permission(key, module, section, description))
+
 export const permissionRegistry = [
   permission('*', 'System', 'Platform access', 'Unrestricted access to every current and future permission', {
     visible: false
   }),
 
   permission('dashboard:read', 'Dashboard', 'Dashboard', 'View ERP dashboard analytics'),
+  ...groupedPermissions('Dashboard', 'Dashboard data', [
+    ['dashboard_operations:read', 'View operational dashboard metrics'],
+    ['dashboard_finance_summary:read', 'View high-level finance dashboard metrics'],
+    ['dashboard_finance_detail:read', 'View detailed finance dashboard charts and receivables'],
+    ['dashboard_payroll:read', 'View payroll dashboard metrics'],
+    ['dashboard_hr:read', 'View workforce dashboard metrics'],
+    ['dashboard_sales:read', 'View sales and pipeline dashboard metrics'],
+    ['dashboard_project_profitability:read', 'View project profitability dashboard metrics']
+  ]),
 
   legacy('hrm:read', 'HRM', 'Legacy module-wide HRM read access'),
   legacy('hrm:write', 'HRM', 'Legacy module-wide HRM create and update access'),
@@ -40,7 +52,7 @@ export const permissionRegistry = [
     impliedBy: ['hrm:delete']
   }),
   permission('hrm_staff_documents:read', 'HRM', 'Employee profile tabs', 'View employee documents', {
-    impliedBy: ['hrm_staff:read', 'hrm:read']
+    impliedBy: ['hrm:read']
   }),
   permission(
     'hrm_staff_documents:manage',
@@ -52,7 +64,7 @@ export const permissionRegistry = [
     }
   ),
   permission('hrm_staff_salary:read', 'HRM', 'Employee profile tabs', 'View salary details in employee profiles', {
-    impliedBy: ['hrm_staff:read', 'hrm:read']
+    impliedBy: ['hrm:read']
   }),
   permission(
     'hrm_staff_contracts:read',
@@ -60,11 +72,11 @@ export const permissionRegistry = [
     'Employee profile tabs',
     'View the Contracts tab in employee profiles',
     {
-      impliedBy: ['hrm_staff:read', 'hrm_contract:read', 'hrm:read']
+      impliedBy: ['hrm_contract:read', 'hrm:read']
     }
   ),
   permission('hrm_staff_contracts:print', 'HRM', 'Employee profile tabs', 'Print contracts from employee profiles', {
-    impliedBy: ['hrm_contract:read', 'hrm_staff:read', 'hrm:read']
+    impliedBy: ['hrm_contract:read', 'hrm:read']
   }),
   permission(
     'hrm_staff_attendance:read',
@@ -72,7 +84,7 @@ export const permissionRegistry = [
     'Employee profile tabs',
     'View the Attendance tab in employee profiles',
     {
-      impliedBy: ['hrm_staff:read', 'hrm_timesheet:read', 'hrm:read']
+      impliedBy: ['hrm_timesheet:read', 'hrm:read']
     }
   ),
   permission('hrm_contract:read', 'HRM', 'Employee contracts', 'View employee contracts', {
@@ -172,6 +184,48 @@ export const permissionRegistry = [
   permission('hrm_reports:print', 'HRM', 'HRM reports', 'Print HRM reports', {
     impliedBy: ['hrm_reports:read', 'hrm:read']
   }),
+  ...groupedPermissions('HRM', 'Employee data visibility', [
+    ['hrm_staff_personal:read', 'View staff directory and work contact details'],
+    ['hrm_staff_private_identity:read', 'View staff identity, address, education, and guarantor details'],
+    ['hrm_staff_compensation:read', 'View project pay and commission compensation details'],
+    ['hrm_staff_bank_details:read', 'View staff payment and bank details'],
+    ['hrm_staff_employment_terms:read', 'View employment terms and private staff contract details']
+  ]),
+  ...groupedPermissions('HRM', 'Employee data changes', [
+    ['hrm_staff_personal:update', 'Update staff profile and work contact details'],
+    ['hrm_staff_employment:update', 'Update staff employment details'],
+    ['hrm_staff_private_identity:update', 'Update staff identity, address, education, and guarantor details'],
+    ['hrm_staff_compensation:update', 'Update staff salary, project pay, and compensation'],
+    ['hrm_staff_bank_details:update', 'Update staff payment and bank details']
+  ]),
+  ...groupedPermissions('HRM', 'Attendance scopes', [
+    ['hrm_timesheet:read_own', 'View own attendance and timesheets'],
+    ['hrm_timesheet:read_team', 'View team attendance and timesheets'],
+    ['hrm_timesheet:create_own', 'Create own attendance and timesheets'],
+    ['hrm_timesheet:update_own', 'Update own attendance and timesheets']
+  ]),
+  ...groupedPermissions('HRM', 'Leave scopes', [
+    ['hrm_leave:read_own', 'View own leave requests and balances'],
+    ['hrm_leave:read_team', 'View team leave requests and balances'],
+    ['hrm_leave:approve_team', 'Approve team leave requests']
+  ]),
+  ...groupedPermissions('HRM', 'Staff contracts', [
+    ['hrm_contract_terms:read', 'View staff contract terms'],
+    ['hrm_contract_compensation:read', 'View staff contract salary and commission clauses'],
+    ['hrm_contract_document:read', 'View staff contract documents'],
+    ['hrm_contract:approve', 'Approve staff contracts'],
+    ['hrm_contract:sign', 'Record staff contract signatures'],
+    ['hrm_contract:terminate', 'Terminate staff contracts']
+  ]),
+  ...groupedPermissions('HRM', 'Payroll data', [
+    ['payroll_run:read', 'View payroll runs and processing status'],
+    ['payroll_employee_amounts:read', 'View employee payroll amounts'],
+    ['payroll_payslip:read_own', 'View own payslip'],
+    ['payroll_payslip:read_all', 'View all staff payslips'],
+    ['payroll_deductions:read', 'View payroll deductions and loan recoveries'],
+    ['payroll_bank_export:read', 'View or export payroll bank-payment files'],
+    ['payroll:review', 'Review payroll before finalization']
+  ]),
 
   permission('projects:read', 'Projects', 'Projects', 'View projects'),
   legacy('projects:write', 'Projects', 'Legacy project create and update access'),
@@ -182,30 +236,30 @@ export const permissionRegistry = [
   }),
   permission('projects:delete', 'Projects', 'Projects', 'Delete eligible projects'),
   permission('projects_members:read', 'Projects', 'Project detail tabs', 'View project team members', {
-    impliedBy: ['projects:read']
+    impliedBy: []
   }),
   permission('projects_members:manage', 'Projects', 'Project detail tabs', 'Assign and remove project team members', {
     impliedBy: ['projects_members:write', 'projects:write']
   }),
   legacy('projects_members:write', 'Projects', 'Legacy project member assignment access'),
   permission('projects_tasks:read', 'Projects', 'Project detail tabs', 'View the Tasks tab in project details', {
-    impliedBy: ['projects:read', 'tasks:read']
+    impliedBy: ['tasks:read']
   }),
   permission('projects_contracts:read', 'Projects', 'Project detail tabs', 'View linked project contracts', {
-    impliedBy: ['projects:read', 'contracts:read']
+    impliedBy: ['contracts:read']
   }),
   permission('projects_contracts:manage', 'Projects', 'Project detail tabs', 'Link and unlink project contracts', {
     impliedBy: ['projects_contracts:write', 'projects:write']
   }),
   legacy('projects_contracts:write', 'Projects', 'Legacy linked project contract write access'),
   permission('projects_timesheets:read', 'Projects', 'Project detail tabs', 'View project timesheets', {
-    impliedBy: ['projects:read', 'hrm_timesheet:read']
+    impliedBy: ['hrm_timesheet:read']
   }),
   permission('projects_timesheets:attach', 'Projects', 'Project detail tabs', 'Attach project timesheets to tasks', {
     impliedBy: ['tasks:write', 'projects:write']
   }),
   permission('projects_finance:read', 'Projects', 'Project detail tabs', 'View project income and expense summaries', {
-    impliedBy: ['projects:read', 'finance:read']
+    impliedBy: ['finance:read']
   }),
   permission('projects_commissions:read', 'Projects', 'Project commissions', 'View project commission records', {
     impliedBy: ['projects:read', 'hrm_contract:read', 'finance_salary:read']
@@ -219,6 +273,29 @@ export const permissionRegistry = [
   permission('projects_commissions:reverse', 'Projects', 'Project commissions', 'Reverse eligible commission records', {
     impliedBy: ['finance_salary:reverse']
   }),
+  ...groupedPermissions('Projects', 'Project scopes', [
+    ['projects:read_assigned', 'View projects where the user is assigned as a member'],
+    ['projects:read_managed', 'View projects managed by the user']
+  ]),
+  ...groupedPermissions('Projects', 'Project financial visibility', [
+    ['projects_budget:read', 'View project budget, value, currency, and exchange rate'],
+    ['projects_financials:read', 'View project financial totals'],
+    ['projects_income:read', 'View project income and collected revenue'],
+    ['projects_expenses:read', 'View project expenses and costs'],
+    ['projects_receivables:read', 'View project pending collections and receivables'],
+    ['projects_profitability:read', 'View project margin and profit'],
+    ['projects_client_contact:read', 'View client contact information on projects']
+  ]),
+  ...groupedPermissions('Projects', 'Project contract visibility', [
+    ['projects_contract_terms:read', 'View linked project contract scope and terms'],
+    ['projects_contract_value:read', 'View linked project contract amounts and payment terms'],
+    ['projects_contract_document:read', 'View linked project contract documents']
+  ]),
+  ...groupedPermissions('Projects', 'Project team and commission controls', [
+    ['projects_team:read', 'View project team roles and assignments'],
+    ['projects_team_roles:manage', 'Manage project team roles'],
+    ['projects_commissions_amounts:read', 'View project commission amounts']
+  ]),
 
   permission('contracts:read', 'Contracts', 'Customer contracts', 'View customer contracts'),
   legacy('contracts:write', 'Contracts', 'Legacy contract and invoice write access'),
@@ -297,6 +374,20 @@ export const permissionRegistry = [
     }
   ),
   legacy('contracts_notification:write', 'Contracts', 'Legacy contract notification write access'),
+  ...groupedPermissions('Contracts', 'Commercial data visibility', [
+    ['contracts_scope:read', 'View contract operational scope and dates'],
+    ['contracts_value:read', 'View contract values and currency amounts'],
+    ['contracts_payment_terms:read', 'View contract payment terms and schedules'],
+    ['contracts_document:read', 'View contract documents and confidential clauses'],
+    ['contracts_invoice_amounts:read', 'View invoice amounts and balances'],
+    ['contracts_invoice_payment_details:read', 'View invoice payment method and receipt details']
+  ]),
+  ...groupedPermissions('Contracts', 'Invoice financial controls', [
+    ['contracts_invoice:approve', 'Approve invoices before issue'],
+    ['contracts_invoice:void', 'Void eligible invoices'],
+    ['contracts_invoice:credit_note', 'Issue invoice credit notes or reversals'],
+    ['contracts_invoice:export', 'Export invoice data']
+  ]),
 
   legacy('crm:read', 'CRM', 'Legacy module-wide CRM read access'),
   legacy('crm:write', 'CRM', 'Legacy module-wide CRM create and update access'),
@@ -314,10 +405,10 @@ export const permissionRegistry = [
   }),
   permission('crm_client:delete', 'CRM', 'Clients', 'Delete eligible clients', { impliedBy: ['crm:delete'] }),
   permission('crm_client_projects:read', 'CRM', 'Client detail tabs', 'View the Projects tab in client details', {
-    impliedBy: ['crm_client:read', 'crm:read']
+    impliedBy: ['crm:read']
   }),
   permission('crm_client_contracts:read', 'CRM', 'Client detail tabs', 'View the Contracts tab in client details', {
-    impliedBy: ['crm_client:read', 'crm:read']
+    impliedBy: ['crm:read']
   }),
   permission(
     'crm_client_invoices:read',
@@ -325,11 +416,11 @@ export const permissionRegistry = [
     'Client detail tabs',
     'View the Invoices and finance tab in client details',
     {
-      impliedBy: ['crm_client:read', 'crm:read']
+      impliedBy: ['crm:read']
     }
   ),
   permission('crm_client_activities:read', 'CRM', 'Client detail tabs', 'View client activity history', {
-    impliedBy: ['crm_client:read', 'crm:read']
+    impliedBy: ['crm:read']
   }),
   permission('crm_client_activities:create', 'CRM', 'Client detail tabs', 'Log client activities', {
     impliedBy: ['crm_client:write', 'crm:write']
@@ -369,6 +460,18 @@ export const permissionRegistry = [
     impliedBy: ['crm_visitor:write', 'crm:write']
   }),
   permission('crm_visitor:delete', 'CRM', 'Visitors', 'Delete visitor records', { impliedBy: ['crm:delete'] }),
+  ...groupedPermissions('CRM', 'Client data visibility', [
+    ['crm_client_contacts:read', 'View client contact details'],
+    ['crm_client_financials:read', 'View client revenue and financial totals'],
+    ['crm_client_payment_history:read', 'View client payment history']
+  ]),
+  ...groupedPermissions('CRM', 'Lead data visibility', [
+    ['crm_lead_contact:read', 'View lead contact details'],
+    ['crm_lead_value:read', 'View lead expected value'],
+    ['crm_lead_margin:read', 'View lead estimated margin'],
+    ['crm_lead_assignment:manage', 'Assign and reassign leads'],
+    ['crm_lead:export', 'Export lead data']
+  ]),
 
   permission('tasks:read', 'Tasks', 'Tasks', 'View all tasks'),
   permission('tasks:read_assigned', 'Tasks', 'Tasks', 'View assigned tasks'),
@@ -409,6 +512,19 @@ export const permissionRegistry = [
     impliedBy: ['tasks:write', 'tasks:read_assigned']
   }),
   permission('tasks:delete', 'Tasks', 'Tasks', 'Delete eligible tasks'),
+  ...groupedPermissions('Tasks', 'Task scopes', [
+    ['tasks:read_own', 'View tasks created by the user'],
+    ['tasks:read_project', 'View tasks in assigned projects'],
+    ['tasks_time_logs:read_own', 'View own task time logs'],
+    ['tasks_time_logs:read_team', 'View team task time logs'],
+    ['tasks_time_logs:read_all', 'View all task time logs']
+  ]),
+  ...groupedPermissions('Tasks', 'Task sensitive data', [
+    ['tasks_estimates:read', 'View task estimates and planned hours'],
+    ['tasks_estimates:update', 'Update task estimates and planned hours'],
+    ['tasks_assignees:manage', 'Manage task assignees'],
+    ['tasks:export', 'Export task data']
+  ]),
 
   legacy('finance:read', 'Finance', 'Legacy module-wide finance read access'),
   legacy('finance:write', 'Finance', 'Legacy module-wide finance create and update access'),
@@ -557,6 +673,56 @@ export const permissionRegistry = [
   permission('finance_reports:print', 'Finance', 'Financial reports', 'Print financial reports', {
     impliedBy: ['finance_reports:read', 'finance:read']
   }),
+  ...groupedPermissions('Finance', 'Income data visibility', [
+    ['finance_income_amounts:read', 'View income amounts, balances, and currency values'],
+    ['finance_income_receipts:read', 'View income receipts and supporting records'],
+    ['finance_income_payment_details:read', 'View income bank and payment-method details'],
+    ['finance_income:submit', 'Submit income for approval'],
+    ['finance_income:approve', 'Approve income before posting'],
+    ['finance_income:void', 'Void eligible income records'],
+    ['finance_income:export', 'Export income data']
+  ]),
+  ...groupedPermissions('Finance', 'Expense scopes and controls', [
+    ['finance_expense:read_own', 'View own expense requests'],
+    ['finance_expense:read_team', 'View team expense requests'],
+    ['finance_expense_amounts:read', 'View expense amounts, rates, and totals'],
+    ['finance_expense_receipts:read', 'View expense receipts and attachments'],
+    ['finance_expense:submit', 'Submit expense requests for approval'],
+    ['finance_expense:delete_draft', 'Delete draft expense requests'],
+    ['finance_expense:export', 'Export expense data'],
+    ['finance_expense:approve_under_limit', 'Approve expenses within the assigned approval limit']
+  ]),
+  ...groupedPermissions('Finance', 'Salary and payroll controls', [
+    ['finance_salary_amounts:read', 'View salary and payroll amounts'],
+    ['finance_salary_deductions:read', 'View salary deductions and loan recoveries'],
+    ['finance_salary_bank_details:read', 'View salary payment-method details'],
+    ['finance_salary:export', 'Export payroll and salary data']
+  ]),
+  ...groupedPermissions('Finance', 'Loan data visibility', [
+    ['finance_loan_staff:read', 'View staff loan records'],
+    ['finance_loan_corporate:read', 'View corporate and external loan records'],
+    ['finance_loan_amounts:read', 'View loan amounts, interest, and balances'],
+    ['finance_loan_repayment_schedule:read', 'View loan repayment schedules'],
+    ['finance_loan:export', 'Export loan data']
+  ]),
+  ...groupedPermissions('Finance', 'Inventory data visibility', [
+    ['finance_inventory_quantities:read', 'View inventory quantities and locations'],
+    ['finance_inventory_costs:read', 'View inventory unit costs'],
+    ['finance_inventory_valuation:read', 'View inventory valuation'],
+    ['finance_inventory:transfer', 'Transfer inventory between locations or custodians'],
+    ['finance_inventory:stocktake_approve', 'Approve inventory stock counts'],
+    ['finance_inventory:export', 'Export inventory data']
+  ]),
+  ...groupedPermissions('Finance', 'Financial report access', [
+    ['finance_reports_cashflow:read', 'View cash-flow reports'],
+    ['finance_reports_income_statement:read', 'View income-statement reports'],
+    ['finance_reports_expenses:read', 'View expense reports'],
+    ['finance_reports_receivables:read', 'View receivables reports'],
+    ['finance_reports_payroll_cost:read', 'View payroll-cost reports'],
+    ['finance_reports_loan_exposure:read', 'View loan-exposure reports'],
+    ['finance_reports_inventory_valuation:read', 'View inventory-valuation reports'],
+    ['finance_reports_project_profitability:read', 'View project-profitability reports']
+  ]),
 
   permission('options:read', 'Options', 'All lookup options', 'View all lookup option pages'),
   legacy('options:write', 'Options', 'Legacy lookup option write access'),
@@ -607,6 +773,12 @@ export const permissionRegistry = [
   permission('setup_email:test', 'Setup', 'Email & SMTP', 'Test SMTP credentials and send test email', {
     impliedBy: ['setup.company.manage', 'setup:manage', 'settings:manage']
   }),
+  ...groupedPermissions('Setup', 'Financial setup', [
+    ['setup_currency:read', 'View base currency and exchange-rate settings'],
+    ['setup_currency:update', 'Update base currency and exchange-rate settings'],
+    ['setup_document_numbers:read', 'View document numbering settings'],
+    ['setup_document_numbers:update', 'Update document numbering settings']
+  ]),
 
   permission('support.tickets.view', 'Support & Help', 'Support tickets', 'View the Support & Feedback page'),
   permission('support.tickets.create', 'Support & Help', 'Support tickets', 'Submit support and feedback tickets'),
@@ -658,8 +830,13 @@ export const permissionRegistry = [
   permission('settings_users:remove_access', 'Settings', 'Users & invitations', 'Remove ERP access from users', {
     impliedBy: ['settings_roles:manage', 'settings:manage']
   }),
+  permission('settings_users:view_contact', 'Settings', 'Users & invitations', 'View user contact and account details'),
+  permission('settings_permissions:delegate', 'Settings', 'Roles & permissions', 'Delegate only permissions held by the current user'),
 
-  permission('audit:read', 'Audit', 'Audit logs', 'View system audit logs')
+  permission('audit:read', 'Audit', 'Audit logs', 'View system audit logs'),
+  permission('audit:read_sensitive', 'Audit', 'Audit logs', 'View sensitive financial and HR audit details'),
+  permission('audit:export', 'Audit', 'Audit logs', 'Export audit logs'),
+  permission('audit:purge', 'Audit', 'Audit logs', 'Purge audit logs according to retention policy')
 ]
 
 export const permissionMetadataByKey = new Map(permissionRegistry.map(item => [item.key, item]))

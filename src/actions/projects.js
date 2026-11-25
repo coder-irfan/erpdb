@@ -33,7 +33,7 @@ import {
 import { sanitizeRichText } from '@/utils/richText'
 import { hasPermission } from '@/utils/rbac'
 
-const READ_PERMISSIONS = ['projects:read']
+const READ_PERMISSIONS = ['projects:read', 'projects:read_assigned', 'projects:read_managed']
 const FORM_PERMISSIONS = ['projects:read', 'projects:create', 'projects:update']
 const CREATE_PERMISSIONS = ['projects:create']
 const UPDATE_PERMISSIONS = ['projects:update']
@@ -52,6 +52,23 @@ const normalizeLocale = locale => (i18n.locales.includes(locale) ? locale : i18n
 const normalizeId = value => (typeof value === 'string' ? value.trim() : '')
 const iso = value => value?.toISOString() ?? null
 const numberString = (value, precision = 2) => (value == null ? null : value.toFixed(precision))
+
+const getProjectReadScope = session => {
+  if (hasPermission(session, 'projects:read')) return null
+
+  const userId = session?.user?.id
+  const scopes = []
+
+  if (userId && hasPermission(session, 'projects:read_managed')) {
+    scopes.push({ project_manager: { is: { user_id: userId } } })
+  }
+
+  if (userId && hasPermission(session, 'projects:read_assigned')) {
+    scopes.push({ members: { some: { staff: { is: { user_id: userId } } } } })
+  }
+
+  return scopes.length > 0 ? { OR: scopes } : { id: '__forbidden__' }
+}
 
 const statusReason = value => (typeof value === 'string' ? value.replace(/<[^>]*>/g, '').trim() : '')
 
@@ -273,6 +290,38 @@ const normalizeProject = (project, approvedHours = project.actual_hours, optionL
   }
 }
 
+const redactProjectForViewer = (project, session) => {
+  const normalized = { ...project }
+  const canViewBudget = hasPermission(session, 'projects_budget:read')
+  const canViewClientContact = hasPermission(session, 'projects_client_contact:read')
+  const canViewMembers = hasPermission(session, 'projects_members:read') || hasPermission(session, 'projects_team:read')
+  const canViewContractTerms = hasPermission(session, 'projects_contract_terms:read')
+  const canViewContractValue = hasPermission(session, 'projects_contract_value:read')
+
+  if (!canViewBudget) {
+    normalized.budget = null
+    normalized.amount_base = null
+    normalized.currency = null
+    normalized.exchange_rate = null
+    normalized.project_sponsor = null
+  }
+
+  if (!canViewClientContact && normalized.client) {
+    normalized.client = { id: normalized.client.id, company_name: normalized.client.company_name }
+  }
+
+  if (!canViewMembers) normalized.members = []
+
+  if (!canViewContractTerms) {
+    normalized.contract = null
+    normalized.contract_id = null
+  } else if (normalized.contract && !canViewContractValue) {
+    normalized.contract = { ...normalized.contract, total_amount: null, amount_base: null, currency: null }
+  }
+
+  return normalized
+}
+
 const revalidateProjects = () => {
   revalidatePath('/[lang]/projects', 'page')
   revalidatePath('/[lang]/crm/clients', 'page')
@@ -416,9 +465,11 @@ export const getProjects = async (payload = {}) => {
   const managerId = normalizeId(payload.managerId)
   const statusId = normalizeId(payload.statusId)
   const priorityId = normalizeId(payload.priorityId)
+  const readScope = getProjectReadScope(context.session)
 
   const where = {
     AND: [
+      readScope,
       clientId && { client_id: clientId },
       managerId && { project_manager_id: managerId },
       statusId && { status_id: statusId },
@@ -515,7 +566,9 @@ export const getProjects = async (payload = {}) => {
     return {
       success: true,
       data: {
-        projects: projects.map(project => normalizeProject(project, hoursByProject.get(project.id) || 0, optionLabels)),
+        projects: projects.map(project =>
+          redactProjectForViewer(normalizeProject(project, hoursByProject.get(project.id) || 0, optionLabels), context.session)
+        ),
         totalCount,
         page,
         baseCurrency: SYSTEM_BASE_CURRENCY,
@@ -523,8 +576,8 @@ export const getProjects = async (payload = {}) => {
         priorities: priorities.map(option => localizeOption(option, optionLabels.priority)),
         summary: {
           activeCount: active,
-          budget: toFiniteNumber(totals._sum.budget),
-          amountBase: toFiniteNumber(totals._sum.amount_base),
+          budget: hasPermission(context.session, 'projects_budget:read') ? toFiniteNumber(totals._sum.budget) : null,
+          amountBase: hasPermission(context.session, 'projects_budget:read') ? toFiniteNumber(totals._sum.amount_base) : null,
           actualHours:
             toFiniteNumber(activeApprovedHours._sum.hours_worked) +
             toFiniteNumber(activeDirectTaskHours._sum.worked_hours),
@@ -618,10 +671,11 @@ export const getProjectDetail = async (id, payload = {}) => {
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
   const projectId = normalizeId(id)
+  const readScope = getProjectReadScope(context.session)
 
   try {
-    const project = await prisma.project.findUnique({
-      where: { id: projectId },
+    const project = await prisma.project.findFirst({
+      where: { AND: [{ id: projectId }, ...(readScope ? [readScope] : [])] },
       select: {
         ...projectSelect,
         timesheets: {
@@ -684,16 +738,32 @@ export const getProjectDetail = async (id, payload = {}) => {
       project.timesheets.reduce((sum, row) => sum + toFiniteNumber(row.hours_worked), 0) +
       project.task_timesheets.reduce((sum, row) => sum + toFiniteNumber(row.worked_hours), 0)
 
-    const normalized = normalizeProject(project, loggedHours, context.translations.optionLabels)
+    const normalized = redactProjectForViewer(
+      normalizeProject(project, loggedHours, context.translations.optionLabels),
+      context.session
+    )
+
     const canViewMembers = hasPermission(context.session, 'projects_members:read')
     const canViewTasks = hasPermission(context.session, 'projects_tasks:read')
     const canViewContract = hasPermission(context.session, 'projects_contracts:read')
     const canViewTimesheets = hasPermission(context.session, 'projects_timesheets:read')
-    const canViewFinances = hasPermission(context.session, 'projects_finance:read')
 
-    const financeSummary = canViewFinances
-      ? calculateProjectFinanceSummary(project.incomes, project.expenses)
-      : { cashReceived: 0, pendingCollection: 0, cashExpenses: 0, netCashProfit: 0 }
+    const canViewFinances =
+      hasPermission(context.session, 'projects_finance:read') || hasPermission(context.session, 'projects_financials:read')
+
+    const canViewIncome = canViewFinances || hasPermission(context.session, 'projects_income:read')
+    const canViewExpenses = canViewFinances || hasPermission(context.session, 'projects_expenses:read')
+    const canViewReceivables = canViewFinances || hasPermission(context.session, 'projects_receivables:read')
+    const canViewProfitability = canViewFinances || hasPermission(context.session, 'projects_profitability:read')
+
+    const completeFinanceSummary = calculateProjectFinanceSummary(project.incomes, project.expenses)
+
+    const financeSummary = {
+      cashReceived: canViewIncome ? completeFinanceSummary.cashReceived : null,
+      pendingCollection: canViewReceivables ? completeFinanceSummary.pendingCollection : null,
+      cashExpenses: canViewExpenses ? completeFinanceSummary.cashExpenses : null,
+      netCashProfit: canViewProfitability ? completeFinanceSummary.netCashProfit : null
+    }
 
     return {
       success: true,
@@ -713,7 +783,7 @@ export const getProjectDetail = async (id, payload = {}) => {
               staff: withFullName(row.staff)
             }))
           : [],
-        expenses: canViewFinances
+        expenses: canViewExpenses
           ? project.expenses.map(row => ({
               ...row,
               expense_date: iso(row.expense_date),
@@ -722,7 +792,7 @@ export const getProjectDetail = async (id, payload = {}) => {
               spent_by: withFullName(row.spent_by)
             }))
           : [],
-        incomes: canViewFinances
+        incomes: canViewIncome
           ? project.incomes.map(row => ({
               ...row,
               total_amount: numberString(row.total_amount),

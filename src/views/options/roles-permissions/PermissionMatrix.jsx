@@ -1,16 +1,20 @@
+import { useState } from 'react'
+
 import Accordion from '@mui/material/Accordion'
 import AccordionDetails from '@mui/material/AccordionDetails'
 import AccordionSummary from '@mui/material/AccordionSummary'
 import Checkbox from '@mui/material/Checkbox'
 import FormControlLabel from '@mui/material/FormControlLabel'
-import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
+import { useTheme } from '@mui/material/styles'
 
 const MODULE_ICONS = {
   'Support & Help': 'tabler-lifebuoy'
 }
 
 const PermissionMatrix = ({ groups, selectedPermissionIds, onChange, translations, disabled = false }) => {
+  const theme = useTheme()
+  const [expandedModules, setExpandedModules] = useState(() => new Set(groups.slice(0, 1).map(group => group.module)))
   const selectedIds = new Set(selectedPermissionIds)
 
   const getPermissionLabel = permission => {
@@ -51,19 +55,35 @@ const PermissionMatrix = ({ groups, selectedPermissionIds, onChange, translation
 
   return (
     <div data-tour='permission-matrix' className='flex flex-col gap-3'>
-      {groups.map((group, groupIndex) => {
+      {groups.map(group => {
         const selectedCount = group.permissions.filter(permission => selectedIds.has(permission.id)).length
         const allSelected = selectedCount === group.permissions.length && group.permissions.length > 0
+        const expanded = expandedModules.has(group.module)
+        const collapsedIcon = theme.direction === 'rtl' ? 'tabler-chevron-left' : 'tabler-chevron-right'
 
         return (
           <Accordion
             key={group.module}
-            defaultExpanded={groupIndex === 0}
+            expanded={expanded}
+            onChange={(_, nextExpanded) =>
+              setExpandedModules(current => {
+                const next = new Set(current)
+
+                if (nextExpanded) next.add(group.module)
+                else next.delete(group.module)
+
+                return next
+              })
+            }
             disableGutters
             elevation={0}
             className='overflow-hidden rounded-lg border border-divider before:hidden'
           >
-            <AccordionSummary expandIcon={<i className='tabler-chevron-down' />} className='bg-actionHover px-4'>
+            <AccordionSummary
+              expandIcon={<i className={expanded ? 'tabler-chevron-down' : collapsedIcon} />}
+              className='bg-actionHover px-4'
+              sx={{ '& .MuiAccordionSummary-expandIconWrapper.Mui-expanded': { transform: 'none' } }}
+            >
               <div className='flex w-full flex-wrap items-center justify-between gap-3 pe-2'>
                 <div className='flex items-center gap-3'>
                   <span className='flex size-9 items-center justify-center rounded bg-primaryLighter text-primary'>
@@ -123,11 +143,9 @@ const PermissionMatrix = ({ groups, selectedPermissionIds, onChange, translation
                           />
                         }
                         label={
-                          <Tooltip title={permission.key} placement='top' arrow enterDelay={500}>
-                            <Typography component='span' variant='body2' color='text.primary' className='block py-1'>
-                              {getPermissionLabel(permission)}
-                            </Typography>
-                          </Tooltip>
+                          <Typography component='span' variant='body2' color='text.primary' className='block py-1'>
+                            {getPermissionLabel(permission)}
+                          </Typography>
                         }
                       />
                     ))}

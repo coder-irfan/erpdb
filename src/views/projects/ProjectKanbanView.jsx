@@ -28,7 +28,7 @@ const optionChipProps = option => {
   return { color: 'default' }
 }
 
-const ProjectKanbanView = ({ data, locale, dictionary, canUpdate, canChangeStatus, canManageMembers, canDelete, loading, statusUpdating, onView, onEdit, onMembers, onDelete, onCancel, onReopen, onStatusChange }) => {
+const ProjectKanbanView = ({ data, locale, dictionary, canUpdate, canChangeStatus, canManageMembers, canDelete, canViewBudget = false, loading, statusUpdating, onView, onEdit, onMembers, onDelete, onCancel, onReopen, onStatusChange }) => {
   const [draggingId, setDraggingId] = useState(null)
   const [dropStatusId, setDropStatusId] = useState(null)
   const [pendingMove, setPendingMove] = useState(null)
@@ -139,7 +139,7 @@ const ProjectKanbanView = ({ data, locale, dictionary, canUpdate, canChangeStatu
                           </Tooltip>
                           {project.members.length > 0 && <div className='mt-1 flex items-center justify-end gap-1'>{project.members.slice(0, 2).map(member => <Tooltip key={member.id} title={member.staff.full_name}><span><UserAvatar user={member.staff} size={24} /></span></Tooltip>)}{project.members.length > 2 && <Typography variant='caption' color='text.secondary' className='text-xs'>+{project.members.length - 2}</Typography>}</div>}
                         </div>
-                        <DualCurrencyAmount amount={project.budget} amountBase={project.amount_base} currency={project.currency} exchangeRate={project.exchange_rate} locale={locale} className='items-end' />
+                        {canViewBudget && <DualCurrencyAmount amount={project.budget} amountBase={project.amount_base} currency={project.currency} exchangeRate={project.exchange_rate} locale={locale} className='items-end' />}
                       </div>
                     </CardContent>
                   </Card>

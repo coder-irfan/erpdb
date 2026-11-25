@@ -65,6 +65,7 @@ const FinanceExpenseView = ({
   canReverse,
   canPrint,
   canDownloadAttachment,
+  canViewAmounts,
   setup
 }) => {
   const listTabs = dictionary.listTabs || { expenses: 'Expenses', refunds: 'Refunds' }
@@ -325,13 +326,15 @@ const FinanceExpenseView = ({
 
   return (
     <div className='flex flex-col gap-4'>
-      <FinanceExpenseStatsCards
-        summary={data.summary}
-        locale={locale}
-        currency={data.baseCurrency}
-        dictionary={dictionary}
-        mode={recordKind}
-      />
+      {canViewAmounts && (
+        <FinanceExpenseStatsCards
+          summary={data.summary}
+          locale={locale}
+          currency={data.baseCurrency}
+          dictionary={dictionary}
+          mode={recordKind}
+        />
+      )}
       <Card className='border border-divider/70 shadow-sm'>
         <Tabs
           value={recordKind}
@@ -511,7 +514,8 @@ const FinanceExpenseView = ({
           canReject={canReject}
           canPay={canPay}
           canReverse={canReverse}
-          canPrint={canPrint}
+          canPrint={canPrint && canViewAmounts}
+          canViewAmounts={canViewAmounts}
           onPageChange={(_, value) => setPage(value)}
           onRowsPerPageChange={event => {
             setRowsPerPage(Number(event.target.value))

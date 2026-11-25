@@ -17,6 +17,7 @@ import {
   loanPayload,
   loanSelect,
   normalizeLoan,
+  redactLoanForViewer,
   postLoanCancellationLedgerEntries,
   postLoanFundingLedgerEntries,
   prepareLoanData
@@ -44,7 +45,11 @@ export async function GET(request, routeContext) {
 
   if (!loan) return errorResponse(dictionary.messages.notFound, 404, 'LOAN_NOT_FOUND')
 
-  return Response.json({ success: true, data: normalizeLoan(loan) })
+  const normalizedLoan = redactLoanForViewer(normalizeLoan(loan), authorization.session)
+
+  if (!normalizedLoan) return errorResponse(dictionary.messages.forbidden, 403, 'FORBIDDEN')
+
+  return Response.json({ success: true, data: normalizedLoan })
 }
 
 export async function PUT(request, routeContext) {

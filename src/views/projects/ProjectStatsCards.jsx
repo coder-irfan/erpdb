@@ -6,7 +6,7 @@ import Typography from '@mui/material/Typography'
 
 import { useCurrency } from '@/contexts/CurrencyContext'
 
-const ProjectStatsCards = ({ summary, locale, currency, dictionary }) => {
+const ProjectStatsCards = ({ summary, locale, currency, dictionary, canViewBudget = false }) => {
   const { formatCurrency } = useCurrency()
 
   const cards = [
@@ -16,7 +16,7 @@ const ProjectStatsCards = ({ summary, locale, currency, dictionary }) => {
       icon: 'tabler-player-play',
       iconClass: 'bg-primaryLighter text-primary'
     },
-    {
+    canViewBudget && {
       title: dictionary.metrics.budget,
       value: formatCurrency(summary.amountBase, locale, currency),
       icon: 'tabler-wallet',
@@ -36,12 +36,12 @@ const ProjectStatsCards = ({ summary, locale, currency, dictionary }) => {
       icon: 'tabler-alert-triangle',
       iconClass: 'bg-errorLighter text-error'
     }
-  ]
+  ].filter(Boolean)
 
   return (
     <div
       data-tour='stats'
-      className='no-scrollbar flex w-full snap-x items-center gap-4 overflow-x-auto xl:grid xl:grid-cols-4 xl:overflow-visible pb-3 md:pb-0'
+      className={`no-scrollbar flex w-full snap-x items-center gap-4 overflow-x-auto xl:grid xl:overflow-visible pb-3 md:pb-0 ${canViewBudget ? 'xl:grid-cols-4' : 'xl:grid-cols-3'}`}
     >
       {cards.map(card => (
         <Card

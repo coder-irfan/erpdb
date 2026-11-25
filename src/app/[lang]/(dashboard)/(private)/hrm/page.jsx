@@ -51,13 +51,24 @@ const HrmPage = async props => {
     staff: {
       read: hasAnyPermission(session, ['hrm_staff:read']),
       canCreate: hasAnyPermission(session, ['hrm:write', 'hrm_staff:create']),
-      canUpdate: hasAnyPermission(session, ['hrm:write', 'hrm_staff:update']),
+      canUpdate: hasAnyPermission(session, [
+        'hrm:write',
+        'hrm_staff:update',
+        'hrm_staff_personal:update',
+        'hrm_staff_employment:update',
+        'hrm_staff_private_identity:update'
+      ]),
       canChangeStatus: hasAnyPermission(session, ['hrm_staff:change_status']),
       canDelete: hasAnyPermission(session, ['hrm_staff:delete']),
       canManageDocuments: hasAnyPermission(session, ['hrm_staff_documents:manage']),
       canAssignContract: hasAnyPermission(session, ['hrm_contract:create']),
       detailPermissions: {
         salary: hasAnyPermission(session, ['hrm_staff_salary:read']),
+        compensation: hasAnyPermission(session, ['hrm_staff_compensation:read']),
+        privateIdentity: hasAnyPermission(session, ['hrm_staff_private_identity:read']),
+        employmentTerms: hasAnyPermission(session, ['hrm_staff_employment_terms:read']),
+        contractCompensation: hasAnyPermission(session, ['hrm_contract_compensation:read']),
+        contractDocuments: hasAnyPermission(session, ['hrm_contract_document:read']),
         contracts: hasAnyPermission(session, ['hrm_staff_contracts:read']),
         attendance: hasAnyPermission(session, ['hrm_staff_attendance:read']),
         documents: hasAnyPermission(session, ['hrm_staff_documents:read']),

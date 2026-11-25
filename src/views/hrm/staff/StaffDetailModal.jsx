@@ -293,7 +293,9 @@ const StaffDetailModal = ({
                     {dictionary.sections.personal}
                   </Typography>
                   <div className='grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3'>
-                    <DetailItem label={dictionary.fields.fatherName} value={staff.father_name} />
+                    {detailPermissions.privateIdentity && (
+                      <DetailItem label={dictionary.fields.fatherName} value={staff.father_name} />
+                    )}
                     <DetailItem
                       label={dictionary.fields.email}
                       value={<QuickContact email={staff.email}>{staff.email}</QuickContact>}
@@ -302,9 +304,13 @@ const StaffDetailModal = ({
                       label={dictionary.fields.phone}
                       value={<QuickContact phone={staff.phone}>{staff.phone}</QuickContact>}
                     />
-                    <DetailItem label={dictionary.fields.tazkiraNo} value={staff.tazkira_no} />
-                    <DetailItem label={dictionary.fields.address} value={staff.address} />
-                    <DetailItem label={dictionary.fields.educations} value={staff.educations} />
+                    {detailPermissions.privateIdentity && (
+                      <>
+                        <DetailItem label={dictionary.fields.tazkiraNo} value={staff.tazkira_no} />
+                        <DetailItem label={dictionary.fields.address} value={staff.address} />
+                        <DetailItem label={dictionary.fields.educations} value={staff.educations} />
+                      </>
+                    )}
                   </div>
                 </section>
                 <section className='rounded-2xl border border-divider/70 bg-backgroundPaper p-3.5 shadow-sm sm:p-5'>
@@ -346,7 +352,7 @@ const StaffDetailModal = ({
                       />
                     )}
                     <DetailItem label={dictionary.fields.joinDate} value={formatDate(staff.join_date, locale)} />
-                    <DetailItem
+                    {detailPermissions.employmentTerms && <DetailItem
                       label={contractDictionary.fields.annualLeaveDays}
                       value={
                         activeContract
@@ -357,12 +363,12 @@ const StaffDetailModal = ({
                             )
                           : null
                       }
-                    />
+                    />}
                     <DetailItem label={dictionary.fields.systemUser} value={staff.user?.name || staff.user?.email} />
                     <DetailItem label={dictionary.details.createdAt} value={formatDate(staff.created_at, locale)} />
                   </div>
                 </section>
-                <section className='rounded-2xl border border-divider/70 bg-backgroundPaper p-3.5 shadow-sm sm:p-5'>
+                {detailPermissions.privateIdentity && <section className='rounded-2xl border border-divider/70 bg-backgroundPaper p-3.5 shadow-sm sm:p-5'>
                   <Typography variant='subtitle1' className='mb-3 font-semibold sm:mb-4'>
                     {dictionary.sections.guarantor}
                   </Typography>
@@ -374,7 +380,7 @@ const StaffDetailModal = ({
                     />
                     <DetailItem label={dictionary.fields.guarantorLicense} value={staff.guarantor_license} />
                   </div>
-                </section>
+                </section>}
               </div>
             ) : activeTab === 'documents' && detailPermissions.documents ? (
               <div className='flex flex-col gap-3 sm:gap-4'>
@@ -507,7 +513,7 @@ const StaffDetailModal = ({
                           label={contractDictionary.fields.endDate}
                           value={formatDate(contract.end_date, locale)}
                         />
-                        <DetailItem
+                        {detailPermissions.contractCompensation && <DetailItem
                           label={contractDictionary.fields.baseSalary}
                           value={
                             <DualCurrencyAmount
@@ -519,7 +525,7 @@ const StaffDetailModal = ({
                               locale={locale}
                             />
                           }
-                        />
+                        />}
                       </div>
                       {detailPermissions.printContracts && (
                         <div className='flex justify-end'>

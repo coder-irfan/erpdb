@@ -13,6 +13,7 @@ import {
   loanSelect,
   nextLoanNumber,
   normalizeLoan,
+  redactLoanForViewer,
   normalizeLoanStatusOption,
   optionSelect,
   postLoanFundingLedgerEntries,
@@ -23,6 +24,7 @@ import { prisma } from '@/libs/prisma'
 import { withSequentialNumberRetry } from '@/libs/sequentialNumbers'
 import { createFinanceLoanSchema } from '@/schemas/financeLoan'
 import { SYSTEM_BASE_CURRENCY, convertToBaseCurrency, roundMoney, toFiniteNumber } from '@/utils/formatCurrency'
+import { hasPermission } from '@/utils/rbac'
 
 const MAX_PAGE_SIZE = 100
 const localeFrom = value => (['en', 'fa', 'ps'].includes(value) ? value : 'en')
@@ -197,13 +199,20 @@ export async function GET(request) {
       summary[key] = roundMoney(summary[key])
     })
 
+    const canViewAmounts =
+      hasPermission(authorization.session, 'finance:read') || hasPermission(authorization.session, 'finance_loan_amounts:read')
+
+    const visibleSummary = canViewAmounts
+      ? summary
+      : Object.fromEntries(Object.keys(summary).map(key => [key, key === 'activeStaffBorrowers' ? summary[key] : null]))
+
     return Response.json({
       success: true,
       data: {
-        loans: loans.map(normalizeLoan),
+        loans: loans.map(normalizeLoan).map(loan => redactLoanForViewer(loan, authorization.session)).filter(Boolean),
         totalCount,
         page,
-        summary,
+        summary: visibleSummary,
         options: {
           statuses: statuses.map(normalizeLoanStatusOption),
           paymentMethods,

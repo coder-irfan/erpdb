@@ -22,9 +22,16 @@ import {
   roundMoney,
   toFiniteNumber
 } from '@/utils/formatCurrency'
-import { hasAdministrativeRole, hasAnyPermission } from '@/utils/rbac'
+import { hasAdministrativeRole, hasAnyPermission, hasPermission } from '@/utils/rbac'
 
-const READ_PERMISSIONS = ['finance_expense:read']
+const READ_PERMISSIONS = [
+  'finance_expense:read',
+  'finance_expense_amounts:read',
+  'finance_expense_receipts:read',
+  'finance_expense:read_own',
+  'finance_expense:read_team'
+]
+
 const FORM_PERMISSIONS = ['finance_expense:read', 'finance_expense:create', 'finance_expense:update']
 const CREATE_PERMISSIONS = ['finance_expense:create']
 const UPDATE_PERMISSIONS = ['finance_expense:update']
@@ -147,6 +154,26 @@ const normalizeExpense = expense =>
     processed_by: withFullName(expense.processed_by)
   })
 
+const redactExpenseForViewer = (expense, session) => {
+  const normalized = { ...expense }
+  const canViewAmounts = hasPermission(session, 'finance:read') || hasPermission(session, 'finance_expense_amounts:read')
+
+  const canViewReceipts =
+    hasPermission(session, 'finance:read') ||
+    hasPermission(session, 'finance_expense_receipts:read') ||
+    hasPermission(session, 'finance_expense:download_attachment')
+
+  if (!canViewAmounts) {
+    ;['quantity', 'unit_price', 'sub_total', 'exchange_rate', 'total_usd', 'amount_base', 'currency'].forEach(
+      key => (normalized[key] = null)
+    )
+  }
+
+  if (!canViewReceipts) normalized.receipt_url = null
+
+  return normalized
+}
+
 const getContext = async (payload, permissions) => {
   const locale = normalizeLocale(payload?.locale)
   const translations = getFinanceExpenseDictionary(locale)
@@ -165,6 +192,29 @@ const getContext = async (payload, permissions) => {
   }
 
   return { authorized: true, session: authorization.session, translations, locale }
+}
+
+const getExpenseReadScope = session => {
+  const canReadEveryExpense =
+    hasPermission(session, 'finance:read') ||
+    hasPermission(session, 'finance_expense:read') ||
+    hasPermission(session, 'finance_expense_amounts:read') ||
+    hasPermission(session, 'finance_expense_receipts:read')
+
+  if (canReadEveryExpense) return null
+
+  const userId = session?.user?.id
+  const scopes = []
+
+  if (userId && hasPermission(session, 'finance_expense:read_own')) {
+    scopes.push({ spent_by: { is: { user_id: userId } } })
+  }
+
+  if (userId && hasPermission(session, 'finance_expense:read_team')) {
+    scopes.push({ project: { is: { project_manager: { is: { user_id: userId } } } } })
+  }
+
+  return scopes.length > 0 ? { OR: scopes } : { id: '__forbidden__' }
 }
 
 const revalidateExpensePages = () => {
@@ -308,8 +358,11 @@ export const getFinanceExpenses = async (payload = {}) => {
     return { success: false, code: 'INVALID_DATE_RANGE', error: context.translations.validation.dateRangeInvalid }
   }
 
+  const readScope = getExpenseReadScope(context.session)
+
   const where = {
     AND: [
+      readScope,
       typeId && { expense_type_id: typeId },
       projectId && { project_id: projectId },
       staffId && { spent_by_id: staffId },
@@ -393,27 +446,32 @@ export const getFinanceExpenses = async (payload = {}) => {
       })
     ])
 
+    const canViewAmounts = hasPermission(context.session, 'finance:read') || hasPermission(context.session, 'finance_expense_amounts:read')
+
+    const summary =
+      recordKind === 'REFUNDS'
+        ? {
+            refundTotal: canViewAmounts ? Math.abs(roundMoney(refundTotal._sum.amount_base)) : null,
+            refundCount: totalCount,
+            refundMonth: canViewAmounts ? Math.abs(roundMoney(refundMonth._sum.amount_base)) : null,
+            refundAverage:
+              canViewAmounts && totalCount ? Math.abs(roundMoney(refundTotal._sum.amount_base)) / totalCount : null
+          }
+        : {
+            pending: canViewAmounts ? roundMoney(pending._sum.amount_base) : null,
+            approved: canViewAmounts ? roundMoney(approved._sum.amount_base) : null,
+            paid: canViewAmounts ? roundMoney(paid._sum.amount_base) : null,
+            reversed: canViewAmounts ? roundMoney(reversed._sum.amount_base) : null
+          }
+
     return {
       success: true,
       data: {
-        expenses: expenses.map(normalizeExpense),
+        expenses: expenses.map(expense => redactExpenseForViewer(normalizeExpense(expense), context.session)),
         totalCount,
         page,
         baseCurrency: SYSTEM_BASE_CURRENCY,
-        summary:
-          recordKind === 'REFUNDS'
-            ? {
-                refundTotal: Math.abs(roundMoney(refundTotal._sum.amount_base)),
-                refundCount: totalCount,
-                refundMonth: Math.abs(roundMoney(refundMonth._sum.amount_base)),
-                refundAverage: totalCount ? Math.abs(roundMoney(refundTotal._sum.amount_base)) / totalCount : 0
-              }
-            : {
-                pending: roundMoney(pending._sum.amount_base),
-                approved: roundMoney(approved._sum.amount_base),
-                paid: roundMoney(paid._sum.amount_base),
-                reversed: roundMoney(reversed._sum.amount_base)
-              }
+        summary
       }
     }
   } catch {
@@ -506,14 +564,18 @@ export const getFinanceExpenseDetail = async (id, payload = {}) => {
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
   try {
-    const expense = await prisma.financeexpense.findUnique({
-      where: { id: normalizeId(id) },
+    const readScope = getExpenseReadScope(context.session)
+
+    const expense = await prisma.financeexpense.findFirst({
+      where: {
+        AND: [{ id: normalizeId(id) }, ...(readScope ? [readScope] : [])]
+      },
       select: expenseSelect
     })
 
     if (!expense) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
 
-    return { success: true, data: normalizeExpense(expense) }
+    return { success: true, data: redactExpenseForViewer(normalizeExpense(expense), context.session) }
   } catch {
     return { success: false, code: 'EXPENSE_DETAIL_LOAD_FAILED', error: context.translations.messages.detailLoadFailed }
   }

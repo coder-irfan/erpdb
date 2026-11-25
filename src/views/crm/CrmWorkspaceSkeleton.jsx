@@ -56,7 +56,7 @@ const CrmWorkspaceSkeleton = () => {
               <Skeleton width={96} height={28} animation='wave' />
               <Skeleton variant='rounded' width={72} height={28} animation='wave' />
             </CardContent>
-            <div className='hidden overflow-hidden md:block'>
+            <div className='hidden overflow-hidden py-3 md:block'>
               <Table size='small'>
                 <TableHead>
                   <TableRow>
@@ -68,7 +68,7 @@ const CrmWorkspaceSkeleton = () => {
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {Array.from({ length: 5 }, (_, rowIndex) => (
+                  {Array.from({ length: 10 }, (_, rowIndex) => (
                     <TableRow key={rowIndex}>
                       {Array.from({ length: 4 }, (_, columnIndex) => (
                         <TableCell key={columnIndex}>
@@ -85,8 +85,8 @@ const CrmWorkspaceSkeleton = () => {
                 </TableBody>
               </Table>
             </div>
-            <div className='flex flex-col gap-3 p-3 md:hidden'>
-              {Array.from({ length: 5 }, (_, rowIndex) => (
+            <div className='flex flex-col gap-3 px-3 py-4 md:hidden'>
+              {Array.from({ length: 10 }, (_, rowIndex) => (
                 <div key={rowIndex} className='rounded border border-divider p-3'>
                   {Array.from({ length: 4 }, (_, columnIndex) => (
                     <div key={columnIndex} className='flex items-center justify-between py-1.5'>

@@ -21,7 +21,7 @@ import { toFiniteNumber } from '@/utils/formatCurrency'
 import { hasPermission } from '@/utils/rbac'
 import { sanitizeRichText } from '@/utils/richText'
 
-const READ_PERMISSIONS = ['tasks:read', 'tasks:read_assigned']
+const READ_PERMISSIONS = ['tasks:read', 'tasks:read_assigned', 'tasks:read_own', 'tasks:read_project']
 const FORM_PERMISSIONS = ['tasks:read', 'tasks:read_assigned', 'tasks:create', 'tasks:update']
 const CREATE_PERMISSIONS = ['tasks:create']
 const UPDATE_PERMISSIONS = ['tasks:update']
@@ -102,7 +102,16 @@ const visibilityWhere = context => {
   if (context.globalRead) return {}
   if (!context.staffId) return { id: '__NO_VISIBLE_TASK__' }
 
-  return { OR: [{ created_by_id: context.staffId }, { assignees: { some: { staff_id: context.staffId } } }] }
+  const scopes = []
+
+  if (hasPermission(context.session, 'tasks:read_own')) scopes.push({ created_by_id: context.staffId })
+  if (hasPermission(context.session, 'tasks:read_assigned')) scopes.push({ assignees: { some: { staff_id: context.staffId } } })
+
+  if (hasPermission(context.session, 'tasks:read_project')) {
+    scopes.push({ project: { is: { members: { some: { staff_id: context.staffId } } } } })
+  }
+
+  return scopes.length > 0 ? { OR: scopes } : { id: '__NO_VISIBLE_TASK__' }
 }
 
 const optionSelect = { id: true, label: true, value: true, color_code: true, is_default: true, is_active: true }
