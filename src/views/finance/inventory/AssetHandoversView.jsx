@@ -25,6 +25,7 @@ const AssetHandoversView = ({
   onEdit,
   onDelete,
   onApprove,
+  onReturn,
   tabs
 }) => {
   const [searchInput, setSearchInput] = useState('')
@@ -104,6 +105,7 @@ const AssetHandoversView = ({
         onEdit={onEdit}
         onDelete={onDelete}
         onApprove={onApprove}
+        onReturn={onReturn}
       />
     </Card>
   )

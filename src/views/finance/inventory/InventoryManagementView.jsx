@@ -23,6 +23,7 @@ import InventoryTable from './InventoryTable'
 import AssetHandoverDetailDialog from './AssetHandoverDetailDialog'
 import AssetHandoverDialog from './AssetHandoverDialog'
 import AssetHandoverPrintModal from './AssetHandoverPrintModal'
+import AssetHandoverReturnDialog from './AssetHandoverReturnDialog'
 import AssetHandoversView from './AssetHandoversView'
 
 const EMPTY_DATA = {
@@ -66,6 +67,7 @@ const InventoryManagementView = ({
   const [handoverRefreshKey, setHandoverRefreshKey] = useState(0)
   const [viewingHandover, setViewingHandover] = useState(null)
   const [printTarget, setPrintTarget] = useState(null)
+  const [returnTarget, setReturnTarget] = useState(null)
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -165,6 +167,12 @@ const InventoryManagementView = ({
       setEditingHandover(handover)
       setHandoverOpen(true)
     }
+  }
+
+  const returnHandover = async id => {
+    const handover = await getHandover(id)
+
+    if (handover) setReturnTarget(handover)
   }
 
   const mutateHandover = async (id, method, body) => {
@@ -357,6 +365,7 @@ const InventoryManagementView = ({
           onEdit={editHandover}
           onDelete={id => mutateHandover(id, 'DELETE')}
           onApprove={id => mutateHandover(id, 'PATCH', { locale, action: 'approve' })}
+          onReturn={returnHandover}
           tabs={workspaceTabs}
         />
       )}
@@ -441,9 +450,14 @@ const InventoryManagementView = ({
         locale={locale}
         dictionary={dictionary}
         canPrint={canPrint}
+        canManage={canCreateMovement}
         onClose={() => setViewingHandover(null)}
         onPrint={() => {
           setPrintTarget(viewingHandover)
+          setViewingHandover(null)
+        }}
+        onReturn={() => {
+          setReturnTarget(viewingHandover)
           setViewingHandover(null)
         }}
       />
@@ -454,6 +468,19 @@ const InventoryManagementView = ({
         locale={locale}
         dictionary={dictionary}
         onClose={() => setPrintTarget(null)}
+      />
+      <AssetHandoverReturnDialog
+        open={Boolean(returnTarget)}
+        handover={returnTarget}
+        locale={locale}
+        dictionary={dictionary}
+        onClose={() => setReturnTarget(null)}
+        onReturned={async handover => {
+          setReturnTarget(null)
+          setHandoverRefreshKey(value => value + 1)
+          await loadData()
+          setViewingHandover(handover)
+        }}
       />
     </div>
   )

@@ -120,6 +120,16 @@ export const assetHandoverDetailSelect = {
       inventory: { select: { id: true, name: true, sku_code: true } }
     },
     orderBy: { created_at: 'asc' }
+  },
+  returns: {
+    select: {
+      id: true,
+      notes: true,
+      created_at: true,
+      returned_by_user: { select: { id: true, name: true } },
+      items: { select: { id: true, handover_item_id: true, quantity: true, inventory_id: true } }
+    },
+    orderBy: { created_at: 'desc' }
   }
 }
 
@@ -188,6 +198,11 @@ export const normalizeAssetHandover = handover =>
       : null,
     notes: formatLedgerText(handover.notes),
     items: (handover.items || []).map(item => ({
+      ...item,
+      notes: formatLedgerText(item.notes),
+      created_at: iso(item.created_at)
+    })),
+    returns: (handover.returns || []).map(item => ({
       ...item,
       notes: formatLedgerText(item.notes),
       created_at: iso(item.created_at)

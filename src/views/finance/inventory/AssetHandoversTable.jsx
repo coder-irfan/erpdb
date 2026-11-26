@@ -12,6 +12,15 @@ import { formatDisplayDate } from '@/utils/afghanDate'
 
 import tableStyles from '@core/styles/table.module.css'
 
+const statusInfo = status => {
+  if (status === 'REVERSED') return { color: 'secondary', label: dictionary => dictionary.handover.reversed }
+  if (status === 'PARTIALLY_REVERSED')
+    return { color: 'warning', label: dictionary => dictionary.handover.partiallyReversed }
+  if (status === 'APPROVED') return { color: 'success', label: dictionary => dictionary.handover.approved }
+
+  return { color: 'warning', label: dictionary => dictionary.handover.pending }
+}
+
 const AssetHandoversTable = ({
   data,
   loading,
@@ -28,6 +37,7 @@ const AssetHandoversTable = ({
   onEdit,
   onDelete,
   onApprove,
+  onReturn,
   onCreate
 }) => {
   const renderActions = handover => (
@@ -58,6 +68,13 @@ const AssetHandoversTable = ({
             icon: 'tabler-trash',
             color: 'error',
             onClick: () => onDelete(handover.id)
+          },
+        canManage &&
+          ['APPROVED', 'PARTIALLY_REVERSED'].includes(handover.status) && {
+            label: dictionary.handover.returnAssets,
+            icon: 'tabler-package-export',
+            color: 'warning',
+            onClick: () => onReturn(handover.id)
           }
       ]}
       moreActionsLabel={dictionary.table.actions}
@@ -90,8 +107,8 @@ const AssetHandoversTable = ({
           <Chip
             size='small'
             variant='tonal'
-            color={handover.status === 'APPROVED' ? 'success' : 'warning'}
-            label={handover.status === 'APPROVED' ? dictionary.handover.approved : dictionary.handover.pending}
+            color={statusInfo(handover.status).color}
+            label={statusInfo(handover.status).label(dictionary)}
           />
         )}
         renderMobileActions={renderActions}
@@ -163,10 +180,8 @@ const AssetHandoversTable = ({
                       <Chip
                         size='small'
                         variant='tonal'
-                        color={handover.status === 'APPROVED' ? 'success' : 'warning'}
-                        label={
-                          handover.status === 'APPROVED' ? dictionary.handover.approved : dictionary.handover.pending
-                        }
+                        color={statusInfo(handover.status).color}
+                        label={statusInfo(handover.status).label(dictionary)}
                       />
                     </td>
                     <td className='text-end'>{renderActions(handover)}</td>

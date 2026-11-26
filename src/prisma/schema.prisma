@@ -893,6 +893,7 @@ model inventory {
   status            option              @relation("inventory_status_idTooption", fields: [status_id], references: [id], map: "Inventory_status_id_fkey")
   movements         inventorymovement[]
   asset_handover_items assethandoveritem[]
+  asset_handover_return_items assethandoverreturnitem[]
 
   @@index([category_id, status_id], map: "Inventory_category_id_status_id_idx")
   @@index([status_id])
@@ -924,6 +925,7 @@ model inventorymovement {
   project              project?        @relation(fields: [project_id], references: [id], onDelete: SetNull, map: "InventoryMovement_project_id_fkey")
   allocated_expense    financeexpense? @relation("inventorymovement_expense")
   asset_handover_item  assethandoveritem?
+  asset_handover_return_item assethandoverreturnitem?
 
   @@index([inventory_id, occurred_at], map: "InventoryMovement_inventory_id_occurred_at_idx")
   @@index([reference_id], map: "InventoryMovement_reference_id_idx")
@@ -946,6 +948,7 @@ model assethandover {
   staff              hrmstaff            @relation("asset_handover_staff", fields: [staff_id], references: [id], onDelete: Restrict, map: "AssetHandover_staff_id_fkey")
   created_by_user    user?               @relation("asset_handover_created_by", fields: [created_by_user_id], references: [id], onDelete: SetNull, map: "AssetHandover_created_by_user_id_fkey")
   items              assethandoveritem[]
+  returns            assethandoverreturn[]
 
   @@index([staff_id, issued_at], map: "AssetHandover_staff_id_issued_at_idx")
   @@index([created_by_user_id])
@@ -965,8 +968,40 @@ model assethandoveritem {
   handover           assethandover     @relation(fields: [handover_id], references: [id], onDelete: Restrict, map: "AssetHandoverItem_handover_id_fkey")
   inventory          inventory         @relation(fields: [inventory_id], references: [id], onDelete: Restrict, map: "AssetHandoverItem_inventory_id_fkey")
   inventory_movement inventorymovement @relation(fields: [movement_id], references: [id], onDelete: Restrict, map: "AssetHandoverItem_movement_id_fkey")
+  return_items       assethandoverreturnitem[]
 
   @@index([handover_id])
+  @@index([inventory_id])
+}
+
+model assethandoverreturn {
+  id                  String                    @id @default(cuid())
+  handover_id         String
+  notes               String?                   @db.Text
+  returned_by_user_id String?
+  created_at          DateTime                  @default(now())
+  handover            assethandover             @relation(fields: [handover_id], references: [id], onDelete: Restrict, map: "AssetHandoverReturn_handover_id_fkey")
+  returned_by_user    user?                     @relation("asset_handover_return_user", fields: [returned_by_user_id], references: [id], onDelete: SetNull, map: "AssetHandoverReturn_returned_by_user_id_fkey")
+  items               assethandoverreturnitem[]
+
+  @@index([handover_id, created_at])
+  @@index([returned_by_user_id])
+}
+
+model assethandoverreturnitem {
+  id                 String                 @id @default(cuid())
+  handover_return_id String
+  handover_item_id   String
+  inventory_id       String
+  movement_id        String                 @unique(map: "AssetHandoverReturnItem_movement_id_key")
+  quantity           Int
+  handover_return    assethandoverreturn    @relation(fields: [handover_return_id], references: [id], onDelete: Restrict, map: "AssetHandoverReturnItem_return_id_fkey")
+  handover_item      assethandoveritem      @relation(fields: [handover_item_id], references: [id], onDelete: Restrict, map: "AssetHandoverReturnItem_handover_item_id_fkey")
+  inventory          inventory               @relation(fields: [inventory_id], references: [id], onDelete: Restrict, map: "AssetHandoverReturnItem_inventory_id_fkey")
+  inventory_movement inventorymovement       @relation(fields: [movement_id], references: [id], onDelete: Restrict, map: "AssetHandoverReturnItem_movement_id_fkey")
+
+  @@index([handover_return_id])
+  @@index([handover_item_id])
   @@index([inventory_id])
 }
 
@@ -1417,6 +1452,7 @@ model user {
   profile_security             profilesecurity?
   inventory_movements          inventorymovement[]
   asset_handovers_created      assethandover[]        @relation("asset_handover_created_by")
+  asset_handover_returns       assethandoverreturn[]  @relation("asset_handover_return_user")
   loan_repayments              loanrepayment[]
   task_timesheets              tasktimesheet[]
   task_attachments             taskattachment[]
