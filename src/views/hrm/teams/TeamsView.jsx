@@ -23,6 +23,7 @@ import LoadingButtonContent from '@/components/LoadingButtonContent'
 import SearchableSelect from '@/components/ui/SearchableSelect'
 import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 import TableSkeletonRows from '@/components/table/TableSkeletonRows'
+import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
 import { teamSchema } from '@/schemas/hrm/teams'
 
 const emptyValues = { name: '', leader_staff_id: '', member_ids: [], description: '' }
@@ -227,87 +228,148 @@ const TeamsView = ({ locale, dictionary, canManage }) => {
             </div>
           </div>
         </CardContent>
-        <div className='no-scrollbar overflow-x-auto'>
-          <table className={tableStyles.table}>
-            <thead>
-              <tr>
-                <th>{dictionary.table.team}</th>
-                <th>{dictionary.table.lead}</th>
-                <th>{dictionary.table.members}</th>
-                <th>{dictionary.table.status}</th>
-                <th className='text-end'>{dictionary.table.actions}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? (
-                <TableSkeletonRows columns={5} />
-              ) : teams.length === 0 ? (
-                <TableEmptyStateRow
-                  colSpan={5}
-                  icon='tabler-users-group'
-                  title={dictionary.empty.title}
-                  description={dictionary.empty.description}
-                  actionLabel={canManage ? dictionary.actions.add : null}
-                  onAction={canManage ? () => openForm() : null}
-                />
-              ) : (
-                teams.map(team => (
-                  <tr key={team.id}>
-                    <td>
-                      <div className='min-is-[180px]'>
-                        <Typography className='font-medium'>{team.name}</Typography>
-                        {team.description && (
-                          <Typography
-                            variant='caption'
-                            color='text.secondary'
-                            className='block max-is-[260px] truncate'
-                          >
-                            {team.description}
-                          </Typography>
-                        )}
-                      </div>
-                    </td>
-                    <td>
-                      <div className='flex min-is-[180px] items-center gap-2'>
-                        <UserAvatar user={team.leader} size={32} />
-                        <Typography variant='body2'>{team.leader?.full_name || '—'}</Typography>
-                      </div>
-                    </td>
-                    <td>
-                      {team.members.length} {dictionary.fields.members.toLowerCase()}
-                    </td>
-                    <td>
-                      <Chip
-                        size='small'
-                        color={team.is_active ? 'success' : 'default'}
-                        variant='tonal'
-                        label={team.is_active ? dictionary.status.active : dictionary.status.archived}
-                      />
-                    </td>
-                    <td className='text-end'>
-                      {canManage && (
-                        <div className='flex justify-end gap-1'>
-                          <IconButton size='small' onClick={() => openForm(team)} aria-label={dictionary.actions.edit}>
-                            <i className='tabler-edit' />
-                          </IconButton>
-                          <Button
-                            size='small'
-                            color={team.is_active ? 'warning' : 'success'}
-                            variant='tonal'
-                            disabled={busyId === team.id}
-                            onClick={() => changeStatus(team)}
-                          >
-                            {team.is_active ? dictionary.actions.archive : dictionary.actions.restore}
-                          </Button>
-                        </div>
-                      )}
-                    </td>
-                  </tr>
-                ))
+        <ResponsiveDataTable
+          mobileRows={teams}
+          loading={loading}
+          getMobileRowId={team => team.id}
+          renderMobilePrimary={team => (
+            <div className='min-is-0'>
+              <Typography className='truncate font-medium'>{team.name}</Typography>
+              {team.description && (
+                <Typography variant='caption' color='text.secondary' className='block truncate'>
+                  {team.description}
+                </Typography>
               )}
-            </tbody>
-          </table>
-        </div>
+            </div>
+          )}
+          renderMobileStatus={team => (
+            <Chip
+              size='small'
+              color={team.is_active ? 'success' : 'default'}
+              variant='tonal'
+              label={team.is_active ? dictionary.status.active : dictionary.status.archived}
+            />
+          )}
+          renderMobileActions={team =>
+            canManage && (
+              <div className='flex justify-end gap-1'>
+                <IconButton size='small' onClick={() => openForm(team)} aria-label={dictionary.actions.edit}>
+                  <i className='tabler-edit' />
+                </IconButton>
+                <Button
+                  size='small'
+                  color={team.is_active ? 'warning' : 'success'}
+                  variant='tonal'
+                  disabled={busyId === team.id}
+                  onClick={() => changeStatus(team)}
+                >
+                  {team.is_active ? dictionary.actions.archive : dictionary.actions.restore}
+                </Button>
+              </div>
+            )
+          }
+          mobileMetadata={[
+            { id: 'lead', label: dictionary.table.lead, render: team => team.leader?.full_name || '—' },
+            {
+              id: 'members',
+              label: dictionary.table.members,
+              render: team => `${team.members.length} ${dictionary.fields.members.toLowerCase()}`
+            }
+          ]}
+          emptyState={{
+            icon: 'tabler-users-group',
+            title: dictionary.empty.title,
+            description: dictionary.empty.description,
+            actionLabel: canManage ? dictionary.actions.add : undefined,
+            onAction: canManage ? () => openForm() : undefined
+          }}
+        >
+          <div className='no-scrollbar overflow-x-auto'>
+            <table className={tableStyles.table}>
+              <thead>
+                <tr>
+                  <th>{dictionary.table.team}</th>
+                  <th>{dictionary.table.lead}</th>
+                  <th>{dictionary.table.members}</th>
+                  <th>{dictionary.table.status}</th>
+                  <th className='text-end'>{dictionary.table.actions}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {loading ? (
+                  <TableSkeletonRows columns={5} />
+                ) : teams.length === 0 ? (
+                  <TableEmptyStateRow
+                    colSpan={5}
+                    icon='tabler-users-group'
+                    title={dictionary.empty.title}
+                    description={dictionary.empty.description}
+                    actionLabel={canManage ? dictionary.actions.add : null}
+                    onAction={canManage ? () => openForm() : null}
+                  />
+                ) : (
+                  teams.map(team => (
+                    <tr key={team.id}>
+                      <td>
+                        <div className='min-is-[180px]'>
+                          <Typography className='font-medium'>{team.name}</Typography>
+                          {team.description && (
+                            <Typography
+                              variant='caption'
+                              color='text.secondary'
+                              className='block max-is-[260px] truncate'
+                            >
+                              {team.description}
+                            </Typography>
+                          )}
+                        </div>
+                      </td>
+                      <td>
+                        <div className='flex min-is-[180px] items-center gap-2'>
+                          <UserAvatar user={team.leader} size={32} />
+                          <Typography variant='body2'>{team.leader?.full_name || '—'}</Typography>
+                        </div>
+                      </td>
+                      <td>
+                        {team.members.length} {dictionary.fields.members.toLowerCase()}
+                      </td>
+                      <td>
+                        <Chip
+                          size='small'
+                          color={team.is_active ? 'success' : 'default'}
+                          variant='tonal'
+                          label={team.is_active ? dictionary.status.active : dictionary.status.archived}
+                        />
+                      </td>
+                      <td className='text-end'>
+                        {canManage && (
+                          <div className='flex justify-end gap-1'>
+                            <IconButton
+                              size='small'
+                              onClick={() => openForm(team)}
+                              aria-label={dictionary.actions.edit}
+                            >
+                              <i className='tabler-edit' />
+                            </IconButton>
+                            <Button
+                              size='small'
+                              color={team.is_active ? 'warning' : 'success'}
+                              variant='tonal'
+                              disabled={busyId === team.id}
+                              onClick={() => changeStatus(team)}
+                            >
+                              {team.is_active ? dictionary.actions.archive : dictionary.actions.restore}
+                            </Button>
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </ResponsiveDataTable>
       </Card>
       <TeamFormDrawer
         open={formOpen}

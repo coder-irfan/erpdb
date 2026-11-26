@@ -186,33 +186,35 @@ const InventoryManagementView = ({
     await loadData()
   }
 
+  const workspaceTabs = (
+    <Tabs
+      value={workspaceTab}
+      onChange={(_, value) => setWorkspaceTab(value)}
+      variant='scrollable'
+      className='border-be border-divider px-2 sm:px-4'
+    >
+      <Tab
+        value='items'
+        icon={<i className='tabler-package text-lg' />}
+        iconPosition='start'
+        label={dictionary.tabs.inventoryItems}
+      />
+      <Tab
+        value='handovers'
+        icon={<i className='tabler-file-certificate text-lg' />}
+        iconPosition='start'
+        label={dictionary.actions.assetHandovers}
+      />
+    </Tabs>
+  )
+
   return (
     <div className='flex flex-col gap-4'>
-      <Card className='border border-divider/70 shadow-sm'>
-        <Tabs
-          value={workspaceTab}
-          onChange={(_, value) => setWorkspaceTab(value)}
-          variant='scrollable'
-          className='border-be border-divider px-2 sm:px-4'
-        >
-          <Tab
-            value='items'
-            icon={<i className='tabler-package text-lg' />}
-            iconPosition='start'
-            label={dictionary.tabs.inventoryItems}
-          />
-          <Tab
-            value='handovers'
-            icon={<i className='tabler-file-certificate text-lg' />}
-            iconPosition='start'
-            label={dictionary.actions.assetHandovers}
-          />
-        </Tabs>
-      </Card>
       {workspaceTab === 'items' && (
         <>
           <InventoryStatsCards summary={data.summary} locale={locale} dictionary={dictionary} />
           <Card className='border border-divider/70 shadow-sm'>
+            {workspaceTabs}
             <CardContent className='flex flex-wrap items-center justify-between gap-4'>
               <CustomTextField
                 label={dictionary.filters.search}
@@ -355,6 +357,7 @@ const InventoryManagementView = ({
           onEdit={editHandover}
           onDelete={id => mutateHandover(id, 'DELETE')}
           onApprove={id => mutateHandover(id, 'PATCH', { locale, action: 'approve' })}
+          tabs={workspaceTabs}
         />
       )}
       <InventoryFormDrawer

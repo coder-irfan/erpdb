@@ -99,7 +99,7 @@ const AssetHandoverDialog = ({ open, handover, locale, dictionary, onClose, onCr
       if (!response.ok || !result.success) return setError(result.error || dictionary.handover.messages.operationFailed)
       toast.success(result.message)
 
-return onCreated(result.data)
+      return onCreated(result.data)
     }
 
     if (!lines.length || lines.some(line => !line.inventory_id))
@@ -259,7 +259,7 @@ return onCreated(result.data)
                           onChange={value => updateLine(line.key, 'inventory_id', value)}
                         />
                       </div>
-                      <div className='col-span-6 md:col-span-2'>
+                      <div className='col-span-6 md:col-span-3'>
                         <CustomTextField
                           disabled={saving || Boolean(handover)}
                           error={Boolean(quantityError)}
@@ -278,7 +278,7 @@ return onCreated(result.data)
                           }}
                         />
                       </div>
-                      <div className='col-span-12 md:col-span-4'>
+                      <div className='col-span-12 md:col-span-3'>
                         <CustomTextField
                           select
                           disabled={saving || Boolean(handover)}

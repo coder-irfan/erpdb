@@ -24,7 +24,8 @@ const AssetHandoversView = ({
   onPrint,
   onEdit,
   onDelete,
-  onApprove
+  onApprove,
+  tabs
 }) => {
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
@@ -67,6 +68,7 @@ const AssetHandoversView = ({
 
   return (
     <Card className='border border-divider/70 shadow-sm'>
+      {tabs}
       <CardContent className='flex flex-wrap items-center justify-between gap-4'>
         <CustomTextField
           label={dictionary.handover.search}
