@@ -153,8 +153,8 @@ return { success: false, code: 'SAVE_FAILED', error: context.dictionary.messages
   }
 }
 
-export const createTeam = payload => saveTeam(null, payload)
-export const updateTeam = (id, payload) => saveTeam(id, payload)
+export const createTeam = async payload => saveTeam(null, payload)
+export const updateTeam = async (id, payload) => saveTeam(id, payload)
 
 export const setTeamStatus = async (id, isActive, payload = {}) => {
   const context = await contextFor(payload, MANAGE_PERMISSIONS)
