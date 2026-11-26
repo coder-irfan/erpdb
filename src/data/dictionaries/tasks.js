@@ -193,6 +193,7 @@ const translations = {
       commentInvalid: 'Comments are required and must not exceed 5,000 characters.',
       activeProjectRequired: 'Choose an active project. Completed and cancelled projects cannot receive tasks.',
       projectScopeRequired: 'You must be a project member or manager to create or move a task in this project.',
+      teamAssignmentRequired: 'Team leads can assign work only to members of their attached team.',
       activeProjectMemberRequired: 'Assignees must be active staff with an active contract and project membership.',
       historyReassignmentConfirmation: 'Confirm that recorded time should move to the new project.',
       historyReassignmentForbidden: 'You cannot move a task that has recorded time.',

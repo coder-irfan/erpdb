@@ -50,6 +50,7 @@ const MAX_STATUS_REASON_LENGTH = 1000
 
 const normalizeLocale = locale => (i18n.locales.includes(locale) ? locale : i18n.defaultLocale)
 const normalizeId = value => (typeof value === 'string' ? value.trim() : '')
+const uniqueIds = values => [...new Set((Array.isArray(values) ? values : []).map(normalizeId).filter(Boolean))]
 const iso = value => value?.toISOString() ?? null
 const numberString = (value, precision = 2) => (value == null ? null : value.toFixed(precision))
 
@@ -64,7 +65,7 @@ const getProjectReadScope = session => {
   }
 
   if (userId && hasPermission(session, 'projects:read_assigned')) {
-    scopes.push({ members: { some: { staff: { is: { user_id: userId } } } } })
+    scopes.push({ OR: [{ members: { some: { staff: { is: { user_id: userId } } } } }, { teams: { some: { team: { is: { leader: { is: { user_id: userId } } } } } } }] })
   }
 
   return scopes.length > 0 ? { OR: scopes } : { id: '__forbidden__' }
@@ -198,6 +199,10 @@ const projectSelect = {
     select: { id: true, role: true, assigned_at: true, staff: { select: staffSelect } },
     orderBy: { assigned_at: 'asc' }
   },
+  teams: {
+    select: { id: true, team_id: true, assigned_at: true, team: { select: { id: true, name: true, leader_staff_id: true, leader: { select: staffSelect } } } },
+    orderBy: { assigned_at: 'asc' }
+  },
   _count: {
     select: {
       members: true,
@@ -272,6 +277,7 @@ const normalizeProject = (project, approvedHours = project.actual_hours, optionL
         assigned_at: iso(member.assigned_at),
         staff: withFullName(member.staff)
       })) || [],
+    teams: project.teams?.map(item => ({ ...item, assigned_at: iso(item.assigned_at), team: { ...item.team, leader: withFullName(item.team.leader) } })) || [],
     contract: project.contract
       ? {
           ...project.contract,
@@ -310,7 +316,10 @@ const redactProjectForViewer = (project, session) => {
     normalized.client = { id: normalized.client.id, company_name: normalized.client.company_name }
   }
 
-  if (!canViewMembers) normalized.members = []
+  if (!canViewMembers) {
+    normalized.members = []
+    normalized.teams = []
+  }
 
   if (!canViewContractTerms) {
     normalized.contract = null
@@ -333,6 +342,7 @@ const validationPayload = payload => ({
   client_id: payload?.client_id,
   contract_id: payload?.contract_id || '',
   project_manager_id: payload?.project_manager_id || '',
+  team_ids: uniqueIds(payload?.team_ids),
   country_id: payload?.country_id || '',
   status_id: payload?.status_id,
   priority_id: payload?.priority_id,
@@ -349,7 +359,10 @@ const validationPayload = payload => ({
 })
 
 const prepareProjectData = async (values, translations, current = null) => {
-  const [client, contract, manager, country, status, priority, setup] = await Promise.all([
+  const teamIds = uniqueIds(values.team_ids)
+  const currentTeamIds = current?.teams?.map(team => team.team_id) || []
+
+  const [client, contract, manager, country, status, priority, setup, teams] = await Promise.all([
     prisma.crmclient.findUnique({ where: { id: values.client_id }, select: { id: true, status: true } }),
     values.contract_id
       ? prisma.contract.findUnique({
@@ -394,10 +407,16 @@ const prepareProjectData = async (values, translations, current = null) => {
       },
       select: { id: true }
     }),
-    getCompanySetupRecord()
+    getCompanySetupRecord(),
+    teamIds.length
+      ? prisma.hrmteam.findMany({
+          where: { id: { in: teamIds }, OR: [{ is_active: true }, { id: { in: currentTeamIds } }] },
+          select: { id: true, leader_staff_id: true, members: { select: { staff_id: true } } }
+        })
+      : Promise.resolve([])
   ])
 
-  if (!client || !status || !priority || (values.project_manager_id && !manager) || (values.country_id && !country)) {
+  if (!client || !status || !priority || teams.length !== teamIds.length || (values.project_manager_id && !manager) || (values.country_id && !country)) {
     return { success: false, error: translations.validation.invalidRelation }
   }
 
@@ -429,6 +448,8 @@ const prepareProjectData = async (values, translations, current = null) => {
 
   return {
     success: true,
+    teamIds,
+    teams,
     data: {
       title: values.title,
       description: sanitizeRichText(values.description) || null,
@@ -451,6 +472,18 @@ const prepareProjectData = async (values, translations, current = null) => {
       actual_end_date: current?.actual_end_date || null
     }
   }
+}
+
+const syncProjectTeams = async (transaction, projectId, prepared) => {
+  const teamIds = prepared.teamIds || []
+
+  await transaction.projectteam.deleteMany({ where: { project_id: projectId, ...(teamIds.length ? { team_id: { notIn: teamIds } } : {}) } })
+  if (teamIds.length) await transaction.projectteam.createMany({ data: teamIds.map(team_id => ({ project_id: projectId, team_id })), skipDuplicates: true })
+
+  const memberIds = uniqueIds(prepared.teams.flatMap(team => [team.leader_staff_id, ...team.members.map(member => member.staff_id)]))
+
+  if (memberIds.length)
+    await transaction.projectmember.createMany({ data: memberIds.map(staff_id => ({ project_id: projectId, staff_id })), skipDuplicates: true })
 }
 
 export const getProjects = async (payload = {}) => {
@@ -597,7 +630,7 @@ export const getProjectFormOptions = async (payload = {}) => {
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
   try {
-    const [clients, staff, contracts, options, setup] = await Promise.all([
+    const [clients, staff, contracts, options, setup, teams] = await Promise.all([
       prisma.crmclient.findMany({
         where: { status: 'ACTIVE' },
         select: { id: true, company_name: true, primary_contact_name: true },
@@ -634,7 +667,12 @@ export const getProjectFormOptions = async (payload = {}) => {
         select: { ...optionSelect, category: true },
         orderBy: [{ category: 'asc' }, { sort_order: 'asc' }, { label: 'asc' }]
       }),
-      getCompanySetupRecord()
+      getCompanySetupRecord(),
+      prisma.hrmteam.findMany({
+        where: { is_active: true },
+        select: { id: true, name: true, leader: { select: staffSelect }, _count: { select: { members: true } } },
+        orderBy: { name: 'asc' }
+      })
     ])
 
     const optionLabels = context.translations.optionLabels
@@ -657,6 +695,7 @@ export const getProjectFormOptions = async (payload = {}) => {
           .filter(option => option.category === 'PROJECT_PRIORITY')
           .map(option => localizeOption(option, optionLabels.priority)),
         countries: options.filter(option => option.category === 'COUNTRY'),
+        teams: teams.map(team => ({ ...team, leader: withFullName(team.leader) })),
         baseCurrency: SYSTEM_BASE_CURRENCY,
         exchangeRate: setup.usd_afn_exchange_rate || '65.0000'
       }
@@ -850,12 +889,14 @@ export const createProject = async (payload = {}) => {
 
           const project = await transaction.project.create({ data: { ...prepared.data, project_code: projectCode } })
 
+          await syncProjectTeams(transaction, project.id, prepared)
+
           await transaction.auditlog.create({
             data: {
               user_id: context.session.user.id,
               action: 'PROJECT_CREATED',
               module: 'PROJECTS',
-              details: { projectId: project.id, projectCode, contractId: project.contract_id }
+              details: { projectId: project.id, projectCode, contractId: project.contract_id, teamIds: prepared.teamIds }
             }
           })
 
@@ -912,7 +953,8 @@ export const updateProject = async (id, payload = {}) => {
         exchange_rate: true,
         amount_base: true,
         start_date: true,
-        end_date: true
+        end_date: true,
+        teams: { select: { team_id: true } }
       }
     })
 
@@ -935,9 +977,10 @@ export const updateProject = async (id, payload = {}) => {
       !prepared.data.amount_base.equals(current.amount_base)
     )
       return { success: false, code: 'PROJECT_FINANCIALS_LOCKED', error: context.translations.messages.locked }
-    await prisma.$transaction([
-      prisma.project.update({ where: { id: projectId }, data: prepared.data }),
-      prisma.auditlog.create({
+    await prisma.$transaction(async transaction => {
+      await transaction.project.update({ where: { id: projectId }, data: prepared.data })
+      await syncProjectTeams(transaction, projectId, prepared)
+      await transaction.auditlog.create({
         data: {
           user_id: context.session.user.id,
           action: 'PROJECT_UPDATED',
@@ -973,11 +1016,12 @@ export const updateProject = async (id, payload = {}) => {
               estimated_hours: prepared.data.estimated_hours?.toString() || null,
               start_date: prepared.data.start_date.toISOString(),
               end_date: prepared.data.end_date.toISOString()
-            }
+            },
+            teamIds: prepared.teamIds
           }
         }
       })
-    ])
+    })
     revalidateProjects()
 
     return { success: true, message: context.translations.messages.updated }

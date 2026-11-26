@@ -1,6 +1,5 @@
 import {
   array,
-  boolean,
   check,
   email,
   forward,
@@ -43,6 +42,7 @@ export const createContractSchema = customMessages => {
       vendor_contact_email: optional(union([literal(''), pipe(string(), trim(), email(messages.emailInvalid))]), ''),
       vendor_phone: optional(pipe(string(), trim(), maxLength(191, messages.titleTooLong)), ''),
       vendor_address: optional(pipe(string(), trim(), maxLength(1000)), ''),
+      previous_contract_id: optional(pipe(string(), trim()), ''),
       lead_id: optional(pipe(string(), trim()), ''),
       title: pipe(string(messages.required), trim(), nonEmpty(messages.required), maxLength(191, messages.titleTooLong)),
       contract_type_id: pipe(string(messages.required), trim(), nonEmpty(messages.required)),
@@ -71,8 +71,7 @@ export const createContractSchema = customMessages => {
       country_id: optional(pipe(string(), trim()), ''),
       level_id: optional(pipe(string(), trim()), ''),
       account_manager_id: optional(pipe(string(), trim()), ''),
-      termination_reason: optional(pipe(string(), trim(), maxLength(1000)), ''),
-      auto_renew: optional(boolean(), false)
+      termination_reason: optional(pipe(string(), trim(), maxLength(1000)), '')
     }),
     forward(
       check(values => values.target_category !== 'OTHERS' || Boolean(values.vendor_name), messages.required),

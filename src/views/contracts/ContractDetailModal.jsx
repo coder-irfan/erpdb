@@ -280,10 +280,6 @@ const ContractDetailModal = ({
                           label={technical.languages || 'Languages'}
                           value={websiteMetadata.languages.join(', ')}
                         />
-                        <DetailItem
-                          label={technical.extendFee || 'Extension fee'}
-                          value={websiteMetadata.extendFee ? `${websiteMetadata.extendFee} ${contract.currency}` : null}
-                        />
                       </div>
                     </CardContent>
                   </Card>
@@ -333,6 +329,32 @@ const ContractDetailModal = ({
                     </CardContent>
                   </Card>
                 )}
+                {hostingMetadata && (contract.previous_contract || contract.renewed_contract) && (
+                  <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
+                    <CardContent className='p-3.5 sm:p-5'>
+                      <div className='mb-4 flex items-center gap-3'>
+                        <span className='flex size-10 items-center justify-center rounded bg-infoLighter text-info'>
+                          <i className='tabler-git-branch text-xl' />
+                        </span>
+                        <Typography variant='h6'>{dictionary.detail.renewalHistory || 'Renewal history'}</Typography>
+                      </div>
+                      <div className='grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3'>
+                        {contract.previous_contract && (
+                          <DetailItem
+                            label={dictionary.detail.previousTerm || 'Previous term'}
+                            value={`${contract.previous_contract.contract_number} · ${formatDisplayDate(contract.previous_contract.start_date, locale)} – ${formatDisplayDate(contract.previous_contract.end_date, locale)}`}
+                          />
+                        )}
+                        {contract.renewed_contract && (
+                          <DetailItem
+                            label={dictionary.detail.renewedTerm || 'Renewed term'}
+                            value={`${contract.renewed_contract.contract_number} · ${formatDisplayDate(contract.renewed_contract.start_date, locale)} – ${formatDisplayDate(contract.renewed_contract.end_date, locale)}`}
+                          />
+                        )}
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
                 {graphicDesignMetadata && (
                   <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
                     <CardContent className='p-3.5 sm:p-5'>
@@ -355,14 +377,6 @@ const ContractDetailModal = ({
                         <DetailItem
                           label={technical.designTools || 'Design tools'}
                           value={graphicDesignMetadata.designTools.join(', ')}
-                        />
-                        <DetailItem
-                          label={technical.extendFee || 'Extension fee'}
-                          value={
-                            graphicDesignMetadata.extendFee
-                              ? `${graphicDesignMetadata.extendFee} ${contract.currency}`
-                              : null
-                          }
                         />
                         {graphicDesignMetadata.note && <DetailItem label='Notes' value={graphicDesignMetadata.note} />}
                       </div>
@@ -390,12 +404,6 @@ const ContractDetailModal = ({
                         />
                         <DetailItem label={technical.host || 'Hosting'} value={databaseMetadata.host} />
                         <DetailItem label={technical.domain || 'Domain'} value={databaseMetadata.domain} />
-                        <DetailItem
-                          label={technical.extendFee || 'Extension fee'}
-                          value={
-                            databaseMetadata.extendFee ? `${databaseMetadata.extendFee} ${contract.currency}` : null
-                          }
-                        />
                       </div>
                     </CardContent>
                   </Card>
@@ -441,10 +449,6 @@ const ContractDetailModal = ({
                       />
                       <DetailItem label={dictionary.fields.country} value={contract.country?.label} />
                       {!isOther && <DetailItem label={dictionary.fields.level} value={contract.level?.label} />}
-                      <DetailItem
-                        label={dictionary.fields.autoRenew}
-                        value={contract.auto_renew ? dictionary.common.yes : dictionary.common.no}
-                      />
                       <DetailItem
                         label={isOther ? dictionary.fields.internalOwnerContact : dictionary.detail.managerContact}
                         value={

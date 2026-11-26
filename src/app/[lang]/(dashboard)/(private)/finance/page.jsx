@@ -94,6 +94,7 @@ const FinancePage = async props => {
       canUpdate: hasAnyPermission(session, ['finance_inventory:update']),
       canCreateMovement: hasAnyPermission(session, ['finance_inventory_movements:create']),
       canViewMovements: hasAnyPermission(session, ['finance_inventory_movements:read']),
+      canPrint: hasAnyPermission(session, ['finance_inventory_handovers:print']),
       canAllocateExpense: hasAllPermissions(session, ['finance_expense:create', 'finance_expense:pay']),
       canDelete: hasAnyPermission(session, ['finance_inventory:delete'])
     },

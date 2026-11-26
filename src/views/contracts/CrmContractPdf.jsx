@@ -260,12 +260,6 @@ export default function CrmContractPdf({
         technicalDictionary.hostDomain || 'Hosting / Domain',
         [technicalMetadata.host, technicalMetadata.domain].filter(Boolean).join(' / ') || EMPTY_VALUE
       ],
-      [
-        technicalDictionary.extendFee || 'Extension Fee',
-        technicalMetadata.extendFee
-          ? formatContractCurrency(technicalMetadata.extendFee, normalizeCurrency(contract.currency))
-          : EMPTY_VALUE
-      ]
     )
   }
 
@@ -291,12 +285,6 @@ export default function CrmContractPdf({
           technicalDictionary.hostDomain || 'Hosting / Domain',
           [technicalMetadata.host, technicalMetadata.domain].filter(Boolean).join(' / ') || EMPTY_VALUE
         ],
-        [
-          technicalDictionary.extendFee || 'Extension Fee',
-          technicalMetadata.extendFee
-            ? formatContractCurrency(technicalMetadata.extendFee, normalizeCurrency(contract.currency))
-            : EMPTY_VALUE
-        ]
       ]
     : []
 

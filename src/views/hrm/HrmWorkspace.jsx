@@ -14,12 +14,20 @@ import StaffContractsView from './contracts/StaffContractsView'
 import StaffLeavesView from './leaves/StaffLeavesView'
 import TimesheetsView from './timesheets/TimesheetsView'
 import HrmReportsView from './reports/HrmReportsView'
+import TeamsView from './teams/TeamsView'
 
 const TAB_CONFIG = [
   {
     key: 'staff',
     label: 'staffList',
     icon: 'tabler-users',
+    color: 'var(--mui-palette-primary-main)',
+    contrastColor: 'var(--mui-palette-primary-contrastText)'
+  },
+  {
+    key: 'teams',
+    label: 'teams',
+    icon: 'tabler-users-group',
     color: 'var(--mui-palette-primary-main)',
     contrastColor: 'var(--mui-palette-primary-contrastText)'
   },
@@ -121,7 +129,7 @@ const HrmWorkspace = ({ locale, labels, dictionaries, setup, initialData, permis
               className='h-10 w-auto shrink-0 justify-start whitespace-nowrap rounded-md border px-3 font-semibold normal-case transition-[filter,background-color] hover:brightness-95'
               style={tabStyle}
             >
-              {labels[item.label]}
+              {labels[item.label] || dictionaries.teams?.title || item.label}
             </Button>
           )
         })}
@@ -144,6 +152,7 @@ const HrmWorkspace = ({ locale, labels, dictionaries, setup, initialData, permis
           baseCurrency={setup.currency_code}
         />
       )}
+      {activeTab === 'teams' && <TeamsView locale={locale} dictionary={dictionaries.teams} {...permissions.teams} />}
       {activeTab === 'contracts' && (
         <StaffContractsView
           {...initialData.contracts}

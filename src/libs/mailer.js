@@ -127,7 +127,7 @@ export const sendUserInvitationEmail = async (toEmail, invitationToken, requeste
 
 export const sendContractExpirationEmail = async ({
   toEmail,
-  clientName,
+  recipientName,
   contractNumber,
   contractTitle,
   endDate,
@@ -159,7 +159,7 @@ export const sendContractExpirationEmail = async ({
     reference: contractNumber,
     title: contractTitle,
     content: `
-      <p style="margin:0 0 16px;line-height:24px;">${escapeEmailHtml(replaceEmailTokens(copy.greeting, { name: clientName || toEmail }))}</p>
+      <p style="margin:0 0 16px;line-height:24px;">${escapeEmailHtml(replaceEmailTokens(copy.greeting, { name: recipientName || toEmail }))}</p>
       <p style="margin:0 0 12px;color:#334155;line-height:24px;">${escapeEmailHtml(copy.intro)}</p>
       <p style="margin:0 0 22px;color:#334155;line-height:24px;"><strong>${escapeEmailHtml(replaceEmailTokens(copy.remaining, { remainingDays }))}</strong></p>
       ${getEmailDetailTable({
@@ -177,7 +177,7 @@ export const sendContractExpirationEmail = async ({
     {
       to: toEmail,
       subject,
-      text: `${replaceEmailTokens(copy.greeting, { name: clientName || toEmail })}\n\n${copy.intro}\n\n${replaceEmailTokens(copy.remaining, { remainingDays })}\n${copy.reference}: ${contractNumber}\n${copy.expirationDate}: ${formattedEndDate}\n\n${copy.noticeTitle}: ${replaceEmailTokens(copy.notice, { companyName: companyName || fromName })}`,
+      text: `${replaceEmailTokens(copy.greeting, { name: recipientName || toEmail })}\n\n${copy.intro}\n\n${replaceEmailTokens(copy.remaining, { remainingDays })}\n${copy.reference}: ${contractNumber}\n${copy.expirationDate}: ${formattedEndDate}\n\n${copy.noticeTitle}: ${replaceEmailTokens(copy.notice, { companyName: companyName || fromName })}`,
       html
     },
     companyName

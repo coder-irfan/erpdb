@@ -6,6 +6,8 @@ import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import MenuItem from '@mui/material/MenuItem'
+import Tab from '@mui/material/Tab'
+import Tabs from '@mui/material/Tabs'
 import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
@@ -18,6 +20,10 @@ import InventoryFormDrawer from './InventoryFormDrawer'
 import InventoryDetailDialog from './InventoryDetailDialog'
 import InventoryStatsCards from './InventoryStatsCards'
 import InventoryTable from './InventoryTable'
+import AssetHandoverDetailDialog from './AssetHandoverDetailDialog'
+import AssetHandoverDialog from './AssetHandoverDialog'
+import AssetHandoverPrintModal from './AssetHandoverPrintModal'
+import AssetHandoversView from './AssetHandoversView'
 
 const EMPTY_DATA = {
   items: [],
@@ -34,8 +40,11 @@ const InventoryManagementView = ({
   canCreateMovement,
   canViewMovements,
   canAllocateExpense,
-  canDelete
+  canDelete,
+  canPrint,
+  setup
 }) => {
+  const [workspaceTab, setWorkspaceTab] = useState('items')
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const [categoryId, setCategoryId] = useState('')
@@ -52,6 +61,10 @@ const InventoryManagementView = ({
   const [stockCountTarget, setStockCountTarget] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [deleting, setDeleting] = useState(false)
+  const [handoverOpen, setHandoverOpen] = useState(false)
+  const [handoverRefreshKey, setHandoverRefreshKey] = useState(0)
+  const [viewingHandover, setViewingHandover] = useState(null)
+  const [printTarget, setPrintTarget] = useState(null)
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -113,126 +126,205 @@ const InventoryManagementView = ({
     setFormOpen(true)
   }
 
+  const getHandover = async id => {
+    try {
+      const response = await fetch(`/api/finance/inventory/handovers/${id}?locale=${locale}`, { cache: 'no-store' })
+      const result = await response.json()
+
+      if (!response.ok || !result.success) {
+        toast.error(result.error || dictionary.handover.messages.notFound)
+
+        return null
+      }
+
+      return result.data
+    } catch {
+      toast.error(dictionary.handover.messages.loadFailed)
+
+      return null
+    }
+  }
+
+  const viewHandover = async id => {
+    const handover = await getHandover(id)
+
+    if (handover) setViewingHandover(handover)
+  }
+
+  const printHandover = async id => {
+    const handover = await getHandover(id)
+
+    if (handover) setPrintTarget(handover)
+  }
+
   return (
     <div className='flex flex-col gap-4'>
-      <InventoryStatsCards summary={data.summary} locale={locale} dictionary={dictionary} />
       <Card className='border border-divider/70 shadow-sm'>
-        <CardContent className='flex flex-wrap items-center justify-between gap-4'>
-          <CustomTextField
-            label={dictionary.filters.search}
-            placeholder={dictionary.filters.searchPlaceholder}
-            value={searchInput}
-            onChange={event => setSearchInput(event.target.value)}
-            className='is-full sm:is-[360px]'
-            slotProps={{ input: { startAdornment: <i className='tabler-search' /> } }}
+        <Tabs
+          value={workspaceTab}
+          onChange={(_, value) => setWorkspaceTab(value)}
+          variant='scrollable'
+          className='border-be border-divider px-2 sm:px-4'
+        >
+          <Tab
+            value='items'
+            icon={<i className='tabler-package text-lg' />}
+            iconPosition='start'
+            label={dictionary.tabs.inventoryItems}
           />
-          <div className='grid is-full grid-cols-2 gap-2 sm:flex sm:is-auto sm:flex-wrap sm:gap-3 sm:justify-end'>
-            <TableFiltersPopover activeCount={activeFilters} locale={locale}>
+          <Tab
+            value='handovers'
+            icon={<i className='tabler-file-certificate text-lg' />}
+            iconPosition='start'
+            label={dictionary.actions.assetHandovers}
+          />
+        </Tabs>
+      </Card>
+      {workspaceTab === 'items' && (
+        <>
+          <InventoryStatsCards summary={data.summary} locale={locale} dictionary={dictionary} />
+          <Card className='border border-divider/70 shadow-sm'>
+            <CardContent className='flex flex-wrap items-center justify-between gap-4'>
               <CustomTextField
-                select
-                label={dictionary.filters.category}
-                value={categoryId}
-                onChange={event => {
-                  setCategoryId(event.target.value)
-                  setPage(0)
-                }}
-              >
-                <MenuItem value=''>{dictionary.filters.allCategories}</MenuItem>
-                {data.options.categories.map(option => (
-                  <MenuItem key={option.id} value={option.id}>
-                    {option.label}
-                  </MenuItem>
-                ))}
-              </CustomTextField>
-              <CustomTextField
-                select
-                label={dictionary.filters.status}
-                value={statusId}
-                onChange={event => {
-                  setStatusId(event.target.value)
-                  setPage(0)
-                }}
-              >
-                <MenuItem value=''>{dictionary.filters.allStatuses}</MenuItem>
-                {data.options.statuses.map(option => (
-                  <MenuItem key={option.id} value={option.id}>
-                    {dictionary.stockStatus[option.value] || option.label}
-                  </MenuItem>
-                ))}
-              </CustomTextField>
-              <CustomTextField
-                select
-                label={dictionary.filters.stock}
-                value={stockState}
-                onChange={event => {
-                  setStockState(event.target.value)
-                  setPage(0)
-                }}
-              >
-                <MenuItem value=''>{dictionary.filters.allStock}</MenuItem>
-                {Object.entries(dictionary.stockStatus).map(([value, label]) => (
-                  <MenuItem key={value} value={value}>
-                    {label}
-                  </MenuItem>
-                ))}
-              </CustomTextField>
-              {activeFilters > 0 && (
-                <Button
-                  variant='tonal'
-                  color='secondary'
-                  onClick={() => {
-                    setSearchInput('')
-                    setSearch('')
-                    setCategoryId('')
-                    setStatusId('')
-                    setStockState('')
-                    setPage(0)
-                  }}
-                >
-                  {dictionary.filters.clear}
-                </Button>
-              )}
-            </TableFiltersPopover>
-            {canCreate && (
-              <Button
-                data-tour='primary-action-btn'
-                variant='contained'
-                disabled={loading}
-                startIcon={<i className='tabler-plus' />}
-                onClick={openCreate}
-              >
-                {dictionary.actions.add}
-              </Button>
-            )}
-          </div>
-        </CardContent>
-        <InventoryTable
-          data={data}
-          loading={loading}
-          page={page}
-          rowsPerPage={rowsPerPage}
+                label={dictionary.filters.search}
+                placeholder={dictionary.filters.searchPlaceholder}
+                value={searchInput}
+                onChange={event => setSearchInput(event.target.value)}
+                className='is-full sm:is-[360px]'
+                slotProps={{ input: { startAdornment: <i className='tabler-search' /> } }}
+              />
+              <div className='grid is-full grid-cols-2 gap-2 sm:flex sm:is-auto sm:flex-wrap sm:gap-3 sm:justify-end'>
+                <TableFiltersPopover activeCount={activeFilters} locale={locale}>
+                  <CustomTextField
+                    select
+                    label={dictionary.filters.category}
+                    value={categoryId}
+                    onChange={event => {
+                      setCategoryId(event.target.value)
+                      setPage(0)
+                    }}
+                  >
+                    <MenuItem value=''>{dictionary.filters.allCategories}</MenuItem>
+                    {data.options.categories.map(option => (
+                      <MenuItem key={option.id} value={option.id}>
+                        {option.label}
+                      </MenuItem>
+                    ))}
+                  </CustomTextField>
+                  <CustomTextField
+                    select
+                    label={dictionary.filters.status}
+                    value={statusId}
+                    onChange={event => {
+                      setStatusId(event.target.value)
+                      setPage(0)
+                    }}
+                  >
+                    <MenuItem value=''>{dictionary.filters.allStatuses}</MenuItem>
+                    {data.options.statuses.map(option => (
+                      <MenuItem key={option.id} value={option.id}>
+                        {dictionary.stockStatus[option.value] || option.label}
+                      </MenuItem>
+                    ))}
+                  </CustomTextField>
+                  <CustomTextField
+                    select
+                    label={dictionary.filters.stock}
+                    value={stockState}
+                    onChange={event => {
+                      setStockState(event.target.value)
+                      setPage(0)
+                    }}
+                  >
+                    <MenuItem value=''>{dictionary.filters.allStock}</MenuItem>
+                    {Object.entries(dictionary.stockStatus).map(([value, label]) => (
+                      <MenuItem key={value} value={value}>
+                        {label}
+                      </MenuItem>
+                    ))}
+                  </CustomTextField>
+                  {activeFilters > 0 && (
+                    <Button
+                      variant='tonal'
+                      color='secondary'
+                      onClick={() => {
+                        setSearchInput('')
+                        setSearch('')
+                        setCategoryId('')
+                        setStatusId('')
+                        setStockState('')
+                        setPage(0)
+                      }}
+                    >
+                      {dictionary.filters.clear}
+                    </Button>
+                  )}
+                </TableFiltersPopover>
+                {canCreate && (
+                  <Button
+                    data-tour='primary-action-btn'
+                    variant='contained'
+                    disabled={loading}
+                    startIcon={<i className='tabler-plus' />}
+                    onClick={openCreate}
+                  >
+                    {dictionary.actions.add}
+                  </Button>
+                )}
+                {canCreateMovement && (
+                  <Button
+                    variant='tonal'
+                    color='primary'
+                    disabled={loading}
+                    startIcon={<i className='tabler-file-certificate' />}
+                    onClick={() => setHandoverOpen(true)}
+                  >
+                    {dictionary.actions.assignAssets}
+                  </Button>
+                )}
+              </div>
+            </CardContent>
+            <InventoryTable
+              data={data}
+              loading={loading}
+              page={page}
+              rowsPerPage={rowsPerPage}
+              locale={locale}
+              dictionary={dictionary}
+              canCreate={canCreate}
+              canUpdate={canUpdate}
+              canCreateMovement={canCreateMovement}
+              canDelete={canDelete}
+              onPageChange={(_, value) => setPage(value)}
+              onRowsPerPageChange={event => {
+                setRowsPerPage(Number(event.target.value))
+                setPage(0)
+              }}
+              onView={setViewingItem}
+              onEdit={item => {
+                setEditingItem(item)
+                setFormOpen(true)
+              }}
+              onAdjust={setAdjustTarget}
+              onStockCount={setStockCountTarget}
+              onDelete={setDeleteTarget}
+              onCreate={openCreate}
+            />
+          </Card>
+        </>
+      )}
+      {workspaceTab === 'handovers' && (
+        <AssetHandoversView
           locale={locale}
           dictionary={dictionary}
-          canCreate={canCreate}
-          canUpdate={canUpdate}
-          canCreateMovement={canCreateMovement}
-          canDelete={canDelete}
-          onPageChange={(_, value) => setPage(value)}
-          onRowsPerPageChange={event => {
-            setRowsPerPage(Number(event.target.value))
-            setPage(0)
-          }}
-          onView={setViewingItem}
-          onEdit={item => {
-            setEditingItem(item)
-            setFormOpen(true)
-          }}
-          onAdjust={setAdjustTarget}
-          onStockCount={setStockCountTarget}
-          onDelete={setDeleteTarget}
-          onCreate={openCreate}
+          canCreate={canCreateMovement}
+          canPrint={canPrint}
+          refreshKey={handoverRefreshKey}
+          onCreate={() => setHandoverOpen(true)}
+          onView={viewHandover}
+          onPrint={printHandover}
         />
-      </Card>
+      )}
       <InventoryFormDrawer
         open={formOpen}
         item={editingItem}
@@ -289,6 +381,39 @@ const InventoryManagementView = ({
         loading={deleting}
         onConfirm={remove}
         onClose={() => setDeleteTarget(null)}
+      />
+      <AssetHandoverDialog
+        open={handoverOpen}
+        locale={locale}
+        dictionary={dictionary}
+        onClose={() => setHandoverOpen(false)}
+        onCreated={async handover => {
+          setHandoverOpen(false)
+          setWorkspaceTab('handovers')
+          setHandoverRefreshKey(value => value + 1)
+          setPrintTarget(handover)
+          await loadData()
+        }}
+      />
+      <AssetHandoverDetailDialog
+        open={Boolean(viewingHandover)}
+        handover={viewingHandover}
+        locale={locale}
+        dictionary={dictionary}
+        canPrint={canPrint}
+        onClose={() => setViewingHandover(null)}
+        onPrint={() => {
+          setPrintTarget(viewingHandover)
+          setViewingHandover(null)
+        }}
+      />
+      <AssetHandoverPrintModal
+        open={Boolean(printTarget)}
+        handover={printTarget}
+        setup={setup}
+        locale={locale}
+        dictionary={dictionary}
+        onClose={() => setPrintTarget(null)}
       />
     </div>
   )

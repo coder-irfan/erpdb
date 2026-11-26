@@ -90,6 +90,39 @@ export const inventoryMovementSelect = {
   }
 }
 
+const assetHandoverStaffSelect = { id: true, first_name: true, last_name: true, position: true }
+
+export const assetHandoverListSelect = {
+  id: true,
+  handover_number: true,
+  issued_at: true,
+  notes: true,
+  created_at: true,
+  staff: { select: assetHandoverStaffSelect },
+  created_by_user: { select: { id: true, name: true } },
+  items: { select: { id: true, quantity: true, item_name: true, sku_code: true } }
+}
+
+export const assetHandoverDetailSelect = {
+  ...assetHandoverListSelect,
+  items: {
+    select: {
+      id: true,
+      inventory_id: true,
+      movement_id: true,
+      item_name: true,
+      sku_code: true,
+      quantity: true,
+      asset_tag: true,
+      condition: true,
+      notes: true,
+      created_at: true,
+      inventory: { select: { id: true, name: true, sku_code: true } }
+    },
+    orderBy: { created_at: 'asc' }
+  }
+}
+
 const numberString = (value, scale = 2) => (value == null ? null : toFiniteNumber(value).toFixed(scale))
 const iso = value => value?.toISOString() || null
 
@@ -142,6 +175,27 @@ export const normalizeInventoryMovement = movement =>
     counted_quantity: movement.counted_quantity ?? null,
     occurred_at: iso(movement.occurred_at),
     created_at: iso(movement.created_at)
+  })
+
+export const normalizeAssetHandover = handover =>
+  serializeData({
+    ...handover,
+    staff: handover.staff
+      ? {
+          ...handover.staff,
+          full_name: `${handover.staff.first_name} ${handover.staff.last_name}`.trim()
+        }
+      : null,
+    notes: formatLedgerText(handover.notes),
+    items: (handover.items || []).map(item => ({
+      ...item,
+      asset_tag: formatLedgerText(item.asset_tag),
+      notes: formatLedgerText(item.notes),
+      created_at: iso(item.created_at)
+    })),
+    issued_at: iso(handover.issued_at),
+    created_at: iso(handover.created_at),
+    updated_at: iso(handover.updated_at)
   })
 
 export const getInventoryBalances = async (client, inventoryIds, asOf = null) => {
@@ -288,7 +342,12 @@ export const recordInventoryMovement = async (
       throw new Error('INVALID_INVENTORY_REASON')
     }
 
-    if (!Number.isSafeInteger(expectedQuantity) || expectedQuantity < 0 || !Number.isSafeInteger(countedQuantity) || countedQuantity < 0) {
+    if (
+      !Number.isSafeInteger(expectedQuantity) ||
+      expectedQuantity < 0 ||
+      !Number.isSafeInteger(countedQuantity) ||
+      countedQuantity < 0
+    ) {
       throw new Error('INVALID_INVENTORY_QUANTITY')
     }
   } else if (
@@ -410,8 +469,7 @@ export const recordInventoryMovement = async (
   return { item: updatedItem, movement }
 }
 
-const toUtcDay = value =>
-  new Date(Date.UTC(value.getUTCFullYear(), value.getUTCMonth(), value.getUTCDate()))
+const toUtcDay = value => new Date(Date.UTC(value.getUTCFullYear(), value.getUTCMonth(), value.getUTCDate()))
 
 export const createInventoryExpenseAllocation = async (
   transaction,
@@ -496,10 +554,14 @@ export const createInventoryExpenseAllocation = async (
         debitBase: amountBase,
         description
       },
-      { accountCode: 'INVENTORY-ASSET', creditAmount: subtotal, creditBase: amountBase, description: `Inventory issued: ${item.sku_code} (${movement.id})` }
+      {
+        accountCode: 'INVENTORY-ASSET',
+        creditAmount: subtotal,
+        creditBase: amountBase,
+        description: `Inventory issued: ${item.sku_code} (${movement.id})`
+      }
     ]
   })
-
 
   return expense
 }
@@ -634,4 +696,8 @@ export const prepareInventoryData = async (values, messages, options, current = 
 
 export const nextInventorySku = async (client = prisma) => {
   return nextSequentialNumber(client, 'inventory', { prefix: 'ITM-', digits: 3 })
+}
+
+export const nextAssetHandoverNumber = async (client = prisma) => {
+  return nextSequentialNumber(client, 'assetHandover', { prefix: 'AH-', digits: 5 })
 }

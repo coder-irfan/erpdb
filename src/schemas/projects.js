@@ -1,4 +1,4 @@
-import { maxLength, nonEmpty, object, optional, picklist, pipe, regex, string, trim } from 'valibot'
+import { array, maxLength, nonEmpty, object, optional, picklist, pipe, regex, string, trim } from 'valibot'
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 const NUMBER_PATTERN = /^(?:0|[1-9]\d*)(?:\.\d+)?$/
@@ -19,6 +19,7 @@ export const createProjectSchema = customMessages => {
     client_id: pipe(string(messages.required), trim(), nonEmpty(messages.required)),
     contract_id: optional(pipe(string(), trim()), ''),
     project_manager_id: optional(pipe(string(), trim()), ''),
+    team_ids: optional(array(pipe(string(), trim(), nonEmpty(messages.required))), []),
     country_id: optional(pipe(string(), trim()), ''),
     status_id: optional(pipe(string(), trim()), ''),
     priority_id: pipe(string(messages.required), trim(), nonEmpty(messages.required)),

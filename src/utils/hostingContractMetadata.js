@@ -159,3 +159,49 @@ export const getHostingMetadataTotal = metadata => {
     0
   )
 }
+
+// Extend Fee is an expected price for the next term, never an additional
+// charge on the current term. When a renewal draft is created, retain its
+// service scope and distribute that saved price across its existing items.
+export const applyExtendFeeToRenewalPricing = metadata => {
+  const parsed = parseHostingContractMetadata(metadata)
+  const renewalFee = finiteNumber(parsed.extendFee)
+
+  if (renewalFee <= 0) return parsed
+
+  const items = [
+    ...parsed.hostingItems.map((item, index) => ({ type: 'hosting', index, item })),
+    ...parsed.domainItems.map((item, index) => ({ type: 'domain', index, item }))
+  ]
+
+  const currentTotal = items.reduce((total, { item }) => total + item.quantity * item.unitPrice, 0)
+  let allocated = 0
+
+  const pricedItems = items.map((entry, index) => {
+    const isLastItem = index === items.length - 1
+    const currentLineTotal = entry.item.quantity * entry.item.unitPrice
+
+    const lineTotal = isLastItem
+      ? renewalFee - allocated
+      : currentTotal > 0
+        ? renewalFee * (currentLineTotal / currentTotal)
+        : index === 0
+          ? renewalFee
+          : 0
+
+
+    allocated += lineTotal
+
+    return { ...entry, unitPrice: lineTotal / entry.item.quantity }
+  })
+
+  return {
+    ...parsed,
+    hostingItems: pricedItems
+      .filter(item => item.type === 'hosting')
+      .map(({ item, unitPrice }) => ({ ...item, unitPrice })),
+    domainItems: pricedItems
+      .filter(item => item.type === 'domain')
+      .map(({ item, unitPrice }) => ({ ...item, unitPrice }))
+  }
+}

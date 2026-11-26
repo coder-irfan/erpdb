@@ -3345,9 +3345,12 @@
       "defaultFont": "Default font",
       "fontSize": "Text size",
       "defaultSize": "Size",
+      "fontWeight": "Font weight",
+      "defaultWeight": "Default weight",
       "lineHeight": "Line height",
       "bold": "Bold",
       "italic": "Italic",
+      "underline": "Underline",
       "strike": "Strikethrough",
       "textColor": "Text color",
       "highlightColor": "Highlight color",
@@ -3361,13 +3364,19 @@
       "indent": "Increase indent",
       "outdent": "Decrease indent",
       "blockquote": "Blockquote",
+      "highlightNote": "Highlight note",
       "horizontalRule": "Horizontal rule",
       "codeBlock": "Code block",
+      "addBlankSpace": "Add blank space",
       "insertTable": "Insert table",
       "tableRows": "Table rows",
       "tableColumns": "Table columns",
       "tableRowsShort": "{count} rows",
       "tableColumnsShort": "{count} cols",
+      "tableFormatting": "Selected cell formatting",
+      "tablePaddingTop": "Top padding",
+      "tablePaddingBottom": "Bottom padding",
+      "tableTextAlignment": "Cell text alignment",
       "addColumn": "Add column",
       "deleteColumn": "Delete column",
       "addRow": "Add row",
@@ -3584,6 +3593,8 @@
       "Other": "Other Permissions"
     },
     "permissionSections": {
+      "Project commissions": "Project commissions",
+      "HRM · Work calendar & off-days": "HRM · Work calendar & off-days",
       "Support tickets": "Support tickets",
       "CRM workspace": "CRM workspace"
     },
@@ -3597,6 +3608,17 @@
       "manage": "Manage settings"
     },
     "permissionLabels": {
+      "hrm_staff_documents:read": "View employee documents",
+      "hrm_staff_documents:manage": "Upload, replace, and delete employee documents",
+      "payroll_payslip:read_all": "View all staff payslips",
+      "payroll:review": "Review payroll before finalization",
+      "tasks_time_logs:read_all": "View all task time logs",
+      "tasks:read_project": "View tasks in assigned projects",
+      "options_hrm_off_days:read": "View work calendar and off-day options",
+      "options_hrm_off_days:manage": "Manage work calendar and off-day options",
+      "settings_users:view_contact": "View user contact and account details",
+      "audit:read_sensitive": "View sensitive financial and HR audit details",
+      "audit:purge": "Purge audit logs according to the retention policy",
       "hrm_leave:cancel_approved": "Cancel approved future leave requests",
       "dashboard:read": "View dashboard",
       "hrm:read": "View HRM records",
@@ -4151,7 +4173,8 @@
       "markActive": "Mark Active",
       "cancelContract": "Cancel Contract",
       "markExpired": "Mark Expired",
-      "terminateContract": "Terminate Contract"
+      "terminateContract": "Terminate Contract",
+      "renewContract": "Renew Contract"
     },
     "form": {
       "addTitle": "Create Contract",
@@ -4272,12 +4295,15 @@
       "agreement": "Agreement",
       "agreementTerms": "Agreement Terms & Clauses",
       "savedSnapshot": "Saved contract snapshot",
-      "noAgreementTemplate": "No agreement template was saved with this contract."
+      "noAgreementTemplate": "No agreement template was saved with this contract.",
+      "renewalHistory": "Renewal History",
+      "previousTerm": "Previous Term",
+      "renewedTerm": "Renewed Term"
     },
     "reminders": {
       "30_DAY": "30-day expiration reminder",
       "15_DAY": "15-day expiration reminder",
-      "3_DAY": "3-day expiration reminder",
+      "7_DAY": "7-day expiration reminder",
       "RENEWAL_REVIEW": "Renewal review notice"
     },
     "empty": {
@@ -4357,6 +4383,8 @@
       "activeEndDateRequired": "Extend the contract end date into the future before activating it.",
       "renewalSourceInvalid": "Select a valid active or expired contract to renew.",
       "renewalStartInvalid": "The renewed contract must start after the previous contract ends.",
+      "renewalNotStarted": "A renewal can only be activated on or after its start date, after the previous term has ended.",
+      "renewalHistoryLocked": "The dates and commercial relationship of a renewed contract cannot be changed.",
       "contractOverlap": "This staff member already has an active contract.",
       "contractAlreadyRenewed": "This contract has already been renewed.",
       "terminationReasonRequired": "Enter a termination reason before terminating this contract.",
@@ -4408,7 +4436,6 @@
     "amount": "Amount",
     "currency": "Currency",
     "exchangeRate": "Exchange Rate",
-    "extendFee": "Extend Fee",
     "status": "Status",
     "note": "Note",
     "selectTerm": "Select term",
@@ -4514,7 +4541,6 @@
     "totalAmount": "Total Amount",
     "currency": "Currency",
     "exchangeRate": "Exchange Rate",
-    "extendFee": "Extend Fee",
     "status": "Status",
     "note": "Notes",
     "selectTerm": "Select term",
@@ -4588,7 +4614,6 @@
     "amount": "Total Amount",
     "currency": "Currency",
     "exchangeRate": "Exchange Rate",
-    "extendFee": "Extension Fee",
     "status": "Status",
     "note": "Notes",
     "selectTerm": "Select duration",
@@ -4625,6 +4650,10 @@
     "add": "Add Hosting / Domain",
     "newTitle": "New Hosting & Domain Contract",
     "editTitle": "Edit Hosting & Domain Contract",
+    "renewTitle": "Renew Hosting & Domain Contract",
+    "renewalDescription": "Review the new term before saving it as a draft. No income is recorded until its invoice is paid.",
+    "renewalSource": "Renewal from {contract}",
+    "renewalPriceApplied": "The previous Extend Fee of {amount} {currency} has been applied as this renewal draft's price. Set a new Extend Fee only for the following renewal.",
     "clientAgreement": "Client & agreement",
     "serviceScope": "Hosting & domain scope",
     "termFinancials": "Term & financials",
@@ -5137,7 +5166,10 @@
       "stockCount": "Physical Stock Count",
       "delete": "Delete",
       "cancel": "Cancel",
-      "view": "View details"
+      "view": "View details",
+      "assignAssets": "Assign Assets",
+      "assetHandovers": "Asset Handovers",
+      "printHandover": "Print Handover"
     },
     "fields": {
       "name": "Item Name",
@@ -5161,7 +5193,8 @@
     },
     "tabs": {
       "general": "Item information",
-      "valuation": "Stock and valuation"
+      "valuation": "Stock and valuation",
+      "inventoryItems": "Inventory Items"
     },
     "form": {
       "addTitle": "Add Inventory Item",
@@ -5271,6 +5304,55 @@
       "title": "Delete Inventory Item",
       "description": "Delete this inventory item? This action cannot be undone."
     },
+    "handover": {
+      "title": "Asset Handovers",
+      "new": "New Handover",
+      "createAndPrint": "Create & Print",
+      "formTitle": "Create Asset Handover",
+      "description": "Assign multiple inventory items to one staff member and print one signed handover form.",
+      "recipient": "Receiving Staff Member",
+      "recipientHint": "The selected staff member receives every item on this form.",
+      "items": "Assets to Hand Over",
+      "addItem": "Add Asset",
+      "removeItem": "Remove asset",
+      "item": "Asset",
+      "assetTag": "Asset Tag / Serial No.",
+      "condition": "Condition",
+      "quantity": "Quantity",
+      "lineNotes": "Item Note",
+      "notes": "Handover Notes",
+      "notesPlaceholder": "Optional terms or notes for this handover…",
+      "available": "{quantity} available",
+      "search": "Search handovers",
+      "searchPlaceholder": "Handover number or staff name…",
+      "issuedTo": "Issued To",
+      "issuedBy": "Issued By",
+      "issuedDate": "Issued Date",
+      "itemCount": "Assets",
+      "reference": "Handover No.",
+      "stock": "Available Stock",
+      "acknowledgement": "I acknowledge receipt of the company property listed above. I will keep it safe, use it only for authorized work, and return it when requested or when my employment ends.",
+      "recipientSignature": "Recipient Signature",
+      "issuerSignature": "Issued By / Authorized Signature",
+      "fingerprint": "Fingerprint",
+      "conditions": {
+        "NEW": "New",
+        "GOOD": "Good",
+        "FAIR": "Fair"
+      },
+      "empty": {
+        "title": "No asset handovers found",
+        "description": "Create a handover when company property is issued to a staff member."
+      },
+      "messages": {
+        "created": "Asset handover created. Print the form for signatures.",
+        "loadFailed": "Asset handovers could not be loaded.",
+        "optionsLoadFailed": "Assignment options could not be loaded.",
+        "operationFailed": "The asset handover could not be completed.",
+        "stockChanged": "Stock changed while this handover was being prepared. Review the available quantities and try again.",
+        "notFound": "Asset handover was not found."
+      }
+    },
     "messages": {
       "created": "Inventory item created successfully.",
       "updated": "Inventory item updated successfully.",
@@ -5303,7 +5385,11 @@
       "invalidRelation": "Select a valid inventory category and status.",
       "statusMissing": "Required inventory stock statuses are not configured.",
       "categoryNameInvalid": "Use 2-100 English letters, numbers, spaces, or basic punctuation.",
-      "descriptionTooLong": "Description must not exceed 1,000 characters."
+      "descriptionTooLong": "Description must not exceed 1,000 characters.",
+      "assetTagTooLong": "Asset tag or serial number must not exceed 191 characters.",
+      "handoverItemsRequired": "Add at least one asset to the handover.",
+      "handoverItemsTooMany": "A handover can include up to 10 assets so it fits on one A4 form.",
+      "handoverDuplicateItem": "Add each inventory item only once to a handover."
     }
   },
   "financeSalary": {
@@ -5974,15 +6060,15 @@
       "details": "Create a strong password to activate your account. Do not forward this invitation; the link is personal and can be used only once."
     },
     "contractExpiration": {
-      "eyebrow": "Contract expiration notice",
-      "subject": "{contractNumber} expires in {remainingDays} days",
+      "eyebrow": "Hosting & domain renewal reminder",
+      "subject": "Hosting/domain renewal due in {remainingDays} days: {contractNumber}",
       "greeting": "Hello {name},",
-      "intro": "This is a reminder that the contract below is approaching its end date. Please review the agreement and contact us if you need to discuss renewal, changes, or next steps.",
+      "intro": "A Hosting & Domain contract managed by you is approaching its end date. Review its terms and create a renewal draft if the client agrees.",
       "remaining": "The contract expires in {remainingDays} days.",
       "reference": "Contract reference",
       "expirationDate": "Expiration date",
-      "noticeTitle": "Renewal assistance",
-      "notice": "Please contact {companyName} to discuss renewal or changes to your service."
+      "noticeTitle": "Required action",
+      "notice": "Use Renew Contract to create the next draft term. Do not record income until the invoice payment is received."
     },
     "contractRenewal": {
       "eyebrow": "Renewal review",

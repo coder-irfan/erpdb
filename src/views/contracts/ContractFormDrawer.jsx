@@ -5,11 +5,8 @@ import { useEffect, useMemo } from 'react'
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import Button from '@mui/material/Button'
 import Alert from '@mui/material/Alert'
-import FormControlLabel from '@mui/material/FormControlLabel'
 import IconButton from '@mui/material/IconButton'
 import MenuItem from '@mui/material/MenuItem'
-import Switch from '@mui/material/Switch'
-import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -96,7 +93,6 @@ const getEmptyValues = (formOptions, contractContext = 'CUSTOMER') => ({
   country_id: '',
   level_id: '',
   account_manager_id: '',
-  auto_renew: false,
   invoice_id: '',
   installment_schedule: '',
   termination_date: ''
@@ -222,7 +218,6 @@ const ContractFormDrawer = ({
           country_id: contract.country_id || '',
           level_id: contract.level_id || '',
           account_manager_id: contract.account_manager_id || '',
-          auto_renew: Boolean(contract.auto_renew),
           probation_days: contract.probation_days || 90,
           notice_period_days: contract.notice_period_days || 30,
           annual_leave_days: contract.annual_leave_days ?? 25,
@@ -830,26 +825,6 @@ const ContractFormDrawer = ({
                   type: 'number',
                   inputProps: { min: 0, step: '0.0001' }
                 })}
-                <Controller
-                  name='auto_renew'
-                  control={control}
-                  render={({ field }) => (
-                    <FormControlLabel
-                      className='m-0 min-bs-10 self-center'
-                      control={
-                        <Switch
-                          checked={Boolean(field.value)}
-                          onChange={event => field.onChange(event.target.checked)}
-                        />
-                      }
-                      label={
-                        <Tooltip title={dictionary.fields.autoRenewTooltip}>
-                          <span>{dictionary.fields.autoRenew}</span>
-                        </Tooltip>
-                      }
-                    />
-                  )}
-                />
               </div>
             </>
           )}
@@ -876,28 +851,6 @@ const ContractFormDrawer = ({
                     type: 'number',
                     inputProps: { min: 0, step: '0.0001' }
                   })}
-                  <div className='md:!col-span-12'>
-                    <Controller
-                      name='auto_renew'
-                      control={control}
-                      render={({ field }) => (
-                        <FormControlLabel
-                          className='m-0 min-bs-10 self-center'
-                          control={
-                            <Switch
-                              checked={Boolean(field.value)}
-                              onChange={event => field.onChange(event.target.checked)}
-                            />
-                          }
-                          label={
-                            <Tooltip title={dictionary.fields.autoRenewTooltip}>
-                              <span>{dictionary.fields.autoRenew}</span>
-                            </Tooltip>
-                          }
-                        />
-                      )}
-                    />
-                  </div>
                 </div>
               </div>
             </>

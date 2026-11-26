@@ -51,7 +51,6 @@ const emptyValues = options => ({
   languages: [],
   host: '',
   domain: '',
-  extend_fee: '',
   note: '',
   end_date_mode: 'AUTO'
 })
@@ -150,7 +149,6 @@ const WebsiteContractDrawer = ({
             languages: metadata.languages,
             host: metadata.host,
             domain: metadata.domain,
-            extend_fee: metadata.extendFee,
             note: metadata.note,
             end_date_mode: metadata.endDateMode
           }
@@ -178,7 +176,6 @@ const WebsiteContractDrawer = ({
         languages: values.languages,
         host: values.host,
         domain: values.domain,
-        extendFee: values.extend_fee,
         note: values.note,
         endDateMode: values.end_date_mode
       })
@@ -194,7 +191,7 @@ const WebsiteContractDrawer = ({
       locale
     }
 
-    ;['technologies', 'page_count', 'languages', 'host', 'domain', 'extend_fee', 'note', 'end_date_mode'].forEach(
+    ;['technologies', 'page_count', 'languages', 'host', 'domain', 'note', 'end_date_mode'].forEach(
       key => delete payload[key]
     )
 
@@ -386,11 +383,6 @@ const WebsiteContractDrawer = ({
               />
               {text('host', w.host || 'Host / Provider', { className: 'md:!col-span-6' })}
               {text('domain', w.domain || 'Domain', { className: 'md:!col-span-6' })}
-              {text('extend_fee', w.extendFee || 'Extend Fee', {
-                type: 'number',
-                inputProps: { min: 0, step: '0.01' },
-                className: 'md:!col-span-6'
-              })}
             </div>
             <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
               <Controller

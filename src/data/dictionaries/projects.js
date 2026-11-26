@@ -63,7 +63,8 @@ const translations = {
       addTitle: 'Create Project',
       editTitle: 'Edit Project',
       basePreview: 'Base amount — {currency}',
-      optional: 'Optional'
+      optional: 'Optional',
+      teamHelp: 'Team members are added to the project automatically.'
     },
     tabs: {
       general: 'Project information',
@@ -76,6 +77,7 @@ const translations = {
       client: 'Client',
       contract: 'Contract',
       manager: 'Project Manager',
+      teams: 'Teams',
       status: 'Status',
       priority: 'Priority',
       country: 'Country',
@@ -739,4 +741,15 @@ ps.commissions = commissionTranslations.ps
 translations.fa = fa
 translations.ps = ps
 
-export const getProjectsDictionary = locale => translations[locale] || translations.en
+const mergeDictionary = (base, localized) =>
+  Object.fromEntries(
+    Object.entries(base).map(([key, value]) => [
+      key,
+      value && typeof value === 'object' && !Array.isArray(value)
+        ? mergeDictionary(value, localized?.[key] || {})
+        : localized?.[key] ?? value
+    ])
+  )
+
+export const getProjectsDictionary = locale =>
+  locale === 'en' ? translations.en : mergeDictionary(translations.en, translations[locale] || {})

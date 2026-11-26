@@ -471,7 +471,7 @@ const applyStaffOffboarding = async (transaction, { staffId, userIds, effectiveD
   const projectIds = activeProjects.map(project => project.id)
   const taskIds = activeTasks.map(task => task.id)
 
-  const [users, sessions, contracts, leaves, projectMemberships, taskAssignments, managedProjects] = await Promise.all([
+  const [users, sessions, contracts, leaves, projectMemberships, taskAssignments, managedProjects, teamMemberships, teamLeaderships] = await Promise.all([
     linkedUserIds.length
       ? transaction.user.updateMany({
           where: { id: { in: linkedUserIds } },
@@ -506,7 +506,9 @@ const applyStaffOffboarding = async (transaction, { staffId, userIds, effectiveD
           where: { id: { in: projectIds }, project_manager_id: staffId },
           data: { project_manager_id: null }
         })
-      : { count: 0 }
+      : { count: 0 },
+    transaction.hrmteammember.deleteMany({ where: { staff_id: staffId } }),
+    transaction.hrmteam.updateMany({ where: { leader_staff_id: staffId }, data: { leader_staff_id: null } })
   ])
 
   return {
@@ -516,7 +518,9 @@ const applyStaffOffboarding = async (transaction, { staffId, userIds, effectiveD
     pendingLeavesRejected: leaves.count,
     projectMembershipsRemoved: projectMemberships.count,
     taskAssignmentsRemoved: taskAssignments.count,
-    projectManagerRolesCleared: managedProjects.count
+    projectManagerRolesCleared: managedProjects.count,
+    teamMembershipsRemoved: teamMemberships.count,
+    teamLeadershipsCleared: teamLeaderships.count
   }
 }
 
@@ -925,6 +929,8 @@ export const deleteStaffAction = async (id, payload = {}) => {
           transaction.tasksubtask.count({ where: { created_by_id: staffId } }),
           transaction.project.count({ where: { project_manager_id: staffId } }),
           transaction.projectmember.count({ where: { staff_id: staffId } }),
+          transaction.hrmteammember.count({ where: { staff_id: staffId } }),
+          transaction.hrmteam.count({ where: { leader_staff_id: staffId } }),
           transaction.crmactivity.count({ where: { staff_id: staffId } }),
           transaction.crmclient.count({ where: { account_manager_id: staffId } }),
           transaction.crmlead.count({ where: { assigned_to_id: staffId } }),

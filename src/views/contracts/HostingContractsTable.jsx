@@ -60,6 +60,7 @@ const HostingContractsTable = ({
   onView,
   onPrint,
   onEdit,
+  onRenew,
   onDelete,
   onStatusChange,
   onAdd
@@ -100,6 +101,13 @@ const HostingContractsTable = ({
           icon: 'tabler-printer',
           onClick: () => onPrint(contract)
         },
+        canCreate &&
+          ['ACTIVE', 'EXPIRED'].includes(contract.status?.value) &&
+          !contract.renewed_contract && {
+            label: dictionary.actions.renewContract || 'Renew Contract',
+            icon: 'tabler-refresh',
+            onClick: () => onRenew(contract)
+          },
         canUpdate && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => onEdit(contract) },
         canDelete &&
           contract.can_delete && {

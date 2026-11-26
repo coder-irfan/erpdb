@@ -632,7 +632,7 @@ const ContractPolicyForm = ({ open, option, locale, dictionary, onClose, onSaved
                   onClick={event => setTableAnchor(event.currentTarget)}
                   disabled={editorDisabled}
                 />
-                <EditorButton label='Add blank space' icon='tabler-space' onClick={() => editor?.chain().focus().insertContent('<p><br></p>').run()} disabled={editorDisabled} />
+                <EditorButton label={dictionary.editor.addBlankSpace} icon='tabler-space' onClick={() => editor?.chain().focus().insertContent('<p><br></p>').run()} disabled={editorDisabled} />
 
                 <Divider orientation='vertical' flexItem className='mx-1' />
                 <EditorButton

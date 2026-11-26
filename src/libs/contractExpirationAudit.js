@@ -1,15 +1,17 @@
 import 'server-only'
 
 import { getCompanySetupRecord } from '@/libs/companySetup'
-import { sendContractExpirationEmail, sendContractRenewalReviewEmail } from '@/libs/mailer'
+import { sendContractExpirationEmail } from '@/libs/mailer'
 import { prisma } from '@/libs/prisma'
-import { getRemainingDays, toUtcDateOnly } from '@/utils/contractDuration'
+import { toUtcDateOnly } from '@/utils/contractDuration'
 
 const REMINDERS = [
   { days: 30, type: '30_DAY' },
   { days: 15, type: '15_DAY' },
-  { days: 3, type: '3_DAY' }
+  { days: 7, type: '7_DAY' }
 ]
+
+const HOSTING_DOMAIN_SERVICE_TYPE = 'HOSTING_DOMAIN'
 
 const getTargetRange = (now, days) => {
   const start = toUtcDateOnly(now)
@@ -23,33 +25,26 @@ const getTargetRange = (now, days) => {
   return { start, end }
 }
 
-const getRecipients = contract => {
+const getInternalRecipients = (contract, companyEmail, companyName) => {
   const accountManager = contract.account_manager || contract.client?.account_manager
 
-  const externalParty = contract.vendor
-    ? {
-        email: contract.vendor.email,
-        name: contract.vendor.contact_name || contract.vendor.company_name,
-        role: 'VENDOR'
-      }
-    : contract.client?.email
-      ? {
-          email: contract.client.email,
-          name: contract.client.primary_contact_name || contract.client.company_name,
-          role: 'CLIENT'
-        }
-      : null
-
-  const recipients = [
-    externalParty,
-    accountManager?.email
-      ? {
+  const recipients = accountManager?.email
+    ? [
+        {
           email: accountManager.email,
           name: `${accountManager.first_name} ${accountManager.last_name}`.trim(),
           role: 'ACCOUNT_MANAGER'
         }
-      : null
-  ].filter(Boolean)
+      ]
+    : companyEmail
+      ? [
+          {
+            email: companyEmail,
+            name: companyName || companyEmail,
+            role: 'COMPANY'
+          }
+        ]
+      : []
 
   return [
     ...new Map(
@@ -60,14 +55,13 @@ const getRecipients = contract => {
   ]
 }
 
-// A renewal-review flag schedules human review; it never extends a legal agreement by itself.
 const expireEndedContracts = async ({ today, expiredStatusId, initiatedBy }) => {
   const contracts = await prisma.contract.findMany({
     where: {
       end_date: { lt: today },
       status: { is: { value: 'ACTIVE' } }
     },
-    select: { id: true, contract_number: true, end_date: true, auto_renew: true }
+    select: { id: true, contract_number: true, end_date: true }
   })
 
   let expired = 0
@@ -90,7 +84,6 @@ const expireEndedContracts = async ({ today, expiredStatusId, initiatedBy }) => 
             contractId: contract.id,
             contractNumber: contract.contract_number,
             endDate: contract.end_date.toISOString(),
-            renewalReviewRequired: contract.auto_renew,
             source: 'DAILY_CONTRACT_CRON'
           }
         }
@@ -183,15 +176,15 @@ export const runContractExpirationAuditCore = async ({ locale = 'en', initiatedB
   const contracts = await prisma.contract.findMany({
     where: {
       status: { is: { value: 'ACTIVE' } },
-      OR: [{ auto_renew: true }, ...ranges.map(range => ({ end_date: { gte: range.start, lt: range.end } }))]
+      client_id: { not: null },
+      service_type: { is: { value: HOSTING_DOMAIN_SERVICE_TYPE } },
+      OR: ranges.map(range => ({ end_date: { gte: range.start, lt: range.end } }))
     },
     select: {
       id: true,
       contract_number: true,
       title: true,
       end_date: true,
-      auto_renew: true,
-      renewal_status: true,
       client: {
         select: {
           company_name: true,
@@ -199,9 +192,6 @@ export const runContractExpirationAuditCore = async ({ locale = 'en', initiatedB
           email: true,
           account_manager: { select: { first_name: true, last_name: true, email: true } }
         }
-      },
-      vendor: {
-        select: { company_name: true, contact_name: true, email: true }
       },
       account_manager: { select: { first_name: true, last_name: true, email: true } }
     }
@@ -213,64 +203,11 @@ export const runContractExpirationAuditCore = async ({ locale = 'en', initiatedB
     skipped: 0,
     failed: 0,
     expired,
-    renewalReviews: 0,
     locale
   }
 
   for (const contract of contracts) {
-    const remainingDays = getRemainingDays(contract.end_date, now)
-    const recipients = getRecipients(contract)
-
-    if (contract.auto_renew && remainingDays <= 30) {
-      let reviewSent = false
-
-      for (const recipient of recipients) {
-        const sent = await dispatchNotification({
-          contract,
-          recipient,
-          reminderType: 'RENEWAL_REVIEW',
-          result,
-          send: () =>
-            sendContractRenewalReviewEmail({
-              toEmail: recipient.email,
-              recipientName: recipient.name,
-              recipientRole: recipient.role,
-              contractNumber: contract.contract_number,
-              contractTitle: contract.title,
-              endDate: contract.end_date,
-              remainingDays,
-              companyName: setup.company_name,
-              locale,
-              branding: setup
-            })
-        })
-
-        reviewSent ||= sent
-      }
-
-      if (reviewSent) {
-        await prisma.$transaction([
-          prisma.contract.update({ where: { id: contract.id }, data: { renewal_status: 'REVIEW_REQUIRED' } }),
-          prisma.auditlog.create({
-            data: {
-              user_id: initiatedBy,
-              action: 'RENEWAL_REVIEW',
-              module: 'CONTRACTS',
-              details: {
-                contractId: contract.id,
-                contractNumber: contract.contract_number,
-                endDate: contract.end_date.toISOString(),
-                remainingDays,
-                recipientCount: recipients.length,
-                source: 'DAILY_CONTRACT_CRON'
-              }
-            }
-          })
-        ])
-        result.renewalReviews += 1
-      }
-
-    }
+    const recipients = getInternalRecipients(contract, setup.company_email, setup.company_name)
 
     const reminder = ranges.find(range => contract.end_date >= range.start && contract.end_date < range.end)
 
@@ -285,7 +222,7 @@ export const runContractExpirationAuditCore = async ({ locale = 'en', initiatedB
         send: () =>
           sendContractExpirationEmail({
             toEmail: recipient.email,
-            clientName: recipient.name,
+            recipientName: recipient.name,
             contractNumber: contract.contract_number,
             contractTitle: contract.title,
             endDate: contract.end_date,

@@ -116,6 +116,7 @@ model notificationsuppression {
 
 model contract {
   id                 String                 @id @default(cuid())
+  previous_contract_id String?               @unique(map: "Contract_previous_contract_id_key")
   client_id          String?
   vendor_id          String?
   lead_id            String?
@@ -148,6 +149,8 @@ model contract {
   amount_base        Decimal                @default(0.00) @db.Decimal(14, 2)
   account_manager    hrmstaff?              @relation(fields: [account_manager_id], references: [id], map: "Contract_account_manager_id_fkey")
   created_by_user    user?                  @relation("contract_created_by_user", fields: [created_by_user_id], references: [id], onDelete: SetNull, map: "Contract_created_by_user_id_fkey")
+  previous_contract  contract?              @relation("ContractRenewal", fields: [previous_contract_id], references: [id], onDelete: SetNull, map: "Contract_previous_contract_id_fkey")
+  renewed_contract   contract?              @relation("ContractRenewal")
   client             crmclient?             @relation(fields: [client_id], references: [id], map: "Contract_client_id_fkey")
   vendor             contractvendor?        @relation(fields: [vendor_id], references: [id], map: "Contract_vendor_id_fkey")
   contract_type      option                 @relation("contract_contract_type_idTooption", fields: [contract_type_id], references: [id], map: "Contract_contract_type_id_fkey")
@@ -696,6 +699,7 @@ model hrmstaff {
   approved_loans           financeloan[]              @relation("financeloan_approved_by_idTohrmstaff")
   loans                    financeloan[]              @relation("financeloan_staff_idTohrmstaff")
   inventory_assignments    inventorymovement[]
+  asset_handovers          assethandover[]           @relation("asset_handover_staff")
   processed_salaries       financesalary[]            @relation("financesalary_processed_by_idTohrmstaff")
   salaries                 financesalary[]            @relation("financesalary_staff_idTohrmstaff")
   user                     user?                      @relation(fields: [user_id], references: [id], map: "HrmStaff_user_id_fkey")
@@ -713,6 +717,8 @@ model hrmstaff {
   task_comments            taskcomment[]
   created_subtasks         tasksubtask[]
   project_commissions      projectcommission[]
+  led_teams                hrmteam[]               @relation("hrmteam_leader_staff_idTohrmstaff")
+  team_memberships         hrmteammember[]
 }
 
 model hrmstaffdocument {
@@ -887,6 +893,7 @@ model inventory {
   category          option              @relation("inventory_category_idTooption", fields: [category_id], references: [id], map: "Inventory_category_id_fkey")
   status            option              @relation("inventory_status_idTooption", fields: [status_id], references: [id], map: "Inventory_status_id_fkey")
   movements         inventorymovement[]
+  asset_handover_items assethandoveritem[]
 
   @@index([category_id, status_id], map: "Inventory_category_id_status_id_idx")
   @@index([status_id])
@@ -917,6 +924,7 @@ model inventorymovement {
   assigned_staff       hrmstaff?       @relation(fields: [assigned_staff_id], references: [id], onDelete: SetNull, map: "InventoryMovement_assigned_staff_id_fkey")
   project              project?        @relation(fields: [project_id], references: [id], onDelete: SetNull, map: "InventoryMovement_project_id_fkey")
   allocated_expense    financeexpense? @relation("inventorymovement_expense")
+  asset_handover_item  assethandoveritem?
 
   @@index([inventory_id, occurred_at], map: "InventoryMovement_inventory_id_occurred_at_idx")
   @@index([reference_id], map: "InventoryMovement_reference_id_idx")
@@ -924,6 +932,43 @@ model inventorymovement {
   @@index([created_by_user_id])
   @@index([assigned_staff_id])
   @@index([project_id])
+}
+
+model assethandover {
+  id                 String              @id @default(cuid())
+  handover_number    String              @unique(map: "AssetHandover_handover_number_key") @db.VarChar(64)
+  staff_id           String
+  issued_at          DateTime            @default(now())
+  notes              String?             @db.Text
+  created_by_user_id String?
+  created_at         DateTime            @default(now())
+  updated_at         DateTime            @updatedAt
+  staff              hrmstaff            @relation("asset_handover_staff", fields: [staff_id], references: [id], onDelete: Restrict, map: "AssetHandover_staff_id_fkey")
+  created_by_user    user?               @relation("asset_handover_created_by", fields: [created_by_user_id], references: [id], onDelete: SetNull, map: "AssetHandover_created_by_user_id_fkey")
+  items              assethandoveritem[]
+
+  @@index([staff_id, issued_at], map: "AssetHandover_staff_id_issued_at_idx")
+  @@index([created_by_user_id])
+}
+
+model assethandoveritem {
+  id                 String            @id @default(cuid())
+  handover_id        String
+  inventory_id       String
+  movement_id        String            @unique(map: "AssetHandoverItem_movement_id_key")
+  item_name          String            @db.VarChar(150)
+  sku_code           String            @db.VarChar(64)
+  quantity           Int
+  asset_tag          String?           @db.VarChar(191)
+  condition          String            @default("GOOD") @db.VarChar(32)
+  notes              String?           @db.Text
+  created_at         DateTime          @default(now())
+  handover           assethandover     @relation(fields: [handover_id], references: [id], onDelete: Restrict, map: "AssetHandoverItem_handover_id_fkey")
+  inventory          inventory         @relation(fields: [inventory_id], references: [id], onDelete: Restrict, map: "AssetHandoverItem_inventory_id_fkey")
+  inventory_movement inventorymovement @relation(fields: [movement_id], references: [id], onDelete: Restrict, map: "AssetHandoverItem_movement_id_fkey")
+
+  @@index([handover_id])
+  @@index([inventory_id])
 }
 
 model option {
@@ -1023,6 +1068,7 @@ model project {
   project_manager     hrmstaff?           @relation(fields: [project_manager_id], references: [id], map: "Project_project_manager_id_fkey")
   status              option              @relation("project_status_idTooption", fields: [status_id], references: [id], map: "Project_status_id_fkey")
   members             projectmember[]
+  teams               projectteam[]
   tasks               task[]
   task_timesheets     tasktimesheet[]
   inventory_movements inventorymovement[]
@@ -1092,6 +1138,46 @@ model projectmember {
   staff       hrmstaff @relation(fields: [staff_id], references: [id], onDelete: Cascade, map: "ProjectMember_staff_id_fkey")
 
   @@unique([project_id, staff_id], map: "ProjectMember_project_id_staff_id_key")
+  @@index([staff_id])
+}
+
+model projectteam {
+  id          String   @id @default(cuid())
+  project_id  String
+  team_id     String
+  assigned_at DateTime @default(now())
+  project     project  @relation(fields: [project_id], references: [id], onDelete: Cascade, map: "ProjectTeam_project_id_fkey")
+  team        hrmteam  @relation(fields: [team_id], references: [id], onDelete: Restrict, map: "ProjectTeam_team_id_fkey")
+
+  @@unique([project_id, team_id], map: "ProjectTeam_project_id_team_id_key")
+  @@index([team_id])
+}
+
+model hrmteam {
+  id              String          @id @default(cuid())
+  name            String          @unique(map: "HrmTeam_name_key") @db.VarChar(191)
+  description     String?         @db.Text
+  leader_staff_id String?
+  is_active       Boolean         @default(true)
+  created_at      DateTime        @default(now())
+  updated_at      DateTime        @updatedAt
+  leader          hrmstaff?       @relation("hrmteam_leader_staff_idTohrmstaff", fields: [leader_staff_id], references: [id], onDelete: SetNull, map: "HrmTeam_leader_staff_id_fkey")
+  members         hrmteammember[]
+  projects        projectteam[]
+
+  @@index([leader_staff_id])
+  @@index([is_active])
+}
+
+model hrmteammember {
+  id          String   @id @default(cuid())
+  team_id     String
+  staff_id    String
+  assigned_at DateTime @default(now())
+  team        hrmteam  @relation(fields: [team_id], references: [id], onDelete: Cascade, map: "HrmTeamMember_team_id_fkey")
+  staff       hrmstaff @relation(fields: [staff_id], references: [id], onDelete: Cascade, map: "HrmTeamMember_staff_id_fkey")
+
+  @@unique([team_id, staff_id], map: "HrmTeamMember_team_id_staff_id_key")
   @@index([staff_id])
 }
 
@@ -1331,6 +1417,7 @@ model user {
   active_sessions              useractivesession[]
   profile_security             profilesecurity?
   inventory_movements          inventorymovement[]
+  asset_handovers_created      assethandover[]        @relation("asset_handover_created_by")
   loan_repayments              loanrepayment[]
   task_timesheets              tasktimesheet[]
   task_attachments             taskattachment[]

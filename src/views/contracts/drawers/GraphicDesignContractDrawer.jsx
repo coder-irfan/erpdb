@@ -54,7 +54,6 @@ const emptyValues = options => ({
   status_id: draftStatusId(options.options.CONTRACT_STATUS || []),
   design_items: [newDesignItem()],
   design_tools: [],
-  extend_fee: '',
   note: '',
   end_date_mode: 'AUTO'
 })
@@ -154,7 +153,6 @@ const GraphicDesignContractDrawer = ({
             status_id: contract.status_id || '',
             design_items: metadata.designItems.length ? metadata.designItems : [newDesignItem()],
             design_tools: metadata.designTools,
-            extend_fee: metadata.extendFee,
             note: metadata.note,
             end_date_mode: metadata.endDateMode
           }
@@ -181,7 +179,6 @@ const GraphicDesignContractDrawer = ({
       metadata = serializeGraphicDesignContractMetadata({
         designItems: values.design_items,
         designTools: values.design_tools,
-        extendFee: values.extend_fee,
         note: values.note,
         endDateMode: values.end_date_mode
       })
@@ -197,7 +194,7 @@ const GraphicDesignContractDrawer = ({
       locale
     }
 
-    ;['design_items', 'design_tools', 'extend_fee', 'note', 'end_date_mode', 'total_amount'].forEach(
+    ;['design_items', 'design_tools', 'note', 'end_date_mode', 'total_amount'].forEach(
       key => delete payload[key]
     )
 
@@ -291,11 +288,6 @@ const GraphicDesignContractDrawer = ({
         required: true,
         type: 'number',
         inputProps: { min: 0, step: '0.0001' },
-        className: 'col-span-12 md:col-span-6'
-      })}
-      {text('extend_fee', g.extendFee, {
-        type: 'number',
-        inputProps: { min: 0, step: '0.01' },
         className: 'col-span-12 md:col-span-6'
       })}
     </>

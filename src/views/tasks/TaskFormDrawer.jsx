@@ -69,7 +69,7 @@ const TaskFormDrawer = ({
   const selectedProject = options.projects.find(project => project.id === projectId)
 
   const projectMemberIds = useMemo(
-    () => new Set((selectedProject?.members || []).map(member => member.staff_id)),
+    () => new Set(selectedProject?.assignable_member_ids || (selectedProject?.members || []).map(member => member.staff_id)),
     [selectedProject]
   )
 
@@ -122,7 +122,7 @@ const TaskFormDrawer = ({
 
     if (!project) return
 
-    const memberIds = new Set((project?.members || []).map(member => member.staff_id))
+    const memberIds = new Set(project?.assignable_member_ids || (project?.members || []).map(member => member.staff_id))
     const validAssigneeIds = (getValues('assignee_ids') || []).filter(id => memberIds.has(id))
 
     setValue('assignee_ids', validAssigneeIds, { shouldDirty: true, shouldValidate: true })

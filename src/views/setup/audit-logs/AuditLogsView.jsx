@@ -399,13 +399,6 @@ const AuditLogsView = ({ initialResult, initialError, locale, dictionary }) => {
             </div>
             <div className='flex flex-1 flex-col gap-4 overflow-y-auto p-5'>
               <CustomTextField
-                label={audit.searchLabel}
-                value={draftFilters.search}
-                onChange={event => changeSearch(event.target.value)}
-                placeholder={audit.searchPlaceholder}
-                slotProps={{ input: { startAdornment: <i className='tabler-search text-textSecondary' /> } }}
-              />
-              <CustomTextField
                 select
                 label={audit.module}
                 value={draftFilters.module}
@@ -611,31 +604,52 @@ const AuditLogsView = ({ initialResult, initialError, locale, dictionary }) => {
           <Tab label={audit.technicalDetails} />
         </Tabs>
         <DialogContent className='flex flex-col gap-5'>
-          {detailTab === 0 && <><div>
-            <Typography className='font-semibold'>{audit.eventSummary}</Typography>
-            <Typography variant='body2' color='text.secondary' className='mt-1'>
-              {audit.eventSummaryHelp}
-            </Typography>
-          </div><div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
-            {[
-              [audit.action, detail && actionLabel(detail)],
-              [audit.actor, detail?.actor || dictionary.systemActor],
-              [audit.module, detail && moduleLabel(detail)],
-              [audit.entity, detail && entityLabel(detail)],
-              [audit.time, detail && formatDate(detail.timestamp)],
-              [audit.ipAddress, detail?.ipAddress || EMPTY],
-              [audit.userAgent, detail?.userAgent || EMPTY]
-            ].map(([label, item], index) => (
-              <div key={`${label}-${index}`} className='min-is-0 rounded-lg border border-divider p-3'>
-                <Typography variant='caption' color='text.secondary'>
-                  {label}
+          {detailTab === 0 && <div className='rounded-2xl border border-primary/15 bg-primaryLighter/30 p-4 sm:p-5'>
+            <div className='mb-5 flex items-start gap-3'>
+              <span className='flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-white shadow-sm'>
+                <i className='tabler-eye text-xl' />
+              </span>
+              <div>
+                <Typography variant='h6' className='font-semibold'>{audit.eventSummary}</Typography>
+                <Typography variant='body2' color='text.secondary' className='mt-1'>
+                  {audit.eventSummaryHelp}
                 </Typography>
-                <Typography className='break-words font-medium'>{item}</Typography>
               </div>
-            ))}
-          </div><Divider />
-          <div>
-            <Typography className='mb-2 font-semibold'>{audit.changes}</Typography>
+            </div>
+            <div className='mb-4 rounded-xl border border-primary/15 bg-backgroundPaper p-4 shadow-xs'>
+              <Typography variant='caption' color='text.secondary' className='font-semibold uppercase tracking-wide'>
+                {audit.action}
+              </Typography>
+              <div className='mt-1 flex min-is-0 items-center gap-2'>
+                <span className='flex size-8 shrink-0 items-center justify-center rounded-lg bg-primaryLighter text-primary'>
+                  <i className='tabler-history text-lg' />
+                </span>
+                <Typography className='break-words font-semibold text-textPrimary'>{detail && actionLabel(detail)}</Typography>
+              </div>
+            </div>
+            <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
+              {[
+                [audit.actor, detail?.actor || dictionary.systemActor, 'tabler-user'],
+                [audit.module, detail && moduleLabel(detail), 'tabler-box'],
+                [audit.entity, detail && entityLabel(detail), 'tabler-file-description'],
+                [audit.time, detail && formatDate(detail.timestamp), 'tabler-clock'],
+                [audit.ipAddress, detail?.ipAddress || EMPTY, 'tabler-world'],
+                [audit.userAgent, detail?.userAgent || EMPTY, 'tabler-device-desktop']
+              ].map(([label, item, icon], index) => (
+                <div key={`${label}-${index}`} className='min-is-0 rounded-xl border border-divider/70 bg-backgroundPaper p-3.5 shadow-xs'>
+                  <div className='flex items-center gap-2 text-textSecondary'>
+                    <i className={`${icon} text-base`} />
+                    <Typography variant='caption' className='font-semibold uppercase tracking-wide'>
+                      {label}
+                    </Typography>
+                  </div>
+                  <Typography className='mt-1.5 break-words font-semibold text-textPrimary'>{item}</Typography>
+                </div>
+              ))}
+            </div>
+            <Divider className='my-5' />
+            <div>
+              <Typography className='mb-2 font-semibold'>{audit.changes}</Typography>
             {diffRows.length ? (
               <div className='overflow-x-auto rounded-lg border border-divider'>
                 <table className={tableStyles.table}>
@@ -660,7 +674,8 @@ const AuditLogsView = ({ initialResult, initialError, locale, dictionary }) => {
             ) : (
               <Typography color='text.secondary'>{audit.noStructuredChanges}</Typography>
             )}
-          </div></>}
+            </div>
+          </div>}
           {detailTab === 1 && <div className='rounded-2xl border border-primary/15 bg-primaryLighter/30 p-4 sm:p-5'>
             <div className='mb-5 flex items-start gap-3'>
               <span className='flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-white shadow-sm'>

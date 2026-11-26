@@ -94,6 +94,7 @@ const getContext = async (payload, permissions) => {
     hasActiveStaffProfile: Boolean(staff?.status === 'ACTIVE' && staff.contracts?.length),
     globalRead,
     canManage: hasPermission(session, 'tasks:write'),
+    canAssignTeam: hasPermission(session, 'tasks:assign_team'),
     canDelete: hasPermission(session, 'tasks:delete')
   }
 }
@@ -108,7 +109,7 @@ const visibilityWhere = context => {
   if (hasPermission(context.session, 'tasks:read_assigned')) scopes.push({ assignees: { some: { staff_id: context.staffId } } })
 
   if (hasPermission(context.session, 'tasks:read_project')) {
-    scopes.push({ project: { is: { members: { some: { staff_id: context.staffId } } } } })
+    scopes.push({ project: { is: { OR: [{ members: { some: { staff_id: context.staffId } } }, { teams: { some: { team: { is: { leader_staff_id: context.staffId } } } } }] } } })
   }
 
   return scopes.length > 0 ? { OR: scopes } : { id: '__NO_VISIBLE_TASK__' }
@@ -301,6 +302,20 @@ const validDueDate = (dueDate, earliestDate) => {
   return Boolean(due && earliest && due >= earliest)
 }
 
+const assignmentScope = (project, context, assigneeIds) => {
+  if (!project || !assigneeIds.length || context?.canManage || project.project_manager_id === context?.staffId) return true
+  if (!context?.staffId || !context.canAssignTeam) return false
+
+  const ledTeams = project.teams?.filter(item => item.team.leader_staff_id === context.staffId) || []
+
+  if (!ledTeams.length) return false
+
+  const teamMemberIds = new Set(ledTeams.flatMap(item => item.team.members.map(member => member.staff_id)))
+
+
+return assigneeIds.every(id => teamMemberIds.has(id))
+}
+
 const validateTaskRelations = async (values, current = null, context = null) => {
   const projectId = normalizeId(values.project_id)
   const assigneeIds = uniqueIds(values.assignee_ids)
@@ -313,7 +328,8 @@ const validateTaskRelations = async (values, current = null, context = null) => 
             id: true,
             project_manager_id: true,
             status: { select: { value: true } },
-            members: { select: { staff_id: true } }
+            members: { select: { staff_id: true } },
+            teams: { select: { team: { select: { leader_staff_id: true, members: { select: { staff_id: true } } } } } }
           }
         })
       : null,
@@ -366,17 +382,22 @@ const validateTaskRelations = async (values, current = null, context = null) => 
       context?.globalRead ||
         (context?.staffId &&
           (project?.project_manager_id === context.staffId ||
-            project?.members.some(member => member.staff_id === context.staffId)))
+            project?.members.some(member => member.staff_id === context.staffId) ||
+            project?.teams.some(item => item.team.leader_staff_id === context.staffId)))
     )
 
+  const assigneesInScope = assignmentScope(project, context, assigneeIds)
+
   return {
-    valid: Boolean(projectIsActive && projectInScope && status && priority && assigneeCount === assigneeIds.length),
+    valid: Boolean(projectIsActive && projectInScope && assigneesInScope && status && priority && assigneeCount === assigneeIds.length),
     status,
     assigneeIds,
     error: !projectIsActive
       ? 'activeProjectRequired'
       : !projectInScope
         ? 'projectScopeRequired'
+        : !assigneesInScope
+          ? 'teamAssignmentRequired'
         : assigneeCount !== assigneeIds.length
           ? 'activeProjectMemberRequired'
           : 'invalidRelation'
@@ -508,6 +529,7 @@ export const getTaskFormOptions = async (payload = {}) => {
             OR: [
               { project_manager_id: context.staffId },
               { members: { some: { staff_id: context.staffId } } },
+              { teams: { some: { team: { is: { leader_staff_id: context.staffId } } } } },
               { tasks: { some: visibilityWhere(context) } }
             ]
           }
@@ -520,6 +542,7 @@ export const getTaskFormOptions = async (payload = {}) => {
           id: true,
           project_code: true,
           title: true,
+          project_manager_id: true,
           status: { select: { value: true } },
           members: {
             where: {
@@ -531,7 +554,8 @@ export const getTaskFormOptions = async (payload = {}) => {
               }
             },
             select: { staff_id: true, staff: { select: staffSelect } }
-          }
+          },
+          teams: { select: { team: { select: { leader_staff_id: true, members: { select: { staff_id: true } } } } } }
         },
         orderBy: { title: 'asc' },
         take: 500
@@ -555,10 +579,18 @@ export const getTaskFormOptions = async (payload = {}) => {
 
     const normalizedStaff = staff.map(withFullName).sort((left, right) => left.full_name.localeCompare(right.full_name))
 
-    const projects = projectsWithMembers.map(project => ({
-      ...project,
-      members: project.members.map(member => ({ staff_id: member.staff_id }))
-    }))
+    const projects = projectsWithMembers.map(project => {
+      const memberIds = project.members.map(member => member.staff_id)
+      const ledTeams = project.teams.filter(item => item.team.leader_staff_id === context.staffId)
+      const teamMemberIds = uniqueIds(ledTeams.flatMap(item => item.team.members.map(member => member.staff_id)))
+      const canAssignAll = context.canManage || project.project_manager_id === context.staffId
+
+      return {
+        ...project,
+        members: project.members.map(member => ({ staff_id: member.staff_id })),
+        assignable_member_ids: canAssignAll ? memberIds : context.canAssignTeam ? teamMemberIds : []
+      }
+    })
 
     return {
       success: true,
@@ -828,7 +860,17 @@ export const syncTaskAssignees = async (taskId, staffIds = [], payload = {}) => 
   try {
     const task = await prisma.task.findFirst({
       where: { AND: [{ id }, visibilityWhere(context)] },
-      select: { id: true, project_id: true, project: { select: { status: { select: { value: true } } } } }
+      select: {
+        id: true,
+        project_id: true,
+        project: {
+          select: {
+            project_manager_id: true,
+            status: { select: { value: true } },
+            teams: { select: { team: { select: { leader_staff_id: true, members: { select: { staff_id: true } } } } } }
+          }
+        }
+      }
     })
 
     const count =
@@ -855,6 +897,13 @@ export const syncTaskAssignees = async (taskId, staffIds = [], payload = {}) => 
     if (task.project_id && !ACTIVE_PROJECT_VALUES.includes(task.project?.status?.value)) {
       return { success: false, code: 'PROJECT_INACTIVE', error: context.translations.validation.activeProjectRequired }
     }
+
+    if (!assignmentScope(task.project, context, ids))
+      return {
+        success: false,
+        code: 'TEAM_SCOPE_REQUIRED',
+        error: context.translations.validation.teamAssignmentRequired || context.translations.validation.invalidRelation
+      }
 
     if (count !== ids.length)
       return {

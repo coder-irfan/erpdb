@@ -39,6 +39,7 @@ const HostingContractsView = ({ locale, dictionary, hostingDictionary, setup, ca
   const [loading, setLoading] = useState(true)
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState(null)
+  const [renewalSource, setRenewalSource] = useState(null)
   const [detailId, setDetailId] = useState(null)
   const [printId, setPrintId] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
@@ -73,8 +74,26 @@ return }
 
   useEffect(() => { loadOptions() }, [loadOptions])
   useEffect(() => { loadData() }, [loadData])
+
   const refresh = async () => { await Promise.all([loadOptions(), loadData()]); setDetailRefresh(value => value + 1) }
-  const openCreate = () => { setEditing(null); setFormOpen(true) }
+
+  const openCreate = () => {
+    setEditing(null)
+    setRenewalSource(null)
+    setFormOpen(true)
+  }
+
+  const openRenewal = contract => {
+    setEditing(null)
+    setRenewalSource(contract)
+    setFormOpen(true)
+  }
+
+  const closeForm = () => {
+    setFormOpen(false)
+    setEditing(null)
+    setRenewalSource(null)
+  }
 
   const performStatusChange = async (contract, statusId, reason = '', effectiveDate = '') => {
     if (statusId === contract.status_id) return
@@ -124,10 +143,10 @@ return }
           {canCreate && <Button variant='contained' startIcon={<i className='tabler-plus' />} onClick={openCreate}>{hostingDictionary.add}</Button>}
         </div>
       </CardContent>
-      {!serviceTypeId && !loading && !optionsLoading ? <CardContent className='text-error'>{hostingDictionary.serviceTypeMissing}</CardContent> : <HostingContractsTable data={data} loading={loading || optionsLoading} statusUpdating={statusUpdating} page={page} rowsPerPage={rowsPerPage} locale={locale} dictionary={dictionary} hostingDictionary={hostingDictionary} planLabels={planLabels} canCreate={canCreate} canUpdate={canUpdate} canChangeStatus={canChangeStatus} canDelete={canDelete} canPrint={canPrint} onPageChange={(_, value) => setPage(value)} onRowsPerPageChange={event => { setRowsPerPage(Number(event.target.value)); setPage(0) }} onView={row => setDetailId(row.id)} onPrint={row => setPrintId(row.id)} onEdit={row => { setEditing(row); setFormOpen(true) }} onDelete={setDeleteTarget} onStatusChange={changeStatus} onAdd={openCreate} />}
+      {!serviceTypeId && !loading && !optionsLoading ? <CardContent className='text-error'>{hostingDictionary.serviceTypeMissing}</CardContent> : <HostingContractsTable data={data} loading={loading || optionsLoading} statusUpdating={statusUpdating} page={page} rowsPerPage={rowsPerPage} locale={locale} dictionary={dictionary} hostingDictionary={hostingDictionary} planLabels={planLabels} canCreate={canCreate} canUpdate={canUpdate} canChangeStatus={canChangeStatus} canDelete={canDelete} canPrint={canPrint} onPageChange={(_, value) => setPage(value)} onRowsPerPageChange={event => { setRowsPerPage(Number(event.target.value)); setPage(0) }} onView={row => setDetailId(row.id)} onPrint={row => setPrintId(row.id)} onEdit={row => { setRenewalSource(null); setEditing(row); setFormOpen(true) }} onRenew={openRenewal} onDelete={setDeleteTarget} onStatusChange={changeStatus} onAdd={openCreate} />}
     </Card>
-    <HostingContractDrawer open={formOpen} contract={editing} formOptions={options} locale={locale} dictionary={dictionary} hostingDictionary={hostingDictionary} onClose={() => setFormOpen(false)} onSaved={refresh} />
-    <ContractDetailModal open={Boolean(detailId)} contractId={detailId} locale={locale} baseCurrency={data.baseCurrency} dictionary={dictionary} canUpdate={canUpdate} refreshKey={detailRefresh} contractContext='CUSTOMER' onClose={() => setDetailId(null)} onEdit={row => { setEditing(row); setFormOpen(true) }} />
+    <HostingContractDrawer open={formOpen} contract={editing} renewalSource={renewalSource} formOptions={options} locale={locale} dictionary={dictionary} hostingDictionary={hostingDictionary} onClose={closeForm} onSaved={refresh} />
+    <ContractDetailModal open={Boolean(detailId)} contractId={detailId} locale={locale} baseCurrency={data.baseCurrency} dictionary={dictionary} canUpdate={canUpdate} refreshKey={detailRefresh} contractContext='CUSTOMER' onClose={() => setDetailId(null)} onEdit={row => { setRenewalSource(null); setEditing(row); setFormOpen(true) }} />
     <HostingContractPrintModal open={Boolean(printId)} contractId={printId} setup={setup} locale={locale} dictionary={dictionary} hostingDictionary={hostingDictionary} planLabels={planLabels} onClose={() => setPrintId(null)} />
     <ConfirmationDeleteModal open={Boolean(deleteTarget)} title={dictionary.delete.title} description={dictionary.delete.description} itemName={deleteTarget?.contract_number} confirmText={dictionary.actions.delete} cancelText={dictionary.actions.cancel} loading={deleting} onConfirm={remove} onClose={() => setDeleteTarget(null)} />
     <ContractTerminationDialog open={Boolean(terminationTarget)} contract={terminationTarget?.contract} dictionary={dictionary} locale={locale} loading={Boolean(terminationTarget && statusUpdating === terminationTarget.contract.id)} onClose={() => setTerminationTarget(null)} onConfirm={(reason, effectiveDate) => performStatusChange(terminationTarget.contract, terminationTarget.statusId, reason, effectiveDate)} />

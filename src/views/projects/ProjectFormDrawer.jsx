@@ -31,6 +31,7 @@ const emptyValues = options => ({
   client_id: '',
   contract_id: '',
   project_manager_id: '',
+  team_ids: [],
   country_id: '',
   priority_id: defaultOption(options.priorities),
   project_area: '',
@@ -55,6 +56,17 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
         : countries,
     [countries, project]
   )
+
+  const teamOptions = useMemo(() => {
+    const activeTeams = options.teams || []
+    const activeIds = new Set(activeTeams.map(team => team.id))
+
+    const retainedTeams = (project?.teams || [])
+      .map(item => item.team)
+      .filter(team => team && !activeIds.has(team.id))
+
+    return [...activeTeams, ...retainedTeams]
+  }, [options.teams, project?.teams])
 
   const {
     control,
@@ -119,6 +131,7 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
             client_id: project.client_id || '',
             contract_id: project.contract_id || '',
             project_manager_id: project.project_manager_id || '',
+            team_ids: project.teams?.map(item => item.team_id) || [],
             country_id: project.country_id || '',
             priority_id: project.priority_id || defaultOption(options.priorities),
             project_area: project.project_area || '',
@@ -300,6 +313,22 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
             {select('priority_id', dictionary.fields.priority, options.priorities, true)}
             {select('country_id', dictionary.fields.country, countryOptions)}
           </div>
+          <Controller
+            name='team_ids'
+            control={control}
+            render={({ field: input }) => (
+              <SearchableSelect
+                multiple
+                label={dictionary.fields.teams || 'Teams'}
+                options={teamOptions}
+                value={input.value || []}
+                onChange={input.onChange}
+                getOptionLabel={team => `${team.name}${team.leader?.full_name ? ` · ${team.leader.full_name}` : ''}`}
+                helperText={dictionary.form.teamHelp || 'Team members are added to the project automatically.'}
+                error={Boolean(errors.team_ids)}
+              />
+            )}
+          />
           <div className='grid grid-cols-12 gap-4'>
             {field('start_date', dictionary.fields.startDate, {
               type: 'date',

@@ -51,6 +51,12 @@ export const permissionRegistry = [
   permission('hrm_staff:delete', 'HRM', 'Employee profiles', 'Delete eligible employee profiles', {
     impliedBy: ['hrm:delete']
   }),
+  permission('hrm_team:read', 'HRM', 'Teams', 'View company teams and their members', {
+    impliedBy: ['hrm:read']
+  }),
+  permission('hrm_team:manage', 'HRM', 'Teams', 'Create, edit, archive, and staff company teams', {
+    impliedBy: ['hrm:write']
+  }),
   permission('hrm_staff_documents:read', 'HRM', 'Employee profile tabs', 'View employee documents', {
     impliedBy: ['hrm:read']
   }),
@@ -512,6 +518,7 @@ export const permissionRegistry = [
     impliedBy: ['tasks:write', 'tasks:read_assigned']
   }),
   permission('tasks:delete', 'Tasks', 'Tasks', 'Delete eligible tasks'),
+  permission('tasks:assign_team', 'Tasks', 'Tasks', 'Assign work to members of an attached team'),
   ...groupedPermissions('Tasks', 'Task scopes', [
     ['tasks:read_own', 'View tasks created by the user'],
     ['tasks:read_project', 'View tasks in assigned projects'],
@@ -661,6 +668,9 @@ export const permissionRegistry = [
       impliedBy: ['finance_inventory:write', 'finance:write']
     }
   ),
+  permission('finance_inventory_handovers:print', 'Finance', 'Asset handovers', 'Print asset handover forms', {
+    impliedBy: ['finance_inventory:read', 'finance:read']
+  }),
   permission('finance_reports:read', 'Finance', 'Financial reports', 'View financial analytical reports', {
     impliedBy: ['finance:read']
   }),
@@ -831,7 +841,12 @@ export const permissionRegistry = [
     impliedBy: ['settings_roles:manage', 'settings:manage']
   }),
   permission('settings_users:view_contact', 'Settings', 'Users & invitations', 'View user contact and account details'),
-  permission('settings_permissions:delegate', 'Settings', 'Roles & permissions', 'Delegate only permissions held by the current user'),
+  permission(
+    'settings_permissions:delegate',
+    'Settings',
+    'Roles & permissions',
+    'Delegate only permissions held by the current user'
+  ),
 
   permission('audit:read', 'Audit', 'Audit logs', 'View system audit logs'),
   permission('audit:read_sensitive', 'Audit', 'Audit logs', 'View sensitive financial and HR audit details'),

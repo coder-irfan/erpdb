@@ -4,6 +4,7 @@ import { Prisma } from '@prisma/client'
 
 const SEQUENCES = {
   contract: { model: 'contract', field: 'contract_number' },
+  assetHandover: { model: 'assethandover', field: 'handover_number' },
   invoice: { model: 'contractinvoice', field: 'invoice_number' },
   inventory: { model: 'inventory', field: 'sku_code' },
   loan: { model: 'financeloan', field: 'loan_number' },
@@ -46,7 +47,7 @@ export const withSequentialNumberRetry = async (operation, { attempts = 8 } = {}
 
       if (!isRetryableSequenceError(error) || attempt === attempts) throw error
 
-      const backoff = Math.min(10 * (2 ** (attempt - 1)), 200) + Math.floor(Math.random() * 25)
+      const backoff = Math.min(10 * 2 ** (attempt - 1), 200) + Math.floor(Math.random() * 25)
 
       await new Promise(resolve => setTimeout(resolve, backoff))
     }

@@ -38,6 +38,7 @@ const EMPTY_OPTIONS = {
   statuses: [],
   priorities: [],
   countries: [],
+  teams: [],
   baseCurrency: 'AFN',
   exchangeRate: '65.0000'
 }

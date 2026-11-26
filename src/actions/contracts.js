@@ -105,6 +105,7 @@ const getContext = async (payload, permissions) => {
 
 const contractSelect = {
   id: true,
+  previous_contract_id: true,
   client_id: true,
   vendor_id: true,
   lead_id: true,
@@ -128,7 +129,6 @@ const contractSelect = {
   signed_date: true,
   start_date: true,
   end_date: true,
-  auto_renew: true,
   renewal_status: true,
   document_url: true,
   account_manager_id: true,
@@ -175,6 +175,24 @@ const contractSelect = {
     }
   },
   created_by_user: { select: { name: true } },
+  previous_contract: {
+    select: {
+      id: true,
+      contract_number: true,
+      start_date: true,
+      end_date: true,
+      status: { select: { id: true, label: true, value: true, color_code: true } }
+    }
+  },
+  renewed_contract: {
+    select: {
+      id: true,
+      contract_number: true,
+      start_date: true,
+      end_date: true,
+      status: { select: { id: true, label: true, value: true, color_code: true } }
+    }
+  },
   _count: { select: { projects: true, invoices: true, incomes: true, notifications: true } }
 }
 
@@ -183,6 +201,15 @@ const canHardDeleteContract = contract =>
   !contract.signed_date &&
   !contract.document_url &&
   ['projects', 'invoices', 'incomes', 'notifications'].every(key => Number(contract?._count?.[key] || 0) === 0)
+
+const normalizeRelatedContract = contract =>
+  contract
+    ? {
+        ...contract,
+        start_date: contract.start_date.toISOString(),
+        end_date: contract.end_date.toISOString()
+      }
+    : null
 
 const normalizeContract = (contract, durationOptions = new Map()) => ({
   ...contract,
@@ -198,6 +225,8 @@ const normalizeContract = (contract, durationOptions = new Map()) => ({
   updated_at: contract.updated_at.toISOString(),
   remaining_days: getRemainingDays(contract.end_date),
   duration_option: durationOptions.get(contract.contract_duration) ?? null,
+  previous_contract: normalizeRelatedContract(contract.previous_contract),
+  renewed_contract: normalizeRelatedContract(contract.renewed_contract),
   account_manager: contract.account_manager
     ? {
         ...contract.account_manager,
@@ -388,6 +417,7 @@ const validationPayload = (payload, contractContext) => ({
   vendor_contact_email: payload?.vendor_contact_email || '',
   vendor_phone: payload?.vendor_phone || '',
   vendor_address: payload?.vendor_address || '',
+  previous_contract_id: payload?.previous_contract_id || '',
   lead_id: payload?.lead_id || '',
   title: payload?.title,
   contract_type_id: payload?.contract_type_id,
@@ -405,8 +435,7 @@ const validationPayload = (payload, contractContext) => ({
   country_id: payload?.country_id || '',
   level_id: payload?.level_id || '',
   account_manager_id: payload?.account_manager_id || '',
-  termination_reason: payload?.termination_reason || '',
-  auto_renew: Boolean(payload?.auto_renew)
+  termination_reason: payload?.termination_reason || ''
 })
 
 const prepareContractData = async (values, translations, currentContract = null) => {
@@ -614,7 +643,10 @@ const prepareContractData = async (values, translations, currentContract = null)
       amount_base: new Prisma.Decimal(amountBase),
       start_date: startDate,
       end_date: endDate,
-      auto_renew: values.auto_renew,
+
+      // Customer renewal reminders are a Hosting & Domain cron concern. Generic
+      // and vendor contracts do not opt into an automatic renewal workflow.
+      auto_renew: false,
       account_manager_id: values.account_manager_id || null,
       renewal_status:
         relations.status.value === 'ACTIVE'
@@ -678,6 +710,73 @@ const compileOtherContent = (prepared, contractNumber, values) => {
 }
 
 const validateActiveEndDate = (statusValue, endDate) => statusValue !== 'ACTIVE' || endDate > toUtcDateOnly(new Date())
+
+const nextContractDay = endDate => {
+  const nextDate = toUtcDateOnly(endDate)
+
+  nextDate.setUTCDate(nextDate.getUTCDate() + 1)
+
+  return nextDate
+}
+
+const renewalError = (code, message) => Object.assign(new Error(message), { code })
+
+// Renewals are deliberately restricted to Hosting & Domain contracts.  A new
+// term inherits its commercial relationship but remains a draft until reviewed
+// and activated; it does not extend or alter the predecessor.
+const validateHostingRenewalSource = async ({
+  transaction,
+  values,
+  prepared,
+  translations,
+  renewalContractId = null
+}) => {
+  const previousContractId = normalizeId(values.previous_contract_id)
+
+  if (!previousContractId) return null
+
+  const previousContract = await transaction.contract.findFirst({
+    where: {
+      AND: [
+        { id: previousContractId },
+        getContractScopeWhere('CUSTOMER'),
+        { service_type: { is: { value: 'HOSTING_DOMAIN' } } }
+      ]
+    },
+    select: {
+      id: true,
+      client_id: true,
+      end_date: true,
+      status: { select: { value: true } }
+    }
+  })
+
+  if (
+    !previousContract ||
+    !['ACTIVE', 'EXPIRED'].includes(previousContract.status.value) ||
+    prepared.relations.serviceType?.value !== 'HOSTING_DOMAIN' ||
+    previousContract.client_id !== prepared.data.client_id
+  ) {
+    throw renewalError('INVALID_RENEWAL_SOURCE', translations.validation.renewalSourceInvalid)
+  }
+
+  const expectedStartDate = nextContractDay(previousContract.end_date)
+
+  if (prepared.data.start_date.getTime() !== expectedStartDate.getTime()) {
+    throw renewalError('INVALID_RENEWAL_START_DATE', translations.validation.renewalStartInvalid)
+  }
+
+  const existingRenewal = await transaction.contract.findUnique({
+    where: { previous_contract_id: previousContract.id },
+    select: { id: true }
+  })
+
+  if (existingRenewal && existingRenewal.id !== renewalContractId) {
+    throw renewalError('CONTRACT_ALREADY_RENEWED', translations.validation.contractAlreadyRenewed)
+  }
+
+  return previousContract
+}
 
 const revalidateContracts = () => {
   revalidatePath('/[lang]/contracts', 'page')
@@ -1210,6 +1309,13 @@ export const createContract = async (payload = {}, moduleContext = 'CUSTOMER') =
     const contract = await withSequentialNumberRetry(() =>
       prisma.$transaction(
         async transaction => {
+          const previousContract = await validateHostingRenewalSource({
+            transaction,
+            values: validation.output,
+            prepared,
+            translations: context.translations
+          })
+
           const servicePrefix = SERVICE_NUMBER_PREFIXES[prepared.relations.serviceType?.value]
 
           const contractNumber = await nextSequentialNumber(transaction, 'contract', {
@@ -1226,6 +1332,7 @@ export const createContract = async (payload = {}, moduleContext = 'CUSTOMER') =
 
           const contractData = {
             ...prepared.data,
+            previous_contract_id: previousContract?.id || null,
             vendor_id: vendor?.id || null,
             content_html:
               validation.output.target_category === 'OTHERS'
@@ -1247,7 +1354,11 @@ export const createContract = async (payload = {}, moduleContext = 'CUSTOMER') =
                 contractNumber,
                 clientId: created.client_id,
                 vendorId: created.vendor_id,
-                internalOwnerId: created.account_manager_id
+                internalOwnerId: created.account_manager_id,
+                ...(previousContract && {
+                  previousContractId: previousContract.id,
+                  renewal: true
+                })
               }
             }
           })
@@ -1262,6 +1373,10 @@ export const createContract = async (payload = {}, moduleContext = 'CUSTOMER') =
 
     return { success: true, data: { id: contract.id }, message: context.translations.messages.created }
   } catch (error) {
+    if (['INVALID_RENEWAL_SOURCE', 'INVALID_RENEWAL_START_DATE', 'CONTRACT_ALREADY_RENEWED'].includes(error?.code)) {
+      return { success: false, code: error.code, error: error.message }
+    }
+
     if (error?.code === 'P2002')
       return { success: false, code: 'DUPLICATE', error: context.translations.messages.duplicate }
 
@@ -1299,6 +1414,34 @@ export const updateContract = async (id, payload = {}, moduleContext = 'CUSTOMER
     const prepared = await prepareContractData(validation.output, context.translations, current)
 
     if (!prepared.success) return { success: false, code: 'VALIDATION_ERROR', error: prepared.error }
+
+    if (current.previous_contract_id) {
+      try {
+        await validateHostingRenewalSource({
+          transaction: prisma,
+          values: { ...validation.output, previous_contract_id: current.previous_contract_id },
+          prepared,
+          translations: context.translations,
+          renewalContractId: current.id
+        })
+      } catch (error) {
+        return { success: false, code: error.code || 'INVALID_RENEWAL_SOURCE', error: error.message }
+      }
+    }
+
+    if (
+      current.renewed_contract &&
+      (prepared.data.start_date.getTime() !== current.start_date.getTime() ||
+        prepared.data.end_date.getTime() !== current.end_date.getTime() ||
+        prepared.data.client_id !== current.client_id ||
+        prepared.data.service_type_id !== current.service_type_id)
+    ) {
+      return {
+        success: false,
+        code: 'RENEWAL_HISTORY_LOCKED',
+        error: context.translations.validation.renewalHistoryLocked
+      }
+    }
 
     if (hasControlledLifecycle(contractContext) && prepared.statusValue !== current.status.value) {
       return {
@@ -1396,13 +1539,7 @@ export const updateContract = async (id, payload = {}, moduleContext = 'CUSTOMER
                   terminatedAt: new Date().toISOString()
                 }
               : {}),
-            ...(isActivation
-              ? {
-                  countdownStartedAt: new Date().toISOString(),
-                  renewalNotificationsScheduled: true,
-                  autoRenew: validation.output.auto_renew
-                }
-              : {})
+            ...(isActivation ? { countdownStartedAt: new Date().toISOString() } : {})
           }
         }
       })
@@ -1435,11 +1572,18 @@ export const updateContractStatus = async (id, statusId, payload = {}) => {
         select: {
           id: true,
           contract_number: true,
+          previous_contract_id: true,
           start_date: true,
           end_date: true,
-          auto_renew: true,
           status_id: true,
-          status: { select: { value: true } }
+          status: { select: { value: true } },
+          previous_contract: {
+            select: {
+              id: true,
+              end_date: true,
+              status: { select: { value: true } }
+            }
+          }
         }
       }),
       prisma.option.findFirst({
@@ -1503,6 +1647,23 @@ export const updateContractStatus = async (id, statusId, payload = {}) => {
       }
     }
 
+    const isRenewalActivation =
+      status.value === 'ACTIVE' && contract.status.value !== 'ACTIVE' && Boolean(contract.previous_contract_id)
+
+    if (
+      isRenewalActivation &&
+      (!contract.previous_contract ||
+        !['ACTIVE', 'EXPIRED'].includes(contract.previous_contract.status.value) ||
+        contract.previous_contract.end_date >= toUtcDateOnly(new Date()) ||
+        contract.start_date > toUtcDateOnly(new Date()))
+    ) {
+      return {
+        success: false,
+        code: 'RENEWAL_NOT_READY',
+        error: context.translations.validation.renewalNotStarted
+      }
+    }
+
     const isTermination = contract.status.value !== 'TERMINATED' && status.value === 'TERMINATED'
     const terminationReason = typeof payload.reason === 'string' ? payload.reason.trim() : ''
     const terminationEffectiveDate = isTermination ? toUtcDateOnly(payload.effective_date) : null
@@ -1538,8 +1699,29 @@ export const updateContractStatus = async (id, statusId, payload = {}) => {
 
     const isActivation = contract.status.value !== 'ACTIVE' && status.value === 'ACTIVE'
     let terminatedProjectCount = 0
+    let expiredPredecessor = false
 
     await prisma.$transaction(async transaction => {
+      if (isRenewalActivation && contract.previous_contract?.status.value === 'ACTIVE') {
+        const expiredStatus = await transaction.option.findFirst({
+          where: { category: 'CONTRACT_STATUS', value: 'EXPIRED', is_active: true },
+          select: { id: true }
+        })
+
+        if (!expiredStatus) throw renewalError('INVALID_RENEWAL_SOURCE', context.translations.validation.renewalSourceInvalid)
+
+        const result = await transaction.contract.updateMany({
+          where: {
+            id: contract.previous_contract.id,
+            status: { is: { value: 'ACTIVE' } },
+            end_date: { lt: toUtcDateOnly(new Date()) }
+          },
+          data: { status_id: expiredStatus.id, renewal_status: 'EXPIRED' }
+        })
+
+        expiredPredecessor = result.count > 0
+      }
+
       if (isTermination && activeLinkedProjects.length > 0) {
         const result = await transaction.project.updateMany({
           where: {
@@ -1584,6 +1766,22 @@ export const updateContractStatus = async (id, statusId, payload = {}) => {
                   : 'NOT_APPLICABLE'
         }
       })
+
+      if (expiredPredecessor) {
+        await transaction.auditlog.create({
+          data: {
+            user_id: context.session.user.id,
+            action: 'CONTRACT_EXPIRED_FOR_RENEWAL',
+            module: 'CONTRACTS',
+            details: {
+              contractId: contract.previous_contract.id,
+              renewedContractId: contract.id,
+              source: 'RENEWAL_ACTIVATION'
+            }
+          }
+        })
+      }
+
       await transaction.auditlog.create({
         data: {
           user_id: context.session.user.id,
@@ -1604,13 +1802,7 @@ export const updateContractStatus = async (id, statusId, payload = {}) => {
                   terminatedAt: new Date().toISOString()
                 }
               : {}),
-            ...(isActivation
-              ? {
-                  countdownStartedAt: new Date().toISOString(),
-                  renewalNotificationsScheduled: true,
-                  autoRenew: contract.auto_renew
-                }
-              : {})
+            ...(isActivation ? { countdownStartedAt: new Date().toISOString() } : {})
           }
         }
       })
@@ -1623,7 +1815,11 @@ export const updateContractStatus = async (id, statusId, payload = {}) => {
       data: { terminatedProjectCount },
       message: context.translations.messages.statusUpdated
     }
-  } catch {
+  } catch (error) {
+    if (error?.code === 'INVALID_RENEWAL_SOURCE') {
+      return { success: false, code: error.code, error: error.message }
+    }
+
     return { success: false, code: 'STATUS_FAILED', error: context.translations.messages.operationFailed }
   }
 }

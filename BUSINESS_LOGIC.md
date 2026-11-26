@@ -180,6 +180,12 @@ HRM maintains employee master data, employment status, attendance, leave request
 - Staff drawer for personal, employment, guarantor, and education information.
 - Attendance history and related employment/contract context.
 
+#### Teams
+
+- HRM Teams holds the durable company structure: a short team name, one team lead, and active staff members.
+- Teams are attached to projects; their lead and members become available on that project without re-entering each person.
+- A team lead with the task-assignment permission can create and assign work only to members of their own attached team. Project managers and task administrators retain broader project assignment control.
+
 #### Attendance / Timesheets
 
 - Date-based attendance view with staff records and summary indicators.
@@ -313,6 +319,7 @@ Inventory controls item identity, categories, stock quantity, reorder thresholds
 - Inventory table with search and filters for category, status, and stock state.
 - Summary cards for total items, total inventory value, low-stock items, and out-of-stock items.
 - Item form drawer, stock adjustment dialog, and delete confirmation.
+- Asset Handovers tab for issuing multiple items to one staff member as one numbered, printable acknowledgement.
 - Low-stock items appear in dashboard urgent-action areas where the user has inventory visibility.
 
 ### Core forms and business inputs
@@ -321,12 +328,14 @@ Inventory controls item identity, categories, stock quantity, reorder thresholds
 | ------------------ | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Inventory item     | Name, SKU, category, quantity in stock, reorder level, unit price, status, currency, exchange rate | Defines the item and its replenishment policy. Name, category, quantity, reorder level, unit price, status, currency, and exchange rate are validated. SKU is optional but must follow the accepted format when supplied. |
 | Stock adjustment   | Direction In/Out and quantity                                                                      | Adds or removes stock. Stock cannot go below zero. The system automatically recalculates the stock state/status from quantity and reorder level.                                                                          |
+| Asset handover     | Receiving staff, up to 10 inventory items, quantity, asset tag/serial, condition, notes           | Creates one immutable handover number and an audited stock-out movement for each item in one transaction. The A4 form is printed for recipient signature, fingerprint, and issuer signature.                              |
 | Inventory category | Name, description, active state                                                                    | Maintains the categories used for stock classification and filtering.                                                                                                                                                     |
 
 ### Inventory workflow
 
 - New items can receive a generated SKU when no SKU is entered.
 - Stock-in and stock-out adjustments are audited.
+- An asset handover groups several staff assignments under one reference number; each line remains linked to its corresponding stock movement.
 - An outbound adjustment is rejected when available stock is insufficient.
 - Quantity and reorder level determine whether an item is in stock, low stock, or out of stock.
 - Inventory valuation and stock alerts feed inventory summaries and management reporting.
@@ -370,6 +379,7 @@ Setup controls the organization-wide rules that affect calculations, documents, 
 ### Delivery and operational flow
 
 - **Project to tasks:** Tasks must belong to a project; project selection controls task context and visibility.
+- **Team to project to task:** Attaching a company team adds its current people to the delivery project. A team lead may view that attached project and delegate work only within their team.
 - **Task to progress:** Task status, due date, estimated hours, actual hours, and completion timing drive task progress and overdue indicators.
 - **Project to financial operations:** Project detail connects timesheets, expenses, income, budget, and actual effort for delivery review.
 - **Project and task dashboard:** Active projects, pending tasks, completed-task ratio, logged hours, estimated hours, and due dates feed operational dashboard cards.

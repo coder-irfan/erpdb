@@ -1,7 +1,9 @@
 import {
+  array,
   boolean,
   literal,
   maxLength,
+  minLength,
   nonEmpty,
   object,
   optional,
@@ -19,6 +21,7 @@ const INTEGER_PATTERN = /^\d+$/
 const SIGNED_INTEGER_PATTERN = /^-?[1-9]\d*$/
 const SKU_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{1,49}$/
 const OPTION_NAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9 &()/_-]{1,99}$/
+const ASSET_CONDITIONS = ['NEW', 'GOOD', 'FAIR']
 
 export const inventoryItemSchema = messages =>
   object({
@@ -79,6 +82,25 @@ export const inventoryStockCountSchema = messages =>
     counted_quantity: pipe(string(messages.quantityInvalid), trim(), regex(INTEGER_PATTERN, messages.quantityInvalid)),
     reason: picklist(['PHYSICAL_AUDIT_DISCREPANCY', 'DAMAGED', 'LOST'], messages.required),
     notes: optional(pipe(string(), trim(), maxLength(2000, messages.descriptionTooLong)), '')
+  })
+
+export const assetHandoverSchema = messages =>
+  object({
+    staff_id: pipe(string(messages.required), trim(), nonEmpty(messages.required)),
+    notes: optional(pipe(string(), trim(), maxLength(2000, messages.descriptionTooLong)), ''),
+    items: pipe(
+      array(
+        object({
+          inventory_id: pipe(string(messages.required), trim(), nonEmpty(messages.required)),
+          quantity: pipe(string(messages.adjustmentInvalid), trim(), regex(/^[1-9]\d*$/, messages.adjustmentInvalid)),
+          asset_tag: optional(pipe(string(), trim(), maxLength(191, messages.assetTagTooLong)), ''),
+          condition: picklist(ASSET_CONDITIONS, messages.required),
+          notes: optional(pipe(string(), trim(), maxLength(1000, messages.descriptionTooLong)), '')
+        })
+      ),
+      minLength(1, messages.handoverItemsRequired),
+      maxLength(10, messages.handoverItemsTooMany)
+    )
   })
 
 export const inventoryCategorySchema = messages =>

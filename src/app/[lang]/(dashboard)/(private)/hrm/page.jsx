@@ -4,6 +4,7 @@ import { getContractFormOptions, getStaffContracts } from '@/actions/hrm/contrac
 import { getStaffList, getStaffStats } from '@/actions/hrm/staff'
 import { authOptions } from '@/libs/auth'
 import { getCompanySetupRecord } from '@/libs/companySetup'
+import { getTeamsDictionary } from '@/data/dictionaries/teams'
 import { getKabulToday } from '@/libs/hrmTimesheets'
 import { getBrandingSettings } from '@/libs/systemSettings'
 import { getDictionary } from '@/utils/getDictionary'
@@ -75,6 +76,10 @@ const HrmPage = async props => {
         printContracts: hasAnyPermission(session, ['hrm_staff_contracts:print', 'hrm_contract:print'])
       }
     },
+    teams: {
+      read: hasAnyPermission(session, ['hrm_team:read']),
+      canManage: hasAnyPermission(session, ['hrm_team:manage'])
+    },
     contracts: {
       read: hasAnyPermission(session, ['hrm_contract:read']),
       canWrite: hasAnyPermission(session, ['hrm:write', 'hrm_contract:write']),
@@ -121,6 +126,7 @@ const HrmPage = async props => {
       labels={dictionary.navigation}
       dictionaries={{
         staff: dictionary.hrmStaff,
+        teams: getTeamsDictionary(lang),
         contracts: dictionary.hrmContracts,
         contractsMain: dictionary.contractsMain,
         leaves: dictionary.hrmLeaves,

@@ -483,6 +483,16 @@ const ProjectDetailModal = ({
                         value={project.client?.company_name || dictionary.common.notAvailable}
                       />
                     </div>
+                    {project.teams?.length > 0 && (
+                      <div className='mt-4'>
+                        <Typography variant='caption' color='text.secondary' className='mb-1.5 block font-semibold'>
+                          {dictionary.fields.teams || 'Teams'}
+                        </Typography>
+                        <div className='flex flex-wrap gap-2'>
+                          {project.teams.map(item => <Chip key={item.id} size='small' variant='tonal' icon={<i className='tabler-users-group' />} label={`${item.team.name}${item.team.leader?.full_name ? ` · ${item.team.leader.full_name}` : ''}`} />)}
+                        </div>
+                      </div>
+                    )}
                     <div className='mt-4'>
                       <Typography variant='caption' color='text.secondary' className='mb-1.5 block font-semibold'>
                         {dictionary.detail.note}

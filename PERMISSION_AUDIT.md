@@ -9,6 +9,7 @@ The dashboard now has one canonical registry containing **237 permission keys ac
 ## HRM (26)
 
 - Employee profiles: `hrm_staff:change_status`
+- Teams: `hrm_team:read`, `hrm_team:manage`
 - Employee profile tabs: `hrm_staff_salary:read`, `hrm_staff_contracts:read`, `hrm_staff_contracts:print`, `hrm_staff_attendance:read`
 - Employee contracts: `hrm_contract:create`, `hrm_contract:update`, `hrm_contract:change_status`, `hrm_contract:delete`, `hrm_contract:print`
 - Attendance and timesheets: `hrm_timesheet:create`, `hrm_timesheet:update`, `hrm_timesheet:bulk_update`, `hrm_timesheet:export_csv`, `hrm_timesheet:print`
@@ -40,7 +41,7 @@ The dashboard now has one canonical registry containing **237 permission keys ac
 
 ## Tasks (11)
 
-- Tasks: `tasks:create`, `tasks:update`, `tasks:change_status`
+- Tasks: `tasks:create`, `tasks:update`, `tasks:change_status`, `tasks:assign_team`
 - Time tracking: `tasks:log_hours`, `tasks_timesheets:attach`
 - Task detail tabs: `tasks_subtasks:read`, `tasks_subtasks:manage`, `tasks_attachments:read`, `tasks_attachments:manage`, `tasks_comments:read`, `tasks_comments:manage`
 
@@ -52,6 +53,7 @@ The dashboard now has one canonical registry containing **237 permission keys ac
 - Loans: `finance_loan:create`, `finance_loan:update`, `finance_loan:change_status`, `finance_loan:approve_disburse`, `finance_loan:repay`, `finance_loan:print`
 - Inventory: `finance_inventory:create`, `finance_inventory:update`, `finance_inventory:change_status`
 - Inventory movements: `finance_inventory_movements:read`, `finance_inventory_movements:create`
+- Asset handovers: `finance_inventory_handovers:print`
 - Financial reports: `finance_reports:export_csv`, `finance_reports:export_pdf`, `finance_reports:print`
 
 ## Options (26)

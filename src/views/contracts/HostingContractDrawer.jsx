@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo } from 'react'
 
+import Alert from '@mui/material/Alert'
 import { valibotResolver } from '@hookform/resolvers/valibot'
 import Button from '@mui/material/Button'
 import FormControlLabel from '@mui/material/FormControlLabel'
@@ -20,7 +21,11 @@ import LoadingButtonContent from '@/components/LoadingButtonContent'
 import SearchableSelect from '@/components/ui/SearchableSelect'
 import { createContractSchema } from '@/schemas/contracts'
 import { calculateContractEndDate, formatContractDuration, toDateInputValue } from '@/utils/contractDuration'
-import { parseHostingContractMetadata, serializeHostingContractMetadata } from '@/utils/hostingContractMetadata'
+import {
+  applyExtendFeeToRenewalPricing,
+  parseHostingContractMetadata,
+  serializeHostingContractMetadata
+} from '@/utils/hostingContractMetadata'
 
 const firstOption = options => options.find(item => item.is_default)?.id || options[0]?.id || ''
 const draftStatusId = options => options.find(item => item.value === 'DRAFT')?.id || firstOption(options)
@@ -58,6 +63,7 @@ const Section = ({ title, children }) => (
 const HostingContractDrawer = ({
   open,
   contract,
+  renewalSource = null,
   formOptions,
   locale,
   dictionary,
@@ -104,6 +110,8 @@ const HostingContractDrawer = ({
   const hostingPlans = formOptions.options.HOSTING_PLAN || []
   const domainTlds = formOptions.options.DOMAIN_TLD || []
   const serviceType = formOptions.serviceTypes?.find(option => option.value === 'HOSTING_DOMAIN')
+  const isRenewal = Boolean(renewalSource && !contract)
+  const savedRenewalFee = Number(parseHostingContractMetadata(renewalSource?.service_metadata).extendFee || 0)
 
   const hostingTotal = includeHosting
     ? hostingItems.reduce((sum, item) => sum + Number(item.quantity || 0) * Number(item.unitPrice || 0), 0)
@@ -117,34 +125,43 @@ const HostingContractDrawer = ({
 
   useEffect(() => {
     if (!open) return
-    const metadata = parseHostingContractMetadata(contract?.service_metadata)
+    const sourceContract = contract || renewalSource
+    const metadata = parseHostingContractMetadata(sourceContract?.service_metadata)
+    const renewalMetadata = isRenewal ? applyExtendFeeToRenewalPricing(metadata) : metadata
+    const renewalStartDate = sourceContract?.end_date ? new Date(sourceContract.end_date) : null
+
+    if (isRenewal && renewalStartDate) renewalStartDate.setUTCDate(renewalStartDate.getUTCDate() + 1)
 
     reset(
-      contract
+      sourceContract
         ? {
             ...emptyValues(formOptions),
-            client_id: contract.client_id || '',
-            title: contract.title || '',
-            contract_type_id: contract.contract_type_id || '',
-            template_id: contract.template_id || '',
-            legal_clause_ids: contract.legal_clause_ids || [],
-            contract_duration: contract.contract_duration || '',
-            start_date: toDateInputValue(contract.start_date),
-            end_date: toDateInputValue(contract.end_date),
-            currency: contract.currency || 'AFN',
-            exchange_rate: String(contract.exchange_rate || formOptions.exchangeRate || '65'),
-            status_id: contract.status_id || '',
-            include_hosting: metadata.includeHosting,
-            include_domain: metadata.includeDomain,
-            hosting_items: metadata.hostingItems.length ? metadata.hostingItems : [],
-            domain_items: metadata.domainItems.length ? metadata.domainItems : [],
-            extend_fee: metadata.extendFee,
-            note: metadata.note,
-            end_date_mode: metadata.endDateMode
+            ...(isRenewal && { previous_contract_id: sourceContract.id }),
+            client_id: sourceContract.client_id || '',
+            title: sourceContract.title || '',
+            contract_type_id: sourceContract.contract_type_id || '',
+            template_id: sourceContract.template_id || '',
+            legal_clause_ids: sourceContract.legal_clause_ids || [],
+            contract_duration: sourceContract.contract_duration || '',
+            start_date: toDateInputValue(renewalStartDate || sourceContract.start_date),
+            end_date: isRenewal ? '' : toDateInputValue(sourceContract.end_date),
+            currency: sourceContract.currency || 'AFN',
+            exchange_rate: String(sourceContract.exchange_rate || formOptions.exchangeRate || '65'),
+            status_id: isRenewal ? draftStatusId(formOptions.options.CONTRACT_STATUS || []) : sourceContract.status_id || '',
+            include_hosting: renewalMetadata.includeHosting,
+            include_domain: renewalMetadata.includeDomain,
+            hosting_items: renewalMetadata.hostingItems.length ? renewalMetadata.hostingItems : [],
+            domain_items: renewalMetadata.domainItems.length ? renewalMetadata.domainItems : [],
+
+            // The source term's Extend Fee is now this draft's actual price.
+            // Leave the new term's Extend Fee empty for the following renewal.
+            extend_fee: isRenewal ? '' : metadata.extendFee,
+            note: renewalMetadata.note,
+            end_date_mode: renewalMetadata.endDateMode
           }
         : emptyValues(formOptions)
     )
-  }, [contract, formOptions, open, reset])
+  }, [contract, formOptions, isRenewal, open, renewalSource, reset])
 
   useEffect(() => {
     if (endDateMode !== 'AUTO' || !startDate || !durationId) return
@@ -245,14 +262,26 @@ const HostingContractDrawer = ({
     <FormModal size='4xl' open={open} onClose={isSubmitting ? undefined : onClose}>
       <div className='form-surface-header flex items-start justify-between border-be border-divider p-5'>
         <div>
-          <Typography variant='h5'>{contract ? h.editTitle : h.newTitle}</Typography>
-          <Typography color='text.secondary'>{h.description}</Typography>
+          <Typography variant='h5'>{contract ? h.editTitle : isRenewal ? h.renewTitle : h.newTitle}</Typography>
+          <Typography color='text.secondary'>{isRenewal ? h.renewalDescription : h.description}</Typography>
         </div>
         <IconButton onClick={onClose} disabled={isSubmitting}>
           <i className='tabler-x' />
         </IconButton>
       </div>
       <form className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' onSubmit={handleSubmit(submit)} noValidate>
+        {isRenewal && (
+          <Alert severity='info'>
+            {(h.renewalSource || 'Renewal from {contract}').replace('{contract}', renewalSource.contract_number)}
+          </Alert>
+        )}
+        {isRenewal && savedRenewalFee > 0 && (
+          <Alert severity='success'>
+            {(h.renewalPriceApplied || 'The previous Extend Fee of {amount} {currency} has been applied as this renewal draft\'s price. Set a new Extend Fee only for the following renewal.')
+              .replace('{amount}', savedRenewalFee.toFixed(2))
+              .replace('{currency}', renewalSource.currency || '')}
+          </Alert>
+        )}
         <Section title={h.clientAgreement}>
           <div className='grid grid-cols-12 gap-4'>
             <Controller
@@ -266,6 +295,7 @@ const HostingContractDrawer = ({
                   options={formOptions.clients}
                   value={field.value || ''}
                   onChange={field.onChange}
+                  disabled={isRenewal}
                   getOptionLabel={item => item.company_name}
                   error={Boolean(errors.client_id)}
                   helperText={errors.client_id?.message}

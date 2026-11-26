@@ -84,7 +84,6 @@ export const DESIGN_TOOL_COLORS = {
 const DEFAULT_METADATA = Object.freeze({
   designItems: [],
   designTools: [],
-  extendFee: '',
   note: '',
   endDateMode: 'AUTO'
 })
@@ -104,7 +103,6 @@ const metadataSchema = object({
     []
   ),
   designTools: optional(pipe(array(pipe(string(), trim(), maxLength(80))), maxLength(32)), []),
-  extendFee: optional(pipe(string(), trim(), maxLength(32)), ''),
   note: optional(pipe(string(), trim(), maxLength(4000)), ''),
   endDateMode: optional(picklist(['AUTO', 'MANUAL']), 'AUTO')
 })
@@ -139,7 +137,6 @@ const candidateFrom = value => {
       unitPrice: numeric(item?.unitPrice)
     })),
     designTools: [...new Set((Array.isArray(source.designTools) ? source.designTools : []).map(String).map(item => item.trim()).filter(Boolean))],
-    extendFee: String(source.extendFee ?? '').trim(),
     note: String(source.note || '').trim(),
     endDateMode: source.endDateMode === 'MANUAL' ? 'MANUAL' : 'AUTO'
   }
@@ -162,10 +159,6 @@ export const serializeGraphicDesignContractMetadata = data => {
   }
 
   if (result.output.designItems.length === 0) throw new Error('Add at least one design deliverable.')
-
-  if (result.output.extendFee && !/^\d+(?:\.\d{1,2})?$/.test(result.output.extendFee)) {
-    throw new Error('Extension fee must be a non-negative amount with up to two decimal places.')
-  }
 
   return result.output
 }

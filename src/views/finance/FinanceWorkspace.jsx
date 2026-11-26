@@ -159,7 +159,12 @@ const FinanceWorkspace = ({ locale, labels, dictionaries, setup, permissions, ge
         <FinanceLoansView {...permissions.loans} locale={locale} dictionary={dictionaries.loans} setup={setup} />
       )}
       {activeTab === 'inventory' && (
-        <InventoryManagementView {...permissions.inventory} locale={locale} dictionary={dictionaries.inventory} />
+        <InventoryManagementView
+          {...permissions.inventory}
+          locale={locale}
+          dictionary={dictionaries.inventory}
+          setup={setup}
+        />
       )}
       {activeTab === 'reports' && (
         <FinanceReportsView

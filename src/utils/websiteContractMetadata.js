@@ -208,7 +208,6 @@ const DEFAULT_METADATA = Object.freeze({
   languages: [],
   host: '',
   domain: '',
-  extendFee: '',
   note: '',
   endDateMode: 'AUTO'
 })
@@ -219,7 +218,6 @@ const metadataSchema = object({
   languages: optional(pipe(array(pipe(string(), trim(), maxLength(80))), maxLength(12)), []),
   host: optional(pipe(string(), trim(), maxLength(191)), ''),
   domain: optional(pipe(string(), trim(), maxLength(253)), ''),
-  extendFee: optional(pipe(string(), trim(), maxLength(32)), ''),
   note: optional(pipe(string(), trim(), maxLength(4000)), ''),
   endDateMode: optional(picklist(['AUTO', 'MANUAL']), 'AUTO')
 })
@@ -252,7 +250,6 @@ export const parseWebsiteContractMetadata = metadata => {
     languages: uniqueStrings(source.languages),
     host: String(source.host || '').trim(),
     domain: String(source.domain || '').trim(),
-    extendFee: String(source.extendFee ?? '').trim(),
     note: String(source.note || '').trim(),
     endDateMode: source.endDateMode === 'MANUAL' ? 'MANUAL' : 'AUTO'
   }
@@ -274,7 +271,6 @@ export const serializeWebsiteContractMetadata = data => {
     languages: uniqueStrings(source.languages),
     host: String(source.host || '').trim(),
     domain: String(source.domain || '').trim(),
-    extendFee: String(source.extendFee ?? '').trim(),
     note: String(source.note || '').trim(),
     endDateMode: source.endDateMode === 'MANUAL' ? 'MANUAL' : 'AUTO'
   }
@@ -283,13 +279,6 @@ export const serializeWebsiteContractMetadata = data => {
 
   if (!result.success) {
     const error = new Error(result.issues[0]?.message || 'Invalid website contract metadata.')
-
-    error.code = 'INVALID_WEBSITE_CONTRACT_METADATA'
-    throw error
-  }
-
-  if (result.output.extendFee && !/^\d+(?:\.\d{1,2})?$/.test(result.output.extendFee)) {
-    const error = new Error('Extension fee must be a non-negative amount with up to two decimal places.')
 
     error.code = 'INVALID_WEBSITE_CONTRACT_METADATA'
     throw error
