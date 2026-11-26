@@ -672,7 +672,6 @@ const ContractFormDrawer = ({
 
           {targetCategory === 'CUSTOMER' && (
             <>
-              <FormSectionTitle>{dictionary.form.generalSection}</FormSectionTitle>
               <div className='col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
                 {clientField}
                 {selectField(
@@ -789,7 +788,6 @@ const ContractFormDrawer = ({
 
           {targetCategory === 'CUSTOMER' && (
             <>
-              <FormSectionTitle>{dictionary.form.termsSection}</FormSectionTitle>
               <div className='col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
                 {field('start_date', dictionary.fields.startDate, {
                   type: 'date',
@@ -810,7 +808,6 @@ const ContractFormDrawer = ({
                   slotProps: { inputLabel: { shrink: true } }
                 })}
               </div>
-              <FormSectionTitle>{dictionary.form.financialSection}</FormSectionTitle>
               <div className='col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
                 {field('total_amount', dictionary.fields.amount, {
                   type: 'number',
