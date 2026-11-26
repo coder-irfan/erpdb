@@ -190,17 +190,19 @@ export const GraphicDesignContractDocument = ({
   const letterheadUrl = resolvePdfRasterAsset(setup.letterhead_url || setup.company_letterhead_url)
   const client = contract.client || {}
   const total = formatContractCurrency(contract.total_amount, normalizeCurrency(contract.currency))
-  const duration = formatContractDuration(contract.duration_option, contract.contract_duration, locale) || EMPTY_VALUE
+  const duration = formatContractDuration(contract.duration_option, contract.contract_duration, locale)
   const hasTemplateContent = hasContractRichText(contract.content_html)
 
-  const durationWithEndDate = contract.end_date
-    ? `${duration} (${formatDisplayDate(contract.end_date, locale, { dateStyle: 'medium', latinNumbers: true })})`
-    : duration
+  const endDate = contract.end_date
+    ? formatDisplayDate(contract.end_date, locale, { dateStyle: 'medium', latinNumbers: true })
+    : ''
+
+  const durationWithEndDate = duration && endDate ? `${duration} (${endDate})` : duration || endDate
 
   const overviewItems = [
     [labels.client || 'Client', client.company_name],
     [labels.phone || 'Phone', client.phone, true],
-    [labels.renewalTerm || 'Duration', durationWithEndDate],
+    [labels.renewalTerm || 'Duration', durationWithEndDate, false, true],
     [labels.totalAmount || 'Total amount', total],
     [labels.designTools || 'Design tools used', metadata.designTools.join(', ')],
     [labels.scopeDeliverables || 'Deliverables', formatContractNumber(metadata.designItems.length)]
@@ -240,7 +242,7 @@ export const GraphicDesignContractDocument = ({
 
           <View style={[styles.section, styles.tableSection]} wrap={false}>
             <View style={[styles.summaryGrid, { flexDirection: direction, borderColor: branding.primary }]}>
-              {overviewItems.map(([label, value, isPhoneNumber]) => (
+              {overviewItems.map(([label, value, isPhoneNumber, hideEmptyValue]) => (
                 <View
                   key={label}
                   style={[
@@ -259,7 +261,7 @@ export const GraphicDesignContractDocument = ({
                         : textStyle(isRtl, styles.value)
                     }
                   >
-                    {display(value)}
+                    {hideEmptyValue && !value ? '' : display(value)}
                   </Text>
                 </View>
               ))}

@@ -223,7 +223,7 @@ export default function CrmContractPdf({
     ? contract.title || print.officialAgreement || 'OFFICIAL AGREEMENT'
     : technicalDictionary.documentTitle || print.customerAgreement || 'CUSTOMER SERVICE AGREEMENT'
 
-  const duration = formatContractDuration(contract.duration_option, contract.contract_duration, locale) || EMPTY_VALUE
+  const duration = formatContractDuration(contract.duration_option, contract.contract_duration, locale)
   const hasTemplateContent = hasContractRichText(contract.content_html)
   const contentLabels = CONTENT_LABELS[locale] || CONTENT_LABELS.en
   const letterheadUrl = resolvePdfRasterAsset(setup.letterhead_url || setup.company_letterhead_url)
@@ -256,22 +256,22 @@ export default function CrmContractPdf({
           : EMPTY_VALUE
       ],
       [technicalDictionary.languages || 'Languages', technicalMetadata.languages.join(', ') || EMPTY_VALUE],
-      [
-        technicalDictionary.hostDomain || 'Hosting / Domain',
-        [technicalMetadata.host, technicalMetadata.domain].filter(Boolean).join(' / ') || EMPTY_VALUE
-      ]
+      [technicalDictionary.host || 'Hosting', technicalMetadata.host || EMPTY_VALUE],
+      [technicalDictionary.domain || 'Domain', technicalMetadata.domain || EMPTY_VALUE]
     )
   }
 
-  const technicalDuration = contract.end_date
-    ? `${duration} (${formatDisplayDate(contract.end_date, locale, { dateStyle: 'medium', latinNumbers: true })})`
-    : duration
+  const endDate = contract.end_date
+    ? formatDisplayDate(contract.end_date, locale, { dateStyle: 'medium', latinNumbers: true })
+    : ''
+
+  const technicalDuration = duration && endDate ? `${duration} (${endDate})` : duration || endDate
 
   const technicalGridItems = technicalMetadata
     ? [
         [fields.client || 'Client', partyBName],
         [fields.vendorPhone || 'Phone', partyB?.phone, true],
-        [fields.duration || 'Duration', technicalDuration],
+        [fields.duration || 'Duration', technicalDuration, false, true],
         [fields.amount || 'Total Contract Amount', totalAmount],
         [technicalDictionary.technologies || 'Technologies', technicalMetadata.technologies.join(', ') || EMPTY_VALUE],
         [
@@ -281,10 +281,8 @@ export default function CrmContractPdf({
             : EMPTY_VALUE
         ],
         [technicalDictionary.languages || 'Languages', technicalMetadata.languages.join(', ') || EMPTY_VALUE],
-        [
-          technicalDictionary.hostDomain || 'Hosting / Domain',
-          [technicalMetadata.host, technicalMetadata.domain].filter(Boolean).join(' / ') || EMPTY_VALUE
-        ]
+        [technicalDictionary.host || 'Hosting', technicalMetadata.host || EMPTY_VALUE],
+        [technicalDictionary.domain || 'Domain', technicalMetadata.domain || EMPTY_VALUE]
       ]
     : []
 
@@ -296,7 +294,7 @@ export default function CrmContractPdf({
         [fields.vendorEmail || 'Email', partyB?.email],
         [fields.vendorAddress || 'Address', partyB?.address],
         [fields.contractType || 'Contract Type', contract.contract_type?.label],
-        [fields.duration || 'Duration', technicalDuration],
+        [fields.duration || 'Duration', technicalDuration, false, true],
         [fields.amount || 'Total Contract Amount', totalAmount],
         [
           fields.exchangeRate || 'USD Exchange Rate',
@@ -314,7 +312,7 @@ export default function CrmContractPdf({
           [fields.vendorEmail || 'Email', partyB?.email],
           [fields.vendorAddress || 'Address', partyB?.address],
           [fields.contractType || 'Contract Type', contract.contract_type?.label],
-          [fields.duration || 'Duration', technicalDuration],
+          [fields.duration || 'Duration', technicalDuration, false, true],
           [fields.amount || 'Total Contract Amount', totalAmount],
           [
             fields.exchangeRate || 'USD Exchange Rate',
@@ -357,7 +355,7 @@ export default function CrmContractPdf({
           {sharedGridItems.length ? (
             <View style={styles.section} wrap={false}>
               <View style={[styles.summaryGrid, { flexDirection: direction, borderColor: branding.primary }]}>
-                {sharedGridItems.map(([label, value, isPhoneNumber]) => (
+                {sharedGridItems.map(([label, value, isPhoneNumber, hideEmptyValue]) => (
                   <View
                     key={label}
                     style={[
@@ -380,7 +378,7 @@ export default function CrmContractPdf({
                           : textStyle(isRtl, styles.value)
                       }
                     >
-                      {display(value)}
+                      {hideEmptyValue && !value ? '' : display(value)}
                     </Text>
                   </View>
                 ))}
