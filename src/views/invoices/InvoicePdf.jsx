@@ -219,15 +219,9 @@ const InvoicePdf = ({ invoice, setup = {}, locale = 'en', dictionary = {}, payme
             {[
               [labels.billTo || 'Client', invoice.client?.company_name],
               [labels.contactPerson || 'Contact', invoice.client?.primary_contact_name],
-              [
-                labels.emailPhone || 'Email / Phone',
-                [invoice.client?.email, invoice.client?.phone].filter(Boolean).join(' Â· ')
-              ],
-              [labels.address || 'Address', invoice.client?.address],
-              [labels.taxId || 'Tax ID', invoice.client?.tax_id],
-              [fields.dueDate, date(invoice.due_date, locale)],
+              [labels.email || 'Email', invoice.client?.email],
+              [labels.phone || 'Phone', invoice.client?.phone],
               [fields.exchangeRate || 'USD/AFN Exchange Rate', `${display(invoice.exchange_rate)} AFN / USD`],
-              [fields.amount, formatCurrency(invoice.amount, locale, documentCurrency)],
               [labels.amountDue || fields.remainingBalance, formatCurrency(remaining, locale, documentCurrency)]
             ].map(([label, value]) => (
               <View

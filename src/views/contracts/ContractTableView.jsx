@@ -165,15 +165,14 @@ const ContractTableView = ({
               />
             )
           },
-          ...(showRemaining(contract.remaining_days)
-            ? [
-                {
-                  id: 'remaining',
-                  label: dictionary.table.endRemaining,
-                  render: contract => dictionary.remaining.days.replace('{days}', contract.remaining_days)
-                }
-              ]
-            : []),
+          {
+            id: 'remaining',
+            label: dictionary.table.endRemaining,
+            render: contract =>
+              showRemaining(contract.remaining_days)
+                ? dictionary.remaining.days.replace('{days}', contract.remaining_days)
+                : dictionary.common.notAvailable
+          },
           {
             id: 'amount',
             label: dictionary.table.amount,

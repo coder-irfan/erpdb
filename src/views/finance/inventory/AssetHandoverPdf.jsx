@@ -106,7 +106,8 @@ const AssetHandoverPdf = ({ handover, setup = {}, locale = 'en', dictionary = {}
   }
 
   const branding = getPdfBranding(setup)
-  const issuedBy = setup.company_name || setup.app_name
+  const issuedBy = handover.created_by_user?.name || EMPTY_VALUE
+  const signatureCompanyName = setup.company_name || setup.app_name || EMPTY_VALUE
 
   const columns = [
     { label: '#', width: '8%', value: (_, index) => index + 1, align: 'center' },
@@ -234,7 +235,9 @@ const AssetHandoverPdf = ({ handover, setup = {}, locale = 'en', dictionary = {}
             </View>
             <View style={[styles.signature, { borderColor: branding.primary }]}>
               <Text style={styles.signatureTitle}>{labels.issuerSignature || 'Issued By / Authorized Signature'}</Text>
-              <Text style={[styles.signatureLine, { marginTop: 39, borderColor: branding.primary }]}>{issuedBy}</Text>
+              <Text style={[styles.signatureLine, { marginTop: 39, borderColor: branding.primary }]}>
+                {signatureCompanyName}
+              </Text>
             </View>
           </View>
         </View>

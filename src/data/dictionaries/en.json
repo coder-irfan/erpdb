@@ -1285,15 +1285,7 @@
       "taxId": "License / TIN"
     },
     "export": {
-      "columns": [
-        "Staff Name",
-        "Position",
-        "Status",
-        "Check-In",
-        "Check-Out",
-        "Hours",
-        "Notes"
-      ]
+      "columns": ["Staff Name", "Position", "Status", "Check-In", "Check-Out", "Hours", "Notes"]
     },
     "messages": {
       "leaveLocked": "Attendance linked to an approved leave request must be corrected through the leave request.",
@@ -5033,6 +5025,8 @@
       "page": "Page",
       "of": "of",
       "contactPerson": "Contact Person",
+      "email": "Email",
+      "phone": "Phone",
       "emailPhone": "Email / Phone",
       "associatedContract": "Associated Contract",
       "paymentBreakdown": "Payment Breakdown",
@@ -5972,12 +5966,7 @@
       "description": "You have unsaved changes. Are you sure you want to discard them?",
       "discard": "Discard",
       "keepEditing": "Keep Editing",
-      "closeLabels": [
-        "Cancel",
-        "Close",
-        "Dismiss",
-        "Back"
-      ]
+      "closeLabels": ["Cancel", "Close", "Dismiss", "Back"]
     },
     "tableFilters": {
       "filters": "Filters",
@@ -6021,15 +6010,7 @@
         "Dalw",
         "Hoot"
       ],
-      "weekdays": [
-        "Sunday",
-        "Monday",
-        "Tuesday",
-        "Wednesday",
-        "Thursday",
-        "Friday",
-        "Saturday"
-      ]
+      "weekdays": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
     }
   },
   "systemPages": {
