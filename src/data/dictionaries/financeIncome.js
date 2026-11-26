@@ -78,7 +78,6 @@ const translations = {
       paymentMethod: 'Payment Method',
       paymentDate: 'Payment Date',
       notes: 'Notes',
-      paymentDetails: 'Payment Details',
       reminderDate: 'Reminder Date',
       reversalReason: 'Reason for refund',
       refundDate: 'Refund Date',
@@ -95,8 +94,7 @@ const translations = {
       incomeType: 'Select income type',
       receivedBy: 'Select receiving staff',
       paymentMethod: 'Select payment method',
-      notes: 'Optional receipt note',
-      paymentDetails: 'Payment method, reference, or internal note'
+      notes: 'Optional receipt note'
     },
     detail: {
       title: 'Income Details',
@@ -111,7 +109,6 @@ const translations = {
       receiptVoucher: 'Receipt Voucher',
       refundReceipt: 'Refund Receipt',
       originalReceipt: 'Original Receipt',
-      paymentDetails: 'Payment Details',
       exchangeRate: 'Locked Exchange Rate',
       createdAt: 'Created',
       updatedAt: 'Last Updated'
@@ -296,7 +293,6 @@ translations.fa = {
     paymentMethod: 'روش پرداخت',
     paymentDate: 'تاریخ پرداخت',
     notes: 'یادداشت',
-    paymentDetails: 'جزئیات پرداخت',
     reminderDate: 'تاریخ یادآوری',
     baseAmount: 'مبلغ پایه',
     totalUsd: 'معادل دالر',
@@ -310,8 +306,7 @@ translations.fa = {
     incomeType: 'نوع عاید را انتخاب کنید',
     receivedBy: 'کارمند دریافت‌کننده را انتخاب کنید',
     paymentMethod: 'روش پرداخت را انتخاب کنید',
-    notes: 'یادداشت اختیاری رسید',
-    paymentDetails: 'روش پرداخت، مرجع یا یادداشت داخلی'
+    notes: 'یادداشت اختیاری رسید'
   },
   status: { PAID: 'پرداخت‌شده', PARTIAL: 'قسمی', PENDING: 'در انتظار' },
   print: {
@@ -422,7 +417,6 @@ translations.ps = {
     paymentMethod: 'د ورکړې طریقه',
     paymentDate: 'د ورکړې نېټه',
     notes: 'یادښت',
-    paymentDetails: 'د ورکړې جزئیات',
     reminderDate: 'د یادونې نېټه',
     baseAmount: 'بنسټیزه اندازه',
     totalUsd: 'د ډالر معادل',
@@ -436,8 +430,7 @@ translations.ps = {
     incomeType: 'د عاید ډول وټاکئ',
     receivedBy: 'ترلاسه کوونکی کارکوونکی وټاکئ',
     paymentMethod: 'د ورکړې طریقه وټاکئ',
-    notes: 'د رسید اختیاري یادښت',
-    paymentDetails: 'د ورکړې طریقه، مرجع یا داخلي یادښت'
+    notes: 'د رسید اختیاري یادښت'
   },
   status: { PAID: 'ورکړل شوی', PARTIAL: 'یوه برخه', PENDING: 'په تمه' },
   print: {
@@ -474,7 +467,11 @@ translations.ps = {
 }
 
 Object.assign(translations.fa, {
-  table: { ...translations.fa.table, incomeTitleAndClient: '\u0639\u0646\u0648\u0627\u0646 \u0639\u0627\u06cc\u062f \u0648 \u0645\u0634\u062a\u0631\u06cc' },
+  table: {
+    ...translations.fa.table,
+    incomeTitleAndClient:
+      '\u0639\u0646\u0648\u0627\u0646 \u0639\u0627\u06cc\u062f \u0648 \u0645\u0634\u062a\u0631\u06cc'
+  },
   metrics: {
     ...translations.fa.metrics,
     refundTotal: 'مجموع بازپرداخت',
@@ -496,7 +493,6 @@ Object.assign(translations.fa, {
     invoice: 'صورت‌حساب',
     receiver: 'مسئول دریافت',
     receiptVoucher: 'شماره رسید',
-    paymentDetails: 'جزئیات پرداخت',
     exchangeRate: 'نرخ تبادله ثبت‌شده',
     createdAt: 'تاریخ ایجاد',
     updatedAt: 'آخرین تغییر'
@@ -523,7 +519,11 @@ Object.assign(translations.fa, {
 })
 
 Object.assign(translations.ps, {
-  table: { ...translations.ps.table, incomeTitleAndClient: '\u062f \u0639\u0627\u06cc\u062f \u0633\u0631\u0644\u06cc\u06a9 \u0627\u0648 \u067e\u06d0\u0631\u0648\u062f\u0648\u0646\u06a9\u06cc' },
+  table: {
+    ...translations.ps.table,
+    incomeTitleAndClient:
+      '\u062f \u0639\u0627\u06cc\u062f \u0633\u0631\u0644\u06cc\u06a9 \u0627\u0648 \u067e\u06d0\u0631\u0648\u062f\u0648\u0646\u06a9\u06cc'
+  },
   metrics: {
     ...translations.ps.metrics,
     refundTotal: 'ټوله بېرته ورکړه',
@@ -545,7 +545,6 @@ Object.assign(translations.ps, {
     invoice: 'بل',
     receiver: 'د ترلاسه کولو مسئول',
     receiptVoucher: 'د رسید شمېره',
-    paymentDetails: 'د تادیې جزیات',
     exchangeRate: 'ثبت شوی د تبادلې نرخ',
     createdAt: 'د جوړېدو نېټه',
     updatedAt: 'وروستی بدلون'

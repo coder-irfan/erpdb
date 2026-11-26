@@ -105,18 +105,6 @@ const humanize = value =>
 
 const optionName = option => option?.label || humanize(option?.value)
 
-const paymentMethodLabel = details => {
-  if (typeof details !== 'string' || !details.trim()) return ''
-
-  try {
-    const parsed = JSON.parse(details)
-
-    return parsed?.payment_method || parsed?.paymentMethod || parsed?.method || parsed?.label || ''
-  } catch {
-    return details
-  }
-}
-
 const addToMap = (map, key, value) => map.set(key || 'Uncategorized', (map.get(key || 'Uncategorized') || 0) + value)
 
 const sortedMapChart = map => {
@@ -178,7 +166,6 @@ const getIncomeReport = async ({ start, end, displayCurrency, fallbackExchangeRa
         reversal_reason: true,
         reversal: { select: { id: true, receipt_voucher_number: true, reversal_reason: true, payment_date: true } },
         reversal_of: { select: { id: true, receipt_voucher_number: true, payment_date: true } },
-        pay_details: true,
         total_amount: true,
         paid_amount: true,
         amount_base: true,
@@ -301,7 +288,7 @@ const getIncomeReport = async ({ start, end, displayCurrency, fallbackExchangeRa
       exchange_rate: converted.historic_rate,
       amount_base: converted.afn,
       amount_display: converted.display,
-      payment_method: optionName(record.payment_method) || paymentMethodLabel(record.pay_details),
+      payment_method: optionName(record.payment_method),
       status: record.is_reversal || record.reversal ? 'REVERSED' : 'COLLECTED',
       is_refund: record.is_reversal,
       refund_reason: record.is_reversal ? record.reversal_reason || '' : record.reversal?.reversal_reason || ''

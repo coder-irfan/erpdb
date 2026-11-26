@@ -143,7 +143,6 @@ export async function POST(request) {
                   item_name: movementResult.item.name,
                   sku_code: movementResult.item.sku_code,
                   quantity: movementResult.movement.quantity,
-                  asset_tag: plainText(item.asset_tag) || null,
                   condition: item.condition,
                   notes: plainText(item.notes) || null
                 }

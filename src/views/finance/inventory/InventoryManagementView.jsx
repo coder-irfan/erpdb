@@ -62,6 +62,7 @@ const InventoryManagementView = ({
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [deleting, setDeleting] = useState(false)
   const [handoverOpen, setHandoverOpen] = useState(false)
+  const [editingHandover, setEditingHandover] = useState(null)
   const [handoverRefreshKey, setHandoverRefreshKey] = useState(0)
   const [viewingHandover, setViewingHandover] = useState(null)
   const [printTarget, setPrintTarget] = useState(null)
@@ -155,6 +156,34 @@ const InventoryManagementView = ({
     const handover = await getHandover(id)
 
     if (handover) setPrintTarget(handover)
+  }
+
+  const editHandover = async id => {
+    const handover = await getHandover(id)
+
+    if (handover) {
+      setEditingHandover(handover)
+      setHandoverOpen(true)
+    }
+  }
+
+  const mutateHandover = async (id, method, body) => {
+    const response = await fetch(
+      `/api/finance/inventory/handovers/${id}${method === 'DELETE' ? `?locale=${locale}` : ''}`,
+      {
+        method,
+        headers: body ? { 'Content-Type': 'application/json' } : undefined,
+        body: body ? JSON.stringify(body) : undefined
+      }
+    )
+
+    const result = await response.json()
+
+    if (!response.ok || !result.success)
+      return toast.error(result.error || dictionary.handover.messages.operationFailed)
+    toast.success(result.message)
+    setHandoverRefreshKey(value => value + 1)
+    await loadData()
   }
 
   return (
@@ -260,17 +289,6 @@ const InventoryManagementView = ({
                     </Button>
                   )}
                 </TableFiltersPopover>
-                {canCreate && (
-                  <Button
-                    data-tour='primary-action-btn'
-                    variant='contained'
-                    disabled={loading}
-                    startIcon={<i className='tabler-plus' />}
-                    onClick={openCreate}
-                  >
-                    {dictionary.actions.add}
-                  </Button>
-                )}
                 {canCreateMovement && (
                   <Button
                     variant='tonal'
@@ -280,6 +298,17 @@ const InventoryManagementView = ({
                     onClick={() => setHandoverOpen(true)}
                   >
                     {dictionary.actions.assignAssets}
+                  </Button>
+                )}
+                {canCreate && (
+                  <Button
+                    data-tour='primary-action-btn'
+                    variant='contained'
+                    disabled={loading}
+                    startIcon={<i className='tabler-plus' />}
+                    onClick={openCreate}
+                  >
+                    {dictionary.actions.add}
                   </Button>
                 )}
               </div>
@@ -323,6 +352,9 @@ const InventoryManagementView = ({
           onCreate={() => setHandoverOpen(true)}
           onView={viewHandover}
           onPrint={printHandover}
+          onEdit={editHandover}
+          onDelete={id => mutateHandover(id, 'DELETE')}
+          onApprove={id => mutateHandover(id, 'PATCH', { locale, action: 'approve' })}
         />
       )}
       <InventoryFormDrawer
@@ -384,11 +416,16 @@ const InventoryManagementView = ({
       />
       <AssetHandoverDialog
         open={handoverOpen}
+        handover={editingHandover}
         locale={locale}
         dictionary={dictionary}
-        onClose={() => setHandoverOpen(false)}
+        onClose={() => {
+          setHandoverOpen(false)
+          setEditingHandover(null)
+        }}
         onCreated={async handover => {
           setHandoverOpen(false)
+          setEditingHandover(null)
           setWorkspaceTab('handovers')
           setHandoverRefreshKey(value => value + 1)
           setPrintTarget(handover)

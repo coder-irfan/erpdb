@@ -672,6 +672,7 @@ const ContractFormDrawer = ({
 
           {targetCategory === 'CUSTOMER' && (
             <>
+              <FormSectionTitle>{dictionary.form.generalSection}</FormSectionTitle>
               <div className='col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
                 {clientField}
                 {selectField(
@@ -681,7 +682,8 @@ const ContractFormDrawer = ({
                 )}
                 {field('title', dictionary.fields.title)}
               </div>
-              <div className='form-field-full contract-form-field-pair'>
+              <div className='col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
+                {selectField('contract_type_id', dictionary.fields.contractType, typeOptions)}
                 {selectField('template_id', dictionary.fields.agreementTemplate, formOptions.templates || [])}
                 {legalClausesField}
               </div>
@@ -787,8 +789,8 @@ const ContractFormDrawer = ({
 
           {targetCategory === 'CUSTOMER' && (
             <>
-              <div className='col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-6'>
-                {selectField('contract_type_id', dictionary.fields.contractType, typeOptions)}
+              <FormSectionTitle>{dictionary.form.termsSection}</FormSectionTitle>
+              <div className='col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
                 {field('start_date', dictionary.fields.startDate, {
                   type: 'date',
                   slotProps: { inputLabel: { shrink: true } }
@@ -807,6 +809,9 @@ const ContractFormDrawer = ({
                   type: 'date',
                   slotProps: { inputLabel: { shrink: true } }
                 })}
+              </div>
+              <FormSectionTitle>{dictionary.form.financialSection}</FormSectionTitle>
+              <div className='col-span-12 w-full grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
                 {field('total_amount', dictionary.fields.amount, {
                   type: 'number',
                   inputProps: { min: 0, step: '0.01' }

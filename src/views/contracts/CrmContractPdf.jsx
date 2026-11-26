@@ -259,7 +259,7 @@ export default function CrmContractPdf({
       [
         technicalDictionary.hostDomain || 'Hosting / Domain',
         [technicalMetadata.host, technicalMetadata.domain].filter(Boolean).join(' / ') || EMPTY_VALUE
-      ],
+      ]
     )
   }
 
@@ -284,7 +284,7 @@ export default function CrmContractPdf({
         [
           technicalDictionary.hostDomain || 'Hosting / Domain',
           [technicalMetadata.host, technicalMetadata.domain].filter(Boolean).join(' / ') || EMPTY_VALUE
-        ],
+        ]
       ]
     : []
 
@@ -305,7 +305,25 @@ export default function CrmContractPdf({
       ]
     : []
 
-  const sharedGridItems = technicalMetadata ? technicalGridItems : otherGridItems
+  const clientGridItems =
+    !other && !technicalMetadata
+      ? [
+          [fields.client || 'Client', partyBName],
+          [fields.vendorRepresentative || 'Contact Person', partyBContact],
+          [fields.vendorPhone || 'Phone', partyB?.phone, true],
+          [fields.vendorEmail || 'Email', partyB?.email],
+          [fields.vendorAddress || 'Address', partyB?.address],
+          [fields.contractType || 'Contract Type', contract.contract_type?.label],
+          [fields.duration || 'Duration', technicalDuration],
+          [fields.amount || 'Total Contract Amount', totalAmount],
+          [
+            fields.exchangeRate || 'USD Exchange Rate',
+            `${formatContractNumber(contract.exchange_rate, { minimumFractionDigits: 4, maximumFractionDigits: 4 })} AFN / USD`
+          ]
+        ]
+      : []
+
+  const sharedGridItems = technicalMetadata ? technicalGridItems : other ? otherGridItems : clientGridItems
 
   return (
     <Document title={title} author={setup.company_name} language={locale} onRender={onRender} onError={onError}>

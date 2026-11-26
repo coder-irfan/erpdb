@@ -97,6 +97,7 @@ export const assetHandoverListSelect = {
   handover_number: true,
   issued_at: true,
   notes: true,
+  status: true,
   created_at: true,
   staff: { select: assetHandoverStaffSelect },
   created_by_user: { select: { id: true, name: true } },
@@ -113,7 +114,6 @@ export const assetHandoverDetailSelect = {
       item_name: true,
       sku_code: true,
       quantity: true,
-      asset_tag: true,
       condition: true,
       notes: true,
       created_at: true,
@@ -189,7 +189,6 @@ export const normalizeAssetHandover = handover =>
     notes: formatLedgerText(handover.notes),
     items: (handover.items || []).map(item => ({
       ...item,
-      asset_tag: formatLedgerText(item.asset_tag),
       notes: formatLedgerText(item.notes),
       created_at: iso(item.created_at)
     })),

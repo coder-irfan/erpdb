@@ -25,18 +25,18 @@ const TAB_CONFIG = [
     contrastColor: 'var(--mui-palette-primary-contrastText)'
   },
   {
-    key: 'teams',
-    label: 'teams',
-    icon: 'tabler-users-group',
-    color: 'var(--mui-palette-primary-main)',
-    contrastColor: 'var(--mui-palette-primary-contrastText)'
-  },
-  {
     key: 'contracts',
     label: 'staffContracts',
     icon: 'tabler-file-text',
     color: 'var(--mui-palette-info-main)',
     contrastColor: 'var(--mui-palette-info-contrastText)'
+  },
+  {
+    key: 'teams',
+    label: 'teams',
+    icon: 'tabler-users-group',
+    color: 'var(--mui-palette-primary-main)',
+    contrastColor: 'var(--mui-palette-primary-contrastText)'
   },
   {
     key: 'leaves',

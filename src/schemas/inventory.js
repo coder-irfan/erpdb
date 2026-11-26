@@ -93,7 +93,6 @@ export const assetHandoverSchema = messages =>
         object({
           inventory_id: pipe(string(messages.required), trim(), nonEmpty(messages.required)),
           quantity: pipe(string(messages.adjustmentInvalid), trim(), regex(/^[1-9]\d*$/, messages.adjustmentInvalid)),
-          asset_tag: optional(pipe(string(), trim(), maxLength(191, messages.assetTagTooLong)), ''),
           condition: picklist(ASSET_CONDITIONS, messages.required),
           notes: optional(pipe(string(), trim(), maxLength(1000, messages.descriptionTooLong)), '')
         })

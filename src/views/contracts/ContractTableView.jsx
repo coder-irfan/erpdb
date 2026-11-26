@@ -28,11 +28,12 @@ const STATUS_COLORS = {
 }
 
 const remainingProps = days => {
-  if (days < 0) return { color: 'error', icon: 'tabler-alert-triangle' }
-  if (days <= 30) return { color: 'warning', icon: 'tabler-clock' }
+  if (days <= 15) return { color: 'error', icon: 'tabler-alert-triangle' }
 
-  return { color: 'success', icon: 'tabler-calendar-check' }
+  return { color: 'warning', icon: 'tabler-clock' }
 }
+
+const showRemaining = days => Number.isFinite(Number(days)) && Number(days) >= 0 && Number(days) <= 30
 
 const hasEnded = endDate => {
   const end = new Date(endDate)
@@ -164,14 +165,15 @@ const ContractTableView = ({
               />
             )
           },
-          {
-            id: 'remaining',
-            label: dictionary.table.endRemaining,
-            render: contract =>
-              contract.remaining_days < 0
-                ? dictionary.remaining.expired.replace('{days}', Math.abs(contract.remaining_days))
-                : dictionary.remaining.days.replace('{days}', contract.remaining_days)
-          },
+          ...(showRemaining(contract.remaining_days)
+            ? [
+                {
+                  id: 'remaining',
+                  label: dictionary.table.endRemaining,
+                  render: contract => dictionary.remaining.days.replace('{days}', contract.remaining_days)
+                }
+              ]
+            : []),
           {
             id: 'amount',
             label: dictionary.table.amount,
@@ -247,7 +249,7 @@ const ContractTableView = ({
                         </div>
                       </td>
                       <td>
-                        <div className='min-is-[170px]'>
+                        <div className='flex min-is-[170px] flex-col items-start gap-1'>
                           <Typography variant='body2' className='whitespace-nowrap font-medium'>
                             {contract.client?.company_name || dictionary.common.notAvailable}
                           </Typography>
@@ -270,18 +272,19 @@ const ContractTableView = ({
                             end={formatDisplayDate(contract.end_date, locale)}
                             className='text-sm'
                           />
-                          <Chip
-                            size='small'
-                            variant='tonal'
-                            color={remaining.color}
-                            icon={<i className={remaining.icon} />}
-                            label={
-                              contract.remaining_days < 0
-                                ? dictionary.remaining.expired.replace('{days}', Math.abs(contract.remaining_days))
-                                : dictionary.remaining.days.replace('{days}', contract.remaining_days)
-                            }
-                            className='mt-1'
-                          />
+                          {showRemaining(contract.remaining_days) && (
+                            <Chip
+                              size='small'
+                              variant='tonal'
+                              color={remaining.color}
+                              icon={<i className={remaining.icon} />}
+                              label={
+                                contract.remaining_days < 0
+                                  ? dictionary.remaining.expired.replace('{days}', Math.abs(contract.remaining_days))
+                                  : dictionary.remaining.days.replace('{days}', contract.remaining_days)
+                              }
+                            />
+                          )}
                         </div>
                       </td>
                       <td className='whitespace-nowrap text-end'>

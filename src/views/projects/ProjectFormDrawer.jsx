@@ -61,9 +61,7 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
     const activeTeams = options.teams || []
     const activeIds = new Set(activeTeams.map(team => team.id))
 
-    const retainedTeams = (project?.teams || [])
-      .map(item => item.team)
-      .filter(team => team && !activeIds.has(team.id))
+    const retainedTeams = (project?.teams || []).map(item => item.team).filter(team => team && !activeIds.has(team.id))
 
     return [...activeTeams, ...retainedTeams]
   }, [options.teams, project?.teams])
@@ -313,33 +311,33 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
             {select('priority_id', dictionary.fields.priority, options.priorities, true)}
             {select('country_id', dictionary.fields.country, countryOptions)}
           </div>
-          <Controller
-            name='team_ids'
-            control={control}
-            render={({ field: input }) => (
-              <SearchableSelect
-                multiple
-                label={dictionary.fields.teams || 'Teams'}
-                options={teamOptions}
-                value={input.value || []}
-                onChange={input.onChange}
-                getOptionLabel={team => `${team.name}${team.leader?.full_name ? ` · ${team.leader.full_name}` : ''}`}
-                helperText={dictionary.form.teamHelp || 'Team members are added to the project automatically.'}
-                error={Boolean(errors.team_ids)}
-              />
-            )}
-          />
           <div className='grid grid-cols-12 gap-4'>
+            <Controller
+              name='team_ids'
+              control={control}
+              render={({ field: input }) => (
+                <SearchableSelect
+                  multiple
+                  className='col-span-12 md:col-span-4'
+                  label={dictionary.fields.teams || 'Teams'}
+                  options={teamOptions}
+                  value={input.value || []}
+                  onChange={input.onChange}
+                  getOptionLabel={team => `${team.name}${team.leader?.full_name ? ` · ${team.leader.full_name}` : ''}`}
+                  error={Boolean(errors.team_ids)}
+                />
+              )}
+            />
             {field('start_date', dictionary.fields.startDate, {
               type: 'date',
               required: true,
-              className: project ? 'col-span-12 md:col-span-4' : 'col-span-12 md:col-span-6',
+              className: 'col-span-12 md:col-span-4',
               slotProps: { inputLabel: { shrink: true } }
             })}
             {field('end_date', dictionary.fields.endDate, {
               type: 'date',
               required: true,
-              className: project ? 'col-span-12 md:col-span-4' : 'col-span-12 md:col-span-6',
+              className: 'col-span-12 md:col-span-4',
               slotProps: { inputLabel: { shrink: true } }
             })}
             {project &&

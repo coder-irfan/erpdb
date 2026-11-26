@@ -13,7 +13,19 @@ import AssetHandoversTable from './AssetHandoversTable'
 
 const EMPTY_DATA = { handovers: [], totalCount: 0 }
 
-const AssetHandoversView = ({ locale, dictionary, canCreate, canPrint, refreshKey, onCreate, onView, onPrint }) => {
+const AssetHandoversView = ({
+  locale,
+  dictionary,
+  canCreate,
+  canPrint,
+  refreshKey,
+  onCreate,
+  onView,
+  onPrint,
+  onEdit,
+  onDelete,
+  onApprove
+}) => {
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(0)
@@ -78,6 +90,7 @@ const AssetHandoversView = ({ locale, dictionary, canCreate, canPrint, refreshKe
         locale={locale}
         dictionary={dictionary}
         canPrint={canPrint}
+        canManage={canCreate}
         onPageChange={(_, value) => setPage(value)}
         onRowsPerPageChange={event => {
           setRowsPerPage(Number(event.target.value))
@@ -86,6 +99,9 @@ const AssetHandoversView = ({ locale, dictionary, canCreate, canPrint, refreshKe
         onCreate={canCreate ? onCreate : undefined}
         onView={onView}
         onPrint={onPrint}
+        onEdit={onEdit}
+        onDelete={onDelete}
+        onApprove={onApprove}
       />
     </Card>
   )

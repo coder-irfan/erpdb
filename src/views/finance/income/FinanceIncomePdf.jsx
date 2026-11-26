@@ -116,19 +116,6 @@ const resolveLetterhead = value => {
   return baseUrl ? `${baseUrl.replace(/\/$/, '')}${source}` : source
 }
 
-const parsePaymentDetails = value => {
-  if (!value) return {}
-  if (typeof value === 'object') return value
-
-  try {
-    const parsed = JSON.parse(value)
-
-    return parsed && typeof parsed === 'object' ? parsed : { details: String(value) }
-  } catch {
-    return { details: String(value) }
-  }
-}
-
 const FinanceIncomePdf = ({ income, setup = {}, locale = 'en', dictionary = {} }) => {
   const labels = dictionary.print || {}
   const fields = dictionary.fields || {}
@@ -142,10 +129,9 @@ const FinanceIncomePdf = ({ income, setup = {}, locale = 'en', dictionary = {} }
   }
 
   const branding = getPdfBranding(setup)
-  const legacyDetails = parsePaymentDetails(income.pay_details)
   const currency = normalizeCurrency(income.currency)
   const baseCurrency = normalizeCurrency(setup.currency_code)
-  const paymentDate = income.payment_date || legacyDetails.payment_date || income.created_at
+  const paymentDate = income.payment_date || income.created_at
 
   const voucherYear = String(new Date(income.created_at || Date.now()).getUTCFullYear())
     .slice(-2)
@@ -158,8 +144,8 @@ const FinanceIncomePdf = ({ income, setup = {}, locale = 'en', dictionary = {} }
       .toUpperCase()}`
 
   const payer = income.client?.company_name || income.client?.primary_contact_name || EMPTY_VALUE
-  const paymentMethod = income.payment_method?.label || legacyDetails.payment_method || EMPTY_VALUE
-  const paymentNotes = income.notes || legacyDetails.notes || legacyDetails.details || EMPTY_VALUE
+  const paymentMethod = income.payment_method?.label || EMPTY_VALUE
+  const paymentNotes = income.notes || EMPTY_VALUE
 
   const receiver = income.received_by
     ? `${income.received_by.full_name}${income.received_by.position ? ` (${income.received_by.position})` : ''}`

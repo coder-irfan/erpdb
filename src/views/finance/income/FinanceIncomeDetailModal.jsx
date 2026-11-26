@@ -92,8 +92,6 @@ const FinanceIncomeDetailModal = ({
     }
   }, [dictionary.messages.detailLoadFailed, incomeId, locale, open, refreshKey])
 
-  const paymentDetails = formatLedgerText(income?.pay_details)
-
   return (
     <Dialog
       open={open}
@@ -335,16 +333,6 @@ const FinanceIncomeDetailModal = ({
                         value={income.id ? `#${income.id.slice(-6).toUpperCase()}` : null}
                       />
                     </div>
-                  </CardContent>
-                </Card>
-                <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
-                  <CardContent className='p-3.5 sm:p-5'>
-                    <Typography variant='subtitle1' className='mb-3 font-semibold'>
-                      {dictionary.detail.paymentDetails}
-                    </Typography>
-                    <Typography className='whitespace-pre-wrap text-textSecondary'>
-                      {paymentDetails || dictionary.common.notAvailable}
-                    </Typography>
                   </CardContent>
                 </Card>
                 {income.notes && (

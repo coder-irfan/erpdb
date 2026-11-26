@@ -11,6 +11,7 @@ import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
 import FormModal from '@/components/dialogs/FormModal'
+import FormSectionCards, { FormSectionTitle } from '@/components/forms/FormSectionCards'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
 import SearchableSelect from '@/components/ui/SearchableSelect'
 
@@ -18,9 +19,9 @@ const CONDITIONS = ['NEW', 'GOOD', 'FAIR']
 
 const emptyOptions = { staff: [], items: [] }
 
-const AssetHandoverDialog = ({ open, locale, dictionary, onClose, onCreated }) => {
+const AssetHandoverDialog = ({ open, handover, locale, dictionary, onClose, onCreated }) => {
   const lineId = useRef(0)
-  const nextLine = () => ({ key: ++lineId.current, inventory_id: '', quantity: '1', asset_tag: '', condition: 'GOOD' })
+  const nextLine = () => ({ key: ++lineId.current, inventory_id: '', quantity: '1', condition: 'GOOD' })
   const [options, setOptions] = useState(emptyOptions)
   const [staffId, setStaffId] = useState('')
   const [notes, setNotes] = useState('')
@@ -34,9 +35,16 @@ const AssetHandoverDialog = ({ open, locale, dictionary, onClose, onCreated }) =
 
     const controller = new AbortController()
 
-    setStaffId('')
-    setNotes('')
-    setLines([nextLine()])
+    setStaffId(handover?.staff?.id || '')
+    setNotes(handover?.notes || '')
+    setLines(
+      handover?.items?.map(item => ({
+        key: ++lineId.current,
+        inventory_id: item.inventory_id,
+        quantity: String(item.quantity),
+        condition: item.condition
+      })) || [nextLine()]
+    )
     setError('')
     setLoading(true)
 
@@ -62,7 +70,7 @@ const AssetHandoverDialog = ({ open, locale, dictionary, onClose, onCreated }) =
       })
 
     return () => controller.abort()
-  }, [dictionary.handover.messages.optionsLoadFailed, locale, open])
+  }, [dictionary.handover.messages.optionsLoadFailed, handover, locale, open])
 
   const selectedInventoryIds = useMemo(() => new Set(lines.map(line => line.inventory_id).filter(Boolean)), [lines])
 
@@ -75,6 +83,25 @@ const AssetHandoverDialog = ({ open, locale, dictionary, onClose, onCreated }) =
 
   const submit = async () => {
     if (!staffId) return setError(dictionary.adjust.staffRequired)
+
+    if (handover) {
+      setSaving(true)
+
+      const response = await fetch(`/api/finance/inventory/handovers/${handover.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ locale, staff_id: staffId, notes })
+      })
+
+      const result = await response.json()
+
+      setSaving(false)
+      if (!response.ok || !result.success) return setError(result.error || dictionary.handover.messages.operationFailed)
+      toast.success(result.message)
+
+return onCreated(result.data)
+    }
+
     if (!lines.length || lines.some(line => !line.inventory_id))
       return setError(dictionary.validation.handoverItemsRequired)
 
@@ -103,10 +130,9 @@ const AssetHandoverDialog = ({ open, locale, dictionary, onClose, onCreated }) =
           locale,
           staff_id: staffId,
           notes,
-          items: lines.map(({ inventory_id, quantity, asset_tag, condition }) => ({
+          items: lines.map(({ inventory_id, quantity, condition }) => ({
             inventory_id,
             quantity,
-            asset_tag,
             condition,
             notes: ''
           }))
@@ -138,15 +164,9 @@ const AssetHandoverDialog = ({ open, locale, dictionary, onClose, onCreated }) =
     <FormModal open={open} onClose={close} size='4xl' aria-labelledby='asset-handover-title'>
       <div className='flex items-start justify-between gap-4 border-be border-divider px-5 py-4 sm:px-6'>
         <div className='flex min-w-0 items-center gap-3'>
-          <span className='flex size-11 shrink-0 items-center justify-center rounded-xl bg-primaryLighter text-primary'>
-            <i className='tabler-file-certificate text-2xl' />
-          </span>
           <div className='min-w-0'>
             <Typography id='asset-handover-title' variant='h5'>
               {dictionary.handover.formTitle}
-            </Typography>
-            <Typography variant='body2' color='text.secondary' className='mt-1'>
-              {dictionary.handover.description}
             </Typography>
           </div>
         </div>
@@ -155,154 +175,145 @@ const AssetHandoverDialog = ({ open, locale, dictionary, onClose, onCreated }) =
         </IconButton>
       </div>
 
-      <div className='flex flex-col gap-5 p-5 sm:p-6'>
-        <section className='rounded-xl border border-divider/70 bg-actionHover/25 p-4'>
-          <div className='mb-3 flex items-center gap-2'>
-            <i className='tabler-user text-lg text-primary' />
-            <Typography variant='subtitle2'>{dictionary.handover.recipient}</Typography>
-          </div>
-          <SearchableSelect
-            disabled={loading || saving}
-            getOptionLabel={staff => `${staff.full_name} · ${staff.position || dictionary.adjust.staff}`}
-            helperText={dictionary.handover.recipientHint}
-            label={dictionary.handover.recipient}
-            loading={loading}
-            noOptionsText={dictionary.handover.empty.title}
-            options={options.staff}
-            required
-            value={staffId}
-            onChange={value => {
-              setStaffId(value)
+      <div className='form-surface-scroll flex flex-1 flex-col gap-5 p-5 sm:p-6'>
+        <FormSectionCards
+          labels={[dictionary.handover.recipient, dictionary.handover.items, dictionary.handover.notes]}
+        >
+          <FormSectionTitle>{dictionary.handover.recipient}</FormSectionTitle>
+          <section>
+            <SearchableSelect
+              disabled={loading || saving}
+              getOptionLabel={staff => `${staff.full_name} · ${staff.position || dictionary.adjust.staff}`}
+              label={dictionary.handover.recipient}
+              loading={loading}
+              noOptionsText={dictionary.handover.empty.title}
+              options={options.staff}
+              required
+              value={staffId}
+              onChange={value => {
+                setStaffId(value)
+                setError('')
+              }}
+            />
+          </section>
+
+          <FormSectionTitle>{dictionary.handover.items}</FormSectionTitle>
+          <section>
+            <div className='mb-3 flex flex-wrap items-center justify-between gap-3'>
+              <div>
+                <Typography variant='subtitle1' className='font-semibold'>
+                  {dictionary.handover.items}
+                </Typography>
+              </div>
+              <Button
+                variant='tonal'
+                color='primary'
+                size='small'
+                disabled={saving || Boolean(handover) || lines.length >= 10}
+                startIcon={<i className='tabler-plus' />}
+                onClick={() => setLines(current => [...current, nextLine()])}
+              >
+                {dictionary.handover.addItem}
+              </Button>
+            </div>
+
+            <div className='flex flex-col gap-3'>
+              {lines.map((line, index) => {
+                const item = selectedItem(line.inventory_id)
+                const quantity = Number(line.quantity) || 0
+
+                const quantityError =
+                  item && quantity > item.quantity_in_stock ? dictionary.handover.messages.stockChanged : ''
+
+                return (
+                  <article key={line.key} className='rounded-xl border border-divider/70 p-4'>
+                    <div className='mb-3 flex items-center justify-between gap-3'>
+                      <Typography variant='subtitle2'>
+                        {dictionary.handover.item} {index + 1}
+                      </Typography>
+                      <IconButton
+                        aria-label={dictionary.handover.removeItem}
+                        color='error'
+                        size='small'
+                        disabled={saving || lines.length === 1}
+                        onClick={() => setLines(current => current.filter(entry => entry.key !== line.key))}
+                      >
+                        <i className='tabler-trash' />
+                      </IconButton>
+                    </div>
+                    <div className='grid grid-cols-12 gap-3'>
+                      <div className='col-span-12 md:col-span-6'>
+                        <SearchableSelect
+                          disabled={loading || saving || Boolean(handover)}
+                          getOptionDisabled={option =>
+                            option.id !== line.inventory_id && selectedInventoryIds.has(option.id)
+                          }
+                          getOptionLabel={option =>
+                            `${option.sku_code} · ${option.name} (${dictionary.handover.available.replace('{quantity}', option.quantity_in_stock)})`
+                          }
+                          label={dictionary.handover.item}
+                          noOptionsText={dictionary.handover.empty.title}
+                          options={options.items}
+                          required
+                          value={line.inventory_id}
+                          onChange={value => updateLine(line.key, 'inventory_id', value)}
+                        />
+                      </div>
+                      <div className='col-span-6 md:col-span-2'>
+                        <CustomTextField
+                          disabled={saving || Boolean(handover)}
+                          error={Boolean(quantityError)}
+                          helperText={
+                            quantityError ||
+                            (item ? dictionary.handover.available.replace('{quantity}', item.quantity_in_stock) : '')
+                          }
+                          inputProps={{ inputMode: 'numeric', pattern: '[1-9][0-9]*' }}
+                          label={dictionary.handover.quantity}
+                          required
+                          value={line.quantity}
+                          onChange={event => {
+                            const value = event.target.value
+
+                            if (value === '' || /^\d+$/.test(value)) updateLine(line.key, 'quantity', value)
+                          }}
+                        />
+                      </div>
+                      <div className='col-span-12 md:col-span-4'>
+                        <CustomTextField
+                          select
+                          disabled={saving || Boolean(handover)}
+                          label={dictionary.handover.condition}
+                          value={line.condition}
+                          onChange={event => updateLine(line.key, 'condition', event.target.value)}
+                        >
+                          {CONDITIONS.map(condition => (
+                            <MenuItem key={condition} value={condition}>
+                              {dictionary.handover.conditions[condition]}
+                            </MenuItem>
+                          ))}
+                        </CustomTextField>
+                      </div>
+                    </div>
+                  </article>
+                )
+              })}
+            </div>
+          </section>
+
+          <FormSectionTitle>{dictionary.handover.notes}</FormSectionTitle>
+          <CustomTextField
+            multiline
+            minRows={3}
+            disabled={saving}
+            label={dictionary.handover.notes}
+            placeholder={dictionary.handover.notesPlaceholder}
+            value={notes}
+            onChange={event => {
+              setNotes(event.target.value)
               setError('')
             }}
           />
-        </section>
-
-        <section>
-          <div className='mb-3 flex flex-wrap items-center justify-between gap-3'>
-            <div>
-              <Typography variant='subtitle1' className='font-semibold'>
-                {dictionary.handover.items}
-              </Typography>
-              <Typography variant='body2' color='text.secondary'>
-                {dictionary.handover.description}
-              </Typography>
-            </div>
-            <Button
-              variant='tonal'
-              color='primary'
-              size='small'
-              disabled={saving || lines.length >= 10}
-              startIcon={<i className='tabler-plus' />}
-              onClick={() => setLines(current => [...current, nextLine()])}
-            >
-              {dictionary.handover.addItem}
-            </Button>
-          </div>
-
-          <div className='flex flex-col gap-3'>
-            {lines.map((line, index) => {
-              const item = selectedItem(line.inventory_id)
-              const quantity = Number(line.quantity) || 0
-
-              const quantityError =
-                item && quantity > item.quantity_in_stock ? dictionary.handover.messages.stockChanged : ''
-
-              return (
-                <article key={line.key} className='rounded-xl border border-divider/70 p-4'>
-                  <div className='mb-3 flex items-center justify-between gap-3'>
-                    <Typography variant='subtitle2'>
-                      {dictionary.handover.item} {index + 1}
-                    </Typography>
-                    <IconButton
-                      aria-label={dictionary.handover.removeItem}
-                      color='error'
-                      size='small'
-                      disabled={saving || lines.length === 1}
-                      onClick={() => setLines(current => current.filter(entry => entry.key !== line.key))}
-                    >
-                      <i className='tabler-trash' />
-                    </IconButton>
-                  </div>
-                  <div className='grid grid-cols-12 gap-3'>
-                    <div className='col-span-12 md:col-span-6'>
-                      <SearchableSelect
-                        disabled={loading || saving}
-                        getOptionDisabled={option =>
-                          option.id !== line.inventory_id && selectedInventoryIds.has(option.id)
-                        }
-                        getOptionLabel={option =>
-                          `${option.sku_code} · ${option.name} (${dictionary.handover.available.replace('{quantity}', option.quantity_in_stock)})`
-                        }
-                        label={dictionary.handover.item}
-                        noOptionsText={dictionary.handover.empty.title}
-                        options={options.items}
-                        required
-                        value={line.inventory_id}
-                        onChange={value => updateLine(line.key, 'inventory_id', value)}
-                      />
-                    </div>
-                    <div className='col-span-6 md:col-span-2'>
-                      <CustomTextField
-                        disabled={saving}
-                        error={Boolean(quantityError)}
-                        helperText={
-                          quantityError ||
-                          (item ? dictionary.handover.available.replace('{quantity}', item.quantity_in_stock) : '')
-                        }
-                        inputProps={{ inputMode: 'numeric', pattern: '[1-9][0-9]*' }}
-                        label={dictionary.handover.quantity}
-                        required
-                        value={line.quantity}
-                        onChange={event => {
-                          const value = event.target.value
-
-                          if (value === '' || /^\d+$/.test(value)) updateLine(line.key, 'quantity', value)
-                        }}
-                      />
-                    </div>
-                    <div className='col-span-6 md:col-span-4'>
-                      <CustomTextField
-                        disabled={saving}
-                        label={dictionary.handover.assetTag}
-                        value={line.asset_tag}
-                        onChange={event => updateLine(line.key, 'asset_tag', event.target.value)}
-                      />
-                    </div>
-                    <div className='col-span-12 md:col-span-4'>
-                      <CustomTextField
-                        select
-                        disabled={saving}
-                        label={dictionary.handover.condition}
-                        value={line.condition}
-                        onChange={event => updateLine(line.key, 'condition', event.target.value)}
-                      >
-                        {CONDITIONS.map(condition => (
-                          <MenuItem key={condition} value={condition}>
-                            {dictionary.handover.conditions[condition]}
-                          </MenuItem>
-                        ))}
-                      </CustomTextField>
-                    </div>
-                  </div>
-                </article>
-              )
-            })}
-          </div>
-        </section>
-
-        <CustomTextField
-          multiline
-          minRows={2}
-          disabled={saving}
-          label={dictionary.handover.notes}
-          placeholder={dictionary.handover.notesPlaceholder}
-          value={notes}
-          onChange={event => {
-            setNotes(event.target.value)
-            setError('')
-          }}
-        />
+        </FormSectionCards>
         {error && <Typography color='error'>{error}</Typography>}
       </div>
 

@@ -106,15 +106,15 @@ const AssetHandoverPdf = ({ handover, setup = {}, locale = 'en', dictionary = {}
   }
 
   const branding = getPdfBranding(setup)
-  const issuedBy = handover.created_by_user?.name || setup.signatory_name || setup.company_name || setup.app_name
+  const issuedBy = setup.company_name || setup.app_name
 
   const columns = [
     { label: '#', width: '8%', value: (_, index) => index + 1, align: 'center' },
-    { label: labels.item || 'Asset', width: '37%', value: item => item.item_name },
+    { label: labels.item || 'Asset', width: '54%', value: item => item.item_name },
     {
-      label: labels.assetTag || 'Asset Tag / Serial No.',
-      width: '27%',
-      value: item => [item.sku_code, item.asset_tag].filter(Boolean).join(' · ')
+      label: labels.sku || 'SKU',
+      width: '10%',
+      value: item => item.sku_code
     },
     { label: labels.quantity || 'Quantity', width: '10%', value: item => item.quantity, align: 'center' },
     {
@@ -240,7 +240,6 @@ const AssetHandoverPdf = ({ handover, setup = {}, locale = 'en', dictionary = {}
         </View>
         <View style={[styles.footer, rowStyle, { borderColor: branding.primary }]} fixed>
           <Text>{handover.handover_number}</Text>
-          <Text>{`${dictionary.print?.page || 'Page'} 1 ${dictionary.print?.of || 'of'} 1`}</Text>
         </View>
       </Page>
     </Document>

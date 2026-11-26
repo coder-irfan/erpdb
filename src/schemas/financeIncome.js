@@ -29,7 +29,6 @@ export const createFinanceIncomeSchema = customMessages => {
     payment_method_id: optional(pipe(string(), trim()), ''),
     payment_date: pipe(string(messages.required), trim(), regex(DATE_PATTERN, messages.dateInvalid)),
     notes: optional(pipe(string(), trim(), maxLength(2000, messages.detailsTooLong)), ''),
-    pay_details: optional(pipe(string(), trim(), maxLength(2000, messages.detailsTooLong)), ''),
     remind_date: optional(union([literal(''), pipe(string(), trim(), regex(DATE_PATTERN, messages.dateInvalid))]), '')
   })
 }

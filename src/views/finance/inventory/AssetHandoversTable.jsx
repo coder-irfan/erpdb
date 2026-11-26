@@ -12,8 +12,6 @@ import { formatDisplayDate } from '@/utils/afghanDate'
 
 import tableStyles from '@core/styles/table.module.css'
 
-const totalQuantity = handover => (handover.items || []).reduce((total, item) => total + Number(item.quantity || 0), 0)
-
 const AssetHandoversTable = ({
   data,
   loading,
@@ -22,10 +20,14 @@ const AssetHandoversTable = ({
   locale,
   dictionary,
   canPrint,
+  canManage,
   onPageChange,
   onRowsPerPageChange,
   onView,
   onPrint,
+  onEdit,
+  onDelete,
+  onApprove,
   onCreate
 }) => {
   const renderActions = handover => (
@@ -37,7 +39,26 @@ const AssetHandoversTable = ({
           label: dictionary.actions.printHandover,
           icon: 'tabler-printer',
           onClick: () => onPrint(handover.id)
-        }
+        },
+        canManage &&
+          handover.status === 'PENDING' && {
+            label: dictionary.actions.edit,
+            icon: 'tabler-edit',
+            onClick: () => onEdit(handover.id)
+          },
+        canManage &&
+          handover.status === 'PENDING' && {
+            label: dictionary.handover.approve,
+            icon: 'tabler-check',
+            onClick: () => onApprove(handover.id)
+          },
+        canManage &&
+          handover.status === 'PENDING' && {
+            label: dictionary.actions.delete,
+            icon: 'tabler-trash',
+            color: 'error',
+            onClick: () => onDelete(handover.id)
+          }
       ]}
       moreActionsLabel={dictionary.table.actions}
     />
@@ -69,8 +90,8 @@ const AssetHandoversTable = ({
           <Chip
             size='small'
             variant='tonal'
-            color='primary'
-            label={`${totalQuantity(handover)} ${dictionary.handover.itemCount}`}
+            color={handover.status === 'APPROVED' ? 'success' : 'warning'}
+            label={handover.status === 'APPROVED' ? dictionary.handover.approved : dictionary.handover.pending}
           />
         )}
         renderMobileActions={renderActions}
@@ -99,7 +120,7 @@ const AssetHandoversTable = ({
                 <th>{dictionary.handover.issuedTo}</th>
                 <th>{dictionary.handover.issuedDate}</th>
                 <th className='text-end'>{dictionary.handover.itemCount}</th>
-                <th className='text-end'>{dictionary.handover.quantity}</th>
+                <th>{dictionary.table.status}</th>
                 <th className='text-end'>{dictionary.table.actions}</th>
               </tr>
             </thead>
@@ -138,8 +159,15 @@ const AssetHandoversTable = ({
                     </td>
                     <td className='whitespace-nowrap'>{formatDisplayDate(handover.issued_at, locale)}</td>
                     <td className='text-end'>{handover.items?.length || 0}</td>
-                    <td className='text-end'>
-                      <Chip size='small' variant='tonal' color='primary' label={totalQuantity(handover)} />
+                    <td>
+                      <Chip
+                        size='small'
+                        variant='tonal'
+                        color={handover.status === 'APPROVED' ? 'success' : 'warning'}
+                        label={
+                          handover.status === 'APPROVED' ? dictionary.handover.approved : dictionary.handover.pending
+                        }
+                      />
                     </td>
                     <td className='text-end'>{renderActions(handover)}</td>
                   </tr>

@@ -25,20 +25,6 @@ import { createFinanceIncomeSchema } from '@/schemas/financeIncome'
 import { toDateInputValue } from '@/utils/contractDuration'
 import { convertToBaseCurrency, formatCurrency, toFiniteNumber } from '@/utils/formatCurrency'
 
-const editablePaymentDetails = value => {
-  if (typeof value !== 'string') return value || ''
-
-  try {
-    const parsed = JSON.parse(value)
-
-    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed.details || parsed.notes || ''
-  } catch {
-    // Payment details entered as plain text should remain unchanged.
-  }
-
-  return value
-}
-
 const defaultIncomeType = options =>
   options.incomeTypes.find(option => option.is_default)?.id || options.incomeTypes[0]?.id || ''
 
@@ -57,7 +43,6 @@ const emptyValues = options => ({
   payment_method_id: options.paymentMethods[0]?.id || '',
   payment_date: toDateInputValue(new Date()),
   notes: '',
-  pay_details: '',
   remind_date: ''
 })
 
@@ -126,7 +111,6 @@ const FinanceIncomeFormDrawer = ({ open, income, options, locale, dictionary, on
             payment_method_id: income.payment_method_id || options.paymentMethods[0]?.id || '',
             payment_date: toDateInputValue(income.payment_date || income.created_at),
             notes: income.notes || '',
-            pay_details: editablePaymentDetails(income.pay_details),
             remind_date: toDateInputValue(income.remind_date)
           }
         : emptyValues(options)
@@ -373,12 +357,6 @@ const FinanceIncomeFormDrawer = ({ open, income, options, locale, dictionary, on
               slotProps: { inputLabel: { shrink: true } }
             })}
           </div>
-          {field('pay_details', dictionary.fields.paymentDetails, {
-            multiline: true,
-            minRows: 3,
-            className: 'col-span-12'
-          })}
-
           <FormSectionTitle>{dictionary.tabs.source}</FormSectionTitle>
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-3'>
             {field('total_amount', dictionary.fields.totalAmount, {

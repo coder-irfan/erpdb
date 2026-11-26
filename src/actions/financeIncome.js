@@ -127,7 +127,6 @@ const incomeSelect = {
   received_by_id: true,
   status: true,
   name: true,
-  pay_details: true,
   income_type_id: true,
   total_amount: true,
   paid_amount: true,
@@ -233,7 +232,6 @@ const redactIncomeForViewer = (income, session) => {
   }
 
   if (!canViewPaymentDetails) {
-    normalized.pay_details = null
     normalized.payment_method = null
     normalized.payment_method_id = null
   }
@@ -285,7 +283,6 @@ const validationPayload = payload => ({
   payment_method_id: payload?.payment_method_id ?? '',
   payment_date: payload?.payment_date ?? '',
   notes: payload?.notes ?? '',
-  pay_details: payload?.pay_details ?? '',
   remind_date: payload?.remind_date ?? ''
 })
 
@@ -566,7 +563,6 @@ const prepareIncomeData = async (values, translations, actorUserId, currentIncom
       exchange_rate: new Prisma.Decimal(settledExchangeRate),
       fx_snapshot_at: isPosted ? currentIncome?.fx_snapshot_at || new Date() : null,
       amount_base: new Prisma.Decimal(amountBase),
-      pay_details: values.pay_details || null,
       remind_date: reminderDate
     }
   }
@@ -618,7 +614,6 @@ export const getFinanceIncomes = async (payload = {}) => {
       OR: [
         { name: { contains: search } },
         { receipt_voucher_number: { contains: search } },
-        { pay_details: { contains: search } },
         { client: { is: { company_name: { contains: search } } } },
         { project: { is: { title: { contains: search } } } }
       ]
@@ -1239,7 +1234,6 @@ export const reverseFinanceIncome = async (id, payload = {}) => {
           received_by_id: true,
           name: true,
           notes: true,
-          pay_details: true,
           income_type_id: true,
           total_amount: true,
           paid_amount: true,
@@ -1292,7 +1286,6 @@ export const reverseFinanceIncome = async (id, payload = {}) => {
           received_by_id: income.received_by_id,
           status: 'REVERSED',
           name: income.name,
-          pay_details: income.pay_details,
           income_type_id: income.income_type_id,
           total_amount: paidAmount.negated(),
           paid_amount: paidAmount.negated(),

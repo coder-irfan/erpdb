@@ -5157,7 +5157,7 @@
       "actions": "Actions"
     },
     "actions": {
-      "add": "Add Inventory Item",
+      "add": "Add Item",
       "create": "Create Item",
       "edit": "Edit Item",
       "save": "Save Changes",
@@ -5309,14 +5309,14 @@
       "new": "New Handover",
       "createAndPrint": "Create & Print",
       "formTitle": "Create Asset Handover",
-      "description": "Assign multiple inventory items to one staff member and print one signed handover form.",
       "recipient": "Receiving Staff Member",
-      "recipientHint": "The selected staff member receives every item on this form.",
       "items": "Assets to Hand Over",
       "addItem": "Add Asset",
       "removeItem": "Remove asset",
       "item": "Asset",
-      "assetTag": "Asset Tag / Serial No.",
+      "approve": "Approve",
+      "pending": "Pending",
+      "approved": "Approved",
       "condition": "Condition",
       "quantity": "Quantity",
       "lineNotes": "Item Note",
@@ -5346,10 +5346,12 @@
       },
       "messages": {
         "created": "Asset handover created. Print the form for signatures.",
+        "updated": "Asset handover updated.",
+        "deleted": "Asset handover deleted.",
         "loadFailed": "Asset handovers could not be loaded.",
         "optionsLoadFailed": "Assignment options could not be loaded.",
         "operationFailed": "The asset handover could not be completed.",
-        "stockChanged": "Stock changed while this handover was being prepared. Review the available quantities and try again.",
+        "stockChanged": "Stock is no longer available.",
         "notFound": "Asset handover was not found."
       }
     },
@@ -5386,7 +5388,6 @@
       "statusMissing": "Required inventory stock statuses are not configured.",
       "categoryNameInvalid": "Use 2-100 English letters, numbers, spaces, or basic punctuation.",
       "descriptionTooLong": "Description must not exceed 1,000 characters.",
-      "assetTagTooLong": "Asset tag or serial number must not exceed 191 characters.",
       "handoverItemsRequired": "Add at least one asset to the handover.",
       "handoverItemsTooMany": "A handover can include up to 10 assets so it fits on one A4 form.",
       "handoverDuplicateItem": "Add each inventory item only once to a handover."

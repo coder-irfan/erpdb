@@ -275,7 +275,7 @@ const GraphicDesignContractDrawer = ({
         name='currency'
         control={control}
         render={({ field }) => (
-          <CustomTextField select required className='col-span-12 md:col-span-4' label={g.currency} {...field}>
+          <CustomTextField select required className='col-span-12 md:col-span-3' label={g.currency} {...field}>
             {['AFN', 'USD'].map(item => (
               <MenuItem key={item} value={item}>
                 {item}
@@ -288,7 +288,7 @@ const GraphicDesignContractDrawer = ({
         required: true,
         type: 'number',
         inputProps: { min: 0, step: '0.0001' },
-        className: 'col-span-12 md:col-span-6'
+        className: 'col-span-12 md:col-span-3'
       })}
     </>
   )
@@ -319,7 +319,7 @@ const GraphicDesignContractDrawer = ({
                 render={({ field }) => (
                   <SearchableSelect
                     required
-                    className='col-span-12 md:col-span-4'
+                    className='col-span-12 md:col-span-3'
                     label={g.selectClient}
                     options={formOptions.clients}
                     value={field.value || ''}
@@ -330,7 +330,7 @@ const GraphicDesignContractDrawer = ({
                   />
                 )}
               />
-              {text('title', g.contractTitle, { required: true, className: 'col-span-12 md:col-span-4' })}
+              {text('title', g.contractTitle, { required: true, className: 'col-span-12 md:col-span-3' })}
               <CommercialFields />
             </div>
           </Section>

@@ -137,7 +137,6 @@ const invoiceSelect = {
       payment_date: true,
       payment_method_id: true,
       notes: true,
-      pay_details: true,
       total_amount: true,
       paid_amount: true,
       currency: true,
@@ -147,16 +146,6 @@ const invoiceSelect = {
       payment_method: { select: { id: true, label: true, value: true } }
     },
     orderBy: { created_at: 'desc' }
-  }
-}
-
-const parsePaymentDetails = value => {
-  if (!value) return {}
-
-  try {
-    return JSON.parse(value)
-  } catch {
-    return {}
   }
 }
 
@@ -203,8 +192,6 @@ const normalizeInvoice = invoice => {
       total_amount: item.total_amount.toFixed(2)
     })),
     payment_incomes: invoice.payment_incomes.map(payment => {
-      const legacyDetails = parsePaymentDetails(payment.pay_details)
-
       return {
         ...payment,
         total_amount: payment.total_amount.toFixed(2),
@@ -212,13 +199,9 @@ const normalizeInvoice = invoice => {
         exchange_rate: payment.exchange_rate.toFixed(4),
         amount_base: payment.amount_base.toFixed(2),
         fx_snapshot_at: payment.fx_snapshot_at?.toISOString() || null,
-        payment_date: normalizePaymentDate(payment.payment_date, legacyDetails.payment_date, payment.created_at),
-        notes: payment.notes || legacyDetails.notes || null,
-        payment_method:
-          payment.payment_method ||
-          (legacyDetails.payment_method
-            ? { id: legacyDetails.payment_method_id || '', label: legacyDetails.payment_method, value: '' }
-            : null),
+        payment_date: normalizePaymentDate(payment.payment_date, null, payment.created_at),
+        notes: payment.notes || null,
+        payment_method: payment.payment_method,
         created_at: payment.created_at.toISOString()
       }
     }),
@@ -737,7 +720,6 @@ export const getPaymentReceiptData = async (id, payload = {}) => {
         exchange_rate: true,
         amount_base: true,
         notes: true,
-        pay_details: true,
         payment_method: { select: { id: true, label: true, value: true } },
         invoice: { select: invoiceSelect }
       }
@@ -754,7 +736,6 @@ export const getPaymentReceiptData = async (id, payload = {}) => {
       })
     ])
 
-    const paymentDetails = parsePaymentDetails(payment.pay_details)
     const normalizedInvoice = normalizeInvoice(payment.invoice)
 
     return {
@@ -763,24 +744,18 @@ export const getPaymentReceiptData = async (id, payload = {}) => {
         invoice: normalizedInvoice,
         payment: {
           id: payment.id,
-          receipt_number: payment.receipt_voucher_number || paymentDetails.transaction_reference || payment.id,
+          receipt_number: payment.receipt_voucher_number || payment.id,
           transaction_reference:
-            paymentDetails.transaction_reference ||
-            paymentDetails.reference ||
             payment.receipt_voucher_number ||
             payment.id,
-          payment_date: normalizePaymentDate(payment.payment_date, paymentDetails.payment_date, payment.created_at),
+          payment_date: normalizePaymentDate(payment.payment_date, null, payment.created_at),
           paid_amount: payment.paid_amount.toFixed(2),
           total_amount: payment.total_amount.toFixed(2),
           currency: payment.currency,
           exchange_rate: payment.exchange_rate.toFixed(4),
           amount_base: payment.amount_base.toFixed(2),
-          notes: payment.notes || paymentDetails.notes || null,
-          payment_method:
-            payment.payment_method ||
-            (paymentDetails.payment_method
-              ? { id: paymentDetails.payment_method_id || '', label: paymentDetails.payment_method, value: '' }
-              : null)
+          notes: payment.notes || null,
+          payment_method: payment.payment_method
         },
         setup,
         legalClauses: legalClauses.map(clause => ({
@@ -1358,12 +1333,6 @@ export const recordInvoicePayment = async (id, payload = {}) => {
           received_by_id: receiver?.id || null,
           status: 'PAID',
           name: `${invoice.invoice_number} - ${invoice.contract?.title || invoice.items[0]?.description || invoice.client.company_name}`,
-          pay_details: JSON.stringify({
-            payment_method_id: paymentMethod.id,
-            payment_method: paymentMethod.label,
-            payment_date: validation.output.payment_date,
-            notes: validation.output.notes || null
-          }),
           payment_method_id: paymentMethod.id,
           payment_date: paymentDate,
           notes: validation.output.notes || null,

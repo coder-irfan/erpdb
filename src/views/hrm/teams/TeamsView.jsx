@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 
+import { valibotResolver } from '@hookform/resolvers/valibot'
 import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
@@ -10,28 +11,42 @@ import IconButton from '@mui/material/IconButton'
 import Switch from '@mui/material/Switch'
 import Typography from '@mui/material/Typography'
 import { Controller, useForm } from 'react-hook-form'
-import { valibotResolver } from '@hookform/resolvers/valibot'
 import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
+import tableStyles from '@core/styles/table.module.css'
 import { createTeam, getTeamFormOptions, getTeams, setTeamStatus, updateTeam } from '@/actions/hrm/teams'
-import FormModal from '@/components/dialogs/FormModal'
-import LoadingButtonContent from '@/components/LoadingButtonContent'
 import UserAvatar from '@/components/common/UserAvatar'
+import FormModal from '@/components/dialogs/FormModal'
+import FormSectionCards from '@/components/forms/FormSectionCards'
+import LoadingButtonContent from '@/components/LoadingButtonContent'
 import SearchableSelect from '@/components/ui/SearchableSelect'
+import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
+import TableSkeletonRows from '@/components/table/TableSkeletonRows'
 import { teamSchema } from '@/schemas/hrm/teams'
 
 const emptyValues = { name: '', leader_staff_id: '', member_ids: [], description: '' }
 
 const TeamFormDrawer = ({ open, team, staff, dictionary, locale, onClose, onSaved }) => {
-  const { control, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm({
-    resolver: valibotResolver(teamSchema(dictionary.validation)),
-    defaultValues: emptyValues
-  })
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting }
+  } = useForm({ resolver: valibotResolver(teamSchema(dictionary.validation)), defaultValues: emptyValues })
 
   useEffect(() => {
-    if (!open) return
-    reset(team ? { name: team.name, leader_staff_id: team.leader_staff_id || '', member_ids: team.members.map(member => member.staff_id), description: team.description || '' } : emptyValues)
+    if (open)
+      reset(
+        team
+          ? {
+              name: team.name,
+              leader_staff_id: team.leader_staff_id || '',
+              member_ids: team.members.map(member => member.staff_id),
+              description: team.description || ''
+            }
+          : emptyValues
+      )
   }, [open, reset, team])
 
   const submit = async values => {
@@ -46,29 +61,92 @@ const TeamFormDrawer = ({ open, team, staff, dictionary, locale, onClose, onSave
   return (
     <FormModal size='lg' open={open} onClose={isSubmitting ? undefined : onClose}>
       <div className='form-surface-header flex items-start justify-between gap-4 border-be border-divider p-5'>
-        <div>
-          <Typography variant='h5'>{team ? dictionary.form.editTitle : dictionary.form.addTitle}</Typography>
-          <Typography variant='body2' color='text.secondary' className='mt-1'>{dictionary.form.help}</Typography>
-        </div>
-        <IconButton onClick={onClose} disabled={isSubmitting}><i className='tabler-x' /></IconButton>
+        <Typography variant='h5'>{team ? dictionary.form.editTitle : dictionary.form.addTitle}</Typography>
+        <IconButton onClick={onClose} disabled={isSubmitting}>
+          <i className='tabler-x' />
+        </IconButton>
       </div>
       <form className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' onSubmit={handleSubmit(submit)} noValidate>
-        <Controller name='name' control={control} render={({ field }) => (
-          <CustomTextField {...field} required label={dictionary.fields.name} error={Boolean(errors.name)} helperText={errors.name?.message} />
-        )} />
-        <Controller name='leader_staff_id' control={control} render={({ field }) => (
-          <SearchableSelect required label={dictionary.fields.lead} options={staff} value={field.value} onChange={field.onChange} getOptionLabel={option => `${option.full_name} · ${option.position || ''}`} error={Boolean(errors.leader_staff_id)} helperText={errors.leader_staff_id?.message} />
-        )} />
-        <Controller name='member_ids' control={control} render={({ field }) => (
-          <SearchableSelect multiple label={dictionary.fields.members} options={staff} value={field.value} onChange={field.onChange} getOptionLabel={option => `${option.full_name} · ${option.position || ''}`} error={Boolean(errors.member_ids)} helperText={errors.member_ids?.message} />
-        )} />
-        <Controller name='description' control={control} render={({ field }) => (
-          <CustomTextField {...field} multiline minRows={3} label={dictionary.fields.description} error={Boolean(errors.description)} helperText={errors.description?.message} />
-        )} />
+        <FormSectionCards labels={[team ? dictionary.form.editTitle : dictionary.form.addTitle]}>
+          <div className='grid grid-cols-12 gap-4'>
+            <Controller
+              name='name'
+              control={control}
+              render={({ field }) => (
+                <CustomTextField
+                  {...field}
+                  required
+                  className='col-span-12 md:col-span-6'
+                  label={dictionary.fields.name}
+                  error={Boolean(errors.name)}
+                  helperText={errors.name?.message}
+                />
+              )}
+            />
+            <Controller
+              name='leader_staff_id'
+              control={control}
+              render={({ field }) => (
+                <SearchableSelect
+                  required
+                  className='col-span-12 md:col-span-6'
+                  label={dictionary.fields.lead}
+                  options={staff}
+                  value={field.value}
+                  onChange={field.onChange}
+                  getOptionLabel={option => `${option.full_name} · ${option.position || ''}`}
+                  error={Boolean(errors.leader_staff_id)}
+                  helperText={errors.leader_staff_id?.message}
+                />
+              )}
+            />
+            <Controller
+              name='member_ids'
+              control={control}
+              render={({ field }) => (
+                <SearchableSelect
+                  multiple
+                  className='col-span-12'
+                  label={dictionary.fields.members}
+                  options={staff}
+                  value={field.value}
+                  onChange={field.onChange}
+                  getOptionLabel={option => `${option.full_name} · ${option.position || ''}`}
+                  error={Boolean(errors.member_ids)}
+                  helperText={errors.member_ids?.message}
+                />
+              )}
+            />
+            <Controller
+              name='description'
+              control={control}
+              render={({ field }) => (
+                <CustomTextField
+                  {...field}
+                  multiline
+                  minRows={3}
+                  className='col-span-12'
+                  label={dictionary.fields.description}
+                  error={Boolean(errors.description)}
+                  helperText={errors.description?.message}
+                />
+              )}
+            />
+          </div>
+        </FormSectionCards>
         <div className='flex justify-end gap-3 border-bs border-divider pt-4'>
-          <Button color='secondary' variant='tonal' onClick={onClose} disabled={isSubmitting}>{dictionary.actions.close}</Button>
-          <Button type='submit' variant='contained' disabled={isSubmitting} startIcon={<i className='tabler-device-floppy' />}>
-            <LoadingButtonContent loading={isSubmitting} idleLabel={team ? dictionary.actions.save : dictionary.actions.create} loadingLabel={dictionary.actions.save} />
+          <Button color='secondary' variant='tonal' onClick={onClose} disabled={isSubmitting}>
+            {dictionary.actions.close}
+          </Button>
+          <Button
+            type='submit'
+            variant='contained'
+            disabled={isSubmitting}
+            startIcon={<i className='tabler-device-floppy' />}
+          >
+            <LoadingButtonContent loading={isSubmitting} loadingLabel={dictionary.actions.save}>
+              {team ? dictionary.actions.save : dictionary.actions.create}
+            </LoadingButtonContent>
           </Button>
         </div>
       </form>
@@ -77,18 +155,29 @@ const TeamFormDrawer = ({ open, team, staff, dictionary, locale, onClose, onSave
 }
 
 const TeamsView = ({ locale, dictionary, canManage }) => {
-  const [teams, setTeams] = useState([])
-  const [staff, setStaff] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [search, setSearch] = useState('')
-  const [includeArchived, setIncludeArchived] = useState(false)
-  const [editing, setEditing] = useState(null)
-  const [formOpen, setFormOpen] = useState(false)
-  const [busyId, setBusyId] = useState(null)
+  const [teams, setTeams] = useState([]),
+    [staff, setStaff] = useState([]),
+    [loading, setLoading] = useState(true)
+
+  const [search, setSearch] = useState(''),
+    [includeArchived, setIncludeArchived] = useState(false)
+
+  const [editing, setEditing] = useState(null),
+    [formOpen, setFormOpen] = useState(false),
+    [busyId, setBusyId] = useState(null)
+
+  const openForm = team => {
+    setEditing(team || null)
+    setFormOpen(true)
+  }
 
   const load = useCallback(async () => {
     setLoading(true)
-    const [teamsResult, optionsResult] = await Promise.all([getTeams({ locale, search, includeArchived }), getTeamFormOptions({ locale })])
+
+    const [teamsResult, optionsResult] = await Promise.all([
+      getTeams({ locale, search, includeArchived }),
+      getTeamFormOptions({ locale })
+    ])
 
     if (teamsResult.success) setTeams(teamsResult.data.teams)
     else toast.error(teamsResult.error || dictionary.messages.loadFailed)
@@ -97,65 +186,138 @@ const TeamsView = ({ locale, dictionary, canManage }) => {
     setLoading(false)
   }, [dictionary.messages.loadFailed, includeArchived, locale, search])
 
-  useEffect(() => { load() }, [load])
+  useEffect(() => {
+    load()
+  }, [load])
 
   const changeStatus = async team => {
     setBusyId(team.id)
     const result = await setTeamStatus(team.id, !team.is_active, { locale })
 
-    if (result.success) { toast.success(result.message); await load() } else toast.error(result.error)
+    if (result.success) {
+      toast.success(result.message)
+      await load()
+    } else toast.error(result.error)
     setBusyId(null)
   }
 
   return (
     <div className='flex flex-col gap-4'>
-      <Card className='border border-divider/70 shadow-sm'>
-        <CardContent>
-          <div className='flex flex-wrap items-center justify-between gap-3'>
-            <CustomTextField value={search} onChange={event => setSearch(event.target.value)} label={dictionary.title} placeholder={dictionary.fields.name} className='is-full sm:is-[320px]' slotProps={{ input: { startAdornment: <i className='tabler-search text-textSecondary' /> } }} />
-            <div className='flex items-center gap-2'>
-              <Typography variant='body2' color='text.secondary'>{dictionary.status.archived}</Typography>
+      <Card className='overflow-hidden border border-divider/70 shadow-sm'>
+        <CardContent className='border-be border-divider'>
+          <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
+            <CustomTextField
+              value={search}
+              onChange={event => setSearch(event.target.value)}
+              label={dictionary.title}
+              placeholder={dictionary.fields.name}
+              className='is-full sm:is-[320px]'
+              slotProps={{ input: { startAdornment: <i className='tabler-search text-textSecondary' /> } }}
+            />
+            <div className='flex flex-wrap items-center gap-2'>
+              <Typography variant='body2' color='text.secondary'>
+                {dictionary.status.archived}
+              </Typography>
               <Switch checked={includeArchived} onChange={event => setIncludeArchived(event.target.checked)} />
-              {canManage && <Button variant='contained' startIcon={<i className='tabler-users-plus' />} onClick={() => { setEditing(null); setFormOpen(true) }}>{dictionary.actions.add}</Button>}
+              {canManage && (
+                <Button variant='contained' startIcon={<i className='tabler-users-plus' />} onClick={() => openForm()}>
+                  {dictionary.actions.add}
+                </Button>
+              )}
             </div>
           </div>
         </CardContent>
-      </Card>
-      {loading ? <Card className='border border-divider/70'><CardContent><Typography color='text.secondary'>{dictionary.messages.loadFailed}</Typography></CardContent></Card> : teams.length === 0 ? (
-        <Card className='border border-divider/70'><CardContent className='flex flex-col items-center gap-3 py-12 text-center'><span className='flex size-12 items-center justify-center rounded-full bg-actionHover text-2xl text-primary'><i className='tabler-users-group' /></span><Typography variant='h6'>{dictionary.empty.title}</Typography><Typography color='text.secondary'>{dictionary.empty.description}</Typography>{canManage && <Button variant='contained' onClick={() => { setEditing(null); setFormOpen(true) }}>{dictionary.actions.add}</Button>}</CardContent></Card>
-      ) : (
-        <div className='grid grid-cols-1 gap-4 lg:grid-cols-2'>
-          {teams.map(team => (
-            <Card key={team.id} className='border border-divider/70 shadow-sm'>
-              <CardContent className='flex flex-col gap-4'>
-                <div className='flex items-start justify-between gap-3'>
-                  <div className='min-is-0'>
-                    <Typography variant='h6' className='truncate'>{team.name}</Typography>
-                    {team.description && <Typography variant='body2' color='text.secondary' className='mt-1 line-clamp-2'>{team.description}</Typography>}
-                  </div>
-                  <Chip size='small' color={team.is_active ? 'success' : 'default'} variant='tonal' label={team.is_active ? dictionary.status.active : dictionary.status.archived} />
-                </div>
-                <div className='flex items-center gap-3 rounded-lg bg-actionHover p-3'>
-                  <UserAvatar user={team.leader} size={36} />
-                  <div className='min-is-0'><Typography variant='caption' color='text.secondary'>{dictionary.fields.lead}</Typography><Typography className='truncate text-sm font-medium'>{team.leader?.full_name || '—'}</Typography></div>
-                </div>
-                <div className='flex items-center justify-between gap-3'>
-                  <div className='flex -space-i-2 overflow-hidden py-1'>
-                    {team.members.slice(0, 6).map(member => <UserAvatar key={member.id} user={member.staff} size={30} className='border-2 border-backgroundPaper' />)}
-                    {team.members.length > 6 && <span className='flex size-[30px] items-center justify-center rounded-full border-2 border-backgroundPaper bg-actionHover text-xs'>+{team.members.length - 6}</span>}
-                  </div>
-                  <Typography variant='body2' color='text.secondary'>{team.members.length} {dictionary.fields.members.toLowerCase()}</Typography>
-                </div>
-                {canManage && <div className='flex justify-end gap-1 border-bs border-divider pt-3'>
-                  <Button size='small' variant='tonal' startIcon={<i className='tabler-edit' />} onClick={() => { setEditing(team); setFormOpen(true) }}>{dictionary.actions.edit}</Button>
-                  <Button size='small' color={team.is_active ? 'warning' : 'success'} variant='tonal' disabled={busyId === team.id} onClick={() => changeStatus(team)}>{team.is_active ? dictionary.actions.archive : dictionary.actions.restore}</Button>
-                </div>}
-              </CardContent>
-            </Card>
-          ))}
+        <div className='no-scrollbar overflow-x-auto'>
+          <table className={tableStyles.table}>
+            <thead>
+              <tr>
+                <th>{dictionary.table.team}</th>
+                <th>{dictionary.table.lead}</th>
+                <th>{dictionary.table.members}</th>
+                <th>{dictionary.table.status}</th>
+                <th className='text-end'>{dictionary.table.actions}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {loading ? (
+                <TableSkeletonRows columns={5} />
+              ) : teams.length === 0 ? (
+                <TableEmptyStateRow
+                  colSpan={5}
+                  icon='tabler-users-group'
+                  title={dictionary.empty.title}
+                  description={dictionary.empty.description}
+                  actionLabel={canManage ? dictionary.actions.add : null}
+                  onAction={canManage ? () => openForm() : null}
+                />
+              ) : (
+                teams.map(team => (
+                  <tr key={team.id}>
+                    <td>
+                      <div className='min-is-[180px]'>
+                        <Typography className='font-medium'>{team.name}</Typography>
+                        {team.description && (
+                          <Typography
+                            variant='caption'
+                            color='text.secondary'
+                            className='block max-is-[260px] truncate'
+                          >
+                            {team.description}
+                          </Typography>
+                        )}
+                      </div>
+                    </td>
+                    <td>
+                      <div className='flex min-is-[180px] items-center gap-2'>
+                        <UserAvatar user={team.leader} size={32} />
+                        <Typography variant='body2'>{team.leader?.full_name || '—'}</Typography>
+                      </div>
+                    </td>
+                    <td>
+                      {team.members.length} {dictionary.fields.members.toLowerCase()}
+                    </td>
+                    <td>
+                      <Chip
+                        size='small'
+                        color={team.is_active ? 'success' : 'default'}
+                        variant='tonal'
+                        label={team.is_active ? dictionary.status.active : dictionary.status.archived}
+                      />
+                    </td>
+                    <td className='text-end'>
+                      {canManage && (
+                        <div className='flex justify-end gap-1'>
+                          <IconButton size='small' onClick={() => openForm(team)} aria-label={dictionary.actions.edit}>
+                            <i className='tabler-edit' />
+                          </IconButton>
+                          <Button
+                            size='small'
+                            color={team.is_active ? 'warning' : 'success'}
+                            variant='tonal'
+                            disabled={busyId === team.id}
+                            onClick={() => changeStatus(team)}
+                          >
+                            {team.is_active ? dictionary.actions.archive : dictionary.actions.restore}
+                          </Button>
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
         </div>
-      )}
-      <TeamFormDrawer open={formOpen} team={editing} staff={staff} dictionary={dictionary} locale={locale} onClose={() => setFormOpen(false)} onSaved={load} />
+      </Card>
+      <TeamFormDrawer
+        open={formOpen}
+        team={editing}
+        staff={staff}
+        dictionary={dictionary}
+        locale={locale}
+        onClose={() => setFormOpen(false)}
+        onSaved={load}
+      />
     </div>
   )
 }

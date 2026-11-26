@@ -46,7 +46,7 @@ const AssetHandoverDetailDialog = ({ open, handover, locale, dictionary, canPrin
                 <div className='min-w-0'>
                   <Typography className='font-medium'>{item.item_name}</Typography>
                   <Typography variant='caption' color='text.secondary'>
-                    {[item.sku_code, item.asset_tag].filter(Boolean).join(' · ') || '—'}
+                    {item.sku_code || '—'}
                   </Typography>
                 </div>
                 <div className='flex items-center gap-2'>
