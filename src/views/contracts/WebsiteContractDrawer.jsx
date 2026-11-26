@@ -315,7 +315,7 @@ const WebsiteContractDrawer = ({
                 )}
               />
             </div>
-            <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
+            <div className='grid grid-cols-12 gap-4'>
               <Controller
                 name='technologies'
                 control={control}
@@ -323,6 +323,7 @@ const WebsiteContractDrawer = ({
                   <SearchableSelect
                     multiple
                     forcePopupIcon
+                    className='col-span-12 md:col-span-4'
                     label={w.technologies || 'Technologies'}
                     options={WEBSITE_TECHNOLOGIES}
                     value={field.value || []}
@@ -362,7 +363,11 @@ const WebsiteContractDrawer = ({
                   />
                 )}
               />
-              {text('page_count', w.pages || 'Number of Pages', { type: 'number', inputProps: { min: 1, step: 1 } })}
+              {text('page_count', w.pages || 'Number of Pages', {
+                type: 'number',
+                inputProps: { min: 1, step: 1 },
+                className: 'col-span-12 md:col-span-4'
+              })}
               <Controller
                 name='languages'
                 control={control}
@@ -370,6 +375,7 @@ const WebsiteContractDrawer = ({
                   <SearchableSelect
                     multiple
                     forcePopupIcon
+                    className='col-span-12 md:col-span-4'
                     label={w.languages || 'Languages'}
                     options={languageOptions}
                     value={field.value || []}
@@ -381,8 +387,8 @@ const WebsiteContractDrawer = ({
                   />
                 )}
               />
-              {text('host', w.host || 'Host / Provider', { className: 'md:!col-span-6' })}
-              {text('domain', w.domain || 'Domain', { className: 'md:!col-span-6' })}
+              {text('host', w.host || 'Host / Provider', { className: 'col-span-12 md:col-span-6' })}
+              {text('domain', w.domain || 'Domain', { className: 'col-span-12 md:col-span-6' })}
             </div>
             <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
               <Controller
