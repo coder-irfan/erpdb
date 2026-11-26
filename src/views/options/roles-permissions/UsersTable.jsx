@@ -51,6 +51,7 @@ const UsersTable = ({
   onRoleChange,
   onInvitationRevoke,
   onUserAccessRemove,
+  onUserDelete,
   translations,
   capabilities
 }) => {
@@ -156,7 +157,9 @@ const UsersTable = ({
       const succeeded =
         confirmAction.type === 'revoke'
           ? await onInvitationRevoke(confirmAction.user.id)
-          : await onUserAccessRemove(confirmAction.user.id)
+          : confirmAction.type === 'delete'
+            ? await onUserDelete(confirmAction.user.id)
+            : await onUserAccessRemove(confirmAction.user.id)
 
       if (succeeded) setConfirmAction(null)
     } finally {
@@ -186,8 +189,18 @@ const UsersTable = ({
               onClick: () => setConfirmAction({ type: 'revoke', user })
             },
           capabilities.usersRemoveAccess &&
-            user.status !== 'PENDING_ACTIVATION' && {
-              label: translations.removeUserAccess,
+            user.status === 'INACTIVE' &&
+            user.roles.length === 0 && {
+              label: translations.deleteUser,
+              icon: 'tabler-trash',
+              color: 'error',
+              disabled: protectedUser || busyUserId === user.id,
+              onClick: () => setConfirmAction({ type: 'delete', user })
+            },
+          capabilities.usersRemoveAccess &&
+            user.status !== 'PENDING_ACTIVATION' &&
+            !(user.status === 'INACTIVE' && user.roles.length === 0) && {
+              label: translations.removeAccess,
               icon: 'tabler-user-x',
               color: 'error',
               disabled: protectedUser || busyUserId === user.id,
@@ -483,14 +496,28 @@ const UsersTable = ({
 
       <ConfirmationDeleteModal
         open={Boolean(confirmAction)}
-        title={confirmAction?.type === 'revoke' ? translations.revokeInvitation : translations.removeUserAccess}
+        title={
+          confirmAction?.type === 'revoke'
+            ? translations.revokeInvitation
+            : confirmAction?.type === 'delete'
+              ? translations.deleteUser
+              : translations.removeAccess
+        }
         description={
           confirmAction?.type === 'revoke'
             ? translations.revokeInvitationConfirmation
-            : translations.removeUserAccessConfirmation
+            : confirmAction?.type === 'delete'
+              ? translations.deleteUserConfirmation
+              : translations.removeAccessConfirmation
         }
         itemName={confirmAction?.user.email}
-        confirmText={confirmAction?.type === 'revoke' ? translations.revokeInvitation : translations.removeUserAccess}
+        confirmText={
+          confirmAction?.type === 'revoke'
+            ? translations.revokeInvitation
+            : confirmAction?.type === 'delete'
+              ? translations.deleteUser
+              : translations.removeAccess
+        }
         cancelText={translations.cancel}
         loading={isConfirming}
         onClose={() => setConfirmAction(null)}

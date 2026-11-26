@@ -23,6 +23,7 @@ import { createRole, deleteRole, toggleRoleStatus, updateRolePermissions } from 
 import LoadingButtonContent from '@/components/LoadingButtonContent'
 import {
   assignUserRole,
+  deleteUser,
   inviteUser,
   removeUserAccess,
   revokeUserInvitation,
@@ -256,6 +257,21 @@ const RolesPermissionsView = ({
     return true
   }
 
+  const handleUserDelete = async userId => {
+    const result = await runAction(() => deleteUser({ userId, locale }), dictionary.messages.operationFailed)
+
+    if (!result.success) {
+      toast.error(result.error)
+
+      return false
+    }
+
+    setUsers(current => current.filter(user => user.id !== result.data.deletedUserId))
+    toast.success(result.message)
+
+    return true
+  }
+
   return (
     <div className='flex flex-col md:gap-4 gap-2'>
       {initialError && <Alert severity='error'>{initialError}</Alert>}
@@ -370,6 +386,7 @@ const RolesPermissionsView = ({
           onRoleChange={handleRoleChange}
           onInvitationRevoke={handleInvitationRevoke}
           onUserAccessRemove={handleUserAccessRemove}
+          onUserDelete={handleUserDelete}
           translations={dictionary}
           capabilities={capabilities}
         />

@@ -24,6 +24,7 @@ const USER_ROLE_PERMISSIONS = ['settings_users:assign_role']
 const USER_STATUS_PERMISSIONS = ['settings_users:change_status']
 const USER_REVOKE_PERMISSIONS = ['settings_users:revoke_invitation']
 const USER_REMOVE_ACCESS_PERMISSIONS = ['settings_users:remove_access']
+const USER_DELETE_PERMISSIONS = ['settings_users:remove_access']
 const INVITATION_EXPIRATION_MS = 48 * 60 * 60 * 1000
 
 const normalizeLocale = locale => (i18n.locales.includes(locale) ? locale : i18n.defaultLocale)
@@ -634,6 +635,7 @@ const getAccessRemovalTarget = async (userId, context) => {
     where: { id: userId },
     select: {
       id: true,
+      name: true,
       email: true,
       account_status: true,
       emailVerified: true,
@@ -790,5 +792,51 @@ export const removeUserAccess = async payload => {
     }
 
     return { success: false, code: 'USER_ACCESS_REMOVE_FAILED', error: context.translations.messages.operationFailed }
+  }
+}
+
+export const deleteUser = async payload => {
+  const context = await getActionContext(payload, USER_DELETE_PERMISSIONS)
+
+  if (!context.authorized) return { success: false, code: context.code, error: context.error }
+
+  const userId = typeof payload?.userId === 'string' ? payload.userId.trim() : ''
+
+  try {
+    const target = await getAccessRemovalTarget(userId, context)
+
+    if (target.error) return target.error
+
+    if (target.user.account_status !== 'INACTIVE' || target.user.roles.length > 0) {
+      return {
+        success: false,
+        code: 'USER_ACCESS_NOT_REMOVED',
+        error: context.translations.messages.userAccessMustBeRemoved
+      }
+    }
+
+    await prisma.$transaction(async transaction => {
+      // Preserve staff and audit history while removing their link to the deleted account.
+      await transaction.auditlog.updateMany({ where: { user_id: target.user.id }, data: { user_id: null } })
+      await transaction.hrmstaff.updateMany({ where: { user_id: target.user.id }, data: { user_id: null } })
+      await transaction.hrmstaffleave.updateMany({ where: { approved_by_user_id: target.user.id }, data: { approved_by_user_id: null } })
+      await transaction.user.updateMany({ where: { created_by_id: target.user.id }, data: { created_by_id: null } })
+      await transaction.verificationToken.deleteMany({ where: { identifier: getInvitationIdentifier(target.user.id) } })
+      await transaction.user.delete({ where: { id: target.user.id } })
+      await transaction.auditlog.create({
+        data: {
+          user_id: context.session.user.id,
+          action: 'USER_DELETED',
+          module: 'SETTINGS',
+          details: { targetUserId: target.user.id, targetUserName: target.user.name, targetUserEmail: target.user.email }
+        }
+      })
+    })
+
+    revalidateRolesPage()
+
+    return { success: true, data: { deletedUserId: target.user.id }, message: context.translations.messages.userDeleted }
+  } catch {
+    return { success: false, code: 'USER_DELETE_FAILED', error: context.translations.messages.operationFailed }
   }
 }
