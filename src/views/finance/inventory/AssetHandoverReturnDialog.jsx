@@ -84,33 +84,32 @@ const AssetHandoverReturnDialog = ({ open, handover, locale, dictionary, onClose
       <div className='form-surface-header flex items-start justify-between gap-4 border-be border-divider p-5'>
         <div>
           <Typography variant='h5'>{dictionary.handover.returnTitle}</Typography>
-          <Typography variant='body2' color='text.secondary' className='mt-1'>
-            {dictionary.handover.returnDescription}
-          </Typography>
         </div>
         <IconButton aria-label={dictionary.actions.cancel} disabled={saving} onClick={onClose}>
           <i className='tabler-x' />
         </IconButton>
       </div>
       <div className='form-surface-scroll flex flex-1 flex-col gap-5 p-5'>
-        <FormSectionCards labels={[dictionary.handover.items, dictionary.handover.returnReason]}>
+        <FormSectionCards labels={[dictionary.handover.items]}>
           <FormSectionTitle>{dictionary.handover.items}</FormSectionTitle>
-          <div className='flex flex-col gap-3'>
+          <div className='col-span-12 flex flex-col gap-4'>
             {outstandingItems
               .filter(item => item.outstanding > 0)
               .map(item => (
                 <div
                   key={item.id}
-                  className='grid grid-cols-12 items-center gap-3 rounded-xl border border-divider/70 p-3'
+                  className='col-span-12 grid grid-cols-12 gap-3 rounded-xl border border-divider/70 p-3 sm:p-4'
                 >
-                  <div className='col-span-12 min-is-0 sm:col-span-7'>
+                  <div className='col-span-12 min-is-0 rounded-lg border border-divider bg-actionHover/60 p-3'>
                     <Typography className='truncate font-medium'>{item.item_name}</Typography>
                     <Typography variant='caption' color='text.secondary'>
-                      {item.sku_code} · {dictionary.handover.remainingQuantity.replace('{quantity}', item.outstanding)}
+                      {[item.sku_code, item.asset_tag, dictionary.handover.remainingQuantity.replace('{quantity}', item.outstanding)]
+                        .filter(Boolean)
+                        .join(' · ')}
                     </Typography>
                   </div>
                   <CustomTextField
-                    className='col-span-12 sm:col-span-5'
+                    className='col-span-12'
                     disabled={saving}
                     inputProps={{ min: 0, max: item.outstanding, step: 1, inputMode: 'numeric' }}
                     label={dictionary.handover.returnQuantity}
@@ -121,14 +120,13 @@ const AssetHandoverReturnDialog = ({ open, handover, locale, dictionary, onClose
                 </div>
               ))}
           </div>
-          <FormSectionTitle>{dictionary.handover.returnReason}</FormSectionTitle>
           <CustomTextField
+            className='col-span-12'
             required
             multiline
             minRows={3}
             disabled={saving}
             label={dictionary.handover.returnReason}
-            helperText={dictionary.handover.returnReasonHint}
             value={notes}
             onChange={event => setNotes(event.target.value)}
           />

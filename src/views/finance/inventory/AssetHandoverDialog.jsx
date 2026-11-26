@@ -176,22 +176,33 @@ const AssetHandoverDialog = ({ open, handover, locale, dictionary, onClose, onCr
       </div>
 
       <div className='form-surface-scroll flex flex-1 flex-col gap-5 p-5 sm:p-6'>
-        <FormSectionCards
-          labels={[dictionary.handover.recipient, dictionary.handover.items, dictionary.handover.notes]}
-        >
+        <FormSectionCards labels={[dictionary.handover.recipient, dictionary.handover.items]}>
           <FormSectionTitle>{dictionary.handover.recipient}</FormSectionTitle>
-          <section>
-            <SearchableSelect
-              disabled={loading || saving}
-              getOptionLabel={staff => `${staff.full_name} · ${staff.position || dictionary.adjust.staff}`}
-              label={dictionary.handover.recipient}
-              loading={loading}
-              noOptionsText={dictionary.handover.empty.title}
-              options={options.staff}
-              required
-              value={staffId}
-              onChange={value => {
-                setStaffId(value)
+          <section className='col-span-12 grid grid-cols-12 gap-3'>
+            <div className='col-span-12 md:col-span-6'>
+              <SearchableSelect
+                disabled={loading || saving}
+                getOptionLabel={staff => `${staff.full_name} · ${staff.position || dictionary.adjust.staff}`}
+                label={dictionary.handover.recipient}
+                loading={loading}
+                noOptionsText={dictionary.handover.empty.title}
+                options={options.staff}
+                required
+                value={staffId}
+                onChange={value => {
+                  setStaffId(value)
+                  setError('')
+                }}
+              />
+            </div>
+            <CustomTextField
+              className='col-span-12 md:col-span-6'
+              disabled={saving}
+              label={dictionary.handover.notes}
+              placeholder={dictionary.handover.notesPlaceholder}
+              value={notes}
+              onChange={event => {
+                setNotes(event.target.value)
                 setError('')
               }}
             />
@@ -299,20 +310,6 @@ const AssetHandoverDialog = ({ open, handover, locale, dictionary, onClose, onCr
               })}
             </div>
           </section>
-
-          <FormSectionTitle>{dictionary.handover.notes}</FormSectionTitle>
-          <CustomTextField
-            multiline
-            minRows={3}
-            disabled={saving}
-            label={dictionary.handover.notes}
-            placeholder={dictionary.handover.notesPlaceholder}
-            value={notes}
-            onChange={event => {
-              setNotes(event.target.value)
-              setError('')
-            }}
-          />
         </FormSectionCards>
         {error && <Typography color='error'>{error}</Typography>}
       </div>
