@@ -18,7 +18,7 @@ const ReportStatsCards = ({ items, loading, className = '' }) => {
   return (
     <div
       data-tour='stats'
-      className={`no-scrollbar flex w-full snap-x items-stretch gap-4 overflow-x-auto pb-3 md:pb-0 ${layoutClass} ${className}`}
+      className={`no-scrollbar flex w-full snap-x items-stretch gap-4 overflow-x-auto pb-3 xl:pb-0 ${layoutClass} ${className}`}
     >
       {items.map((item, index) => {
         const accentClasses = ACCENTS[index % ACCENTS.length]
@@ -26,11 +26,11 @@ const ReportStatsCards = ({ items, loading, className = '' }) => {
         return (
           <Card
             key={item.label}
-            className={`report-summary-card min-w-[313px] snap-start border border-divider/70 shadow-sm ${
-              hasMoreThanFourMetrics ? '' : 'md:w-full md:min-w-0'
+            className={`report-summary-card min-w-[300px] snap-start rounded-2xl border border-divider/80 shadow-sm ${
+              hasMoreThanFourMetrics ? '' : 'xl:min-w-0'
             }`}
           >
-            <CardContent className='flex min-h-[96px] items-center justify-between gap-4'>
+            <CardContent className='flex min-h-[124px] items-center justify-between gap-4 p-5'>
               <div className='min-w-0'>
                 <Typography
                   color='text.secondary'
@@ -42,9 +42,7 @@ const ReportStatsCards = ({ items, loading, className = '' }) => {
                   <Skeleton variant='rounded' width={120} height={32} className='mt-2' animation='wave' />
                 ) : (
                   <>
-                    <Typography variant='h5' className='mt-1 font-semibold'>
-                      {item.value}
-                    </Typography>
+                    <Typography className='kpi-value mt-1 truncate font-bold leading-tight'>{item.value}</Typography>
                     {item.secondaryValue ? (
                       <Typography variant='caption' color='text.secondary' className='mt-0.5 block'>
                         {item.secondaryValue}

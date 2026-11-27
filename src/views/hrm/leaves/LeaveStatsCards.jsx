@@ -23,9 +23,7 @@ const LeaveStatsCards = ({ summary, dictionary }) => (
             <Typography color='text.secondary' className='text-sm font-semibold leading-5'>
               {dictionary.summary[card.label]}
             </Typography>
-            <Typography className='mt-1 text-[clamp(1.65rem,2vw,2rem)] font-bold leading-tight'>
-              {summary[card.key] || 0}
-            </Typography>
+            <Typography className='kpi-value mt-1 font-bold leading-tight'>{summary[card.key] || 0}</Typography>
           </div>
           <div className={`flex size-12 shrink-0 items-center justify-center rounded-xl ${card.classes}`}>
             <i className={`${card.icon} text-xl lg:text-2xl`} />

@@ -80,7 +80,7 @@ const FinanceIncomeStatsCards = ({ summary, locale, currency, dictionary, mode =
               <Typography color='text.secondary' className='text-sm font-semibold truncate'>
                 {card.label}
               </Typography>
-              <Typography className='mt-1 truncate text-[clamp(1.65rem,2vw,2rem)] font-bold leading-tight'>
+              <Typography className='kpi-value mt-1 truncate font-bold leading-tight'>
                 {card.isCount
                   ? Number(card.value || 0).toLocaleString(locale)
                   : formatCurrency(card.value, locale, currency)}

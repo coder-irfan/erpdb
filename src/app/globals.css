@@ -1158,6 +1158,10 @@ input[name$='_phone'] {
 }
 
 /* Native MUI form dialogs use the same responsive canvas as the shared FormModal. */
+.kpi-value {
+  font-size: clamp(1.15rem, calc(2vw - 8px), 1.5rem);
+}
+
 .MuiDialog-paper:is(.form-dialog-paper, :has(form)):not(.confirmation-dialog):not(.form-modal-paper) {
   min-block-size: 0 !important;
   max-block-size: 85vh !important;

@@ -38,7 +38,7 @@ const StaffStatsCards = ({ stats, dictionary }) => {
               <Typography className='text-sm font-semibold leading-5' color='text.secondary'>
                 {card.label}
               </Typography>
-              <Typography className='mt-1 text-[clamp(1.65rem,2vw,2rem)] font-bold leading-tight'>
+              <Typography className='kpi-value mt-1 font-bold leading-tight'>
                 {toFiniteNumber(stats?.[card.key])}
               </Typography>
             </div>

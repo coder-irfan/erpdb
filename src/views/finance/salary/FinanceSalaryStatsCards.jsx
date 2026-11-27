@@ -61,7 +61,7 @@ const FinanceSalaryStatsCards = ({ summary, locale, currency, dictionary }) => {
               >
                 {card.label}
               </Typography>
-              <Typography className='mt-1 break-words text-[clamp(1.45rem,2vw,1.85rem)] font-bold leading-tight'>
+              <Typography className='kpi-value mt-1 break-words font-bold leading-tight'>
                 {formatCurrency(card.value, locale, currency)}
               </Typography>
             </div>

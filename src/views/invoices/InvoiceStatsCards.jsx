@@ -59,7 +59,7 @@ const InvoiceStatsCards = ({ summary, locale, currency, dictionary }) => {
               <Typography color='text.secondary' className='text-sm font-semibold leading-5'>
                 {card.label}
               </Typography>
-              <Typography className='mt-1 truncate text-[clamp(1.65rem,2vw,2rem)] font-bold leading-tight'>
+              <Typography className='kpi-value mt-1 truncate font-bold leading-tight'>
                 {formatCurrency(toFiniteNumber(card.value), locale, currency)}
               </Typography>
             </div>

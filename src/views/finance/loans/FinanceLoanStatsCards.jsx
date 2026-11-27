@@ -84,7 +84,7 @@ const FinanceLoanStatsCards = ({ summary, loanType, locale, loading, dictionary 
               {loading ? (
                 <Skeleton variant='rounded' width={120} height={29} className='mt-1' animation='wave' />
               ) : (
-                <Typography className='mt-1 truncate text-[clamp(1.65rem,2vw,2rem)] font-bold leading-tight'>
+                <Typography className='kpi-value mt-1 truncate font-bold leading-tight'>
                   {card.count
                     ? Number(summary[card.key] || 0).toLocaleString(locale)
                     : formatCurrency(summary[card.key], locale, 'AFN')}

@@ -262,9 +262,7 @@ const ContractStatsCards = ({
               <Typography color='text.secondary' className='text-sm font-semibold leading-5'>
                 {card.label}
               </Typography>
-              <Typography className='mt-1 truncate text-[clamp(1.65rem,2vw,2rem)] font-bold leading-tight'>
-                {card.value}
-              </Typography>
+              <Typography className='kpi-value mt-1 truncate font-bold leading-tight'>{card.value}</Typography>
             </div>
             <div className={`flex size-12 shrink-0 items-center justify-center rounded-xl ${toneClasses[card.tone]}`}>
               <i className={`${card.icon} text-xl lg:text-2xl`} />

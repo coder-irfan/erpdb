@@ -24,7 +24,7 @@ const VisitorStatsCards = ({ summary, dictionary }) => (
             <Typography color='text.secondary' className='truncate text-sm font-semibold'>
               {dictionary.summary[card.key]}
             </Typography>
-            <Typography className='mt-2 truncate text-[clamp(1.65rem,2vw,2rem)] font-extrabold leading-none tracking-[-0.035em] text-textPrimary'>
+            <Typography className='kpi-value mt-2 truncate font-extrabold leading-none tracking-[-0.035em] text-textPrimary'>
               {summary[card.key] || 0}
             </Typography>
           </div>

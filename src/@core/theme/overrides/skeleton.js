@@ -14,7 +14,7 @@ const skeleton = {
               'linear-gradient(105deg, transparent 20%, rgb(255 255 255 / 0.12) 38%, color-mix(in srgb, var(--mui-palette-text-primary) 20%, var(--mui-palette-background-paper)) 50%, rgb(255 255 255 / 0.18) 62%, transparent 80%)',
             filter: 'blur(0.5px)',
             transform: 'translateX(-125%)',
-            animation: 'skeleton-wave-sweep 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite'
+            animation: 'skeleton-wave-sweep 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite'
           }
         }
       }

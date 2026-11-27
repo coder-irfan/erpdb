@@ -27,9 +27,7 @@ const TaskStatsCards = ({ summary, dictionary }) => {
     {
       title: dictionary.metrics.hours,
       value:
-        summary.estimatedHours > 0
-          ? `${summary.actualHours} / ${summary.estimatedHours}`
-          : `${summary.actualHours} · ${dictionary.common.noEstimate}`,
+        summary.estimatedHours > 0 ? `${summary.actualHours} / ${summary.estimatedHours}` : `${summary.actualHours}`,
       icon: 'tabler-clock-hour-4',
       classes: 'bg-successLighter text-success'
     }
@@ -50,9 +48,7 @@ const TaskStatsCards = ({ summary, dictionary }) => {
               <Typography color='text.secondary' className='text-sm font-semibold leading-5'>
                 {card.title}
               </Typography>
-              <Typography className='mt-1 truncate text-[clamp(1.65rem,2vw,2rem)] font-bold leading-tight'>
-                {card.value}
-              </Typography>
+              <Typography className='kpi-value mt-1 truncate font-bold leading-tight'>{card.value}</Typography>
             </div>
             <span className={`flex size-12 shrink-0 items-center justify-center rounded-xl ${card.classes}`}>
               <i className={`${card.icon}  text-xl lg:text-2xl`} />
