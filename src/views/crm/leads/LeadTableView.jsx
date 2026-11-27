@@ -124,6 +124,7 @@ const LeadTableView = ({
   return (
     <>
       <ResponsiveDataTable
+        mobileSurfaceClassName='rounded-2xl border-divider/80'
         mobileRows={data.leads}
         loading={loading}
         getMobileRowId={lead => lead.id}

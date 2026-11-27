@@ -8,7 +8,7 @@ const DashboardPanelSkeleton = ({ children, height = 388 }) => (
   <Card className='flex flex-col overflow-hidden rounded-2xl border border-divider/80 shadow-sm' style={{ height }}>
     <div className='flex items-start justify-between gap-3 px-5 pb-3 pt-5 sm:px-6'>
       <div className='flex items-start gap-3'>
-        <Skeleton animation={shimmer} variant='rounded' width={36} height={36} className='rounded-xl' />
+        <Skeleton animation={shimmer} variant='text' width={30} height={30} />
         <div>
           <Skeleton animation={shimmer} variant='text' width={156} height={26} />
           <Skeleton animation={shimmer} variant='text' width={214} height={18} />

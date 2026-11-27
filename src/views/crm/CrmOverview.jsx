@@ -49,10 +49,18 @@ const SemanticStatusChip = ({ label, status, color }) => {
 }
 
 const MiniSummaryTable = ({ title, columns, rows, loading, emptyLabel, emptyIcon, viewAllLabel, onViewAll }) => (
-  <Card className='h-full border border-divider/70 shadow-sm'>
-    <CardContent className='flex items-center justify-between gap-3 border-be border-divider pb-4 pt-4'>
-      <Typography variant='h6'>{title}</Typography>
-      <Button size='small' variant='tonal' endIcon={<i className='tabler-arrow-right' />} onClick={onViewAll}>
+  <Card className='h-full overflow-hidden rounded-2xl border border-divider/80 shadow-sm'>
+    <CardContent className='flex items-center justify-between gap-3 border-be border-divider px-5 pb-4 pt-5 sm:px-6'>
+      <Typography variant='h6' className='font-bold tracking-[-0.015em]'>
+        {title}
+      </Typography>
+      <Button
+        size='small'
+        variant='tonal'
+        className='rounded-lg font-semibold'
+        endIcon={<i className='tabler-arrow-right' />}
+        onClick={onViewAll}
+      >
         {viewAllLabel}
       </Button>
     </CardContent>
@@ -62,7 +70,9 @@ const MiniSummaryTable = ({ title, columns, rows, loading, emptyLabel, emptyIcon
           <TableRow>
             {columns.map(column => (
               <TableCell key={column} className='whitespace-nowrap text-xs font-semibold'>
-                <div className='truncate' title={column}>{column}</div>
+                <div className='truncate' title={column}>
+                  {column}
+                </div>
               </TableCell>
             ))}
           </TableRow>
@@ -104,24 +114,35 @@ const MiniSummaryTable = ({ title, columns, rows, loading, emptyLabel, emptyIcon
     <div className='flex flex-col gap-3 px-3 py-4 md:hidden'>
       {loading ? (
         Array.from({ length: 10 }, (_, rowIndex) => (
-          <div key={rowIndex} className='rounded border border-divider p-3'>
+          <div key={rowIndex} className='rounded-xl border border-divider/80 p-3'>
             {columns.map((column, index) => (
               <div key={column} className='flex items-center justify-between gap-3 py-1.5'>
                 <Skeleton width='35%' height={18} animation='wave' />
-                <Skeleton variant={index === columns.length - 1 ? 'rounded' : 'text'} width='45%' height={20} animation='wave' />
+                <Skeleton
+                  variant={index === columns.length - 1 ? 'rounded' : 'text'}
+                  width='45%'
+                  height={20}
+                  animation='wave'
+                />
               </div>
             ))}
           </div>
         ))
       ) : rows.length ? (
         rows.map(row => (
-          <div key={row.id} className='rounded border border-divider bg-backgroundPaper p-3 shadow-xs'>
+          <div key={row.id} className='rounded-xl border border-divider/80 bg-backgroundPaper p-3 shadow-xs'>
             {columns.map((column, index) => (
-              <div key={`${row.id}-${column}`} className='flex items-start justify-between gap-3 border-be border-divider/60 py-2 last:border-0'>
+              <div
+                key={`${row.id}-${column}`}
+                className='flex items-start justify-between gap-3 border-be border-divider/60 py-2 last:border-0'
+              >
                 <Typography variant='caption' color='text.secondary' className='shrink-0 font-semibold'>
                   {column}
                 </Typography>
-                <div className='min-is-0 truncate text-end text-sm' title={typeof row.cells[index] === 'string' ? row.cells[index] : undefined}>
+                <div
+                  className='min-is-0 truncate text-end text-sm'
+                  title={typeof row.cells[index] === 'string' ? row.cells[index] : undefined}
+                >
                   {row.cells[index]}
                 </div>
               </div>
@@ -227,20 +248,26 @@ const CrmOverview = ({ locale, currencyCode, dictionary, moduleDictionaries, per
   const tableColumns = dictionary.columns
 
   return (
-    <div className='flex flex-col gap-5'>
-      <div data-tour='stats' className='no-scrollbar flex w-full snap-x items-center gap-4 overflow-x-auto pb-3 md:grid md:grid-cols-3 md:overflow-visible md:pb-0'>
+    <div className='flex flex-col gap-6'>
+      <div
+        data-tour='stats'
+        className='no-scrollbar flex w-full snap-x items-center gap-4 overflow-x-auto pb-3 xl:grid xl:grid-cols-3 xl:overflow-visible xl:pb-0'
+      >
         {KPI_CONFIG.filter(item => permissions[item.key].read).map(item => (
-          <Card key={item.key} className='min-w-[265px] snap-start border border-divider/70 shadow-sm md:min-w-0'>
-            <CardContent className='flex items-center justify-between gap-4'>
-              <div>
+          <Card
+            key={item.key}
+            className='min-w-[300px] snap-start rounded-2xl border border-divider/80 shadow-sm xl:min-w-0'
+          >
+            <CardContent className='flex min-h-[124px] items-center justify-between gap-4 p-5'>
+              <div className='min-is-0'>
                 <Typography color='text.secondary' className='truncate text-sm font-semibold'>
                   {dictionary.kpis[item.key]}
                 </Typography>
-                <Typography variant='h5' className='mt-1'>
+                <Typography className='mt-2 truncate text-[clamp(1.65rem,2vw,2rem)] font-extrabold leading-none tracking-[-0.035em] text-textPrimary'>
                   {kpiValues[item.key]}
                 </Typography>
               </div>
-              <span className={`flex size-12 items-center justify-center rounded ${item.classes}`}>
+              <span className={`flex size-12 shrink-0 items-center justify-center rounded-xl ${item.classes}`}>
                 <i className={`${item.icon} text-xl lg:text-2xl`} />
               </span>
             </CardContent>

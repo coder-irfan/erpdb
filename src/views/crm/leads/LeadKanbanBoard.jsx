@@ -63,12 +63,7 @@ const LeadKanbanBoard = ({
 
     setDraggingId(null)
     setDropStatusId(null)
-    if (
-      !lead ||
-      lead.status_id === status.id ||
-      lead.client_id ||
-      !canTransitionLead(lead.status?.value, status.value)
-    )
+    if (!lead || lead.status_id === status.id || lead.client_id || !canTransitionLead(lead.status?.value, status.value))
       return
     setPendingChange({ lead, status })
   }
@@ -90,7 +85,7 @@ const LeadKanbanBoard = ({
           return (
             <section
               key={status.id}
-              className={`flex h-full min-h-0 min-bs-0 flex-col overflow-hidden rounded-xl p-3 transition-colors ${dropStatusId === status.id ? 'bg-primaryLighter ring-2 ring-primary' : 'bg-actionHover'}`}
+              className={`flex h-full min-h-0 min-bs-0 flex-col overflow-hidden rounded-2xl p-3 transition-colors ${dropStatusId === status.id ? 'bg-primaryLighter ring-2 ring-primary' : 'bg-actionHover'}`}
               onDragOver={event => {
                 if (acceptsDraggingLead) {
                   event.preventDefault()
@@ -111,7 +106,7 @@ const LeadKanbanBoard = ({
               </div>
               <div className='custom-scrollbar flex min-h-0 flex-1 flex-col space-y-3 overflow-y-auto p-2 pe-1'>
                 {columnLeads.length === 0 ? (
-                  <div className='flex min-h-0 flex-1 flex-col items-center justify-center rounded-lg border border-dashed border-divider p-7 text-center text-textSecondary'>
+                  <div className='flex min-h-0 flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-divider p-7 text-center text-textSecondary'>
                     <i className='tabler-layout-kanban text-3xl' />
                     <Typography variant='body2' className='mt-2'>
                       {dictionary.kanban.empty}
@@ -131,7 +126,7 @@ const LeadKanbanBoard = ({
                         key={lead.id}
                         variant='outlined'
                         draggable={canMove}
-                        className={`h-auto shrink-0 cursor-pointer transition-all duration-200 hover:shadow-md ${draggingId === lead.id ? 'opacity-40' : ''}`}
+                        className={`h-auto shrink-0 cursor-pointer rounded-xl border border-divider/80 transition-all duration-200 hover:shadow-md ${draggingId === lead.id ? 'opacity-40' : ''}`}
                         onDragStart={event => {
                           event.dataTransfer.effectAllowed = 'move'
                           setDraggingId(lead.id)

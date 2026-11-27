@@ -275,8 +275,8 @@ const CrmVisitorsView = ({ locale, dictionary, setup, canCreate, canUpdate, canC
   }
 
   return (
-    <div className='flex flex-col md:gap-4 gap-2'>
-      <Card className='border border-divider/70 shadow-sm'>
+    <div className='flex flex-col gap-4'>
+      <Card className='overflow-hidden rounded-2xl border border-divider/80 shadow-sm'>
         <CardContent className='flex flex-wrap items-center justify-between gap-4'>
           <CustomTextField
             label={dictionary.filters.search}

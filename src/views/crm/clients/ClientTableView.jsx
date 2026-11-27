@@ -101,6 +101,7 @@ const ClientTableView = ({
   return (
     <>
       <ResponsiveDataTable
+        mobileSurfaceClassName='rounded-2xl border-divider/80'
         mobileRows={data.clients}
         loading={loading}
         getMobileRowId={client => client.id}

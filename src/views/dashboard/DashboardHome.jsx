@@ -54,6 +54,15 @@ const TONE_CLASSES = {
   secondary: 'bg-secondaryLighter text-secondary'
 }
 
+const ICON_CLASSES = {
+  primary: 'text-primary',
+  success: 'text-success',
+  warning: 'text-warning',
+  error: 'text-error',
+  info: 'text-info',
+  secondary: 'text-secondary'
+}
+
 const TONE_STYLES = {
   primary: {
     accent: 'var(--mui-palette-primary-main)',
@@ -208,10 +217,9 @@ const KpiCard = ({ title, value, trend, series, color = 'primary', icon, variant
             </Typography>
           </div>
           <span
-            className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${TONE_CLASSES[color] || TONE_CLASSES.primary}`}
-            style={{ boxShadow: `0 8px 18px ${tone.surface}` }}
+            className={`flex size-10 shrink-0 items-center justify-center ${ICON_CLASSES[color] || ICON_CLASSES.primary}`}
           >
-            <i className={`${icon} text-[1.35rem]`} aria-hidden='true' />
+            <i className={`${icon} text-[1.6rem]`} aria-hidden='true' />
           </span>
         </div>
         <div className='mt-auto'>

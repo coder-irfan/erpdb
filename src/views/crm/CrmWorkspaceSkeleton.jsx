@@ -29,18 +29,21 @@ const CrmWorkspaceSkeleton = () => {
   )
 
   return (
-    <div className='flex flex-col gap-5' aria-busy='true'>
+    <div className='flex flex-col gap-6' aria-busy='true'>
       {headerActions && createPortal(tabSkeleton, headerActions)}
 
-      <div className='no-scrollbar flex w-full snap-x items-center gap-4 overflow-x-auto pb-3 md:grid md:grid-cols-3 md:overflow-visible md:pb-0'>
+      <div className='no-scrollbar flex w-full snap-x items-center gap-4 overflow-x-auto pb-3 xl:grid xl:grid-cols-3 xl:overflow-visible xl:pb-0'>
         {Array.from({ length: 3 }, (_, index) => (
-          <Card key={index} className='min-w-[265px] snap-start border border-divider/70 shadow-sm md:min-w-0'>
-            <CardContent className='flex items-center justify-between gap-4'>
+          <Card
+            key={index}
+            className='min-w-[300px] snap-start rounded-2xl border border-divider/80 shadow-sm xl:min-w-0'
+          >
+            <CardContent className='flex min-h-[124px] items-center justify-between gap-4 p-5'>
               <div className='flex-1'>
                 <Skeleton width={110} height={18} animation='wave' />
                 <Skeleton width={72} height={34} animation='wave' />
               </div>
-              <Skeleton variant='rounded' width={48} height={48} animation='wave' />
+              <Skeleton variant='rounded' width={48} height={48} className='rounded-xl' animation='wave' />
             </CardContent>
           </Card>
         ))}
@@ -50,9 +53,9 @@ const CrmWorkspaceSkeleton = () => {
         {Array.from({ length: 3 }, (_, tableIndex) => (
           <Card
             key={tableIndex}
-            className={`h-full border border-divider/70 shadow-sm ${tableIndex === 2 ? 'lg:col-span-2 xl:col-span-1' : ''}`}
+            className={`h-full overflow-hidden rounded-2xl border border-divider/80 shadow-sm ${tableIndex === 2 ? 'lg:col-span-2 xl:col-span-1' : ''}`}
           >
-            <CardContent className='flex items-center justify-between gap-3 border-be border-divider pb-3'>
+            <CardContent className='flex items-center justify-between gap-3 border-be border-divider px-5 pb-4 pt-5 sm:px-6'>
               <Skeleton width={96} height={28} animation='wave' />
               <Skeleton variant='rounded' width={72} height={28} animation='wave' />
             </CardContent>
@@ -87,7 +90,7 @@ const CrmWorkspaceSkeleton = () => {
             </div>
             <div className='flex flex-col gap-3 px-3 py-4 md:hidden'>
               {Array.from({ length: 10 }, (_, rowIndex) => (
-                <div key={rowIndex} className='rounded border border-divider p-3'>
+                <div key={rowIndex} className='rounded-xl border border-divider/80 p-3'>
                   {Array.from({ length: 4 }, (_, columnIndex) => (
                     <div key={columnIndex} className='flex items-center justify-between py-1.5'>
                       <Skeleton width='35%' height={18} animation='wave' />

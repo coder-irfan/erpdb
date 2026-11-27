@@ -104,7 +104,7 @@ const CrmWorkspace = ({ locale, currencyCode, dictionary, moduleDictionaries, pe
               startIcon={<i className={`${item.icon} text-lg`} />}
               onClick={() => navigate(item.key)}
               aria-current={selected ? 'page' : undefined}
-              className='h-10 shrink-0 whitespace-nowrap rounded-md border px-3 font-semibold normal-case transition-[filter,background-color] hover:brightness-95'
+              className='h-10 shrink-0 whitespace-nowrap rounded-xl border px-3 font-semibold normal-case transition-[filter,background-color] hover:brightness-95'
               style={tabStyle}
             >
               {dictionary.tabs[item.key]}
@@ -116,7 +116,7 @@ const CrmWorkspace = ({ locale, currencyCode, dictionary, moduleDictionaries, pe
   )
 
   return (
-    <div className='flex flex-col gap-5'>
+    <div className='flex flex-col gap-6'>
       {tabsTarget ? createPortal(tabNavigation, tabsTarget) : tabNavigation}
 
       {activeTab === 'overview' && (

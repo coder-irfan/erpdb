@@ -11,8 +11,8 @@ import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 
 import tableStyles from '@core/styles/table.module.css'
 
-const MobileEmptyState = ({ icon, title, description, actionLabel, onAction }) => (
-  <Card variant='outlined'>
+const MobileEmptyState = ({ icon, title, description, actionLabel, onAction, surfaceClassName = '' }) => (
+  <Card variant='outlined' className={surfaceClassName}>
     <CardContent className='flex flex-col items-center justify-center px-3 py-7 text-center sm:px-4 sm:py-10'>
       <div className='mb-3 flex size-12 items-center justify-center rounded-full bg-primaryLighter text-primary sm:mb-4 sm:size-16'>
         <i className={`${icon || 'tabler-file-x'} text-3xl opacity-70 sm:text-5xl`} />
@@ -38,10 +38,10 @@ const MobileEmptyState = ({ icon, title, description, actionLabel, onAction }) =
   </Card>
 )
 
-const CardSkeletonRows = ({ rows = 5 }) => (
+const CardSkeletonRows = ({ rows = 5, surfaceClassName = '' }) => (
   <div className='grid grid-cols-1 gap-3 p-3 sm:grid-cols-2 sm:gap-4 sm:p-4'>
     {Array.from({ length: rows }, (_, index) => (
-      <Card key={`responsive-skeleton-${index}`} variant='outlined'>
+      <Card key={`responsive-skeleton-${index}`} variant='outlined' className={surfaceClassName}>
         <CardContent className='flex flex-col gap-2 p-3 sm:gap-3 sm:p-4'>
           <div className='flex justify-between gap-4'>
             <Skeleton variant='rounded' width='58%' height={44} animation='wave' />
@@ -77,7 +77,8 @@ const ResponsiveDataTable = ({
   loadingRows = 5,
   onPrimaryClick,
   desktopTableClassName = tableStyles.table,
-  getDesktopCellClassName
+  getDesktopCellClassName,
+  mobileSurfaceClassName = ''
 }) => {
   const tanstackRows = table?.getRowModel().rows || []
   const columns = table?.getVisibleLeafColumns() || []
@@ -89,14 +90,11 @@ const ResponsiveDataTable = ({
       'button, a, input, select, textarea, [role="button"], [data-row-action]'
     )
 
-    if (
-      !onPrimaryClick ||
+    // The primary-cell wrapper itself has role="button" for accessibility.
+    // It should remain clickable; only nested interactive controls should opt out.
+    const isNestedInteractive = interactiveTarget && interactiveTarget !== event.currentTarget
 
-      // The primary-cell wrapper itself has role="button" for accessibility.
-      // It should remain clickable; only nested interactive controls should opt out.
-      (interactiveTarget && interactiveTarget !== event.currentTarget)
-    )
-      return
+    if (!onPrimaryClick || isNestedInteractive) return
 
     onPrimaryClick(row.original || row)
   }
@@ -174,10 +172,10 @@ const ResponsiveDataTable = ({
 
       <div className='block lg:hidden print:hidden'>
         {loading ? (
-          <CardSkeletonRows rows={loadingRows} />
+          <CardSkeletonRows rows={loadingRows} surfaceClassName={mobileSurfaceClassName} />
         ) : cardRows.length === 0 ? (
           <div className='p-4'>
-            <MobileEmptyState {...emptyState} />
+            <MobileEmptyState {...emptyState} surfaceClassName={mobileSurfaceClassName} />
           </div>
         ) : (
           <div className='grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 sm:gap-5 sm:p-5'>
@@ -206,7 +204,11 @@ const ResponsiveDataTable = ({
                 : renderMobileActions?.(row, rowIndex)
 
               return (
-                <Card key={rowKey} variant='outlined' className='border border-divider/70 shadow-sm'>
+                <Card
+                  key={rowKey}
+                  variant='outlined'
+                  className={`border border-divider/70 shadow-sm ${mobileSurfaceClassName}`}
+                >
                   <CardContent className='flex flex-col gap-2 p-3 sm:gap-3 sm:p-4'>
                     <div
                       role={onPrimaryClick ? 'button' : undefined}

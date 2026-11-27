@@ -107,6 +107,7 @@ const VisitorTableView = ({
   return (
     <>
       <ResponsiveDataTable
+        mobileSurfaceClassName='rounded-2xl border-divider/80'
         mobileRows={data.visitors}
         loading={loading}
         getMobileRowId={visitor => visitor.id}
