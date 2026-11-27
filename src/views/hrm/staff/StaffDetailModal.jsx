@@ -183,7 +183,9 @@ const StaffDetailModal = ({
       maxWidth='lg'
       slotProps={{
         transition: { onExited },
-        paper: { className: 'flex max-h-[calc(100dvh-1.5rem)] flex-col rounded-2xl sm:max-h-[calc(100dvh-3rem)]' }
+        paper: {
+          className: 'm-1 flex max-h-[calc(100dvh-8px)] flex-col rounded-2xl sm:m-6 sm:max-h-[calc(100dvh-3rem)]'
+        }
       }}
     >
       <DialogTitle className='flex items-start justify-between gap-3 px-4 py-4 sm:px-6 sm:py-5'>
@@ -352,35 +354,39 @@ const StaffDetailModal = ({
                       />
                     )}
                     <DetailItem label={dictionary.fields.joinDate} value={formatDate(staff.join_date, locale)} />
-                    {detailPermissions.employmentTerms && <DetailItem
-                      label={contractDictionary.fields.annualLeaveDays}
-                      value={
-                        activeContract
-                          ? annualLeaveValue(
-                              activeContract.annual_leave_days,
-                              activeContract.paid_leave_days_used,
-                              contractDictionary.fields.leaveDaysUsed
-                            )
-                          : null
-                      }
-                    />}
+                    {detailPermissions.employmentTerms && (
+                      <DetailItem
+                        label={contractDictionary.fields.annualLeaveDays}
+                        value={
+                          activeContract
+                            ? annualLeaveValue(
+                                activeContract.annual_leave_days,
+                                activeContract.paid_leave_days_used,
+                                contractDictionary.fields.leaveDaysUsed
+                              )
+                            : null
+                        }
+                      />
+                    )}
                     <DetailItem label={dictionary.fields.systemUser} value={staff.user?.name || staff.user?.email} />
                     <DetailItem label={dictionary.details.createdAt} value={formatDate(staff.created_at, locale)} />
                   </div>
                 </section>
-                {detailPermissions.privateIdentity && <section className='rounded-2xl border border-divider/70 bg-backgroundPaper p-3.5 shadow-sm sm:p-5'>
-                  <Typography variant='subtitle1' className='mb-3 font-semibold sm:mb-4'>
-                    {dictionary.sections.guarantor}
-                  </Typography>
-                  <div className='grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3'>
-                    <DetailItem label={dictionary.fields.guarantorName} value={staff.guarantor_name} />
-                    <DetailItem
-                      label={dictionary.fields.guarantorPhone}
-                      value={<QuickContact phone={staff.guarantor_phone}>{staff.guarantor_phone}</QuickContact>}
-                    />
-                    <DetailItem label={dictionary.fields.guarantorLicense} value={staff.guarantor_license} />
-                  </div>
-                </section>}
+                {detailPermissions.privateIdentity && (
+                  <section className='rounded-2xl border border-divider/70 bg-backgroundPaper p-3.5 shadow-sm sm:p-5'>
+                    <Typography variant='subtitle1' className='mb-3 font-semibold sm:mb-4'>
+                      {dictionary.sections.guarantor}
+                    </Typography>
+                    <div className='grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3'>
+                      <DetailItem label={dictionary.fields.guarantorName} value={staff.guarantor_name} />
+                      <DetailItem
+                        label={dictionary.fields.guarantorPhone}
+                        value={<QuickContact phone={staff.guarantor_phone}>{staff.guarantor_phone}</QuickContact>}
+                      />
+                      <DetailItem label={dictionary.fields.guarantorLicense} value={staff.guarantor_license} />
+                    </div>
+                  </section>
+                )}
               </div>
             ) : activeTab === 'documents' && detailPermissions.documents ? (
               <div className='flex flex-col gap-3 sm:gap-4'>
@@ -513,19 +519,21 @@ const StaffDetailModal = ({
                           label={contractDictionary.fields.endDate}
                           value={formatDate(contract.end_date, locale)}
                         />
-                        {detailPermissions.contractCompensation && <DetailItem
-                          label={contractDictionary.fields.baseSalary}
-                          value={
-                            <DualCurrencyAmount
-                              showConversion
-                              amount={contract.salary}
-                              amountBase={contract.amount_base}
-                              currency={contract.salary_currency}
-                              exchangeRate={contract.salary_exchange_rate}
-                              locale={locale}
-                            />
-                          }
-                        />}
+                        {detailPermissions.contractCompensation && (
+                          <DetailItem
+                            label={contractDictionary.fields.baseSalary}
+                            value={
+                              <DualCurrencyAmount
+                                showConversion
+                                amount={contract.salary}
+                                amountBase={contract.amount_base}
+                                currency={contract.salary_currency}
+                                exchangeRate={contract.salary_exchange_rate}
+                                locale={locale}
+                              />
+                            }
+                          />
+                        )}
                       </div>
                       {detailPermissions.printContracts && (
                         <div className='flex justify-end'>

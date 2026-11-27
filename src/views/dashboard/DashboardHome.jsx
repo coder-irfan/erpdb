@@ -146,8 +146,8 @@ const PanelHeader = ({ title, subtitle, action, icon }) => (
 const EmptyInline = ({ message, icon = 'tabler-circle-check' }) => {
   return (
     <div className='flex min-h-0 flex-1 items-center justify-center px-6 py-5 text-center'>
-      <div className='flex max-w-xs flex-col items-center'>
-        <span className='flex size-12 items-center justify-center rounded-2xl border border-divider bg-backgroundPaper text-textSecondary shadow-sm'>
+      <div className='flex max-w-xs flex-col items-center rounded-2xl bg-actionHover/70 px-6 py-5 dark:bg-actionHover'>
+        <span className='flex size-12 items-center justify-center rounded-full bg-secondaryLighter text-secondary'>
           <i className={`${icon} text-2xl`} aria-hidden='true' />
         </span>
         <Typography variant='body2' className='mt-3 font-semibold leading-6 text-textPrimary'>
@@ -203,7 +203,7 @@ const KpiCard = ({ title, value, trend, series, color = 'primary', icon, variant
     >
       <span
         aria-hidden='true'
-        className='absolute -right-7 -top-8 size-28 rounded-full opacity-70'
+        className='absolute -right-7 -top-8 size-28 rounded-full opacity-70 rtl:-left-7 rtl:right-auto'
         style={{ backgroundColor: tone.surface }}
       />
       <CardContent className='relative flex h-full flex-col p-4 sm:p-5'>
@@ -824,9 +824,7 @@ const DashboardHome = ({ initialData, dictionary }) => {
     <div className='flex flex-col gap-6'>
       <header data-tour='page-header' className='flex flex-wrap items-center justify-between gap-5'>
         <div className='flex min-is-0 items-center gap-3'>
-          <span className='rounded-2xl border border-divider/80 p-0.5 shadow-sm'>
-            <UserAvatar user={data.user} size={44} />
-          </span>
+          <UserAvatar user={data.user} size={44} />
           <div className='min-is-0'>
             <Typography variant='h5' className='truncate font-extrabold tracking-[-0.03em]'>
               {dictionary.title}

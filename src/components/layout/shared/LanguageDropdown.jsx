@@ -20,7 +20,7 @@ import Tooltip from '@mui/material/Tooltip'
 import { useTheme } from '@mui/material/styles'
 
 // Third-party Imports
-import { AF, US } from 'country-flag-icons/react/3x2'
+import Flag from 'react-flagpack'
 
 // Hook Imports
 import { useSettings } from '@core/hooks/useSettings'
@@ -55,11 +55,6 @@ const languageData = [
   }
 ]
 
-const flagComponents = {
-  AF,
-  US
-}
-
 const LanguageDropdown = () => {
   // States
   const [open, setOpen] = useState(false)
@@ -76,7 +71,6 @@ const LanguageDropdown = () => {
   const theme = useTheme()
   const labels = getSharedDictionary(lang).languages
   const selectedLanguage = languageData.find(language => language.langCode === lang) || languageData[0]
-  const SelectedFlag = flagComponents[selectedLanguage.countryCode]
 
   const handleClose = () => {
     setOpen(false)
@@ -103,10 +97,9 @@ const LanguageDropdown = () => {
         className='topbar-icon-action topbar-language-action'
         aria-label={labels[selectedLanguage.langCode]}
       >
-        <SelectedFlag
-          aria-label={labels.flagLabel.replace('{country}', selectedLanguage.countryCode)}
-          className='h-4 w-6 rounded-[1px] object-cover'
-        />
+        <div role='img' aria-label={labels.flagLabel.replace('{country}', selectedLanguage.countryCode)}>
+          <Flag code={selectedLanguage.countryCode} size='m' gradient='real-linear' hasDropShadow hasBorderRadius />
+        </div>
         </IconButton>
       </Tooltip>
       <Popper
@@ -123,8 +116,6 @@ const LanguageDropdown = () => {
               <ClickAwayListener onClickAway={handleClose}>
                 <MenuList className='p-2' onKeyDown={handleClose}>
                   {languageData.map(locale => {
-                    const Flag = flagComponents[locale.countryCode]
-
                     return (
                       <MenuItem
                         key={locale.langCode}
@@ -132,10 +123,9 @@ const LanguageDropdown = () => {
                         selected={lang === locale.langCode}
                         className='min-h-0 rounded-md gap-2 px-3 py-1.5'
                       >
-                        <Flag
-                          aria-label={labels.flagLabel.replace('{country}', locale.countryCode)}
-                          className='h-4 w-6 rounded-[1px] object-cover'
-                        />
+                        <div role='img' aria-label={labels.flagLabel.replace('{country}', locale.countryCode)}>
+                          <Flag code={locale.countryCode} size='m' gradient='real-linear' hasDropShadow hasBorderRadius />
+                        </div>
                         <span>{labels[locale.langCode]}</span>
                       </MenuItem>
                     )

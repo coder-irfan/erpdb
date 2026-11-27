@@ -1,4 +1,5 @@
 @import 'driver.js/dist/driver.css';
+@import 'react-flagpack/dist/style.css';
 
 @layer theme, base, components, utilities;
 @import 'tailwindcss/theme.css' layer(theme) important;
@@ -1281,11 +1282,17 @@ input[name$='_phone'] {
 }
 
 @media (max-width: 767px) {
+  /* Detail and viewer dialogs remain visibly inset from every mobile viewport edge. */
+  .MuiDialog-paper:not(.confirmation-dialog):not(.form-dialog-paper):not(.form-modal-paper):not(:has(form)) {
+    margin: 0.25rem !important;
+    max-block-size: calc(100dvh - 8px) !important;
+  }
+
   .MuiDialog-paper:is(.form-dialog-paper, :has(form)):not(.confirmation-dialog):not(.form-modal-paper) {
     inline-size: calc(100% - 32px) !important;
     max-inline-size: calc(100% - 32px) !important;
-    block-size: 88vh !important;
-    max-block-size: 90vh !important;
+    block-size: auto !important;
+    max-block-size: calc(100dvh - 32px) !important;
     margin: 1rem !important;
   }
 }
