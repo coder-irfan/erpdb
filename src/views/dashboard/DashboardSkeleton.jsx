@@ -30,7 +30,7 @@ const KpiSkeleton = () => (
           <Skeleton animation={shimmer} variant='text' width='72%' height={18} />
           <Skeleton animation={shimmer} variant='text' width='92%' height={30} />
         </div>
-        <Skeleton animation={shimmer} variant='rounded' width={36} height={36} className='rounded-xl' />
+        <Skeleton animation={shimmer} variant='text' width={30} height={30} />
       </div>
       <div className='mt-auto'>
         <div className='flex items-end justify-between gap-3'>
@@ -94,10 +94,6 @@ const DashboardSkeleton = ({ label = 'Loading dashboard', showCustomRange = fals
       <DashboardPanelSkeleton />
     </section>
     <section>
-      <div className='mb-3'>
-        <Skeleton animation={shimmer} variant='text' width={148} height={28} />
-        <Skeleton animation={shimmer} variant='text' width={248} height={20} />
-      </div>
       <div className='grid grid-cols-1 gap-4 lg:grid-cols-2'>
         <ListPanelSkeleton />
         <ListPanelSkeleton />

@@ -145,8 +145,8 @@ const PanelHeader = ({ title, subtitle, action, icon }) => (
 
 const EmptyInline = ({ message, icon = 'tabler-circle-check' }) => {
   return (
-    <div className='flex min-h-0 flex-1 items-center justify-center px-6 py-5 text-center'>
-      <div className='flex max-w-xs flex-col items-center rounded-2xl bg-actionHover/70 px-6 py-5 dark:bg-actionHover'>
+    <div className='flex min-h-0 flex-1 items-center justify-center rounded-2xl bg-actionHover/70 px-6 py-5 text-center dark:bg-actionHover'>
+      <div className='flex max-w-xs flex-col items-center'>
         <span className='flex size-12 items-center justify-center rounded-full bg-secondaryLighter text-secondary'>
           <i className={`${icon} text-2xl`} aria-hidden='true' />
         </span>
@@ -900,19 +900,6 @@ const DashboardHome = ({ initialData, dictionary }) => {
 
       {urgentVisible ? (
         <section data-tour='recent-activity'>
-          <div className='mb-4 flex items-start gap-3'>
-            <span className='mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-secondaryLighter text-secondary'>
-              <i className='tabler-bolt text-xl' aria-hidden='true' />
-            </span>
-            <div>
-              <Typography variant='h6' className='font-extrabold tracking-[-0.02em]'>
-                {dictionary.urgent.title}
-              </Typography>
-              <Typography variant='body2' color='text.secondary' className='mt-0.5'>
-                {dictionary.urgent.subtitle}
-              </Typography>
-            </div>
-          </div>
           <div className='grid grid-cols-1 gap-4 lg:grid-cols-2'>
             {(data.capabilities.finance || data.capabilities.contracts) && (
               <OutstandingCard
