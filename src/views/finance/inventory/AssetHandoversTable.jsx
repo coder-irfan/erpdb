@@ -84,6 +84,7 @@ const AssetHandoversTable = ({
   return (
     <>
       <ResponsiveDataTable
+        mobileSurfaceClassName='rounded-xl border-divider/80 shadow-none'
         mobileRows={data.handovers}
         loading={loading}
         getMobileRowId={handover => handover.id}

@@ -48,25 +48,32 @@ const TaskTableView = ({
       actions={[
         { label: dictionary.actions.view, icon: 'tabler-eye', onClick: () => onView(task) },
         canUpdate && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => onEdit(task) },
-        canLogHours && task.project && !['COMPLETED', 'CANCELLED', 'ARCHIVED'].includes(task.status.value) && ['PLANNING', 'IN_PROGRESS', 'ON_HOLD'].includes(task.project.status?.value) && {
-          label: dictionary.actions.logHours,
-          icon: 'tabler-clock-plus',
-          onClick: () => onLogHours(task)
-        },
-        canChangeStatus && canReopenTask(task.status.value) && {
-          label: dictionary.actions.reopenTask,
-          icon: 'tabler-refresh',
-          onClick: () => onReopen(task)
-        },
-        canDelete && task.can_hard_delete && {
-          label: dictionary.actions.delete,
-          icon: 'tabler-trash',
-          color: 'error',
-          onClick: () => onDelete(task)
-        }
+        canLogHours &&
+          task.project &&
+          !['COMPLETED', 'CANCELLED', 'ARCHIVED'].includes(task.status.value) &&
+          ['PLANNING', 'IN_PROGRESS', 'ON_HOLD'].includes(task.project.status?.value) && {
+            label: dictionary.actions.logHours,
+            icon: 'tabler-clock-plus',
+            onClick: () => onLogHours(task)
+          },
+        canChangeStatus &&
+          canReopenTask(task.status.value) && {
+            label: dictionary.actions.reopenTask,
+            icon: 'tabler-refresh',
+            onClick: () => onReopen(task)
+          },
+        canDelete &&
+          task.can_hard_delete && {
+            label: dictionary.actions.delete,
+            icon: 'tabler-trash',
+            color: 'error',
+            onClick: () => onDelete(task)
+          }
       ]}
       statusOptions={
-        canChangeStatus ? data.statuses.filter(status => getTaskNextStatuses(task.status.value).includes(status.value)) : []
+        canChangeStatus
+          ? data.statuses.filter(status => getTaskNextStatuses(task.status.value).includes(status.value))
+          : []
       }
       currentStatus={task.status_id}
       statusDisabled={statusUpdating === task.id}
@@ -78,6 +85,7 @@ const TaskTableView = ({
   return (
     <>
       <ResponsiveDataTable
+        mobileSurfaceClassName='rounded-xl border-divider/80 shadow-none'
         mobileRows={data.tasks}
         loading={loading}
         getMobileRowId={task => task.id}
@@ -119,9 +127,10 @@ const TaskTableView = ({
           {
             id: 'hours',
             label: dictionary.table.hours,
-            render: task => task.has_estimate
-              ? `${task.actual_hours || 0} / ${task.estimated_hours || 0}h · ${task.progress}%`
-              : `${task.actual_hours || 0}h · ${dictionary.common.noEstimate}`
+            render: task =>
+              task.has_estimate
+                ? `${task.actual_hours || 0} / ${task.estimated_hours || 0}h · ${task.progress}%`
+                : `${task.actual_hours || 0}h · ${dictionary.common.noEstimate}`
           }
         ]}
         emptyState={{
@@ -230,16 +239,24 @@ const TaskTableView = ({
                       <div className='min-is-[150px]'>
                         <div className='mb-1 flex justify-between gap-2'>
                           <Typography variant='caption'>
-                            {task.has_estimate ? `${task.actual_hours || 0} / ${task.estimated_hours || 0}h` : `${task.actual_hours || 0}h · ${dictionary.common.noEstimate}`}
+                            {task.has_estimate
+                              ? `${task.actual_hours || 0} / ${task.estimated_hours || 0}h`
+                              : `${task.actual_hours || 0}h · ${dictionary.common.noEstimate}`}
                           </Typography>
-                          {task.has_estimate && <Typography variant='caption' color='text.secondary'>{task.progress}%</Typography>}
+                          {task.has_estimate && (
+                            <Typography variant='caption' color='text.secondary'>
+                              {task.progress}%
+                            </Typography>
+                          )}
                         </div>
-                        {task.has_estimate && <LinearProgress
-                          variant='determinate'
-                          value={Math.min(100, task.progress)}
-                          color={task.progress > 100 ? 'error' : 'primary'}
-                          className='bs-1.5 rounded'
-                        />}
+                        {task.has_estimate && (
+                          <LinearProgress
+                            variant='determinate'
+                            value={Math.min(100, task.progress)}
+                            color={task.progress > 100 ? 'error' : 'primary'}
+                            className='bs-1.5 rounded'
+                          />
+                        )}
                       </div>
                     </td>
                     <td>

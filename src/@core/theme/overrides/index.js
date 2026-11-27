@@ -28,6 +28,7 @@ import Rating from './rating'
 import select from './select'
 import slider from './slider'
 import snackbar from './snackbar'
+import skeleton from './skeleton'
 import switchOverrides from './switch'
 import tablePagination from './table-pagination'
 import tabs from './tabs'
@@ -68,6 +69,7 @@ const overrides = skin => {
     select,
     slider,
     snackbar(skin),
+    skeleton,
     switchOverrides,
     tablePagination,
     tabs,

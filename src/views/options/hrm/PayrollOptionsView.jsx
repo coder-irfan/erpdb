@@ -191,25 +191,28 @@ const PayrollOptionsView = ({ initialData, canWrite, canDelete, locale, dictiona
   const renderActions = option => (
     <EntityActionsMenu
       actions={[
-        canWrite && !isSystemStatusCategory(option.category) && {
-          label: managementDictionary.common.edit,
-          icon: 'tabler-edit',
-          disabled: busyId === option.id,
-          onClick: () => openEdit(option)
-        },
-        canWrite && !isSystemStatusCategory(option.category) && {
-          label: option.is_active ? dictionary.common.deactivate : dictionary.common.activate,
-          icon: option.is_active ? 'tabler-toggle-right' : 'tabler-toggle-left',
-          disabled: busyId === option.id,
-          onClick: () => toggle(option)
-        },
-        canDelete && !isSystemStatusCategory(option.category) && {
-          label: managementDictionary.common.delete,
-          icon: 'tabler-trash',
-          color: 'error',
-          disabled: busyId === option.id,
-          onClick: () => setDeleteTarget(option)
-        }
+        canWrite &&
+          !isSystemStatusCategory(option.category) && {
+            label: managementDictionary.common.edit,
+            icon: 'tabler-edit',
+            disabled: busyId === option.id,
+            onClick: () => openEdit(option)
+          },
+        canWrite &&
+          !isSystemStatusCategory(option.category) && {
+            label: option.is_active ? dictionary.common.deactivate : dictionary.common.activate,
+            icon: option.is_active ? 'tabler-toggle-right' : 'tabler-toggle-left',
+            disabled: busyId === option.id,
+            onClick: () => toggle(option)
+          },
+        canDelete &&
+          !isSystemStatusCategory(option.category) && {
+            label: managementDictionary.common.delete,
+            icon: 'tabler-trash',
+            color: 'error',
+            disabled: busyId === option.id,
+            onClick: () => setDeleteTarget(option)
+          }
       ]}
       moreActionsLabel={dictionary.common.actions}
     />
@@ -218,7 +221,7 @@ const PayrollOptionsView = ({ initialData, canWrite, canDelete, locale, dictiona
   return (
     <div className='grid grid-cols-1 gap-6'>
       {SECTIONS.map(section => (
-        <Card key={section.category}>
+        <Card key={section.category} className='overflow-hidden rounded-2xl border border-divider/80 shadow-sm'>
           <div className='flex items-center justify-between gap-4 p-5'>
             <div className='flex items-center gap-3'>
               <span className='flex size-10 items-center justify-center rounded bg-primaryLighter text-primary'>
@@ -238,6 +241,7 @@ const PayrollOptionsView = ({ initialData, canWrite, canDelete, locale, dictiona
             )}
           </div>
           <ResponsiveDataTable
+            mobileSurfaceClassName='rounded-xl border-divider/80 shadow-none'
             mobileRows={data[section.category]}
             getMobileRowId={option => option.id}
             renderMobilePrimary={option => (

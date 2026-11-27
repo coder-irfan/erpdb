@@ -204,7 +204,7 @@ const TeamsView = ({ locale, dictionary, canManage }) => {
 
   return (
     <div className='flex flex-col gap-4'>
-      <Card className='overflow-hidden border border-divider/70 shadow-sm'>
+      <Card className='overflow-hidden rounded-2xl border border-divider/80 shadow-sm'>
         <CardContent className='border-be border-divider'>
           <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
             <CustomTextField
@@ -229,6 +229,7 @@ const TeamsView = ({ locale, dictionary, canManage }) => {
           </div>
         </CardContent>
         <ResponsiveDataTable
+          mobileSurfaceClassName='rounded-xl border-divider/80 shadow-none'
           mobileRows={teams}
           loading={loading}
           getMobileRowId={team => team.id}

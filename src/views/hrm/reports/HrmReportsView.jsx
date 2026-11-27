@@ -391,7 +391,11 @@ const HrmReportsView = ({
         { label: dictionary.kpis.allowances, value: currency(summary.total_allowances), icon: 'tabler-circle-plus' },
         { label: dictionary.kpis.deductions, value: currency(summary.total_deductions), icon: 'tabler-circle-minus' },
         { label: dictionary.kpis.paidCash, value: currency(summary.total_paid_cash), icon: 'tabler-cash-banknote' },
-        { label: dictionary.kpis.pendingLiability, value: currency(summary.total_pending_liability), icon: 'tabler-clock-dollar' }
+        {
+          label: dictionary.kpis.pendingLiability,
+          value: currency(summary.total_pending_liability),
+          icon: 'tabler-clock-dollar'
+        }
       ]
     }
 
@@ -433,7 +437,11 @@ const HrmReportsView = ({
       { label: dictionary.kpis.activeContracts, value: summary.active_contracts_count || 0, icon: 'tabler-file-check' },
       { label: dictionary.kpis.expiring30, value: summary.expiring_30_days || 0, icon: 'tabler-calendar-exclamation' },
       { label: dictionary.kpis.expiring90, value: summary.expiring_60_90_days || 0, icon: 'tabler-calendar-time' },
-      { label: dictionary.kpis.endingInSelectedRange, value: summary.ending_in_selected_range || 0, icon: 'tabler-calendar-check' }
+      {
+        label: dictionary.kpis.endingInSelectedRange,
+        value: summary.ending_in_selected_range || 0,
+        icon: 'tabler-calendar-check'
+      }
     ]
   }, [currency, data.summary, dictionary.kpis, reportType])
 
@@ -771,7 +779,7 @@ const HrmReportsView = ({
             row.leave_types.length
               ? row.leave_types.map(item => `${item.name}: ${item.days}`).join(', ')
               : EMPTY_TABLE_CELL
-        },
+        }
       ]
     }
 
@@ -999,7 +1007,6 @@ const HrmReportsView = ({
 
   return (
     <div className='hrm-report-print flex flex-col gap-6'>
-
       <div className='report-print-header hidden border-b-2 border-black pb-5 text-black'>
         <div className='flex items-start justify-between gap-6'>
           <div>
@@ -1037,7 +1044,7 @@ const HrmReportsView = ({
 
       <ReportStatsCards items={stats} loading={loading} className='print:hidden' />
 
-      <Card className='report-table-card print:hidden border border-divider/70 shadow-sm'>
+      <Card className='report-table-card print:hidden overflow-hidden rounded-2xl border border-divider/80 shadow-sm'>
         <Tabs
           value={reportType}
           variant='scrollable'
@@ -1179,6 +1186,7 @@ const HrmReportsView = ({
           </div>
         ) : null}
         <ResponsiveDataTable
+          mobileSurfaceClassName='rounded-xl border-divider/80 shadow-none'
           mobileRows={paginatedRows}
           loading={loading}
           getMobileRowId={row => row.id}
@@ -1312,7 +1320,10 @@ const HrmReportsView = ({
             onChange={event => setTerminationDate(event.target.value)}
             slotProps={{
               inputLabel: { shrink: true },
-              htmlInput: { min: terminationTarget?.start_date?.slice(0, 10), max: new Date().toISOString().slice(0, 10) }
+              htmlInput: {
+                min: terminationTarget?.start_date?.slice(0, 10),
+                max: new Date().toISOString().slice(0, 10)
+              }
             }}
           />
           <CustomTextField

@@ -223,7 +223,7 @@ const UsersTable = ({
 
   return (
     <>
-      <Card>
+      <Card className='overflow-hidden rounded-2xl border border-divider/80 shadow-sm'>
         <CardContent>
           <div className='flex flex-wrap items-center justify-between gap-4'>
             <CustomTextField
@@ -249,6 +249,7 @@ const UsersTable = ({
           </div>
         </CardContent>
         <ResponsiveDataTable
+          mobileSurfaceClassName='rounded-xl border-divider/80 shadow-none'
           mobileRows={paginatedUsers}
           getMobileRowId={user => user.id}
           renderMobilePrimary={user => (

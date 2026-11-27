@@ -58,10 +58,10 @@ const FinanceSalaryTable = ({
         { label: dictionary.actions.view, icon: 'tabler-eye', onClick: () => onView(salary) },
         canPrint &&
           salary.status !== 'REVERSED' && {
-          label: salary.status === 'DRAFT' ? dictionary.actions.preview : dictionary.actions.print,
-          icon: salary.status === 'DRAFT' ? 'tabler-file-search' : 'tabler-printer',
-          onClick: () => onPrint(salary)
-        },
+            label: salary.status === 'DRAFT' ? dictionary.actions.preview : dictionary.actions.print,
+            icon: salary.status === 'DRAFT' ? 'tabler-file-search' : 'tabler-printer',
+            onClick: () => onPrint(salary)
+          },
         canUpdate &&
           salary.status === 'DRAFT' && {
             label: dictionary.actions.edit,
@@ -76,12 +76,13 @@ const FinanceSalaryTable = ({
             disabled: busyId === salary.id || !salary.contract_payable,
             onClick: () => onPay(salary)
           },
-        canReverse && salary.status === 'PAID' && {
-          label: 'Reverse Paid Salary',
-          icon: 'tabler-arrow-back-up',
-          color: 'error',
-          onClick: () => onReverse(salary)
-        },
+        canReverse &&
+          salary.status === 'PAID' && {
+            label: 'Reverse Paid Salary',
+            icon: 'tabler-arrow-back-up',
+            color: 'error',
+            onClick: () => onReverse(salary)
+          },
         canDelete &&
           salary.status === 'DRAFT' && {
             label: dictionary.actions.delete,
@@ -96,6 +97,7 @@ const FinanceSalaryTable = ({
   return (
     <>
       <ResponsiveDataTable
+        mobileSurfaceClassName='rounded-xl border-divider/80 shadow-none'
         mobileRows={data.salaries}
         loading={loading}
         getMobileRowId={salary => salary.id}

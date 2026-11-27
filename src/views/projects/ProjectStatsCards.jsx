@@ -24,9 +24,10 @@ const ProjectStatsCards = ({ summary, locale, currency, dictionary, canViewBudge
     },
     {
       title: dictionary.metrics.hours,
-      value: Number(summary.estimatedHours || 0) > 0
-        ? `${Number(summary.actualHours || 0).toFixed(2)} / ${Number(summary.estimatedHours || 0).toFixed(2)}h`
-        : `${Number(summary.actualHours || 0).toFixed(2)}h · ${dictionary.common.noEstimate}`,
+      value:
+        Number(summary.estimatedHours || 0) > 0
+          ? `${Number(summary.actualHours || 0).toFixed(2)} / ${Number(summary.estimatedHours || 0).toFixed(2)}h`
+          : `${Number(summary.actualHours || 0).toFixed(2)}h · ${dictionary.common.noEstimate}`,
       icon: 'tabler-clock-hour-4',
       iconClass: 'bg-infoLighter text-info'
     },
@@ -41,23 +42,23 @@ const ProjectStatsCards = ({ summary, locale, currency, dictionary, canViewBudge
   return (
     <div
       data-tour='stats'
-      className={`no-scrollbar flex w-full snap-x items-center gap-4 overflow-x-auto xl:grid xl:overflow-visible pb-3 md:pb-0 ${canViewBudget ? 'xl:grid-cols-4' : 'xl:grid-cols-3'}`}
+      className={`no-scrollbar flex w-full snap-x items-center gap-4 overflow-x-auto pb-3 xl:grid xl:overflow-visible xl:pb-0 ${canViewBudget ? 'xl:grid-cols-4' : 'xl:grid-cols-3'}`}
     >
       {cards.map(card => (
         <Card
           key={card.title}
-          className='min-w-[265px] snap-start md:w-full md:min-w-0 border border-divider/70 shadow-sm'
+          className='min-w-[300px] snap-start rounded-2xl border border-divider/80 shadow-sm xl:min-w-0'
         >
-          <CardContent className='flex items-start justify-between gap-4'>
+          <CardContent className='flex min-h-[124px] items-start justify-between gap-4 p-5'>
             <div className='min-is-0'>
-              <Typography color='text.secondary' className='text-sm font-semibold truncate'>
+              <Typography color='text.secondary' className='text-sm font-semibold leading-5'>
                 {card.title}
               </Typography>
-              <Typography variant='h5' className='mt-1 truncate'>
+              <Typography className='mt-1 truncate text-[clamp(1.65rem,2vw,2rem)] font-bold leading-tight'>
                 {card.value}
               </Typography>
             </div>
-            <span className={`flex size-12 shrink-0 items-center justify-center rounded ${card.iconClass}`}>
+            <span className={`flex size-12 shrink-0 items-center justify-center rounded-xl ${card.iconClass}`}>
               <i className={`${card.icon} text-xl lg:text-2xl`} />
             </span>
           </CardContent>

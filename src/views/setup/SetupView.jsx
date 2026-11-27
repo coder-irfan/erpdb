@@ -127,7 +127,7 @@ const ThemeColorControl = ({ name, label, value, fallback, onChange, dictionary 
 }
 
 const SettingsCard = ({ title, description, children }) => (
-  <Card>
+  <Card className='rounded-2xl border border-divider/80 shadow-sm'>
     <CardContent className='flex flex-col gap-5'>
       <div>
         <Typography variant='h6'>{title}</Typography>
@@ -155,9 +155,17 @@ const LetterheadSafeArea = ({ form, imageUrl, onChange, onReset, dictionary, dis
       <div className='mb-5 flex flex-wrap items-start justify-between gap-3'>
         <div>
           <Typography className='font-semibold'>{dictionary.letterheadSafeAreaTitle}</Typography>
-          <Typography variant='body2' color='text.secondary'>{dictionary.letterheadSafeAreaDescription}</Typography>
+          <Typography variant='body2' color='text.secondary'>
+            {dictionary.letterheadSafeAreaDescription}
+          </Typography>
         </div>
-        <Button size='small' variant='text' startIcon={<i className='tabler-restore' />} onClick={onReset} disabled={disabled}>
+        <Button
+          size='small'
+          variant='text'
+          startIcon={<i className='tabler-restore' />}
+          onClick={onReset}
+          disabled={disabled}
+        >
           {dictionary.resetLetterheadMargins}
         </Button>
       </div>
@@ -223,8 +231,15 @@ const SetupView = ({ dictionary, initialSettings, locale, canUpdate }) => {
 
   const isDirty = useMemo(
     () =>
-      JSON.stringify({ form, printReportLogo, documentLetterhead, signatoryStamp, lightLogoUrl, darkLogoUrl, faviconUrl }) !==
-      JSON.stringify(savedState),
+      JSON.stringify({
+        form,
+        printReportLogo,
+        documentLetterhead,
+        signatoryStamp,
+        lightLogoUrl,
+        darkLogoUrl,
+        faviconUrl
+      }) !== JSON.stringify(savedState),
     [darkLogoUrl, documentLetterhead, faviconUrl, form, lightLogoUrl, printReportLogo, savedState, signatoryStamp]
   )
 
@@ -278,9 +293,18 @@ const SetupView = ({ dictionary, initialSettings, locale, canUpdate }) => {
       return
     }
 
-    const letterheadMargins = ['letterhead_margin_top_mm', 'letterhead_margin_right_mm', 'letterhead_margin_bottom_mm', 'letterhead_margin_left_mm']
+    const letterheadMargins = [
+      'letterhead_margin_top_mm',
+      'letterhead_margin_right_mm',
+      'letterhead_margin_bottom_mm',
+      'letterhead_margin_left_mm'
+    ]
 
-    if (letterheadMargins.some(name => !Number.isInteger(Number(form[name])) || Number(form[name]) < 0 || Number(form[name]) > 100)) {
+    if (
+      letterheadMargins.some(
+        name => !Number.isInteger(Number(form[name])) || Number(form[name]) < 0 || Number(form[name]) > 100
+      )
+    ) {
       toast.error(dictionary.validation.letterheadMarginInvalid)
 
       return
@@ -349,7 +373,7 @@ const SetupView = ({ dictionary, initialSettings, locale, canUpdate }) => {
 
   return (
     <div className='flex flex-col gap-4'>
-      <Card className='md:hidden'>
+      <Card className='rounded-2xl border border-divider/80 shadow-sm md:hidden'>
         <CardContent className='p-3'>
           <CustomTextField
             select
@@ -359,15 +383,40 @@ const SetupView = ({ dictionary, initialSettings, locale, canUpdate }) => {
             inputProps={{ 'aria-label': 'Settings section' }}
             onChange={event => setActiveTab(event.target.value)}
           >
-            <MenuItem value='general'><span className='flex items-center gap-2'><i className='tabler-building' />{dictionary.tabs.general}</span></MenuItem>
-            <MenuItem value='localization'><span className='flex items-center gap-2'><i className='tabler-world-cog' />{dictionary.tabs.localization}</span></MenuItem>
-            <MenuItem value='branding'><span className='flex items-center gap-2'><i className='tabler-photo-cog' />{dictionary.tabs.branding}</span></MenuItem>
-            <MenuItem value='signatories'><span className='flex items-center gap-2'><i className='tabler-signature' />{dictionary.tabs.signatories}</span></MenuItem>
-            <MenuItem value='theme'><span className='flex items-center gap-2'><i className='tabler-palette' />{dictionary.tabs.theme}</span></MenuItem>
+            <MenuItem value='general'>
+              <span className='flex items-center gap-2'>
+                <i className='tabler-building' />
+                {dictionary.tabs.general}
+              </span>
+            </MenuItem>
+            <MenuItem value='localization'>
+              <span className='flex items-center gap-2'>
+                <i className='tabler-world-cog' />
+                {dictionary.tabs.localization}
+              </span>
+            </MenuItem>
+            <MenuItem value='branding'>
+              <span className='flex items-center gap-2'>
+                <i className='tabler-photo-cog' />
+                {dictionary.tabs.branding}
+              </span>
+            </MenuItem>
+            <MenuItem value='signatories'>
+              <span className='flex items-center gap-2'>
+                <i className='tabler-signature' />
+                {dictionary.tabs.signatories}
+              </span>
+            </MenuItem>
+            <MenuItem value='theme'>
+              <span className='flex items-center gap-2'>
+                <i className='tabler-palette' />
+                {dictionary.tabs.theme}
+              </span>
+            </MenuItem>
           </CustomTextField>
         </CardContent>
       </Card>
-      <Card data-tour='setup-tabs' className='hidden md:block'>
+      <Card data-tour='setup-tabs' className='hidden rounded-2xl border border-divider/80 shadow-sm md:block'>
         <Tabs
           value={activeTab}
           onChange={(_, value) => setActiveTab(value)}
@@ -591,13 +640,15 @@ const SetupView = ({ dictionary, initialSettings, locale, canUpdate }) => {
                 onChange={updateField}
                 disabled={!canUpdate}
                 dictionary={dictionary}
-                onReset={() => setForm(current => ({
-                  ...current,
-                  letterhead_margin_top_mm: String(LETTERHEAD_SAFE_AREA_DEFAULTS.top),
-                  letterhead_margin_right_mm: String(LETTERHEAD_SAFE_AREA_DEFAULTS.right),
-                  letterhead_margin_bottom_mm: String(LETTERHEAD_SAFE_AREA_DEFAULTS.bottom),
-                  letterhead_margin_left_mm: String(LETTERHEAD_SAFE_AREA_DEFAULTS.left)
-                }))}
+                onReset={() =>
+                  setForm(current => ({
+                    ...current,
+                    letterhead_margin_top_mm: String(LETTERHEAD_SAFE_AREA_DEFAULTS.top),
+                    letterhead_margin_right_mm: String(LETTERHEAD_SAFE_AREA_DEFAULTS.right),
+                    letterhead_margin_bottom_mm: String(LETTERHEAD_SAFE_AREA_DEFAULTS.bottom),
+                    letterhead_margin_left_mm: String(LETTERHEAD_SAFE_AREA_DEFAULTS.left)
+                  }))
+                }
               />
             </div>
           </SettingsCard>
@@ -630,7 +681,7 @@ const SetupView = ({ dictionary, initialSettings, locale, canUpdate }) => {
         {activeTab === 'theme' && (
           <SettingsCard title={dictionary.sections.themeTitle} description={dictionary.sections.themeDescription}>
             <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-              <Card variant='outlined'>
+              <Card variant='outlined' className='rounded-2xl border-divider/80'>
                 <CardContent className='flex flex-col gap-4'>
                   <div className='flex items-center gap-3'>
                     <span className='flex size-10 items-center justify-center rounded bg-primaryLighter text-primary'>
@@ -664,7 +715,7 @@ const SetupView = ({ dictionary, initialSettings, locale, canUpdate }) => {
                   </div>
                 </CardContent>
               </Card>
-              <Card variant='outlined'>
+              <Card variant='outlined' className='rounded-2xl border-divider/80'>
                 <CardContent className='flex flex-col gap-4'>
                   <div className='flex items-center gap-3'>
                     <span className='flex size-10 items-center justify-center rounded bg-actionSelected text-textPrimary'>

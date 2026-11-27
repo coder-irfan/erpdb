@@ -126,7 +126,7 @@ const HrmWorkspace = ({ locale, labels, dictionaries, setup, initialData, permis
               startIcon={<i className={`${item.icon} text-lg`} />}
               onClick={() => navigate(item.key)}
               aria-current={selected ? 'page' : undefined}
-              className='h-10 w-auto shrink-0 justify-start whitespace-nowrap rounded-md border px-3 font-semibold normal-case transition-[filter,background-color] hover:brightness-95'
+              className='h-10 w-auto shrink-0 justify-start whitespace-nowrap rounded-xl border px-3 font-semibold normal-case transition-[filter,background-color] hover:brightness-95'
               style={tabStyle}
             >
               {labels[item.label] || dictionaries.teams?.title || item.label}
@@ -138,7 +138,7 @@ const HrmWorkspace = ({ locale, labels, dictionaries, setup, initialData, permis
   )
 
   return (
-    <div className='flex flex-col gap-5'>
+    <div className='flex flex-col gap-6'>
       {tabsTarget ? createPortal(tabNavigation, tabsTarget) : tabNavigation}
 
       {activeTab === 'staff' && (

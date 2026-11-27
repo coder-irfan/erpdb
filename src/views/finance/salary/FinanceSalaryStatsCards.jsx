@@ -45,14 +45,14 @@ const FinanceSalaryStatsCards = ({ summary, locale, currency, dictionary }) => {
   return (
     <div
       data-tour='stats'
-      className='no-scrollbar flex w-full snap-x items-center gap-4 overflow-x-auto pb-3 md:pb-0'
+      className='no-scrollbar flex w-full snap-x items-center gap-4 overflow-x-auto pb-3 xl:grid xl:grid-cols-5 xl:overflow-visible xl:pb-0'
     >
       {cards.map(card => (
         <Card
           key={card.label}
-          className='min-w-[315px] snap-start border border-divider/70 shadow-sm'
+          className='min-w-[300px] snap-start rounded-2xl border border-divider/80 shadow-sm xl:min-w-0'
         >
-          <CardContent className='flex min-h-[96px] items-center justify-between gap-4'>
+          <CardContent className='flex min-h-[124px] items-center justify-between gap-4 p-5'>
             <div className='min-is-0'>
               <Typography
                 variant='body2'
@@ -61,11 +61,11 @@ const FinanceSalaryStatsCards = ({ summary, locale, currency, dictionary }) => {
               >
                 {card.label}
               </Typography>
-              <Typography variant='h5' className='mt-1 break-words text-lg sm:text-xl'>
+              <Typography className='mt-1 break-words text-[clamp(1.45rem,2vw,1.85rem)] font-bold leading-tight'>
                 {formatCurrency(card.value, locale, currency)}
               </Typography>
             </div>
-            <span className={`flex size-12 shrink-0 items-center justify-center rounded ${card.tone}`}>
+            <span className={`flex size-12 shrink-0 items-center justify-center rounded-xl ${card.tone}`}>
               <i className={`${card.icon} text-xl lg:text-2xl`} />
             </span>
           </CardContent>

@@ -411,7 +411,7 @@ const StaffLeavesView = ({ locale, dictionary }) => {
     <div className='flex flex-col md:gap-4 gap-2'>
       <LeaveStatsCards summary={data.summary} dictionary={dictionary} />
 
-      <Card className='border border-divider/70 shadow-sm'>
+      <Card className='overflow-hidden rounded-2xl border border-divider/80 shadow-sm'>
         <CardContent className='flex flex-wrap items-center justify-between gap-4'>
           <CustomTextField
             value={searchInput}
@@ -535,6 +535,7 @@ const StaffLeavesView = ({ locale, dictionary }) => {
         </CardContent>
 
         <ResponsiveDataTable
+          mobileSurfaceClassName='rounded-xl border-divider/80 shadow-none'
           mobileRows={data.leaves}
           loading={loading}
           getMobileRowId={leave => leave.id}

@@ -296,7 +296,7 @@ const RolesPermissionsView = ({
           const isProtected = role.name === 'super_admin'
 
           return (
-            <Card key={role.id} className='h-full'>
+            <Card key={role.id} className='h-full rounded-2xl border border-divider/80 shadow-sm'>
               <CardContent className='flex h-full flex-col gap-4'>
                 <div className='flex items-start justify-between gap-3'>
                   <CustomAvatar skin='light' color={isProtected ? 'primary' : 'info'} size={44}>

@@ -11,7 +11,13 @@ import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
-import { deleteProject, getProjectFormOptions, getProjects, reopenProject, updateProjectStatus } from '@/actions/projects'
+import {
+  deleteProject,
+  getProjectFormOptions,
+  getProjects,
+  reopenProject,
+  updateProjectStatus
+} from '@/actions/projects'
 import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
 import TableFiltersPopover from '@/components/table/TableFiltersPopover'
 
@@ -214,7 +220,9 @@ const ProjectsView = ({
   }
 
   const cancelProject = async reason => {
-    const cancelledStatus = options.statuses.find(option => option.value === 'CANCELLED') || data.statuses.find(option => option.value === 'CANCELLED')
+    const cancelledStatus =
+      options.statuses.find(option => option.value === 'CANCELLED') ||
+      data.statuses.find(option => option.value === 'CANCELLED')
 
     if (!cancellationTarget || !cancelledStatus) {
       return { success: false, error: dictionary.messages.operationFailed }
@@ -292,8 +300,14 @@ const ProjectsView = ({
 
   return (
     <div className='flex flex-col gap-4'>
-      <ProjectStatsCards summary={data.summary} locale={locale} currency={data.baseCurrency} dictionary={dictionary} canViewBudget={canViewBudget} />
-      <Card className='border border-divider/70 shadow-sm'>
+      <ProjectStatsCards
+        summary={data.summary}
+        locale={locale}
+        currency={data.baseCurrency}
+        dictionary={dictionary}
+        canViewBudget={canViewBudget}
+      />
+      <Card className='overflow-hidden rounded-2xl border border-divider/80 shadow-sm'>
         <CardContent className='flex flex-wrap items-center justify-between gap-4'>
           <CustomTextField
             label={dictionary.filters.search}

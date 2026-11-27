@@ -246,7 +246,7 @@ const FinanceIncomeView = ({
           mode={recordKind}
         />
       )}
-      <Card className='border border-divider/70 shadow-sm'>
+      <Card className='overflow-hidden rounded-2xl border border-divider/80 shadow-sm'>
         <Tabs
           value={recordKind}
           variant='scrollable'

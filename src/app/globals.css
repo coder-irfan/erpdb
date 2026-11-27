@@ -109,6 +109,24 @@
   );
 }
 
+/* Shared by the MUI Skeleton theme override. The longer travel prevents a visible reset. */
+@keyframes skeleton-wave-sweep {
+  from {
+    transform: translateX(-125%);
+  }
+
+  to {
+    transform: translateX(125%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .MuiSkeleton-wave::after {
+    animation: none !important;
+    display: none;
+  }
+}
+
 [data-dark] {
   --backdrop-color: rgba(0, 0, 0, 0.55);
   --mui-mainColorChannels-shadow: var(--mui-mainColorChannels-darkShadow);

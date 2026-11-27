@@ -136,7 +136,8 @@ const AuditLogsView = ({ initialResult, initialError, locale, dictionary }) => {
       item.details?.targetUserEmail ||
       item.details?.email ||
       item.details?.targetRoleName ||
-      (audit.entityTypes?.[item.entityType] || (item.entityType ? humanize(item.entityType) : EMPTY)),
+      audit.entityTypes?.[item.entityType] ||
+      (item.entityType ? humanize(item.entityType) : EMPTY),
     [audit.entityTypes]
   )
 
@@ -194,7 +195,9 @@ const AuditLogsView = ({ initialResult, initialError, locale, dictionary }) => {
       const normalizedSearch = search.trim()
 
       setFilters(current => (current.search === normalizedSearch ? current : { ...current, search: normalizedSearch }))
-      setDraftFilters(current => (current.search === normalizedSearch ? current : { ...current, search: normalizedSearch }))
+      setDraftFilters(current =>
+        current.search === normalizedSearch ? current : { ...current, search: normalizedSearch }
+      )
       setPage(0)
     }, 350)
 
@@ -342,7 +345,7 @@ const AuditLogsView = ({ initialResult, initialError, locale, dictionary }) => {
   return (
     <div className='flex flex-col gap-4'>
       {initialError && <Alert severity='error'>{initialError}</Alert>}
-      <Card className='border border-divider/70 shadow-sm'>
+      <Card className='overflow-hidden rounded-2xl border border-divider/80 shadow-sm'>
         <CardContent className='flex flex-col gap-4'>
           <div className='flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between'>
             <CustomTextField
@@ -471,6 +474,7 @@ const AuditLogsView = ({ initialResult, initialError, locale, dictionary }) => {
           </div>
         </Drawer>
         <ResponsiveDataTable
+          mobileSurfaceClassName='rounded-xl border-divider/80 shadow-none'
           mobileRows={logs}
           loading={loading}
           getMobileRowId={item => item.id}
@@ -604,133 +608,173 @@ const AuditLogsView = ({ initialResult, initialError, locale, dictionary }) => {
           <Tab label={audit.technicalDetails} />
         </Tabs>
         <DialogContent className='flex flex-col gap-5'>
-          {detailTab === 0 && <div className='rounded-2xl border border-primary/15 bg-primaryLighter/30 p-4 sm:p-5'>
-            <div className='mb-5 flex items-start gap-3'>
-              <span className='flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-white shadow-sm'>
-                <i className='tabler-eye text-xl' />
-              </span>
-              <div>
-                <Typography variant='h6' className='font-semibold'>{audit.eventSummary}</Typography>
-                <Typography variant='body2' color='text.secondary' className='mt-1'>
-                  {audit.eventSummaryHelp}
-                </Typography>
-              </div>
-            </div>
-            <div className='mb-4 rounded-xl border border-primary/15 bg-backgroundPaper p-4 shadow-xs'>
-              <Typography variant='caption' color='text.secondary' className='font-semibold uppercase tracking-wide'>
-                {audit.action}
-              </Typography>
-              <div className='mt-1 flex min-is-0 items-center gap-2'>
-                <span className='flex size-8 shrink-0 items-center justify-center rounded-lg bg-primaryLighter text-primary'>
-                  <i className='tabler-history text-lg' />
+          {detailTab === 0 && (
+            <div className='rounded-2xl border border-primary/15 bg-primaryLighter/30 p-4 sm:p-5'>
+              <div className='mb-5 flex items-start gap-3'>
+                <span className='flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-white shadow-sm'>
+                  <i className='tabler-eye text-xl' />
                 </span>
-                <Typography className='break-words font-semibold text-textPrimary'>{detail && actionLabel(detail)}</Typography>
-              </div>
-            </div>
-            <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
-              {[
-                [audit.actor, detail?.actor || dictionary.systemActor, 'tabler-user'],
-                [audit.module, detail && moduleLabel(detail), 'tabler-box'],
-                [audit.entity, detail && entityLabel(detail), 'tabler-file-description'],
-                [audit.time, detail && formatDate(detail.timestamp), 'tabler-clock'],
-                [audit.ipAddress, detail?.ipAddress || EMPTY, 'tabler-world'],
-                [audit.userAgent, detail?.userAgent || EMPTY, 'tabler-device-desktop']
-              ].map(([label, item, icon], index) => (
-                <div key={`${label}-${index}`} className='min-is-0 rounded-xl border border-divider/70 bg-backgroundPaper p-3.5 shadow-xs'>
-                  <div className='flex items-center gap-2 text-textSecondary'>
-                    <i className={`${icon} text-base`} />
-                    <Typography variant='caption' className='font-semibold uppercase tracking-wide'>
-                      {label}
-                    </Typography>
-                  </div>
-                  <Typography className='mt-1.5 break-words font-semibold text-textPrimary'>{item}</Typography>
+                <div>
+                  <Typography variant='h6' className='font-semibold'>
+                    {audit.eventSummary}
+                  </Typography>
+                  <Typography variant='body2' color='text.secondary' className='mt-1'>
+                    {audit.eventSummaryHelp}
+                  </Typography>
                 </div>
-              ))}
-            </div>
-            <Divider className='my-5' />
-            <div>
-              <Typography className='mb-2 font-semibold'>{audit.changes}</Typography>
-            {diffRows.length ? (
-              <div className='overflow-x-auto rounded-lg border border-divider'>
-                <table className={tableStyles.table}>
-                  <thead>
-                    <tr>
-                      <th>{audit.field}</th>
-                      <th>{audit.before}</th>
-                      <th>{audit.after}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {diffRows.map(row => (
-                      <tr key={row.key}>
-                        <td>{audit.detailFields?.[row.key] || humanize(row.key)}</td>
-                        <td className='break-all'>{detailValue(row.key, row.previous, audit)}</td>
-                        <td className='break-all'>{detailValue(row.key, row.next, audit)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
               </div>
-            ) : (
-              <Typography color='text.secondary'>{audit.noStructuredChanges}</Typography>
-            )}
-            </div>
-          </div>}
-          {detailTab === 1 && <div className='rounded-2xl border border-primary/15 bg-primaryLighter/30 p-4 sm:p-5'>
-            <div className='mb-5 flex items-start gap-3'>
-              <span className='flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-white shadow-sm'>
-                <i className='tabler-list-details text-xl' />
-              </span>
-              <div>
-                <Typography variant='h6' className='font-semibold'>{audit.eventDetails}</Typography>
-                <Typography variant='body2' color='text.secondary' className='mt-1'>
-                  {audit.eventDetailsHelp}
+              <div className='mb-4 rounded-xl border border-primary/15 bg-backgroundPaper p-4 shadow-xs'>
+                <Typography variant='caption' color='text.secondary' className='font-semibold uppercase tracking-wide'>
+                  {audit.action}
                 </Typography>
+                <div className='mt-1 flex min-is-0 items-center gap-2'>
+                  <span className='flex size-8 shrink-0 items-center justify-center rounded-lg bg-primaryLighter text-primary'>
+                    <i className='tabler-history text-lg' />
+                  </span>
+                  <Typography className='break-words font-semibold text-textPrimary'>
+                    {detail && actionLabel(detail)}
+                  </Typography>
+                </div>
               </div>
-            </div>
-            {detailRows.length ? (
               <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
-                {detailRows.map(([key, item]) => (
-                  <div key={key} className='min-is-0 rounded-xl border border-divider/70 bg-backgroundPaper p-3.5 shadow-xs'>
-                    <Typography variant='caption' color='text.secondary' className='font-semibold uppercase tracking-wide'>
-                      {audit.detailFields?.[key] || humanize(key)}
-                    </Typography>
-                    <Typography className='mt-1 break-words font-semibold text-textPrimary'>{detailValue(key, item, audit)}</Typography>
+                {[
+                  [audit.actor, detail?.actor || dictionary.systemActor, 'tabler-user'],
+                  [audit.module, detail && moduleLabel(detail), 'tabler-box'],
+                  [audit.entity, detail && entityLabel(detail), 'tabler-file-description'],
+                  [audit.time, detail && formatDate(detail.timestamp), 'tabler-clock'],
+                  [audit.ipAddress, detail?.ipAddress || EMPTY, 'tabler-world'],
+                  [audit.userAgent, detail?.userAgent || EMPTY, 'tabler-device-desktop']
+                ].map(([label, item, icon], index) => (
+                  <div
+                    key={`${label}-${index}`}
+                    className='min-is-0 rounded-xl border border-divider/70 bg-backgroundPaper p-3.5 shadow-xs'
+                  >
+                    <div className='flex items-center gap-2 text-textSecondary'>
+                      <i className={`${icon} text-base`} />
+                      <Typography variant='caption' className='font-semibold uppercase tracking-wide'>
+                        {label}
+                      </Typography>
+                    </div>
+                    <Typography className='mt-1.5 break-words font-semibold text-textPrimary'>{item}</Typography>
                   </div>
                 ))}
               </div>
-            ) : (
-              <div className='rounded-xl border border-dashed border-divider bg-backgroundPaper px-4 py-8 text-center'>
-                <i className='tabler-notes-off mb-2 block text-2xl text-textSecondary' />
-                <Typography color='text.secondary'>{EMPTY}</Typography>
-              </div>
-            )}
-          </div>}
-          {detailTab === 2 && <div className='rounded-2xl border border-info/20 bg-infoLighter/35 p-4 sm:p-5'>
-            <div className='mb-5 flex items-start gap-3'>
-              <span className='flex size-10 shrink-0 items-center justify-center rounded-xl bg-info text-white shadow-sm'>
-                <i className='tabler-terminal-2 text-xl' />
-              </span>
+              <Divider className='my-5' />
               <div>
-                <Typography variant='h6' className='font-semibold'>{audit.technicalDetails}</Typography>
-                <Typography variant='body2' color='text.secondary' className='mt-1'>
-                  {audit.technicalDetailsHelp}
-                </Typography>
+                <Typography className='mb-2 font-semibold'>{audit.changes}</Typography>
+                {diffRows.length ? (
+                  <div className='overflow-x-auto rounded-lg border border-divider'>
+                    <table className={tableStyles.table}>
+                      <thead>
+                        <tr>
+                          <th>{audit.field}</th>
+                          <th>{audit.before}</th>
+                          <th>{audit.after}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {diffRows.map(row => (
+                          <tr key={row.key}>
+                            <td>{audit.detailFields?.[row.key] || humanize(row.key)}</td>
+                            <td className='break-all'>{detailValue(row.key, row.previous, audit)}</td>
+                            <td className='break-all'>{detailValue(row.key, row.next, audit)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <Typography color='text.secondary'>{audit.noStructuredChanges}</Typography>
+                )}
               </div>
             </div>
-            {technicalRows.length ? (
-              <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
-                {technicalRows.map(([key, item]) => (
-                  <div key={key} className='min-is-0 rounded-xl border border-info/15 bg-backgroundPaper p-3.5 shadow-xs'>
-                    <Typography variant='caption' color='text.secondary' className='font-semibold uppercase tracking-wide'>
-                      {audit.detailFields?.[key] || humanize(key)}
-                    </Typography>
-                    <Typography className='mt-1 break-all rounded-lg bg-actionHover px-2.5 py-2 font-mono text-sm text-textPrimary'>{value(item)}</Typography>
-                  </div>
-                ))}
+          )}
+          {detailTab === 1 && (
+            <div className='rounded-2xl border border-primary/15 bg-primaryLighter/30 p-4 sm:p-5'>
+              <div className='mb-5 flex items-start gap-3'>
+                <span className='flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-white shadow-sm'>
+                  <i className='tabler-list-details text-xl' />
+                </span>
+                <div>
+                  <Typography variant='h6' className='font-semibold'>
+                    {audit.eventDetails}
+                  </Typography>
+                  <Typography variant='body2' color='text.secondary' className='mt-1'>
+                    {audit.eventDetailsHelp}
+                  </Typography>
+                </div>
               </div>
-            ) : <div className='rounded-xl border border-dashed border-divider bg-backgroundPaper px-4 py-8 text-center'><i className='tabler-code-off mb-2 block text-2xl text-textSecondary' /><Typography color='text.secondary'>{EMPTY}</Typography></div>}
-          </div>}
+              {detailRows.length ? (
+                <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
+                  {detailRows.map(([key, item]) => (
+                    <div
+                      key={key}
+                      className='min-is-0 rounded-xl border border-divider/70 bg-backgroundPaper p-3.5 shadow-xs'
+                    >
+                      <Typography
+                        variant='caption'
+                        color='text.secondary'
+                        className='font-semibold uppercase tracking-wide'
+                      >
+                        {audit.detailFields?.[key] || humanize(key)}
+                      </Typography>
+                      <Typography className='mt-1 break-words font-semibold text-textPrimary'>
+                        {detailValue(key, item, audit)}
+                      </Typography>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className='rounded-xl border border-dashed border-divider bg-backgroundPaper px-4 py-8 text-center'>
+                  <i className='tabler-notes-off mb-2 block text-2xl text-textSecondary' />
+                  <Typography color='text.secondary'>{EMPTY}</Typography>
+                </div>
+              )}
+            </div>
+          )}
+          {detailTab === 2 && (
+            <div className='rounded-2xl border border-info/20 bg-infoLighter/35 p-4 sm:p-5'>
+              <div className='mb-5 flex items-start gap-3'>
+                <span className='flex size-10 shrink-0 items-center justify-center rounded-xl bg-info text-white shadow-sm'>
+                  <i className='tabler-terminal-2 text-xl' />
+                </span>
+                <div>
+                  <Typography variant='h6' className='font-semibold'>
+                    {audit.technicalDetails}
+                  </Typography>
+                  <Typography variant='body2' color='text.secondary' className='mt-1'>
+                    {audit.technicalDetailsHelp}
+                  </Typography>
+                </div>
+              </div>
+              {technicalRows.length ? (
+                <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
+                  {technicalRows.map(([key, item]) => (
+                    <div
+                      key={key}
+                      className='min-is-0 rounded-xl border border-info/15 bg-backgroundPaper p-3.5 shadow-xs'
+                    >
+                      <Typography
+                        variant='caption'
+                        color='text.secondary'
+                        className='font-semibold uppercase tracking-wide'
+                      >
+                        {audit.detailFields?.[key] || humanize(key)}
+                      </Typography>
+                      <Typography className='mt-1 break-all rounded-lg bg-actionHover px-2.5 py-2 font-mono text-sm text-textPrimary'>
+                        {value(item)}
+                      </Typography>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className='rounded-xl border border-dashed border-divider bg-backgroundPaper px-4 py-8 text-center'>
+                  <i className='tabler-code-off mb-2 block text-2xl text-textSecondary' />
+                  <Typography color='text.secondary'>{EMPTY}</Typography>
+                </div>
+              )}
+            </div>
+          )}
         </DialogContent>
       </Dialog>
     </div>

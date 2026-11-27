@@ -145,28 +145,31 @@ const LeaveTypeTable = ({ initialResult, initialError, canCreate, canUpdate, can
   const renderOptionActions = option => (
     <EntityActionsMenu
       actions={[
-        canUpdate && !isSystemStatusCategory(option.category) && {
-          label: dictionary.common.edit,
-          icon: 'tabler-edit',
-          disabled: busyId === option.id,
-          onClick: () => {
-            setEditingOption(option)
-            setFormOpen(true)
+        canUpdate &&
+          !isSystemStatusCategory(option.category) && {
+            label: dictionary.common.edit,
+            icon: 'tabler-edit',
+            disabled: busyId === option.id,
+            onClick: () => {
+              setEditingOption(option)
+              setFormOpen(true)
+            }
+          },
+        canUpdate &&
+          !isSystemStatusCategory(option.category) && {
+            label: option.is_active ? dictionary.common.deactivate : dictionary.common.activate,
+            icon: option.is_active ? 'tabler-toggle-right' : 'tabler-toggle-left',
+            disabled: busyId === option.id,
+            onClick: () => toggleStatus(option)
+          },
+        canDelete &&
+          !isSystemStatusCategory(option.category) && {
+            label: dictionary.common.delete,
+            icon: 'tabler-trash',
+            color: 'error',
+            disabled: busyId === option.id,
+            onClick: () => setDeleteTarget(option)
           }
-        },
-        canUpdate && !isSystemStatusCategory(option.category) && {
-          label: option.is_active ? dictionary.common.deactivate : dictionary.common.activate,
-          icon: option.is_active ? 'tabler-toggle-right' : 'tabler-toggle-left',
-          disabled: busyId === option.id,
-          onClick: () => toggleStatus(option)
-        },
-        canDelete && !isSystemStatusCategory(option.category) && {
-          label: dictionary.common.delete,
-          icon: 'tabler-trash',
-          color: 'error',
-          disabled: busyId === option.id,
-          onClick: () => setDeleteTarget(option)
-        }
       ]}
       moreActionsLabel={dictionary.common.actions}
     />
@@ -174,7 +177,7 @@ const LeaveTypeTable = ({ initialResult, initialError, canCreate, canUpdate, can
 
   return (
     <>
-      <Card>
+      <Card className='overflow-hidden rounded-2xl border border-divider/80 shadow-sm'>
         {initialError && (
           <CardContent className='pb-0'>
             <Alert severity='error'>{initialError}</Alert>
@@ -203,6 +206,7 @@ const LeaveTypeTable = ({ initialResult, initialError, canCreate, canUpdate, can
           </div>
         </CardContent>
         <ResponsiveDataTable
+          mobileSurfaceClassName='rounded-xl border-divider/80 shadow-none'
           mobileRows={options}
           loading={loading}
           getMobileRowId={option => option.id}

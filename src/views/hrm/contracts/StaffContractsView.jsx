@@ -465,7 +465,7 @@ const StaffContractsView = ({
     return (
       <div className='flex flex-col gap-4'>
         <StaffContractStatsCards summary={summary} dictionary={dictionary.stats} />
-        <Card className='border border-divider/70 shadow-sm'>
+        <Card className='overflow-hidden rounded-2xl border border-divider/80 shadow-sm'>
           <CardContent className='flex flex-col gap-4 p-4 sm:p-6'>
             <div className='flex flex-wrap items-center justify-between gap-4'>
               <Skeleton animation='wave' variant='rounded' width={190} height={42} />
@@ -474,13 +474,7 @@ const StaffContractsView = ({
             <Skeleton animation='wave' variant='rounded' height={42} />
             <div className='overflow-hidden rounded-xl border border-divider/70'>
               {Array.from({ length: 5 }, (_, index) => (
-                <Skeleton
-                  key={index}
-                  animation='wave'
-                  className='m-3 block sm:m-4'
-                  variant='rounded'
-                  height={42}
-                />
+                <Skeleton key={index} animation='wave' className='m-3 block sm:m-4' variant='rounded' height={42} />
               ))}
             </div>
           </CardContent>
@@ -491,7 +485,7 @@ const StaffContractsView = ({
   return (
     <div className='flex flex-col md:gap-4 gap-2'>
       <StaffContractStatsCards summary={summary} dictionary={dictionary.stats} />
-      <Card className='border border-divider/70 shadow-sm'>
+      <Card className='overflow-hidden rounded-2xl border border-divider/80 shadow-sm'>
         <Tabs
           value={period}
           onChange={(_, nextPeriod) => {
@@ -598,6 +592,7 @@ const StaffContractsView = ({
         </CardContent>
         {initialError && <Alert severity='error'>{initialError}</Alert>}
         <ResponsiveDataTable
+          mobileSurfaceClassName='rounded-xl border-divider/80 shadow-none'
           mobileRows={contracts}
           loading={loading}
           getMobileRowId={contract => contract.id}

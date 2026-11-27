@@ -68,7 +68,7 @@ const TaskKanbanView = ({
           return (
             <div
               key={status.id}
-              className={`flex h-full min-h-0 min-w-[290px] max-w-[320px] flex-1 flex-col overflow-hidden rounded p-3 transition-colors ${dropStatusId === status.id ? 'bg-primaryLighter ring-2 ring-primary' : 'bg-actionHover'}`}
+              className={`flex h-full min-h-0 min-w-[290px] max-w-[320px] flex-1 flex-col overflow-hidden rounded-2xl border border-divider/60 p-3 transition-colors ${dropStatusId === status.id ? 'bg-primaryLighter ring-2 ring-primary' : 'bg-actionHover'}`}
               onDragOver={event => {
                 const task = data.tasks.find(item => item.id === draggingId)
 
@@ -98,8 +98,12 @@ const TaskKanbanView = ({
                     <Card
                       key={task.id}
                       variant='outlined'
-                      draggable={canChangeStatus && getTaskNextStatuses(task.status.value).length > 0 && statusUpdating !== task.id}
-                      className={`h-auto shrink-0 cursor-pointer transition-opacity ${draggingId === task.id ? 'opacity-40' : ''}`}
+                      draggable={
+                        canChangeStatus &&
+                        getTaskNextStatuses(task.status.value).length > 0 &&
+                        statusUpdating !== task.id
+                      }
+                      className={`h-auto shrink-0 cursor-pointer rounded-xl border-divider/80 shadow-none transition-opacity ${draggingId === task.id ? 'opacity-40' : ''}`}
                       onDragStart={event => {
                         event.dataTransfer.effectAllowed = 'move'
                         setDraggingId(task.id)
@@ -135,25 +139,34 @@ const TaskKanbanView = ({
                                   icon: 'tabler-edit',
                                   onClick: () => onEdit(task)
                                 },
-                                canLogHours && task.project && !['COMPLETED', 'CANCELLED', 'ARCHIVED'].includes(task.status.value) && ['PLANNING', 'IN_PROGRESS', 'ON_HOLD'].includes(task.project.status?.value) && {
-                                  label: dictionary.actions.logHours,
-                                  icon: 'tabler-clock-plus',
-                                  onClick: () => onLogHours(task)
-                                },
-                                canChangeStatus && canReopenTask(task.status.value) && {
-                                  label: dictionary.actions.reopenTask,
-                                  icon: 'tabler-refresh',
-                                  onClick: () => onReopen(task)
-                                },
-                                canDelete && task.can_hard_delete && {
-                                  label: dictionary.actions.delete,
-                                  icon: 'tabler-trash',
-                                  color: 'error',
-                                  onClick: () => onDelete(task)
-                                }
+                                canLogHours &&
+                                  task.project &&
+                                  !['COMPLETED', 'CANCELLED', 'ARCHIVED'].includes(task.status.value) &&
+                                  ['PLANNING', 'IN_PROGRESS', 'ON_HOLD'].includes(task.project.status?.value) && {
+                                    label: dictionary.actions.logHours,
+                                    icon: 'tabler-clock-plus',
+                                    onClick: () => onLogHours(task)
+                                  },
+                                canChangeStatus &&
+                                  canReopenTask(task.status.value) && {
+                                    label: dictionary.actions.reopenTask,
+                                    icon: 'tabler-refresh',
+                                    onClick: () => onReopen(task)
+                                  },
+                                canDelete &&
+                                  task.can_hard_delete && {
+                                    label: dictionary.actions.delete,
+                                    icon: 'tabler-trash',
+                                    color: 'error',
+                                    onClick: () => onDelete(task)
+                                  }
                               ]}
                               statusOptions={
-                                canChangeStatus ? data.statuses.filter(option => getTaskNextStatuses(task.status.value).includes(option.value)) : []
+                                canChangeStatus
+                                  ? data.statuses.filter(option =>
+                                      getTaskNextStatuses(task.status.value).includes(option.value)
+                                    )
+                                  : []
                               }
                               currentStatus={task.status_id}
                               statusDisabled={statusUpdating === task.id}
@@ -180,16 +193,24 @@ const TaskKanbanView = ({
                         <div>
                           <div className='mb-1 flex justify-between gap-2'>
                             <Typography variant='caption'>
-                              {task.has_estimate ? `${task.actual_hours || 0} / ${task.estimated_hours || 0}h` : `${task.actual_hours || 0}h · ${dictionary.common.noEstimate}`}
+                              {task.has_estimate
+                                ? `${task.actual_hours || 0} / ${task.estimated_hours || 0}h`
+                                : `${task.actual_hours || 0}h · ${dictionary.common.noEstimate}`}
                             </Typography>
-                            {task.has_estimate && <Typography variant='caption' color='text.secondary'>{task.progress}%</Typography>}
+                            {task.has_estimate && (
+                              <Typography variant='caption' color='text.secondary'>
+                                {task.progress}%
+                              </Typography>
+                            )}
                           </div>
-                          {task.has_estimate && <LinearProgress
-                            variant='determinate'
-                            value={Math.min(100, task.progress)}
-                            color={task.progress > 100 ? 'error' : 'primary'}
-                            className='bs-1.5 rounded'
-                          />}
+                          {task.has_estimate && (
+                            <LinearProgress
+                              variant='determinate'
+                              value={Math.min(100, task.progress)}
+                              color={task.progress > 100 ? 'error' : 'primary'}
+                              className='bs-1.5 rounded'
+                            />
+                          )}
                         </div>
                         {task.subtask_summary.total > 0 && (
                           <div>

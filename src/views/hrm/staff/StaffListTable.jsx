@@ -236,133 +236,135 @@ const StaffListTable = ({
   }
 
   const columns = useMemo(
-    () => [
-      columnHelper.accessor(row => row.full_name, {
-        id: 'staff',
-        header: dictionary.table.staff,
-        cell: ({ row }) => {
-          const employee = row.original
+    () =>
+      [
+        columnHelper.accessor(row => row.full_name, {
+          id: 'staff',
+          header: dictionary.table.staff,
+          cell: ({ row }) => {
+            const employee = row.original
 
-          return (
-            <div className='flex min-is-0 items-center gap-3'>
-              <UserAvatar user={{ ...employee, image: employee.user?.image }} size={40} />
-              <div className='flex min-is-0 flex-col'>
-                <Typography color='text.primary' className='truncate font-medium'>
-                  {employee.full_name}
-                </Typography>
-                <Typography variant='body2' color='text.secondary' className='truncate'>
-                  <QuickContact table email={employee.email}>
-                    {employee.email}
-                  </QuickContact>
-                </Typography>
-              </div>
-            </div>
-          )
-        }
-      }),
-      columnHelper.accessor('position', { header: dictionary.table.position }),
-      columnHelper.accessor('phone', {
-        header: dictionary.table.phone,
-        cell: info => (
-          <QuickContact table phone={info.getValue()}>
-            {info.getValue()}
-          </QuickContact>
-        )
-      }),
-      (detailPermissions.salary || detailPermissions.compensation) && columnHelper.accessor('salary', {
-        header: dictionary.table.salary,
-        cell: info => {
-          const staff = info.row.original
-
-          if (detailPermissions.compensation && staff.compensation_type === 'PROJECT_ONLY') {
             return (
-              <div>
-                {staff.project_pay_type === 'PERCENTAGE' ? (
-                  <Typography className='font-medium'>{staff.project_pay_value}%</Typography>
-                ) : (
-                  <DualCurrencyAmount
-                    amount={staff.project_pay_value}
-                    currency={staff.salary_currency || baseCurrency}
-                    exchangeRate={staff.salary_exchange_rate}
-                    locale={locale}
-                  />
-                )}
-                <Typography variant='caption' color='text.secondary'>
-                  {dictionary.fields.perProject}
-                </Typography>
+              <div className='flex min-is-0 items-center gap-3'>
+                <UserAvatar user={{ ...employee, image: employee.user?.image }} size={40} />
+                <div className='flex min-is-0 flex-col'>
+                  <Typography color='text.primary' className='truncate font-medium'>
+                    {employee.full_name}
+                  </Typography>
+                  <Typography variant='body2' color='text.secondary' className='truncate'>
+                    <QuickContact table email={employee.email}>
+                      {employee.email}
+                    </QuickContact>
+                  </Typography>
+                </div>
               </div>
             )
           }
+        }),
+        columnHelper.accessor('position', { header: dictionary.table.position }),
+        columnHelper.accessor('phone', {
+          header: dictionary.table.phone,
+          cell: info => (
+            <QuickContact table phone={info.getValue()}>
+              {info.getValue()}
+            </QuickContact>
+          )
+        }),
+        (detailPermissions.salary || detailPermissions.compensation) &&
+          columnHelper.accessor('salary', {
+            header: dictionary.table.salary,
+            cell: info => {
+              const staff = info.row.original
 
-          return detailPermissions.salary ? (
-            <DualCurrencyAmount
-              amount={info.getValue()}
-              amountBase={staff.amount_base}
-              currency={staff.salary_currency || baseCurrency}
-              exchangeRate={staff.salary_exchange_rate}
-              locale={locale}
-            />
-          ) : null
-        }
-      }),
-      columnHelper.accessor('status', {
-        header: dictionary.table.status,
-        cell: info => (
-          <Chip
-            size='small'
-            variant='tonal'
-            color={STATUS_COLORS[info.getValue()] || 'default'}
-            label={formatStatusLabel(info.getValue(), dictionary.status[info.getValue()])}
-          />
-        )
-      }),
-      columnHelper.display({
-        id: 'actions',
-        header: dictionary.table.actions,
-        cell: ({ row }) => {
-          const employee = row.original
-
-          return (
-            <EntityActionsMenu
-              locale={locale}
-              actions={[
-                { label: dictionary.actions.view, icon: 'tabler-eye', onClick: () => setDetailStaffId(employee.id) },
-                canUpdate && {
-                  label: dictionary.actions.edit,
-                  icon: 'tabler-edit',
-                  onClick: () => openEditDrawer(employee)
-                },
-                canManageDocuments && {
-                  label: dictionary.documents.action,
-                  icon: 'tabler-paperclip',
-                  onClick: () => setDocumentStaff(employee)
-                },
-                canDelete &&
-                  employee.can_delete && {
-                    label: dictionary.actions.delete || 'Delete',
-                    icon: 'tabler-trash',
-                    color: 'error',
-                    onClick: () => setDeleteTarget(employee)
-                  }
-              ]}
-              statusOptions={
-                canChangeStatus
-                  ? ['ACTIVE', 'INACTIVE', 'TERMINATED'].map(statusValue => ({
-                      id: statusValue,
-                      label: dictionary.status[statusValue]
-                    }))
-                  : []
+              if (detailPermissions.compensation && staff.compensation_type === 'PROJECT_ONLY') {
+                return (
+                  <div>
+                    {staff.project_pay_type === 'PERCENTAGE' ? (
+                      <Typography className='font-medium'>{staff.project_pay_value}%</Typography>
+                    ) : (
+                      <DualCurrencyAmount
+                        amount={staff.project_pay_value}
+                        currency={staff.salary_currency || baseCurrency}
+                        exchangeRate={staff.salary_exchange_rate}
+                        locale={locale}
+                      />
+                    )}
+                    <Typography variant='caption' color='text.secondary'>
+                      {dictionary.fields.perProject}
+                    </Typography>
+                  </div>
+                )
               }
-              currentStatus={employee.status}
-              statusDisabled={busyStaffId === employee.id}
-              changeStatusLabel={dictionary.actions.changeStatus}
-              moreActionsLabel={dictionary.table.actions}
-              onStatusChange={statusValue => handleStatusChange(employee.id, statusValue)}
+
+              return detailPermissions.salary ? (
+                <DualCurrencyAmount
+                  amount={info.getValue()}
+                  amountBase={staff.amount_base}
+                  currency={staff.salary_currency || baseCurrency}
+                  exchangeRate={staff.salary_exchange_rate}
+                  locale={locale}
+                />
+              ) : null
+            }
+          }),
+        columnHelper.accessor('status', {
+          header: dictionary.table.status,
+          cell: info => (
+            <Chip
+              size='small'
+              variant='tonal'
+              color={STATUS_COLORS[info.getValue()] || 'default'}
+              label={formatStatusLabel(info.getValue(), dictionary.status[info.getValue()])}
             />
           )
-        }
-      })
-    ].filter(Boolean),
+        }),
+        columnHelper.display({
+          id: 'actions',
+          header: dictionary.table.actions,
+          cell: ({ row }) => {
+            const employee = row.original
+
+            return (
+              <EntityActionsMenu
+                locale={locale}
+                actions={[
+                  { label: dictionary.actions.view, icon: 'tabler-eye', onClick: () => setDetailStaffId(employee.id) },
+                  canUpdate && {
+                    label: dictionary.actions.edit,
+                    icon: 'tabler-edit',
+                    onClick: () => openEditDrawer(employee)
+                  },
+                  canManageDocuments && {
+                    label: dictionary.documents.action,
+                    icon: 'tabler-paperclip',
+                    onClick: () => setDocumentStaff(employee)
+                  },
+                  canDelete &&
+                    employee.can_delete && {
+                      label: dictionary.actions.delete || 'Delete',
+                      icon: 'tabler-trash',
+                      color: 'error',
+                      onClick: () => setDeleteTarget(employee)
+                    }
+                ]}
+                statusOptions={
+                  canChangeStatus
+                    ? ['ACTIVE', 'INACTIVE', 'TERMINATED'].map(statusValue => ({
+                        id: statusValue,
+                        label: dictionary.status[statusValue]
+                      }))
+                    : []
+                }
+                currentStatus={employee.status}
+                statusDisabled={busyStaffId === employee.id}
+                changeStatusLabel={dictionary.actions.changeStatus}
+                moreActionsLabel={dictionary.table.actions}
+                onStatusChange={statusValue => handleStatusChange(employee.id, statusValue)}
+              />
+            )
+          }
+        })
+      ].filter(Boolean),
     [
       baseCurrency,
       busyStaffId,
@@ -392,7 +394,7 @@ const StaffListTable = ({
 
       {initialError && <Alert severity='error'>{initialError}</Alert>}
 
-      <Card className='border border-divider/70 shadow-sm'>
+      <Card className='overflow-hidden rounded-2xl border border-divider/80 shadow-sm'>
         <CardContent>
           <div className='flex flex-wrap items-center justify-between gap-4'>
             <CustomTextField
@@ -478,6 +480,7 @@ const StaffListTable = ({
         </CardContent>
 
         <ResponsiveDataTable
+          mobileSurfaceClassName='rounded-xl border-divider/80 shadow-none'
           table={table}
           loading={loading}
           onPrimaryClick={employee => setDetailStaffId(employee.id)}

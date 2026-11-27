@@ -174,32 +174,35 @@ const SingleCategoryOptionsView = ({
   const renderActions = option => (
     <EntityActionsMenu
       actions={[
-        canWrite && !isSystemStatusCategory(option.category) && {
-          label: managementDictionary.common.edit,
-          icon: 'tabler-edit',
-          disabled: busyId === option.id,
-          onClick: () => openForm(option)
-        },
-        canWrite && !isSystemStatusCategory(option.category) && {
-          label: option.is_active ? managementDictionary.common.deactivate : managementDictionary.common.activate,
-          icon: option.is_active ? 'tabler-toggle-right' : 'tabler-toggle-left',
-          disabled: busyId === option.id,
-          onClick: () => toggle(option)
-        },
-        canDelete && !isSystemStatusCategory(option.category) && {
-          label: managementDictionary.common.delete,
-          icon: 'tabler-trash',
-          color: 'error',
-          disabled: busyId === option.id,
-          onClick: () => setDeleteTarget(option)
-        }
+        canWrite &&
+          !isSystemStatusCategory(option.category) && {
+            label: managementDictionary.common.edit,
+            icon: 'tabler-edit',
+            disabled: busyId === option.id,
+            onClick: () => openForm(option)
+          },
+        canWrite &&
+          !isSystemStatusCategory(option.category) && {
+            label: option.is_active ? managementDictionary.common.deactivate : managementDictionary.common.activate,
+            icon: option.is_active ? 'tabler-toggle-right' : 'tabler-toggle-left',
+            disabled: busyId === option.id,
+            onClick: () => toggle(option)
+          },
+        canDelete &&
+          !isSystemStatusCategory(option.category) && {
+            label: managementDictionary.common.delete,
+            icon: 'tabler-trash',
+            color: 'error',
+            disabled: busyId === option.id,
+            onClick: () => setDeleteTarget(option)
+          }
       ]}
       moreActionsLabel={managementDictionary.common.actions}
     />
   )
 
   return (
-    <Card className='border border-divider/70 shadow-sm'>
+    <Card className='overflow-hidden rounded-2xl border border-divider/80 shadow-sm'>
       <CardContent className='flex is-full flex-wrap items-center gap-3 sm:is-auto justify-between'>
         <CustomTextField
           value={search}
@@ -221,6 +224,7 @@ const SingleCategoryOptionsView = ({
       </CardContent>
 
       <ResponsiveDataTable
+        mobileSurfaceClassName='rounded-xl border-divider/80 shadow-none'
         mobileRows={visibleOptions}
         getMobileRowId={option => option.id}
         renderMobilePrimary={option => (

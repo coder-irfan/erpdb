@@ -49,12 +49,13 @@ const InventoryTable = ({
           icon: 'tabler-clipboard-check',
           onClick: () => onStockCount(item)
         },
-        canDelete && item.can_delete && {
-          label: dictionary.actions.delete,
-          icon: 'tabler-trash',
-          color: 'error',
-          onClick: () => onDelete(item)
-        }
+        canDelete &&
+          item.can_delete && {
+            label: dictionary.actions.delete,
+            icon: 'tabler-trash',
+            color: 'error',
+            onClick: () => onDelete(item)
+          }
       ]}
       moreActionsLabel={dictionary.table.actions}
     />
@@ -63,6 +64,7 @@ const InventoryTable = ({
   return (
     <>
       <ResponsiveDataTable
+        mobileSurfaceClassName='rounded-xl border-divider/80 shadow-none'
         mobileRows={data.items}
         loading={loading}
         getMobileRowId={item => item.id}

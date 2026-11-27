@@ -9,7 +9,12 @@ import { toFiniteNumber } from '@/utils/formatCurrency'
 const StaffContractStatsCards = ({ summary, dictionary }) => {
   const cards = [
     { key: 'current', label: dictionary.current, icon: 'tabler-file-check', classes: 'bg-successLighter text-success' },
-    { key: 'upcoming', label: dictionary.upcoming, icon: 'tabler-calendar-event', classes: 'bg-primaryLighter text-primary' },
+    {
+      key: 'upcoming',
+      label: dictionary.upcoming,
+      icon: 'tabler-calendar-event',
+      classes: 'bg-primaryLighter text-primary'
+    },
     { key: 'expired', label: dictionary.expired, icon: 'tabler-file-off', classes: 'bg-errorLighter text-error' },
     {
       key: 'expiringSoon',
@@ -22,23 +27,23 @@ const StaffContractStatsCards = ({ summary, dictionary }) => {
   return (
     <div
       data-tour='stats'
-      className='no-scrollbar flex w-full snap-x items-center gap-4 overflow-x-auto xl:grid xl:grid-cols-4 xl:overflow-visible pb-3 md:pb-0'
+      className='no-scrollbar flex w-full snap-x items-center gap-4 overflow-x-auto pb-3 xl:grid xl:grid-cols-4 xl:overflow-visible xl:pb-0'
     >
       {cards.map(card => (
         <Card
           key={card.key}
-          className='min-w-[265px] snap-start md:w-full md:min-w-0 border border-divider/70 shadow-sm'
+          className='min-w-[300px] snap-start rounded-2xl border border-divider/80 shadow-sm xl:min-w-0'
         >
-          <CardContent className='flex items-center justify-between gap-4'>
+          <CardContent className='flex min-h-[124px] items-center justify-between gap-4 p-5'>
             <div className='min-is-0'>
-              <Typography className='text-sm font-semibold md:text-base' color='text.secondary'>
+              <Typography className='text-sm font-semibold leading-5 md:text-base' color='text.secondary'>
                 {card.label}
               </Typography>
-              <Typography variant='h5' className='mt-1 truncate'>
+              <Typography className='mt-1 truncate text-[clamp(1.65rem,2vw,2rem)] font-bold leading-tight'>
                 {toFiniteNumber(summary?.[card.key])}
               </Typography>
             </div>
-            <div className={`flex size-12 shrink-0 items-center justify-center rounded ${card.classes}`}>
+            <div className={`flex size-12 shrink-0 items-center justify-center rounded-xl ${card.classes}`}>
               <i className={`${card.icon} text-xl lg:text-2xl`} />
             </div>
           </CardContent>

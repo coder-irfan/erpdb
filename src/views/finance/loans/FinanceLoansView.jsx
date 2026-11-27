@@ -186,7 +186,7 @@ const FinanceLoansView = ({
         loading={loading}
         dictionary={dictionary}
       />
-      <Card className='border border-divider/70 shadow-sm'>
+      <Card className='overflow-hidden rounded-2xl border border-divider/80 shadow-sm'>
         <Tabs
           value={loanType}
           onChange={(_, value) => {

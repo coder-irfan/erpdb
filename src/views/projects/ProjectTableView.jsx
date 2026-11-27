@@ -70,7 +70,8 @@ const projectHoursAmountLabel = project => {
   return `${actualHours} / ${estimatedHours.toFixed(2)}h`
 }
 
-const projectHoursLabel = (project, dictionary) => `${projectHoursAmountLabel(project)} \u00b7 ${project.progress == null ? dictionary.common.noEstimate : `${project.progress}%`}`
+const projectHoursLabel = (project, dictionary) =>
+  `${projectHoursAmountLabel(project)} \u00b7 ${project.progress == null ? dictionary.common.noEstimate : `${project.progress}%`}`
 
 const ProjectTableView = ({
   data,
@@ -106,49 +107,53 @@ const ProjectTableView = ({
       : []
 
     return (
-    <EntityActionsMenu
-      locale={locale}
-      moreActionsLabel={dictionary.table.actions}
-      actions={[
-        { label: dictionary.actions.view, icon: 'tabler-eye', onClick: () => onView(project) },
-        canUpdate && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => onEdit(project) },
-        canManageMembers && {
-          label: dictionary.actions.manageMembers,
-          icon: 'tabler-users-plus',
-          onClick: () => onMembers(project)
-        },
-        canChangeStatus && nextStatusValues.includes('CANCELLED') && {
-          label: dictionary.actions.cancelProject,
-          icon: 'tabler-ban',
-          color: 'error',
-          skipConfirmation: true,
-          onClick: () => onCancel(project)
-        },
-        canChangeStatus && canReopenProject(project.status?.value) && {
-          label: dictionary.actions.reopenProject,
-          icon: 'tabler-refresh',
-          skipConfirmation: true,
-          onClick: () => onReopen(project)
-        },
-        canDelete && project.can_delete && {
-          label: dictionary.actions.delete,
-          icon: 'tabler-trash',
-          color: 'error',
-          onClick: () => onDelete(project)
-        }
-      ]}
-      statusOptions={nextStatusOptions}
-      currentStatus={project.status_id}
-      statusDisabled={statusUpdating === project.id}
-      changeStatusLabel={dictionary.actions.changeStatus}
-      onStatusChange={statusId => onStatusChange(project, statusId)}
-    />
+      <EntityActionsMenu
+        locale={locale}
+        moreActionsLabel={dictionary.table.actions}
+        actions={[
+          { label: dictionary.actions.view, icon: 'tabler-eye', onClick: () => onView(project) },
+          canUpdate && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => onEdit(project) },
+          canManageMembers && {
+            label: dictionary.actions.manageMembers,
+            icon: 'tabler-users-plus',
+            onClick: () => onMembers(project)
+          },
+          canChangeStatus &&
+            nextStatusValues.includes('CANCELLED') && {
+              label: dictionary.actions.cancelProject,
+              icon: 'tabler-ban',
+              color: 'error',
+              skipConfirmation: true,
+              onClick: () => onCancel(project)
+            },
+          canChangeStatus &&
+            canReopenProject(project.status?.value) && {
+              label: dictionary.actions.reopenProject,
+              icon: 'tabler-refresh',
+              skipConfirmation: true,
+              onClick: () => onReopen(project)
+            },
+          canDelete &&
+            project.can_delete && {
+              label: dictionary.actions.delete,
+              icon: 'tabler-trash',
+              color: 'error',
+              onClick: () => onDelete(project)
+            }
+        ]}
+        statusOptions={nextStatusOptions}
+        currentStatus={project.status_id}
+        statusDisabled={statusUpdating === project.id}
+        changeStatusLabel={dictionary.actions.changeStatus}
+        onStatusChange={statusId => onStatusChange(project, statusId)}
+      />
     )
   }
 
   return (
     <>
       <ResponsiveDataTable
+        mobileSurfaceClassName='rounded-xl border-divider/80 shadow-none'
         mobileRows={data.projects}
         loading={loading}
         getMobileRowId={project => project.id}
@@ -182,7 +187,12 @@ const ProjectTableView = ({
           {
             id: 'timeline',
             label: dictionary.table.timeline,
-            render: project => <TableDateRange start={formatDisplayDate(project.start_date, locale)} end={formatDisplayDate(project.end_date, locale)} />
+            render: project => (
+              <TableDateRange
+                start={formatDisplayDate(project.start_date, locale)}
+                end={formatDisplayDate(project.end_date, locale)}
+              />
+            )
           },
           {
             id: 'hours',
@@ -315,19 +325,9 @@ const ProjectTableView = ({
                             className='text-sm'
                           />
                           {project.is_overdue ? (
-                            <Chip
-                              size='small'
-                              variant='tonal'
-                              color='error'
-                              label={dictionary.common.overdue}
-                            />
+                            <Chip size='small' variant='tonal' color='error' label={dictionary.common.overdue} />
                           ) : project.actual_end_date ? (
-                            <Chip
-                              size='small'
-                              variant='tonal'
-                              color='success'
-                              label={dictionary.common.completed}
-                            />
+                            <Chip size='small' variant='tonal' color='success' label={dictionary.common.completed} />
                           ) : null}
                         </div>
                       </Tooltip>
@@ -350,16 +350,18 @@ const ProjectTableView = ({
                         )}
                       </div>
                     </td>
-                    {canViewBudget && <td className='text-end'>
-                      <DualCurrencyAmount
-                        amount={project.budget}
-                        amountBase={project.amount_base}
-                        currency={project.currency}
-                        exchangeRate={project.exchange_rate}
-                        locale={locale}
-                        className='min-is-[135px] items-end'
-                      />
-                    </td>}
+                    {canViewBudget && (
+                      <td className='text-end'>
+                        <DualCurrencyAmount
+                          amount={project.budget}
+                          amountBase={project.amount_base}
+                          currency={project.currency}
+                          exchangeRate={project.exchange_rate}
+                          locale={locale}
+                          className='min-is-[135px] items-end'
+                        />
+                      </td>
+                    )}
                     <td>
                       <Chip size='small' variant='tonal' label={project.status.label} {...chipProps(project.status)} />
                     </td>

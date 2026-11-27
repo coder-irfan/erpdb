@@ -278,7 +278,7 @@ const OffDaysView = ({ initialResult, initialError, canManage, locale, dictionar
     <div className='grid grid-cols-1 gap-6'>
       {initialError && <Alert severity='error'>{initialError}</Alert>}
 
-      <Card className='border border-divider/70 shadow-sm'>
+      <Card className='overflow-hidden rounded-2xl border border-divider/80 shadow-sm'>
         <CardContent className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
           <div className='flex items-center gap-4'>
             <span className='flex size-12 shrink-0 items-center justify-center rounded-lg bg-primaryLighter text-primary'>
@@ -298,7 +298,7 @@ const OffDaysView = ({ initialResult, initialError, canManage, locale, dictionar
         </CardContent>
       </Card>
 
-      <Card className='border border-divider/70 shadow-sm'>
+      <Card className='overflow-hidden rounded-2xl border border-divider/80 shadow-sm'>
         <CardContent className='flex flex-wrap items-center justify-between gap-3 border-be border-divider'>
           <CustomTextField
             className='is-full sm:max-is-[320px]'
@@ -341,6 +341,7 @@ const OffDaysView = ({ initialResult, initialError, canManage, locale, dictionar
         </CardContent>
 
         <ResponsiveDataTable
+          mobileSurfaceClassName='rounded-xl border-divider/80 shadow-none'
           mobileRows={records}
           loading={loading}
           getMobileRowId={record => record.id}

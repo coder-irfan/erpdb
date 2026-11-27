@@ -45,19 +45,25 @@ const InvoiceStatsCards = ({ summary, locale, currency, dictionary }) => {
   ]
 
   return (
-    <div data-tour='stats' className='no-scrollbar flex w-full snap-x items-stretch gap-4 overflow-x-auto'>
+    <div
+      data-tour='stats'
+      className='no-scrollbar flex w-full snap-x items-stretch gap-4 overflow-x-auto pb-3 xl:grid xl:grid-cols-4 xl:overflow-visible xl:pb-0'
+    >
       {cards.map(card => (
-        <Card key={card.label} className='min-is-[220px] flex-1 snap-start sm:min-is-[250px]'>
-          <CardContent className='flex items-center justify-between gap-4'>
+        <Card
+          key={card.label}
+          className='min-w-[300px] snap-start rounded-2xl border border-divider/80 shadow-sm xl:min-w-0'
+        >
+          <CardContent className='flex min-h-[124px] items-center justify-between gap-4 p-5'>
             <div className='min-is-0'>
-              <Typography color='text.secondary' className='text-sm font-semibold truncate'>
+              <Typography color='text.secondary' className='text-sm font-semibold leading-5'>
                 {card.label}
               </Typography>
-              <Typography variant='h5' className='mt-1 truncate'>
+              <Typography className='mt-1 truncate text-[clamp(1.65rem,2vw,2rem)] font-bold leading-tight'>
                 {formatCurrency(toFiniteNumber(card.value), locale, currency)}
               </Typography>
             </div>
-            <span className={`flex size-12 shrink-0 items-center justify-center rounded ${STYLES[card.tone]}`}>
+            <span className={`flex size-12 shrink-0 items-center justify-center rounded-xl ${STYLES[card.tone]}`}>
               <i className={`${card.icon} text-xl lg:text-2xl`} />
             </span>
           </CardContent>

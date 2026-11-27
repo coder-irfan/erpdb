@@ -248,7 +248,7 @@ const SmtpSettingsTab = ({ dictionary, locale, canUpdate, canTest }) => {
 
   if (isLoading) {
     return (
-      <Card>
+      <Card className='rounded-2xl border border-divider/80 shadow-sm'>
         <CardContent className='flex flex-col gap-5' aria-label={dictionary.loading}>
           <div className='flex items-start gap-3'>
             <Skeleton variant='rounded' width={44} height={44} animation='wave' className='shrink-0' />
@@ -288,7 +288,7 @@ const SmtpSettingsTab = ({ dictionary, locale, canUpdate, canTest }) => {
 
   return (
     <>
-      <Card>
+      <Card className='rounded-2xl border border-divider/80 shadow-sm'>
         <CardContent className='flex flex-col gap-5'>
           <header className='flex items-start gap-3'>
             <span className='flex size-11 shrink-0 items-center justify-center rounded bg-primaryLighter text-primary'>

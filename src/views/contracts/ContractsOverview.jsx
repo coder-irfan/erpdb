@@ -225,7 +225,7 @@ const ContractsOverview = ({ locale, dictionary, permissions }) => {
   return (
     <div className='flex flex-col gap-4'>
       <ContractStatsCards summary={summary} locale={locale} currency='AFN' dictionary={dictionary} variant='overview' />
-      <Card className='border border-divider/70 shadow-sm'>
+      <Card className='overflow-hidden rounded-2xl border border-divider/80 shadow-sm'>
         <CardContent className='flex flex-col gap-4 border-be border-divider'>
           <div>
             <Typography variant='h5'>{dictionary.tabs.overview}</Typography>
@@ -278,6 +278,7 @@ const ContractsOverview = ({ locale, dictionary, permissions }) => {
           </div>
         </CardContent>
         <ResponsiveDataTable
+          mobileSurfaceClassName='rounded-xl border-divider/80 shadow-none'
           mobileRows={paginatedRows}
           loading={loading}
           getMobileRowId={contract => contract.id}

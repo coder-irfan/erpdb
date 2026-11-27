@@ -177,6 +177,7 @@ const FinanceLoanTable = ({
   return (
     <>
       <ResponsiveDataTable
+        mobileSurfaceClassName='rounded-xl border-divider/80 shadow-none'
         mobileRows={data.loans}
         loading={loading}
         getMobileRowId={loan => loan.id}

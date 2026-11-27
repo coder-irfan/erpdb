@@ -23,8 +23,7 @@ const STATUS_COLORS = {
   OVERDUE: 'error'
 }
 
-const invoiceReference = (invoice, dictionary) =>
-  invoice.contract?.contract_number || dictionary.types.directSales
+const invoiceReference = (invoice, dictionary) => invoice.contract?.contract_number || dictionary.types.directSales
 
 const typeLabel = (invoice, dictionary) =>
   invoice.invoice_type === 'DIRECT' ? dictionary.types.directBadge : dictionary.types.contractBadge
@@ -111,6 +110,7 @@ const InvoiceTableView = ({
   return (
     <>
       <ResponsiveDataTable
+        mobileSurfaceClassName='rounded-xl border-divider/80 shadow-none'
         mobileRows={data.invoices}
         loading={loading}
         getMobileRowId={invoice => invoice.id}
@@ -147,7 +147,11 @@ const InvoiceTableView = ({
                 size='small'
                 variant='tonal'
                 color={STATUS_COLORS[displayStatus] || 'default'}
-                label={invoice.is_overdue ? dictionary.status.OVERDUE : dictionary.statusLabels?.[invoice.status.value] || invoice.status.label}
+                label={
+                  invoice.is_overdue
+                    ? dictionary.status.OVERDUE
+                    : dictionary.statusLabels?.[invoice.status.value] || invoice.status.label
+                }
               />
               {invoice.status.value === 'PARTIALLY_PAID' && (
                 <Typography variant='caption' color='text.secondary'>
@@ -172,7 +176,12 @@ const InvoiceTableView = ({
           {
             id: 'issue-due',
             label: dictionary.table.issueDue,
-            render: invoice => <TableDateRange start={formatDisplayDate(invoice.issued_date, locale)} end={formatDisplayDate(invoice.due_date, locale)} />
+            render: invoice => (
+              <TableDateRange
+                start={formatDisplayDate(invoice.issued_date, locale)}
+                end={formatDisplayDate(invoice.due_date, locale)}
+              />
+            )
           },
           {
             id: 'amount',
@@ -283,7 +292,11 @@ const InvoiceTableView = ({
                             size='small'
                             variant='tonal'
                             color={STATUS_COLORS[displayStatus] || 'default'}
-                            label={invoice.is_overdue ? dictionary.status.OVERDUE : dictionary.statusLabels?.[invoice.status.value] || invoice.status.label}
+                            label={
+                              invoice.is_overdue
+                                ? dictionary.status.OVERDUE
+                                : dictionary.statusLabels?.[invoice.status.value] || invoice.status.label
+                            }
                           />
                           {invoice.status.value === 'PARTIALLY_PAID' && (
                             <Typography variant='caption' color='text.secondary'>

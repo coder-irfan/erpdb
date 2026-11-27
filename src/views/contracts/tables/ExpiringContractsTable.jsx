@@ -114,6 +114,7 @@ const ExpiringContractsTable = ({
   return (
     <>
       <ResponsiveDataTable
+        mobileSurfaceClassName='rounded-xl border-divider/80 shadow-none'
         mobileRows={data.contracts}
         loading={loading}
         getMobileRowId={row => row.id}

@@ -21,10 +21,42 @@ import HostingContractDrawer from './HostingContractDrawer'
 import HostingContractPrintModal from './HostingContractPrintModal'
 import HostingContractsTable from './HostingContractsTable'
 
-const EMPTY_DATA = { contracts: [], totalCount: 0, statuses: [], baseCurrency: 'AFN', summary: { activeCount: 0, expiringCount: 0, draftCount: 0, totalCount: 0, totalValue: 0 } }
-const EMPTY_OPTIONS = { clients: [], templates: [], clauses: [], serviceTypes: [], options: { CONTRACT_TYPES: [], CONTRACT_TYPE_CUSTOMER: [], CONTRACT_DURATION: [], CONTRACT_STATUS: [], HOSTING_PLAN: [], DOMAIN_TLD: [] }, baseCurrency: 'AFN', exchangeRate: '65' }
+const EMPTY_DATA = {
+  contracts: [],
+  totalCount: 0,
+  statuses: [],
+  baseCurrency: 'AFN',
+  summary: { activeCount: 0, expiringCount: 0, draftCount: 0, totalCount: 0, totalValue: 0 }
+}
 
-const HostingContractsView = ({ locale, dictionary, hostingDictionary, setup, canCreate, canUpdate, canChangeStatus, canDelete, canPrint }) => {
+const EMPTY_OPTIONS = {
+  clients: [],
+  templates: [],
+  clauses: [],
+  serviceTypes: [],
+  options: {
+    CONTRACT_TYPES: [],
+    CONTRACT_TYPE_CUSTOMER: [],
+    CONTRACT_DURATION: [],
+    CONTRACT_STATUS: [],
+    HOSTING_PLAN: [],
+    DOMAIN_TLD: []
+  },
+  baseCurrency: 'AFN',
+  exchangeRate: '65'
+}
+
+const HostingContractsView = ({
+  locale,
+  dictionary,
+  hostingDictionary,
+  setup,
+  canCreate,
+  canUpdate,
+  canChangeStatus,
+  canDelete,
+  canPrint
+}) => {
   const [options, setOptions] = useState(EMPTY_OPTIONS)
   const [optionsLoading, setOptionsLoading] = useState(true)
   const [data, setData] = useState(EMPTY_DATA)
@@ -48,34 +80,81 @@ const HostingContractsView = ({ locale, dictionary, hostingDictionary, setup, ca
   const [terminationTarget, setTerminationTarget] = useState(null)
   const [detailRefresh, setDetailRefresh] = useState(0)
   const serviceTypeId = options.serviceTypes.find(item => item.value === 'HOSTING_DOMAIN')?.id
-  const planLabels = useMemo(() => Object.fromEntries((options.options.HOSTING_PLAN || []).map(item => [item.id, item.label])), [options.options.HOSTING_PLAN])
 
-  useEffect(() => { const timer = setTimeout(() => { setSearch(searchInput.trim()); setPage(0) }, 350);
+  const planLabels = useMemo(
+    () => Object.fromEntries((options.options.HOSTING_PLAN || []).map(item => [item.id, item.label])),
+    [options.options.HOSTING_PLAN]
+  )
 
- 
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setSearch(searchInput.trim())
+      setPage(0)
+    }, 350)
 
-return () => clearTimeout(timer) }, [searchInput])
+    return () => clearTimeout(timer)
+  }, [searchInput])
 
-  const loadOptions = useCallback(async () => { setOptionsLoading(true); const result = await getContractFormOptions({ locale, serviceTypeValue: 'HOSTING_DOMAIN' });
+  const loadOptions = useCallback(async () => {
+    setOptionsLoading(true)
+    const result = await getContractFormOptions({ locale, serviceTypeValue: 'HOSTING_DOMAIN' })
 
- if (result.success) setOptions(result.data); else toast.error(result.error || dictionary.messages.optionsLoadFailed); setOptionsLoading(false) }, [dictionary.messages.optionsLoadFailed, locale])
+    if (result.success) setOptions(result.data)
+    else toast.error(result.error || dictionary.messages.optionsLoadFailed)
+    setOptionsLoading(false)
+  }, [dictionary.messages.optionsLoadFailed, locale])
 
   const loadData = useCallback(async () => {
-    if (!serviceTypeId) { if (!optionsLoading) setLoading(false);
+    if (!serviceTypeId) {
+      if (!optionsLoading) setLoading(false)
 
-return }
+      return
+    }
 
     setLoading(true)
-    const result = await getContracts({ page: page + 1, limit: rowsPerPage, search, statusFilter, serviceTypeId, clientId, fromDate, toDate, scope: 'CUSTOMER', includeSummary: false, locale })
 
-    if (result.success) setData(result.data); else toast.error(result.error || dictionary.messages.loadFailed)
+    const result = await getContracts({
+      page: page + 1,
+      limit: rowsPerPage,
+      search,
+      statusFilter,
+      serviceTypeId,
+      clientId,
+      fromDate,
+      toDate,
+      scope: 'CUSTOMER',
+      includeSummary: false,
+      locale
+    })
+
+    if (result.success) setData(result.data)
+    else toast.error(result.error || dictionary.messages.loadFailed)
     setLoading(false)
-  }, [clientId, dictionary.messages.loadFailed, fromDate, locale, optionsLoading, page, rowsPerPage, search, serviceTypeId, statusFilter, toDate])
+  }, [
+    clientId,
+    dictionary.messages.loadFailed,
+    fromDate,
+    locale,
+    optionsLoading,
+    page,
+    rowsPerPage,
+    search,
+    serviceTypeId,
+    statusFilter,
+    toDate
+  ])
 
-  useEffect(() => { loadOptions() }, [loadOptions])
-  useEffect(() => { loadData() }, [loadData])
+  useEffect(() => {
+    loadOptions()
+  }, [loadOptions])
+  useEffect(() => {
+    loadData()
+  }, [loadData])
 
-  const refresh = async () => { await Promise.all([loadOptions(), loadData()]); setDetailRefresh(value => value + 1) }
+  const refresh = async () => {
+    await Promise.all([loadOptions(), loadData()])
+    setDetailRefresh(value => value + 1)
+  }
 
   const openCreate = () => {
     setEditing(null)
@@ -120,37 +199,222 @@ return }
     await refresh()
   }
 
-  const changeStatus = (contract, statusId) => data.statuses.find(item => item.id === statusId)?.value === 'TERMINATED' ? setTerminationTarget({ contract, statusId }) : performStatusChange(contract, statusId)
+  const changeStatus = (contract, statusId) =>
+    data.statuses.find(item => item.id === statusId)?.value === 'TERMINATED'
+      ? setTerminationTarget({ contract, statusId })
+      : performStatusChange(contract, statusId)
 
-  const remove = async () => { setDeleting(true); const result = await deleteContract(deleteTarget.id, { locale, scope: 'CUSTOMER' });
+  const remove = async () => {
+    setDeleting(true)
+    const result = await deleteContract(deleteTarget.id, { locale, scope: 'CUSTOMER' })
 
- setDeleting(false); if (!result.success) return toast.error(result.error || dictionary.messages.operationFailed); toast.success(result.message); setDeleteTarget(null); await loadData() }
+    setDeleting(false)
+    if (!result.success) return toast.error(result.error || dictionary.messages.operationFailed)
+    toast.success(result.message)
+    setDeleteTarget(null)
+    await loadData()
+  }
 
-  const statusFilters = useMemo(() => [['ALL', dictionary.filters.allStatuses], ['ACTIVE', dictionary.tabs.active], ['EXPIRING', dictionary.tabs.expiring], ['DRAFT', dictionary.tabs.draft], ['EXPIRED', dictionary.tabs.expired]], [dictionary])
-  const activeFilterCount = Number(Boolean(searchInput.trim())) + Number(statusFilter !== 'ALL') + Number(Boolean(clientId)) + Number(Boolean(fromDate || toDate))
+  const statusFilters = useMemo(
+    () => [
+      ['ALL', dictionary.filters.allStatuses],
+      ['ACTIVE', dictionary.tabs.active],
+      ['EXPIRING', dictionary.tabs.expiring],
+      ['DRAFT', dictionary.tabs.draft],
+      ['EXPIRED', dictionary.tabs.expired]
+    ],
+    [dictionary]
+  )
 
-  return <div className='flex flex-col gap-4'>
-    <Card className='border border-divider/70 shadow-sm'>
-      <CardContent className='flex flex-wrap items-center justify-between gap-4'>
-        <CustomTextField label={dictionary.filters.search} placeholder={hostingDictionary.searchPlaceholder} value={searchInput} onChange={event => setSearchInput(event.target.value)} className='is-full sm:is-[360px]' slotProps={{ input: { startAdornment: <i className='tabler-search' /> } }} />
-        <div className='flex flex-wrap gap-3'>
-          <TableFiltersPopover activeCount={activeFilterCount} locale={locale}>
-            <CustomTextField select label={dictionary.filters.status} value={statusFilter} onChange={event => { setStatusFilter(event.target.value); setPage(0) }}>{statusFilters.map(([value, label]) => <MenuItem key={value} value={value}>{label}</MenuItem>)}</CustomTextField>
-            <Autocomplete options={options.clients} value={options.clients.find(client => client.id === clientId) || null} onChange={(_, value) => { setClientId(value?.id || ''); setPage(0) }} getOptionLabel={item => item.company_name} isOptionEqualToValue={(a, b) => a.id === b.id} renderInput={params => <CustomTextField {...params} label={dictionary.filters.client} />} />
-            <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'><CustomDatePicker locale={locale} label={dictionary.filters.fromDate} value={fromDate} onChange={value => { setFromDate(value); setPage(0) }} /><CustomDatePicker locale={locale} label={dictionary.filters.toDate} value={toDate} onChange={value => { setToDate(value); setPage(0) }} /></div>
-            {activeFilterCount > 0 && <Button variant='tonal' color='secondary' onClick={() => { setSearchInput(''); setSearch(''); setStatusFilter('ALL'); setClientId(''); setFromDate(''); setToDate(''); setPage(0) }}>{dictionary.filters.clear}</Button>}
-          </TableFiltersPopover>
-          {canCreate && <Button variant='contained' startIcon={<i className='tabler-plus' />} onClick={openCreate}>{hostingDictionary.add}</Button>}
-        </div>
-      </CardContent>
-      {!serviceTypeId && !loading && !optionsLoading ? <CardContent className='text-error'>{hostingDictionary.serviceTypeMissing}</CardContent> : <HostingContractsTable data={data} loading={loading || optionsLoading} statusUpdating={statusUpdating} page={page} rowsPerPage={rowsPerPage} locale={locale} dictionary={dictionary} hostingDictionary={hostingDictionary} planLabels={planLabels} canCreate={canCreate} canUpdate={canUpdate} canChangeStatus={canChangeStatus} canDelete={canDelete} canPrint={canPrint} onPageChange={(_, value) => setPage(value)} onRowsPerPageChange={event => { setRowsPerPage(Number(event.target.value)); setPage(0) }} onView={row => setDetailId(row.id)} onPrint={row => setPrintId(row.id)} onEdit={row => { setRenewalSource(null); setEditing(row); setFormOpen(true) }} onRenew={openRenewal} onDelete={setDeleteTarget} onStatusChange={changeStatus} onAdd={openCreate} />}
-    </Card>
-    <HostingContractDrawer open={formOpen} contract={editing} renewalSource={renewalSource} formOptions={options} locale={locale} dictionary={dictionary} hostingDictionary={hostingDictionary} onClose={closeForm} onSaved={refresh} />
-    <ContractDetailModal open={Boolean(detailId)} contractId={detailId} locale={locale} baseCurrency={data.baseCurrency} dictionary={dictionary} canUpdate={canUpdate} refreshKey={detailRefresh} contractContext='CUSTOMER' onClose={() => setDetailId(null)} onEdit={row => { setRenewalSource(null); setEditing(row); setFormOpen(true) }} />
-    <HostingContractPrintModal open={Boolean(printId)} contractId={printId} setup={setup} locale={locale} dictionary={dictionary} hostingDictionary={hostingDictionary} planLabels={planLabels} onClose={() => setPrintId(null)} />
-    <ConfirmationDeleteModal open={Boolean(deleteTarget)} title={dictionary.delete.title} description={dictionary.delete.description} itemName={deleteTarget?.contract_number} confirmText={dictionary.actions.delete} cancelText={dictionary.actions.cancel} loading={deleting} onConfirm={remove} onClose={() => setDeleteTarget(null)} />
-    <ContractTerminationDialog open={Boolean(terminationTarget)} contract={terminationTarget?.contract} dictionary={dictionary} locale={locale} loading={Boolean(terminationTarget && statusUpdating === terminationTarget.contract.id)} onClose={() => setTerminationTarget(null)} onConfirm={(reason, effectiveDate) => performStatusChange(terminationTarget.contract, terminationTarget.statusId, reason, effectiveDate)} />
-  </div>
+  const activeFilterCount =
+    Number(Boolean(searchInput.trim())) +
+    Number(statusFilter !== 'ALL') +
+    Number(Boolean(clientId)) +
+    Number(Boolean(fromDate || toDate))
+
+  return (
+    <div className='flex flex-col gap-4'>
+      <Card className='overflow-hidden rounded-2xl border border-divider/80 shadow-sm'>
+        <CardContent className='flex flex-wrap items-center justify-between gap-4'>
+          <CustomTextField
+            label={dictionary.filters.search}
+            placeholder={hostingDictionary.searchPlaceholder}
+            value={searchInput}
+            onChange={event => setSearchInput(event.target.value)}
+            className='is-full sm:is-[360px]'
+            slotProps={{ input: { startAdornment: <i className='tabler-search' /> } }}
+          />
+          <div className='flex flex-wrap gap-3'>
+            <TableFiltersPopover activeCount={activeFilterCount} locale={locale}>
+              <CustomTextField
+                select
+                label={dictionary.filters.status}
+                value={statusFilter}
+                onChange={event => {
+                  setStatusFilter(event.target.value)
+                  setPage(0)
+                }}
+              >
+                {statusFilters.map(([value, label]) => (
+                  <MenuItem key={value} value={value}>
+                    {label}
+                  </MenuItem>
+                ))}
+              </CustomTextField>
+              <Autocomplete
+                options={options.clients}
+                value={options.clients.find(client => client.id === clientId) || null}
+                onChange={(_, value) => {
+                  setClientId(value?.id || '')
+                  setPage(0)
+                }}
+                getOptionLabel={item => item.company_name}
+                isOptionEqualToValue={(a, b) => a.id === b.id}
+                renderInput={params => <CustomTextField {...params} label={dictionary.filters.client} />}
+              />
+              <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
+                <CustomDatePicker
+                  locale={locale}
+                  label={dictionary.filters.fromDate}
+                  value={fromDate}
+                  onChange={value => {
+                    setFromDate(value)
+                    setPage(0)
+                  }}
+                />
+                <CustomDatePicker
+                  locale={locale}
+                  label={dictionary.filters.toDate}
+                  value={toDate}
+                  onChange={value => {
+                    setToDate(value)
+                    setPage(0)
+                  }}
+                />
+              </div>
+              {activeFilterCount > 0 && (
+                <Button
+                  variant='tonal'
+                  color='secondary'
+                  onClick={() => {
+                    setSearchInput('')
+                    setSearch('')
+                    setStatusFilter('ALL')
+                    setClientId('')
+                    setFromDate('')
+                    setToDate('')
+                    setPage(0)
+                  }}
+                >
+                  {dictionary.filters.clear}
+                </Button>
+              )}
+            </TableFiltersPopover>
+            {canCreate && (
+              <Button variant='contained' startIcon={<i className='tabler-plus' />} onClick={openCreate}>
+                {hostingDictionary.add}
+              </Button>
+            )}
+          </div>
+        </CardContent>
+        {!serviceTypeId && !loading && !optionsLoading ? (
+          <CardContent className='text-error'>{hostingDictionary.serviceTypeMissing}</CardContent>
+        ) : (
+          <HostingContractsTable
+            data={data}
+            loading={loading || optionsLoading}
+            statusUpdating={statusUpdating}
+            page={page}
+            rowsPerPage={rowsPerPage}
+            locale={locale}
+            dictionary={dictionary}
+            hostingDictionary={hostingDictionary}
+            planLabels={planLabels}
+            canCreate={canCreate}
+            canUpdate={canUpdate}
+            canChangeStatus={canChangeStatus}
+            canDelete={canDelete}
+            canPrint={canPrint}
+            onPageChange={(_, value) => setPage(value)}
+            onRowsPerPageChange={event => {
+              setRowsPerPage(Number(event.target.value))
+              setPage(0)
+            }}
+            onView={row => setDetailId(row.id)}
+            onPrint={row => setPrintId(row.id)}
+            onEdit={row => {
+              setRenewalSource(null)
+              setEditing(row)
+              setFormOpen(true)
+            }}
+            onRenew={openRenewal}
+            onDelete={setDeleteTarget}
+            onStatusChange={changeStatus}
+            onAdd={openCreate}
+          />
+        )}
+      </Card>
+      <HostingContractDrawer
+        open={formOpen}
+        contract={editing}
+        renewalSource={renewalSource}
+        formOptions={options}
+        locale={locale}
+        dictionary={dictionary}
+        hostingDictionary={hostingDictionary}
+        onClose={closeForm}
+        onSaved={refresh}
+      />
+      <ContractDetailModal
+        open={Boolean(detailId)}
+        contractId={detailId}
+        locale={locale}
+        baseCurrency={data.baseCurrency}
+        dictionary={dictionary}
+        canUpdate={canUpdate}
+        refreshKey={detailRefresh}
+        contractContext='CUSTOMER'
+        onClose={() => setDetailId(null)}
+        onEdit={row => {
+          setRenewalSource(null)
+          setEditing(row)
+          setFormOpen(true)
+        }}
+      />
+      <HostingContractPrintModal
+        open={Boolean(printId)}
+        contractId={printId}
+        setup={setup}
+        locale={locale}
+        dictionary={dictionary}
+        hostingDictionary={hostingDictionary}
+        planLabels={planLabels}
+        onClose={() => setPrintId(null)}
+      />
+      <ConfirmationDeleteModal
+        open={Boolean(deleteTarget)}
+        title={dictionary.delete.title}
+        description={dictionary.delete.description}
+        itemName={deleteTarget?.contract_number}
+        confirmText={dictionary.actions.delete}
+        cancelText={dictionary.actions.cancel}
+        loading={deleting}
+        onConfirm={remove}
+        onClose={() => setDeleteTarget(null)}
+      />
+      <ContractTerminationDialog
+        open={Boolean(terminationTarget)}
+        contract={terminationTarget?.contract}
+        dictionary={dictionary}
+        locale={locale}
+        loading={Boolean(terminationTarget && statusUpdating === terminationTarget.contract.id)}
+        onClose={() => setTerminationTarget(null)}
+        onConfirm={(reason, effectiveDate) =>
+          performStatusChange(terminationTarget.contract, terminationTarget.statusId, reason, effectiveDate)
+        }
+      />
+    </div>
+  )
 }
 
 export default HostingContractsView

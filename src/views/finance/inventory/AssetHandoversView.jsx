@@ -68,7 +68,7 @@ const AssetHandoversView = ({
   }, [loadData, refreshKey])
 
   return (
-    <Card className='border border-divider/70 shadow-sm'>
+    <Card className='overflow-hidden rounded-2xl border border-divider/80 shadow-sm'>
       {tabs}
       <CardContent className='flex flex-wrap items-center justify-between gap-4'>
         <CustomTextField

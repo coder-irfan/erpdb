@@ -47,7 +47,19 @@ const EMPTY_OPTIONS = {
   exchangeRate: '65.0000'
 }
 
-const InvoicesView = ({ locale, dictionary, setup, canCreate, canUpdate, canChangeStatus, canRecordPayment, canDelete, canPrint, canQuickAddClient, showStats = true }) => {
+const InvoicesView = ({
+  locale,
+  dictionary,
+  setup,
+  canCreate,
+  canUpdate,
+  canChangeStatus,
+  canRecordPayment,
+  canDelete,
+  canPrint,
+  canQuickAddClient,
+  showStats = true
+}) => {
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const [statusId, setStatusId] = useState('')
@@ -215,8 +227,15 @@ const InvoicesView = ({ locale, dictionary, setup, canCreate, canUpdate, canChan
 
   return (
     <div className='flex flex-col gap-4'>
-      {showStats && <InvoiceStatsCards summary={data.summary} locale={locale} currency={data.baseCurrency} dictionary={dictionary} />}
-      <Card className='border border-divider/70 shadow-sm'>
+      {showStats && (
+        <InvoiceStatsCards
+          summary={data.summary}
+          locale={locale}
+          currency={data.baseCurrency}
+          dictionary={dictionary}
+        />
+      )}
+      <Card className='overflow-hidden rounded-2xl border border-divider/80 shadow-sm'>
         <Tabs
           value={invoiceType}
           onChange={(_, value) => {
@@ -275,12 +294,7 @@ const InvoicesView = ({ locale, dictionary, setup, canCreate, canUpdate, canChan
                 }}
                 getOptionLabel={option => option.company_name}
                 isOptionEqualToValue={(option, value) => option.id === value.id}
-                renderInput={params => (
-                  <CustomTextField
-                    {...params}
-                    label={dictionary.filters.client}
-                  />
-                )}
+                renderInput={params => <CustomTextField {...params} label={dictionary.filters.client} />}
               />
               {invoiceType !== 'DIRECT' && (
                 <Autocomplete

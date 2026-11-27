@@ -133,31 +133,101 @@ const ContractStatsCards = ({
   ]
 
   const hostingCards = [
-    { label: hostingDictionary.activeContracts, value: summary.activeCount || 0, icon: 'tabler-server', tone: 'success' },
-    { label: hostingDictionary.revenue, value: formatCurrency(toFiniteNumber(summary.totalValue), locale, currency), icon: 'tabler-cash', tone: 'primary' },
-    { label: hostingDictionary.expiringSoon, value: summary.expiringCount || 0, icon: 'tabler-clock-exclamation', tone: 'warning' },
-    { label: hostingDictionary.activeSubscriptions, value: summary.activeCount || 0, icon: 'tabler-world-check', tone: 'info' }
+    {
+      label: hostingDictionary.activeContracts,
+      value: summary.activeCount || 0,
+      icon: 'tabler-server',
+      tone: 'success'
+    },
+    {
+      label: hostingDictionary.revenue,
+      value: formatCurrency(toFiniteNumber(summary.totalValue), locale, currency),
+      icon: 'tabler-cash',
+      tone: 'primary'
+    },
+    {
+      label: hostingDictionary.expiringSoon,
+      value: summary.expiringCount || 0,
+      icon: 'tabler-clock-exclamation',
+      tone: 'warning'
+    },
+    {
+      label: hostingDictionary.activeSubscriptions,
+      value: summary.activeCount || 0,
+      icon: 'tabler-world-check',
+      tone: 'info'
+    }
   ]
 
   const databaseCards = [
-    { label: databaseDictionary.activeContracts, value: summary.activeCount || 0, icon: 'tabler-database', tone: 'success' },
-    { label: databaseDictionary.totalPipeline, value: formatCurrency(toFiniteNumber(summary.totalValue), locale, currency), icon: 'tabler-cash', tone: 'primary' },
+    {
+      label: databaseDictionary.activeContracts,
+      value: summary.activeCount || 0,
+      icon: 'tabler-database',
+      tone: 'success'
+    },
+    {
+      label: databaseDictionary.totalPipeline,
+      value: formatCurrency(toFiniteNumber(summary.totalValue), locale, currency),
+      icon: 'tabler-cash',
+      tone: 'primary'
+    },
     { label: databaseDictionary.inDevelopment, value: summary.draftCount || 0, icon: 'tabler-code', tone: 'info' },
-    { label: databaseDictionary.activeSupport, value: summary.activeCount || 0, icon: 'tabler-shield-check', tone: 'success' }
+    {
+      label: databaseDictionary.activeSupport,
+      value: summary.activeCount || 0,
+      icon: 'tabler-shield-check',
+      tone: 'success'
+    }
   ]
 
   const graphicCards = [
-    { label: graphicDictionary.activeContracts, value: summary.activeCount || 0, icon: 'tabler-palette', tone: 'success' },
-    { label: graphicDictionary.totalPipeline, value: formatCurrency(toFiniteNumber(summary.totalValue), locale, currency), icon: 'tabler-cash', tone: 'primary' },
+    {
+      label: graphicDictionary.activeContracts,
+      value: summary.activeCount || 0,
+      icon: 'tabler-palette',
+      tone: 'success'
+    },
+    {
+      label: graphicDictionary.totalPipeline,
+      value: formatCurrency(toFiniteNumber(summary.totalValue), locale, currency),
+      icon: 'tabler-cash',
+      tone: 'primary'
+    },
     { label: graphicDictionary.inProduction, value: summary.draftCount || 0, icon: 'tabler-brush', tone: 'info' },
-    { label: graphicDictionary.retainerValue, value: formatCurrency(toFiniteNumber(summary.activeValue), locale, currency), icon: 'tabler-repeat', tone: 'warning' }
+    {
+      label: graphicDictionary.retainerValue,
+      value: formatCurrency(toFiniteNumber(summary.activeValue), locale, currency),
+      icon: 'tabler-repeat',
+      tone: 'warning'
+    }
   ]
 
   const expiringCards = [
-    { label: expiringDictionary.totalExpiring, value: summary.totalExpiring || 0, icon: 'tabler-calendar-time', tone: 'warning' },
-    { label: expiringDictionary.hostingExpiring, value: summary.hostingExpiring || 0, icon: 'tabler-server', tone: 'info' },
-    { label: expiringDictionary.overdueExpired, value: summary.overdueCount || 0, icon: 'tabler-alert-triangle', tone: 'error' },
-    { label: expiringDictionary.expiringValue, value: formatCurrency(toFiniteNumber(summary.expiringValue), locale, currency), icon: 'tabler-cash', tone: 'primary' }
+    {
+      label: expiringDictionary.totalExpiring,
+      value: summary.totalExpiring || 0,
+      icon: 'tabler-calendar-time',
+      tone: 'warning'
+    },
+    {
+      label: expiringDictionary.hostingExpiring,
+      value: summary.hostingExpiring || 0,
+      icon: 'tabler-server',
+      tone: 'info'
+    },
+    {
+      label: expiringDictionary.overdueExpired,
+      value: summary.overdueCount || 0,
+      icon: 'tabler-alert-triangle',
+      tone: 'error'
+    },
+    {
+      label: expiringDictionary.expiringValue,
+      value: formatCurrency(toFiniteNumber(summary.expiringValue), locale, currency),
+      icon: 'tabler-cash',
+      tone: 'primary'
+    }
   ]
 
   const cards =
@@ -180,23 +250,23 @@ const ContractStatsCards = ({
   return (
     <div
       data-tour='stats'
-      className='no-scrollbar flex w-full snap-x items-center gap-4 overflow-x-auto xl:grid xl:grid-cols-4 xl:overflow-visible pb-3 md:pb-0'
+      className='no-scrollbar flex w-full snap-x items-center gap-4 overflow-x-auto pb-3 xl:grid xl:grid-cols-4 xl:overflow-visible xl:pb-0'
     >
       {cards.map(card => (
         <Card
           key={card.label}
-          className='min-w-[265px] snap-start md:w-full md:min-w-0 border border-divider/70 shadow-sm'
+          className='min-w-[300px] snap-start rounded-2xl border border-divider/80 shadow-sm xl:min-w-0'
         >
-          <CardContent className='flex items-center justify-between gap-4'>
+          <CardContent className='flex min-h-[124px] items-center justify-between gap-4 p-5'>
             <div className='min-is-0'>
-              <Typography color='text.secondary' className='text-sm font-semibold truncate'>
+              <Typography color='text.secondary' className='text-sm font-semibold leading-5'>
                 {card.label}
               </Typography>
-              <Typography variant='h5' className='mt-1 truncate'>
+              <Typography className='mt-1 truncate text-[clamp(1.65rem,2vw,2rem)] font-bold leading-tight'>
                 {card.value}
               </Typography>
             </div>
-            <div className={`flex size-12 shrink-0 items-center justify-center rounded ${toneClasses[card.tone]}`}>
+            <div className={`flex size-12 shrink-0 items-center justify-center rounded-xl ${toneClasses[card.tone]}`}>
               <i className={`${card.icon} text-xl lg:text-2xl`} />
             </div>
           </CardContent>

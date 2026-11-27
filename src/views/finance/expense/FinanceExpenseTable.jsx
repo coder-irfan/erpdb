@@ -152,6 +152,7 @@ const FinanceExpenseTable = ({
   return (
     <>
       <ResponsiveDataTable
+        mobileSurfaceClassName='rounded-xl border-divider/80 shadow-none'
         mobileRows={displayExpenses}
         loading={loading}
         getMobileRowId={expense => expense.id}

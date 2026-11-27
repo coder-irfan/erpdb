@@ -172,25 +172,28 @@ const ContractPolicyTable = ({ initialResult, initialError, canCreate, canUpdate
     <EntityActionsMenu
       actions={[
         { label: dictionary.common.view, icon: 'tabler-eye', onClick: () => setViewingOption(option) },
-        canUpdate && !isSystemStatusCategory(option.category) && {
-          label: dictionary.common.edit,
-          icon: 'tabler-edit',
-          disabled: busyId === option.id,
-          onClick: () => openEditForm(option)
-        },
-        canUpdate && !isSystemStatusCategory(option.category) && {
-          label: option.is_active ? dictionary.common.deactivate : dictionary.common.activate,
-          icon: option.is_active ? 'tabler-toggle-right' : 'tabler-toggle-left',
-          disabled: busyId === option.id,
-          onClick: () => handleStatusToggle(option)
-        },
-        canDelete && !isSystemStatusCategory(option.category) && {
-          label: dictionary.common.delete,
-          icon: 'tabler-trash',
-          color: 'error',
-          disabled: busyId === option.id,
-          onClick: () => setDeletingOption(option)
-        }
+        canUpdate &&
+          !isSystemStatusCategory(option.category) && {
+            label: dictionary.common.edit,
+            icon: 'tabler-edit',
+            disabled: busyId === option.id,
+            onClick: () => openEditForm(option)
+          },
+        canUpdate &&
+          !isSystemStatusCategory(option.category) && {
+            label: option.is_active ? dictionary.common.deactivate : dictionary.common.activate,
+            icon: option.is_active ? 'tabler-toggle-right' : 'tabler-toggle-left',
+            disabled: busyId === option.id,
+            onClick: () => handleStatusToggle(option)
+          },
+        canDelete &&
+          !isSystemStatusCategory(option.category) && {
+            label: dictionary.common.delete,
+            icon: 'tabler-trash',
+            color: 'error',
+            disabled: busyId === option.id,
+            onClick: () => setDeletingOption(option)
+          }
       ]}
       moreActionsLabel={dictionary.common.actions}
     />
@@ -198,7 +201,7 @@ const ContractPolicyTable = ({ initialResult, initialError, canCreate, canUpdate
 
   return (
     <>
-      <Card>
+      <Card className='overflow-hidden rounded-2xl border border-divider/80 shadow-sm'>
         {initialError && (
           <CardContent className='pb-0'>
             <Alert severity='error'>{initialError}</Alert>
@@ -228,6 +231,7 @@ const ContractPolicyTable = ({ initialResult, initialError, canCreate, canUpdate
         </CardContent>
 
         <ResponsiveDataTable
+          mobileSurfaceClassName='rounded-xl border-divider/80 shadow-none'
           mobileRows={options}
           loading={loading}
           getMobileRowId={option => option.id}

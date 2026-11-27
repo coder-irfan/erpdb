@@ -61,7 +61,8 @@ const FinanceIncomeTable = ({
 
   const displayIncomes = data.incomes.map(income => ({
     ...income,
-    receipt_voucher_number: income.client?.company_name || income.client?.primary_contact_name || dictionary.common.notAvailable
+    receipt_voucher_number:
+      income.client?.company_name || income.client?.primary_contact_name || dictionary.common.notAvailable
   }))
 
   const renderActions = income => {
@@ -69,40 +70,49 @@ const FinanceIncomeTable = ({
     const immutable = posted || income.is_reversal || income.status === 'REVERSED'
 
     return (
-    <EntityActionsMenu
-      moreActionsLabel={dictionary.table.actions}
-      actions={[
-        { label: dictionary.actions.view, icon: 'tabler-eye', onClick: () => onView(income) },
-        canPrint && { label: dictionary.actions.printReceipt, icon: 'tabler-printer', onClick: () => onPrint(income) },
-        canUpdate && !immutable && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => onEdit(income) },
-        canMarkPaid &&
-          !immutable && {
-            label: dictionary.actions.markPaid,
-            icon: 'tabler-circle-check',
-            disabled: busyId === income.id,
-            skipConfirmation: true,
-            onClick: () => onMarkPaid(income)
+      <EntityActionsMenu
+        moreActionsLabel={dictionary.table.actions}
+        actions={[
+          { label: dictionary.actions.view, icon: 'tabler-eye', onClick: () => onView(income) },
+          canPrint && {
+            label: dictionary.actions.printReceipt,
+            icon: 'tabler-printer',
+            onClick: () => onPrint(income)
           },
-        canReverse && posted && !income.reversal && {
-          label: dictionary.actions.reverse,
-          icon: 'tabler-arrow-back-up',
-          color: 'error',
-          onClick: () => onReverse(income)
-        },
-        canDelete && !immutable && {
-          label: dictionary.actions.delete,
-          icon: 'tabler-trash',
-          color: 'error',
-          onClick: () => onDelete(income)
-        }
-      ]}
-    />
+          canUpdate &&
+            !immutable && { label: dictionary.actions.edit, icon: 'tabler-edit', onClick: () => onEdit(income) },
+          canMarkPaid &&
+            !immutable && {
+              label: dictionary.actions.markPaid,
+              icon: 'tabler-circle-check',
+              disabled: busyId === income.id,
+              skipConfirmation: true,
+              onClick: () => onMarkPaid(income)
+            },
+          canReverse &&
+            posted &&
+            !income.reversal && {
+              label: dictionary.actions.reverse,
+              icon: 'tabler-arrow-back-up',
+              color: 'error',
+              onClick: () => onReverse(income)
+            },
+          canDelete &&
+            !immutable && {
+              label: dictionary.actions.delete,
+              icon: 'tabler-trash',
+              color: 'error',
+              onClick: () => onDelete(income)
+            }
+        ]}
+      />
     )
   }
 
   return (
     <>
       <ResponsiveDataTable
+        mobileSurfaceClassName='rounded-xl border-divider/80 shadow-none'
         mobileRows={displayIncomes}
         loading={loading}
         getMobileRowId={income => income.id}
@@ -198,67 +208,74 @@ const FinanceIncomeTable = ({
                 />
               ) : (
                 displayIncomes.map(income => (
-                    <tr key={income.id}>
-                      <td className='cursor-pointer' onClick={() => onView(income)}>
-                        <div className='flex min-is-[220px] items-center gap-3'>
-                          <span className='flex size-9 shrink-0 items-center justify-center rounded bg-successLighter text-success'>
-                            <i className='tabler-file-invoice' />
-                          </span>
-                          <div className='min-is-0'>
-                            <Tooltip title={income.client?.company_name || ''} disableHoverListener={!income.client?.company_name}>
-                              <Typography className='max-is-[220px] truncate font-medium'>{income.name}</Typography>
-                            </Tooltip>
-                            <Typography variant='caption' color='text.secondary' className='block max-is-[220px] truncate'>
-                              {income.receipt_voucher_number || dictionary.common.notAvailable}
-                            </Typography>
-                          </div>
+                  <tr key={income.id}>
+                    <td className='cursor-pointer' onClick={() => onView(income)}>
+                      <div className='flex min-is-[220px] items-center gap-3'>
+                        <span className='flex size-9 shrink-0 items-center justify-center rounded bg-successLighter text-success'>
+                          <i className='tabler-file-invoice' />
+                        </span>
+                        <div className='min-is-0'>
+                          <Tooltip
+                            title={income.client?.company_name || ''}
+                            disableHoverListener={!income.client?.company_name}
+                          >
+                            <Typography className='max-is-[220px] truncate font-medium'>{income.name}</Typography>
+                          </Tooltip>
+                          <Typography
+                            variant='caption'
+                            color='text.secondary'
+                            className='block max-is-[220px] truncate'
+                          >
+                            {income.receipt_voucher_number || dictionary.common.notAvailable}
+                          </Typography>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <Chip
+                        size='small'
+                        variant='tonal'
+                        label={income.income_type.label}
+                        {...typeChipProps(income.income_type)}
+                      />
+                    </td>
+                    {canViewAmounts && (
+                      <td>
+                        <div className='min-is-[225px]'>
+                          <DualCurrencyAmount
+                            amount={income.total_amount}
+                            amountBase={income.amount_base}
+                            currency={income.currency}
+                            exchangeRate={income.exchange_rate}
+                            locale={locale}
+                          />
                         </div>
                       </td>
-                      <td>
-                        <Chip
-                          size='small'
-                          variant='tonal'
-                          label={income.income_type.label}
-                          {...typeChipProps(income.income_type)}
-                        />
+                    )}
+                    {canViewAmounts && (
+                      <td className='whitespace-nowrap text-end'>
+                        {formatCurrency(income.paid_amount, locale, income.currency)}
                       </td>
-                      {canViewAmounts && (
-                        <td>
-                          <div className='min-is-[225px]'>
-                            <DualCurrencyAmount
-                              amount={income.total_amount}
-                              amountBase={income.amount_base}
-                              currency={income.currency}
-                              exchangeRate={income.exchange_rate}
-                              locale={locale}
-                            />
-                          </div>
-                        </td>
-                      )}
-                      {canViewAmounts && (
-                        <td className='whitespace-nowrap text-end'>
-                          {formatCurrency(income.paid_amount, locale, income.currency)}
-                        </td>
-                      )}
-                      {canViewAmounts && (
-                        <td className='whitespace-nowrap text-end'>
-                          {formatCurrency(income.remind_amount, locale, income.currency)}
-                        </td>
-                      )}
-                      <td className='whitespace-nowrap'>{formatDisplayDate(income.payment_date, locale)}</td>
-                      <td>
-                        <Chip
-                          size='small'
-                          variant='tonal'
-                          color={STATUS_COLORS[income.status] || 'secondary'}
-                          label={dictionary.status[income.status] || income.status}
-                        />
+                    )}
+                    {canViewAmounts && (
+                      <td className='whitespace-nowrap text-end'>
+                        {formatCurrency(income.remind_amount, locale, income.currency)}
                       </td>
-                      <td className='text-end' onClick={event => event.stopPropagation()}>
-                        {renderActions(income)}
-                      </td>
-                    </tr>
-                  ))
+                    )}
+                    <td className='whitespace-nowrap'>{formatDisplayDate(income.payment_date, locale)}</td>
+                    <td>
+                      <Chip
+                        size='small'
+                        variant='tonal'
+                        color={STATUS_COLORS[income.status] || 'secondary'}
+                        label={dictionary.status[income.status] || income.status}
+                      />
+                    </td>
+                    <td className='text-end' onClick={event => event.stopPropagation()}>
+                      {renderActions(income)}
+                    </td>
+                  </tr>
+                ))
               )}
             </tbody>
           </table>

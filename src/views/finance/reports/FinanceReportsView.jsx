@@ -119,7 +119,16 @@ const mapToDistribution = (map, valueKind) => {
 
 const addToMap = (map, key, value) => map.set(key || 'Uncategorized', (map.get(key || 'Uncategorized') || 0) + value)
 
-const getFilteredSummary = ({ reportType, incomeSection, loanPortfolio, rows, outstandingRows, startDate, endDate, displayCurrency }) => {
+const getFilteredSummary = ({
+  reportType,
+  incomeSection,
+  loanPortfolio,
+  rows,
+  outstandingRows,
+  startDate,
+  endDate,
+  displayCurrency
+}) => {
   const paidRows = rows.filter(row => String(row.status).toUpperCase() === 'PAID')
 
   if (reportType === 'income') {
@@ -169,7 +178,10 @@ const getFilteredSummary = ({ reportType, incomeSection, loanPortfolio, rows, ou
 
     return {
       cash_outflow: sumRows(paidRows, 'amount_display'),
-      committed_expense: sumRows(rows.filter(row => String(row.status).toUpperCase() === 'APPROVED'), 'amount_display'),
+      committed_expense: sumRows(
+        rows.filter(row => String(row.status).toUpperCase() === 'APPROVED'),
+        'amount_display'
+      ),
       cash_outflow_secondary: secondaryTotal(paidRows),
       committed_expense_secondary: secondaryTotal(rows.filter(row => String(row.status).toUpperCase() === 'APPROVED')),
       top_expense_category: [...paidCategoryTotals.entries()].sort((left, right) => right[1] - left[1])[0]?.[0] || '',
@@ -276,7 +288,10 @@ const getFilteredCharts = ({ reportType, incomeSection, loanPortfolio, rows, sta
 
   if (reportType === 'inventory') {
     const byCategory = new Map()
-    const ordered = [...rows].sort((left, right) => toNumber(right.total_value) - toNumber(left.total_value)).slice(0, 10)
+
+    const ordered = [...rows]
+      .sort((left, right) => toNumber(right.total_value) - toNumber(left.total_value))
+      .slice(0, 10)
 
     for (const row of rows) addToMap(byCategory, row.category, toNumber(row.quantity))
 
@@ -307,16 +322,20 @@ const getFilteredCharts = ({ reportType, incomeSection, loanPortfolio, rows, sta
     distribution: {
       type: 'donut',
       labels: ['issued', 'repaid', 'remaining'],
-      series: [
-        sumRows(issuedRows, 'total'),
-        sumRows(rows, 'repaid'),
-        sumRows(rows, 'remaining')
-      ]
+      series: [sumRows(issuedRows, 'total'), sumRows(rows, 'repaid'), sumRows(rows, 'remaining')]
     }
   }
 }
 
-const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, allowedTabs = REPORT_TYPES, canExportCsv, canPrint }) => {
+const FinanceReportsView = ({
+  locale,
+  dictionary,
+  setup,
+  generatedAt,
+  allowedTabs = REPORT_TYPES,
+  canExportCsv,
+  canPrint
+}) => {
   const initialRange = getPresetRange('this_year')
   const initialCurrency = 'AFN'
   const { currency: displayCurrency, setCurrency } = useCurrency()
@@ -453,7 +472,11 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, allowedTab
                 value: currency(filteredSummary.billed_revenue),
                 icon: 'tabler-file-invoice'
               },
-              { label: dictionary.kpis.outstandingBalance, value: currency(filteredSummary.outstanding_balance), icon: 'tabler-clock-dollar' },
+              {
+                label: dictionary.kpis.outstandingBalance,
+                value: currency(filteredSummary.outstanding_balance),
+                icon: 'tabler-clock-dollar'
+              },
               { label: dictionary.kpis.billedInvoices, value: filteredSummary.billed_count, icon: 'tabler-receipt' },
               {
                 label: dictionary.kpis.averageTransaction,
@@ -467,7 +490,11 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, allowedTab
                 value: currency(filteredSummary.cash_collected),
                 icon: 'tabler-cash'
               },
-              { label: dictionary.kpis.totalTransactions, value: filteredSummary.collection_count, icon: 'tabler-receipt' },
+              {
+                label: dictionary.kpis.totalTransactions,
+                value: filteredSummary.collection_count,
+                icon: 'tabler-receipt'
+              },
               { label: dictionary.kpis.incomeSources, value: unique('source'), icon: 'tabler-category' },
               {
                 label: dictionary.kpis.averageTransaction,
@@ -495,15 +522,31 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, allowedTab
           value: currency(filteredSummary.payroll_disbursed),
           icon: 'tabler-cash-banknote'
         },
-        { label: dictionary.kpis.totalDeductions, value: currency(filteredSummary.total_deductions), icon: 'tabler-circle-minus' },
+        {
+          label: dictionary.kpis.totalDeductions,
+          value: currency(filteredSummary.total_deductions),
+          icon: 'tabler-circle-minus'
+        },
         { label: dictionary.kpis.activeStaffPaid, value: filteredSummary.active_staff_paid, icon: 'tabler-users' },
-        { label: dictionary.kpis.payrollRecords, value: filteredSummary.payroll_record_count, icon: 'tabler-file-invoice' }
+        {
+          label: dictionary.kpis.payrollRecords,
+          value: filteredSummary.payroll_record_count,
+          icon: 'tabler-file-invoice'
+        }
       ],
       inventory: [
-        { label: dictionary.kpis.stockValuation, value: currency(filteredSummary.stock_valuation), icon: 'tabler-building-warehouse' },
+        {
+          label: dictionary.kpis.stockValuation,
+          value: currency(filteredSummary.stock_valuation),
+          icon: 'tabler-building-warehouse'
+        },
         { label: dictionary.kpis.lowStockCount, value: filteredSummary.low_stock_count, icon: 'tabler-alert-triangle' },
         { label: dictionary.kpis.totalUnits, value: filteredSummary.total_units, icon: 'tabler-packages' },
-        { label: dictionary.kpis.allocatedStockCost, value: currency(filteredSummary.allocated_stock_cost), icon: 'tabler-package-export' }
+        {
+          label: dictionary.kpis.allocatedStockCost,
+          value: currency(filteredSummary.allocated_stock_cost),
+          icon: 'tabler-package-export'
+        }
       ],
       loans:
         loanPortfolio === 'external'
@@ -513,7 +556,11 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, allowedTab
                 value: currency(filteredSummary.principal_outstanding),
                 icon: 'tabler-building-bank'
               },
-              { label: dictionary.kpis.futureInterest, value: currency(filteredSummary.future_interest), icon: 'tabler-percentage' },
+              {
+                label: dictionary.kpis.futureInterest,
+                value: currency(filteredSummary.future_interest),
+                icon: 'tabler-percentage'
+              },
               {
                 label: dictionary.kpis.repaymentsInPeriod,
                 value: currency(filteredSummary.repayments_in_period),
@@ -542,7 +589,18 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, allowedTab
     }
 
     return configurations[reportType]
-  }, [dictionary.common.notAvailable, dictionary.kpis, dictionary.sections, displayCurrency, filteredSummary, incomeSection, loanPortfolio, locale, reportType, rows])
+  }, [
+    dictionary.common.notAvailable,
+    dictionary.kpis,
+    dictionary.sections,
+    displayCurrency,
+    filteredSummary,
+    incomeSection,
+    loanPortfolio,
+    locale,
+    reportType,
+    rows
+  ])
 
   const activeFilterCount =
     Number(Boolean(search.trim())) +
@@ -724,7 +782,6 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, allowedTab
 
   return (
     <div className='finance-report-print hrm-report-print flex flex-col gap-5'>
-
       <div className='report-print-header hidden border-b-2 border-black pb-5 text-black'>
         <div className='flex items-start justify-between gap-6'>
           <div>
@@ -751,7 +808,7 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, allowedTab
 
       <ReportStatsCards items={stats} loading={loading} className='print:hidden' />
 
-      <Card className='report-table-card border border-divider/70 shadow-sm'>
+      <Card className='report-table-card overflow-hidden rounded-2xl border border-divider/80 shadow-sm'>
         <Tabs
           value={reportType}
           variant='scrollable'
@@ -777,60 +834,60 @@ const FinanceReportsView = ({ locale, dictionary, setup, generatedAt, allowedTab
           ))}
         </Tabs>
         {(reportType === 'income' || reportType === 'loans') && (
-        <CardContent className='flex flex-wrap items-center justify-between gap-2'>
-          {reportType === 'income' && (
-            <Tabs
-              value={incomeSection}
-              variant='scrollable'
-              scrollButtons='auto'
-              className='-mx-5 -mt-5 mb-3 w-[calc(100%+40px)] border-be border-divider px-3'
-              onChange={(_, value) => {
-                setIncomeSection(value)
-                setCategory('')
-                setPage(0)
-              }}
-            >
-              <Tab
-                value='collections'
-                icon={<i className='tabler-cash' />}
-                iconPosition='start'
-                label={dictionary.sections.collected || dictionary.sections.cashCollected}
-              />
-              <Tab
-                value='billed'
-                icon={<i className='tabler-file-invoice' />}
-                iconPosition='start'
-                label={dictionary.sections.billed || dictionary.sections.billedRevenue}
-              />
-            </Tabs>
-          )}
-          {reportType === 'loans' && (
-            <Tabs
-              value={loanPortfolio}
-              variant='scrollable'
-              scrollButtons='auto'
-              className='-mx-5 -mt-5 mb-3 w-[calc(100%+40px)] border-be border-divider px-3'
-              onChange={(_, value) => {
-                setLoanPortfolio(value)
-                setCategory('')
-                setPage(0)
-              }}
-            >
-              <Tab
-                value='internal'
-                icon={<i className='tabler-user-dollar' />}
-                iconPosition='start'
-                label={dictionary.loanPortfolios.internal}
-              />
-              <Tab
-                value='external'
-                icon={<i className='tabler-building-bank' />}
-                iconPosition='start'
-                label={dictionary.loanPortfolios.external}
-              />
-            </Tabs>
-          )}
-        </CardContent>
+          <CardContent className='flex flex-wrap items-center justify-between gap-2'>
+            {reportType === 'income' && (
+              <Tabs
+                value={incomeSection}
+                variant='scrollable'
+                scrollButtons='auto'
+                className='-mx-5 -mt-5 mb-3 w-[calc(100%+40px)] border-be border-divider px-3'
+                onChange={(_, value) => {
+                  setIncomeSection(value)
+                  setCategory('')
+                  setPage(0)
+                }}
+              >
+                <Tab
+                  value='collections'
+                  icon={<i className='tabler-cash' />}
+                  iconPosition='start'
+                  label={dictionary.sections.collected || dictionary.sections.cashCollected}
+                />
+                <Tab
+                  value='billed'
+                  icon={<i className='tabler-file-invoice' />}
+                  iconPosition='start'
+                  label={dictionary.sections.billed || dictionary.sections.billedRevenue}
+                />
+              </Tabs>
+            )}
+            {reportType === 'loans' && (
+              <Tabs
+                value={loanPortfolio}
+                variant='scrollable'
+                scrollButtons='auto'
+                className='-mx-5 -mt-5 mb-3 w-[calc(100%+40px)] border-be border-divider px-3'
+                onChange={(_, value) => {
+                  setLoanPortfolio(value)
+                  setCategory('')
+                  setPage(0)
+                }}
+              >
+                <Tab
+                  value='internal'
+                  icon={<i className='tabler-user-dollar' />}
+                  iconPosition='start'
+                  label={dictionary.loanPortfolios.internal}
+                />
+                <Tab
+                  value='external'
+                  icon={<i className='tabler-building-bank' />}
+                  iconPosition='start'
+                  label={dictionary.loanPortfolios.external}
+                />
+              </Tabs>
+            )}
+          </CardContent>
         )}
         <CardContent className='no-print flex flex-wrap items-center justify-between gap-3 border-be border-divider'>
           <CustomTextField

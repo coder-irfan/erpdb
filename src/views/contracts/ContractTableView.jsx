@@ -119,6 +119,7 @@ const ContractTableView = ({
   return (
     <>
       <ResponsiveDataTable
+        mobileSurfaceClassName='rounded-xl border-divider/80 shadow-none'
         mobileRows={data.contracts}
         loading={loading}
         getMobileRowId={contract => contract.id}

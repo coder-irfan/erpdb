@@ -356,7 +356,7 @@ const TimesheetsView = ({
     <div className='attendance-print-report flex flex-col md:gap-4 gap-2'>
       <AttendanceStatsCards summary={data.summary} dictionary={dictionary} />
 
-      <Card className='border border-divider/70 shadow-sm'>
+      <Card className='overflow-hidden rounded-2xl border border-divider/80 shadow-sm'>
         <CardContent className='no-print flex flex-wrap items-center justify-between gap-4'>
           <CustomTextField
             className='is-full sm:max-is-[300px]'
@@ -522,6 +522,7 @@ const TimesheetsView = ({
           </Alert>
         )}
         <ResponsiveDataTable
+          mobileSurfaceClassName='rounded-xl border-divider/80 shadow-none'
           mobileRows={data.records}
           loading={loading}
           getMobileRowId={record => record.id}

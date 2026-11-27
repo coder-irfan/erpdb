@@ -20,7 +20,7 @@ import Tooltip from '@mui/material/Tooltip'
 import { useTheme } from '@mui/material/styles'
 
 // Third-party Imports
-import ReactCountryFlag from 'react-country-flag'
+import { AF, US } from 'country-flag-icons/react/3x2'
 
 // Hook Imports
 import { useSettings } from '@core/hooks/useSettings'
@@ -55,6 +55,11 @@ const languageData = [
   }
 ]
 
+const flagComponents = {
+  AF,
+  US
+}
+
 const LanguageDropdown = () => {
   // States
   const [open, setOpen] = useState(false)
@@ -71,6 +76,7 @@ const LanguageDropdown = () => {
   const theme = useTheme()
   const labels = getSharedDictionary(lang).languages
   const selectedLanguage = languageData.find(language => language.langCode === lang) || languageData[0]
+  const SelectedFlag = flagComponents[selectedLanguage.countryCode]
 
   const handleClose = () => {
     setOpen(false)
@@ -97,11 +103,9 @@ const LanguageDropdown = () => {
         className='topbar-icon-action topbar-language-action'
         aria-label={labels[selectedLanguage.langCode]}
       >
-        <ReactCountryFlag
-          svg
-          countryCode={selectedLanguage.countryCode}
+        <SelectedFlag
           aria-label={labels.flagLabel.replace('{country}', selectedLanguage.countryCode)}
-          className='text-xl leading-none'
+          className='h-4 w-6 rounded-[1px] object-cover'
         />
         </IconButton>
       </Tooltip>
@@ -118,22 +122,24 @@ const LanguageDropdown = () => {
             <Paper className={`topbar-dropdown ${settings.skin === 'bordered' ? 'border shadow-none' : 'shadow-lg'}`}>
               <ClickAwayListener onClickAway={handleClose}>
                 <MenuList className='p-2' onKeyDown={handleClose}>
-                  {languageData.map(locale => (
-                    <MenuItem
-                      key={locale.langCode}
-                      onClick={() => handleLanguageChange(locale.langCode)}
-                      selected={lang === locale.langCode}
-                      className='min-h-0 rounded-md gap-2 px-3 py-1.5'
-                    >
-                      <ReactCountryFlag
-                        svg
-                        countryCode={locale.countryCode}
-                        aria-label={labels.flagLabel.replace('{country}', locale.countryCode)}
-                        className='text-xl'
-                      />
-                      <span>{labels[locale.langCode]}</span>
-                    </MenuItem>
-                  ))}
+                  {languageData.map(locale => {
+                    const Flag = flagComponents[locale.countryCode]
+
+                    return (
+                      <MenuItem
+                        key={locale.langCode}
+                        onClick={() => handleLanguageChange(locale.langCode)}
+                        selected={lang === locale.langCode}
+                        className='min-h-0 rounded-md gap-2 px-3 py-1.5'
+                      >
+                        <Flag
+                          aria-label={labels.flagLabel.replace('{country}', locale.countryCode)}
+                          className='h-4 w-6 rounded-[1px] object-cover'
+                        />
+                        <span>{labels[locale.langCode]}</span>
+                      </MenuItem>
+                    )
+                  })}
                 </MenuList>
               </ClickAwayListener>
             </Paper>

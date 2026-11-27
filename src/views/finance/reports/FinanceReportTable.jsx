@@ -132,7 +132,11 @@ const TABLES = {
         </td>
         <td className='whitespace-nowrap'>{dateCell(row.date, locale)}</td>
         <td>
-          <StatusBadge value={row.status} dictionary={dictionary} description={row.is_refund ? row.refund_reason : ''} />
+          <StatusBadge
+            value={row.status}
+            dictionary={dictionary}
+            description={row.is_refund ? row.refund_reason : ''}
+          />
         </td>
       </>
     )
@@ -249,7 +253,8 @@ const FinanceReportTable = ({ tab, rows, loading, dictionary, locale, displayCur
 
   const renderMobilePrimary = row => {
     if (tab === 'income') return <PrimarySecondary primary={row.reference} secondary={row.name} />
-    if (tab === 'expenses') return <PrimarySecondary primary={row.title} secondary={row.is_refund ? row.refund_reason : row.payee} />
+    if (tab === 'expenses')
+      return <PrimarySecondary primary={row.title} secondary={row.is_refund ? row.refund_reason : row.payee} />
     if (tab === 'salary') return <PrimarySecondary primary={row.staff_name} secondary={row.designation} />
     if (tab === 'inventory') return <PrimarySecondary primary={row.sku} secondary={row.name} />
 
@@ -366,6 +371,7 @@ const FinanceReportTable = ({ tab, rows, loading, dictionary, locale, displayCur
 
   return (
     <ResponsiveDataTable
+      mobileSurfaceClassName='rounded-xl border-divider/80 shadow-none'
       mobileRows={safeRows}
       loading={loading}
       getMobileRowId={row => row.id}

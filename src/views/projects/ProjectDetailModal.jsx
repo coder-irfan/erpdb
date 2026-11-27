@@ -79,6 +79,7 @@ const formatHours = value => toFiniteNumber(value).toFixed(2)
 
 const ProjectTimesheetTable = ({ rows, tasks, dictionary, canAttach, locked, working, onAttach }) => (
   <ResponsiveDataTable
+    mobileSurfaceClassName='rounded-xl border-divider/80 shadow-none'
     mobileRows={rows}
     getMobileRowId={row => row.id}
     renderMobilePrimary={row => <Typography className='font-medium'>{row.staff.full_name}</Typography>}
@@ -169,6 +170,7 @@ const ProjectFinanceTable = ({ project, dictionary, locale }) => {
 
   return (
     <ResponsiveDataTable
+      mobileSurfaceClassName='rounded-xl border-divider/80 shadow-none'
       mobileRows={rows}
       getMobileRowId={row => `${row.rowType}-${row.id}`}
       renderMobilePrimary={typeChip}
@@ -489,7 +491,15 @@ const ProjectDetailModal = ({
                           {dictionary.fields.teams || 'Teams'}
                         </Typography>
                         <div className='flex flex-wrap gap-2'>
-                          {project.teams.map(item => <Chip key={item.id} size='small' variant='tonal' icon={<i className='tabler-users-group' />} label={`${item.team.name}${item.team.leader?.full_name ? ` · ${item.team.leader.full_name}` : ''}`} />)}
+                          {project.teams.map(item => (
+                            <Chip
+                              key={item.id}
+                              size='small'
+                              variant='tonal'
+                              icon={<i className='tabler-users-group' />}
+                              label={`${item.team.name}${item.team.leader?.full_name ? ` · ${item.team.leader.full_name}` : ''}`}
+                            />
+                          ))}
                         </div>
                       </div>
                     )}
@@ -541,35 +551,37 @@ const ProjectDetailModal = ({
                     )}
                   </CardContent>
                 </Card>
-                {project.budget != null && <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm lg:col-span-2'>
-                  <CardContent>
-                    <Typography variant='h6' className='mb-4'>
-                      {dictionary.detail.financial}
-                    </Typography>
-                    <div className='grid grid-cols-2 gap-4 md:grid-cols-4'>
-                      <Item
-                        label={dictionary.detail.transactionAmount}
-                        value={
-                          <DualCurrencyAmount
-                            showConversion
-                            amount={project.budget}
-                            amountBase={project.amount_base}
-                            currency={project.currency}
-                            locale={locale}
-                          />
-                        }
-                        accent='font-semibold text-primary'
-                      />
-                      <Item
-                        label={dictionary.detail.baseAmount}
-                        value={formatCurrency(project.amount_base, locale, baseCurrency)}
-                        accent='font-semibold text-success'
-                      />
-                      <Item label={dictionary.fields.currency} value={project.currency} />
-                      <Item label={dictionary.detail.rate} value={project.exchange_rate} />
-                    </div>
-                  </CardContent>
-                </Card>}
+                {project.budget != null && (
+                  <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm lg:col-span-2'>
+                    <CardContent>
+                      <Typography variant='h6' className='mb-4'>
+                        {dictionary.detail.financial}
+                      </Typography>
+                      <div className='grid grid-cols-2 gap-4 md:grid-cols-4'>
+                        <Item
+                          label={dictionary.detail.transactionAmount}
+                          value={
+                            <DualCurrencyAmount
+                              showConversion
+                              amount={project.budget}
+                              amountBase={project.amount_base}
+                              currency={project.currency}
+                              locale={locale}
+                            />
+                          }
+                          accent='font-semibold text-primary'
+                        />
+                        <Item
+                          label={dictionary.detail.baseAmount}
+                          value={formatCurrency(project.amount_base, locale, baseCurrency)}
+                          accent='font-semibold text-success'
+                        />
+                        <Item label={dictionary.fields.currency} value={project.currency} />
+                        <Item label={dictionary.detail.rate} value={project.exchange_rate} />
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
               </div>
             )}
             {tab === 'members' && detailPermissions.members && (
@@ -771,16 +783,18 @@ const ProjectDetailModal = ({
             {tab === 'finances' && detailPermissions.finances && (
               <div className='flex flex-col gap-4'>
                 <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4'>
-                  {financeCards.filter(([, value]) => value != null).map(([label, value, colorClass]) => (
-                    <Card key={label} className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
-                      <CardContent>
-                        <Typography color='text.secondary'>{label}</Typography>
-                        <Typography variant='h5' className={`mt-1 ${colorClass}`}>
-                          {formatCurrency(value, locale, baseCurrency)}
-                        </Typography>
-                      </CardContent>
-                    </Card>
-                  ))}
+                  {financeCards
+                    .filter(([, value]) => value != null)
+                    .map(([label, value, colorClass]) => (
+                      <Card key={label} className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
+                        <CardContent>
+                          <Typography color='text.secondary'>{label}</Typography>
+                          <Typography variant='h5' className={`mt-1 ${colorClass}`}>
+                            {formatCurrency(value, locale, baseCurrency)}
+                          </Typography>
+                        </CardContent>
+                      </Card>
+                    ))}
                 </div>
                 {project.expenses.length + project.incomes.length === 0 ? (
                   <EmptyPanel icon='tabler-cash-off' text={dictionary.detail.noFinances} />
