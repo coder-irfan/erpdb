@@ -4137,6 +4137,7 @@
       "allStatuses": "ټول حالتونه",
       "serviceType": "د خدمت ډول",
       "allServices": "ټول خدمتونه",
+      "allContractTypes": "د تړون ټول ډولونه",
       "client": "پېرودونکی",
       "allClients": "ټول پېرودونکي",
       "fromDate": "د پای نېټه له",

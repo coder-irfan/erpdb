@@ -3,6 +3,7 @@ import sanitizeHtml from 'sanitize-html'
 import { safeParse } from 'valibot'
 
 import { authorizeAction } from '@/libs/actionAuthorization'
+import { hasAgencyServices } from '@/libs/appMode'
 import {
   canHardDeleteClient,
   CRM_CLIENT_DELETE_PERMISSIONS,
@@ -27,6 +28,11 @@ const getContext = async (request, permissions) => {
 }
 
 const optionSelect = { id: true, label: true, value: true, color_code: true }
+const genericContractWhere = hasAgencyServices() ? undefined : { service_type_id: null }
+
+const genericContractRelationWhere = hasAgencyServices()
+  ? undefined
+  : { OR: [{ contract_id: null }, { contract: { is: { service_type_id: null } } }] }
 
 export async function GET(request, context) {
   const { authorization, dictionary } = await getContext(request, CRM_CLIENT_READ_PERMISSIONS)
@@ -66,6 +72,7 @@ export async function GET(request, context) {
           }
         },
         projects: {
+          where: genericContractRelationWhere,
           select: {
             id: true,
             project_code: true,
@@ -81,6 +88,7 @@ export async function GET(request, context) {
           orderBy: { created_at: 'desc' }
         },
         contracts: {
+          where: genericContractWhere,
           select: {
             id: true,
             contract_number: true,
@@ -96,6 +104,7 @@ export async function GET(request, context) {
           orderBy: { created_at: 'desc' }
         },
         invoices: {
+          where: genericContractRelationWhere,
           select: {
             id: true,
             invoice_number: true,

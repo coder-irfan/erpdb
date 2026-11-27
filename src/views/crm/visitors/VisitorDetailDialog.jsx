@@ -6,6 +6,7 @@ import Typography from '@mui/material/Typography'
 import DetailDialog from '@/components/dialogs/DetailDialog'
 import PhoneNumber from '@/components/common/PhoneNumber'
 import QuickContact from '@/components/common/QuickContact'
+import { hasAgencyServices } from '@/libs/appMode'
 import UserAvatar from '@/components/common/UserAvatar'
 import { formatMetadata } from '@/utils/formatMetadata'
 import { formatStatusLabel } from '@/utils/formatStatusLabel'
@@ -21,7 +22,11 @@ const dateTime = (value, locale) =>
 
 const Item = ({ label, value }) => (
   <div className='min-is-0 rounded-xl border border-divider/70 bg-backgroundPaper px-3 py-2.5 sm:px-3.5 sm:py-3'>
-    <Typography variant='caption' color='text.secondary' className='block text-[11px] font-semibold uppercase tracking-wide'>
+    <Typography
+      variant='caption'
+      color='text.secondary'
+      className='block text-[11px] font-semibold uppercase tracking-wide'
+    >
       {label}
     </Typography>
     <Typography className='mt-1 break-words text-sm font-medium sm:text-base'>{value || '—'}</Typography>
@@ -59,9 +64,12 @@ const VisitorDetailDialog = ({ visitor, open, locale, dictionary, purposeLabel, 
         </div>
         <section className='grid grid-cols-1 gap-2.5 rounded-2xl border border-divider/70 bg-backgroundPaper p-3.5 shadow-sm sm:grid-cols-2 sm:gap-3 sm:p-5 lg:grid-cols-3'>
           <Item label={dictionary.fields.phone} value={<PhoneNumber value={visitor.phone} />} />
-          <Item label={dictionary.fields.email} value={<QuickContact email={visitor.email}>{visitor.email}</QuickContact>} />
+          <Item
+            label={dictionary.fields.email}
+            value={<QuickContact email={visitor.email}>{visitor.email}</QuickContact>}
+          />
           <Item label={dictionary.fields.purpose} value={purposeLabel(visitor)} />
-          <Item label={dictionary.fields.service} value={visitor.service_type?.label} />
+          {hasAgencyServices() && <Item label={dictionary.fields.service} value={visitor.service_type?.label} />}
           <Item label={dictionary.fields.host} value={visitor.host_staff?.full_name} />
           <Item label={dictionary.fields.checkedIn} value={dateTime(visitor.visited_at, locale)} />
           <Item label={dictionary.fields.checkedOut} value={dateTime(visitor.check_out_time, locale)} />

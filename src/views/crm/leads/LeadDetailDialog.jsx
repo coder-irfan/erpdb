@@ -7,6 +7,7 @@ import DetailDialog from '@/components/dialogs/DetailDialog'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import PhoneNumber from '@/components/common/PhoneNumber'
 import QuickContact from '@/components/common/QuickContact'
+import { hasAgencyServices } from '@/libs/appMode'
 import UserAvatar from '@/components/common/UserAvatar'
 import { formatMetadata } from '@/utils/formatMetadata'
 
@@ -112,8 +113,14 @@ const LeadDetailDialog = ({ lead, open, locale, currencyCode, dictionary, canRea
               label={dictionary.activities.converted}
             />
           )}
-          {lead.service_type && (
-            <Chip size='small' variant='tonal' color='info' icon={<i className='tabler-briefcase' />} label={lead.service_type.label} />
+          {hasAgencyServices() && lead.service_type && (
+            <Chip
+              size='small'
+              variant='tonal'
+              color='info'
+              icon={<i className='tabler-briefcase' />}
+              label={lead.service_type.label}
+            />
           )}
         </div>
         <section className='grid grid-cols-1 gap-2.5 rounded-2xl border border-divider/70 bg-backgroundPaper p-3.5 shadow-sm sm:grid-cols-2 sm:gap-3 sm:p-5 lg:grid-cols-3'>

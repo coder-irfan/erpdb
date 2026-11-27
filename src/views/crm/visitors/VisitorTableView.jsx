@@ -11,12 +11,14 @@ import EntityActionsMenu from '@/components/table/EntityActionsMenu'
 import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 import TableSkeletonRows from '@/components/table/TableSkeletonRows'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
+import { hasAgencyServices } from '@/libs/appMode'
 import { formatStatusLabel } from '@/utils/formatStatusLabel'
 import { isVisitorCheckoutOverdue } from '@/utils/visitorCheckout'
 
 import tableStyles from '@core/styles/table.module.css'
 
 const localeMap = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
+const agencyServicesEnabled = hasAgencyServices()
 
 const formatTime = (value, locale) =>
   value
@@ -145,11 +147,15 @@ const VisitorTableView = ({
               </QuickContact>
             )
           },
-          {
-            id: 'service',
-            label: dictionary.table.service || dictionary.fields.service,
-            render: visitor => visitor.service_type?.label || '—'
-          },
+          ...(agencyServicesEnabled
+            ? [
+                {
+                  id: 'service',
+                  label: dictionary.table.service || dictionary.fields.service,
+                  render: visitor => visitor.service_type?.label || '—'
+                }
+              ]
+            : []),
           { id: 'purpose', label: dictionary.table.purpose, render: getPurposeLabel },
           {
             id: 'check-in',
@@ -185,7 +191,7 @@ const VisitorTableView = ({
               <tr>
                 <th>{dictionary.table.visitor}</th>
                 <th>{dictionary.table.contact}</th>
-                <th>{dictionary.table.service || dictionary.fields.service}</th>
+                {agencyServicesEnabled && <th>{dictionary.table.service || dictionary.fields.service}</th>}
                 <th>{dictionary.table.purpose}</th>
                 <th>{dictionary.table.times}</th>
                 <th>{dictionary.table.status}</th>
@@ -194,10 +200,10 @@ const VisitorTableView = ({
             </thead>
             <tbody>
               {loading ? (
-                <TableSkeletonRows columns={7} />
+                <TableSkeletonRows columns={agencyServicesEnabled ? 7 : 6} />
               ) : data.visitors.length === 0 ? (
                 <TableEmptyStateRow
-                  colSpan={7}
+                  colSpan={agencyServicesEnabled ? 7 : 6}
                   icon='tabler-users-minus'
                   title={dictionary.empty.title}
                   description={dictionary.empty.description}
@@ -229,14 +235,11 @@ const VisitorTableView = ({
                         </QuickContact>
                       </div>
                     </td>
-                    <td>
-                      <Chip
-                        size='small'
-                        variant='tonal'
-                        color='primary'
-                        label={visitor.service_type?.label || '—'}
-                      />
-                    </td>
+                    {agencyServicesEnabled && (
+                      <td>
+                        <Chip size='small' variant='tonal' color='primary' label={visitor.service_type?.label || '—'} />
+                      </td>
+                    )}
                     <td>
                       <div className='flex items-center gap-1.5'>
                         <Typography variant='body2' color='text.primary'>

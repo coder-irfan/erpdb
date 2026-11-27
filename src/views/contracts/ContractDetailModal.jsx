@@ -25,6 +25,7 @@ import { formatCurrency } from '@/utils/formatCurrency'
 import { parseDatabaseContractMetadata } from '@/utils/databaseContractMetadata'
 import { parseGraphicDesignContractMetadata } from '@/utils/graphicDesignContractMetadata'
 import { parseWebsiteContractMetadata } from '@/utils/websiteContractMetadata'
+import { hasAgencyServices } from '@/libs/appMode'
 import { parseHostingContractMetadata } from '@/utils/hostingContractMetadata'
 
 const STATUS_COLORS = {
@@ -442,7 +443,10 @@ const ContractDetailModal = ({
                       {isOther && (
                         <DetailItem label={dictionary.fields.vendorAddress} value={contract.vendor?.address} />
                       )}
-                      <DetailItem label={dictionary.fields.serviceType} value={contract.contract_type.label} />
+                      <DetailItem
+                        label={hasAgencyServices() ? dictionary.fields.serviceType : dictionary.fields.contractType}
+                        value={contract.contract_type.label}
+                      />
                       <DetailItem
                         label={dictionary.fields.template || 'Contract Template'}
                         value={contract.template?.label}

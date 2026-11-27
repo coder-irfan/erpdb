@@ -13,6 +13,7 @@ import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 import TableSkeletonRows from '@/components/table/TableSkeletonRows'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
 import { canReopenLead, canTransitionLead } from '@/data/crmLeadPipeline'
+import { hasAgencyServices } from '@/libs/appMode'
 import { formatCurrency } from '@/utils/formatCurrency'
 
 import tableStyles from '@core/styles/table.module.css'
@@ -27,6 +28,7 @@ const COLOR_MAP = {
 }
 
 const localeMap = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
+const agencyServicesEnabled = hasAgencyServices()
 
 const LeadTableView = ({
   data,
@@ -161,11 +163,15 @@ const LeadTableView = ({
               </>
             )
           },
-          {
-            id: 'service',
-            label: dictionary.table.service || dictionary.fields.service,
-            render: lead => lead.service_type?.label || '—'
-          },
+          ...(agencyServicesEnabled
+            ? [
+                {
+                  id: 'service',
+                  label: dictionary.table.service || dictionary.fields.service,
+                  render: lead => lead.service_type?.label || '—'
+                }
+              ]
+            : []),
           {
             id: 'value',
             label: dictionary.table.value,
@@ -200,7 +206,7 @@ const LeadTableView = ({
               <tr>
                 <th>{dictionary.table.lead}</th>
                 <th>{dictionary.table.contact}</th>
-                <th>{dictionary.table.service || dictionary.fields.service}</th>
+                {agencyServicesEnabled && <th>{dictionary.table.service || dictionary.fields.service}</th>}
                 <th className='text-end'>{dictionary.table.value}</th>
                 <th>{dictionary.table.status}</th>
                 <th>{dictionary.table.followUp}</th>
@@ -209,10 +215,10 @@ const LeadTableView = ({
             </thead>
             <tbody>
               {loading ? (
-                <TableSkeletonRows columns={7} />
+                <TableSkeletonRows columns={agencyServicesEnabled ? 7 : 6} />
               ) : data.leads.length === 0 ? (
                 <TableEmptyStateRow
-                  colSpan={7}
+                  colSpan={agencyServicesEnabled ? 7 : 6}
                   icon='tabler-filter-off'
                   title={dictionary.empty.title}
                   description={dictionary.empty.description}
@@ -252,14 +258,11 @@ const LeadTableView = ({
                           </Typography>
                         </Tooltip>
                       </td>
-                      <td>
-                        <Chip
-                          size='small'
-                          variant='tonal'
-                          color='primary'
-                          label={lead.service_type?.label || '—'}
-                        />
-                      </td>
+                      {agencyServicesEnabled && (
+                        <td>
+                          <Chip size='small' variant='tonal' color='primary' label={lead.service_type?.label || '—'} />
+                        </td>
+                      )}
                       <td className='text-end'>
                         <DualCurrencyAmount
                           amount={lead.estimated_value}

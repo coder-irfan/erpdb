@@ -1,6 +1,7 @@
 import sanitizeHtml from 'sanitize-html'
 
 import { authorizeAction } from '@/libs/actionAuthorization'
+import { hasAgencyServices } from '@/libs/appMode'
 import { getCompanySetupRecord } from '@/libs/companySetup'
 import { CRM_VISITOR_CONVERT_PERMISSIONS } from '@/libs/crmVisitors'
 import { prisma } from '@/libs/prisma'
@@ -41,7 +42,8 @@ export async function POST(request, context) {
     if (visitor.converted_lead) return errorResponse(dictionary.messages.alreadyConverted, 409, 'ALREADY_CONVERTED')
     if (visitor.status !== 'COMPLETED' || !visitor.check_out_time)
       return errorResponse(dictionary.messages.checkoutRequiredForConversion, 409, 'VISITOR_CHECKOUT_REQUIRED')
-    if (!visitor.service_type_id) return errorResponse(dictionary.validation.required, 409, 'SERVICE_REQUIRED')
+    if (hasAgencyServices() && !visitor.service_type_id)
+      return errorResponse(dictionary.validation.required, 409, 'SERVICE_REQUIRED')
     const submittedEmail = typeof payload?.email === 'string' ? payload.email : ''
     const email = cleanText(submittedEmail || visitor.email).toLowerCase()
 
@@ -74,7 +76,7 @@ export async function POST(request, context) {
           company_name: visitor.company_name,
           email,
           phone: visitor.phone,
-          service_type_id: visitor.service_type_id,
+          service_type_id: hasAgencyServices() ? visitor.service_type_id : null,
           source_id: source.id,
           status_id: status.id,
           assigned_to_id: visitor.host_staff_id || null,

@@ -3,6 +3,7 @@ import sanitizeHtml from 'sanitize-html'
 import { safeParse } from 'valibot'
 
 import { authorizeAction } from '@/libs/actionAuthorization'
+import { hasAgencyServices } from '@/libs/appMode'
 import { SYSTEM_STATUS_VALUES } from '@/data/systemStatuses'
 import {
   CRM_DELETE_PERMISSIONS,
@@ -20,6 +21,7 @@ const localeFrom = value => (['en', 'fa', 'ps'].includes(value) ? value : 'en')
 const LEAD_STATUS_VALUES = SYSTEM_STATUS_VALUES.LEAD_STATUS
 const errorResponse = (error, status, code) => Response.json({ success: false, error, code }, { status })
 const cleanText = value => sanitizeHtml(value || '', { allowedTags: [], allowedAttributes: {} }).trim()
+const agencyServicesEnabled = hasAgencyServices()
 
 const getContext = async (request, permissions) => {
   const locale = localeFrom(request.nextUrl.searchParams.get('locale'))
@@ -42,7 +44,7 @@ export async function PUT(request, context) {
   try {
     const payload = await request.json()
 
-    const parsed = safeParse(createLeadSchema(dictionary.validation), {
+    const parsed = safeParse(createLeadSchema(dictionary.validation, { requireService: agencyServicesEnabled }), {
       ...payload,
       estimated_value: Number(payload.estimated_value || 0),
       exchange_rate: Number(payload.exchange_rate)
@@ -99,21 +101,32 @@ export async function PUT(request, context) {
             select: { id: true }
           })
         : null,
-      prisma.option.findFirst({
-        where: {
-          id: values.service_type_id,
-          category: 'CONTRACT_SERVICE_TYPE',
-          ...(existing?.service_type_id === values.service_type_id ? {} : { is_active: true })
-        },
-        select: { id: true }
-      })
+      agencyServicesEnabled
+        ? prisma.option.findFirst({
+            where: {
+              id: values.service_type_id,
+              category: 'CONTRACT_SERVICE_TYPE',
+              ...(existing?.service_type_id === values.service_type_id ? {} : { is_active: true })
+            },
+            select: { id: true }
+          })
+        : null
     ])
 
     if (!existing) return errorResponse(dictionary.messages.notFound, 404, 'LEAD_NOT_FOUND')
-    if (existing.converted_client || existing.client_id) return errorResponse(dictionary.messages.leadLocked, 409, 'LEAD_LOCKED')
+    if (!agencyServicesEnabled && existing.service_type_id)
+      return errorResponse(dictionary.messages.notFound, 404, 'LEAD_NOT_FOUND')
+    if (existing.converted_client || existing.client_id)
+      return errorResponse(dictionary.messages.leadLocked, 409, 'LEAD_LOCKED')
     if (values.status_id !== existing.status_id)
       return errorResponse(dictionary.messages.invalidTransition, 409, 'INVALID_LEAD_TRANSITION')
-    if (!source || !status || !serviceType || (values.assigned_to_id && !assignedStaff) || (values.country_id && !country))
+    if (
+      !source ||
+      !status ||
+      (agencyServicesEnabled && !serviceType) ||
+      (values.assigned_to_id && !assignedStaff) ||
+      (values.country_id && !country)
+    )
       return errorResponse(dictionary.messages.invalidRelations, 400, 'INVALID_RELATIONS')
 
     const lead = await prisma.$transaction(async transaction => {
@@ -128,7 +141,7 @@ export async function PUT(request, context) {
           country_id: values.country_id || null,
           source_id: values.source_id,
           status_id: values.status_id,
-          service_type_id: serviceType.id,
+          service_type_id: agencyServicesEnabled ? serviceType.id : null,
           assigned_to_id: values.assigned_to_id || null,
           estimated_value: new Prisma.Decimal(values.estimated_value),
           currency: values.currency,
@@ -219,7 +232,13 @@ export async function DELETE(request, context) {
     })
 
     if (!lead) return errorResponse(dictionary.messages.notFound, 404, 'LEAD_NOT_FOUND')
-    if (lead.converted_client || lead.client_id || lead.contracts.length || lead.activities.length || lead.status.value !== 'NEW')
+    if (
+      lead.converted_client ||
+      lead.client_id ||
+      lead.contracts.length ||
+      lead.activities.length ||
+      lead.status.value !== 'NEW'
+    )
       return errorResponse(dictionary.messages.deleteBlocked, 409, 'LEAD_IN_USE')
 
     await prisma.$transaction([

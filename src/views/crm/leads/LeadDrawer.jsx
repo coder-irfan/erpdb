@@ -17,9 +17,19 @@ import FormSectionCards from '@/components/forms/FormSectionCards'
 import NativeDateTimeInput from '@/components/inputs/NativeDateTimeInput'
 import useActiveCountries from '@/hooks/useActiveCountries'
 import SearchableSelect from '@/components/ui/SearchableSelect'
+import { hasAgencyServices } from '@/libs/appMode'
 import { createLeadSchema } from '@/schemas/crm/leads'
 
-const REQUIRED_FIELDS = new Set(['title', 'contact_name', 'email', 'currency', 'source_id', 'service_type_id'])
+const agencyServicesEnabled = hasAgencyServices()
+
+const REQUIRED_FIELDS = new Set([
+  'title',
+  'contact_name',
+  'email',
+  'currency',
+  'source_id',
+  ...(agencyServicesEnabled ? ['service_type_id'] : [])
+])
 
 const EMPTY_FORM = {
   title: '',
@@ -76,7 +86,7 @@ const LeadDrawer = ({ open, lead, options, baseCurrency, exchangeRate, locale, d
     reset,
     formState: { errors, isSubmitting }
   } = useForm({
-    resolver: valibotResolver(createLeadSchema(dictionary.validation)),
+    resolver: valibotResolver(createLeadSchema(dictionary.validation, { requireService: agencyServicesEnabled })),
     defaultValues: getDefaults(lead, options, baseCurrency, exchangeRate)
   })
 
@@ -149,7 +159,10 @@ const LeadDrawer = ({ open, lead, options, baseCurrency, exchangeRate, locale, d
           </div>
           <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
             {field('email', dictionary.fields.email, { type: 'email' })}
-            {field('phone', dictionary.fields.phone, { type: 'tel', slotProps: { htmlInput: { dir: 'ltr', inputMode: 'tel' } } })}
+            {field('phone', dictionary.fields.phone, {
+              type: 'tel',
+              slotProps: { htmlInput: { dir: 'ltr', inputMode: 'tel' } }
+            })}
             <Controller
               name='country_id'
               control={control}
@@ -242,24 +255,28 @@ const LeadDrawer = ({ open, lead, options, baseCurrency, exchangeRate, locale, d
               )}
             />
           </div>
-          <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
-            <Controller
-              name='service_type_id'
-              control={control}
-              render={({ field: controllerField }) => (
-                <SearchableSelect
-                  required
-                  disabled={Boolean(lead?.client_id)}
-                  error={Boolean(errors.service_type_id)}
-                  getOptionLabel={item => item.label}
-                  helperText={errors.service_type_id?.message}
-                  label={dictionary.fields.service}
-                  options={options.serviceTypes || []}
-                  value={controllerField.value || ''}
-                  onChange={controllerField.onChange}
-                />
-              )}
-            />
+          <div
+            className={`grid grid-cols-12 gap-4 [&>*]:col-span-12 ${agencyServicesEnabled ? 'md:[&>*]:col-span-4' : 'md:[&>*]:col-span-6'}`}
+          >
+            {agencyServicesEnabled && (
+              <Controller
+                name='service_type_id'
+                control={control}
+                render={({ field: controllerField }) => (
+                  <SearchableSelect
+                    required
+                    disabled={Boolean(lead?.client_id)}
+                    error={Boolean(errors.service_type_id)}
+                    getOptionLabel={item => item.label}
+                    helperText={errors.service_type_id?.message}
+                    label={dictionary.fields.service}
+                    options={options.serviceTypes || []}
+                    value={controllerField.value || ''}
+                    onChange={controllerField.onChange}
+                  />
+                )}
+              />
+            )}
             <Controller
               name='assigned_to_id'
               control={control}

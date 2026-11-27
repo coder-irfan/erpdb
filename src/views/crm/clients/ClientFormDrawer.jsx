@@ -15,8 +15,10 @@ import FormModal from '@/components/dialogs/FormModal'
 import FormSectionCards from '@/components/forms/FormSectionCards'
 import useActiveCountries from '@/hooks/useActiveCountries'
 import SearchableSelect from '@/components/ui/SearchableSelect'
+import { hasAgencyServices } from '@/libs/appMode'
 import { createClientSchema } from '@/schemas/crm/clients'
 
+const agencyServicesEnabled = hasAgencyServices()
 const REQUIRED_FIELDS = new Set(['company_name', 'primary_contact_name', 'email', 'phone'])
 
 const EMPTY = {
@@ -34,7 +36,17 @@ const EMPTY = {
 
 const SectionTitle = ({ children }) => children
 
-const ClientFormDrawer = ({ open, client, staff, countries = [], serviceTypes = [], locale, dictionary, onClose, onSaved }) => {
+const ClientFormDrawer = ({
+  open,
+  client,
+  staff,
+  countries = [],
+  serviceTypes = [],
+  locale,
+  dictionary,
+  onClose,
+  onSaved
+}) => {
   const activeCountries = useActiveCountries(open, countries)
 
   const countryOptions = useMemo(
@@ -51,7 +63,12 @@ const ClientFormDrawer = ({ open, client, staff, countries = [], serviceTypes = 
     reset,
     formState: { errors, isSubmitting }
   } = useForm({
-    resolver: valibotResolver(createClientSchema(dictionary.validation, { includeStatus: false, requireService: !client })),
+    resolver: valibotResolver(
+      createClientSchema(dictionary.validation, {
+        includeStatus: false,
+        requireService: agencyServicesEnabled && !client
+      })
+    ),
     defaultValues: EMPTY
   })
 
@@ -129,8 +146,12 @@ const ClientFormDrawer = ({ open, client, staff, countries = [], serviceTypes = 
             {field('company_name', dictionary.fields.company)}
             {field('primary_contact_name', dictionary.fields.contact)}
             {field('email', dictionary.fields.email, { type: 'email' })}
+          </div>
+          <div
+            className={`grid grid-cols-12 gap-4 [&>*]:col-span-12 ${agencyServicesEnabled && !client ? 'md:[&>*]:col-span-4' : 'md:[&>*]:col-span-6'}`}
+          >
             {field('phone', dictionary.fields.phone)}
-            {!client && (
+            {agencyServicesEnabled && !client && (
               <Controller
                 name='service_type_id'
                 control={control}

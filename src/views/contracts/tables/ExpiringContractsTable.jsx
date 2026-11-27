@@ -9,6 +9,7 @@ import EntityActionsMenu from '@/components/table/EntityActionsMenu'
 import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 import TableSkeletonRows from '@/components/table/TableSkeletonRows'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
+import { hasAgencyServices } from '@/libs/appMode'
 import { canTransitionCustomerContractStatus } from '@/data/contracts'
 import { formatDisplayDate } from '@/utils/afghanDate'
 import tableStyles from '@core/styles/table.module.css'
@@ -29,6 +30,9 @@ const SERVICE_COLORS = {
   GRAPHIC_DESIGN: 'secondary',
   OTHER: 'default'
 }
+
+const agencyServicesEnabled = hasAgencyServices()
+const contractType = contract => (agencyServicesEnabled ? contract.service_type : contract.contract_type)
 
 const ExpiringContractsTable = ({
   data,
@@ -128,7 +132,11 @@ const ExpiringContractsTable = ({
         renderMobileActions={actions}
         mobileMetadata={[
           { id: 'client', label: e.client, render: row => row.client?.company_name || e.notAvailable },
-          { id: 'service', label: e.serviceType, render: row => row.service_type?.label || e.otherService },
+          {
+            id: 'service',
+            label: agencyServicesEnabled ? e.serviceType : dictionary.fields.contractType,
+            render: row => contractType(row)?.label || e.otherService
+          },
           { id: 'expiration', label: e.expiration, render: row => formatDisplayDate(row.end_date, locale) }
         ]}
         emptyState={{ icon: 'tabler-calendar-check', title: e.emptyTitle, description: e.emptyDescription }}
@@ -138,7 +146,7 @@ const ExpiringContractsTable = ({
             <thead>
               <tr>
                 <th>{e.contractTitle}</th>
-                <th>{e.serviceType}</th>
+                <th>{agencyServicesEnabled ? e.serviceType : dictionary.fields.contractType}</th>
                 <th>{e.client}</th>
                 <th className='text-end'>{e.financials}</th>
                 <th>{e.expirationDays}</th>
@@ -181,8 +189,8 @@ const ExpiringContractsTable = ({
                         <Chip
                           size='small'
                           variant='tonal'
-                          color={SERVICE_COLORS[contract.service_type?.value] || 'default'}
-                          label={contract.service_type?.label || e.otherService}
+                          color={SERVICE_COLORS[contractType(contract)?.value] || 'default'}
+                          label={contractType(contract)?.label || e.otherService}
                         />
                       </td>
                       <td>

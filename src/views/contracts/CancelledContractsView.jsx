@@ -21,6 +21,7 @@ import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
 import EntityActionsMenu from '@/components/table/EntityActionsMenu'
 import { formatDisplayDate } from '@/utils/afghanDate'
 import { formatContractDuration } from '@/utils/contractDuration'
+import { hasAgencyServices } from '@/libs/appMode'
 
 import ContractDetailModal from './ContractDetailModal'
 import ContractPrintModal from './ContractPrintModal'
@@ -28,6 +29,7 @@ import GraphicDesignContractPrintModal from './GraphicDesignContractPrintModal'
 import tableStyles from '@core/styles/table.module.css'
 
 const EMPTY_DATA = { contracts: [], totalCount: 0, baseCurrency: 'AFN' }
+const agencyServicesEnabled = hasAgencyServices()
 
 const contractParty = contract => contract.client?.company_name || contract.vendor?.company_name || '—'
 
@@ -84,7 +86,9 @@ const CancelledContractsView = ({
   }, [loadData])
 
   const serviceLabel = contract =>
-    contract.service_type?.label || workspaceDictionary.others || dictionary.common.notAvailable
+    (agencyServicesEnabled ? contract.service_type?.label : contract.contract_type?.label) ||
+    workspaceDictionary.others ||
+    dictionary.common.notAvailable
 
   const contractContext = contract => (contract.vendor_id ? 'OTHERS' : 'CUSTOMER')
   const canPrint = contract => (contract.vendor_id ? permissions.others?.canPrint : permissions.customer?.canPrint)
@@ -175,7 +179,11 @@ const CancelledContractsView = ({
         renderMobileActions={actions}
         mobileMetadata={[
           { id: 'party', label: dictionary.table.client, render: contractParty },
-          { id: 'type', label: dictionary.filters.serviceType, render: serviceLabel },
+          {
+            id: 'type',
+            label: agencyServicesEnabled ? dictionary.filters.serviceType : dictionary.fields.contractType,
+            render: serviceLabel
+          },
           {
             id: 'duration',
             label: dictionary.table.serviceDuration,
@@ -200,7 +208,7 @@ const CancelledContractsView = ({
               <tr>
                 <th>{dictionary.table.contract}</th>
                 <th>{dictionary.table.client}</th>
-                <th>{dictionary.filters.serviceType}</th>
+                <th>{agencyServicesEnabled ? dictionary.filters.serviceType : dictionary.fields.contractType}</th>
                 <th>{dictionary.table.serviceDuration}</th>
                 <th>{dictionary.table.endRemaining}</th>
                 <th className='text-end'>{dictionary.table.amount}</th>

@@ -11,6 +11,7 @@ import { safeParse } from 'valibot'
 import { i18n } from '@/configs/i18n'
 import { STATUS_GROUPS, SYSTEM_STATUS_VALUES } from '@/data/systemStatuses'
 import { authorizeAction } from '@/libs/actionAuthorization'
+import { hasAgencyServices } from '@/libs/appMode'
 import { getCompanySetupRecord } from '@/libs/companySetup'
 import { cashAccountCode, postBalancedJournal } from '@/libs/generalLedger'
 import { InvoiceSettlementError, settlementTransactionOptions, syncInvoiceSettlement } from '@/libs/invoiceSettlement'
@@ -104,6 +105,7 @@ const invoiceSelect = {
       currency: true,
       exchange_rate: true,
       amount_base: true,
+      service_type_id: true,
       contract_type: { select: { id: true, label: true, value: true } }
     }
   },
@@ -148,6 +150,8 @@ const invoiceSelect = {
     orderBy: { created_at: 'desc' }
   }
 }
+
+const isHiddenAgencyInvoice = invoice => !hasAgencyServices() && Boolean(invoice?.contract?.service_type_id)
 
 const normalizePaymentDate = (paymentDate, legacyDate, fallbackDate) => {
   if (paymentDate) return paymentDate.toISOString()
@@ -277,6 +281,7 @@ const prepareInvoiceData = async (values, translations, currentInvoice = null) =
           select: {
             id: true,
             client_id: true,
+            service_type_id: true,
             total_amount: true,
             currency: true,
             exchange_rate: true,
@@ -311,6 +316,10 @@ const prepareInvoiceData = async (values, translations, currentInvoice = null) =
   ])
 
   if (!isDirect && (!contract || contract.client_id !== values.client_id)) {
+    return { success: false, error: translations.validation.invalidContract }
+  }
+
+  if (!isDirect && !hasAgencyServices() && contract.service_type_id) {
     return { success: false, error: translations.validation.invalidContract }
   }
 
@@ -497,6 +506,9 @@ export const getInvoices = async (payload = {}) => {
 
   const where = {
     AND: [
+      !hasAgencyServices() && {
+        OR: [{ contract_id: null }, { contract: { is: { service_type_id: null } } }]
+      },
       statusId && { status_id: statusId },
       invoiceType && { invoice_type: invoiceType },
       clientId && { client_id: clientId },
@@ -517,7 +529,12 @@ export const getInvoices = async (payload = {}) => {
     ].filter(Boolean)
   }
 
-  const summaryTypeWhere = invoiceType ? { invoice_type: invoiceType } : {}
+  const summaryTypeWhere = {
+    ...(invoiceType ? { invoice_type: invoiceType } : {}),
+    ...(!hasAgencyServices() && {
+      OR: [{ contract_id: null }, { contract: { is: { service_type_id: null } } }]
+    })
+  }
 
   const overdueWhere = {
     ...summaryTypeWhere,
@@ -623,7 +640,8 @@ export const getInvoiceFormOptions = async (payload = {}) => {
         where: {
           client_id: { not: null },
           status: { is: { value: 'ACTIVE' } },
-          end_date: { gt: toUtcDateOnly(new Date()) }
+          end_date: { gt: toUtcDateOnly(new Date()) },
+          ...(!hasAgencyServices() && { service_type_id: null })
         },
         select: {
           id: true,
@@ -690,7 +708,9 @@ export const getInvoiceDetail = async (id, payload = {}) => {
   try {
     const invoice = await prisma.contractinvoice.findUnique({ where: { id: invoiceId }, select: invoiceSelect })
 
-    if (!invoice) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
+    if (!invoice || isHiddenAgencyInvoice(invoice)) {
+      return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
+    }
 
     return { success: true, data: normalizeInvoice(invoice) }
   } catch {
@@ -725,7 +745,9 @@ export const getPaymentReceiptData = async (id, payload = {}) => {
       }
     })
 
-    if (!payment?.invoice) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
+    if (!payment?.invoice || isHiddenAgencyInvoice(payment.invoice)) {
+      return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
+    }
 
     const [setup, legalClauses] = await Promise.all([
       getCompanySetupRecord(),
@@ -745,9 +767,7 @@ export const getPaymentReceiptData = async (id, payload = {}) => {
         payment: {
           id: payment.id,
           receipt_number: payment.receipt_voucher_number || payment.id,
-          transaction_reference:
-            payment.receipt_voucher_number ||
-            payment.id,
+          transaction_reference: payment.receipt_voucher_number || payment.id,
           payment_date: normalizePaymentDate(payment.payment_date, null, payment.created_at),
           paid_amount: payment.paid_amount.toFixed(2),
           total_amount: payment.total_amount.toFixed(2),
@@ -886,7 +906,9 @@ export const updateInvoice = async (id, payload = {}) => {
   try {
     const current = await prisma.contractinvoice.findUnique({ where: { id: invoiceId }, select: invoiceSelect })
 
-    if (!current) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
+    if (!current || isHiddenAgencyInvoice(current)) {
+      return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
+    }
 
     if (validation.output.status_id !== current.status_id) {
       return {
@@ -941,6 +963,7 @@ export const updateInvoice = async (id, payload = {}) => {
           amount: true,
           paid_amount: true,
           remaining_balance: true,
+          contract: { select: { service_type_id: true } },
           status: { select: { value: true } },
           payment_incomes: { select: { id: true }, take: 1 }
         }
@@ -1051,6 +1074,7 @@ export const updateInvoiceStatus = async (id, statusId, payload = {}) => {
           amount: true,
           paid_amount: true,
           remaining_balance: true,
+          contract: { select: { service_type_id: true } },
           status: { select: { value: true } },
           payment_incomes: { select: { id: true }, take: 1 }
         }
@@ -1066,7 +1090,7 @@ export const updateInvoiceStatus = async (id, statusId, payload = {}) => {
       })
     ])
 
-    if (!invoice || !nextStatus) {
+    if (!invoice || isHiddenAgencyInvoice(invoice) || !nextStatus) {
       return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
     }
 
@@ -1190,7 +1214,10 @@ export const deleteInvoice = async (id, payload = {}) => {
   try {
     const invoice = await prisma.contractinvoice.findUnique({ where: { id: invoiceId }, select: invoiceSelect })
 
-    if (!invoice) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
+    if (!invoice || isHiddenAgencyInvoice(invoice)) {
+      return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
+    }
+
     if (hasPostedSettlement(invoice))
       return { success: false, code: 'PAID_LOCKED', error: context.translations.messages.paidDeleteBlocked }
 
@@ -1256,7 +1283,10 @@ export const recordInvoicePayment = async (id, payload = {}) => {
       })
     ])
 
-    if (!invoice) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
+    if (!invoice || isHiddenAgencyInvoice(invoice)) {
+      return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
+    }
+
     if (invoice.status.value === 'CANCELLED')
       return { success: false, code: 'INVOICE_CANCELLED', error: context.translations.messages.paidLocked }
     if (invoice.status.value === 'PAID' || toFiniteNumber(invoice.remaining_balance) <= 0.005)

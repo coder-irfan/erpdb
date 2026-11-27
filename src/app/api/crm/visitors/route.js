@@ -2,6 +2,7 @@ import sanitizeHtml from 'sanitize-html'
 import { safeParse } from 'valibot'
 
 import { authorizeAction } from '@/libs/actionAuthorization'
+import { hasAgencyServices } from '@/libs/appMode'
 import { getCrmDateRange } from '@/libs/crmDateRange'
 import {
   CRM_VISITOR_CREATE_PERMISSIONS,
@@ -17,6 +18,7 @@ const MAX_PAGE_SIZE = 100
 const localeFrom = value => (['en', 'fa', 'ps'].includes(value) ? value : 'en')
 const cleanText = value => sanitizeHtml(value || '', { allowedTags: [], allowedAttributes: {} }).trim()
 const errorResponse = (error, status, code) => Response.json({ success: false, error, code }, { status })
+const agencyServicesEnabled = hasAgencyServices()
 
 const getContext = async (request, permissions) => {
   const locale = localeFrom(request.nextUrl.searchParams.get('locale'))
@@ -56,6 +58,7 @@ export async function GET(request) {
   const limit = Math.min(MAX_PAGE_SIZE, Math.max(1, Number.parseInt(params.get('limit') || '10', 10) || 10))
 
   const sharedWhere = {
+    ...(!agencyServicesEnabled && { service_type_id: null }),
     ...(hostStaffId && { host_staff_id: hostStaffId }),
     ...(search && {
       OR: [
@@ -86,40 +89,51 @@ export async function GET(request) {
   const todayWhere = { ...sharedWhere, visited_at: getCrmDateRange('TODAY') }
 
   try {
-    const [visitors, totalCount, totalToday, activeGuests, completedToday, convertedCount, staff, purposes, serviceTypes] =
-      await Promise.all([
-        prisma.crmvisitor.findMany({
-          where,
-          include: visitorInclude,
-          orderBy: includeOutstandingVisitors ? { visited_at: 'asc' } : { created_at: 'desc' },
-          ...(reportMode ? {} : { skip: (page - 1) * limit, take: limit })
-        }),
-        prisma.crmvisitor.count({ where }),
-        includeSummary ? prisma.crmvisitor.count({ where: todayWhere }) : Promise.resolve(null),
-        includeSummary
-          ? prisma.crmvisitor.count({ where: { ...sharedWhere, status: 'CHECKED_IN', check_out_time: null } })
-          : Promise.resolve(null),
-        includeSummary
-          ? prisma.crmvisitor.count({ where: { ...todayWhere, status: 'COMPLETED' } })
-          : Promise.resolve(null),
-        includeSummary
-          ? prisma.crmvisitor.count({ where: { ...sharedWhere, converted_lead_id: { not: null } } })
-          : Promise.resolve(null),
-        prisma.hrmstaff.findMany({
-          where: { status: 'ACTIVE' },
-          select: { id: true, first_name: true, last_name: true, position: true },
-          orderBy: [{ first_name: 'asc' }, { last_name: 'asc' }]
-        }),
-        prisma.option.findMany({
-          where: { category: 'VISITOR_PURPOSE' },
-          select: { id: true, label: true, value: true }
-        }),
-        prisma.option.findMany({
-          where: { category: 'CONTRACT_SERVICE_TYPE', is_active: true },
-          select: { id: true, label: true, value: true },
-          orderBy: [{ sort_order: 'asc' }, { label: 'asc' }]
-        })
-      ])
+    const [
+      visitors,
+      totalCount,
+      totalToday,
+      activeGuests,
+      completedToday,
+      convertedCount,
+      staff,
+      purposes,
+      serviceTypes
+    ] = await Promise.all([
+      prisma.crmvisitor.findMany({
+        where,
+        include: visitorInclude,
+        orderBy: includeOutstandingVisitors ? { visited_at: 'asc' } : { created_at: 'desc' },
+        ...(reportMode ? {} : { skip: (page - 1) * limit, take: limit })
+      }),
+      prisma.crmvisitor.count({ where }),
+      includeSummary ? prisma.crmvisitor.count({ where: todayWhere }) : Promise.resolve(null),
+      includeSummary
+        ? prisma.crmvisitor.count({ where: { ...sharedWhere, status: 'CHECKED_IN', check_out_time: null } })
+        : Promise.resolve(null),
+      includeSummary
+        ? prisma.crmvisitor.count({ where: { ...todayWhere, status: 'COMPLETED' } })
+        : Promise.resolve(null),
+      includeSummary
+        ? prisma.crmvisitor.count({ where: { ...sharedWhere, converted_lead_id: { not: null } } })
+        : Promise.resolve(null),
+      prisma.hrmstaff.findMany({
+        where: { status: 'ACTIVE' },
+        select: { id: true, first_name: true, last_name: true, position: true },
+        orderBy: [{ first_name: 'asc' }, { last_name: 'asc' }]
+      }),
+      prisma.option.findMany({
+        where: { category: 'VISITOR_PURPOSE' },
+        select: { id: true, label: true, value: true }
+      }),
+      agencyServicesEnabled
+        ? prisma.option.findMany({
+            where: { category: 'CONTRACT_SERVICE_TYPE', is_active: true },
+            select: { id: true, label: true, value: true },
+            orderBy: [{ sort_order: 'asc' }, { label: 'asc' }]
+          })
+        : Promise.resolve([])
+    ])
 
     return Response.json({
       success: true,
@@ -155,7 +169,11 @@ export async function POST(request) {
 
   try {
     const payload = await request.json()
-    const parsed = safeParse(createVisitorSchema(dictionary.validation), payload)
+
+    const parsed = safeParse(
+      createVisitorSchema(dictionary.validation, { requireService: agencyServicesEnabled }),
+      payload
+    )
 
     if (!parsed.success)
       return errorResponse(parsed.issues[0]?.message || dictionary.validation.invalid, 400, 'VALIDATION_ERROR')
@@ -166,14 +184,17 @@ export async function POST(request) {
       values.host_staff_id
         ? prisma.hrmstaff.findFirst({ where: { id: values.host_staff_id, status: 'ACTIVE' }, select: { id: true } })
         : null,
-      prisma.option.findFirst({
-        where: { id: values.service_type_id, category: 'CONTRACT_SERVICE_TYPE', is_active: true },
-        select: { id: true }
-      })
+      agencyServicesEnabled
+        ? prisma.option.findFirst({
+            where: { id: values.service_type_id, category: 'CONTRACT_SERVICE_TYPE', is_active: true },
+            select: { id: true }
+          })
+        : null
     ])
 
     if (values.host_staff_id && !host) return errorResponse(dictionary.messages.invalidHost, 400, 'INVALID_HOST')
-    if (!serviceType) return errorResponse(dictionary.validation.invalid, 400, 'INVALID_SERVICE')
+    if (agencyServicesEnabled && !serviceType)
+      return errorResponse(dictionary.validation.invalid, 400, 'INVALID_SERVICE')
 
     const visitor = await prisma.$transaction(async transaction => {
       const created = await transaction.crmvisitor.create({
@@ -183,7 +204,7 @@ export async function POST(request) {
           email: values.email.toLowerCase() || null,
           company_name: cleanText(values.company_name) || null,
           purpose: cleanText(values.purpose),
-          service_type_id: serviceType.id,
+          service_type_id: agencyServicesEnabled ? serviceType.id : null,
           host_staff_id: values.host_staff_id || null,
           notes: cleanText(values.notes) || null,
           status: 'CHECKED_IN',

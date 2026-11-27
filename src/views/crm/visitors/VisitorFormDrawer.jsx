@@ -15,7 +15,10 @@ import LoadingButtonContent from '@/components/LoadingButtonContent'
 import FormModal from '@/components/dialogs/FormModal'
 import FormSectionCards from '@/components/forms/FormSectionCards'
 import SearchableSelect from '@/components/ui/SearchableSelect'
+import { hasAgencyServices } from '@/libs/appMode'
 import { createVisitorSchema } from '@/schemas/crm/visitors'
+
+const agencyServicesEnabled = hasAgencyServices()
 
 const EMPTY_VALUES = {
   full_name: '',
@@ -38,7 +41,7 @@ const VisitorFormDrawer = ({ open, visitor, staff, serviceTypes = [], locale, di
     reset,
     formState: { errors, isSubmitting }
   } = useForm({
-    resolver: valibotResolver(createVisitorSchema(dictionary.validation)),
+    resolver: valibotResolver(createVisitorSchema(dictionary.validation, { requireService: agencyServicesEnabled })),
     defaultValues: EMPTY_VALUES
   })
 
@@ -204,7 +207,7 @@ const VisitorFormDrawer = ({ open, visitor, staff, serviceTypes = [], locale, di
             </div>
 
             <div className='grid grid-cols-12 gap-5'>
-              <div className='col-span-12 md:col-span-4'>
+              <div className={`col-span-12 ${agencyServicesEnabled ? 'md:col-span-4' : 'md:col-span-6'}`}>
                 <Controller
                   name='company_name'
                   control={control}
@@ -220,7 +223,7 @@ const VisitorFormDrawer = ({ open, visitor, staff, serviceTypes = [], locale, di
                   )}
                 />
               </div>
-              <div className='col-span-12 md:col-span-4'>
+              <div className={`col-span-12 ${agencyServicesEnabled ? 'md:col-span-4' : 'md:col-span-6'}`}>
                 <Controller
                   name='purpose'
                   control={control}
@@ -241,25 +244,27 @@ const VisitorFormDrawer = ({ open, visitor, staff, serviceTypes = [], locale, di
                   )}
                 />
               </div>
-              <div className='col-span-12 md:col-span-4'>
-                <Controller
-                  name='service_type_id'
-                  control={control}
-                  render={({ field }) => (
-                    <SearchableSelect
-                      disabled={isSubmitting}
-                      error={Boolean(errors.service_type_id)}
-                      getOptionLabel={option => option.label}
-                      helperText={errors.service_type_id?.message}
-                      label={dictionary.fields.service}
-                      options={serviceTypes}
-                      required
-                      value={field.value || ''}
-                      onChange={field.onChange}
-                    />
-                  )}
-                />
-              </div>
+              {agencyServicesEnabled && (
+                <div className='col-span-12 md:col-span-4'>
+                  <Controller
+                    name='service_type_id'
+                    control={control}
+                    render={({ field }) => (
+                      <SearchableSelect
+                        disabled={isSubmitting}
+                        error={Boolean(errors.service_type_id)}
+                        getOptionLabel={option => option.label}
+                        helperText={errors.service_type_id?.message}
+                        label={dictionary.fields.service}
+                        options={serviceTypes}
+                        required
+                        value={field.value || ''}
+                        onChange={field.onChange}
+                      />
+                    )}
+                  />
+                </div>
+              )}
               <div className='col-span-12 md:col-span-6'>
                 <Controller
                   name='host_staff_id'

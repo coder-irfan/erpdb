@@ -2,6 +2,7 @@ import sanitizeHtml from 'sanitize-html'
 import { safeParse } from 'valibot'
 
 import { authorizeAction } from '@/libs/actionAuthorization'
+import { hasAgencyServices } from '@/libs/appMode'
 import {
   CRM_VISITOR_DELETE_PERMISSIONS,
   CRM_VISITOR_UPDATE_PERMISSIONS,
@@ -15,6 +16,7 @@ import { getDictionary } from '@/utils/getDictionary'
 const localeFrom = value => (['en', 'fa', 'ps'].includes(value) ? value : 'en')
 const cleanText = value => sanitizeHtml(value || '', { allowedTags: [], allowedAttributes: {} }).trim()
 const errorResponse = (error, status, code) => Response.json({ success: false, error, code }, { status })
+const agencyServicesEnabled = hasAgencyServices()
 
 const getContext = async (request, permissions) => {
   const locale = localeFrom(request.nextUrl.searchParams.get('locale'))
@@ -36,7 +38,11 @@ export async function PUT(request, context) {
   try {
     const { id } = await context.params
     const payload = await request.json()
-    const parsed = safeParse(createVisitorSchema(dictionary.validation), payload)
+
+    const parsed = safeParse(
+      createVisitorSchema(dictionary.validation, { requireService: agencyServicesEnabled }),
+      payload
+    )
 
     if (!parsed.success)
       return errorResponse(parsed.issues[0]?.message || dictionary.validation.invalid, 400, 'VALIDATION_ERROR')
@@ -60,24 +66,29 @@ export async function PUT(request, context) {
     })
 
     if (!visitor) return errorResponse(dictionary.messages.notFound, 404, 'VISITOR_NOT_FOUND')
+    if (!agencyServicesEnabled && visitor.service_type_id)
+      return errorResponse(dictionary.messages.notFound, 404, 'VISITOR_NOT_FOUND')
     if (visitor.converted_lead_id) return errorResponse(dictionary.messages.visitorLocked, 409, 'VISITOR_LOCKED')
 
     const [host, serviceType] = await Promise.all([
       values.host_staff_id
         ? prisma.hrmstaff.findFirst({ where: { id: values.host_staff_id, status: 'ACTIVE' }, select: { id: true } })
         : null,
-      prisma.option.findFirst({
-        where: {
-          id: values.service_type_id,
-          category: 'CONTRACT_SERVICE_TYPE',
-          ...(visitor.service_type_id === values.service_type_id ? {} : { is_active: true })
-        },
-        select: { id: true }
-      })
+      agencyServicesEnabled
+        ? prisma.option.findFirst({
+            where: {
+              id: values.service_type_id,
+              category: 'CONTRACT_SERVICE_TYPE',
+              ...(visitor.service_type_id === values.service_type_id ? {} : { is_active: true })
+            },
+            select: { id: true }
+          })
+        : null
     ])
 
     if (values.host_staff_id && !host) return errorResponse(dictionary.messages.invalidHost, 400, 'INVALID_HOST')
-    if (!serviceType) return errorResponse(dictionary.validation.invalid, 400, 'INVALID_SERVICE')
+    if (agencyServicesEnabled && !serviceType)
+      return errorResponse(dictionary.validation.invalid, 400, 'INVALID_SERVICE')
 
     const updated = await prisma.$transaction(async transaction => {
       const record = await transaction.crmvisitor.update({
@@ -88,7 +99,7 @@ export async function PUT(request, context) {
           email: values.email.toLowerCase() || null,
           company_name: cleanText(values.company_name) || null,
           purpose: cleanText(values.purpose),
-          service_type_id: serviceType.id,
+          service_type_id: agencyServicesEnabled ? serviceType.id : null,
           host_staff_id: values.host_staff_id || null,
           notes: cleanText(values.notes) || null
         },
@@ -118,7 +129,7 @@ export async function PUT(request, context) {
               email: values.email.toLowerCase() || null,
               company_name: cleanText(values.company_name) || null,
               purpose: cleanText(values.purpose),
-              service_type_id: serviceType.id,
+              service_type_id: agencyServicesEnabled ? serviceType.id : null,
               host_staff_id: values.host_staff_id || null,
               notes: cleanText(values.notes) || null
             }

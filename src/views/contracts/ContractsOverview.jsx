@@ -19,6 +19,7 @@ import TableFiltersPopover from '@/components/table/TableFiltersPopover'
 import TableDateRange from '@/components/table/TableDateRange'
 import TableSkeletonRows from '@/components/table/TableSkeletonRows'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
+import { hasAgencyServices } from '@/libs/appMode'
 import { formatDisplayDate } from '@/utils/afghanDate'
 
 import tableStyles from '@core/styles/table.module.css'
@@ -54,6 +55,8 @@ const EMPTY_SUMMARY = {
   totalCount: 0,
   totalValue: 0
 }
+
+const agencyServicesEnabled = hasAgencyServices()
 
 const ContractsOverview = ({ locale, dictionary, permissions }) => {
   const [rows, setRows] = useState([])
@@ -255,14 +258,16 @@ const ContractsOverview = ({ locale, dictionary, permissions }) => {
               </CustomTextField>
               <CustomTextField
                 select
-                label={dictionary.filters.serviceType}
+                label={agencyServicesEnabled ? dictionary.filters.serviceType : dictionary.fields.contractType}
                 value={serviceFilter}
                 onChange={event => {
                   setServiceFilter(event.target.value)
                   setPage(0)
                 }}
               >
-                <MenuItem value=''>{dictionary.filters.allServices}</MenuItem>
+                <MenuItem value=''>
+                  {agencyServicesEnabled ? dictionary.filters.allServices : dictionary.filters.allContractTypes}
+                </MenuItem>
                 {serviceOptions.map(service => (
                   <MenuItem key={service.id} value={service.id}>
                     {service.label}
@@ -307,7 +312,7 @@ const ContractsOverview = ({ locale, dictionary, permissions }) => {
             },
             {
               id: 'service-type',
-              label: dictionary.filters.serviceType,
+              label: agencyServicesEnabled ? dictionary.filters.serviceType : dictionary.fields.contractType,
               render: contract => {
                 const service = contract.service_type || contract.contract_type
 
@@ -353,7 +358,7 @@ const ContractsOverview = ({ locale, dictionary, permissions }) => {
                 <tr>
                   <th>{dictionary.table.contract}</th>
                   <th>{dictionary.table.client}</th>
-                  <th>{dictionary.filters.serviceType}</th>
+                  <th>{agencyServicesEnabled ? dictionary.filters.serviceType : dictionary.fields.contractType}</th>
                   <th>{dictionary.table.duration}</th>
                   <th className='text-end'>{dictionary.table.amount}</th>
                   <th>{dictionary.table.status}</th>

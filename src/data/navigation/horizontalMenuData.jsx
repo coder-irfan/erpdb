@@ -1,3 +1,5 @@
+import { hasAgencyServices } from '@/libs/appMode'
+
 const horizontalMenuData = dictionary => {
   const menuItems = [
     {
@@ -229,6 +231,21 @@ const horizontalMenuData = dictionary => {
       ]
     }
   ]
+
+  if (!hasAgencyServices()) {
+    const contractManagement = menuItems[7].children.find(
+      item => item.label === dictionary.navigation.contractManagement
+    )
+
+    if (contractManagement) {
+      const agencyOnlyOptions = new Set([
+        '/options/contract-management/hosting-domain',
+        '/options/contract-management/graphic-design'
+      ])
+
+      contractManagement.children = contractManagement.children.filter(item => !agencyOnlyOptions.has(item.href))
+    }
+  }
 
   // Business navigation order: Dashboard, CRM, Contracts, Projects, Tasks, HRM, Finance, Options, Setup.
   return [

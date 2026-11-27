@@ -10,6 +10,7 @@ import { CONTRACT_STATUS_VALUES, canTransitionCustomerContractStatus } from '@/d
 import { CONTRACT_TYPE_DOMAINS } from '@/data/contractTypes'
 import { STATUS_GROUPS } from '@/data/systemStatuses'
 import { authorizeAction } from '@/libs/actionAuthorization'
+import { hasAgencyServices } from '@/libs/appMode'
 import { runContractExpirationAuditCore } from '@/libs/contractExpirationAudit'
 import { getContractStatusOptions } from '@/libs/contractStatuses'
 import { getCompanySetupRecord } from '@/libs/companySetup'
@@ -47,6 +48,7 @@ const MAX_PAGE_SIZE = 100
 const DRAFT_VALUES = STATUS_GROUPS.DRAFT_CONTRACT
 const ACTIVE_PROJECT_STATUS_VALUES = STATUS_GROUPS.ACTIVE_PROJECT
 const CONTRACT_CONTEXTS = ['CUSTOMER', 'OTHERS']
+const agencyServicesEnabled = hasAgencyServices()
 
 const SERVICE_NUMBER_PREFIXES = {
   WEBSITE_DEVELOPMENT: 'WD',
@@ -79,7 +81,8 @@ const getContractScopeWhere = contractContext =>
       }
     : {
         contract_type: { is: { category: { in: getContextTypeCategories(contractContext) } } },
-        client_id: { not: null }
+        client_id: { not: null },
+        ...(!agencyServicesEnabled && { service_type_id: null })
       }
 
 const getContext = async (payload, permissions) => {
@@ -806,7 +809,6 @@ const upsertContractVendor = (transaction, values) =>
     select: { id: true }
   })
 
-
 export const getContracts = async (payload = {}) => {
   const scope = payload.scope === 'ALL' ? 'ALL' : normalizeContractContext(payload.scope) || 'CUSTOMER'
 
@@ -1038,7 +1040,7 @@ export const getExpiringContracts = async (payload = {}) => {
         take: limit
       }),
       prisma.option.findMany({
-        where: { category: 'CONTRACT_SERVICE_TYPE', is_active: true },
+        where: agencyServicesEnabled ? { category: 'CONTRACT_SERVICE_TYPE', is_active: true } : { id: { in: [] } },
         select: { id: true, label: true, value: true },
         orderBy: [{ sort_order: 'asc' }, { label: 'asc' }]
       })
@@ -1089,7 +1091,7 @@ export const getContractFormOptions = async (payload = {}) => {
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
   try {
-    const serviceTypeValue = normalizeId(payload.serviceTypeValue)
+    const serviceTypeValue = agencyServicesEnabled ? normalizeId(payload.serviceTypeValue) : ''
 
     const [clients, vendors, leads, staff, options, contractTypes, serviceTypes, templates, clauses, statuses, setup] =
       await Promise.all([
@@ -1097,9 +1099,10 @@ export const getContractFormOptions = async (payload = {}) => {
           where: {
             status: 'ACTIVE',
             NOT: { email: { endsWith: '.invalid' } },
-            ...(serviceTypeValue && {
-              service_leads: { some: { service_type: { is: { value: serviceTypeValue } } } }
-            })
+            ...(agencyServicesEnabled &&
+              serviceTypeValue && {
+                service_leads: { some: { service_type: { is: { value: serviceTypeValue } } } }
+              })
           },
           select: {
             id: true,
@@ -1119,6 +1122,7 @@ export const getContractFormOptions = async (payload = {}) => {
           take: 500
         }),
         prisma.crmlead.findMany({
+          where: !agencyServicesEnabled ? { service_type_id: null } : undefined,
           select: { id: true, title: true, company_name: true, contact_name: true, email: true },
           orderBy: { created_at: 'desc' },
           take: 500
@@ -1138,9 +1142,7 @@ export const getContractFormOptions = async (payload = {}) => {
                 'COUNTRY',
                 'CONTRACT_LANGUAGE',
                 'CONTRACT_LEVEL',
-                'HOSTING_PLAN',
-                'DOMAIN_TLD',
-                'GRAPHIC_DESIGN_DELIVERABLE'
+                ...(agencyServicesEnabled ? ['HOSTING_PLAN', 'DOMAIN_TLD', 'GRAPHIC_DESIGN_DELIVERABLE'] : [])
               ]
             },
             is_active: true
@@ -1159,11 +1161,13 @@ export const getContractFormOptions = async (payload = {}) => {
           orderBy: [{ category: 'asc' }, { sort_order: 'asc' }, { label: 'asc' }]
         }),
         getContractTypeOptions(),
-        prisma.option.findMany({
-          where: { category: 'CONTRACT_SERVICE_TYPE', is_active: true },
-          select: { id: true, category: true, label: true, value: true, is_active: true, sort_order: true },
-          orderBy: [{ sort_order: 'asc' }, { label: 'asc' }]
-        }),
+        agencyServicesEnabled
+          ? prisma.option.findMany({
+              where: { category: 'CONTRACT_SERVICE_TYPE', is_active: true },
+              select: { id: true, category: true, label: true, value: true, is_active: true, sort_order: true },
+              orderBy: [{ sort_order: 'asc' }, { label: 'asc' }]
+            })
+          : Promise.resolve([]),
         prisma.option.findMany({
           where: { category: 'CONTRACT_POLICY', is_active: true },
           select: { id: true, label: true, value: true, description: true },
@@ -1193,9 +1197,7 @@ export const getContractFormOptions = async (payload = {}) => {
             'COUNTRY',
             'CONTRACT_LANGUAGE',
             'CONTRACT_LEVEL',
-            'HOSTING_PLAN',
-            'DOMAIN_TLD',
-            'GRAPHIC_DESIGN_DELIVERABLE'
+            ...(agencyServicesEnabled ? ['HOSTING_PLAN', 'DOMAIN_TLD', 'GRAPHIC_DESIGN_DELIVERABLE'] : [])
           ]
             .map(category => [category, options.filter(option => option.category === category)])
             .concat([
@@ -1274,6 +1276,14 @@ export const createContract = async (payload = {}, moduleContext = 'CUSTOMER') =
 
   if (!contractContext) {
     return { success: false, code: 'INVALID_CONTRACT_CONTEXT', error: context.translations.validation.invalidOption }
+  }
+
+  if (
+    !agencyServicesEnabled &&
+    contractContext === 'CUSTOMER' &&
+    (normalizeId(payload.service_type_id) || payload.service_metadata != null)
+  ) {
+    return { success: false, code: 'AGENCY_SERVICE_DISABLED', error: context.translations.validation.invalidOption }
   }
 
   const validation = safeParse(
@@ -1390,6 +1400,14 @@ export const updateContract = async (id, payload = {}, moduleContext = 'CUSTOMER
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
   const contractId = normalizeId(id)
+
+  if (
+    !agencyServicesEnabled &&
+    contractContext === 'CUSTOMER' &&
+    (normalizeId(payload.service_type_id) || payload.service_metadata != null)
+  ) {
+    return { success: false, code: 'AGENCY_SERVICE_DISABLED', error: context.translations.validation.invalidOption }
+  }
 
   const validation = contractContext
     ? safeParse(createContractSchema(context.translations.validation), validationPayload(payload, contractContext))
@@ -1708,7 +1726,8 @@ export const updateContractStatus = async (id, statusId, payload = {}) => {
           select: { id: true }
         })
 
-        if (!expiredStatus) throw renewalError('INVALID_RENEWAL_SOURCE', context.translations.validation.renewalSourceInvalid)
+        if (!expiredStatus)
+          throw renewalError('INVALID_RENEWAL_SOURCE', context.translations.validation.renewalSourceInvalid)
 
         const result = await transaction.contract.updateMany({
           where: {

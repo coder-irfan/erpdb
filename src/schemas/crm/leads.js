@@ -25,10 +25,10 @@ const defaults = {
   tooLong: 'This value is too long.'
 }
 
-export const createLeadSchema = customMessages => {
+export const createLeadSchema = (customMessages, { requireService = true } = {}) => {
   const messages = { ...defaults, ...customMessages }
 
-  return object({
+  const fields = {
     title: pipe(string(messages.required), trim(), nonEmpty(messages.required), maxLength(191, messages.tooLong)),
     contact_name: pipe(
       string(messages.required),
@@ -48,7 +48,6 @@ export const createLeadSchema = customMessages => {
     country_id: optional(pipe(string(), trim()), ''),
     source_id: pipe(string(messages.required), trim(), nonEmpty(messages.required)),
     status_id: pipe(string(messages.required), trim(), nonEmpty(messages.required)),
-    service_type_id: pipe(string(messages.required), trim(), nonEmpty(messages.required)),
     assigned_to_id: optional(pipe(string(), trim()), ''),
     estimated_value: optional(pipe(number(messages.valueInvalid), minValue(0, messages.valueInvalid)), 0),
     currency: picklist(['AFN', 'USD'], messages.required),
@@ -58,7 +57,13 @@ export const createLeadSchema = customMessages => {
       ''
     ),
     notes: optional(pipe(string(), trim(), maxLength(10000, messages.tooLong)), '')
-  })
+  }
+
+  fields.service_type_id = requireService
+    ? pipe(string(messages.required), trim(), nonEmpty(messages.required))
+    : optional(pipe(string(), trim()), '')
+
+  return object(fields)
 }
 
 export const createActivitySchema = customMessages => {

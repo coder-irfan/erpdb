@@ -3,6 +3,7 @@
 import { i18n } from '@/configs/i18n'
 import { STATUS_GROUPS } from '@/data/systemStatuses'
 import { authorizeAction } from '@/libs/actionAuthorization'
+import { hasAgencyServices } from '@/libs/appMode'
 import { getCompanySetupRecord } from '@/libs/companySetup'
 import { ACTIVE_OPERATIONAL_STATUSES } from '@/libs/financialStatuses'
 import { prisma } from '@/libs/prisma'
@@ -122,7 +123,16 @@ const getCapabilities = session => {
     isAdmin,
     isProjectManager,
     finance: isAdmin || can('finance:read', 'finance:write', 'finance:delete', 'dashboard_finance_summary:read'),
-    projects: isAdmin || can('projects:read', 'projects:write', 'projects:delete', 'projects:read_assigned', 'projects:read_managed', 'dashboard_operations:read'),
+    projects:
+      isAdmin ||
+      can(
+        'projects:read',
+        'projects:write',
+        'projects:delete',
+        'projects:read_assigned',
+        'projects:read_managed',
+        'dashboard_operations:read'
+      ),
     tasks: isAdmin || can('tasks:read', 'tasks:write', 'tasks:read_assigned', 'tasks:read_project'),
     hrm: isAdmin || can('hrm:read', 'hrm:write', 'hrm_timesheet:read', 'hrm_timesheet:write', 'dashboard_hr:read'),
     contracts,
@@ -382,7 +392,10 @@ const loadUrgentActions = async ({ capabilities, today }) => {
       ? prisma.contract.findMany({
           where: {
             end_date: { gte: today, lte: nextThirtyDays },
-            status: { is: { value: { notIn: CLOSED_CONTRACTS } } }
+            status: { is: { value: { notIn: CLOSED_CONTRACTS } } },
+            ...(!hasAgencyServices() && {
+              OR: [{ service_type_id: null }, { vendor_id: { not: null } }]
+            })
           },
           take: 6,
           orderBy: { end_date: 'asc' },

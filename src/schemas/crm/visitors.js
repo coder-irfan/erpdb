@@ -8,10 +8,10 @@ const defaults = {
   tooLong: 'This value is too long.'
 }
 
-export const createVisitorSchema = customMessages => {
+export const createVisitorSchema = (customMessages, { requireService = true } = {}) => {
   const messages = { ...defaults, ...customMessages }
 
-  return object({
+  const fields = {
     full_name: pipe(string(messages.required), trim(), nonEmpty(messages.required), maxLength(191, messages.tooLong)),
     phone: pipe(string(messages.required), trim(), nonEmpty(messages.required), maxLength(50, messages.tooLong)),
     email: optional(
@@ -20,8 +20,13 @@ export const createVisitorSchema = customMessages => {
     ),
     company_name: optional(pipe(string(), trim(), maxLength(191, messages.tooLong)), ''),
     purpose: pipe(string(messages.required), trim(), nonEmpty(messages.required), maxLength(500, messages.tooLong)),
-    service_type_id: pipe(string(messages.required), trim(), nonEmpty(messages.required)),
     host_staff_id: optional(nullable(pipe(string(), trim(), maxLength(191, messages.tooLong))), ''),
     notes: optional(pipe(string(), trim(), maxLength(10000, messages.tooLong)), '')
-  })
+  }
+
+  fields.service_type_id = requireService
+    ? pipe(string(messages.required), trim(), nonEmpty(messages.required))
+    : optional(pipe(string(), trim()), '')
+
+  return object(fields)
 }

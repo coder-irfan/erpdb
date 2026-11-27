@@ -9,6 +9,7 @@ import { i18n } from '@/configs/i18n'
 import { getProjectsDictionary } from '@/data/dictionaries/projects'
 import { STATUS_GROUPS, SYSTEM_STATUS_VALUES } from '@/data/systemStatuses'
 import { authorizeAction } from '@/libs/actionAuthorization'
+import { hasAgencyServices } from '@/libs/appMode'
 import { getCompanySetupRecord } from '@/libs/companySetup'
 import { isOverdue } from '@/libs/financialStatuses'
 import { activeStaffContractRelation } from '@/libs/hrmContractAccess'
@@ -65,7 +66,12 @@ const getProjectReadScope = session => {
   }
 
   if (userId && hasPermission(session, 'projects:read_assigned')) {
-    scopes.push({ OR: [{ members: { some: { staff: { is: { user_id: userId } } } } }, { teams: { some: { team: { is: { leader: { is: { user_id: userId } } } } } } }] })
+    scopes.push({
+      OR: [
+        { members: { some: { staff: { is: { user_id: userId } } } } },
+        { teams: { some: { team: { is: { leader: { is: { user_id: userId } } } } } } }
+      ]
+    })
   }
 
   return scopes.length > 0 ? { OR: scopes } : { id: '__forbidden__' }
@@ -200,7 +206,12 @@ const projectSelect = {
     orderBy: { assigned_at: 'asc' }
   },
   teams: {
-    select: { id: true, team_id: true, assigned_at: true, team: { select: { id: true, name: true, leader_staff_id: true, leader: { select: staffSelect } } } },
+    select: {
+      id: true,
+      team_id: true,
+      assigned_at: true,
+      team: { select: { id: true, name: true, leader_staff_id: true, leader: { select: staffSelect } } }
+    },
     orderBy: { assigned_at: 'asc' }
   },
   _count: {
@@ -277,7 +288,12 @@ const normalizeProject = (project, approvedHours = project.actual_hours, optionL
         assigned_at: iso(member.assigned_at),
         staff: withFullName(member.staff)
       })) || [],
-    teams: project.teams?.map(item => ({ ...item, assigned_at: iso(item.assigned_at), team: { ...item.team, leader: withFullName(item.team.leader) } })) || [],
+    teams:
+      project.teams?.map(item => ({
+        ...item,
+        assigned_at: iso(item.assigned_at),
+        team: { ...item.team, leader: withFullName(item.team.leader) }
+      })) || [],
     contract: project.contract
       ? {
           ...project.contract,
@@ -367,7 +383,14 @@ const prepareProjectData = async (values, translations, current = null) => {
     values.contract_id
       ? prisma.contract.findUnique({
           where: { id: values.contract_id },
-          select: { id: true, client_id: true, start_date: true, end_date: true, status: { select: { value: true } } }
+          select: {
+            id: true,
+            client_id: true,
+            service_type_id: true,
+            start_date: true,
+            end_date: true,
+            status: { select: { value: true } }
+          }
         })
       : null,
     values.project_manager_id
@@ -416,7 +439,14 @@ const prepareProjectData = async (values, translations, current = null) => {
       : Promise.resolve([])
   ])
 
-  if (!client || !status || !priority || teams.length !== teamIds.length || (values.project_manager_id && !manager) || (values.country_id && !country)) {
+  if (
+    !client ||
+    !status ||
+    !priority ||
+    teams.length !== teamIds.length ||
+    (values.project_manager_id && !manager) ||
+    (values.country_id && !country)
+  ) {
     return { success: false, error: translations.validation.invalidRelation }
   }
 
@@ -433,6 +463,10 @@ const prepareProjectData = async (values, translations, current = null) => {
     return { success: false, error: translations.validation.dateRangeInvalid }
 
   if (values.contract_id) {
+    if (!hasAgencyServices() && contract?.service_type_id) {
+      return { success: false, error: translations.validation.invalidContract }
+    }
+
     const contractError = validateProjectContract({
       contract,
       clientId: values.client_id,
@@ -477,13 +511,24 @@ const prepareProjectData = async (values, translations, current = null) => {
 const syncProjectTeams = async (transaction, projectId, prepared) => {
   const teamIds = prepared.teamIds || []
 
-  await transaction.projectteam.deleteMany({ where: { project_id: projectId, ...(teamIds.length ? { team_id: { notIn: teamIds } } : {}) } })
-  if (teamIds.length) await transaction.projectteam.createMany({ data: teamIds.map(team_id => ({ project_id: projectId, team_id })), skipDuplicates: true })
+  await transaction.projectteam.deleteMany({
+    where: { project_id: projectId, ...(teamIds.length ? { team_id: { notIn: teamIds } } : {}) }
+  })
+  if (teamIds.length)
+    await transaction.projectteam.createMany({
+      data: teamIds.map(team_id => ({ project_id: projectId, team_id })),
+      skipDuplicates: true
+    })
 
-  const memberIds = uniqueIds(prepared.teams.flatMap(team => [team.leader_staff_id, ...team.members.map(member => member.staff_id)]))
+  const memberIds = uniqueIds(
+    prepared.teams.flatMap(team => [team.leader_staff_id, ...team.members.map(member => member.staff_id)])
+  )
 
   if (memberIds.length)
-    await transaction.projectmember.createMany({ data: memberIds.map(staff_id => ({ project_id: projectId, staff_id })), skipDuplicates: true })
+    await transaction.projectmember.createMany({
+      data: memberIds.map(staff_id => ({ project_id: projectId, staff_id })),
+      skipDuplicates: true
+    })
 }
 
 export const getProjects = async (payload = {}) => {
@@ -503,6 +548,9 @@ export const getProjects = async (payload = {}) => {
   const where = {
     AND: [
       readScope,
+      !hasAgencyServices() && {
+        OR: [{ contract_id: null }, { contract: { is: { service_type_id: null } } }]
+      },
       clientId && { client_id: clientId },
       managerId && { project_manager_id: managerId },
       statusId && { status_id: statusId },
@@ -600,7 +648,10 @@ export const getProjects = async (payload = {}) => {
       success: true,
       data: {
         projects: projects.map(project =>
-          redactProjectForViewer(normalizeProject(project, hoursByProject.get(project.id) || 0, optionLabels), context.session)
+          redactProjectForViewer(
+            normalizeProject(project, hoursByProject.get(project.id) || 0, optionLabels),
+            context.session
+          )
         ),
         totalCount,
         page,
@@ -610,7 +661,9 @@ export const getProjects = async (payload = {}) => {
         summary: {
           activeCount: active,
           budget: hasPermission(context.session, 'projects_budget:read') ? toFiniteNumber(totals._sum.budget) : null,
-          amountBase: hasPermission(context.session, 'projects_budget:read') ? toFiniteNumber(totals._sum.amount_base) : null,
+          amountBase: hasPermission(context.session, 'projects_budget:read')
+            ? toFiniteNumber(totals._sum.amount_base)
+            : null,
           actualHours:
             toFiniteNumber(activeApprovedHours._sum.hours_worked) +
             toFiniteNumber(activeDirectTaskHours._sum.worked_hours),
@@ -644,7 +697,11 @@ export const getProjectFormOptions = async (payload = {}) => {
         take: 500
       }),
       prisma.contract.findMany({
-        where: { client_id: { not: null }, status: { is: { value: 'ACTIVE' } } },
+        where: {
+          client_id: { not: null },
+          status: { is: { value: 'ACTIVE' } },
+          ...(!hasAgencyServices() && { service_type_id: null })
+        },
         select: {
           id: true,
           client_id: true,
@@ -788,7 +845,8 @@ export const getProjectDetail = async (id, payload = {}) => {
     const canViewTimesheets = hasPermission(context.session, 'projects_timesheets:read')
 
     const canViewFinances =
-      hasPermission(context.session, 'projects_finance:read') || hasPermission(context.session, 'projects_financials:read')
+      hasPermission(context.session, 'projects_finance:read') ||
+      hasPermission(context.session, 'projects_financials:read')
 
     const canViewIncome = canViewFinances || hasPermission(context.session, 'projects_income:read')
     const canViewExpenses = canViewFinances || hasPermission(context.session, 'projects_expenses:read')
@@ -896,7 +954,12 @@ export const createProject = async (payload = {}) => {
               user_id: context.session.user.id,
               action: 'PROJECT_CREATED',
               module: 'PROJECTS',
-              details: { projectId: project.id, projectCode, contractId: project.contract_id, teamIds: prepared.teamIds }
+              details: {
+                projectId: project.id,
+                projectCode,
+                contractId: project.contract_id,
+                teamIds: prepared.teamIds
+              }
             }
           })
 
@@ -1464,13 +1527,24 @@ export const updateProjectContract = async (projectId, contractId, payload = {})
     const contract = normalizedContractId
       ? await prisma.contract.findUnique({
           where: { id: normalizedContractId },
-          select: { id: true, client_id: true, start_date: true, end_date: true, status: { select: { value: true } } }
+          select: {
+            id: true,
+            client_id: true,
+            service_type_id: true,
+            start_date: true,
+            end_date: true,
+            status: { select: { value: true } }
+          }
         })
       : null
 
     if (!project) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
 
     if (normalizedContractId) {
+      if (!hasAgencyServices() && contract?.service_type_id) {
+        return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.invalidContract }
+      }
+
       const contractError = validateProjectContract({
         contract,
         clientId: project.client_id,

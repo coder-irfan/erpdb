@@ -9,6 +9,7 @@ import { safeParse } from 'valibot'
 import { i18n } from '@/configs/i18n'
 import { getSystemStatusValues, isSystemStatusCategory } from '@/data/systemStatuses'
 import { authorizeAction } from '@/libs/actionAuthorization'
+import { hasAgencyServices } from '@/libs/appMode'
 import { prisma } from '@/libs/prisma'
 import { createOptionSchema, OPTION_CATEGORY_PATTERN } from '@/schemas/options'
 import { getDictionary } from '@/utils/getDictionary'
@@ -17,6 +18,13 @@ import { sanitizeContractTemplateHtml } from '@/utils/contractTemplateHtml'
 const DEFAULT_PAGE_SIZE = 10
 const MAX_PAGE_SIZE = 100
 const DURATION_UNITS = new Set(['DAY', 'MONTH', 'YEAR'])
+
+const AGENCY_ONLY_CATEGORIES = new Set([
+  'CONTRACT_SERVICE_TYPE',
+  'HOSTING_PLAN',
+  'DOMAIN_TLD',
+  'GRAPHIC_DESIGN_DELIVERABLE'
+])
 
 const CATEGORY_PATHS = {
   CONTRACT_POLICY: '/[lang]/options/contract-management/contract-templates',
@@ -72,7 +80,16 @@ const CATEGORY_PERMISSION_KEYS = {
 const normalizeLocale = locale => (i18n.locales.includes(locale) ? locale : i18n.defaultLocale)
 const normalizeId = value => (typeof value === 'string' ? value.trim() : '')
 const isValidCategory = category => typeof category === 'string' && OPTION_CATEGORY_PATTERN.test(category)
-const durationLabel = ({ amount, unit }) => `${amount} ${unit === 'DAY' ? 'Day' : unit === 'MONTH' ? 'Month' : 'Year'}${amount === 1 ? '' : 's'}`
+const isUnavailableCategory = category => !hasAgencyServices() && AGENCY_ONLY_CATEGORIES.has(category)
+
+const unavailableCategoryError = translations => ({
+  success: false,
+  code: 'AGENCY_FEATURE_DISABLED',
+  error: translations.messages.invalidCategory
+})
+
+const durationLabel = ({ amount, unit }) =>
+  `${amount} ${unit === 'DAY' ? 'Day' : unit === 'MONTH' ? 'Month' : 'Year'}${amount === 1 ? '' : 's'}`
 
 const durationError = locale => {
   if (locale === 'fa') return 'یک عدد صحیح وارد کنید و روز، ماه یا سال را انتخاب کنید.'
@@ -82,9 +99,10 @@ const durationError = locale => {
 }
 
 const normalizeDuration = payload => {
-  const amountText = typeof payload?.duration_amount === 'string' || typeof payload?.duration_amount === 'number'
-    ? String(payload.duration_amount).trim()
-    : ''
+  const amountText =
+    typeof payload?.duration_amount === 'string' || typeof payload?.duration_amount === 'number'
+      ? String(payload.duration_amount).trim()
+      : ''
 
   const amount = Number(amountText)
   const unit = typeof payload?.duration_unit === 'string' ? payload.duration_unit.trim().toUpperCase() : ''
@@ -279,6 +297,7 @@ export const getOptionsByCategory = async (category, payload = {}) => {
   const context = await getActionContext(payload, getReadPermissions(category))
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
+  if (isUnavailableCategory(category)) return unavailableCategoryError(context.translations)
 
   if (!isValidCategory(category)) {
     return { success: false, code: 'INVALID_CATEGORY', error: context.translations.messages.invalidCategory }
@@ -305,6 +324,7 @@ export const getOptionsListPaginated = async (payload = {}) => {
   const context = await getActionContext(payload, getCategoryPermission(category, 'read'))
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
+  if (isUnavailableCategory(category)) return unavailableCategoryError(context.translations)
 
   if (!isValidCategory(category)) {
     return { success: false, code: 'INVALID_CATEGORY', error: context.translations.messages.invalidCategory }
@@ -357,6 +377,7 @@ export const createOption = async (payload = {}) => {
   const context = await getActionContext(payload, getCategoryPermission(payload?.category, 'manage'))
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
+  if (isUnavailableCategory(payload?.category)) return unavailableCategoryError(context.translations)
 
   const isDuration = payload?.category === 'CONTRACT_DURATION'
   const duration = isDuration ? normalizeDuration(payload) : null
@@ -445,6 +466,7 @@ export const updateOption = async (id, payload = {}) => {
   const context = await getActionContext(payload, getCategoryPermission(payload?.category, 'manage'))
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
+  if (isUnavailableCategory(payload?.category)) return unavailableCategoryError(context.translations)
 
   const optionId = normalizeId(id)
 
@@ -584,6 +606,7 @@ export const toggleOptionStatus = async (id, isActive, payload = {}) => {
   const context = await getActionContext(payload, getCategoryPermission(currentOption?.category, 'manage'))
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
+  if (isUnavailableCategory(currentOption?.category)) return unavailableCategoryError(context.translations)
 
   if (!optionId || typeof isActive !== 'boolean') {
     return { success: false, code: 'INVALID_STATUS', error: context.translations.validation.statusInvalid }
@@ -592,7 +615,13 @@ export const toggleOptionStatus = async (id, isActive, payload = {}) => {
   try {
     const existingOption = await prisma.option.findUnique({
       where: { id: optionId },
-      select: { id: true, category: true, label: true, is_active: true, _count: { select: optionDependencyCountSelect } }
+      select: {
+        id: true,
+        category: true,
+        label: true,
+        is_active: true,
+        _count: { select: optionDependencyCountSelect }
+      }
     })
 
     if (!existingOption) {
@@ -657,6 +686,7 @@ export const deleteOption = async (id, payload = {}) => {
   const context = await getActionContext(payload, getCategoryPermission(currentOption?.category, 'manage'))
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
+  if (isUnavailableCategory(currentOption?.category)) return unavailableCategoryError(context.translations)
 
   if (!optionId) return { success: false, code: 'OPTION_NOT_FOUND', error: context.translations.messages.notFound }
 

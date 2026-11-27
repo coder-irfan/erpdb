@@ -12,6 +12,7 @@ import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 import TableSkeletonRows from '@/components/table/TableSkeletonRows'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
 import { canTransitionCustomerContractStatus } from '@/data/contracts'
+import { hasAgencyServices } from '@/libs/appMode'
 import { formatDisplayDate } from '@/utils/afghanDate'
 
 import tableStyles from '@core/styles/table.module.css'
@@ -154,7 +155,11 @@ const ContractTableView = ({
               <span className='truncate'>{contract.client?.company_name || dictionary.common.notAvailable}</span>
             )
           },
-          { id: 'type', label: dictionary.filters.serviceType, render: contract => contract.contract_type.label },
+          {
+            id: 'type',
+            label: hasAgencyServices() ? dictionary.filters.serviceType : dictionary.fields.contractType,
+            render: contract => contract.contract_type.label
+          },
           {
             id: 'duration',
             label: dictionary.table.serviceDuration,
@@ -201,7 +206,11 @@ const ContractTableView = ({
               <tr>
                 <th>{dictionary.table.contract}</th>
                 <th>{dictionary.table.client}</th>
-                <th>{dictionary.table.serviceDuration}</th>
+                <th>
+                  {hasAgencyServices()
+                    ? dictionary.table.serviceDuration
+                    : `${dictionary.fields.contractType} / ${dictionary.table.duration}`}
+                </th>
                 <th>{dictionary.table.endRemaining}</th>
                 <th className='text-end'>{dictionary.table.amount}</th>
                 <th>{dictionary.table.status}</th>

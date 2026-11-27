@@ -10,6 +10,7 @@ import { getToken } from 'next-auth/jwt'
 import { i18n } from '@/configs/i18n'
 import { USER_DEACTIVATED_CODE, USER_DEACTIVATED_MESSAGE } from '@/libs/authDeactivation'
 import { SESSION_REVOKED_CODE, SESSION_REVOKED_MESSAGE } from '@/libs/authSession'
+import { hasAgencyServices } from '@/libs/appMode'
 import { hasPermission } from '@/utils/rbac'
 
 const publicRoutes = new Set([
@@ -28,6 +29,8 @@ const cronWebhookRoutes = new Set([
 ])
 
 const routeMatches = (routePath, basePath) => routePath === basePath || routePath.startsWith(`${basePath}/`)
+const agencyOnlyRoutes = ['/options/contract-management/hosting-domain', '/options/contract-management/graphic-design']
+const isAgencyOnlyRoute = routePath => agencyOnlyRoutes.some(basePath => routeMatches(routePath, basePath))
 
 const routePermissionRules = [
   {
@@ -340,6 +343,15 @@ export async function proxy(request) {
     const { token, deactivated, sessionRevoked } = await getTokenState(request)
 
     if (token) {
+      if (!hasAgencyServices() && isAgencyOnlyRoute(routePath)) {
+        const notFoundUrl = request.nextUrl.clone()
+
+        notFoundUrl.pathname = `/${leadingLocales[0]}/404`
+        notFoundUrl.search = ''
+
+        return NextResponse.rewrite(notFoundUrl, { status: 404 })
+      }
+
       if (!isRouteAuthorized(routePath, token)) {
         const forbiddenUrl = request.nextUrl.clone()
 

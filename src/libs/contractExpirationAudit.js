@@ -1,5 +1,6 @@
 import 'server-only'
 
+import { hasAgencyServices } from '@/libs/appMode'
 import { getCompanySetupRecord } from '@/libs/companySetup'
 import { sendContractExpirationEmail } from '@/libs/mailer'
 import { prisma } from '@/libs/prisma'
@@ -12,6 +13,7 @@ const REMINDERS = [
 ]
 
 const HOSTING_DOMAIN_SERVICE_TYPE = 'HOSTING_DOMAIN'
+const agencyServicesEnabled = hasAgencyServices()
 
 const getTargetRange = (now, days) => {
   const start = toUtcDateOnly(now)
@@ -59,7 +61,10 @@ const expireEndedContracts = async ({ today, expiredStatusId, initiatedBy }) => 
   const contracts = await prisma.contract.findMany({
     where: {
       end_date: { lt: today },
-      status: { is: { value: 'ACTIVE' } }
+      status: { is: { value: 'ACTIVE' } },
+      ...(!agencyServicesEnabled && {
+        OR: [{ service_type_id: null }, { vendor_id: { not: null } }]
+      })
     },
     select: { id: true, contract_number: true, end_date: true }
   })
@@ -173,29 +178,31 @@ export const runContractExpirationAuditCore = async ({ locale = 'en', initiatedB
 
   const expired = await expireEndedContracts({ today, expiredStatusId: expiredStatus.id, initiatedBy })
 
-  const contracts = await prisma.contract.findMany({
-    where: {
-      status: { is: { value: 'ACTIVE' } },
-      client_id: { not: null },
-      service_type: { is: { value: HOSTING_DOMAIN_SERVICE_TYPE } },
-      OR: ranges.map(range => ({ end_date: { gte: range.start, lt: range.end } }))
-    },
-    select: {
-      id: true,
-      contract_number: true,
-      title: true,
-      end_date: true,
-      client: {
+  const contracts = agencyServicesEnabled
+    ? await prisma.contract.findMany({
+        where: {
+          status: { is: { value: 'ACTIVE' } },
+          client_id: { not: null },
+          service_type: { is: { value: HOSTING_DOMAIN_SERVICE_TYPE } },
+          OR: ranges.map(range => ({ end_date: { gte: range.start, lt: range.end } }))
+        },
         select: {
-          company_name: true,
-          primary_contact_name: true,
-          email: true,
+          id: true,
+          contract_number: true,
+          title: true,
+          end_date: true,
+          client: {
+            select: {
+              company_name: true,
+              primary_contact_name: true,
+              email: true,
+              account_manager: { select: { first_name: true, last_name: true, email: true } }
+            }
+          },
           account_manager: { select: { first_name: true, last_name: true, email: true } }
         }
-      },
-      account_manager: { select: { first_name: true, last_name: true, email: true } }
-    }
-  })
+      })
+    : []
 
   const result = {
     checked: contracts.length,

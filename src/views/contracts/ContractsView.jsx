@@ -21,6 +21,7 @@ import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModa
 import TableFiltersPopover from '@/components/table/TableFiltersPopover'
 import CustomDatePicker from '@/components/inputs/CustomDatePicker'
 import { CONTRACT_TYPE_DOMAINS } from '@/data/contractTypes'
+import { hasAgencyServices } from '@/libs/appMode'
 
 import ContractDetailModal from './ContractDetailModal'
 import ContractPrintModal from './ContractPrintModal'
@@ -83,6 +84,7 @@ const ContractsView = ({
   enableReport = false,
   showStats = true
 }) => {
+  const agencyServicesEnabled = hasAgencyServices()
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState(initialStatusFilter)
@@ -313,13 +315,15 @@ const ContractsView = ({
 
   return (
     <div className='flex flex-col gap-4'>
-      {showStats && <ContractStatsCards
-        summary={data.summary}
-        locale={locale}
-        currency={data.baseCurrency}
-        dictionary={dictionary}
-        variant={statsVariant || (scope === 'OTHERS' ? 'others' : 'default')}
-      />}
+      {showStats && (
+        <ContractStatsCards
+          summary={data.summary}
+          locale={locale}
+          currency={data.baseCurrency}
+          dictionary={dictionary}
+          variant={statsVariant || (scope === 'OTHERS' ? 'others' : 'default')}
+        />
+      )}
       <Card className='border border-divider/70 shadow-sm'>
         <CardContent className='flex flex-wrap items-center justify-between gap-4'>
           <CustomTextField
@@ -350,7 +354,7 @@ const ContractsView = ({
               </CustomTextField>
               <CustomTextField
                 select
-                label={dictionary.filters.serviceType}
+                label={agencyServicesEnabled ? dictionary.filters.serviceType : dictionary.filters.contractType}
                 value={serviceTypeId}
                 onChange={event => {
                   setServiceTypeId(event.target.value)
@@ -361,11 +365,14 @@ const ContractsView = ({
                   select: {
                     displayEmpty: true,
                     renderValue: selected =>
-                      filterTypeOptions.find(option => option.id === selected)?.label || dictionary.filters.allServices
+                      filterTypeOptions.find(option => option.id === selected)?.label ||
+                      (agencyServicesEnabled ? dictionary.filters.allServices : dictionary.filters.allContractTypes)
                   }
                 }}
               >
-                <MenuItem value=''>{dictionary.filters.allServices}</MenuItem>
+                <MenuItem value=''>
+                  {agencyServicesEnabled ? dictionary.filters.allServices : dictionary.filters.allContractTypes}
+                </MenuItem>
                 {filterTypeOptions.map(option => (
                   <MenuItem key={option.id} value={option.id}>
                     {option.label}
@@ -437,7 +444,12 @@ const ContractsView = ({
             )}
             {reportAction}
             {enableReport && canPrint && (
-              <Button variant='tonal' color='secondary' startIcon={<i className='tabler-printer' />} onClick={openReport}>
+              <Button
+                variant='tonal'
+                color='secondary'
+                startIcon={<i className='tabler-printer' />}
+                onClick={openReport}
+              >
                 {dictionary.actions.printReport}
               </Button>
             )}

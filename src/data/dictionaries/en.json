@@ -4123,6 +4123,7 @@
       "allStatuses": "All statuses",
       "serviceType": "Service type",
       "allServices": "All service types",
+      "allContractTypes": "All contract types",
       "client": "Client",
       "allClients": "All clients",
       "fromDate": "End date from",

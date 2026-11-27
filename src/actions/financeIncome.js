@@ -11,6 +11,7 @@ import { i18n } from '@/configs/i18n'
 import { getFinanceIncomeDictionary } from '@/data/dictionaries/financeIncome'
 import { STATUS_GROUPS } from '@/data/systemStatuses'
 import { authorizeAction } from '@/libs/actionAuthorization'
+import { hasAgencyServices } from '@/libs/appMode'
 import { getCompanySetupRecord } from '@/libs/companySetup'
 import { deriveReceivableStatus, isOverdue } from '@/libs/financialStatuses'
 import { cashAccountCode, postBalancedJournal } from '@/libs/generalLedger'
@@ -211,7 +212,9 @@ const normalizeIncome = (income, incomeTypesById = new Map()) =>
 const redactIncomeForViewer = (income, session) => {
   const normalized = { ...income }
   const canViewAmounts = hasPermission(session, 'finance:read') || hasPermission(session, 'finance_income_amounts:read')
-  const canViewReceipts = hasPermission(session, 'finance:read') || hasPermission(session, 'finance_income_receipts:read')
+
+  const canViewReceipts =
+    hasPermission(session, 'finance:read') || hasPermission(session, 'finance_income_receipts:read')
 
   const canViewPaymentDetails =
     hasPermission(session, 'finance:read') || hasPermission(session, 'finance_income_payment_details:read')
@@ -222,7 +225,14 @@ const redactIncomeForViewer = (income, session) => {
     )
     if (normalized.contract) normalized.contract = { ...normalized.contract, total_amount: null, currency: null }
     if (normalized.invoice)
-      normalized.invoice = { ...normalized.invoice, amount: null, paid_amount: null, remaining_balance: null, currency: null, exchange_rate: null }
+      normalized.invoice = {
+        ...normalized.invoice,
+        amount: null,
+        paid_amount: null,
+        remaining_balance: null,
+        currency: null,
+        exchange_rate: null
+      }
   }
 
   if (!canViewReceipts) {
@@ -393,11 +403,19 @@ const prepareIncomeData = async (values, translations, actorUserId, currentIncom
     ids.project
       ? prisma.project.findUnique({
           where: { id: ids.project },
-          select: { id: true, client_id: true, contract_id: true }
+          select: {
+            id: true,
+            client_id: true,
+            contract_id: true,
+            contract: { select: { service_type_id: true } }
+          }
         })
       : null,
     ids.contract
-      ? prisma.contract.findUnique({ where: { id: ids.contract }, select: { id: true, client_id: true } })
+      ? prisma.contract.findUnique({
+          where: { id: ids.contract },
+          select: { id: true, client_id: true, service_type_id: true }
+        })
       : null,
     ids.invoice
       ? prisma.contractinvoice.findUnique({
@@ -413,6 +431,7 @@ const prepareIncomeData = async (values, translations, actorUserId, currentIncom
             currency: true,
             exchange_rate: true,
             issued_date: true,
+            contract: { select: { service_type_id: true } },
             status: { select: { value: true } }
           }
         })
@@ -447,6 +466,13 @@ const prepareIncomeData = async (values, translations, actorUserId, currentIncom
     return { success: false, error: translations.validation.invalidRelation }
   }
 
+  if (
+    !hasAgencyServices() &&
+    (selectedProject?.contract?.service_type_id || contract?.service_type_id || invoice?.contract?.service_type_id)
+  ) {
+    return { success: false, error: translations.validation.invalidRelation }
+  }
+
   if (invoice?.status.value === 'CANCELLED') {
     return { success: false, error: translations.validation.invalidRelation }
   }
@@ -456,7 +482,12 @@ const prepareIncomeData = async (values, translations, actorUserId, currentIncom
       ? selectedProject ||
         (await prisma.project.findFirst({
           where: { contract_id: invoice.contract_id, client_id: invoice.client_id },
-          select: { id: true, client_id: true, contract_id: true },
+          select: {
+            id: true,
+            client_id: true,
+            contract_id: true,
+            contract: { select: { service_type_id: true } }
+          },
           orderBy: { created_at: 'desc' }
         }))
       : selectedProject
@@ -593,6 +624,23 @@ export const getFinanceIncomes = async (payload = {}) => {
   }
 
   const where = {
+    ...(!hasAgencyServices() && {
+      AND: [
+        { OR: [{ contract_id: null }, { contract: { is: { service_type_id: null } } }] },
+        {
+          OR: [
+            { invoice_id: null },
+            { invoice: { is: { OR: [{ contract_id: null }, { contract: { is: { service_type_id: null } } }] } } }
+          ]
+        },
+        {
+          OR: [
+            { project_id: null },
+            { project: { is: { OR: [{ contract_id: null }, { contract: { is: { service_type_id: null } } }] } } }
+          ]
+        }
+      ]
+    }),
     ...(clientId && { client_id: clientId }),
     ...(projectId && { project_id: projectId }),
     ...(typeId && { income_type_id: typeId }),
@@ -680,7 +728,13 @@ export const getFinanceIncomes = async (payload = {}) => {
               if (row.status === 'REVERSED' || row.reversal) return totals
 
               const paidBase = convertToBaseCurrency(row.paid_amount, row.currency, row.exchange_rate, baseCurrency)
-              const remainingBase = convertToBaseCurrency(row.remind_amount, row.currency, row.exchange_rate, baseCurrency)
+
+              const remainingBase = convertToBaseCurrency(
+                row.remind_amount,
+                row.currency,
+                row.exchange_rate,
+                baseCurrency
+              )
 
               totals.totalIncome += toFiniteNumber(row.amount_base)
               totals.totalCollected += paidBase
@@ -699,16 +753,17 @@ export const getFinanceIncomes = async (payload = {}) => {
       summary[key] = roundMoney(summary[key])
     })
 
-    const canViewAmounts = hasPermission(context.session, 'finance:read') || hasPermission(context.session, 'finance_income_amounts:read')
+    const canViewAmounts =
+      hasPermission(context.session, 'finance:read') || hasPermission(context.session, 'finance_income_amounts:read')
 
-    const visibleSummary = canViewAmounts
-      ? summary
-      : Object.fromEntries(Object.keys(summary).map(key => [key, null]))
+    const visibleSummary = canViewAmounts ? summary : Object.fromEntries(Object.keys(summary).map(key => [key, null]))
 
     return {
       success: true,
       data: {
-        incomes: incomes.map(income => redactIncomeForViewer(normalizeIncome(income, incomeTypesById), context.session)),
+        incomes: incomes.map(income =>
+          redactIncomeForViewer(normalizeIncome(income, incomeTypesById), context.session)
+        ),
         totalCount,
         page,
         baseCurrency: SYSTEM_BASE_CURRENCY,
@@ -740,9 +795,24 @@ export const getFinanceIncomeFormOptions = async (payload = {}) => {
     const [clients, projects, contracts, invoices, staff, incomeTypes, paymentMethods, setup, currentStaff] =
       await Promise.all([
         prisma.crmclient.findMany({ select: clientSelect, orderBy: { company_name: 'asc' }, take: 500 }),
-        prisma.project.findMany({ select: projectSelect, orderBy: { created_at: 'desc' }, take: 500 }),
-        prisma.contract.findMany({ select: contractSelect, orderBy: { created_at: 'desc' }, take: 500 }),
+        prisma.project.findMany({
+          where: hasAgencyServices()
+            ? undefined
+            : { OR: [{ contract_id: null }, { contract: { is: { service_type_id: null } } }] },
+          select: projectSelect,
+          orderBy: { created_at: 'desc' },
+          take: 500
+        }),
+        prisma.contract.findMany({
+          where: hasAgencyServices() ? undefined : { service_type_id: null },
+          select: contractSelect,
+          orderBy: { created_at: 'desc' },
+          take: 500
+        }),
         prisma.contractinvoice.findMany({
+          where: hasAgencyServices()
+            ? undefined
+            : { OR: [{ contract_id: null }, { contract: { is: { service_type_id: null } } }] },
           select: { ...invoiceSelect, payment_incomes: { select: { id: true }, orderBy: { created_at: 'desc' } } },
           orderBy: { created_at: 'desc' },
           take: 500
@@ -1143,7 +1213,10 @@ export const markFinanceIncomePaid = async (id, payload = {}) => {
       })
 
       if (!paymentMethod) throw new Error('PAYMENT_METHOD_REQUIRED')
-      await transaction.financeincome.update({ where: { id: income.id }, data: { payment_method_id: paymentMethod.id } })
+      await transaction.financeincome.update({
+        where: { id: income.id },
+        data: { payment_method_id: paymentMethod.id }
+      })
       await postIncomeJournal(transaction, {
         income: { ...income, paid_amount: income.total_amount, amount_base },
         paymentMethod,
