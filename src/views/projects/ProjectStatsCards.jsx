@@ -49,14 +49,16 @@ const ProjectStatsCards = ({ summary, locale, currency, dictionary, canViewBudge
           key={card.title}
           className='min-w-[300px] snap-start rounded-2xl border border-divider/80 shadow-sm xl:min-w-0'
         >
-          <CardContent className='flex min-h-[124px] items-start justify-between gap-4 p-5'>
-            <div className='min-is-0'>
+          <CardContent className='relative flex min-h-[124px] items-start justify-center gap-4 p-5'>
+            <div className='min-is-0 flex flex-1 flex-col items-center text-center'>
               <Typography color='text.secondary' className='text-sm font-semibold leading-5'>
                 {card.title}
               </Typography>
               <Typography className='kpi-value mt-1 truncate font-bold leading-tight'>{card.value}</Typography>
             </div>
-            <span className={`flex size-12 shrink-0 items-center justify-center rounded-xl ${card.iconClass}`}>
+            <span
+              className={`absolute end-5 top-5 flex size-12 shrink-0 items-center justify-center rounded-xl ${card.iconClass}`}
+            >
               <i className={`${card.icon} text-xl lg:text-2xl`} />
             </span>
           </CardContent>

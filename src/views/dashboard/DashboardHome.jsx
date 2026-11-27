@@ -145,7 +145,7 @@ const PanelHeader = ({ title, subtitle, action, icon }) => (
 
 const EmptyInline = ({ message, icon = 'tabler-circle-check' }) => {
   return (
-    <div className='flex min-h-0 flex-1 items-center justify-center rounded-2xl bg-primaryLighter/45 px-6 py-5 text-center dark:bg-actionHover'>
+    <div className='flex min-h-0 flex-1 items-center justify-center rounded-2xl bg-black/[0.035] px-6 py-5 text-center dark:bg-white/[0.06]'>
       <div className='flex max-w-xs flex-col items-center'>
         <span className='flex size-12 items-center justify-center rounded-full bg-secondaryLighter text-secondary'>
           <i className={`${icon} text-2xl`} aria-hidden='true' />
@@ -358,7 +358,7 @@ const CashFlowChart = ({ data, currency, locale, dictionary, loading }) => {
                 name='income'
                 dataKey='income'
                 fill={COLORS.primary}
-                barSize={14}
+                barSize={18}
                 radius={[7, 7, 2, 2]}
                 activeBar={{ fill: COLORS.primary, fillOpacity: 0.78, radius: [7, 7, 2, 2] }}
               />
@@ -366,7 +366,7 @@ const CashFlowChart = ({ data, currency, locale, dictionary, loading }) => {
                 name='expense'
                 dataKey='expense'
                 fill={COLORS.error}
-                barSize={14}
+                barSize={18}
                 radius={[7, 7, 2, 2]}
                 activeBar={{ fill: COLORS.error, fillOpacity: 0.78, radius: [7, 7, 2, 2] }}
               />
