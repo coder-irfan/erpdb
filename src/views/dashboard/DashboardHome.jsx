@@ -145,12 +145,12 @@ const PanelHeader = ({ title, subtitle, action, icon }) => (
 
 const EmptyInline = ({ message, icon = 'tabler-circle-check' }) => {
   return (
-    <div className='flex min-h-0 flex-1 items-center justify-center rounded-2xl bg-black/[0.035] px-6 py-5 text-center dark:bg-white/[0.06]'>
+    <div className='flex min-h-0 flex-1 items-center justify-center px-6 py-5 text-center'>
       <div className='flex max-w-xs flex-col items-center'>
-        <span className='flex size-12 items-center justify-center rounded-full bg-secondaryLighter text-secondary'>
-          <i className={`${icon} text-2xl`} aria-hidden='true' />
+        <span className='flex size-14 items-center justify-center rounded-full bg-secondaryLighter text-secondary'>
+          <i className={`${icon} text-[1.7rem]`} aria-hidden='true' />
         </span>
-        <Typography variant='body2' className='mt-3 font-semibold leading-6 text-textPrimary'>
+        <Typography variant='body2' className='mt-3 text-[0.9375rem] font-semibold leading-6 text-textPrimary'>
           {message}
         </Typography>
       </div>
