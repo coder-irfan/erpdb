@@ -314,8 +314,8 @@ const CashFlowChart = ({ data, currency, locale, dictionary, loading }) => {
           <ResponsiveContainer width='100%' height='100%' initialDimension={{ width: 760, height: 308 }}>
             <BarChart
               data={chartData}
-              barCategoryGap='24%'
-              barGap={6}
+              barCategoryGap='0%'
+              barGap={4}
               margin={isRtl ? { top: 14, right: -6, left: 10, bottom: 0 } : { top: 14, right: 10, left: -6, bottom: 0 }}
             >
               <CartesianGrid
@@ -358,7 +358,7 @@ const CashFlowChart = ({ data, currency, locale, dictionary, loading }) => {
                 name='income'
                 dataKey='income'
                 fill={COLORS.primary}
-                maxBarSize={24}
+                barSize={32}
                 radius={[7, 7, 2, 2]}
                 activeBar={{ fill: COLORS.primary, fillOpacity: 0.78, radius: [7, 7, 2, 2] }}
               />
@@ -366,7 +366,7 @@ const CashFlowChart = ({ data, currency, locale, dictionary, loading }) => {
                 name='expense'
                 dataKey='expense'
                 fill={COLORS.error}
-                maxBarSize={24}
+                barSize={32}
                 radius={[7, 7, 2, 2]}
                 activeBar={{ fill: COLORS.error, fillOpacity: 0.78, radius: [7, 7, 2, 2] }}
               />
