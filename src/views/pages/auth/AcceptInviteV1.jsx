@@ -89,7 +89,10 @@ const AcceptInviteV1 = ({ dictionary, locale, token, invitation, invitationError
 
   return (
     <AuthIllustrationWrapper>
-      <Card className='flex flex-col overflow-hidden border border-divider/80 shadow-lg sm:is-[500px]'>
+      <Card
+        className='flex flex-col overflow-hidden rounded-2xl border border-divider/80 bg-backgroundPaper sm:is-[500px]'
+        style={{ boxShadow: '0 12px 26px rgb(var(--mui-palette-text-primaryChannel) / 0.045)' }}
+      >
         <CardContent className='sm:!p-12'>
           <Link href={getLocalizedUrl('/login', locale)} className='flex justify-center mbe-6'>
             <Logo />
