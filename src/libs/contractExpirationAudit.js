@@ -113,8 +113,16 @@ const dispatchNotification = async ({ contract, recipient, reminderType, send, r
         reminder_type: reminderType,
         recipient_email: recipient.email
       },
-      select: { id: true }
+      select: { id: true, status: true }
     })
+
+    if (existing?.status === 'FAILED') {
+      return transaction.contractnotification.update({
+        where: { id: existing.id },
+        data: { status: 'SENDING', sent_at: new Date() },
+        select: { id: true }
+      })
+    }
 
     if (existing) return null
 
@@ -138,8 +146,9 @@ const dispatchNotification = async ({ contract, recipient, reminderType, send, r
   try {
     await send()
   } catch {
-    await prisma.contractnotification.deleteMany({
-      where: { id: reservation.id, status: 'SENDING' }
+    await prisma.contractnotification.updateMany({
+      where: { id: reservation.id, status: 'SENDING' },
+      data: { status: 'FAILED', sent_at: new Date() }
     })
     result.failed += 1
 

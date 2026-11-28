@@ -214,6 +214,10 @@
       "inventoryLow": "د کمې زېرمې خبرتیا",
       "inventoryDescription": "{code} · {name} ({quantity}/{level})",
       "leadFollowUp": "د احتمالي پېرودونکي تعقیب وخت رارسېدلی",
+      "leadAssigned": {
+        "title": "مشتري وټاکل شو",
+        "description": "{lead} تاسو ته وټاکل شو."
+      },
       "crmActivityOverdue": "د CRM فعالیت ځنډېدلی دی",
       "crmActivityDescription": "{title} · {related}",
       "leavePending": {
@@ -315,6 +319,27 @@
       "taskComment": {
         "title": "د دندې نوی نظر",
         "description": "{author} په {title} کې نظر ولیکه."
+      },
+      "timeLogCorrected": {
+        "title": "د کار وخت سم شو"
+      },
+      "timeLogReversed": {
+        "title": "د کار وخت لرې شو"
+      },
+      "timeLogEvent": {
+        "description": "د {task} ثبت شوی وخت بدل شو."
+      },
+      "assetHandoverPending": {
+        "title": "د شتمنۍ سپارل تایید غواړي"
+      },
+      "assetHandoverApproved": {
+        "title": "د شتمنۍ سپارل تایید شول"
+      },
+      "assetHandoverReturned": {
+        "title": "د شتمنۍ بېرته سپارل ثبت شول"
+      },
+      "assetHandover": {
+        "description": "{number} · {employee}"
       },
       "userInvited": {
         "title": "کارن دعوت شو"

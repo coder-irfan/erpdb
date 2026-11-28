@@ -1,6 +1,8 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+
+import { useSearchParams } from 'next/navigation'
 
 import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
@@ -45,6 +47,9 @@ const InventoryManagementView = ({
   canPrint,
   setup
 }) => {
+  const searchParams = useSearchParams()
+  const notificationHandoverId = searchParams.get('handover')
+  const openedNotificationHandover = useRef(null)
   const [workspaceTab, setWorkspaceTab] = useState('items')
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
@@ -129,7 +134,7 @@ const InventoryManagementView = ({
     setFormOpen(true)
   }
 
-  const getHandover = async id => {
+  const getHandover = useCallback(async id => {
     try {
       const response = await fetch(`/api/finance/inventory/handovers/${id}?locale=${locale}`, { cache: 'no-store' })
       const result = await response.json()
@@ -146,13 +151,21 @@ const InventoryManagementView = ({
 
       return null
     }
-  }
+  }, [dictionary.handover.messages.loadFailed, dictionary.handover.messages.notFound, locale])
 
-  const viewHandover = async id => {
+  const viewHandover = useCallback(async id => {
     const handover = await getHandover(id)
 
     if (handover) setViewingHandover(handover)
-  }
+  }, [getHandover])
+
+  useEffect(() => {
+    if (!notificationHandoverId || openedNotificationHandover.current === notificationHandoverId) return
+
+    openedNotificationHandover.current = notificationHandoverId
+    setWorkspaceTab('handovers')
+    void viewHandover(notificationHandoverId)
+  }, [notificationHandoverId, viewHandover])
 
   const printHandover = async id => {
     const handover = await getHandover(id)

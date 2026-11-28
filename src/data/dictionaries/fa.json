@@ -214,6 +214,10 @@
       "inventoryLow": "هشدار موجودی کم",
       "inventoryDescription": "{code} · {name} ({quantity}/{level})",
       "leadFollowUp": "پیگیری سرنخ سررسید شده است",
+      "leadAssigned": {
+        "title": "سرنخ تعیین شد",
+        "description": "سرنخ {lead} به شما تعیین شد."
+      },
       "crmActivityOverdue": "فعالیت CRM تأخیر کرده است",
       "crmActivityDescription": "{title} · {related}",
       "leavePending": {
@@ -315,6 +319,27 @@
       "taskComment": {
         "title": "نظر جدید در وظیفه",
         "description": "{author} در {title} نظر داد."
+      },
+      "timeLogCorrected": {
+        "title": "زمان کاری اصلاح شد"
+      },
+      "timeLogReversed": {
+        "title": "زمان کاری حذف شد"
+      },
+      "timeLogEvent": {
+        "description": "زمان ثبت‌شده برای {task} تغییر کرد."
+      },
+      "assetHandoverPending": {
+        "title": "تحویل دارایی نیاز به تأیید دارد"
+      },
+      "assetHandoverApproved": {
+        "title": "تحویل دارایی تأیید شد"
+      },
+      "assetHandoverReturned": {
+        "title": "بازگشت دارایی ثبت شد"
+      },
+      "assetHandover": {
+        "description": "{number} · {employee}"
       },
       "userInvited": {
         "title": "کاربر دعوت شد"

@@ -34,6 +34,7 @@ const ROLE_GROUPS = {
   contracts: ['super_admin', 'admin', 'hr_manager', 'legal_manager', 'contracts_manager'],
   crm: ['super_admin', 'admin', 'sales_manager'],
   finance: ['super_admin', 'admin', 'finance_manager', 'accountant'],
+  financeApprovers: ['super_admin', 'admin', 'finance_manager'],
   hrm: ['super_admin', 'admin', 'hr_manager'],
   inventory: ['super_admin', 'admin', 'operations_manager', 'inventory_manager'],
   projects: ['super_admin', 'admin', 'project_manager'],
@@ -53,6 +54,7 @@ const SYNC_PREFIXES = [
   'income-reminder:',
   'expense-pending:',
   'inventory-stock:',
+  'asset-handover-pending:',
   'crm-follow-up:',
   'crm-activity-overdue:',
   'leave-pending:',
@@ -232,7 +234,8 @@ export const syncActionableNotifications = async () => {
     pendingLeaves,
     liabilityPaymentSchedules,
     overdueStaffLoanInstallments,
-    pendingUsers
+    pendingUsers,
+    pendingHandovers
   ] = await Promise.all([
     prisma.role.findMany({ where: { is_active: true }, select: { id: true, name: true } }),
     prisma.contract.findMany({
@@ -400,6 +403,15 @@ export const syncActionableNotifications = async () => {
       where: { account_status: 'PENDING_ACTIVATION' },
       take: 200,
       select: { id: true, name: true, email: true, created_at: true }
+    }),
+    prisma.assethandover.findMany({
+      where: { status: 'PENDING' },
+      take: 200,
+      select: {
+        id: true,
+        handover_number: true,
+        staff: { select: { first_name: true, last_name: true, user_id: true } }
+      }
     })
   ])
 
@@ -417,7 +429,10 @@ export const syncActionableNotifications = async () => {
     yesterdayLeaves,
     yesterdayHoliday,
     companySetup,
-    failedContractEmails
+    failedContractEmails,
+    recentLeads,
+    recentCorrectedTimeLogs,
+    recentHandovers
   ] = await Promise.all([
     prisma.hrmstaffleave.findMany({
       where: { updated_at: { gte: recent } },
@@ -575,6 +590,37 @@ export const syncActionableNotifications = async () => {
         reminder_type: true,
         sent_at: true,
         contract: { select: { id: true, contract_number: true } }
+      }
+    }),
+    prisma.crmlead.findMany({
+      where: { updated_at: { gte: recent }, assigned_to_id: { not: null } },
+      take: 500,
+      select: {
+        id: true,
+        title: true,
+        company_name: true,
+        assigned_to_id: true,
+        assigned_to: { select: { user_id: true } }
+      }
+    }),
+    prisma.tasktimesheet.findMany({
+      where: { updated_at: { gte: recent }, correction_reason: { not: null } },
+      take: 500,
+      select: {
+        id: true,
+        is_reversed: true,
+        staff: { select: { user_id: true } },
+        task: { select: { id: true, title: true } }
+      }
+    }),
+    prisma.assethandover.findMany({
+      where: { updated_at: { gte: recent }, status: { in: ['APPROVED', 'PARTIALLY_REVERSED', 'REVERSED'] } },
+      take: 500,
+      select: {
+        id: true,
+        handover_number: true,
+        status: true,
+        staff: { select: { first_name: true, last_name: true, user_id: true } }
       }
     })
   ])
@@ -793,6 +839,7 @@ export const syncActionableNotifications = async () => {
   })
 
   const financeRoles = roleIdsFor(roleMap, ROLE_GROUPS.finance)
+  const financeApproverRoles = roleIdsFor(roleMap, ROLE_GROUPS.financeApprovers)
 
   invoices.forEach(invoice => {
     const overdue = invoice.due_date < today
@@ -867,7 +914,7 @@ export const syncActionableNotifications = async () => {
         actionUrl: `/finance/expenses?expense=${expense.id}`,
         entityType: 'EXPENSE',
         entityId: expense.id,
-        roles: financeRoles,
+        roles: financeApproverRoles,
         expiresAt: expiry(14)
       })
     )
@@ -901,6 +948,27 @@ export const syncActionableNotifications = async () => {
         })
       )
     })
+
+  pendingHandovers.forEach(handover => {
+    track(
+      'asset-handover-pending:',
+      makeNotification({
+        key: `asset-handover-pending:${handover.id}`,
+        category: 'INVENTORY',
+        priority: 'WARNING',
+        title: translated('assetHandoverPending.title'),
+        description: translated('assetHandover.description', {
+          number: handover.handover_number,
+          employee: fullName(handover.staff)
+        }),
+        actionUrl: `/finance?tab=inventory&handover=${handover.id}`,
+        entityType: 'ASSET_HANDOVER',
+        entityId: handover.id,
+        roles: inventoryRoles,
+        expiresAt: expiry(14)
+      })
+    )
+  })
 
   const crmRoles = roleIdsFor(roleMap, ROLE_GROUPS.crm)
 
@@ -1089,6 +1157,25 @@ export const syncActionableNotifications = async () => {
     records.push(makeNotification({ key: `${key}:roles`, roles: targetRoles, expiresAt: expiry(30), ...values }))
   }
 
+  recentHandovers.forEach(handover => {
+    if (!handover.staff.user_id) return
+
+    const returned = ['PARTIALLY_REVERSED', 'REVERSED'].includes(handover.status)
+
+    pushUserEvent(`asset-handover-event:${handover.id}:${handover.status}`, handover.staff.user_id, {
+      category: 'INVENTORY',
+      priority: 'INFO',
+      title: translated(returned ? 'assetHandoverReturned.title' : 'assetHandoverApproved.title'),
+      description: translated('assetHandover.description', {
+        number: handover.handover_number,
+        employee: fullName(handover.staff)
+      }),
+      actionUrl: `/finance?tab=inventory&handover=${handover.id}`,
+      entityType: 'ASSET_HANDOVER',
+      entityId: handover.id
+    })
+  })
+
   const latestAuditBy = (actions, detailKey) => {
     const result = new Map()
 
@@ -1101,6 +1188,47 @@ export const syncActionableNotifications = async () => {
 
     return result
   }
+
+  const leadAssignmentAudits = latestAuditBy(['CRM_LEAD_CREATED', 'CRM_LEAD_UPDATED'], 'leadId')
+  const timeLogAudits = latestAuditBy(['TASK_TIME_LOG_CORRECTED', 'TASK_TIME_LOG_REVERSED'], 'timeLogId')
+
+  recentCorrectedTimeLogs.forEach(log => {
+    const event = timeLogAudits.get(log.id)
+
+    if (!event || !log.staff.user_id) return
+
+    const eventKey = event.action === 'TASK_TIME_LOG_REVERSED' ? 'timeLogReversed' : 'timeLogCorrected'
+
+    pushUserEvent(`time-log-event:${event.id}`, log.staff.user_id, {
+      category: 'TASK',
+      priority: 'INFO',
+      title: translated(`${eventKey}.title`),
+      description: translated('timeLogEvent.description', { task: log.task.title }),
+      actionUrl: `/tasks?task=${log.task.id}`,
+      entityType: 'TASK_TIME_LOG',
+      entityId: log.id
+    })
+  })
+
+  recentLeads.forEach(lead => {
+    const event = leadAssignmentAudits.get(lead.id)
+    const details = safeDetails(event?.details)
+    const previousAssignee = safeDetails(details.previousValues).assigned_to_id || null
+    const nextAssignee = safeDetails(details.newValues).assigned_to_id || lead.assigned_to_id
+    const assignmentChanged = event?.action === 'CRM_LEAD_CREATED' || previousAssignee !== nextAssignee
+
+    if (!event || !assignmentChanged || nextAssignee !== lead.assigned_to_id || !lead.assigned_to?.user_id) return
+
+    pushUserEvent(`lead-assigned:${event.id}`, lead.assigned_to.user_id, {
+      category: 'CRM',
+      priority: 'INFO',
+      title: translated('leadAssigned.title'),
+      description: translated('leadAssigned.description', { lead: lead.company_name || lead.title }),
+      actionUrl: `/crm?tab=leads&lead=${lead.id}`,
+      entityType: 'CRM_LEAD',
+      entityId: lead.id
+    })
+  })
 
   const leaveActionKeys = {
     LEAVE_APPROVED: 'leaveApproved',

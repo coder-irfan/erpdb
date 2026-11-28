@@ -214,6 +214,10 @@
       "inventoryLow": "Low stock warning",
       "inventoryDescription": "{code} · {name} ({quantity}/{level})",
       "leadFollowUp": "Lead follow-up due",
+      "leadAssigned": {
+        "title": "Lead assigned",
+        "description": "You were assigned to {lead}."
+      },
       "crmActivityOverdue": "CRM activity overdue",
       "crmActivityDescription": "{title} · {related}",
       "leavePending": {
@@ -315,6 +319,27 @@
       "taskComment": {
         "title": "New task comment",
         "description": "{author} commented on {title}."
+      },
+      "timeLogCorrected": {
+        "title": "Time log corrected"
+      },
+      "timeLogReversed": {
+        "title": "Time log removed"
+      },
+      "timeLogEvent": {
+        "description": "Time entry for {task} was updated."
+      },
+      "assetHandoverPending": {
+        "title": "Asset handover needs approval"
+      },
+      "assetHandoverApproved": {
+        "title": "Asset handover approved"
+      },
+      "assetHandoverReturned": {
+        "title": "Asset return recorded"
+      },
+      "assetHandover": {
+        "description": "{number} · {employee}"
       },
       "userInvited": {
         "title": "User invited"
