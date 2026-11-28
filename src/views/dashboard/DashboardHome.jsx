@@ -145,7 +145,7 @@ const PanelHeader = ({ title, subtitle, action, icon }) => (
 
 const EmptyInline = ({ message, icon = 'tabler-circle-check' }) => {
   return (
-    <div className='flex min-h-0 flex-1 items-center justify-center px-6 py-5 text-center'>
+    <div className='m-3 flex min-h-0 flex-1 items-center justify-center rounded-2xl bg-black/[0.035] px-6 py-5 text-center dark:bg-white/[0.06]'>
       <div className='flex max-w-xs flex-col items-center'>
         <span className='flex size-14 items-center justify-center rounded-full bg-secondaryLighter text-secondary'>
           <i className={`${icon} text-[1.7rem]`} aria-hidden='true' />
@@ -314,8 +314,8 @@ const CashFlowChart = ({ data, currency, locale, dictionary, loading }) => {
           <ResponsiveContainer width='100%' height='100%' initialDimension={{ width: 760, height: 308 }}>
             <BarChart
               data={chartData}
-              barCategoryGap='16%'
-              barGap={4}
+              barCategoryGap='0%'
+              barGap='4%'
               margin={isRtl ? { top: 14, right: -6, left: 10, bottom: 0 } : { top: 14, right: 10, left: -6, bottom: 0 }}
             >
               <CartesianGrid
@@ -358,7 +358,7 @@ const CashFlowChart = ({ data, currency, locale, dictionary, loading }) => {
                 name='income'
                 dataKey='income'
                 fill={COLORS.primary}
-                barSize={22}
+                barSize='46%'
                 radius={[7, 7, 2, 2]}
                 activeBar={{ fill: COLORS.primary, fillOpacity: 0.78, radius: [7, 7, 2, 2] }}
               />
@@ -366,7 +366,7 @@ const CashFlowChart = ({ data, currency, locale, dictionary, loading }) => {
                 name='expense'
                 dataKey='expense'
                 fill={COLORS.error}
-                barSize={22}
+                barSize='46%'
                 radius={[7, 7, 2, 2]}
                 activeBar={{ fill: COLORS.error, fillOpacity: 0.78, radius: [7, 7, 2, 2] }}
               />
