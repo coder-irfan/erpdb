@@ -224,6 +224,18 @@
         "title": "د پور قسط ځنډېدلی دی",
         "description": "{number} · قسط {installment} · {amount}"
       },
+      "liabilityPaymentDueSoon": {
+        "title": "د مکلفیت تادیه ژر رسېږي",
+        "description": "{number} · د {installment} تادیه د {amount} په ارزښت په {date} رسېږي."
+      },
+      "liabilityPaymentDueToday": {
+        "title": "د مکلفیت تادیه نن رسېږي",
+        "description": "{number} · د {installment} تادیه د {amount} په ارزښت نن رسېږي."
+      },
+      "liabilityPaymentOverdue": {
+        "title": "د مکلفیت تادیه ځنډېدلې ده",
+        "description": "{number} · د {installment} تادیه د {amount} په ارزښت په {date} رسېدلې وه."
+      },
       "userActivationPending": "د کارن فعالول پاتې دي",
       "leaveApproved": {
         "title": "رخصتي تایید شوه"

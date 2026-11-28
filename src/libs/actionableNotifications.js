@@ -11,6 +11,7 @@ const DAY = 24 * 60 * 60 * 1000
 const CLOSED_CONTRACTS = ['EXPIRED', 'TERMINATED', 'CANCELLED', 'COMPLETED']
 const CLOSED_WORK = ['COMPLETED', 'DONE', 'CANCELLED']
 const CONTRACT_REMINDER_STAGES = [1, 7, 15, 30]
+const LIABILITY_PAYMENT_REMINDER_DAYS = [7, 3, 0]
 
 const SYSTEM_FAILURE_ALERT_KEYS = {
   USER_INVITATION_EMAIL_FAILED: 'invitationEmailFailed',
@@ -56,6 +57,9 @@ const SYNC_PREFIXES = [
   'crm-activity-overdue:',
   'leave-pending:',
   'loan-installment-overdue:',
+  'liability-payment-upcoming:',
+  'liability-payment-due:',
+  'liability-payment-overdue:',
   'user-activation-pending:'
 ]
 
@@ -226,7 +230,8 @@ export const syncActionableNotifications = async () => {
     leads,
     crmActivities,
     pendingLeaves,
-    overdueInstallments,
+    liabilityPaymentSchedules,
+    overdueStaffLoanInstallments,
     pendingUsers
   ] = await Promise.all([
     prisma.role.findMany({ where: { is_active: true }, select: { id: true, name: true } }),
@@ -358,7 +363,28 @@ export const syncActionableNotifications = async () => {
       }
     }),
     prisma.loanrepaymentschedule.findMany({
-      where: { due_date: { lt: today }, status: { notIn: ['PAID', 'WAIVED', 'CANCELLED'] } },
+      where: {
+        due_date: { lte: inSevenDays },
+        status: { notIn: ['PAID', 'WAIVED', 'CANCELLED'] },
+        loan: { is: { loan_type: 'CORPORATE', status: { is: { value: 'ACTIVE' } } } }
+      },
+      take: 200,
+      select: {
+        id: true,
+        installment_number: true,
+        due_date: true,
+        payment_amount: true,
+        loan: {
+          select: { id: true, loan_number: true, currency: true }
+        }
+      }
+    }),
+    prisma.loanrepaymentschedule.findMany({
+      where: {
+        due_date: { lt: today },
+        status: { notIn: ['PAID', 'WAIVED', 'CANCELLED'] },
+        loan: { is: { loan_type: 'STAFF' } }
+      },
       take: 200,
       select: {
         id: true,
@@ -955,7 +981,59 @@ export const syncActionableNotifications = async () => {
     )
   })
 
-  overdueInstallments.forEach(installment => {
+  liabilityPaymentSchedules.forEach(installment => {
+    const daysUntilDue = Math.round((installment.due_date.getTime() - today.getTime()) / DAY)
+    const isOverdue = daysUntilDue < 0
+
+    if (!isOverdue && !LIABILITY_PAYMENT_REMINDER_DAYS.includes(daysUntilDue)) return
+
+    const amount = `${installment.payment_amount.toString()} ${installment.loan.currency}`
+    const date = dayStamp(installment.due_date)
+
+    const reminder = isOverdue
+      ? {
+          prefix: 'liability-payment-overdue:',
+          key: 'liabilityPaymentOverdue',
+          priority: 'URGENT',
+          expiresAt: expiry(30)
+        }
+      : daysUntilDue === 0
+        ? {
+            prefix: 'liability-payment-due:',
+            key: 'liabilityPaymentDueToday',
+            priority: 'URGENT',
+            expiresAt: expiry(14)
+          }
+        : {
+            prefix: 'liability-payment-upcoming:',
+            key: 'liabilityPaymentDueSoon',
+            priority: 'WARNING',
+            expiresAt: new Date(installment.due_date.getTime() + DAY)
+          }
+
+    track(
+      reminder.prefix,
+      makeNotification({
+        key: `${reminder.prefix}${installment.id}:${daysUntilDue < 0 ? 'overdue' : daysUntilDue}`,
+        category: 'FINANCE',
+        priority: reminder.priority,
+        title: translated(`${reminder.key}.title`),
+        description: translated(`${reminder.key}.description`, {
+          number: installment.loan.loan_number,
+          installment: installment.installment_number,
+          amount,
+          date
+        }),
+        actionUrl: `/finance/loans?loan=${installment.loan.id}`,
+        entityType: 'LOAN_INSTALLMENT',
+        entityId: installment.id,
+        roles: financeRoles,
+        expiresAt: reminder.expiresAt
+      })
+    )
+  })
+
+  overdueStaffLoanInstallments.forEach(installment => {
     const amount = installment.payment_amount.toString()
 
     const record = makeNotification({

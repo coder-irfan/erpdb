@@ -224,6 +224,18 @@
         "title": "قسط وام تأخیر کرده است",
         "description": "{number} · قسط {installment} · {amount}"
       },
+      "liabilityPaymentDueSoon": {
+        "title": "پرداخت بدهی به‌زودی سررسید می‌شود",
+        "description": "{number} · پرداخت {installment} به مبلغ {amount} در {date} سررسید می‌شود."
+      },
+      "liabilityPaymentDueToday": {
+        "title": "پرداخت بدهی امروز سررسید است",
+        "description": "{number} · پرداخت {installment} به مبلغ {amount} امروز سررسید است."
+      },
+      "liabilityPaymentOverdue": {
+        "title": "پرداخت بدهی تأخیر کرده است",
+        "description": "{number} · پرداخت {installment} به مبلغ {amount} در {date} سررسید شده بود."
+      },
       "userActivationPending": "فعال‌سازی کاربر در انتظار است",
       "leaveApproved": {
         "title": "رخصتی تأیید شد"

@@ -224,6 +224,18 @@
         "title": "Loan installment overdue",
         "description": "{number} · installment {installment} · {amount}"
       },
+      "liabilityPaymentDueSoon": {
+        "title": "Liability payment due soon",
+        "description": "{number} · payment {installment} of {amount} is due on {date}."
+      },
+      "liabilityPaymentDueToday": {
+        "title": "Liability payment due today",
+        "description": "{number} · payment {installment} of {amount} is due today."
+      },
+      "liabilityPaymentOverdue": {
+        "title": "Liability payment overdue",
+        "description": "{number} · payment {installment} of {amount} was due on {date}."
+      },
       "userActivationPending": "User activation pending",
       "leaveApproved": {
         "title": "Leave approved"
