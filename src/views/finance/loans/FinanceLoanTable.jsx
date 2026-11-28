@@ -3,7 +3,6 @@
 import Chip from '@mui/material/Chip'
 import Typography from '@mui/material/Typography'
 
-import UserAvatar from '@/components/common/UserAvatar'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import DashboardTablePagination from '@/components/table/DashboardTablePagination'
 import EntityActionsMenu from '@/components/table/EntityActionsMenu'
@@ -219,14 +218,11 @@ const FinanceLoanTable = ({
           const borrower = loan.staff?.full_name || loan.entity_name || dictionary.common.unassigned
 
           return (
-            <div className='flex min-is-0 items-center gap-3'>
-              <UserAvatar user={loan.staff || { name: borrower }} size={36} />
-              <div className='min-is-0'>
-                <Typography className='truncate font-semibold'>{loan.loan_number}</Typography>
-                <Typography variant='caption' color='text.secondary' className='block truncate'>
-                  {borrower}
-                </Typography>
-              </div>
+            <div className='min-is-0'>
+              <Typography className='truncate font-semibold'>{loan.loan_number}</Typography>
+              <Typography variant='caption' color='text.secondary' className='block truncate'>
+                {borrower}
+              </Typography>
             </div>
           )
         }}
@@ -258,18 +254,22 @@ const FinanceLoanTable = ({
               />
             )
           },
-          {
-            id: 'monthly',
-            label: loanType === 'CORPORATE' ? dictionary.table.monthlyPayment : dictionary.table.monthly,
-            render: loan => (
-              <DualCurrencyAmount
-                amount={loan.monthly_deduction}
-                currency={loan.currency}
-                exchangeRate={loan.exchange_rate}
-                locale={locale}
-              />
-            )
-          },
+          ...(loanType === 'STAFF'
+            ? [
+                {
+                  id: 'monthly',
+                  label: dictionary.table.monthly,
+                  render: loan => (
+                    <DualCurrencyAmount
+                      amount={loan.monthly_deduction}
+                      currency={loan.currency}
+                      exchangeRate={loan.exchange_rate}
+                      locale={locale}
+                    />
+                  )
+                }
+              ]
+            : []),
           {
             id: 'repaid',
             label: dictionary.table.repaid,
@@ -294,22 +294,6 @@ const FinanceLoanTable = ({
               />
             )
           },
-          ...(loanType === 'CORPORATE'
-            ? [
-                {
-                  id: 'future-interest',
-                  label: dictionary.table.futureInterest,
-                  render: loan => (
-                    <DualCurrencyAmount
-                      amount={loan.future_interest}
-                      currency={loan.currency}
-                      exchangeRate={loan.exchange_rate}
-                      locale={locale}
-                    />
-                  )
-                }
-              ]
-            : [])
         ]}
         emptyState={{
           icon: 'tabler-building-bank',
@@ -324,24 +308,21 @@ const FinanceLoanTable = ({
                 <th>{dictionary.table.loan}</th>
                 <th>{dictionary.table.borrower}</th>
                 <th className='text-end'>{dictionary.table.total}</th>
-                <th className='text-end'>
-                  {loanType === 'CORPORATE' ? dictionary.table.monthlyPayment : dictionary.table.monthly}
-                </th>
+                {loanType === 'STAFF' && <th className='text-end'>{dictionary.table.monthly}</th>}
                 <th className='text-end'>{dictionary.table.repaid}</th>
                 <th className='text-end'>
                   {loanType === 'CORPORATE' ? dictionary.table.principalOutstanding : dictionary.table.remaining}
                 </th>
-                {loanType === 'CORPORATE' && <th className='text-end'>{dictionary.table.futureInterest}</th>}
                 <th>{dictionary.table.status}</th>
                 <th className='text-end'>{dictionary.table.actions}</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                <TableSkeletonRows columns={loanType === 'CORPORATE' ? 9 : 8} />
+                <TableSkeletonRows columns={loanType === 'CORPORATE' ? 7 : 8} />
               ) : data.loans.length === 0 ? (
                 <TableEmptyStateRow
-                  colSpan={loanType === 'CORPORATE' ? 9 : 8}
+                  colSpan={loanType === 'CORPORATE' ? 7 : 8}
                   icon='tabler-building-bank'
                   title={dictionary.empty.title}
                   description={dictionary.empty.description}
@@ -369,14 +350,11 @@ const FinanceLoanTable = ({
 
                       <td>
                         <div className='min-is-[190px]'>
-                          <div className='flex min-is-0 items-center gap-2.5'>
-                            <UserAvatar user={loan.staff || { name: borrower }} size={34} />
-                            <div className='min-is-0'>
-                              <Typography className='max-is-[190px] truncate font-medium'>{borrower}</Typography>
-                              <Typography variant='caption' color='text.secondary' className='block truncate'>
-                                {loan.staff?.position || loan.loan_type}
-                              </Typography>
-                            </div>
+                          <div className='min-is-0'>
+                            <Typography className='max-is-[190px] truncate font-medium'>{borrower}</Typography>
+                            <Typography variant='caption' color='text.secondary' className='block truncate'>
+                              {loan.staff?.position || loan.loan_type}
+                            </Typography>
                           </div>
                         </div>
                       </td>
@@ -390,15 +368,17 @@ const FinanceLoanTable = ({
                           className='min-is-[130px] items-end'
                         />
                       </td>
-                      <td className='text-end'>
-                        <DualCurrencyAmount
-                          amount={loan.monthly_deduction}
-                          currency={loan.currency}
-                          exchangeRate={loan.exchange_rate}
-                          locale={locale}
-                          className='min-is-[130px] items-end'
-                        />
-                      </td>
+                      {loanType === 'STAFF' && (
+                        <td className='text-end'>
+                          <DualCurrencyAmount
+                            amount={loan.monthly_deduction}
+                            currency={loan.currency}
+                            exchangeRate={loan.exchange_rate}
+                            locale={locale}
+                            className='min-is-[130px] items-end'
+                          />
+                        </td>
+                      )}
                       <td className='text-end'>
                         <DualCurrencyAmount
                           amount={loan.repaid_amount}
@@ -425,18 +405,6 @@ const FinanceLoanTable = ({
                           }
                         />
                       </td>
-                      {loanType === 'CORPORATE' && (
-                        <td className='text-end'>
-                          <DualCurrencyAmount
-                            amount={loan.future_interest}
-                            currency={loan.currency}
-                            exchangeRate={loan.exchange_rate}
-                            locale={locale}
-                            className='min-is-[135px] items-end'
-                            primaryClassName='text-warning'
-                          />
-                        </td>
-                      )}
                       <td>
                         <Chip
                           size='small'

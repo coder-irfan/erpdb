@@ -189,10 +189,6 @@ export async function PATCH(request, routeContext) {
       select: { id: true }
     })
 
-    if (['APPROVED', 'ACTIVE'].includes(nextStatus) && !approver) {
-      return errorResponse(dictionary.messages.approverProfileMissing, 409, 'APPROVER_PROFILE_MISSING')
-    }
-
     const loan = await prisma.$transaction(
       async transaction => {
         const before = await transaction.financeloan.findUnique({

@@ -5848,7 +5848,7 @@
     },
     "print": {
       "staffTitle": "سند پرداخت و بازیابی قرضه کارمند",
-      "corporateTitle": "سند پرداخت بدهی شرکتی",
+      "corporateTitle": "سند بدهی",
       "employee": "کارمند",
       "lender": "قرض‌دهنده",
       "employeeBorrowerSignature": "امضای کارمند / قرض‌گیرنده",

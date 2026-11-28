@@ -5849,7 +5849,7 @@
     },
     "print": {
       "staffTitle": "STAFF LOAN DISBURSEMENT & RECOVERY VOUCHER",
-      "corporateTitle": "CORPORATE DEBT DISBURSEMENT VOUCHER",
+      "corporateTitle": "LIABILITY VOUCHER",
       "employee": "Employee",
       "lender": "Lender",
       "employeeBorrowerSignature": "Employee / Borrower Signature",
