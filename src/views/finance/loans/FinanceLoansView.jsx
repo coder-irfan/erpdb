@@ -51,6 +51,7 @@ const FinanceLoansView = ({
   locale,
   dictionary,
   canCreate,
+  canUpdate,
   canChangeStatus,
   canApproveAndDisburse,
   canRepay,
@@ -66,6 +67,7 @@ const FinanceLoansView = ({
   const [data, setData] = useState(EMPTY_DATA)
   const [loading, setLoading] = useState(true)
   const [formOpen, setFormOpen] = useState(false)
+  const [editTarget, setEditTarget] = useState(null)
   const [repayTarget, setRepayTarget] = useState(null)
   const [detailTarget, setDetailTarget] = useState(null)
   const [printTarget, setPrintTarget] = useState(null)
@@ -140,7 +142,7 @@ const FinanceLoansView = ({
     }
   }
 
-  const openApproval = loan => {
+  const openDisbursement = loan => {
     const defaultMethod =
       data.options.paymentMethods.find(method => method.is_default) || data.options.paymentMethods[0]
 
@@ -149,7 +151,7 @@ const FinanceLoansView = ({
   }
 
   const approveAndDisburse = async () => {
-    if (!approvalTarget || !payoutMethodId) return
+    if (!approvalTarget || (approvalTarget.loan_type === 'STAFF' && !payoutMethodId)) return
 
     const saved = await changeStatus(approvalTarget, 'ACTIVE', {
       payout_payment_method_id: payoutMethodId
@@ -161,15 +163,20 @@ const FinanceLoansView = ({
   const openCancellation = loan => {
     setCancellationTarget(loan)
     setCancellationReason('')
-    setCancellationDate(toDateInputValue(new Date()))
+    setCancellationDate(loan.status?.value === 'ACTIVE' ? toDateInputValue(new Date()) : '')
   }
 
   const cancelLoan = async () => {
-    if (!cancellationTarget || !cancellationReason.trim() || !cancellationDate) return
+    if (
+      !cancellationTarget ||
+      !cancellationReason.trim() ||
+      (cancellationTarget.status?.value === 'ACTIVE' && !cancellationDate)
+    )
+      return
 
     const saved = await changeStatus(cancellationTarget, 'CANCELLED', {
       reason: cancellationReason.trim(),
-      effective_date: cancellationDate
+      ...(cancellationDate ? { effective_date: cancellationDate } : {})
     })
 
     if (saved) setCancellationTarget(null)
@@ -254,6 +261,7 @@ const FinanceLoansView = ({
                 startIcon={<i className='tabler-plus' />}
                 onClick={() => {
                   setPage(0)
+                  setEditTarget(null)
                   setFormOpen(true)
                 }}
               >
@@ -272,6 +280,7 @@ const FinanceLoansView = ({
           dictionary={dictionary}
           canChangeStatus={canChangeStatus}
           canApproveAndDisburse={canApproveAndDisburse}
+          canUpdate={canUpdate}
           canRepay={canRepay}
           canPrint={canPrint}
           statusUpdating={statusUpdating}
@@ -284,19 +293,30 @@ const FinanceLoansView = ({
           onPrint={setPrintTarget}
           onRepay={setRepayTarget}
           onReverseRepayment={(loan, repayment) => setReversalTarget({ loan, repayment })}
+          onEdit={loan => {
+            setEditTarget(loan)
+            setFormOpen(true)
+          }}
           onCancel={openCancellation}
           onStatusChange={changeStatus}
-          onApproveAndDisburse={openApproval}
+          onApproveAndDisburse={openDisbursement}
         />
       </Card>
       <FinanceLoanFormDrawer
         open={formOpen}
         initialLoanType={loanType}
+        initialLoan={editTarget}
         options={data.options}
         locale={locale}
         dictionary={dictionary}
-        onClose={() => setFormOpen(false)}
-        onSaved={loadData}
+        onClose={() => {
+          setFormOpen(false)
+          setEditTarget(null)
+        }}
+        onSaved={async () => {
+          setEditTarget(null)
+          await loadData()
+        }}
       />
       <FinanceLoanRepaymentDialog
         open={Boolean(repayTarget)}
@@ -338,22 +358,24 @@ const FinanceLoansView = ({
         maxWidth='xs'
         PaperProps={{ className: 'form-dialog-paper !w-[calc(100%-32px)] !max-w-[444px]' }}
       >
-        <DialogTitle>{dictionary.approval.title}</DialogTitle>
+        <DialogTitle>{dictionary.actions.disburse}</DialogTitle>
         <DialogContent dividers className='form-dialog-grid grid grid-cols-12 gap-4 text-start'>
-          <CustomTextField
-            fullWidth
-            select
-            label={dictionary.approval.payoutAccount}
-            value={payoutMethodId}
-            onChange={event => setPayoutMethodId(event.target.value)}
-            className='form-field-full'
-          >
-            {data.options.paymentMethods.map(method => (
-              <MenuItem key={method.id} value={method.id}>
-                {method.value === 'CASH' ? dictionary.approval.cashWallet : dictionary.approval.bankAccount}
-              </MenuItem>
-            ))}
-          </CustomTextField>
+          {approvalTarget?.loan_type === 'STAFF' && (
+            <CustomTextField
+              fullWidth
+              select
+              label={dictionary.approval.payoutAccount}
+              value={payoutMethodId}
+              onChange={event => setPayoutMethodId(event.target.value)}
+              className='form-field-full'
+            >
+              {data.options.paymentMethods.map(method => (
+                <MenuItem key={method.id} value={method.id}>
+                  {method.value === 'CASH' ? dictionary.approval.cashWallet : dictionary.approval.bankAccount}
+                </MenuItem>
+              ))}
+            </CustomTextField>
+          )}
         </DialogContent>
         <DialogActions className='p-6'>
           <Button
@@ -367,11 +389,11 @@ const FinanceLoansView = ({
           <Button
             variant='contained'
             color='success'
-            disabled={Boolean(statusUpdating) || !payoutMethodId}
+            disabled={Boolean(statusUpdating) || (approvalTarget?.loan_type === 'STAFF' && !payoutMethodId)}
             onClick={approveAndDisburse}
           >
             <LoadingButtonContent loading={Boolean(statusUpdating)} loadingLabel={dictionary.approval.loading}>
-              {dictionary.approval.confirm}
+              {dictionary.actions.disburse}
             </LoadingButtonContent>
           </Button>
         </DialogActions>
@@ -397,17 +419,19 @@ const FinanceLoansView = ({
               </Typography>
             </div>
           )}
-          <CustomDatePicker
-            required
-            fullWidth
-            className='mt-4 text-start'
-            label={dictionary.fields.cancellationEffectiveDate}
-            value={cancellationDate}
-            onChange={setCancellationDate}
-            minDate={toDateInputValue(cancellationTarget?.issue_date)}
-            maxDate={toDateInputValue(new Date())}
-            locale={locale}
-          />
+          {cancellationTarget?.status?.value === 'ACTIVE' && (
+            <CustomDatePicker
+              required
+              fullWidth
+              className='mt-4 text-start'
+              label={dictionary.fields.cancellationEffectiveDate}
+              value={cancellationDate}
+              onChange={setCancellationDate}
+              minDate={toDateInputValue(cancellationTarget?.issue_date)}
+              maxDate={toDateInputValue(new Date())}
+              locale={locale}
+            />
+          )}
           <CustomTextField
             required
             fullWidth
@@ -431,7 +455,11 @@ const FinanceLoansView = ({
             <Button
               variant='contained'
               color='error'
-              disabled={Boolean(statusUpdating) || !cancellationReason.trim() || !cancellationDate}
+              disabled={
+                Boolean(statusUpdating) ||
+                !cancellationReason.trim() ||
+                (cancellationTarget?.status?.value === 'ACTIVE' && !cancellationDate)
+              }
               onClick={cancelLoan}
             >
               <LoadingButtonContent loading={Boolean(statusUpdating)} loadingLabel={dictionary.cancellation.loading}>

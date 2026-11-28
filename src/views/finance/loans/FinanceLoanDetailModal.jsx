@@ -107,7 +107,7 @@ const FinanceLoanDetailModal = ({ open, loan, locale, dictionary, onClose }) => 
                 }
               />
               <DetailItem
-                label={dictionary.fields.monthly}
+                label={loan.loan_type === 'CORPORATE' ? dictionary.table.monthlyPayment : dictionary.fields.monthly}
                 value={
                   <DualCurrencyAmount
                     showConversion

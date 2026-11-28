@@ -27,6 +27,7 @@ const FinanceLoanTable = ({
   dictionary,
   canChangeStatus,
   canApproveAndDisburse,
+  canUpdate,
   canRepay,
   canPrint,
   statusUpdating,
@@ -36,6 +37,7 @@ const FinanceLoanTable = ({
   onPrint,
   onRepay,
   onReverseRepayment,
+  onEdit,
   onCancel,
   onStatusChange,
   onApproveAndDisburse
@@ -45,12 +47,18 @@ const FinanceLoanTable = ({
 
     if (loan.status?.value === 'REQUESTED' && loan.loan_type === 'STAFF') {
       return [
+        canUpdate && {
+          ...common,
+          label: dictionary.actions.edit,
+          icon: 'tabler-edit',
+          requiresConfirmation: false,
+          onClick: () => onEdit(loan)
+        },
         canApproveAndDisburse && {
           ...common,
-          label: dictionary.actions.approveDisburse,
-          icon: 'tabler-cash-banknote',
-          requiresConfirmation: false,
-          onClick: () => onApproveAndDisburse(loan)
+          label: dictionary.actions.approve,
+          icon: 'tabler-check',
+          onClick: () => onStatusChange(loan, 'APPROVED')
         },
         canChangeStatus && {
           ...common,
@@ -61,7 +69,7 @@ const FinanceLoanTable = ({
         },
         canChangeStatus && {
           ...common,
-          label: dictionary.actions.void,
+          label: dictionary.actions.withdraw,
           icon: 'tabler-ban',
           color: 'secondary',
           requiresConfirmation: false,
@@ -70,7 +78,40 @@ const FinanceLoanTable = ({
       ]
     }
 
-    if (loan.status?.value === 'APPROVED' && loan.loan_type === 'STAFF') {
+    if (loan.status?.value === 'REQUESTED' && loan.loan_type === 'CORPORATE') {
+      return [
+        canUpdate && {
+          ...common,
+          label: dictionary.actions.edit,
+          icon: 'tabler-edit',
+          requiresConfirmation: false,
+          onClick: () => onEdit(loan)
+        },
+        canApproveAndDisburse && {
+          ...common,
+          label: dictionary.actions.approve,
+          icon: 'tabler-check',
+          onClick: () => onStatusChange(loan, 'APPROVED')
+        },
+        canChangeStatus && {
+          ...common,
+          label: dictionary.actions.reject,
+          icon: 'tabler-x',
+          color: 'error',
+          onClick: () => onStatusChange(loan, 'REJECTED')
+        },
+        canChangeStatus && {
+          ...common,
+          label: dictionary.actions.withdraw,
+          icon: 'tabler-ban',
+          color: 'secondary',
+          requiresConfirmation: false,
+          onClick: () => onCancel(loan)
+        }
+      ]
+    }
+
+    if (loan.status?.value === 'APPROVED') {
       return [
         canApproveAndDisburse && {
           ...common,
@@ -78,14 +119,6 @@ const FinanceLoanTable = ({
           icon: 'tabler-cash-banknote',
           requiresConfirmation: false,
           onClick: () => onApproveAndDisburse(loan)
-        },
-        canChangeStatus && {
-          ...common,
-          label: dictionary.actions.void,
-          icon: 'tabler-ban',
-          color: 'secondary',
-          requiresConfirmation: false,
-          onClick: () => onCancel(loan)
         }
       ]
     }
@@ -227,7 +260,7 @@ const FinanceLoanTable = ({
           },
           {
             id: 'monthly',
-            label: dictionary.table.monthly,
+            label: loanType === 'CORPORATE' ? dictionary.table.monthlyPayment : dictionary.table.monthly,
             render: loan => (
               <DualCurrencyAmount
                 amount={loan.monthly_deduction}
@@ -291,7 +324,9 @@ const FinanceLoanTable = ({
                 <th>{dictionary.table.loan}</th>
                 <th>{dictionary.table.borrower}</th>
                 <th className='text-end'>{dictionary.table.total}</th>
-                <th className='text-end'>{dictionary.table.monthly}</th>
+                <th className='text-end'>
+                  {loanType === 'CORPORATE' ? dictionary.table.monthlyPayment : dictionary.table.monthly}
+                </th>
                 <th className='text-end'>{dictionary.table.repaid}</th>
                 <th className='text-end'>
                   {loanType === 'CORPORATE' ? dictionary.table.principalOutstanding : dictionary.table.remaining}

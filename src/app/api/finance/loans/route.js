@@ -16,7 +16,6 @@ import {
   redactLoanForViewer,
   normalizeLoanStatusOption,
   optionSelect,
-  postLoanFundingLedgerEntries,
   prepareLoanData,
   staffSelect
 } from '@/libs/financeLoans'
@@ -200,7 +199,8 @@ export async function GET(request) {
     })
 
     const canViewAmounts =
-      hasPermission(authorization.session, 'finance:read') || hasPermission(authorization.session, 'finance_loan_amounts:read')
+      hasPermission(authorization.session, 'finance:read') ||
+      hasPermission(authorization.session, 'finance_loan_amounts:read')
 
     const visibleSummary = canViewAmounts
       ? summary
@@ -209,7 +209,10 @@ export async function GET(request) {
     return Response.json({
       success: true,
       data: {
-        loans: loans.map(normalizeLoan).map(loan => redactLoanForViewer(loan, authorization.session)).filter(Boolean),
+        loans: loans
+          .map(normalizeLoan)
+          .map(loan => redactLoanForViewer(loan, authorization.session))
+          .filter(Boolean),
         totalCount,
         page,
         summary: visibleSummary,
@@ -256,7 +259,7 @@ export async function POST(request) {
 
     if (!prepared.success) return errorResponse(prepared.error, 400, 'VALIDATION_ERROR')
 
-    const initialStatusValue = validation.output.loan_type === 'CORPORATE' ? 'ACTIVE' : 'REQUESTED'
+    const initialStatusValue = 'REQUESTED'
 
     const status = await prisma.option.findFirst({
       where: { category: 'LOAN_STATUS', value: initialStatusValue, is_active: true },
@@ -275,7 +278,6 @@ export async function POST(request) {
               ...prepared.data,
               loan_number: loanNumber,
               status_id: status.id,
-              ...(validation.output.loan_type === 'CORPORATE' ? { fx_snapshot_at: new Date() } : {}),
               ...(prepared.schedule.length && {
                 repayment_schedule: {
                   create: prepared.schedule.map(item => ({
@@ -292,33 +294,10 @@ export async function POST(request) {
             select: loanSelect
           })
 
-          if (validation.output.loan_type === 'CORPORATE') {
-            const fundingPaymentMethod = await transaction.option.findFirst({
-              where: {
-                id: loan.funding_payment_method_id || '',
-                category: 'PAYMENT_METHOD',
-                value: { in: ['CASH', 'BANK_TRANSFER'] },
-                is_active: true
-              },
-              select: { id: true, label: true, value: true }
-            })
-
-            if (!fundingPaymentMethod) throw new Error('CORPORATE_FUNDING_PAYMENT_METHOD_MISSING')
-
-            await postLoanFundingLedgerEntries(transaction, {
-              loan,
-              paymentMethod: fundingPaymentMethod,
-              postedByUserId: authorization.session.user.id
-            })
-          }
-
           await transaction.auditlog.create({
             data: {
               user_id: authorization.session.user.id,
-              action:
-                validation.output.loan_type === 'CORPORATE'
-                  ? 'FINANCE_CORPORATE_DEBT_ACTIVATED'
-                  : 'FINANCE_LOAN_REQUESTED',
+              action: 'FINANCE_LOAN_REQUESTED',
               module: 'FINANCE',
               details: {
                 loanId: loan.id,

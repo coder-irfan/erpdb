@@ -65,7 +65,11 @@ const FinancePage = async props => {
         'payroll_employee_amounts:read',
         'payroll_payslip:read_all'
       ]),
-      canForecast: hasAnyPermission(session, ['finance_salary:read', 'payroll_run:read', 'payroll_employee_amounts:read']),
+      canForecast: hasAnyPermission(session, [
+        'finance_salary:read',
+        'payroll_run:read',
+        'payroll_employee_amounts:read'
+      ]),
       canGenerate: hasAnyPermission(session, ['finance_salary:generate']),
       canUpdate: hasAnyPermission(session, ['finance_salary:update']),
       canFinalize: hasAnyPermission(session, ['finance_salary:finalize']),
@@ -83,6 +87,7 @@ const FinancePage = async props => {
         'finance_loan_repayment_schedule:read'
       ]),
       canCreate: hasAnyPermission(session, ['finance_loan:create']),
+      canUpdate: hasAnyPermission(session, ['finance_loan:update']),
       canChangeStatus: hasAnyPermission(session, ['finance_loan:change_status']),
       canApproveAndDisburse: hasAnyPermission(session, ['finance_loan:approve_disburse']),
       canRepay: hasAnyPermission(session, ['finance_loan:repay']),
@@ -117,8 +122,11 @@ const FinancePage = async props => {
           'finance_reports_income_statement:read',
           'finance_reports_receivables:read'
         ]) && 'income',
-        hasAnyPermission(session, ['finance_reports:read', 'finance_reports_cashflow:read', 'finance_reports_expenses:read']) &&
-          'expenses',
+        hasAnyPermission(session, [
+          'finance_reports:read',
+          'finance_reports_cashflow:read',
+          'finance_reports_expenses:read'
+        ]) && 'expenses',
         hasAnyPermission(session, ['finance_reports:read', 'finance_reports_payroll_cost:read']) && 'salary',
         hasAnyPermission(session, ['finance_reports:read', 'finance_reports_inventory_valuation:read']) && 'inventory',
         hasAnyPermission(session, ['finance_reports:read', 'finance_reports_loan_exposure:read']) && 'loans'

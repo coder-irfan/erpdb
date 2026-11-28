@@ -3084,7 +3084,7 @@
         "repaid": "Repaid in Period",
         "remaining": "Outstanding at End",
         "principalOutstanding": "Outstanding Principal",
-        "futureInterest": "Remaining Future Interest"
+        "futureInterest": "Future Profit"
       },
       "total": "Total",
       "empty": "No chart data is available for the selected range."
@@ -3127,7 +3127,7 @@
       "monthlyRecovery": "Monthly Recovery Projection",
       "totalIssued": "Total Loans Issued",
       "principalOutstanding": "Outstanding Principal",
-      "futureInterest": "Remaining Future Interest"
+      "futureInterest": "Future Profit"
     },
     "table": {
       "date": "Date",
@@ -5675,11 +5675,11 @@
       "activeStaffBorrowers": "Active Staff Borrowers",
       "staffRecoveredThisMonth": "Recovered This Month",
       "corporateDebt": "Corporate Debt Total",
-      "monthlyDebtObligation": "Monthly Debt Obligation",
+      "monthlyDebtObligation": "Due This Month",
       "activeCorporateLoans": "Active Corporate Loans",
-      "corporatePaidThisMonth": "Paid To Lenders This Month",
-      "corporatePrincipalOutstanding": "Corporate Principal Outstanding",
-      "corporateFutureInterest": "Remaining Future Interest Cost"
+      "corporatePaidThisMonth": "Paid This Month",
+      "corporatePrincipalOutstanding": "Principal Due",
+      "corporateFutureInterest": "Future Profit"
     },
     "filters": {
       "search": "Search loans",
@@ -5691,7 +5691,7 @@
       "clear": "Clear filters"
     },
     "statuses": {
-      "REQUESTED": "Requested",
+      "REQUESTED": "Pending",
       "APPROVED": "Approved",
       "ACTIVE": "Active",
       "PAID_OFF": "Fully Paid",
@@ -5722,18 +5722,21 @@
       "borrower": "Borrower",
       "total": "Total Amount",
       "monthly": "Monthly Deduction",
+      "monthlyPayment": "Monthly Payment",
       "repaid": "Repaid",
       "remaining": "Remaining Balance",
       "status": "Status",
       "date": "Issue Date",
       "actions": "Actions",
       "principalOutstanding": "Principal Outstanding",
-      "futureInterest": "Future Interest"
+      "futureInterest": "Future Profit"
     },
     "actions": {
       "add": "Create Loan",
       "create": "Create Loan",
       "save": "Save Changes",
+      "edit": "Edit",
+      "withdraw": "Withdraw",
       "saving": "Saving...",
       "cancel": "Cancel",
       "close": "Close",
@@ -5746,8 +5749,8 @@
       "activate": "Disburse / Mark Active",
       "void": "Cancel / Void",
       "delete": "Delete Loan",
-      "createStaff": "Create Staff Loan",
-      "createCorporate": "Create Corporate Debt",
+      "createStaff": "New Advance",
+      "createCorporate": "New Liability",
       "approveDisburse": "Approve & Disburse",
       "disburse": "Disburse",
       "viewSchedule": "Payment Plan",
@@ -5773,9 +5776,9 @@
       "lenderName": "Lender Name / Entity",
       "lenderType": "Lender Type",
       "repaymentStartDate": "Repayment Start Date",
-      "interestRate": "Annual Interest Rate %",
+      "interestRate": "Profit Rate %",
       "tenureMonths": "Loan Months",
-      "fundingAccount": "Funds Received Into",
+      "fundingAccount": "Receiving Account",
       "autoDeduct": "Auto-Deduct from Payslip",
       "paymentDate": "Payment Date",
       "paymentReference": "External Payment Reference",
@@ -5793,9 +5796,9 @@
       "exchangeRate": "Exchange Rate",
       "issueDate": "Loan Date",
       "repaymentStartDate": "First Payment",
-      "interestRate": "Interest Rate %",
+      "interestRate": "Profit Rate %",
       "tenureMonths": "Months",
-      "fundingAccount": "Funds Received Into",
+      "fundingAccount": "Receiving Account",
       "reason": "Notes"
     },
     "form": {
@@ -5807,13 +5810,16 @@
       "staffFlow": "Company → employee receivable",
       "corporateFlow": "Lender → company payable",
       "baseEquivalent": "AFN Base Amount / USD Equivalent",
+      "totalProfit": "Total Profit",
+      "totalPayable": "Total Payable",
+      "firstPayment": "First Payment",
       "amortizationSchedule": "Payment Schedule",
       "amountsIn": "Amounts shown in {currency}"
     },
     "schedule": {
       "due": "Due",
       "principal": "Principal",
-      "interest": "Interest",
+      "interest": "Profit",
       "payment": "Payment",
       "balance": "Balance"
     },
@@ -5859,10 +5865,10 @@
       "payslipDeduction": "Payslip Auto-Deduction",
       "authorized": "Authorized",
       "notAuthorized": "Not authorized",
-      "interestTenure": "Interest / Tenure",
+      "profitRate": "Profit Rate",
       "months": "months",
       "financialSummary": "Financial Summary",
-      "monthlyRepayment": "Monthly Repayment",
+      "monthlyRepayment": "Monthly Payment",
       "repaymentHistory": "Repayment History Ledger",
       "paymentDate": "Payment Date",
       "method": "Method",
@@ -5872,7 +5878,7 @@
       "amortizationSchedule": "Amortization Schedule",
       "dueDate": "Due Date",
       "principal": "Principal",
-      "interest": "Interest",
+      "profit": "Profit",
       "payment": "Payment",
       "principalBalance": "Principal Balance",
       "acknowledgment": "I acknowledge receipt of the loan amount above and authorize the stated salary deductions until the remaining balance is fully paid."

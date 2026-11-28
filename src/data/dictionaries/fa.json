@@ -3048,7 +3048,7 @@
         "repaid": "بازپرداخت در دوره",
         "remaining": "مانده در پایان",
         "principalOutstanding": "??? ???? ??????????",
-        "futureInterest": "??? ????? ??????????"
+        "futureInterest": "سود آینده"
       },
       "total": "مجموع",
       "empty": "برای محدوده انتخاب‌شده داده نمودار موجود نیست."
@@ -3091,7 +3091,7 @@
       "monthlyRecovery": "پیش‌بینی وصول ماهانه",
       "totalIssued": "مجموع قرضه‌های صادرشده",
       "principalOutstanding": "??? ???? ??????????",
-      "futureInterest": "??? ????? ??????????"
+      "futureInterest": "سود آینده"
     },
     "table": {
       "date": "تاریخ",
@@ -5674,11 +5674,11 @@
       "activeStaffBorrowers": "وام‌گیرندگان فعال کارمند",
       "staffRecoveredThisMonth": "بازیافت‌شده در این ماه",
       "corporateDebt": "مجموع بدهی شرکتی",
-      "monthlyDebtObligation": "تعهد ماهانه بدهی",
+      "monthlyDebtObligation": "قسط این ماه",
       "activeCorporateLoans": "وام‌های شرکتی فعال",
-      "corporatePaidThisMonth": "پرداخت‌شده به وام‌دهندگان در این ماه",
-      "corporatePrincipalOutstanding": "مانده اصل بدهی شرکتی",
-      "corporateFutureInterest": "هزینه سود آینده باقی‌مانده"
+      "corporatePaidThisMonth": "پرداخت این ماه",
+      "corporatePrincipalOutstanding": "اصل بدهی",
+      "corporateFutureInterest": "سود آینده"
     },
     "filters": {
       "search": "جستجوی قرضه‌ها",
@@ -5690,7 +5690,7 @@
       "clear": "پاک‌کردن فلترها"
     },
     "statuses": {
-      "REQUESTED": "درخواست‌شده",
+      "REQUESTED": "در انتظار",
       "APPROVED": "تأییدشده",
       "ACTIVE": "فعال",
       "PAID_OFF": "تسویه‌شده",
@@ -5721,6 +5721,7 @@
       "borrower": "قرض‌گیرنده",
       "total": "مبلغ مجموعی",
       "monthly": "کسر ماهانه",
+      "monthlyPayment": "پرداخت ماهانه",
       "repaid": "بازپرداخت",
       "remaining": "مانده",
       "status": "وضعیت",
@@ -5733,6 +5734,8 @@
       "add": "ایجاد قرضه",
       "create": "ایجاد قرضه",
       "save": "ذخیره تغییرات",
+      "edit": "ویرایش",
+      "withdraw": "انصراف",
       "saving": "در حال ذخیره...",
       "cancel": "لغو",
       "close": "بستن",
@@ -5745,8 +5748,8 @@
       "activate": "پرداخت / فعال‌سازی",
       "void": "لغو / ابطال",
       "delete": "حذف قرضه",
-      "createStaff": "ایجاد قرضه کارمند",
-      "createCorporate": "ایجاد بدهی شرکتی",
+      "createStaff": "پیش‌پرداخت جدید",
+      "createCorporate": "بدهی جدید",
       "approveDisburse": "تأیید و پرداخت",
       "disburse": "پرداخت",
       "viewSchedule": "جدول پرداخت",
@@ -5772,7 +5775,7 @@
       "lenderName": "نام قرض‌دهنده / نهاد",
       "lenderType": "نوع قرض‌دهنده",
       "repaymentStartDate": "تاریخ شروع بازپرداخت",
-      "interestRate": "نرخ سود سالانه %",
+      "interestRate": "نرخ سود %",
       "tenureMonths": "ماه‌های قرضه",
       "fundingAccount": "حساب دریافت پول",
       "autoDeduct": "کسر خودکار از فیش معاش",
@@ -5806,6 +5809,9 @@
       "staffFlow": "شرکت ← طلب از کارمند",
       "corporateFlow": "قرض‌دهنده ← پرداختنی شرکت",
       "baseEquivalent": "مبلغ پایه افغانی / معادل دالر",
+      "totalProfit": "مجموع سود",
+      "totalPayable": "مجموع قابل پرداخت",
+      "firstPayment": "اولین پرداخت",
       "amortizationSchedule": "جدول پرداخت",
       "amountsIn": "مبالغ به {currency} نمایش داده می‌شوند"
     },
@@ -5858,10 +5864,10 @@
       "payslipDeduction": "کسر خودکار از فیش معاش",
       "authorized": "مجاز",
       "notAuthorized": "غیرمجاز",
-      "interestTenure": "سود / مدت",
+      "profitRate": "نرخ سود",
       "months": "ماه",
       "financialSummary": "خلاصه مالی",
-      "monthlyRepayment": "بازپرداخت ماهانه",
+      "monthlyRepayment": "پرداخت ماهانه",
       "repaymentHistory": "دفتر تاریخچه بازپرداخت",
       "paymentDate": "تاریخ پرداخت",
       "method": "روش",
@@ -5872,6 +5878,7 @@
       "dueDate": "تاریخ سررسید",
       "principal": "اصل",
       "interest": "سود",
+      "profit": "سود",
       "payment": "پرداخت",
       "principalBalance": "مانده اصل",
       "acknowledgment": "دریافت مبلغ قرضه فوق را تأیید و کسرهای معاش ذکرشده را تا پرداخت کامل مانده مجاز می‌دانم."

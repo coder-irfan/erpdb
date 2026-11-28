@@ -3048,7 +3048,7 @@
         "repaid": "په دوره کې بېرته ورکړل شوی",
         "remaining": "د پای پاتې شونی",
         "principalOutstanding": "???? ???? ???",
-        "futureInterest": "???????? ???? ???"
+        "futureInterest": "راتلونکی سود"
       },
       "total": "ټول",
       "empty": "د ټاکل شوې مودې لپاره د چارټ معلومات نشته."
@@ -3091,7 +3091,7 @@
       "monthlyRecovery": "د میاشتني وصول اټکل",
       "totalIssued": "ټول ورکړل شوي پورونه",
       "principalOutstanding": "???? ???? ???",
-      "futureInterest": "???????? ???? ???"
+      "futureInterest": "راتلونکی سود"
     },
     "table": {
       "date": "نېټه",
@@ -5674,11 +5674,11 @@
       "activeStaffBorrowers": "فعال کارکوونکي پور اخیستونکي",
       "staffRecoveredThisMonth": "پدې میاشت کې بېرته ترلاسه شوي",
       "corporateDebt": "ټول شرکتي پور",
-      "monthlyDebtObligation": "میاشتنی د پور مکلفیت",
+      "monthlyDebtObligation": "د دې میاشتې قسط",
       "activeCorporateLoans": "فعال شرکتي پورونه",
-      "corporatePaidThisMonth": "پدې میاشت کې پور ورکوونکو ته ورکړل شوي",
-      "corporatePrincipalOutstanding": "د شرکتي اصل پاتې بیلانس",
-      "corporateFutureInterest": "د راتلونکي سود پاتې لګښت"
+      "corporatePaidThisMonth": "د دې میاشتې ورکړه",
+      "corporatePrincipalOutstanding": "پاتې اصل",
+      "corporateFutureInterest": "راتلونکی سود"
     },
     "filters": {
       "search": "پورونه لټول",
@@ -5690,7 +5690,7 @@
       "clear": "فلټرونه پاکول"
     },
     "statuses": {
-      "REQUESTED": "غوښتل شوی",
+      "REQUESTED": "په تمه",
       "APPROVED": "منظور شوی",
       "ACTIVE": "فعال",
       "PAID_OFF": "تصفیه شوی",
@@ -5721,6 +5721,7 @@
       "borrower": "پور اخیستونکی",
       "total": "ټول مبلغ",
       "monthly": "میاشتنی کسر",
+      "monthlyPayment": "میاشتنۍ ورکړه",
       "repaid": "بېرته ورکړل شوی",
       "remaining": "پاتې مبلغ",
       "status": "حالت",
@@ -5733,6 +5734,8 @@
       "add": "پور جوړول",
       "create": "پور جوړول",
       "save": "بدلونونه ساتل",
+      "edit": "سمول",
+      "withdraw": "بېرته اخیستل",
       "saving": "ساتل کېږي...",
       "cancel": "لغوه",
       "close": "تړل",
@@ -5745,8 +5748,8 @@
       "activate": "ورکړه / فعال یې کړئ",
       "void": "لغوه / باطل کړئ",
       "delete": "پور ړنګول",
-      "createStaff": "د کارکوونکي پور جوړول",
-      "createCorporate": "شرکتي پور جوړول",
+      "createStaff": "نوی معاش وړاندې",
+      "createCorporate": "نوی پور",
       "approveDisburse": "تصویبول او ورکول",
       "disburse": "ورکول",
       "viewSchedule": "د تادیې جدول",
@@ -5772,7 +5775,7 @@
       "lenderName": "د پور ورکوونکي / ادارې نوم",
       "lenderType": "د پور ورکوونکي ډول",
       "repaymentStartDate": "د بېرته ورکړې د پیل نېټه",
-      "interestRate": "کلنی سود %",
+      "interestRate": "د ګټې کچه %",
       "tenureMonths": "د پور میاشتې",
       "fundingAccount": "د پیسو ترلاسه کولو حساب",
       "autoDeduct": "له معاش پاڼې اتومات کسر",
@@ -5792,7 +5795,7 @@
       "exchangeRate": "د تبادلې نرخ",
       "issueDate": "د پور نېټه",
       "repaymentStartDate": "لومړنۍ ورکړه",
-      "interestRate": "د سود نرخ %",
+      "interestRate": "د ګټې کچه %",
       "tenureMonths": "میاشتې",
       "fundingAccount": "د پیسو ترلاسه کولو حساب",
       "reason": "یادښت"
@@ -5806,6 +5809,9 @@
       "staffFlow": "شرکت → له کارکوونکي ترلاسه کېدونکې پیسې",
       "corporateFlow": "پور ورکوونکی → د شرکت ورکول کېدونکې پیسې",
       "baseEquivalent": "افغانۍ بنسټیز مبلغ / ډالري معادل",
+      "totalProfit": "ټوله ګټه",
+      "totalPayable": "د ورکړې ټول مبلغ",
+      "firstPayment": "لومړۍ ورکړه",
       "amortizationSchedule": "د تادیې جدول",
       "amountsIn": "مبلغونه په {currency} ښودل کېږي"
     },
@@ -5858,10 +5864,10 @@
       "payslipDeduction": "له معاش پاڼې اتومات کسر",
       "authorized": "مجاز",
       "notAuthorized": "غیرمجاز",
-      "interestTenure": "سود / موده",
+      "profitRate": "د ګټې کچه",
       "months": "میاشتې",
       "financialSummary": "مالي لنډیز",
-      "monthlyRepayment": "میاشتنۍ بېرته ورکړه",
+      "monthlyRepayment": "میاشتنۍ ورکړه",
       "repaymentHistory": "د بېرته ورکړې تاریخي دفتر",
       "paymentDate": "د ورکړې نېټه",
       "method": "طریقه",
@@ -5872,6 +5878,7 @@
       "dueDate": "ټاکلې نېټه",
       "principal": "اصل",
       "interest": "سود",
+      "profit": "ګټه",
       "payment": "ورکړه",
       "principalBalance": "د اصل پاتې بیلانس",
       "acknowledgment": "زه د پور پورته مبلغ ترلاسه کول تاییدوم او تر بشپړې ورکړې پورې د یادو معاشي کسرونو اجازه ورکوم."

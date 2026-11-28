@@ -78,6 +78,7 @@ export async function PUT(request, routeContext) {
         where: { id },
         select: {
           id: true,
+          loan_type: true,
           total_amount: true,
           repaid_amount: true,
           currency: true,
@@ -99,6 +100,10 @@ export async function PUT(request, routeContext) {
       )
     }
 
+    if (payload?.loan_type && payload.loan_type !== current.loan_type) {
+      return errorResponse(dictionary.validation.statusInvalid, 409, 'LOAN_TYPE_LOCKED')
+    }
+
     const validation = safeParse(createFinanceLoanSchema(dictionary.validation), loanPayload(payload, setup))
 
     if (!validation.success) return errorResponse(validation.issues[0]?.message, 400, 'VALIDATION_ERROR')
@@ -106,17 +111,6 @@ export async function PUT(request, routeContext) {
     const prepared = await prepareLoanData(validation.output, dictionary.validation, setup, current)
 
     if (!prepared.success) return errorResponse(prepared.error, 400, 'VALIDATION_ERROR')
-    if (
-      !prepared.data.total_amount.equals(current.total_amount) ||
-      prepared.data.currency !== current.currency ||
-      !prepared.data.exchange_rate.equals(current.exchange_rate) ||
-      !prepared.data.amount_base.equals(current.amount_base)
-    )
-      return errorResponse(
-        dictionary.messages.repaymentLocked || dictionary.messages.amountInvalid,
-        409,
-        'LOAN_TERMS_LOCKED'
-      )
 
     const updated = await prisma.$transaction(async transaction => {
       await transaction.loanrepaymentschedule.deleteMany({ where: { loan_id: id } })
@@ -171,7 +165,7 @@ export async function PATCH(request, routeContext) {
   const nextStatus = String(payload?.status || '').toUpperCase()
 
   const authorization = await authorizeAction(
-    nextStatus === 'ACTIVE' ? LOAN_APPROVE_PERMISSIONS : LOAN_STATUS_PERMISSIONS
+    ['APPROVED', 'ACTIVE'].includes(nextStatus) ? LOAN_APPROVE_PERMISSIONS : LOAN_STATUS_PERMISSIONS
   )
 
   if (!authorization.authorized)
@@ -215,7 +209,9 @@ export async function PATCH(request, routeContext) {
         if (!before) throw new LoanLedgerError('LOAN_NOT_FOUND', 'Loan not found.')
 
         const cancellationReason = nextStatus === 'CANCELLED' ? cleanLoanText(payload?.reason) : ''
-        const cancellationDate = nextStatus === 'CANCELLED' ? toUtcDateOnly(payload?.effective_date) : null
+
+        const cancellationDate =
+          nextStatus === 'CANCELLED' && before.status.value === 'ACTIVE' ? toUtcDateOnly(payload?.effective_date) : null
 
         if (nextStatus === 'CANCELLED' && !cancellationReason) {
           throw new LoanLedgerError('CANCELLATION_REASON_REQUIRED', 'A cancellation reason is required.')
@@ -223,6 +219,7 @@ export async function PATCH(request, routeContext) {
 
         if (
           nextStatus === 'CANCELLED' &&
+          before.status.value === 'ACTIVE' &&
           (!cancellationDate || cancellationDate < before.issue_date || cancellationDate > toUtcDateOnly(new Date()))
         ) {
           throw new LoanLedgerError(
@@ -231,17 +228,16 @@ export async function PATCH(request, routeContext) {
           )
         }
 
-        const combinesStaffApproval =
-          before.loan_type === 'STAFF' &&
-          ['REQUESTED', 'APPROVED'].includes(before.status.value) &&
-          nextStatus === 'ACTIVE'
+        const activatesLoan = before.status.value === 'APPROVED' && nextStatus === 'ACTIVE'
 
         let payoutMethod = null
 
-        if (combinesStaffApproval) {
+        if (activatesLoan) {
           payoutMethod = await transaction.option.findFirst({
             where: {
-              id: payload?.payout_payment_method_id || '',
+              id:
+                (before.loan_type === 'STAFF' ? payload?.payout_payment_method_id : before.funding_payment_method_id) ||
+                '',
               category: 'PAYMENT_METHOD',
               value: { in: ['CASH', 'BANK_TRANSFER'] },
               is_active: true
@@ -260,7 +256,7 @@ export async function PATCH(request, routeContext) {
           approvedById: approver?.id || null
         })
 
-        if (combinesStaffApproval && payoutMethod) {
+        if (activatesLoan && payoutMethod) {
           updated = await transaction.financeloan.update({
             where: { id },
             data: { funding_payment_method_id: payoutMethod.id },
@@ -309,7 +305,7 @@ export async function PATCH(request, routeContext) {
         await transaction.auditlog.create({
           data: {
             user_id: authorization.session.user.id,
-            action: combinesStaffApproval ? 'FINANCE_STAFF_LOAN_APPROVED_AND_DISBURSED' : 'FINANCE_LOAN_STATUS_UPDATED',
+            action: activatesLoan ? 'FINANCE_LOAN_DISBURSED' : 'FINANCE_LOAN_STATUS_UPDATED',
             module: 'FINANCE',
             details: {
               loanId: id,

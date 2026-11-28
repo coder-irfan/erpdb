@@ -41,8 +41,28 @@ const ScheduleItem = ({ label, value, emphasized = false }) => (
   </div>
 )
 
-const emptyValues = (options, loanType = 'STAFF') => {
+const emptyValues = (options, loanType = 'STAFF', loan = null) => {
   const issueDate = new Date()
+
+  if (loan) {
+    return {
+      loan_type: loan.loan_type,
+      staff_id: loan.staff_id || loan.staff?.id || '',
+      entity_name: loan.entity_name || '',
+      lender_type: loan.lender_type || 'BANK',
+      total_amount: String(loan.total_amount ?? ''),
+      monthly_deduction: String(loan.monthly_deduction ?? '1'),
+      currency: loan.currency || options.baseCurrency || 'AFN',
+      exchange_rate: String(loan.exchange_rate || options.exchangeRate || '65'),
+      issue_date: toDateInputValue(loan.issue_date),
+      repayment_start_date: toDateInputValue(loan.repayment_start_date),
+      auto_deduct: Boolean(loan.auto_deduct),
+      annual_interest_rate: String(loan.annual_interest_rate ?? '0'),
+      tenure_months: String(loan.tenure_months ?? '12'),
+      funding_payment_method_id: loan.funding_payment_method_id || '',
+      reason: loan.reason || ''
+    }
+  }
 
   return {
     loan_type: loanType,
@@ -66,7 +86,16 @@ const emptyValues = (options, loanType = 'STAFF') => {
   }
 }
 
-const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, locale, dictionary, onClose, onSaved }) => {
+const FinanceLoanFormDrawer = ({
+  open,
+  initialLoanType = 'STAFF',
+  initialLoan = null,
+  options,
+  locale,
+  dictionary,
+  onClose,
+  onSaved
+}) => {
   const {
     control,
     handleSubmit,
@@ -105,24 +134,34 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
     [interestRate, issueDate, repaymentStartDate, tenureMonths, totalAmount]
   )
 
-  useEffect(() => {
-    if (open) reset(emptyValues(options, initialLoanType))
-  }, [initialLoanType, open, options, reset])
+  const totalProfit = useMemo(
+    () => amortization.reduce((total, row) => total + toFiniteNumber(row.interest_amount), 0),
+    [amortization]
+  )
+
+  const totalPayable = useMemo(
+    () => amortization.reduce((total, row) => total + toFiniteNumber(row.payment_amount), 0),
+    [amortization]
+  )
 
   useEffect(() => {
-    if (!issueDate) return
+    if (open) reset(emptyValues(options, initialLoanType, initialLoan))
+  }, [initialLoan, initialLoanType, open, options, reset])
+
+  useEffect(() => {
+    if (!issueDate || initialLoan) return
 
     const nextStartDate = addUtcMonths(issueDate, 1)
 
     if (!Number.isNaN(nextStartDate.getTime())) {
       setValue('repayment_start_date', toDateInputValue(nextStartDate))
     }
-  }, [issueDate, setValue])
+  }, [initialLoan, issueDate, setValue])
 
   const submit = async values => {
     try {
-      const response = await fetch('/api/finance/loans', {
-        method: 'POST',
+      const response = await fetch(initialLoan ? `/api/finance/loans/${initialLoan.id}` : '/api/finance/loans', {
+        method: initialLoan ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...values, locale })
       })
@@ -174,7 +213,7 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
     <FormModal size='4xl' open={open} onClose={isSubmitting ? undefined : onClose}>
       <div className='form-surface-header flex items-start justify-between gap-4 border-be border-divider p-5'>
         <div>
-          <Typography variant='h5'>{dictionary.form.title}</Typography>
+          <Typography variant='h5'>{initialLoan ? dictionary.actions.edit : dictionary.form.title}</Typography>
         </div>
         <IconButton onClick={onClose} disabled={isSubmitting}>
           <i className='tabler-x' />
@@ -246,58 +285,58 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
           ) : (
             <>
               <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
-              {field('entity_name', fieldLabels.lenderName)}
-              <Controller
-                name='lender_type'
-                control={control}
-                render={({ field }) => (
-                  <CustomTextField {...field} select label={fieldLabels.lenderType}>
-                    <MenuItem value='BANK'>{dictionary.lenderTypes.BANK}</MenuItem>
-                    <MenuItem value='EXTERNAL_BUSINESS'>{dictionary.lenderTypes.EXTERNAL_BUSINESS}</MenuItem>
-                    <MenuItem value='OWNER'>{dictionary.lenderTypes.OWNER}</MenuItem>
-                  </CustomTextField>
-                )}
-              />
-              <Controller
-                name='funding_payment_method_id'
-                control={control}
-                render={({ field }) => (
-                  <CustomTextField
-                    {...field}
-                    select
-                    required
-                    error={Boolean(errors.funding_payment_method_id)}
-                    helperText={errors.funding_payment_method_id?.message}
-                    label={fieldLabels.fundingAccount || dictionary.fields.fundingAccount}
-                  >
-                    {options.paymentMethods.map(method => (
-                      <MenuItem key={method.id} value={method.id}>
-                        {method.label}
-                      </MenuItem>
-                    ))}
-                  </CustomTextField>
-                )}
-              />
+                {field('entity_name', fieldLabels.lenderName)}
+                <Controller
+                  name='lender_type'
+                  control={control}
+                  render={({ field }) => (
+                    <CustomTextField {...field} select label={fieldLabels.lenderType}>
+                      <MenuItem value='BANK'>{dictionary.lenderTypes.BANK}</MenuItem>
+                      <MenuItem value='EXTERNAL_BUSINESS'>{dictionary.lenderTypes.EXTERNAL_BUSINESS}</MenuItem>
+                      <MenuItem value='OWNER'>{dictionary.lenderTypes.OWNER}</MenuItem>
+                    </CustomTextField>
+                  )}
+                />
+                <Controller
+                  name='funding_payment_method_id'
+                  control={control}
+                  render={({ field }) => (
+                    <CustomTextField
+                      {...field}
+                      select
+                      required
+                      error={Boolean(errors.funding_payment_method_id)}
+                      helperText={errors.funding_payment_method_id?.message}
+                      label={fieldLabels.fundingAccount || dictionary.fields.fundingAccount}
+                    >
+                      {options.paymentMethods.map(method => (
+                        <MenuItem key={method.id} value={method.id}>
+                          {method.label}
+                        </MenuItem>
+                      ))}
+                    </CustomTextField>
+                  )}
+                />
               </div>
               <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-4'>
-              {field('total_amount', fieldLabels.total, {
-                type: 'number',
-                inputProps: { min: 0.01, step: '0.01' }
-              })}
-              <Controller
-                name='currency'
-                control={control}
-                render={({ field }) => (
-                  <CustomTextField {...field} select required label={fieldLabels.currency}>
-                    <MenuItem value='AFN'>AFN</MenuItem>
-                    <MenuItem value='USD'>USD</MenuItem>
-                  </CustomTextField>
-                )}
-              />
-              {field('exchange_rate', fieldLabels.exchangeRate, {
-                type: 'number',
-                inputProps: { min: 0.0001, step: '0.0001' }
-              })}
+                {field('total_amount', fieldLabels.total, {
+                  type: 'number',
+                  inputProps: { min: 0.01, step: '0.01' }
+                })}
+                <Controller
+                  name='currency'
+                  control={control}
+                  render={({ field }) => (
+                    <CustomTextField {...field} select required label={fieldLabels.currency}>
+                      <MenuItem value='AFN'>AFN</MenuItem>
+                      <MenuItem value='USD'>USD</MenuItem>
+                    </CustomTextField>
+                  )}
+                />
+                {field('exchange_rate', fieldLabels.exchangeRate, {
+                  type: 'number',
+                  inputProps: { min: 0.0001, step: '0.0001' }
+                })}
               </div>
               <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 md:[&>*]:col-span-3'>
                 <div className='col-span-12 md:col-span-3'>
@@ -356,6 +395,38 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
                     />
                   </Typography>
                 </div>
+                {loanType === 'CORPORATE' && amortization.length > 0 && (
+                  <>
+                    <div>
+                      <Typography variant='caption' color='text.secondary'>
+                        {dictionary.form.totalProfit}
+                      </Typography>
+                      <Typography className='font-semibold'>{formatCurrency(totalProfit, locale, currency)}</Typography>
+                    </div>
+                    <div>
+                      <Typography variant='caption' color='text.secondary'>
+                        {dictionary.form.totalPayable}
+                      </Typography>
+                      <Typography className='font-semibold text-primary'>
+                        {formatCurrency(totalPayable, locale, currency)}
+                      </Typography>
+                    </div>
+                    <div>
+                      <Typography variant='caption' color='text.secondary'>
+                        {dictionary.table.monthlyPayment}
+                      </Typography>
+                      <Typography className='font-semibold'>
+                        {formatCurrency(amortization[0].payment_amount, locale, currency)}
+                      </Typography>
+                    </div>
+                    <div>
+                      <Typography variant='caption' color='text.secondary'>
+                        {dictionary.form.firstPayment}
+                      </Typography>
+                      <Typography className='font-semibold'>{toDateInputValue(amortization[0].due_date)}</Typography>
+                    </div>
+                  </>
+                )}
               </div>
             </CardContent>
           </Card>
@@ -462,7 +533,7 @@ const FinanceLoanFormDrawer = ({ open, initialLoanType = 'STAFF', options, local
           </Button>
           <Button type='submit' variant='contained' disabled={isSubmitting}>
             <LoadingButtonContent loading={isSubmitting} loadingLabel={dictionary.actions.saving}>
-              {dictionary.actions.create}
+              {initialLoan ? dictionary.actions.save : dictionary.actions.create}
             </LoadingButtonContent>
           </Button>
         </div>

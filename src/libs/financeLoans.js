@@ -44,8 +44,8 @@ export const LOAN_REPAYMENT_SOURCES = ['SALARY_DEDUCTION', 'MANUAL_CASH', 'MANUA
 export const LOAN_CASH_PAYMENT_METHOD_VALUES = ['CASH', 'BANK_TRANSFER']
 
 const LOAN_TRANSITIONS = {
-  REQUESTED: ['ACTIVE', 'REJECTED', 'CANCELLED'],
-  APPROVED: ['ACTIVE', 'REJECTED', 'CANCELLED'],
+  REQUESTED: ['APPROVED', 'REJECTED', 'CANCELLED'],
+  APPROVED: ['ACTIVE', 'CANCELLED'],
   ACTIVE: ['CANCELLED'],
   PAID_OFF: [],
   REPAID: [],
@@ -261,12 +261,21 @@ export const normalizeLoan = loan => {
 
 export const redactLoanForViewer = (loan, session) => {
   const normalized = { ...loan }
-  const canViewAmounts = hasPermission(session, 'finance:read') || hasPermission(session, 'finance_loan_amounts:read')
-  const canViewSchedule = hasPermission(session, 'finance:read') || hasPermission(session, 'finance_loan_repayment_schedule:read')
-  const canViewStaffLoans = hasPermission(session, 'finance:read') || hasPermission(session, 'finance_loan_staff:read')
-  const canViewCorporateLoans = hasPermission(session, 'finance:read') || hasPermission(session, 'finance_loan_corporate:read')
 
-  if ((normalized.loan_type === 'STAFF' && !canViewStaffLoans) || (normalized.loan_type === 'CORPORATE' && !canViewCorporateLoans)) {
+  const canViewAmounts = hasPermission(session, 'finance:read') || hasPermission(session, 'finance_loan_amounts:read')
+
+  const canViewSchedule =
+    hasPermission(session, 'finance:read') || hasPermission(session, 'finance_loan_repayment_schedule:read')
+
+  const canViewStaffLoans = hasPermission(session, 'finance:read') || hasPermission(session, 'finance_loan_staff:read')
+
+  const canViewCorporateLoans =
+    hasPermission(session, 'finance:read') || hasPermission(session, 'finance_loan_corporate:read')
+
+  if (
+    (normalized.loan_type === 'STAFF' && !canViewStaffLoans) ||
+    (normalized.loan_type === 'CORPORATE' && !canViewCorporateLoans)
+  ) {
     return null
   }
 
@@ -391,8 +400,10 @@ export const prepareLoanData = async (values, messages, setup, current = null) =
   // Preserve the locked rate for an already-posted currency, but use the
   // validated rate supplied for a new loan (or a pre-repayment currency change).
   // Falling back to the setup rate here silently discarded the entered quote.
+  const termsAreLocked = current && current.status?.value !== 'REQUESTED'
+
   const effectiveExchangeRate =
-    current && current.currency === values.currency ? toFiniteNumber(current.exchange_rate) : exchangeRate
+    termsAreLocked && current.currency === values.currency ? toFiniteNumber(current.exchange_rate) : exchangeRate
 
   const contractualBalance =
     values.loan_type === 'CORPORATE'
