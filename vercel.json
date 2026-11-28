@@ -9,10 +9,6 @@
       "schedule": "0 20 * * *"
     },
     {
-      "path": "/api/contracts/cron/check-expirations",
-      "schedule": "5 20 * * *"
-    },
-    {
       "path": "/api/notifications/cron/sync",
       "schedule": "10 20 * * *"
     }
