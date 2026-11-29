@@ -28,7 +28,6 @@ const FinanceLoanTable = ({
   canApproveAndDisburse,
   canUpdate,
   canRepay,
-  canDelete,
   canPrint,
   statusUpdating,
   onPageChange,
@@ -38,10 +37,9 @@ const FinanceLoanTable = ({
   onRepay,
   onReverseRepayment,
   onEdit,
-  onDelete,
   onCancel,
   onStatusChange,
-  onApproveAndDisburse
+  onApprove
 }) => {
   const statusActions = loan => {
     const common = { disabled: statusUpdating === loan.id, requiresConfirmation: true }
@@ -59,7 +57,8 @@ const FinanceLoanTable = ({
           ...common,
           label: dictionary.actions.approve,
           icon: 'tabler-check',
-          onClick: () => onStatusChange(loan, 'APPROVED')
+          requiresConfirmation: false,
+          onClick: () => onApprove(loan)
         },
         canChangeStatus && {
           ...common,
@@ -92,7 +91,7 @@ const FinanceLoanTable = ({
           ...common,
           label: dictionary.actions.approve,
           icon: 'tabler-check',
-          onClick: () => onStatusChange(loan, 'APPROVED')
+          onClick: () => onStatusChange(loan, 'ACTIVE')
         },
         canChangeStatus && {
           ...common,
@@ -116,10 +115,10 @@ const FinanceLoanTable = ({
       return [
         canApproveAndDisburse && {
           ...common,
-          label: dictionary.actions.disburse,
-          icon: 'tabler-cash-banknote',
-          requiresConfirmation: false,
-          onClick: () => onApproveAndDisburse(loan)
+          label: dictionary.actions.activate,
+          icon: 'tabler-circle-check',
+          requiresConfirmation: loan.loan_type === 'STAFF' ? false : true,
+          onClick: () => (loan.loan_type === 'STAFF' ? onApprove(loan) : onStatusChange(loan, 'ACTIVE'))
         }
       ]
     }
@@ -175,16 +174,6 @@ const FinanceLoanTable = ({
         ]
       : []
 
-    const deleteAction = canDelete
-      ? {
-          label: dictionary.actions.delete,
-          icon: 'tabler-trash',
-          color: 'error',
-          skipConfirmation: true,
-          onClick: () => onDelete(loan)
-        }
-      : null
-
     const fallbackActions = [
       { label: dictionary.actions.view, icon: 'tabler-eye', onClick: () => onView(loan) },
       canPrint && { label: dictionary.actions.printVoucher, icon: 'tabler-printer', onClick: () => onPrint(loan) },
@@ -204,17 +193,16 @@ const FinanceLoanTable = ({
       ...statusActions(loan)
     ]
 
-    const primaryActions =
-      loan.status?.value === 'REQUESTED' || loan.status?.value === 'APPROVED'
-        ? statusActions(loan)
-        : isActive
-          ? activeActions
-          : fallbackActions
-
     return (
       <EntityActionsMenu
         moreActionsLabel={dictionary.table.actions}
-        actions={[...primaryActions, ...(deleteAction ? [deleteAction] : [])]}
+        actions={
+          loan.status?.value === 'REQUESTED' || loan.status?.value === 'APPROVED'
+            ? statusActions(loan)
+            : isActive
+              ? activeActions
+              : fallbackActions
+        }
       />
     )
   }

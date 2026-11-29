@@ -17,7 +17,6 @@ import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
-import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
 import CustomDatePicker from '@/components/inputs/CustomDatePicker'
 import TableFiltersPopover from '@/components/table/TableFiltersPopover'
 
@@ -56,7 +55,6 @@ const FinanceLoansView = ({
   canChangeStatus,
   canApproveAndDisburse,
   canRepay,
-  canDelete,
   canPrint,
   setup
 }) => {
@@ -80,7 +78,6 @@ const FinanceLoansView = ({
   const [cancellationReason, setCancellationReason] = useState('')
   const [cancellationDate, setCancellationDate] = useState('')
   const [reversalTarget, setReversalTarget] = useState(null)
-  const [deleteTarget, setDeleteTarget] = useState(null)
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -145,7 +142,7 @@ const FinanceLoansView = ({
     }
   }
 
-  const openDisbursement = loan => {
+  const openApproval = loan => {
     const defaultMethod =
       data.options.paymentMethods.find(method => method.is_default) || data.options.paymentMethods[0]
 
@@ -153,7 +150,7 @@ const FinanceLoansView = ({
     setPayoutMethodId(defaultMethod?.id || '')
   }
 
-  const approveAndDisburse = async () => {
+  const approveLoan = async () => {
     if (!approvalTarget || (approvalTarget.loan_type === 'STAFF' && !payoutMethodId)) return
 
     const saved = await changeStatus(approvalTarget, 'ACTIVE', {
@@ -161,26 +158,6 @@ const FinanceLoansView = ({
     })
 
     if (saved) setApprovalTarget(null)
-  }
-
-  const permanentlyDeleteLoan = async () => {
-    if (!deleteTarget) return false
-
-    try {
-      const response = await fetch(`/api/finance/loans/${deleteTarget.id}?locale=${locale}`, { method: 'DELETE' })
-      const result = await response.json()
-
-      if (!response.ok || !result.success) return { success: false, error: result.error || dictionary.messages.operationFailed }
-
-      setDeleteTarget(null)
-      setDetailTarget(current => (current?.id === deleteTarget.id ? null : current))
-      toast.success(result.message || dictionary.messages.deleted)
-      await loadData()
-
-      return true
-    } catch {
-      return { success: false, error: dictionary.messages.operationFailed }
-    }
   }
 
   const openCancellation = loan => {
@@ -309,7 +286,6 @@ const FinanceLoansView = ({
           canApproveAndDisburse={canApproveAndDisburse}
           canUpdate={canUpdate}
           canRepay={canRepay}
-          canDelete={canDelete}
           canPrint={canPrint}
           statusUpdating={statusUpdating}
           onPageChange={(_, value) => setPage(value)}
@@ -325,10 +301,9 @@ const FinanceLoansView = ({
             setEditTarget(loan)
             setFormOpen(true)
           }}
-          onDelete={setDeleteTarget}
           onCancel={openCancellation}
           onStatusChange={changeStatus}
-          onApproveAndDisburse={openDisbursement}
+          onApprove={openApproval}
         />
       </Card>
       <FinanceLoanFormDrawer
@@ -380,18 +355,6 @@ const FinanceLoansView = ({
         dictionary={dictionary}
         onClose={() => setPrintTarget(null)}
       />
-      <ConfirmationDeleteModal
-        open={Boolean(deleteTarget)}
-        title={dictionary.deletion.title}
-        description={dictionary.deletion.description}
-        itemName={deleteTarget?.loan_number}
-        confirmText={dictionary.deletion.confirm}
-        cancelText={dictionary.actions.cancel}
-        locale={locale}
-        color='error'
-        onClose={() => setDeleteTarget(null)}
-        onConfirm={permanentlyDeleteLoan}
-      />
       <Dialog
         open={Boolean(approvalTarget)}
         onClose={statusUpdating ? undefined : () => setApprovalTarget(null)}
@@ -399,7 +362,7 @@ const FinanceLoansView = ({
         maxWidth='xs'
         PaperProps={{ className: 'form-dialog-paper !w-[calc(100%-32px)] !max-w-[444px]' }}
       >
-        <DialogTitle>{dictionary.actions.disburse}</DialogTitle>
+        <DialogTitle>{dictionary.approval.title}</DialogTitle>
         <DialogContent dividers className='form-dialog-grid grid grid-cols-12 gap-4 text-start'>
           {approvalTarget?.loan_type === 'STAFF' && (
             <CustomTextField
@@ -431,10 +394,10 @@ const FinanceLoansView = ({
             variant='contained'
             color='success'
             disabled={Boolean(statusUpdating) || (approvalTarget?.loan_type === 'STAFF' && !payoutMethodId)}
-            onClick={approveAndDisburse}
+            onClick={approveLoan}
           >
             <LoadingButtonContent loading={Boolean(statusUpdating)} loadingLabel={dictionary.approval.loading}>
-              {dictionary.actions.disburse}
+              {dictionary.approval.confirm}
             </LoadingButtonContent>
           </Button>
         </DialogActions>

@@ -628,7 +628,9 @@ export const permissionRegistry = [
   permission('finance_loan:change_status', 'Finance', 'Loans', 'Reject or cancel loans', {
     impliedBy: ['finance_loan:write', 'finance:write']
   }),
-  permission('finance_loan:approve_disburse', 'Finance', 'Loans', 'Approve and disburse loans', {
+
+  // Keep the existing permission identifier so current role grants remain valid.
+  permission('finance_loan:approve_disburse', 'Finance', 'Loans', 'Approve loans', {
     impliedBy: ['finance_loan:write', 'finance:write']
   }),
   permission('finance_loan:repay', 'Finance', 'Loans', 'Record loan repayments', {

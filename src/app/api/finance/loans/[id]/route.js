@@ -224,7 +224,10 @@ export async function PATCH(request, routeContext) {
           )
         }
 
-        const activatesLoan = before.status.value === 'APPROVED' && nextStatus === 'ACTIVE'
+        // New loans become active as soon as they are approved. Keep the
+        // APPROVED path for records created under the former workflow.
+        const activatesLoan =
+          nextStatus === 'ACTIVE' && ['REQUESTED', 'APPROVED'].includes(before.status.value)
 
         let payoutMethod = null
 
@@ -301,7 +304,7 @@ export async function PATCH(request, routeContext) {
         await transaction.auditlog.create({
           data: {
             user_id: authorization.session.user.id,
-            action: activatesLoan ? 'FINANCE_LOAN_DISBURSED' : 'FINANCE_LOAN_STATUS_UPDATED',
+            action: activatesLoan ? 'FINANCE_LOAN_APPROVED_AND_ACTIVATED' : 'FINANCE_LOAN_STATUS_UPDATED',
             module: 'FINANCE',
             details: {
               loanId: id,
@@ -362,123 +365,9 @@ export async function DELETE(request, routeContext) {
       authorization.code
     )
 
-  try {
-    await prisma.$transaction(
-      async transaction => {
-        const loan = await transaction.financeloan.findUnique({
-          where: { id },
-          select: {
-            id: true,
-            loan_number: true,
-            loan_type: true,
-            status: { select: { value: true } },
-            repayments: { select: { id: true } },
-            repayment_schedule: { select: { id: true } }
-          }
-        })
-
-        if (!loan) throw new LoanLedgerError('LOAN_NOT_FOUND', 'Loan not found.')
-
-        const repaymentIds = loan.repayments.map(repayment => repayment.id)
-        const scheduleIds = loan.repayment_schedule.map(installment => installment.id)
-
-        const ledgerJournals = await transaction.generalledgerjournal.findMany({
-          where: {
-            entries: {
-              some: {
-                OR: [{ loan_id: id }, ...(repaymentIds.length ? [{ loan_repayment_id: { in: repaymentIds } }] : [])]
-              }
-            }
-          },
-          select: {
-            id: true,
-            entries: { select: { loan_id: true, loan_repayment_id: true } }
-          }
-        })
-
-        const journalIds = ledgerJournals.map(journal => journal.id)
-
-        const includesUnrelatedLedgerEntry = ledgerJournals.some(journal =>
-          journal.entries.some(
-            entry => entry.loan_id !== id && (!entry.loan_repayment_id || !repaymentIds.includes(entry.loan_repayment_id))
-          )
-        )
-
-        if (includesUnrelatedLedgerEntry) {
-          throw new LoanLedgerError(
-            'LOAN_HARD_DELETE_BLOCKED',
-            'This loan shares a ledger journal with another record and cannot be permanently deleted.'
-          )
-        }
-
-        if (journalIds.length) {
-          const externalReversalCount = await transaction.generalledgerjournal.count({
-            where: {
-              id: { notIn: journalIds },
-              reversal_of_journal_id: { in: journalIds }
-            }
-          })
-
-          if (externalReversalCount) {
-            throw new LoanLedgerError(
-              'LOAN_HARD_DELETE_BLOCKED',
-              'This loan has ledger reversals linked to another record and cannot be permanently deleted.'
-            )
-          }
-
-          await transaction.generalledgerjournal.updateMany({
-            where: { id: { in: journalIds } },
-            data: { reversal_of_journal_id: null }
-          })
-          await transaction.generalledgerentry.deleteMany({ where: { journal_id: { in: journalIds } } })
-          await transaction.generalledgerjournal.deleteMany({ where: { id: { in: journalIds } } })
-        }
-
-        await transaction.notification.deleteMany({
-          where: {
-            OR: [
-              { entity_type: 'LOAN', entity_id: id },
-              ...(scheduleIds.length ? [{ entity_type: 'LOAN_INSTALLMENT', entity_id: { in: scheduleIds } }] : []),
-              { action_url: { contains: `loan=${id}` } }
-            ]
-          }
-        })
-
-        await transaction.financeloan.delete({ where: { id } })
-        await transaction.auditlog.create({
-          data: {
-            user_id: authorization.session.user.id,
-            action: 'FINANCE_LOAN_PERMANENTLY_DELETED',
-            module: 'FINANCE',
-            details: {
-              loanId: id,
-              loanNumber: loan.loan_number,
-              loanType: loan.loan_type,
-              status: loan.status.value,
-              deletedByUserId: authorization.session.user.id,
-              deletedRepayments: repaymentIds.length,
-              deletedScheduleItems: scheduleIds.length,
-              deletedLedgerJournals: journalIds.length
-            }
-          }
-        })
-      },
-      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }
-    )
-
-    return Response.json({ success: true, message: dictionary.messages.deleted })
-  } catch (error) {
-    if (error instanceof LoanLedgerError) {
-      const status = error.code === 'LOAN_NOT_FOUND' ? 404 : 409
-
-      const message =
-        error.code === 'LOAN_HARD_DELETE_BLOCKED'
-          ? dictionary.messages.hardDeleteBlocked || error.message
-          : error.message
-
-      return errorResponse(message, status, error.code)
-    }
-
-    return errorResponse(dictionary.messages.operationFailed, 500, 'LOAN_DELETE_FAILED')
-  }
+  return errorResponse(
+    dictionary.messages.hardDeleteDisabled || 'Loans cannot be deleted. Cancel the loan instead.',
+    409,
+    'LOAN_HARD_DELETE_DISABLED'
+  )
 }

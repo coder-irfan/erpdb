@@ -789,8 +789,7 @@ const getLoansReport = async ({ start, end, displayCurrency, fallbackExchangeRat
   for (const record of records) {
     const statusValue = String(record.status?.value || '').toUpperCase()
 
-    // Approval only authorizes a loan. It does not create a receivable or a
-    // liability until the loan has been disbursed and marked ACTIVE.
+    // Approved loans are activated immediately and are therefore included as ACTIVE.
     if (excludedStatuses.has(statusValue)) continue
 
     const repaymentsInRange = record.repayments.filter(

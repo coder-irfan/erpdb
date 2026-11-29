@@ -119,7 +119,7 @@ const StaffLoanPdf = ({ loan, setup = {}, locale = 'en', dictionary = {} }) => {
         <Image fixed src={asset(setup.letterhead_url || setup.company_letterhead_url)} style={styles.letterhead} />
         <View style={styles.body}>
           <View style={[styles.header, rowStyle]} wrap={false}>
-            <Text style={[styles.title, { color: branding.primary }]}>{print.staffTitle || 'STAFF LOAN DISBURSEMENT & RECOVERY VOUCHER'}</Text>
+            <Text style={[styles.title, { color: branding.primary }]}>{print.staffTitle || 'STAFF LOAN VOUCHER'}</Text>
             <Text style={[styles.status, { backgroundColor: branding.secondary, color: '#ffffff' }]}>{display(statuses[loan.status?.value] || loan.status?.label)}</Text>
           </View>
           <View style={[styles.metaGrid, rowStyle, { borderColor: branding.primary }]} wrap={false}>

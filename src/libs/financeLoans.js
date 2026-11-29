@@ -44,7 +44,9 @@ export const LOAN_REPAYMENT_SOURCES = ['SALARY_DEDUCTION', 'MANUAL_CASH', 'MANUA
 export const LOAN_CASH_PAYMENT_METHOD_VALUES = ['CASH', 'BANK_TRANSFER']
 
 const LOAN_TRANSITIONS = {
-  REQUESTED: ['APPROVED', 'REJECTED', 'CANCELLED'],
+  // Approval activates a loan immediately. APPROVED remains only to support
+  // records created before this simplified workflow.
+  REQUESTED: ['ACTIVE', 'REJECTED', 'CANCELLED'],
   APPROVED: ['ACTIVE', 'CANCELLED'],
   ACTIVE: ['CANCELLED'],
   PAID_OFF: [],
@@ -491,7 +493,7 @@ export const postLoanFundingLedgerEntries = async (transaction, { loan, paymentM
   const counterAccount = isStaffLoan ? 'LOAN-STAFF-RECEIVABLE' : 'LOAN-CORPORATE-LIABILITY'
   const cashDirection = isStaffLoan ? 'CREDIT' : 'DEBIT'
   const counterDirection = isStaffLoan ? 'DEBIT' : 'CREDIT'
-  const directionText = isStaffLoan ? 'Staff loan disbursement' : 'Company loan funding received'
+  const directionText = isStaffLoan ? 'Staff loan approved' : 'Company liability approved'
 
   await createLoanLedgerLines(transaction, {
     loan,

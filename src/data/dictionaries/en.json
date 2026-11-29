@@ -1238,7 +1238,7 @@
       "print": "Print",
       "view": "View Details",
       "edit": "Edit",
-      "delete": "Delete",
+      "delete": "Delete Loan",
       "save": "Save Attendance",
       "saveAll": "Save All Attendance",
       "saveChanges": "Save Changes",
@@ -5783,15 +5783,13 @@
       "repay": "Record Repayment",
       "print": "Print Statement",
       "printVoucher": "Print Voucher",
-      "approve": "Approve Loan",
+      "approve": "Approve",
       "reject": "Reject Loan",
-      "activate": "Disburse / Mark Active",
+      "activate": "Activate",
       "void": "Cancel / Void",
       "delete": "Delete",
       "createStaff": "New Advance",
       "createCorporate": "New Liability",
-      "approveDisburse": "Approve & Disburse",
-      "disburse": "Disburse",
       "viewSchedule": "Payment Plan",
       "reverseRepayment": "Reverse Repayment"
     },
@@ -5863,12 +5861,12 @@
       "balance": "Balance"
     },
     "approval": {
-      "title": "Approve & Disburse Staff Loan",
+      "title": "Approve Loan",
       "payoutAccount": "Payout Account",
       "cashWallet": "Cash Wallet",
       "bankAccount": "Bank Account",
-      "loading": "Approving & Disbursing...",
-      "confirm": "Approve & Disburse"
+      "loading": "Approving loan...",
+      "confirm": "Approve"
     },
     "repayment": {
       "title": "Record Loan Repayment",
@@ -5888,7 +5886,7 @@
       "notes": "Notes"
     },
     "print": {
-      "staffTitle": "STAFF LOAN DISBURSEMENT & RECOVERY VOUCHER",
+      "staffTitle": "STAFF LOAN VOUCHER",
       "corporateTitle": "LIABILITY VOUCHER",
       "employee": "Employee",
       "lender": "Lender",
@@ -5967,7 +5965,6 @@
       "repaymentBlocked": "This loan has no outstanding balance.",
       "deleteBlocked": "Loans with recorded repayments cannot be deleted.",
       "hardDeleteDisabled": "Loans cannot be deleted. Cancel the loan instead.",
-      "hardDeleteBlocked": "This loan cannot be permanently deleted because it is linked to another ledger record.",
       "paymentMethodRequired": "Select a cash wallet or bank account.",
       "approverProfileMissing": "Your user account must be linked to an active staff profile before approving a loan.",
       "operationFailed": "The loan operation could not be completed.",
@@ -5976,18 +5973,13 @@
       "repaymentNotReversible": "This repayment cannot be reversed.",
       "repaymentAlreadyReversed": "This repayment has already been reversed.",
       "repaymentReversalOrder": "Reverse later repayments before reversing this repayment.",
-      "loanNotActive": "Only disbursed active loans can receive repayments.",
+      "loanNotActive": "Only active loans can receive repayments.",
       "duplicatePaymentReference": "This external payment reference is already recorded for this loan."
     },
     "cancellation": {
       "title": "Cancel Loan",
       "confirm": "Cancel Loan",
       "loading": "Cancelling loan..."
-    },
-    "deletion": {
-      "title": "Delete permanently",
-      "description": "This removes the loan, payments, schedule, and related ledger entries. It cannot be undone.",
-      "confirm": "Delete"
     },
     "reversal": {
       "title": "Reverse Loan Repayment",
