@@ -568,6 +568,7 @@ const FinanceExpenseView = ({
         onPay={expense => openTransition(expense, 'PAY')}
         onRefund={setRefundTarget}
         onManageReceipt={setReceiptTarget}
+        onReceiptChanged={refresh}
       />
       <FinanceExpenseReceiptDialog
         open={Boolean(receiptTarget)}

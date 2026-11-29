@@ -13,10 +13,12 @@ import DialogTitle from '@mui/material/DialogTitle'
 import IconButton from '@mui/material/IconButton'
 import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
+import { toast } from 'sonner'
 
-import { getFinanceExpenseDetail } from '@/actions/financeExpense'
+import { getFinanceExpenseDetail, updateFinanceExpenseReceipt } from '@/actions/financeExpense'
 import UserAvatar from '@/components/common/UserAvatar'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
+import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
 import DetailSkeleton from '@/components/dialogs/DetailSkeleton'
 import ResponsiveDetailTabs from '@/components/tabs/ResponsiveDetailTabs'
 import { formatDisplayDate } from '@/utils/afghanDate'
@@ -67,12 +69,15 @@ const FinanceExpenseDetailModal = ({
   onReject,
   onPay,
   onRefund,
-  onManageReceipt
+  onManageReceipt,
+  onReceiptChanged
 }) => {
   const [expense, setExpense] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [receiptPreviewOpen, setReceiptPreviewOpen] = useState(false)
+  const [receiptDeleteOpen, setReceiptDeleteOpen] = useState(false)
+  const [deletingReceipt, setDeletingReceipt] = useState(false)
   const [activeTab, setActiveTab] = useState('overview')
   const receiptUrl = resolveUploadUrl(expense?.receipt_url)
 
@@ -108,6 +113,36 @@ const FinanceExpenseDetailModal = ({
       active = false
     }
   }, [dictionary.messages.detailLoadFailed, expenseId, locale, open, refreshKey])
+
+  const removeReceipt = async () => {
+    if (!expense?.id) return { success: false }
+
+    setDeletingReceipt(true)
+
+    try {
+      const result = await updateFinanceExpenseReceipt(expense.id, { receipt_url: '', locale })
+
+      if (!result.success) {
+        toast.error(result.error || dictionary.messages.operationFailed)
+
+        return { success: false }
+      }
+
+      setExpense(current => (current ? { ...current, receipt_url: null } : current))
+      setReceiptPreviewOpen(false)
+      setReceiptDeleteOpen(false)
+      toast.success(result.message || dictionary.messages.receiptUpdated)
+      await onReceiptChanged?.()
+
+      return { success: true }
+    } catch {
+      toast.error(dictionary.messages.operationFailed)
+
+      return { success: false }
+    } finally {
+      setDeletingReceipt(false)
+    }
+  }
 
   return (
     <Dialog
@@ -254,25 +289,6 @@ const FinanceExpenseDetailModal = ({
             <div>
               {activeTab === 'overview' ? (
                 <div className='flex flex-col gap-5'>
-                  <Card className='border border-primary/20 bg-primaryLighter shadow-none'>
-                    <CardContent className='flex flex-wrap items-center justify-between gap-4 p-4'>
-                      <div>
-                        <Typography variant='caption' color='text.secondary'>
-                          {dictionary.fields.voucherNumber}
-                        </Typography>
-                        <div className='mt-1 inline-flex rounded-full bg-primary/15 px-3 py-1 text-sm font-semibold text-primary'>
-                          {voucherNumber || '—'}
-                        </div>
-                      </div>
-                      <Chip
-                        size='small'
-                        variant='tonal'
-                        color={STATUS_COLORS[expense.approval_status]}
-                        label={dictionary.status[expense.approval_status]}
-                      />
-                    </CardContent>
-                  </Card>
-
                   <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
                     <CardContent className='p-3.5 sm:p-5'>
                       <Typography variant='h6' className='mb-4'>
@@ -453,21 +469,30 @@ const FinanceExpenseDetailModal = ({
               ) : (
                 <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
                   <CardContent className='p-3.5 sm:p-5'>
-                    <div className='mb-4 flex flex-wrap items-center justify-between gap-3'>
-                      <Typography variant='h6'>{dictionary.detail.receipt}</Typography>
-                      {expense.receipt_url && canDownloadAttachment && (
-                        <div className='flex items-center gap-1'>
+                    {expense.receipt_url && canDownloadAttachment ? (
+                      <div className='rounded-2xl border border-divider/70 bg-actionHover/60 p-3.5'>
+                        <div className='flex min-is-0 items-start gap-3'>
+                          <div className='flex size-11 shrink-0 items-center justify-center rounded-xl bg-primaryLighter text-primary'>
+                            <i className={`${isImageUpload(receiptUrl) ? 'tabler-photo' : 'tabler-file'} text-xl`} />
+                          </div>
+                          <div className='min-is-0 grow'>
+                            <Typography className='truncate text-sm font-semibold' title={receiptName(expense.receipt_url)}>
+                              {receiptName(expense.receipt_url)}
+                            </Typography>
+                            <Typography variant='caption' color='text.secondary' className='mt-0.5 block'>
+                              {dictionary.fields.receipt}
+                            </Typography>
+                          </div>
+                        </div>
+                        <div className='mt-3 flex justify-end gap-1 border-t border-divider pt-2'>
                           <Tooltip title={dictionary.actions.view}>
-                            <IconButton
-                              aria-label={dictionary.actions.view}
-                              color='primary'
-                              onClick={() => setReceiptPreviewOpen(true)}
-                            >
+                            <IconButton size='small' aria-label={dictionary.actions.view} onClick={() => setReceiptPreviewOpen(true)}>
                               <i className='tabler-eye' />
                             </IconButton>
                           </Tooltip>
                           <Tooltip title={dictionary.actions.download}>
                             <IconButton
+                              size='small'
                               component='a'
                               href={receiptUrl}
                               target='_blank'
@@ -477,36 +502,20 @@ const FinanceExpenseDetailModal = ({
                               <i className='tabler-download' />
                             </IconButton>
                           </Tooltip>
+                          {canUpdate && (
+                            <Tooltip title={dictionary.upload.remove}>
+                              <IconButton
+                                size='small'
+                                color='error'
+                                aria-label={dictionary.upload.remove}
+                                onClick={() => setReceiptDeleteOpen(true)}
+                              >
+                                <i className='tabler-trash' />
+                              </IconButton>
+                            </Tooltip>
+                          )}
                         </div>
-                      )}
-                    </div>
-                    {expense.receipt_url && canDownloadAttachment ? (
-                      isImageUpload(receiptUrl) ? (
-                        <button
-                          type='button'
-                          className='group relative block w-full cursor-zoom-in'
-                          onClick={() => setReceiptPreviewOpen(true)}
-                        >
-                          <img
-                            src={receiptUrl}
-                            alt={dictionary.upload.previewAlt}
-                            className='mx-auto max-bs-[320px] max-is-full rounded border border-divider object-contain'
-                          />
-                          <span className='absolute bottom-3 end-3 flex size-9 items-center justify-center rounded-full bg-backgroundPaper/90 text-textPrimary shadow'>
-                            <i className='tabler-eye text-xl' />
-                          </span>
-                        </button>
-                      ) : (
-                        <button
-                          type='button'
-                          className='flex w-full items-center gap-3 rounded-xl border border-divider/70 bg-actionHover/60 p-3 text-start'
-                          onClick={() => setReceiptPreviewOpen(true)}
-                        >
-                          <i className='tabler-file text-3xl text-primary' />
-                          <Typography className='grow truncate'>{receiptName(expense.receipt_url)}</Typography>
-                          <i className='tabler-eye text-xl text-textSecondary' />
-                        </button>
-                      )
+                      </div>
                     ) : (
                       <div className='flex flex-col items-center rounded-xl border border-dashed border-divider bg-actionHover/60 px-5 py-10 text-center'>
                         <i className='tabler-file-off mb-3 text-3xl text-textSecondary' />
@@ -542,6 +551,18 @@ const FinanceExpenseDetailModal = ({
           )}
         </DialogContent>
       </Dialog>
+      <ConfirmationDeleteModal
+        open={receiptDeleteOpen}
+        title={dictionary.upload.remove}
+        description={dictionary.upload.removeDescription}
+        itemName={receiptName(expense?.receipt_url)}
+        confirmText={dictionary.upload.remove}
+        cancelText={dictionary.actions.close}
+        locale={locale}
+        loading={deletingReceipt}
+        onConfirm={removeReceipt}
+        onClose={() => setReceiptDeleteOpen(false)}
+      />
     </Dialog>
   )
 }
