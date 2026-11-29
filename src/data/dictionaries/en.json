@@ -5787,7 +5787,7 @@
       "reject": "Reject Loan",
       "activate": "Disburse / Mark Active",
       "void": "Cancel / Void",
-      "delete": "Delete Loan",
+      "delete": "Delete",
       "createStaff": "New Advance",
       "createCorporate": "New Liability",
       "approveDisburse": "Approve & Disburse",
@@ -5967,6 +5967,7 @@
       "repaymentBlocked": "This loan has no outstanding balance.",
       "deleteBlocked": "Loans with recorded repayments cannot be deleted.",
       "hardDeleteDisabled": "Loans cannot be deleted. Cancel the loan instead.",
+      "hardDeleteBlocked": "This loan cannot be permanently deleted because it is linked to another ledger record.",
       "paymentMethodRequired": "Select a cash wallet or bank account.",
       "approverProfileMissing": "Your user account must be linked to an active staff profile before approving a loan.",
       "operationFailed": "The loan operation could not be completed.",
@@ -5982,6 +5983,11 @@
       "title": "Cancel Loan",
       "confirm": "Cancel Loan",
       "loading": "Cancelling loan..."
+    },
+    "deletion": {
+      "title": "Delete permanently",
+      "description": "This removes the loan, payments, schedule, and related ledger entries. It cannot be undone.",
+      "confirm": "Delete"
     },
     "reversal": {
       "title": "Reverse Loan Repayment",

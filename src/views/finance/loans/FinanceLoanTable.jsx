@@ -28,6 +28,7 @@ const FinanceLoanTable = ({
   canApproveAndDisburse,
   canUpdate,
   canRepay,
+  canDelete,
   canPrint,
   statusUpdating,
   onPageChange,
@@ -37,6 +38,7 @@ const FinanceLoanTable = ({
   onRepay,
   onReverseRepayment,
   onEdit,
+  onDelete,
   onCancel,
   onStatusChange,
   onApproveAndDisburse
@@ -173,6 +175,16 @@ const FinanceLoanTable = ({
         ]
       : []
 
+    const deleteAction = canDelete
+      ? {
+          label: dictionary.actions.delete,
+          icon: 'tabler-trash',
+          color: 'error',
+          skipConfirmation: true,
+          onClick: () => onDelete(loan)
+        }
+      : null
+
     const fallbackActions = [
       { label: dictionary.actions.view, icon: 'tabler-eye', onClick: () => onView(loan) },
       canPrint && { label: dictionary.actions.printVoucher, icon: 'tabler-printer', onClick: () => onPrint(loan) },
@@ -192,16 +204,17 @@ const FinanceLoanTable = ({
       ...statusActions(loan)
     ]
 
+    const primaryActions =
+      loan.status?.value === 'REQUESTED' || loan.status?.value === 'APPROVED'
+        ? statusActions(loan)
+        : isActive
+          ? activeActions
+          : fallbackActions
+
     return (
       <EntityActionsMenu
         moreActionsLabel={dictionary.table.actions}
-        actions={
-          loan.status?.value === 'REQUESTED' || loan.status?.value === 'APPROVED'
-            ? statusActions(loan)
-            : isActive
-              ? activeActions
-              : fallbackActions
-        }
+        actions={[...primaryActions, ...(deleteAction ? [deleteAction] : [])]}
       />
     )
   }

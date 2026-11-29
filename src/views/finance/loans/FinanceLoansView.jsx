@@ -17,6 +17,7 @@ import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
+import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
 import CustomDatePicker from '@/components/inputs/CustomDatePicker'
 import TableFiltersPopover from '@/components/table/TableFiltersPopover'
 
@@ -55,6 +56,7 @@ const FinanceLoansView = ({
   canChangeStatus,
   canApproveAndDisburse,
   canRepay,
+  canDelete,
   canPrint,
   setup
 }) => {
@@ -78,6 +80,7 @@ const FinanceLoansView = ({
   const [cancellationReason, setCancellationReason] = useState('')
   const [cancellationDate, setCancellationDate] = useState('')
   const [reversalTarget, setReversalTarget] = useState(null)
+  const [deleteTarget, setDeleteTarget] = useState(null)
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -158,6 +161,26 @@ const FinanceLoansView = ({
     })
 
     if (saved) setApprovalTarget(null)
+  }
+
+  const permanentlyDeleteLoan = async () => {
+    if (!deleteTarget) return false
+
+    try {
+      const response = await fetch(`/api/finance/loans/${deleteTarget.id}?locale=${locale}`, { method: 'DELETE' })
+      const result = await response.json()
+
+      if (!response.ok || !result.success) return { success: false, error: result.error || dictionary.messages.operationFailed }
+
+      setDeleteTarget(null)
+      setDetailTarget(current => (current?.id === deleteTarget.id ? null : current))
+      toast.success(result.message || dictionary.messages.deleted)
+      await loadData()
+
+      return true
+    } catch {
+      return { success: false, error: dictionary.messages.operationFailed }
+    }
   }
 
   const openCancellation = loan => {
@@ -286,6 +309,7 @@ const FinanceLoansView = ({
           canApproveAndDisburse={canApproveAndDisburse}
           canUpdate={canUpdate}
           canRepay={canRepay}
+          canDelete={canDelete}
           canPrint={canPrint}
           statusUpdating={statusUpdating}
           onPageChange={(_, value) => setPage(value)}
@@ -301,6 +325,7 @@ const FinanceLoansView = ({
             setEditTarget(loan)
             setFormOpen(true)
           }}
+          onDelete={setDeleteTarget}
           onCancel={openCancellation}
           onStatusChange={changeStatus}
           onApproveAndDisburse={openDisbursement}
@@ -354,6 +379,18 @@ const FinanceLoansView = ({
         locale={locale}
         dictionary={dictionary}
         onClose={() => setPrintTarget(null)}
+      />
+      <ConfirmationDeleteModal
+        open={Boolean(deleteTarget)}
+        title={dictionary.deletion.title}
+        description={dictionary.deletion.description}
+        itemName={deleteTarget?.loan_number}
+        confirmText={dictionary.deletion.confirm}
+        cancelText={dictionary.actions.cancel}
+        locale={locale}
+        color='error'
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={permanentlyDeleteLoan}
       />
       <Dialog
         open={Boolean(approvalTarget)}

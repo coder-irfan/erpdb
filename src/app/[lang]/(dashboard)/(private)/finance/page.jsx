@@ -91,6 +91,7 @@ const FinancePage = async props => {
       canChangeStatus: hasAnyPermission(session, ['finance_loan:change_status']),
       canApproveAndDisburse: hasAnyPermission(session, ['finance_loan:approve_disburse']),
       canRepay: hasAnyPermission(session, ['finance_loan:repay']),
+      canDelete: hasAnyPermission(session, ['finance_loan:delete']),
       canPrint: hasAnyPermission(session, ['finance_loan:print'])
     },
     inventory: {
