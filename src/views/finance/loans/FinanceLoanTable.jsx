@@ -306,7 +306,7 @@ const FinanceLoanTable = ({
             <thead>
               <tr>
                 <th>{dictionary.table.loan}</th>
-                <th>{dictionary.table.borrower}</th>
+                <th>{loanType === 'CORPORATE' ? dictionary.table.lender : dictionary.table.borrower}</th>
                 <th className='text-end'>{dictionary.table.total}</th>
                 {loanType === 'STAFF' && <th className='text-end'>{dictionary.table.monthly}</th>}
                 <th className='text-end'>{dictionary.table.repaid}</th>

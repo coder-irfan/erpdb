@@ -5721,6 +5721,7 @@
     "filters": {
       "search": "Search loans",
       "searchPlaceholder": "Loan number, borrower, or staff...",
+      "searchCorporatePlaceholder": "Liability number or lender...",
       "status": "Status",
       "type": "Loan Type",
       "allStatuses": "All statuses",
@@ -5757,6 +5758,7 @@
     "table": {
       "loan": "Loan",
       "borrower": "Borrower",
+      "lender": "Lender",
       "total": "Total Amount",
       "monthly": "Monthly Deduction",
       "monthlyPayment": "Monthly Payment",
@@ -5877,6 +5879,7 @@
       "title": "Loan Details",
       "financial": "Financial Breakdown",
       "borrower": "Borrower & Approval",
+      "lender": "Lender & Approval",
       "statement": "Loan Statement",
       "repaymentLedger": "Repayment Ledger",
       "date": "Date",

@@ -191,7 +191,7 @@ const FinanceLoanDetailModal = ({ open, loan, locale, dictionary, onClose }) => 
 
           <section className='rounded-2xl border border-divider/70 bg-backgroundPaper p-3.5 shadow-sm sm:p-5'>
             <Typography variant='subtitle1' className='mb-3 font-semibold sm:mb-4'>
-              {dictionary.detail.borrower}
+              {loan.loan_type === 'CORPORATE' ? dictionary.detail.lender : dictionary.detail.borrower}
             </Typography>
             <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
               <div className='flex min-is-0 items-center gap-3 rounded-xl border border-divider/70 bg-backgroundPaper px-3 py-2.5 sm:px-3.5 sm:py-3'>

@@ -5720,6 +5720,7 @@
     "filters": {
       "search": "جستجوی قرضه‌ها",
       "searchPlaceholder": "شماره قرضه، قرض‌گیرنده یا کارمند...",
+      "searchCorporatePlaceholder": "شماره بدهی یا قرض‌دهنده...",
       "status": "وضعیت",
       "type": "نوع قرضه",
       "allStatuses": "همه وضعیت‌ها",
@@ -5756,6 +5757,7 @@
     "table": {
       "loan": "قرضه",
       "borrower": "قرض‌گیرنده",
+      "lender": "قرض‌دهنده",
       "total": "مبلغ مجموعی",
       "monthly": "کسر ماهانه",
       "monthlyPayment": "پرداخت ماهانه",
@@ -5876,6 +5878,7 @@
       "title": "جزئیات قرضه",
       "financial": "تفکیک مالی",
       "borrower": "قرض‌گیرنده و تأیید",
+      "lender": "قرض‌دهنده و تأیید",
       "statement": "صورت‌حساب قرضه",
       "repaymentLedger": "دفتر بازپرداخت",
       "date": "تاریخ",

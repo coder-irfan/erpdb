@@ -5720,6 +5720,7 @@
     "filters": {
       "search": "پورونه لټول",
       "searchPlaceholder": "د پور شمېره، پور اخیستونکی یا کارکوونکی...",
+      "searchCorporatePlaceholder": "د مکلفیت شمېره یا پور ورکوونکی...",
       "status": "حالت",
       "type": "د پور ډول",
       "allStatuses": "ټول حالتونه",
@@ -5756,6 +5757,7 @@
     "table": {
       "loan": "پور",
       "borrower": "پور اخیستونکی",
+      "lender": "پور ورکوونکی",
       "total": "ټول مبلغ",
       "monthly": "میاشتنی کسر",
       "monthlyPayment": "میاشتنۍ ورکړه",
@@ -5876,6 +5878,7 @@
       "title": "د پور معلومات",
       "financial": "مالي وېش",
       "borrower": "پور اخیستونکی او منظوري",
+      "lender": "پور ورکوونکی او منظوري",
       "statement": "د پور حساب",
       "repaymentLedger": "د بېرته ورکړې دفتر",
       "date": "نېټه",

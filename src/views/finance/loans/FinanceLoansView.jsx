@@ -215,7 +215,11 @@ const FinanceLoansView = ({
         <CardContent className='flex flex-wrap items-center justify-between gap-4'>
           <CustomTextField
             label={dictionary.filters.search}
-            placeholder={dictionary.filters.searchPlaceholder}
+            placeholder={
+              loanType === 'CORPORATE'
+                ? dictionary.filters.searchCorporatePlaceholder
+                : dictionary.filters.searchPlaceholder
+            }
             value={searchInput}
             onChange={event => setSearchInput(event.target.value)}
             className='is-full sm:is-[380px]'
