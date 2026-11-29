@@ -11,6 +11,7 @@ import Dialog from '@mui/material/Dialog'
 import DialogContent from '@mui/material/DialogContent'
 import DialogTitle from '@mui/material/DialogTitle'
 import IconButton from '@mui/material/IconButton'
+import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 
 import { getFinanceExpenseDetail } from '@/actions/financeExpense'
@@ -39,6 +40,13 @@ const STATUS_COLORS = {
   REJECTED: 'error',
   REVERSED: 'error'
 }
+
+const receiptName = value =>
+  decodeURIComponent(
+    String(value || '')
+      .split('/')
+      .pop() || 'Receipt attachment'
+  )
 
 const FinanceExpenseDetailModal = ({
   open,
@@ -239,7 +247,8 @@ const FinanceExpenseDetailModal = ({
                   icon: <i className='tabler-layout-dashboard' />,
                   label: dictionary.detail.overviewTab
                 },
-                { value: 'audit', icon: <i className='tabler-shield-check' />, label: dictionary.detail.auditTab }
+                { value: 'audit', icon: <i className='tabler-shield-check' />, label: dictionary.detail.auditTab },
+                { value: 'documents', icon: <i className='tabler-folder' />, label: dictionary.detail.documentsTab }
               ]}
             />
             <div>
@@ -376,48 +385,8 @@ const FinanceExpenseDetailModal = ({
                     </CardContent>
                   </Card>
 
-                  {expense.receipt_url && canDownloadAttachment && (
-                    <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
-                      <CardContent className='p-3.5 sm:p-5'>
-                        <div className='mb-3 flex flex-wrap items-center justify-between gap-3'>
-                          <Typography variant='h6'>{dictionary.detail.receipt}</Typography>
-                          <Button
-                            component='a'
-                            href={receiptUrl}
-                            target='_blank'
-                            rel='noopener noreferrer'
-                            variant='tonal'
-                            startIcon={<i className='tabler-download' />}
-                          >
-                            {dictionary.actions.download}
-                          </Button>
-                        </div>
-                        {isImageUpload(receiptUrl) ? (
-                          <button
-                            type='button'
-                            className='group relative block w-full cursor-zoom-in'
-                            onClick={() => setReceiptPreviewOpen(true)}
-                          >
-                            <img
-                              src={receiptUrl}
-                              alt={dictionary.upload.previewAlt}
-                              className='mx-auto max-bs-[320px] max-is-full rounded border border-divider object-contain'
-                            />
-                            <span className='absolute bottom-3 end-3 flex size-9 items-center justify-center rounded-full bg-backgroundPaper/90 text-textPrimary shadow'>
-                              <i className='tabler-zoom-in text-xl' />
-                            </span>
-                          </button>
-                        ) : (
-                          <div className='flex items-center gap-3 rounded-xl border border-divider/70 bg-actionHover/60 p-3'>
-                            <i className='tabler-file-download text-3xl text-primary' />
-                            <Typography>{expense.receipt_url.split('/').pop()}</Typography>
-                          </div>
-                        )}
-                      </CardContent>
-                    </Card>
-                  )}
                 </div>
-              ) : (
+              ) : activeTab === 'audit' ? (
                 <div className='flex flex-col gap-5'>
                   <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
                     <CardContent className='p-3.5 sm:p-5'>
@@ -481,6 +450,74 @@ const FinanceExpenseDetailModal = ({
                     </CardContent>
                   </Card>
                 </div>
+              ) : (
+                <Card className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
+                  <CardContent className='p-3.5 sm:p-5'>
+                    <div className='mb-4 flex flex-wrap items-center justify-between gap-3'>
+                      <Typography variant='h6'>{dictionary.detail.receipt}</Typography>
+                      {expense.receipt_url && canDownloadAttachment && (
+                        <div className='flex items-center gap-1'>
+                          <Tooltip title={dictionary.actions.view}>
+                            <IconButton
+                              aria-label={dictionary.actions.view}
+                              color='primary'
+                              onClick={() => setReceiptPreviewOpen(true)}
+                            >
+                              <i className='tabler-eye' />
+                            </IconButton>
+                          </Tooltip>
+                          <Tooltip title={dictionary.actions.download}>
+                            <IconButton
+                              component='a'
+                              href={receiptUrl}
+                              target='_blank'
+                              rel='noopener noreferrer'
+                              aria-label={dictionary.actions.download}
+                            >
+                              <i className='tabler-download' />
+                            </IconButton>
+                          </Tooltip>
+                        </div>
+                      )}
+                    </div>
+                    {expense.receipt_url && canDownloadAttachment ? (
+                      isImageUpload(receiptUrl) ? (
+                        <button
+                          type='button'
+                          className='group relative block w-full cursor-zoom-in'
+                          onClick={() => setReceiptPreviewOpen(true)}
+                        >
+                          <img
+                            src={receiptUrl}
+                            alt={dictionary.upload.previewAlt}
+                            className='mx-auto max-bs-[320px] max-is-full rounded border border-divider object-contain'
+                          />
+                          <span className='absolute bottom-3 end-3 flex size-9 items-center justify-center rounded-full bg-backgroundPaper/90 text-textPrimary shadow'>
+                            <i className='tabler-eye text-xl' />
+                          </span>
+                        </button>
+                      ) : (
+                        <button
+                          type='button'
+                          className='flex w-full items-center gap-3 rounded-xl border border-divider/70 bg-actionHover/60 p-3 text-start'
+                          onClick={() => setReceiptPreviewOpen(true)}
+                        >
+                          <i className='tabler-file text-3xl text-primary' />
+                          <Typography className='grow truncate'>{receiptName(expense.receipt_url)}</Typography>
+                          <i className='tabler-eye text-xl text-textSecondary' />
+                        </button>
+                      )
+                    ) : (
+                      <div className='flex flex-col items-center rounded-xl border border-dashed border-divider bg-actionHover/60 px-5 py-10 text-center'>
+                        <i className='tabler-file-off mb-3 text-3xl text-textSecondary' />
+                        <Typography className='font-medium'>{dictionary.upload.emptyTitle}</Typography>
+                        <Typography variant='body2' color='text.secondary' className='mt-1'>
+                          {dictionary.upload.emptyDescription}
+                        </Typography>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
               )}
             </div>
           </div>
@@ -494,7 +531,15 @@ const FinanceExpenseDetailModal = ({
           </IconButton>
         </DialogTitle>
         <DialogContent dividers className='flex min-bs-[70vh] items-center justify-center bg-actionHover p-3'>
-          <img src={receiptUrl} alt={dictionary.upload.previewAlt} className='max-h-[78vh] max-w-full object-contain' />
+          {isImageUpload(receiptUrl) ? (
+            <img src={receiptUrl} alt={dictionary.upload.previewAlt} className='max-h-[78vh] max-w-full object-contain' />
+          ) : (
+            <iframe
+              title={receiptName(expense?.receipt_url)}
+              src={receiptUrl}
+              className='h-[78vh] w-full border-0 bg-backgroundPaper'
+            />
+          )}
         </DialogContent>
       </Dialog>
     </Dialog>
