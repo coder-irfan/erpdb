@@ -17,7 +17,7 @@ import {
   attendanceSelect
 } from '@/libs/hrmTimesheets'
 import { getCurrentStaff } from '@/libs/hrmLeaves'
-import { activeStaffContractRelation } from '@/libs/hrmContractAccess'
+import { activeStaffWorkWhere } from '@/libs/hrmWorkEligibility'
 import { prisma } from '@/libs/prisma'
 import { syncTaskActualHours } from '@/libs/taskTimeTracking'
 import { createTimesheetSchema, DATE_PATTERN } from '@/schemas/hrm/timesheets'
@@ -150,7 +150,7 @@ export async function POST(request) {
 
       const [activeStaff, marked] = await Promise.all([
         prisma.hrmstaff.findMany({
-          where: { status: 'ACTIVE', contracts: activeStaffContractRelation({ startDate: day }) },
+          where: activeStaffWorkWhere({ startDate: day }),
           select: { id: true }
         }),
         prisma.hrmstafftimesheet.findMany({ where: { date: day }, select: { staff_id: true } })
@@ -218,8 +218,7 @@ export async function POST(request) {
       prisma.hrmstaff.findFirst({
         where: {
           id: validation.output.staff_id,
-          status: 'ACTIVE',
-          contracts: activeStaffContractRelation({ startDate: attendanceDate })
+          ...activeStaffWorkWhere({ startDate: attendanceDate })
         },
         select: { id: true }
       }),

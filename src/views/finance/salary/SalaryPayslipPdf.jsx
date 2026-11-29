@@ -107,6 +107,7 @@ const SalaryPayslipPdf = ({ salary, company = {}, locale = 'en', dictionary = {}
   const isRtl = RTL.has(locale)
   const isOfficial = ['FINALIZED', 'PAID'].includes(salary.status)
   const isProvisional = !isOfficial
+  const isManual = salary.payroll_source === 'MANUAL'
   const rowStyle = { flexDirection: isRtl ? 'row-reverse' : 'row' }
 
   const bodyStyle = {
@@ -123,7 +124,7 @@ const SalaryPayslipPdf = ({ salary, company = {}, locale = 'en', dictionary = {}
   const paymentLabel = formatDate(paymentDate, locale, print.pending)
 
   const rows = [
-    [print.baseSalary, print.base, salary.base_salary],
+    [isManual ? print.manualAmount || 'Manual settlement amount' : print.baseSalary, print.base, salary.base_salary],
     [print.earnedSalary, print.earning, salary.earned_salary],
     [print.bonus, print.earning, salary.bonus_amount],
     [print.commission, print.earning, salary.commission_amount],
@@ -149,9 +150,17 @@ const SalaryPayslipPdf = ({ salary, company = {}, locale = 'en', dictionary = {}
     [print.dailyRate || 'Daily Rate', formatCurrency(salary.base_daily_rate, locale, currency)]
   ]
 
+  if (isManual) {
+    employeeInformation.push([
+      print.paymentSource || 'Payment Source',
+      print.manualSource || 'Approved manual settlement'
+    ])
+    employeeInformation.push([print.manualReason || 'Reason', salary.manual_reason])
+  }
+
   return (
     <Document
-      title={`${isProvisional ? print.provisionalTitle || 'Provisional Payroll Preview' : print.title || 'Salary Payslip'} ${salary.timesheet_month || ''}`}
+      title={`${isProvisional ? print.provisionalTitle || 'Provisional Payroll Preview' : isManual ? print.manualTitle || 'Manual Salary Settlement' : print.title || 'Salary Payslip'} ${salary.timesheet_month || ''}`}
       author={company.company_name || 'Company'}
       language={locale}
     >
@@ -168,7 +177,9 @@ const SalaryPayslipPdf = ({ salary, company = {}, locale = 'en', dictionary = {}
               <Text style={[styles.title, { color: '#000000' }]}>
                 {isProvisional
                   ? print.provisionalTitle || 'PROVISIONAL PAYROLL PREVIEW'
-                  : print.title || 'OFFICIAL SALARY PAYSLIP'}
+                  : isManual
+                    ? print.manualTitle || 'MANUAL SALARY SETTLEMENT'
+                    : print.title || 'OFFICIAL SALARY PAYSLIP'}
               </Text>
             </View>
             <View style={styles.headerDates}>

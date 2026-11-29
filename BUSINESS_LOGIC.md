@@ -105,13 +105,13 @@ Contracts formalize client, HR, and other third-party agreements. Invoices turn 
 
 ### Core forms and business inputs
 
-| Form              | Key fields                                                                                                                                           | Business meaning and calculation                                                                                                                                                                                                              |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Customer contract | Client, optional linked lead, title, contract type, duration, total amount, currency, exchange rate, start date, status, auto-renew, account manager | Defines the customer agreement, commercial value, term, owner, and renewal behavior. Client, title, type, duration, amount, currency, exchange rate, dates, and status drive validation. End date is calculated from start date and duration. |
-| HR staff contract | Staff member, contract type/template, position title, base salary, currency, start/end dates, status                                                 | Defines the employee’s employment terms and salary context. It uses the shared contract engine but follows HR-specific inputs.                                                                                                                |
-| Other contract    | Entity/title, purpose/type, amount, currency, exchange rate, start/end dates, status                                                                 | Records third-party agreements such as vendor procurement, office leases, software subscriptions, and maintenance contracts.                                                                                                                   |
+| Form              | Key fields                                                                                                                                           | Business meaning and calculation                                                                                                                                                                                                                           |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Customer contract | Client, optional linked lead, title, contract type, duration, total amount, currency, exchange rate, start date, status, auto-renew, account manager | Defines the customer agreement, commercial value, term, owner, and renewal behavior. Client, title, type, duration, amount, currency, exchange rate, dates, and status drive validation. End date is calculated from start date and duration.              |
+| HR staff contract | Staff member, contract type/template, position title, base salary, currency, start/end dates, status                                                 | Defines the employee’s employment terms and salary context. It uses the shared contract engine but follows HR-specific inputs.                                                                                                                             |
+| Other contract    | Entity/title, purpose/type, amount, currency, exchange rate, start/end dates, status                                                                 | Records third-party agreements such as vendor procurement, office leases, software subscriptions, and maintenance contracts.                                                                                                                               |
 | Invoice           | Client contract, client, amount, currency, exchange rate, issue date, due date, status                                                               | Creates a billing or retainer receivable directly against a client contract. The client must match the selected contract; amount and exchange rate must be positive; due date cannot precede issue date. Base-currency amount is calculated for reporting. |
-| Invoice payment   | Payment date, full invoice amount, payment method, notes                                                                                             | Records collection of the complete invoice amount. Partial payment is not accepted by this workflow.                                                                                                                                          |
+| Invoice payment   | Payment date, full invoice amount, payment method, notes                                                                                             | Records collection of the complete invoice amount. Partial payment is not accepted by this workflow.                                                                                                                                                       |
 
 ### Contract and invoice workflow
 
@@ -216,7 +216,8 @@ HRM maintains employee master data, employment status, attendance, leave request
 
 ### HR workflow
 
-- Staff status controls whether an employee is available for assignments, payroll generation, or operational selection.
+- Operational work eligibility is based on Active staff status, join date, and termination date. An active staff member may receive attendance, project, task, team, and operational assignments before their formal employment contract is complete.
+- Formal staff contracts define automatic payroll coverage, compensation terms, and leave entitlement; they do not by themselves control operational access.
 - Leave dates are validated and the interface calculates total leave days before submission.
 - Approved leave can be reflected in attendance records as Leave.
 - Attendance records provide worked, absent, and leave counts for monthly payroll generation.
@@ -242,6 +243,7 @@ Payroll calculates monthly employee pay from salary, calendar days, attendance, 
 | Form              | Key fields                                                                               | Business meaning and calculation                                                                                                                                                                                                          |
 | ----------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Generate payroll  | Payroll month                                                                            | Creates one draft payroll record per eligible active employee who does not already have a record for that month. It reads attendance and active loan balances.                                                                            |
+| Manual salary     | Staff, payroll month, approved amount, currency, exchange rate, mandatory reason         | Creates an auditable exception settlement for approved pre-contract work. It is available for a current or past month only when no staff contract covers that payroll period, and follows the normal Draft → Finalized → Paid lifecycle.  |
 | Salary adjustment | Worked days, off days, bonus, loan deduction, currency, exchange rate, timesheet summary | Recalculates earned salary and payable salary. Daily rate is base salary divided by month days; earned salary is daily rate multiplied by worked days; payable salary is earned salary plus bonus minus loan deduction, never below zero. |
 | Mark salary paid  | Confirmation only                                                                        | Changes the payroll record to Paid, records payment date and processor, and applies the scheduled deduction against active loans.                                                                                                         |
 
@@ -254,6 +256,7 @@ Payroll calculates monthly employee pay from salary, calendar days, attendance, 
 5. Payroll remains Draft while adjustments are possible.
 6. Marking it Paid locks the record and applies deductions to the relevant loans.
 7. Payroll base amounts feed finance dashboards and finance reports.
+8. A manual salary is approved by the user who finalizes it. It may be paid without contract coverage, never applies automatic loan deductions, and does not lock attendance; it is visibly marked as a manual settlement on the record and payslip.
 
 ### Finance
 
@@ -328,7 +331,7 @@ Inventory controls item identity, categories, stock quantity, reorder thresholds
 | ------------------ | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Inventory item     | Name, SKU, category, quantity in stock, reorder level, unit price, status, currency, exchange rate | Defines the item and its replenishment policy. Name, category, quantity, reorder level, unit price, status, currency, and exchange rate are validated. SKU is optional but must follow the accepted format when supplied. |
 | Stock adjustment   | Direction In/Out and quantity                                                                      | Adds or removes stock. Stock cannot go below zero. The system automatically recalculates the stock state/status from quantity and reorder level.                                                                          |
-| Asset handover     | Receiving staff, up to 10 inventory items, quantity, asset tag/serial, condition, notes           | Creates one immutable handover number and an audited stock-out movement for each item in one transaction. The A4 form is printed for recipient signature, fingerprint, and issuer signature.                              |
+| Asset handover     | Receiving staff, up to 10 inventory items, quantity, asset tag/serial, condition, notes            | Creates one immutable handover number and an audited stock-out movement for each item in one transaction. The A4 form is printed for recipient signature, fingerprint, and issuer signature.                              |
 | Inventory category | Name, description, active state                                                                    | Maintains the categories used for stock classification and filtering.                                                                                                                                                     |
 
 ### Inventory workflow
@@ -386,12 +389,13 @@ Setup controls the organization-wide rules that affect calculations, documents, 
 
 ### Workforce and payroll flow
 
-- **Staff to assignment:** Active or non-terminated staff can be selected as project managers, task assignees, account managers, hosts, receivers, and spenders according to permissions.
+- **Staff to assignment:** Active staff whose join date has arrived and whose termination date has not passed can be selected as project managers, task assignees, team members, account managers, hosts, receivers, and spenders according to permissions, regardless of formal-contract completion.
 - **Leave to attendance:** Approved leave can be represented as Leave attendance and is included in workforce and payroll calculations.
 - **Attendance to payroll:** Monthly payroll reads Present, Absent, Leave, and hours-worked records to calculate worked days and payroll notes.
 - **Loan to payroll:** Active staff loans create scheduled monthly deductions, converted as needed between currencies and capped at earned gross pay.
 - **Payroll paid to loans:** Marking salary Paid applies the deduction to loan balances, updates repayment progress, and can close a fully repaid loan.
 - **Payroll to finance:** Salary amounts and payment status are included in finance totals, net-profit calculations, dashboards, and payroll reports.
+- **Pre-contract work to payroll:** When no contract covers a completed or current settlement period, HR can create a manual salary with an approved amount and reason; it retains the same payment ledger and audit trail as contract payroll.
 
 ### Finance and reporting flow
 

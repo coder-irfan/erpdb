@@ -80,7 +80,9 @@ const FinanceSalaryDetailModal = ({ open, salaryId, locale, dictionary, refreshK
       onClose={onClose}
       fullWidth
       maxWidth='md'
-      slotProps={{ paper: { className: 'flex max-h-[calc(100dvh-1.5rem)] flex-col rounded-2xl sm:max-h-[calc(100dvh-3rem)]' } }}
+      slotProps={{
+        paper: { className: 'flex max-h-[calc(100dvh-1.5rem)] flex-col rounded-2xl sm:max-h-[calc(100dvh-3rem)]' }
+      }}
     >
       <DialogTitle className='flex items-start justify-between gap-4 px-4 py-4 sm:px-6 sm:py-5'>
         <div className='flex min-is-0 items-center gap-3'>
@@ -121,8 +123,16 @@ const FinanceSalaryDetailModal = ({ open, salaryId, locale, dictionary, refreshK
               onChange={setActiveTab}
               tabs={[
                 { value: 'employee', icon: <i className='tabler-user' />, label: dictionary.detailTabs.employee },
-                { value: 'compensation', icon: <i className='tabler-cash' />, label: dictionary.detailTabs.compensation },
-                { value: 'timesheet', icon: <i className='tabler-clock-hour-4' />, label: dictionary.detailTabs.timesheet }
+                {
+                  value: 'compensation',
+                  icon: <i className='tabler-cash' />,
+                  label: dictionary.detailTabs.compensation
+                },
+                {
+                  value: 'timesheet',
+                  icon: <i className='tabler-clock-hour-4' />,
+                  label: dictionary.detailTabs.timesheet
+                }
               ]}
             />
 
@@ -138,6 +148,20 @@ const FinanceSalaryDetailModal = ({ open, salaryId, locale, dictionary, refreshK
                       <InfoItem label={print.position} value={salary.staff.position} />
                       <InfoItem label={print.employeeId} value={salary.staff.id} />
                       <InfoItem label={dictionary.payslip.payrollMonth} value={salary.timesheet_month} />
+                      <InfoItem
+                        label={dictionary.manual.source}
+                        value={
+                          salary.payroll_source === 'MANUAL'
+                            ? dictionary.manual.badge
+                            : dictionary.manual.contractSource
+                        }
+                      />
+                      {salary.payroll_source === 'MANUAL' && (
+                        <InfoItem label={dictionary.manual.reason} value={salary.manual_reason} />
+                      )}
+                      {salary.payroll_source === 'MANUAL' && (
+                        <InfoItem label={dictionary.manual.approvedBy} value={salary.approved_by_user?.full_name} />
+                      )}
                       <InfoItem label={dictionary.fields.paymentDate} value={toDateInputValue(salary.payment_date)} />
                       <InfoItem label={dictionary.fields.processor} value={processor?.full_name} />
                     </div>
@@ -249,8 +273,14 @@ const FinanceSalaryDetailModal = ({ open, salaryId, locale, dictionary, refreshK
                   {salary.timesheet_summary ? (
                     <>
                       <div className='grid grid-cols-2 gap-3 sm:grid-cols-3'>
-                        <SummaryMetric label={dictionary.detailTabs.workingDays} value={dictionary.detailTabs.days.replace('{count}', timesheetSummary.workingDays ?? '---')} />
-                        <SummaryMetric label={dictionary.detailTabs.payableDays} value={dictionary.detailTabs.days.replace('{count}', timesheetSummary.payableDays ?? '---')} />
+                        <SummaryMetric
+                          label={dictionary.detailTabs.workingDays}
+                          value={dictionary.detailTabs.days.replace('{count}', timesheetSummary.workingDays ?? '---')}
+                        />
+                        <SummaryMetric
+                          label={dictionary.detailTabs.payableDays}
+                          value={dictionary.detailTabs.days.replace('{count}', timesheetSummary.payableDays ?? '---')}
+                        />
                         <SummaryMetric
                           label={dictionary.detailTabs.absentLeave}
                           value={dictionary.detailTabs.absentLeaveValue
@@ -265,7 +295,10 @@ const FinanceSalaryDetailModal = ({ open, salaryId, locale, dictionary, refreshK
                               size='small'
                               variant='tonal'
                               color='primary'
-                              label={dictionary.detailTabs.contractRef.replace('{number}', timesheetSummary.contractNumber)}
+                              label={dictionary.detailTabs.contractRef.replace(
+                                '{number}',
+                                timesheetSummary.contractNumber
+                              )}
                             />
                           )}
                           {timesheetSummary.unpaidDays !== null && (

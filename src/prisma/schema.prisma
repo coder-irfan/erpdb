@@ -637,12 +637,16 @@ model financesalary {
   processed_by_id        String?
   payment_method_id      String?
   reversal_reason        String?               @db.Text
+  payroll_source         String                @default("CONTRACT") @db.VarChar(20)
+  manual_reason          String?               @db.Text
+  approved_by_user_id    String?
   created_at             DateTime              @default(now())
   updated_at             DateTime              @updatedAt
   amount_base            Decimal               @default(0.00) @db.Decimal(14, 2)
   currency               String                @default("AFN")
   needs_recalculation    Boolean               @default(false)
   processed_by           hrmstaff?             @relation("financesalary_processed_by_idTohrmstaff", fields: [processed_by_id], references: [id], map: "FinanceSalary_processed_by_id_fkey")
+  approved_by_user       user?                 @relation("financesalary_approved_by_user", fields: [approved_by_user_id], references: [id], onDelete: SetNull, map: "FinanceSalary_approved_by_user_id_fkey")
   payment_method         option?               @relation("financesalary_payment_method_idTooption", fields: [payment_method_id], references: [id], onDelete: SetNull, map: "FinanceSalary_payment_method_id_fkey")
   staff                  hrmstaff              @relation("financesalary_staff_idTohrmstaff", fields: [staff_id], references: [id], map: "FinanceSalary_staff_id_fkey")
   expense                financeexpense?
@@ -650,6 +654,7 @@ model financesalary {
 
   @@unique([staff_id, timesheet_month], map: "FinanceSalary_staff_id_timesheet_month_key")
   @@index([processed_by_id])
+  @@index([approved_by_user_id], map: "FinanceSalary_approved_by_user_id_idx")
   @@index([payment_method_id])
 }
 
@@ -1467,6 +1472,7 @@ model user {
   notification_suppressions    notificationsuppression[]
   approved_project_commissions projectcommission[]       @relation("projectcommission_approved_by")
   created_project_commissions  projectcommission[]       @relation("projectcommission_created_by")
+  approved_manual_salaries     financesalary[]           @relation("financesalary_approved_by_user")
 
   @@index([created_by_id], map: "User_created_by_id_idx")
 }

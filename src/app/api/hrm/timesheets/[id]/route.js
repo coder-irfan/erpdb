@@ -16,7 +16,7 @@ import {
   attendanceSelect
 } from '@/libs/hrmTimesheets'
 import { getCurrentStaff } from '@/libs/hrmLeaves'
-import { hasActiveStaffContract } from '@/libs/hrmContractAccess'
+import { hasActiveStaffWorkEligibility } from '@/libs/hrmWorkEligibility'
 import { prisma } from '@/libs/prisma'
 import { syncTaskActualHours } from '@/libs/taskTimeTracking'
 import { updateTimesheetSchema } from '@/schemas/hrm/timesheets'
@@ -89,8 +89,8 @@ export async function PUT(request, context) {
       return responseError(dictionary.messages.holidayAttendanceBlocked, 409, 'HOLIDAY_ATTENDANCE_BLOCKED')
     }
 
-    if (!(await hasActiveStaffContract(prisma, { staffId: existing.staff_id, startDate: existing.date }))) {
-      return responseError('Attendance is blocked outside an active contract period.', 409, 'CONTRACT_INACTIVE')
+    if (!(await hasActiveStaffWorkEligibility(prisma, { staffId: existing.staff_id, startDate: existing.date }))) {
+      return responseError(dictionary.messages.staffNotFound, 409, 'STAFF_NOT_WORK_ELIGIBLE')
     }
 
     const date = dateToString(existing.date)

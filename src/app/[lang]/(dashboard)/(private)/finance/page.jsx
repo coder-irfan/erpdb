@@ -71,6 +71,7 @@ const FinancePage = async props => {
         'payroll_employee_amounts:read'
       ]),
       canGenerate: hasAnyPermission(session, ['finance_salary:generate']),
+      canCreate: hasAnyPermission(session, ['finance_salary:create']),
       canUpdate: hasAnyPermission(session, ['finance_salary:update']),
       canFinalize: hasAnyPermission(session, ['finance_salary:finalize']),
       canPay: hasAnyPermission(session, ['finance_salary:pay']),

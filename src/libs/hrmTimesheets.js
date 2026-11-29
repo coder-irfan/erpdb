@@ -3,7 +3,7 @@ import 'server-only'
 import { Prisma } from '@prisma/client'
 
 import { WORK_ATTENDANCE_STATUS_VALUES } from '@/data/systemStatuses'
-import { activeStaffContractRelation } from '@/libs/hrmContractAccess'
+import { activeStaffWorkWhere } from '@/libs/hrmWorkEligibility'
 import { prisma } from '@/libs/prisma'
 import { combineUtcDateTime, getDateKeyInTimeZone, toUtcDateOnly, utcDateKey } from '@/utils/utcDate'
 import { isAfghanistanWorkingDay } from '@/utils/payrollCalendar'
@@ -83,7 +83,11 @@ export const getAttendanceDateGuard = async date => {
     isFuture || !isHistoricalMonth
       ? null
       : prisma.financesalary.findFirst({
-          where: { timesheet_month: attendanceMonth, status: { in: ['FINALIZED', 'PAID'] } },
+          where: {
+            timesheet_month: attendanceMonth,
+            status: { in: ['FINALIZED', 'PAID'] },
+            payroll_source: { not: 'MANUAL' }
+          },
           select: { id: true }
         }),
     attendanceDate
@@ -296,8 +300,7 @@ export const getAttendanceDashboard = async ({
     prisma.hrmstafftimesheet.findMany({ where: dailyWhere, select: attendanceSelect }),
     prisma.hrmstaff.findMany({
       where: {
-        status: 'ACTIVE',
-        contracts: activeStaffContractRelation({ startDate: dayStart }),
+        ...activeStaffWorkWhere({ startDate: dayStart }),
         ...(scopeStaffId && { id: scopeStaffId })
       },
       select: { id: true, first_name: true, last_name: true, profile_image: true, position: true },

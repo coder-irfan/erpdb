@@ -22,18 +22,30 @@ export const financeSalaryAdjustmentSchema = messages =>
       maxLength(2000, messages.adjustmentReasonTooLong || messages.notesTooLong)
     ),
     currency: picklist(['AFN', 'USD'], messages.currencyInvalid),
-    exchange_rate: pipe(string(messages.rateInvalid), trim(), nonEmpty(messages.rateInvalid), regex(NUMBER_PATTERN, messages.rateInvalid))
+    exchange_rate: pipe(
+      string(messages.rateInvalid),
+      trim(),
+      nonEmpty(messages.rateInvalid),
+      regex(NUMBER_PATTERN, messages.rateInvalid)
+    )
   })
 
-export const createFinanceSalarySchema = messages =>
+export const createManualSalarySchema = messages =>
   object({
     staff_id: pipe(string(messages.required), trim(), nonEmpty(messages.required)),
     timesheet_month: pipe(string(messages.monthInvalid), trim(), regex(MONTH_PATTERN, messages.monthInvalid)),
-    worked_days: pipe(string(messages.daysInvalid), trim(), regex(NUMBER_PATTERN, messages.daysInvalid)),
-    off_days: pipe(string(messages.daysInvalid), trim(), regex(NUMBER_PATTERN, messages.daysInvalid)),
-    bonus_amount: pipe(string(messages.numberInvalid), trim(), regex(NUMBER_PATTERN, messages.numberInvalid)),
-    loan_deduction: pipe(string(messages.numberInvalid), trim(), regex(NUMBER_PATTERN, messages.numberInvalid)),
-    timesheet_summary: optional(pipe(string(), trim(), maxLength(5000, messages.notesTooLong)), ''),
+    amount: pipe(string(messages.numberInvalid), trim(), regex(NUMBER_PATTERN, messages.numberInvalid)),
+    manual_reason: pipe(
+      string(messages.manualReasonRequired || messages.required),
+      trim(),
+      nonEmpty(messages.manualReasonRequired || messages.required),
+      maxLength(2000, messages.manualReasonTooLong || messages.notesTooLong)
+    ),
     currency: picklist(['AFN', 'USD'], messages.currencyInvalid),
-    exchange_rate: pipe(string(messages.rateInvalid), trim(), nonEmpty(messages.rateInvalid), regex(NUMBER_PATTERN, messages.rateInvalid))
+    exchange_rate: pipe(
+      string(messages.rateInvalid),
+      trim(),
+      nonEmpty(messages.rateInvalid),
+      regex(NUMBER_PATTERN, messages.rateInvalid)
+    )
   })

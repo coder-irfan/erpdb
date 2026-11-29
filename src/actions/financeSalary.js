@@ -17,7 +17,7 @@ import { prisma } from '@/libs/prisma'
 import { serializeData } from '@/libs/serialize'
 import { getBrandingSettings } from '@/libs/systemSettings'
 import {
-  createFinanceSalarySchema,
+  createManualSalarySchema,
   financeSalaryAdjustmentSchema,
   financeSalaryMonthSchema
 } from '@/schemas/financeSalary'
@@ -117,13 +117,17 @@ const salarySelect = {
   processed_by_id: true,
   payment_method_id: true,
   reversal_reason: true,
+  payroll_source: true,
+  manual_reason: true,
+  approved_by_user_id: true,
   created_at: true,
   updated_at: true,
   amount_base: true,
   currency: true,
   needs_recalculation: true,
   staff: { select: staffSelect },
-  processed_by: { select: staffSelect }
+  processed_by: { select: staffSelect },
+  approved_by_user: { select: { id: true, name: true, email: true } }
 }
 
 const normalizeLocale = locale => (i18n.locales.includes(locale) ? locale : i18n.defaultLocale)
@@ -151,6 +155,8 @@ const withStaffName = staff =>
       }
     : null
 
+const withUserName = user => (user ? { ...user, full_name: user.name || user.email || null } : null)
+
 const normalizeSalary = salary =>
   serializeData({
     ...salary,
@@ -172,17 +178,24 @@ const normalizeSalary = salary =>
     ),
     amount_base: moneyString(salary.amount_base),
     payment_date: iso(salary.payment_date),
+    payroll_source: salary.payroll_source || 'CONTRACT',
+    manual_reason: salary.manual_reason || null,
     created_at: iso(salary.created_at),
     updated_at: iso(salary.updated_at),
     staff: withStaffName(salary.staff),
-    processed_by: withStaffName(salary.processed_by)
+    processed_by: withStaffName(salary.processed_by),
+    approved_by_user: withUserName(salary.approved_by_user)
   })
 
 const redactSalaryForViewer = (salary, session) => {
   const normalized = { ...salary }
   const canViewAmounts = hasPermission(session, 'finance:read') || hasPermission(session, 'finance_salary_amounts:read')
-  const canViewDeductions = hasPermission(session, 'finance:read') || hasPermission(session, 'finance_salary_deductions:read')
-  const canViewPaymentDetails = hasPermission(session, 'finance:read') || hasPermission(session, 'finance_salary_bank_details:read')
+
+  const canViewDeductions =
+    hasPermission(session, 'finance:read') || hasPermission(session, 'finance_salary_deductions:read')
+
+  const canViewPaymentDetails =
+    hasPermission(session, 'finance:read') || hasPermission(session, 'finance_salary_bank_details:read')
 
   if (!canViewAmounts) {
     ;[
@@ -548,7 +561,9 @@ export const getCurrentPayrollForecast = async (payload = {}) => {
 
       const exchangeRate =
         currency === 'USD'
-          ? toFiniteNumber(latestCoverage.contract.salary_exchange_rate) || toFiniteNumber(setup.usd_afn_exchange_rate) || 65
+          ? toFiniteNumber(latestCoverage.contract.salary_exchange_rate) ||
+            toFiniteNumber(setup.usd_afn_exchange_rate) ||
+            65
           : 1
 
       const coverageByDate = new Map()
@@ -631,18 +646,28 @@ export const getCurrentPayrollForecast = async (payload = {}) => {
       const scheduledLoanDeduction = (loansByStaff.get(staff.id) || []).reduce((total, loan) => {
         const loanAmount = Math.min(toFiniteNumber(loan.monthly_deduction), toFiniteNumber(loan.remaining_balance))
 
-        return total + convertCurrency(loanAmount, loan.currency, loan.exchange_rate, currency, exchangeRate, SYSTEM_BASE_CURRENCY)
+        return (
+          total +
+          convertCurrency(loanAmount, loan.currency, loan.exchange_rate, currency, exchangeRate, SYSTEM_BASE_CURRENCY)
+        )
       }, 0)
 
-      const projectedAmount = Math.max(0, roundMoney(projectedEarnings - Math.min(scheduledLoanDeduction, projectedEarnings)))
+      const projectedAmount = Math.max(
+        0,
+        roundMoney(projectedEarnings - Math.min(scheduledLoanDeduction, projectedEarnings))
+      )
 
       rows.push({
         staff: withStaffName(staff),
         currency,
         accrued_amount: moneyString(accruedAmount),
         projected_amount: moneyString(projectedAmount),
-        accrued_base_amount: moneyString(convertToBaseCurrency(accruedAmount, currency, exchangeRate, SYSTEM_BASE_CURRENCY)),
-        projected_base_amount: moneyString(convertToBaseCurrency(projectedAmount, currency, exchangeRate, SYSTEM_BASE_CURRENCY))
+        accrued_base_amount: moneyString(
+          convertToBaseCurrency(accruedAmount, currency, exchangeRate, SYSTEM_BASE_CURRENCY)
+        ),
+        projected_base_amount: moneyString(
+          convertToBaseCurrency(projectedAmount, currency, exchangeRate, SYSTEM_BASE_CURRENCY)
+        )
       })
     }
 
@@ -778,6 +803,8 @@ const adjustmentPayload = payload => ({
 })
 
 const salaryAuditSnapshot = salary => ({
+  payrollSource: salary.payroll_source || 'CONTRACT',
+  manualReason: salary.manual_reason || null,
   workedDays: moneyString(salary.worked_days, 1),
   offDays: moneyString(salary.off_days, 1),
   baseSalary: moneyString(salary.base_salary),
@@ -980,6 +1007,7 @@ export const getFinanceSalaries = async (payload = {}) => {
         select: {
           staff_id: true,
           status: true,
+          payroll_source: true,
           amount_base: true,
           loan_deduction: true,
           currency: true,
@@ -988,7 +1016,7 @@ export const getFinanceSalaries = async (payload = {}) => {
       }),
       prisma.financesalary.findMany({
         where: { timesheet_month: month },
-        select: { staff_id: true, status: true, needs_recalculation: true }
+        select: { staff_id: true, status: true, payroll_source: true, needs_recalculation: true }
       }),
       prisma.companyholiday.findMany({
         where: { is_active: true, date: { lt: range.end }, end_date: { gte: range.start } },
@@ -1036,24 +1064,30 @@ export const getFinanceSalaries = async (payload = {}) => {
       hasPermission(context.session, 'finance_salary_amounts:read') ||
       hasPermission(context.session, 'payroll_employee_amounts:read')
 
-    const visibleSummary = canViewAmounts
-      ? summary
-      : Object.fromEntries(Object.keys(summary).map(key => [key, null]))
+    const visibleSummary = canViewAmounts ? summary : Object.fromEntries(Object.keys(summary).map(key => [key, null]))
 
     return {
       success: true,
       data: {
         salaries: salaries.map(salary => ({
           ...redactSalaryForViewer(normalizeSalary(salary), context.session),
-          contract_payable: payableStaffIds.has(salary.staff_id)
+          contract_payable: salary.payroll_source === 'MANUAL' || payableStaffIds.has(salary.staff_id)
         })),
         totalCount,
         payoutCount: periodRows.length,
-        payableCount: periodRows.filter(row => row.status === 'FINALIZED' && payableStaffIds.has(row.staff_id)).length,
-        blockedPaymentCount: periodRows.filter(row => row.status === 'FINALIZED' && !payableStaffIds.has(row.staff_id))
-          .length,
+        payableCount: periodRows.filter(
+          row => row.status === 'FINALIZED' && (row.payroll_source === 'MANUAL' || payableStaffIds.has(row.staff_id))
+        ).length,
+        blockedPaymentCount: periodRows.filter(
+          row => row.status === 'FINALIZED' && row.payroll_source !== 'MANUAL' && !payableStaffIds.has(row.staff_id)
+        ).length,
         hasGeneratedPayroll: periodRows.length > 0,
+        hasAutomaticPayroll: periodRows.some(row => row.payroll_source !== 'MANUAL'),
         hasDraftPayroll: periodRows.some(row => row.status === PAYROLL_EDITABLE_STATUS),
+        hasManualDraftPayroll: periodRows.some(
+          row => row.status === PAYROLL_EDITABLE_STATUS && row.payroll_source === 'MANUAL'
+        ),
+        allManualPayroll: periodRows.length > 0 && periodRows.every(row => row.payroll_source === 'MANUAL'),
         needsRecalculation: periodRows.some(row => row.status === PAYROLL_EDITABLE_STATUS && row.needs_recalculation),
         allSalariesFinalized: periodRows.length > 0 && periodRows.every(row => row.status === 'FINALIZED'),
         isPayrollFinalized:
@@ -1187,8 +1221,16 @@ export const generateMonthlyPayroll = async (month, payload = {}) => {
   const range = getMonthRange(validation.output.month)
 
   try {
-    const [staffMembers, existing, timesheets, approvedLeaves, holidays, setup, contractSnapshots, approvedCommissions] =
-      await Promise.all([
+    const [
+      staffMembers,
+      existing,
+      timesheets,
+      approvedLeaves,
+      holidays,
+      setup,
+      contractSnapshots,
+      approvedCommissions
+    ] = await Promise.all([
       prisma.hrmstaff.findMany({
         where: {
           ...payrollPeriodStaffWhere(range)
@@ -1198,7 +1240,7 @@ export const generateMonthlyPayroll = async (month, payload = {}) => {
       }),
       prisma.financesalary.findMany({
         where: { timesheet_month: validation.output.month },
-        select: { staff_id: true }
+        select: { staff_id: true, payroll_source: true }
       }),
       prisma.hrmstafftimesheet.findMany({
         where: { date: { gte: range.start, lt: range.end } },
@@ -1245,7 +1287,7 @@ export const generateMonthlyPayroll = async (month, payload = {}) => {
       })
     ])
 
-    if (existing.length > 0)
+    if (existing.some(item => item.payroll_source !== 'MANUAL'))
       return {
         success: false,
         code: 'PAYROLL_ALREADY_GENERATED',
@@ -1502,6 +1544,7 @@ export const generateMonthlyPayroll = async (month, payload = {}) => {
             loan_status: loanDeduction > 0 ? 'PENDING' : 'NOT_APPLICABLE',
             amount_base: new Prisma.Decimal(amountBase),
             currency,
+            payroll_source: 'CONTRACT',
             status: 'DRAFT',
             timesheet_summary: timesheetSummary
           },
@@ -1547,46 +1590,57 @@ export const generateMonthlyPayroll = async (month, payload = {}) => {
   }
 }
 
-export const createFinanceSalary = async (payload = {}) => {
+export const createManualSalary = async (payload = {}) => {
   const context = await getContext(payload, CREATE_PERMISSIONS)
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
-  const validation = safeParse(createFinanceSalarySchema(context.translations.validation), {
+  const validation = safeParse(createManualSalarySchema(context.translations.validation), {
     staff_id: payload?.staff_id ?? '',
     timesheet_month: payload?.timesheet_month ?? '',
-    ...adjustmentPayload(payload)
+    amount: String(payload?.amount ?? ''),
+    manual_reason: payload?.manual_reason ?? '',
+    currency: payload?.currency ?? 'AFN',
+    exchange_rate: String(payload?.exchange_rate ?? '65')
   })
 
   if (!validation.success) return { success: false, code: 'VALIDATION_ERROR', error: validation.issues[0]?.message }
 
-  if (isActiveOrFuturePayrollMonth(validation.output.timesheet_month)) {
+  if (validation.output.timesheet_month > currentPayrollMonth()) {
     return activePayrollPeriodError(context.translations)
+  }
+
+  if (toFiniteNumber(validation.output.amount) <= 0) {
+    return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.numberInvalid }
   }
 
   try {
     const range = getMonthRange(validation.output.timesheet_month)
 
-    const [staff, approvedCommissions] = await Promise.all([
+    const [staff, coveredContract] = await Promise.all([
       prisma.hrmstaff.findFirst({
         where: {
           id: validation.output.staff_id,
-          ...payrollPeriodStaffWhere(range)
+          join_date: { lt: range.end },
+          OR: [{ status: 'ACTIVE' }, { termination_date: { gte: range.start } }]
         },
         select: staffSelect
       }),
-      prisma.projectcommission.findMany({
-        where: {
-          staff_id: validation.output.staff_id,
-          payroll_month: validation.output.timesheet_month,
-          status: 'APPROVED',
-          finance_salary_id: null
-        },
-        select: { id: true, amount: true, amount_base: true, currency: true }
+      prisma.hrmstaffcontract.findFirst({
+        where: { staff_id: validation.output.staff_id, ...payrollPeriodContractWhere(range) },
+        select: { id: true }
       })
     ])
 
     if (!staff) return { success: false, code: 'INVALID_STAFF', error: context.translations.validation.invalidStaff }
+
+    if (coveredContract) {
+      return {
+        success: false,
+        code: 'CONTRACT_COVERAGE_EXISTS',
+        error: context.translations.messages.manualContractCovered
+      }
+    }
 
     const totalDays = range.workingDays
 
@@ -1594,29 +1648,26 @@ export const createFinanceSalary = async (payload = {}) => {
       return { success: false, code: 'EMPTY_WORKING_CALENDAR', error: context.translations.messages.operationFailed }
     }
 
-    const salaryCurrency = validation.output.currency
-    const salaryExchangeRate = toFiniteNumber(validation.output.exchange_rate) || 1
+    const amount = roundMoney(toFiniteNumber(validation.output.amount))
 
-    const commissionAmount = roundMoney(
-      approvedCommissions.reduce((total, commission) => {
-        if (commission.currency === salaryCurrency) return total + toFiniteNumber(commission.amount)
-        if (salaryCurrency === SYSTEM_BASE_CURRENCY) return total + toFiniteNumber(commission.amount_base)
+    const exchangeRate =
+      validation.output.currency === SYSTEM_BASE_CURRENCY ? 1 : toFiniteNumber(validation.output.exchange_rate)
 
-        return total + toFiniteNumber(commission.amount_base) / salaryExchangeRate
-      }, 0)
-    )
+    if (exchangeRate <= 0)
+      return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.rateInvalid }
 
-    const salaryShell = {
-      base_salary: staff.salary,
-      total_month_days: totalDays,
-      currency: validation.output.currency,
-      exchange_rate: validation.output.exchange_rate,
-      commission_amount: commissionAmount
-    }
+    const dailyRate = roundMoney(amount / totalDays)
+    const amountBase = convertToBaseCurrency(amount, validation.output.currency, exchangeRate, SYSTEM_BASE_CURRENCY)
 
-    const prepared = await getPreparedAdjustment(salaryShell, validation.output, context.translations)
-
-    if (!prepared.success) return { success: false, code: 'VALIDATION_ERROR', error: prepared.error }
+    const timesheetSummary = JSON.stringify({
+      manual: true,
+      workingDays: totalDays,
+      payableDays: totalDays,
+      absentDays: 0,
+      paidLeaveDays: 0,
+      unpaidLeaveDays: 0,
+      loggedHours: 0
+    })
 
     const created = await prisma.$transaction(async transaction => {
       const salary = await transaction.financesalary.create({
@@ -1624,26 +1675,42 @@ export const createFinanceSalary = async (payload = {}) => {
           staff_id: staff.id,
           timesheet_month: validation.output.timesheet_month,
           total_month_days: totalDays,
-          base_salary: staff.salary,
+          worked_days: new Prisma.Decimal(totalDays),
+          off_days: new Prisma.Decimal(0),
+          base_salary: new Prisma.Decimal(amount),
+          base_daily_rate: new Prisma.Decimal(dailyRate),
+          earned_salary: new Prisma.Decimal(amount),
+          bonus_amount: new Prisma.Decimal(0),
+          commission_amount: new Prisma.Decimal(0),
+          loan_deduction: new Prisma.Decimal(0),
+          unpaid_leave_days: new Prisma.Decimal(0),
+          unpaid_leave_deduction: new Prisma.Decimal(0),
+          payable_amount: new Prisma.Decimal(amount),
+          exchange_rate: new Prisma.Decimal(exchangeRate),
+          amount_base: new Prisma.Decimal(amountBase),
+          currency: validation.output.currency,
+          payroll_source: 'MANUAL',
+          manual_reason: validation.output.manual_reason,
+          loan_status: 'NOT_APPLICABLE',
           status: 'DRAFT',
-          ...prepared.data
+          timesheet_summary: timesheetSummary
         },
         select: salarySelect
       })
 
-      if (approvedCommissions.length) {
-        await transaction.projectcommission.updateMany({
-          where: { id: { in: approvedCommissions.map(commission => commission.id) }, status: 'APPROVED' },
-          data: { status: 'INCLUDED', finance_salary_id: salary.id }
-        })
-      }
-
       await transaction.auditlog.create({
         data: {
           user_id: context.session.user.id,
-          action: 'FINANCE_SALARY_CREATED',
+          action: 'FINANCE_MANUAL_SALARY_CREATED',
           module: 'FINANCE',
-          details: { salaryId: salary.id, staffId: staff.id, timesheetMonth: salary.timesheet_month }
+          details: {
+            salaryId: salary.id,
+            staffId: staff.id,
+            timesheetMonth: salary.timesheet_month,
+            amount: amount.toFixed(2),
+            currency: validation.output.currency,
+            reason: validation.output.manual_reason
+          }
         }
       })
 
@@ -1652,12 +1719,12 @@ export const createFinanceSalary = async (payload = {}) => {
 
     revalidateSalaryPages()
 
-    return { success: true, data: normalizeSalary(created), message: context.translations.messages.created }
+    return { success: true, data: normalizeSalary(created), message: context.translations.messages.manualCreated }
   } catch (error) {
     if (error?.code === 'P2002')
       return { success: false, code: 'DUPLICATE_PAYROLL', error: context.translations.messages.duplicate }
 
-    return { success: false, code: 'SALARY_CREATE_FAILED', error: context.translations.messages.operationFailed }
+    return { success: false, code: 'MANUAL_SALARY_CREATE_FAILED', error: context.translations.messages.operationFailed }
   }
 }
 
@@ -1696,13 +1763,21 @@ export const updateFinanceSalary = async (id, payload = {}) => {
         currency: true,
         exchange_rate: true,
         amount_base: true,
-        timesheet_summary: true
+        timesheet_summary: true,
+        payroll_source: true,
+        manual_reason: true
       }
     })
 
     if (!current) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
     if (current.status !== PAYROLL_EDITABLE_STATUS)
       return { success: false, code: 'PAYROLL_LOCKED', error: context.translations.messages.finalizedLocked }
+    if (current.payroll_source === 'MANUAL')
+      return {
+        success: false,
+        code: 'MANUAL_SALARY_RECREATE_REQUIRED',
+        error: context.translations.messages.manualRecreateRequired
+      }
 
     const prepared = await getPreparedAdjustment(current, validation.output, context.translations)
 
@@ -1763,7 +1838,9 @@ export const finalizeMonthlyPayroll = async (month, payload = {}) => {
   const validation = safeParse(financeSalaryMonthSchema(context.translations.validation), { month })
 
   if (!validation.success) return { success: false, code: 'VALIDATION_ERROR', error: validation.issues[0]?.message }
-  if (isActiveOrFuturePayrollMonth(validation.output.month)) return activePayrollPeriodError(context.translations)
+  if (validation.output.month > currentPayrollMonth()) return activePayrollPeriodError(context.translations)
+
+  const isCurrentManualSettlementPeriod = validation.output.month === currentPayrollMonth()
 
   try {
     const result = await prisma.$transaction(
@@ -1774,6 +1851,10 @@ export const finalizeMonthlyPayroll = async (month, payload = {}) => {
         })
 
         if (payroll.length === 0) return { error: 'NOT_FOUND' }
+
+        if (isCurrentManualSettlementPeriod && payroll.some(item => item.payroll_source !== 'MANUAL')) {
+          return { error: 'ACTIVE_PAYROLL_PERIOD' }
+        }
 
         if (payroll.some(item => item.status === PAYROLL_EDITABLE_STATUS && item.needs_recalculation)) {
           return { error: 'RECALCULATION_REQUIRED' }
@@ -1793,7 +1874,8 @@ export const finalizeMonthlyPayroll = async (month, payload = {}) => {
             where: { id: salary.id },
             data: {
               status: 'FINALIZED',
-              loan_status: toFiniteNumber(salary.loan_deduction) > 0.005 ? 'PENDING' : 'NOT_APPLICABLE'
+              loan_status: toFiniteNumber(salary.loan_deduction) > 0.005 ? 'PENDING' : 'NOT_APPLICABLE',
+              ...(salary.payroll_source === 'MANUAL' && { approved_by_user_id: context.session.user.id })
             }
           })
         }
@@ -1812,7 +1894,7 @@ export const finalizeMonthlyPayroll = async (month, payload = {}) => {
           }
         })
 
-        return { count: draftIds.length }
+        return { count: draftIds.length, manualOnly: drafts.every(salary => salary.payroll_source === 'MANUAL') }
       },
       {
         isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
@@ -1846,7 +1928,9 @@ export const finalizeMonthlyPayroll = async (month, payload = {}) => {
     return {
       success: true,
       data: { count: result.count, month: validation.output.month },
-      message: context.translations.messages.finalized
+      message: result.manualOnly
+        ? context.translations.messages.manualFinalized
+        : context.translations.messages.finalized
     }
   } catch {
     return { success: false, code: 'PAYROLL_FINALIZATION_FAILED', error: context.translations.messages.operationFailed }
@@ -1884,7 +1968,7 @@ const settleSalaryPayment = async (
 ) => {
   const earlyExecution = isEarlyPayrollExecution(salary.timesheet_month, currentDate)
 
-  if (!contractVerified) {
+  if (!contractVerified && salary.payroll_source !== 'MANUAL') {
     const salaryRange = getMonthRange(salary.timesheet_month)
 
     const payableContract = await transaction.hrmstaffcontract.findFirst({
@@ -1906,6 +1990,7 @@ const settleSalaryPayment = async (
   // separately journalled; it must not restate this historical payroll value.
   const correctedPayable = salary.payable_amount
   const afnPayout = salary.amount_base
+  const paymentDescription = `${salary.payroll_source === 'MANUAL' ? 'Manual salary settlement' : 'Payroll disbursement'} for ${fullName(salary.staff)}`
 
   const updated = await transaction.financesalary.update({
     where: { id: salary.id },
@@ -1939,7 +2024,7 @@ const settleSalaryPayment = async (
       approved_at: executionTimestamp,
       paid_at: executionTimestamp,
       expense_date: executionTimestamp,
-      details: `Payroll expense for ${fullName(salary.staff)} (${salary.timesheet_month})`,
+      details: `${paymentDescription} (${salary.timesheet_month})`,
       expense_type_id: expenseTypeId,
       quantity: 1,
       unit_price: afnPayout,
@@ -1958,7 +2043,7 @@ const settleSalaryPayment = async (
     currency: 'AFN',
     exchangeRate: new Prisma.Decimal(1),
     entryDate: executionTimestamp,
-    description: `Payroll disbursement for ${fullName(salary.staff)}`,
+    description: paymentDescription,
     postedByUserId: context.session.user.id,
     lines: [
       {
@@ -1966,14 +2051,14 @@ const settleSalaryPayment = async (
         accountCode: 'EXPENSE-OVERHEAD',
         debitAmount: afnPayout,
         debitBase: afnPayout,
-        description: `Payroll disbursement for ${fullName(salary.staff)}`
+        description: paymentDescription
       },
       {
         expenseId: expense.id,
         accountCode: cashAccountCode(paymentMethod),
         creditAmount: afnPayout,
         creditBase: afnPayout,
-        description: `Payroll paid via ${paymentMethod?.label || 'payment method'}`
+        description: `${paymentDescription} via ${paymentMethod?.label || 'payment method'}`
       }
     ]
   })
@@ -1994,6 +2079,7 @@ const settleSalaryPayment = async (
         payoutAfn: afnPayout.toFixed(2),
         fxRate: salary.exchange_rate.toFixed(4),
         fxSnapshotAt: executionTimestamp.toISOString(),
+        payrollSource: salary.payroll_source,
         earlyExecution,
         executionDate: currentDate,
         loanDeductions: settlement.appliedLoans
@@ -2032,7 +2118,11 @@ export const markSalaryPaid = async (salaryId, payload = {}) => {
         const salary = await transaction.financesalary.findUnique({ where: { id }, select: salarySelect })
 
         if (!salary) return { error: 'NOT_FOUND' }
-        if (isActiveOrFuturePayrollMonth(salary.timesheet_month)) return { error: 'ACTIVE_PAYROLL_PERIOD' }
+        if (
+          salary.timesheet_month > currentPayrollMonth() ||
+          (salary.timesheet_month === currentPayrollMonth() && salary.payroll_source !== 'MANUAL')
+        )
+          return { error: 'ACTIVE_PAYROLL_PERIOD' }
         if (salary.status === 'PAID') return { error: 'ALREADY_PAID' }
         if (salary.status !== 'FINALIZED') return { error: 'NOT_FINALIZED' }
 
@@ -2078,7 +2168,14 @@ export const markSalaryPaid = async (salaryId, payload = {}) => {
 
     revalidateSalaryPages()
 
-    return { success: true, data: normalizeSalary(result.salary), message: context.translations.messages.paid }
+    return {
+      success: true,
+      data: normalizeSalary(result.salary),
+      message:
+        result.salary.payroll_source === 'MANUAL'
+          ? context.translations.messages.manualPaid
+          : context.translations.messages.paid
+    }
   } catch {
     return { success: false, code: 'SALARY_PAYMENT_FAILED', error: context.translations.messages.operationFailed }
   }
@@ -2092,7 +2189,9 @@ export const markAllSalariesPaid = async (month, payload = {}) => {
   const validation = safeParse(financeSalaryMonthSchema(context.translations.validation), { month })
 
   if (!validation.success) return { success: false, code: 'VALIDATION_ERROR', error: validation.issues[0]?.message }
-  if (isActiveOrFuturePayrollMonth(validation.output.month)) return activePayrollPeriodError(context.translations)
+  if (validation.output.month > currentPayrollMonth()) return activePayrollPeriodError(context.translations)
+
+  const isCurrentManualSettlementPeriod = validation.output.month === currentPayrollMonth()
   const paymentMethodId = normalizeId(payload.payment_method_id)
 
   if (!paymentMethodId)
@@ -2119,6 +2218,11 @@ export const markAllSalariesPaid = async (month, payload = {}) => {
         })
 
         if (payroll.length === 0) return { error: 'NOT_FOUND' }
+
+        if (isCurrentManualSettlementPeriod && payroll.some(salary => salary.payroll_source !== 'MANUAL')) {
+          return { error: 'ACTIVE_PAYROLL_PERIOD' }
+        }
+
         if (payroll.some(salary => salary.status !== 'FINALIZED')) return { error: 'NOT_ALL_FINALIZED' }
 
         const range = getMonthRange(validation.output.month)
@@ -2133,8 +2237,14 @@ export const markAllSalariesPaid = async (month, payload = {}) => {
         })
 
         const payableStaffIds = new Set(payableContracts.map(contract => contract.staff_id))
-        const payablePayroll = payroll.filter(salary => payableStaffIds.has(salary.staff_id))
-        const blockedPayroll = payroll.filter(salary => !payableStaffIds.has(salary.staff_id))
+
+        const payablePayroll = payroll.filter(
+          salary => salary.payroll_source === 'MANUAL' || payableStaffIds.has(salary.staff_id)
+        )
+
+        const blockedPayroll = payroll.filter(
+          salary => salary.payroll_source !== 'MANUAL' && !payableStaffIds.has(salary.staff_id)
+        )
 
         if (payablePayroll.length === 0) return { error: 'NO_PAYABLE_SALARIES', skipped: blockedPayroll.length }
 

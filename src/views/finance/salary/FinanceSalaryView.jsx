@@ -33,6 +33,7 @@ import { formatCurrency } from '@/utils/formatCurrency'
 import FinanceSalaryAdjustmentDrawer from './FinanceSalaryAdjustmentDrawer'
 import FinanceSalaryDetailModal from './FinanceSalaryDetailModal'
 import FinanceSalaryForecastDialog from './FinanceSalaryForecastDialog'
+import ManualSalaryDrawer from './ManualSalaryDrawer'
 import FinanceSalaryPayslipModal from './FinanceSalaryPayslipModal'
 import FinanceSalaryStatsCards from './FinanceSalaryStatsCards'
 import FinanceSalaryTable from './FinanceSalaryTable'
@@ -66,7 +67,10 @@ const EMPTY_DATA = {
   payableCount: 0,
   blockedPaymentCount: 0,
   hasGeneratedPayroll: false,
+  hasAutomaticPayroll: false,
   hasDraftPayroll: false,
+  hasManualDraftPayroll: false,
+  allManualPayroll: false,
   needsRecalculation: false,
   allSalariesFinalized: false,
   isPayrollFinalized: false,
@@ -87,6 +91,7 @@ const FinanceSalaryView = ({
   dictionary,
   canForecast,
   canGenerate,
+  canCreate,
   canUpdate,
   canFinalize,
   canPay,
@@ -120,6 +125,7 @@ const FinanceSalaryView = ({
   const [forecastOpen, setForecastOpen] = useState(false)
   const [forecastLoading, setForecastLoading] = useState(false)
   const [forecast, setForecast] = useState(null)
+  const [manualSalaryOpen, setManualSalaryOpen] = useState(false)
 
   useEffect(() => {
     if (!payTarget && !bulkPayOpen) return
@@ -285,14 +291,25 @@ const FinanceSalaryView = ({
   }
 
   const isEarlyPayment = Boolean(
-    payTarget && data.payoutContext.isEarlyExecution && payTarget.timesheet_month === month
+    payTarget &&
+      payTarget.payroll_source !== 'MANUAL' &&
+      data.payoutContext.isEarlyExecution &&
+      payTarget.timesheet_month === month
   )
 
-  const payrollGenerated = data.hasGeneratedPayroll
+  const automaticPayrollGenerated = data.hasAutomaticPayroll
   const ongoingMonth = data.payoutContext.currentDate?.slice(0, 7) || currentMonth()
-  const activeOrFuturePeriod = month >= ongoingMonth
-  const showPayrollAction = (!payrollGenerated && canGenerate) || (payrollGenerated && canFinalize)
-  const canMarkAllPaid = canPay && data.allSalariesFinalized && !activeOrFuturePeriod
+  const futurePeriod = month > ongoingMonth
+  const currentPeriod = month === ongoingMonth
+  const canGenerateAutomatic = canGenerate && !automaticPayrollGenerated
+
+  const canFinalizeDrafts =
+    canFinalize &&
+    data.hasDraftPayroll &&
+    !futurePeriod &&
+    (!currentPeriod || (data.hasManualDraftPayroll && !data.hasAutomaticPayroll))
+
+  const canMarkAllPaid = canPay && data.allSalariesFinalized && (!currentPeriod || data.allManualPayroll)
 
   const localeTag = LOCALE_TAGS[locale] || LOCALE_TAGS.en
 
@@ -416,39 +433,51 @@ const FinanceSalaryView = ({
               >
                 {dictionary.actions.forecast || 'Forecast'}
               </Button>
-            ) : showPayrollAction ? (
+            ) : null}
+            {canCreate && (
+              <Button
+                variant='outlined'
+                startIcon={<i className='tabler-cash-register' />}
+                disabled={futurePeriod}
+                onClick={() => setManualSalaryOpen(true)}
+                className='w-full whitespace-nowrap sm:w-auto'
+              >
+                {dictionary.actions.createManual}
+              </Button>
+            )}
+            {canGenerateAutomatic && (
               <Button
                 data-tour='primary-action-btn'
-                variant={data.isPayrollFinalized ? 'tonal' : 'contained'}
-                color={data.isPayrollFinalized ? 'success' : payrollGenerated ? 'warning' : 'primary'}
-                startIcon={
-                  <i
-                    className={
-                      data.isPayrollFinalized
-                        ? 'tabler-lock-check'
-                        : payrollGenerated
-                          ? 'tabler-lock'
-                          : 'tabler-calendar-dollar'
-                    }
-                  />
-                }
-                disabled={
-                  generating || !month || activeOrFuturePeriod || data.isPayrollFinalized || data.needsRecalculation
-                }
-                onClick={payrollGenerated ? finalize : generate}
+                variant='contained'
+                startIcon={<i className='tabler-calendar-dollar' />}
+                disabled={generating || !month || currentPeriod || futurePeriod || data.isPayrollFinalized}
+                onClick={generate}
                 className='w-full whitespace-nowrap sm:w-auto'
               >
                 <LoadingButtonContent loading={generating} loadingLabel={dictionary.actions.generating}>
-                  {activeOrFuturePeriod
+                  {currentPeriod || futurePeriod
                     ? dictionary.actions.currentPeriod
-                    : data.isPayrollFinalized
-                      ? dictionary.actions.payrollFinalized
-                      : payrollGenerated
-                        ? dictionary.actions.finalize.replace('{month}', selectedMonthLabel)
-                        : dictionary.actions.generate.replace('{month}', selectedMonthLabel)}
+                    : dictionary.actions.generate.replace('{month}', selectedMonthLabel)}
                 </LoadingButtonContent>
               </Button>
-            ) : null}
+            )}
+            {canFinalizeDrafts && (
+              <Button
+                data-tour='primary-action-btn'
+                variant='contained'
+                color='warning'
+                startIcon={<i className='tabler-lock' />}
+                disabled={generating || !month || futurePeriod || data.needsRecalculation}
+                onClick={finalize}
+                className='w-full whitespace-nowrap sm:w-auto'
+              >
+                <LoadingButtonContent loading={generating} loadingLabel={dictionary.actions.generating}>
+                  {futurePeriod
+                    ? dictionary.actions.currentPeriod
+                    : dictionary.actions.finalize.replace('{month}', selectedMonthLabel)}
+                </LoadingButtonContent>
+              </Button>
+            )}
             {canMarkAllPaid && (
               <Button
                 data-tour='primary-action-btn'
@@ -505,6 +534,16 @@ const FinanceSalaryView = ({
         locale={locale}
         dictionary={dictionary}
         onClose={() => setEditing(null)}
+        onSaved={refresh}
+      />
+      <ManualSalaryDrawer
+        open={manualSalaryOpen}
+        month={month}
+        staff={options.staff}
+        exchangeRate={options.exchangeRate}
+        locale={locale}
+        dictionary={dictionary}
+        onClose={() => setManualSalaryOpen(false)}
         onSaved={refresh}
       />
       <FinanceSalaryDetailModal

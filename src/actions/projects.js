@@ -12,7 +12,7 @@ import { authorizeAction } from '@/libs/actionAuthorization'
 import { hasAgencyServices } from '@/libs/appMode'
 import { getCompanySetupRecord } from '@/libs/companySetup'
 import { isOverdue } from '@/libs/financialStatuses'
-import { activeStaffContractRelation } from '@/libs/hrmContractAccess'
+import { activeStaffWorkWhere } from '@/libs/hrmWorkEligibility'
 import { WORK_ATTENDANCE_STATUSES } from '@/libs/hrmTimesheets'
 import { canReopenProject, canTransitionProjectStatus, PROJECT_TERMINAL_STATUSES } from '@/libs/projectLifecycle'
 import {
@@ -397,8 +397,7 @@ const prepareProjectData = async (values, translations, current = null) => {
       ? prisma.hrmstaff.findFirst({
           where: {
             id: values.project_manager_id,
-            status: 'ACTIVE',
-            contracts: activeStaffContractRelation({ startDate: new Date() })
+            ...activeStaffWorkWhere({ startDate: new Date() })
           },
           select: { id: true }
         })
@@ -691,7 +690,7 @@ export const getProjectFormOptions = async (payload = {}) => {
         take: 500
       }),
       prisma.hrmstaff.findMany({
-        where: { status: 'ACTIVE', contracts: activeStaffContractRelation({ startDate: new Date() }) },
+        where: activeStaffWorkWhere({ startDate: new Date() }),
         select: staffSelect,
         orderBy: [{ first_name: 'asc' }, { last_name: 'asc' }],
         take: 500
@@ -1447,7 +1446,7 @@ export const assignProjectMember = async (projectId, payload = {}) => {
     const [project, staff] = await Promise.all([
       prisma.project.findUnique({ where: { id }, select: { id: true } }),
       prisma.hrmstaff.findFirst({
-        where: { id: staffId, status: 'ACTIVE', contracts: activeStaffContractRelation({ startDate: new Date() }) },
+        where: { id: staffId, ...activeStaffWorkWhere({ startDate: new Date() }) },
         select: { id: true }
       })
     ])

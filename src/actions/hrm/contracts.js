@@ -605,23 +605,26 @@ const syncStaffAccess = async (transaction, { staffId, status, terminationDate =
 
   const hasActiveContract = activeContractCount > 0
 
-  // A contract reaching its end date is not an employment termination.  The
-  // expiration job calls this function every day, and previously converted a
-  // staff record to TERMINATED whenever it found no current active contract.
-  // Reserve TERMINATED (and its date) for an explicit contract termination;
-  // expired, draft, or cancelled contracts simply deactivate the staff member.
+  // Operational eligibility belongs to the staff record, not the contract.
+  // Expiring or cancelling a contract must not revoke attendance, project, or
+  // task access for an active worker while HR completes replacement paperwork.
+  // Only an explicit termination ends staff and account access.
+  if (status !== 'ACTIVE' && status !== 'TERMINATED') {
+    return { activeContractCount, preservedStaffAccess: true, accountUpdated: false, sessionsRevoked: 0 }
+  }
+
   const isExplicitTermination = status === 'TERMINATED'
 
   const staff = await transaction.hrmstaff.update({
     where: { id: staffId },
-    data: hasActiveContract
+    data: isExplicitTermination
       ? {
-          status: 'ACTIVE',
-          termination_date: null
+          status: 'TERMINATED',
+          termination_date: terminationDate || today
         }
       : {
-          status: isExplicitTermination ? 'TERMINATED' : 'INACTIVE',
-          termination_date: isExplicitTermination ? terminationDate || today : null
+          status: 'ACTIVE',
+          termination_date: null
         },
     select: { user_id: true }
   })
@@ -630,12 +633,12 @@ const syncStaffAccess = async (transaction, { staffId, status, terminationDate =
 
   await transaction.user.update({
     where: { id: staff.user_id },
-    data: { account_status: hasActiveContract ? 'ACTIVE' : 'INACTIVE' }
+    data: { account_status: isExplicitTermination ? 'INACTIVE' : 'ACTIVE' }
   })
 
-  const sessions = hasActiveContract
-    ? { count: 0 }
-    : await transaction.session.deleteMany({ where: { userId: staff.user_id } })
+  const sessions = isExplicitTermination
+    ? await transaction.session.deleteMany({ where: { userId: staff.user_id } })
+    : { count: 0 }
 
   return { activeContractCount, accountUpdated: true, sessionsRevoked: sessions.count }
 }

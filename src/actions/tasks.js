@@ -10,7 +10,7 @@ import { getTasksDictionary } from '@/data/dictionaries/tasks'
 import { STATUS_GROUPS, SYSTEM_STATUS_VALUES, WORK_ATTENDANCE_STATUS_VALUES } from '@/data/systemStatuses'
 import { authorizeAction } from '@/libs/actionAuthorization'
 import { isOverdue } from '@/libs/financialStatuses'
-import { activeStaffContractRelation, activeStaffContractWhere } from '@/libs/hrmContractAccess'
+import { activeStaffWorkWhere } from '@/libs/hrmWorkEligibility'
 import { syncProjectActualHours } from '@/libs/hrmTimesheets'
 import { canReopenTask, canTransitionTaskStatus, TASK_TERMINAL_STATUSES } from '@/libs/taskLifecycle'
 import { prisma } from '@/libs/prisma'
@@ -81,9 +81,19 @@ const getContext = async (payload, permissions) => {
       first_name: true,
       last_name: true,
       status: true,
-      contracts: { where: activeStaffContractWhere({ startDate: new Date() }), select: { id: true }, take: 1 }
+      join_date: true,
+      termination_date: true
     }
   })
+
+  const today = toUtcDateOnly(new Date())
+
+  const hasActiveStaffProfile = Boolean(
+    staff &&
+      staff.status === 'ACTIVE' &&
+      staff.join_date <= today &&
+      (!staff.termination_date || staff.termination_date >= today)
+  )
 
   return {
     authorized: true,
@@ -91,7 +101,7 @@ const getContext = async (payload, permissions) => {
     locale,
     translations,
     staffId: staff?.id || null,
-    hasActiveStaffProfile: Boolean(staff?.status === 'ACTIVE' && staff.contracts?.length),
+    hasActiveStaffProfile,
     globalRead,
     canManage: hasPermission(session, 'tasks:write'),
     canAssignTeam: hasPermission(session, 'tasks:assign_team'),
@@ -106,10 +116,20 @@ const visibilityWhere = context => {
   const scopes = []
 
   if (hasPermission(context.session, 'tasks:read_own')) scopes.push({ created_by_id: context.staffId })
-  if (hasPermission(context.session, 'tasks:read_assigned')) scopes.push({ assignees: { some: { staff_id: context.staffId } } })
+  if (hasPermission(context.session, 'tasks:read_assigned'))
+    scopes.push({ assignees: { some: { staff_id: context.staffId } } })
 
   if (hasPermission(context.session, 'tasks:read_project')) {
-    scopes.push({ project: { is: { OR: [{ members: { some: { staff_id: context.staffId } } }, { teams: { some: { team: { is: { leader_staff_id: context.staffId } } } } }] } } })
+    scopes.push({
+      project: {
+        is: {
+          OR: [
+            { members: { some: { staff_id: context.staffId } } },
+            { teams: { some: { team: { is: { leader_staff_id: context.staffId } } } } }
+          ]
+        }
+      }
+    })
   }
 
   return scopes.length > 0 ? { OR: scopes } : { id: '__NO_VISIBLE_TASK__' }
@@ -303,7 +323,8 @@ const validDueDate = (dueDate, earliestDate) => {
 }
 
 const assignmentScope = (project, context, assigneeIds) => {
-  if (!project || !assigneeIds.length || context?.canManage || project.project_manager_id === context?.staffId) return true
+  if (!project || !assigneeIds.length || context?.canManage || project.project_manager_id === context?.staffId)
+    return true
   if (!context?.staffId || !context.canAssignTeam) return false
 
   const ledTeams = project.teams?.filter(item => item.team.leader_staff_id === context.staffId) || []
@@ -312,8 +333,7 @@ const assignmentScope = (project, context, assigneeIds) => {
 
   const teamMemberIds = new Set(ledTeams.flatMap(item => item.team.members.map(member => member.staff_id)))
 
-
-return assigneeIds.every(id => teamMemberIds.has(id))
+  return assigneeIds.every(id => teamMemberIds.has(id))
 }
 
 const validateTaskRelations = async (values, current = null, context = null) => {
@@ -359,7 +379,7 @@ const validateTaskRelations = async (values, current = null, context = null) => 
               staff: {
                 is: {
                   status: 'ACTIVE',
-                  contracts: activeStaffContractRelation({ startDate: new Date() })
+                  ...activeStaffWorkWhere({ startDate: new Date() })
                 }
               }
             }
@@ -368,7 +388,7 @@ const validateTaskRelations = async (values, current = null, context = null) => 
             where: {
               id: { in: assigneeIds },
               status: 'ACTIVE',
-              contracts: activeStaffContractRelation({ startDate: new Date() })
+              ...activeStaffWorkWhere({ startDate: new Date() })
             }
           })
       : 0
@@ -389,7 +409,14 @@ const validateTaskRelations = async (values, current = null, context = null) => 
   const assigneesInScope = assignmentScope(project, context, assigneeIds)
 
   return {
-    valid: Boolean(projectIsActive && projectInScope && assigneesInScope && status && priority && assigneeCount === assigneeIds.length),
+    valid: Boolean(
+      projectIsActive &&
+        projectInScope &&
+        assigneesInScope &&
+        status &&
+        priority &&
+        assigneeCount === assigneeIds.length
+    ),
     status,
     assigneeIds,
     error: !projectIsActive
@@ -398,9 +425,9 @@ const validateTaskRelations = async (values, current = null, context = null) => 
         ? 'projectScopeRequired'
         : !assigneesInScope
           ? 'teamAssignmentRequired'
-        : assigneeCount !== assigneeIds.length
-          ? 'activeProjectMemberRequired'
-          : 'invalidRelation'
+          : assigneeCount !== assigneeIds.length
+            ? 'activeProjectMemberRequired'
+            : 'invalidRelation'
   }
 }
 
@@ -547,10 +574,7 @@ export const getTaskFormOptions = async (payload = {}) => {
           members: {
             where: {
               staff: {
-                is: {
-                  status: 'ACTIVE',
-                  contracts: activeStaffContractRelation({ startDate: new Date() })
-                }
+                is: activeStaffWorkWhere({ startDate: new Date() })
               }
             },
             select: { staff_id: true, staff: { select: staffSelect } }
@@ -570,7 +594,7 @@ export const getTaskFormOptions = async (payload = {}) => {
         orderBy: [{ category: 'asc' }, { sort_order: 'asc' }, { label: 'asc' }]
       }),
       prisma.hrmstaff.findMany({
-        where: { status: 'ACTIVE', contracts: activeStaffContractRelation({ startDate: new Date() }) },
+        where: activeStaffWorkWhere({ startDate: new Date() }),
         select: staffSelect,
         orderBy: [{ first_name: 'asc' }, { last_name: 'asc' }],
         take: 500
@@ -880,14 +904,14 @@ export const syncTaskAssignees = async (taskId, staffIds = [], payload = {}) => 
               where: {
                 project_id: task.project_id,
                 staff_id: { in: ids },
-                staff: { is: { status: 'ACTIVE', contracts: activeStaffContractRelation({ startDate: new Date() }) } }
+                staff: { is: activeStaffWorkWhere({ startDate: new Date() }) }
               }
             })
           : await prisma.hrmstaff.count({
               where: {
                 id: { in: ids },
                 status: 'ACTIVE',
-                contracts: activeStaffContractRelation({ startDate: new Date() })
+                ...activeStaffWorkWhere({ startDate: new Date() })
               }
             })
         : 0

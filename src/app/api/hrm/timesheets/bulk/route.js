@@ -2,7 +2,7 @@ import { safeParse } from 'valibot'
 import { Prisma } from '@prisma/client'
 
 import { authorizeAction } from '@/libs/actionAuthorization'
-import { activeStaffContractRelation } from '@/libs/hrmContractAccess'
+import { activeStaffWorkWhere } from '@/libs/hrmWorkEligibility'
 import { getCurrentStaff } from '@/libs/hrmLeaves'
 import {
   ATTENDANCE_BULK_UPDATE_PERMISSIONS,
@@ -152,7 +152,7 @@ export async function POST(request) {
 
     const [activeStaff, existing] = await Promise.all([
       prisma.hrmstaff.findMany({
-        where: { id: { in: ids }, status: 'ACTIVE', contracts: activeStaffContractRelation({ startDate: day }) },
+        where: { id: { in: ids }, ...activeStaffWorkWhere({ startDate: day }) },
         select: { id: true }
       }),
       prisma.hrmstafftimesheet.findMany({

@@ -379,9 +379,15 @@ const staffUpdateDataForViewer = (session, values) => {
   }
 
   if (hasPermission(session, 'hrm_staff_private_identity:update')) {
-    ;['father_name', 'address', 'educations', 'tazkira_no', 'guarantor_name', 'guarantor_phone', 'guarantor_license'].forEach(
-      key => (allowed[key] = next[key])
-    )
+    ;[
+      'father_name',
+      'address',
+      'educations',
+      'tazkira_no',
+      'guarantor_name',
+      'guarantor_phone',
+      'guarantor_license'
+    ].forEach(key => (allowed[key] = next[key]))
   }
 
   return Object.keys(allowed).length > 0 ? allowed : null
@@ -393,47 +399,46 @@ const OFFBOARDING_STATUSES = new Set(STATUS_GROUPS.OFFBOARDING_STAFF)
 const CLOSED_PROJECT_STATUSES = STATUS_GROUPS.CLOSED_ASSIGNMENT
 const CLOSED_TASK_STATUSES = STATUS_GROUPS.CLOSED_ASSIGNMENT
 
-const assertStaffHasCurrentActiveContract = async (transaction, staffId, errorMessage) => {
-  const today = toUtcDateOnly(new Date())
-
-  const activeContractCount = await transaction.hrmstaffcontract.count({
-    where: {
-      staff_id: staffId,
-      status: { is: { value: 'ACTIVE' } },
-      start_date: { lte: today },
-      OR: [{ end_date: null }, { end_date: { gte: today } }]
-    }
-  })
-
-  if (activeContractCount > 0) return
-
-  const error = new Error(errorMessage)
-
-  error.code = 'ACTIVE_CONTRACT_REQUIRED'
-
-  throw error
-}
-
 const restoreStaffAccess = async (transaction, { staffId, userId }) => {
   const today = toUtcDateOnly(new Date())
 
-  const activeContractCount = await transaction.hrmstaffcontract.count({
-    where: {
-      staff_id: staffId,
-      status: { is: { value: 'ACTIVE' } },
-      start_date: { lte: today },
-      OR: [{ end_date: null }, { end_date: { gte: today } }]
-    }
-  })
+  const [activeContractCount, staff] = await Promise.all([
+    transaction.hrmstaffcontract.count({
+      where: {
+        staff_id: staffId,
+        status: { is: { value: 'ACTIVE' } },
+        start_date: { lte: today },
+        OR: [{ end_date: null }, { end_date: { gte: today } }]
+      }
+    }),
+    transaction.hrmstaff.findUnique({
+      where: { id: staffId },
+      select: { status: true, join_date: true, termination_date: true }
+    })
+  ])
 
-  if (!userId) return { activeContractCount, accountActivated: false, assignmentEligible: activeContractCount > 0 }
+  const assignmentEligible = Boolean(
+    staff &&
+      staff.status === 'ACTIVE' &&
+      staff.join_date <= today &&
+      (!staff.termination_date || staff.termination_date >= today)
+  )
+
+  if (!userId) return { activeContractCount, accountActivated: false, assignmentEligible }
 
   await transaction.user.update({
     where: { id: userId },
-    data: { account_status: 'ACTIVE' }
+    data: { account_status: assignmentEligible ? 'ACTIVE' : 'INACTIVE' }
   })
 
-  return { activeContractCount, accountActivated: true, assignmentEligible: activeContractCount > 0 }
+  const sessions = assignmentEligible ? { count: 0 } : await transaction.session.deleteMany({ where: { userId } })
+
+  return {
+    activeContractCount,
+    accountActivated: assignmentEligible,
+    assignmentEligible,
+    sessionsRevoked: sessions.count
+  }
 }
 
 const applyStaffOffboarding = async (transaction, { staffId, userIds, effectiveDate, terminationReason }) => {
@@ -471,7 +476,17 @@ const applyStaffOffboarding = async (transaction, { staffId, userIds, effectiveD
   const projectIds = activeProjects.map(project => project.id)
   const taskIds = activeTasks.map(task => task.id)
 
-  const [users, sessions, contracts, leaves, projectMemberships, taskAssignments, managedProjects, teamMemberships, teamLeaderships] = await Promise.all([
+  const [
+    users,
+    sessions,
+    contracts,
+    leaves,
+    projectMemberships,
+    taskAssignments,
+    managedProjects,
+    teamMemberships,
+    teamLeaderships
+  ] = await Promise.all([
     linkedUserIds.length
       ? transaction.user.updateMany({
           where: { id: { in: linkedUserIds } },
@@ -727,6 +742,8 @@ export const updateStaff = async (id, payload = {}) => {
           select: staffListSelect
         })
 
+        const reactivation = await restoreStaffAccess(transaction, { staffId: staff.id, userId: staff.user_id })
+
         await transaction.auditlog.create({
           data: {
             user_id: context.session.user.id,
@@ -736,7 +753,8 @@ export const updateStaff = async (id, payload = {}) => {
               staffId: staff.id,
               staffName: `${staff.first_name} ${staff.last_name}`.trim(),
               previousStatus: currentStaff.status,
-              status: staff.status
+              status: staff.status,
+              reactivation
             }
           }
         })
@@ -750,10 +768,6 @@ export const updateStaff = async (id, payload = {}) => {
 
     return { success: true, data: normalizeStaff(updatedStaff), message: context.translations.messages.updated }
   } catch (error) {
-    if (error?.code === 'ACTIVE_CONTRACT_REQUIRED') {
-      return { success: false, code: error.code, error: error.message }
-    }
-
     if (error?.code === 'P2002') {
       return { success: false, code: 'EMAIL_EXISTS', error: context.translations.messages.emailExists }
     }
@@ -884,9 +898,7 @@ export const updateStaffStatus = async (id, newStatus, payload = {}) => {
 
     return { success: true, data: normalizeStaff(updatedStaff), message: context.translations.messages.statusUpdated }
   } catch (error) {
-    if (
-      ['ACTIVE_CONTRACT_REQUIRED', 'TERMINATION_DETAILS_REQUIRED', 'INVALID_TERMINATION_DATE'].includes(error?.code)
-    ) {
+    if (['TERMINATION_DETAILS_REQUIRED', 'INVALID_TERMINATION_DATE'].includes(error?.code)) {
       return { success: false, code: error.code, error: error.message }
     }
 

@@ -66,11 +66,13 @@ const FinanceSalaryTable = ({
           salary.status === 'DRAFT' && {
             label: dictionary.actions.edit,
             icon: 'tabler-gift',
+            disabled: salary.payroll_source === 'MANUAL',
             onClick: () => onEdit(salary)
           },
         canPay &&
           salary.status === 'FINALIZED' &&
-          salary.timesheet_month < activeMonth && {
+          (salary.timesheet_month < activeMonth ||
+            (salary.payroll_source === 'MANUAL' && salary.timesheet_month === activeMonth)) && {
             label: dictionary.actions.markPaid,
             icon: 'tabler-circle-check',
             disabled: busyId === salary.id || !salary.contract_payable,
@@ -108,7 +110,10 @@ const FinanceSalaryTable = ({
             <div className='min-is-0'>
               <div className='flex flex-wrap items-center gap-1.5'>
                 <Typography className='truncate font-medium'>{salary.staff.full_name}</Typography>
-                {salary.status === 'FINALIZED' && !salary.contract_payable && (
+                {salary.payroll_source === 'MANUAL' && (
+                  <Chip size='small' variant='tonal' color='secondary' label={dictionary.manual.badge} />
+                )}
+                {salary.status === 'FINALIZED' && salary.payroll_source !== 'MANUAL' && !salary.contract_payable && (
                   <Tooltip title={dictionary.contract.missingTooltip}>
                     <i
                       className='tabler-alert-triangle shrink-0 text-base text-warning'
@@ -233,14 +238,19 @@ const FinanceSalaryTable = ({
                             <Typography className='max-is-[170px] truncate font-medium'>
                               {salary.staff.full_name}
                             </Typography>
-                            {salary.status === 'FINALIZED' && !salary.contract_payable && (
-                              <Tooltip title={dictionary.contract.missingTooltip}>
-                                <i
-                                  className='tabler-alert-triangle shrink-0 text-base text-warning'
-                                  aria-label={dictionary.contract.missingBadge}
-                                />
-                              </Tooltip>
+                            {salary.payroll_source === 'MANUAL' && (
+                              <Chip size='small' variant='tonal' color='secondary' label={dictionary.manual.badge} />
                             )}
+                            {salary.status === 'FINALIZED' &&
+                              salary.payroll_source !== 'MANUAL' &&
+                              !salary.contract_payable && (
+                                <Tooltip title={dictionary.contract.missingTooltip}>
+                                  <i
+                                    className='tabler-alert-triangle shrink-0 text-base text-warning'
+                                    aria-label={dictionary.contract.missingBadge}
+                                  />
+                                </Tooltip>
+                              )}
                           </div>
                           <Typography
                             variant='caption'
