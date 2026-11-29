@@ -489,6 +489,8 @@ model financeincome {
   received_by_id         String?
   status                 String              @default("PENDING")
   name                   String
+  // Retained for historical payment information already stored in production.
+  pay_details            String?             @db.Text
   income_type_id         String
   total_amount           Decimal             @db.Decimal(12, 2)
   paid_amount            Decimal             @default(0.00) @db.Decimal(12, 2)
