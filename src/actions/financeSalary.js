@@ -1114,8 +1114,12 @@ export const getFinanceSalaryOptions = async (payload = {}) => {
 
   if (!context.authorized) return { success: false, code: context.code, error: context.error }
 
+  const monthValidation = safeParse(financeSalaryMonthSchema(context.translations.validation), {
+    month: payload?.month ?? ''
+  })
+
   try {
-    const [staff, setup, paymentMethods] = await Promise.all([
+    const [staff, setup, paymentMethods, manualSalaries] = await Promise.all([
       prisma.hrmstaff.findMany({
         where: { status: 'ACTIVE' },
         select: staffSelect,
@@ -1127,13 +1131,20 @@ export const getFinanceSalaryOptions = async (payload = {}) => {
         where: { category: 'PAYMENT_METHOD', is_active: true },
         select: { id: true, label: true, is_default: true },
         orderBy: [{ sort_order: 'asc' }, { label: 'asc' }]
-      })
+      }),
+      monthValidation.success
+        ? prisma.financesalary.findMany({
+            where: { timesheet_month: monthValidation.output.month, payroll_source: 'MANUAL' },
+            select: { staff_id: true }
+          })
+        : Promise.resolve([])
     ])
 
     return {
       success: true,
       data: {
         staff: staff.map(withStaffName),
+        manualStaffIds: manualSalaries.map(salary => salary.staff_id),
         paymentMethods,
         baseCurrency: SYSTEM_BASE_CURRENCY,
         exchangeRate: setup.usd_afn_exchange_rate || '65.0000',

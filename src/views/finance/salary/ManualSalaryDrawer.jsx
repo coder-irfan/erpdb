@@ -25,7 +25,18 @@ const valuesFor = ({ month, exchangeRate, salary }) => ({
   timesheet_month: salary?.timesheet_month || month
 })
 
-const ManualSalaryDrawer = ({ open, month, staff, exchangeRate, locale, dictionary, salary, onClose, onSaved }) => {
+const ManualSalaryDrawer = ({
+  open,
+  month,
+  staff,
+  manualStaffIds = [],
+  exchangeRate,
+  locale,
+  dictionary,
+  salary,
+  onClose,
+  onSaved
+}) => {
   const {
     control,
     handleSubmit,
@@ -121,7 +132,7 @@ const ManualSalaryDrawer = ({ open, month, staff, exchangeRate, locale, dictiona
                   helperText={errors.staff_id?.message}
                 >
                   {staff.map(item => (
-                    <MenuItem key={item.id} value={item.id}>
+                    <MenuItem key={item.id} value={item.id} disabled={manualStaffIds.includes(item.id)}>
                       {item.full_name} — {item.position}
                     </MenuItem>
                   ))}

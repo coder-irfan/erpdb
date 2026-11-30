@@ -5648,6 +5648,10 @@
       "title": "Delete payroll record",
       "description": "Delete the draft payroll for {name}? This action cannot be recovered."
     },
+    "finalizeConfirmation": {
+      "title": "Finalize payroll?",
+      "description": "Finalize payroll for {month}? Draft salary records will be locked from editing and ready for payment until they are rolled back to Draft."
+    },
     "rollback": {
       "title": "Rollback salary to draft",
       "description": "Return {name}'s finalized salary to Draft? It can then be adjusted and finalized again. Paid salaries cannot be rolled back."

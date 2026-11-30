@@ -118,7 +118,14 @@ const EMPTY_DATA = {
   }
 }
 
-const EMPTY_OPTIONS = { staff: [], paymentMethods: [], baseCurrency: 'AFN', exchangeRate: '65.0000', company: null }
+const EMPTY_OPTIONS = {
+  staff: [],
+  manualStaffIds: [],
+  paymentMethods: [],
+  baseCurrency: 'AFN',
+  exchangeRate: '65.0000',
+  company: null
+}
 
 const FinanceSalaryView = ({
   locale,
@@ -143,6 +150,7 @@ const FinanceSalaryView = ({
   const [options, setOptions] = useState(EMPTY_OPTIONS)
   const [loading, setLoading] = useState(true)
   const [generating, setGenerating] = useState(false)
+  const [finalizeConfirmationOpen, setFinalizeConfirmationOpen] = useState(false)
   const [editing, setEditing] = useState(null)
   const [detailId, setDetailId] = useState(null)
   const [printId, setPrintId] = useState(null)
@@ -191,11 +199,11 @@ const FinanceSalaryView = ({
   }, [dictionary.messages.loadFailed, locale, month, page, rowsPerPage, search, status])
 
   const loadOptions = useCallback(async () => {
-    const result = await getFinanceSalaryOptions({ locale })
+    const result = await getFinanceSalaryOptions({ locale, month })
 
     if (result.success) setOptions(result.data)
     else toast.error(result.error || dictionary.messages.optionsLoadFailed)
-  }, [dictionary.messages.optionsLoadFailed, locale])
+  }, [dictionary.messages.optionsLoadFailed, locale, month])
 
   useEffect(() => {
     loadData()
@@ -234,6 +242,8 @@ const FinanceSalaryView = ({
       await refresh()
     } else toast.error(result.error || dictionary.messages.operationFailed)
     setGenerating(false)
+
+    return result
   }
 
   const openForecast = async () => {
@@ -543,7 +553,7 @@ const FinanceSalaryView = ({
                 color='warning'
                 startIcon={<i className='tabler-lock' />}
                 disabled={generating || !month || futurePeriod || data.needsRecalculation}
-                onClick={finalize}
+                onClick={() => setFinalizeConfirmationOpen(true)}
                 className='w-full whitespace-nowrap sm:w-auto'
               >
                 <LoadingButtonContent loading={generating} loadingLabel={dictionary.actions.generating}>
@@ -618,6 +628,7 @@ const FinanceSalaryView = ({
         open={manualSalaryOpen || Boolean(manualEditing)}
         month={manualEditing?.timesheet_month || month}
         staff={options.staff}
+        manualStaffIds={options.manualStaffIds}
         exchangeRate={options.exchangeRate}
         locale={locale}
         dictionary={dictionary}
@@ -637,6 +648,16 @@ const FinanceSalaryView = ({
         color='warning'
         onConfirm={confirmManualSalary}
         onClose={() => setManualSalaryConfirmationOpen(false)}
+      />
+      <ConfirmationDeleteModal
+        open={finalizeConfirmationOpen}
+        title={dictionary.finalizeConfirmation.title}
+        description={dictionary.finalizeConfirmation.description.replace('{month}', selectedMonthLabel)}
+        confirmText={dictionary.actions.finalize}
+        cancelText={dictionary.actions.cancel}
+        color='warning'
+        onConfirm={finalize}
+        onClose={() => setFinalizeConfirmationOpen(false)}
       />
       <FinanceSalaryDetailModal
         open={Boolean(detailId)}
