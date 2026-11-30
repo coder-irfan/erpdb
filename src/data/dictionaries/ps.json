@@ -5488,7 +5488,6 @@
       "paid": "ورکړل شوي معاشونه",
       "pending": "پاتې معاشونه",
       "loans": "د پور ټول کسر",
-      "reversed": "بېرته ګرځول شوی معاش",
       "baseCurrency": "په {currency} راپور",
       "paidHint": "د دې میاشتې اجرا شوي معاشونه",
       "pendingHint": "د ورکړې په تمه مسوده معاشونه",
@@ -5535,6 +5534,7 @@
       "print": "د معاش پاڼه چاپول"
     },
     "fields": {
+      "phone": "د اړیکې شمېره",
       "workedDays": "کاري ورځې",
       "offDays": "رخصت ورځې",
       "bonus": "امتیاز / اضافي",
@@ -5576,10 +5576,7 @@
         "title": "د معاش رسمي پاڼه",
         "manualTitle": "د لاسي معاش تصفیه",
         "manualAmount": "د لاسي تصفیې اندازه",
-        "manualSource": "تأیید شوې لاسي تصفیه",
-        "paymentSource": "د ورکړې سرچینه",
-        "manualReason": "دلیل",
-        "provisionalTitle": "د معاش موقتي مخکتنه",
+        "provisionalTitle": "موقتي معاش",
         "provisionalWatermark": "موقتي — رسمي معاش پاڼه نه ده",
         "payPeriod": "د معاش دوره / میاشت",
         "paymentDate": "د تادیې نېټه",

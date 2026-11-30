@@ -142,25 +142,17 @@ const SalaryPayslipPdf = ({ salary, company = {}, locale = 'en', dictionary = {}
     [print.staffMember || 'Staff Member', salary.staff?.full_name],
     [print.position || 'Position / Role', salary.staff?.position],
     [fields.email || 'Email', salary.staff?.email],
+    [fields.phone || 'Phone', salary.staff?.phone],
     [print.joinDate || 'Join Date', formatDisplayDate(salary.staff?.join_date, locale)],
     [print.totalDays || 'Paid Working Days', salary.total_month_days],
     [print.daysWorked || 'Days Worked', salary.worked_days],
     [print.offDays || 'Off Days / Leave', salary.off_days],
-    [print.unpaidLeaveDays || 'Unpaid Leave Days', salary.unpaid_leave_days],
-    [print.dailyRate || 'Daily Rate', formatCurrency(salary.base_daily_rate, locale, currency)]
+    [print.unpaidLeaveDays || 'Unpaid Leave Days', salary.unpaid_leave_days]
   ]
-
-  if (isManual) {
-    employeeInformation.push([
-      print.paymentSource || 'Payment Source',
-      print.manualSource || 'Approved manual settlement'
-    ])
-    employeeInformation.push([print.manualReason || 'Reason', salary.manual_reason])
-  }
 
   return (
     <Document
-      title={`${isProvisional ? print.provisionalTitle || 'Provisional Payroll Preview' : isManual ? print.manualTitle || 'Manual Salary Settlement' : print.title || 'Salary Payslip'} ${salary.timesheet_month || ''}`}
+      title={`${isProvisional ? print.provisionalTitle || 'Provisional Payroll' : isManual ? print.manualTitle || 'Manual Salary Settlement' : print.title || 'Salary Payslip'} ${salary.timesheet_month || ''}`}
       author={company.company_name || 'Company'}
       language={locale}
     >
@@ -174,9 +166,9 @@ const SalaryPayslipPdf = ({ salary, company = {}, locale = 'en', dictionary = {}
         <View style={styles.body}>
           <View style={[styles.header, rowStyle]} wrap={false}>
             <View style={[styles.titleGroup, rowStyle]}>
-              <Text style={[styles.title, { color: '#000000' }]}>
+              <Text style={[styles.title, { color: branding.primary }]}>
                 {isProvisional
-                  ? print.provisionalTitle || 'PROVISIONAL PAYROLL PREVIEW'
+                  ? print.provisionalTitle || 'PROVISIONAL PAYROLL'
                   : isManual
                     ? print.manualTitle || 'MANUAL SALARY SETTLEMENT'
                     : print.title || 'OFFICIAL SALARY PAYSLIP'}
@@ -189,7 +181,7 @@ const SalaryPayslipPdf = ({ salary, company = {}, locale = 'en', dictionary = {}
               <Text style={styles.englishDate}>{formatDisplayDate(documentDate, 'en', { dateStyle: 'long' })}</Text>
             </View>
           </View>
-          <Text style={[styles.sectionTitle, { color: '#000000' }]}>
+          <Text style={[styles.sectionTitle, { color: branding.primary }]}>
             {print.employeeInformation || 'Employee Information'}
           </Text>
           <View style={[styles.employeeGrid, rowStyle, { borderColor: branding.primary }]}>
@@ -203,7 +195,9 @@ const SalaryPayslipPdf = ({ salary, company = {}, locale = 'en', dictionary = {}
               </View>
             ))}
           </View>
-          <Text style={[styles.sectionTitle, { color: '#000000' }]}>{print.salaryBreakdown || 'Salary Breakdown'}</Text>
+          <Text style={[styles.sectionTitle, { color: branding.primary }]}>
+            {print.salaryBreakdown || 'Salary Breakdown'}
+          </Text>
           <View style={[styles.table, { borderColor: branding.primary }]}>
             <View style={[styles.row, rowStyle]}>
               {[
@@ -330,7 +324,7 @@ export const SalaryPayslipPdfPreview = ({ viewerStyle, onLoad, ...props }) => (
   <PDFViewer
     title={
       !['FINALIZED', 'PAID'].includes(props.salary?.status)
-        ? props.dictionary?.payslip?.print?.provisionalTitle || 'Provisional Payroll Preview'
+        ? props.dictionary?.payslip?.print?.provisionalTitle || 'Provisional Payroll'
         : props.dictionary?.payslip?.print?.title || 'Salary Payslip'
     }
     showToolbar

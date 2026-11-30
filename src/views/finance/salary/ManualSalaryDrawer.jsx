@@ -3,7 +3,6 @@
 import { useEffect, useMemo } from 'react'
 
 import { valibotResolver } from '@hookform/resolvers/valibot'
-import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
 import IconButton from '@mui/material/IconButton'
 import MenuItem from '@mui/material/MenuItem'
@@ -97,31 +96,32 @@ const ManualSalaryDrawer = ({ open, month, staff, exchangeRate, locale, dictiona
         </IconButton>
       </div>
       <form className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' onSubmit={handleSubmit(submit)} noValidate>
-        <Alert severity='info'>{dictionary.manual.description}</Alert>
-        <Controller
-          name='staff_id'
-          control={control}
-          render={({ field: controllerField }) => (
-            <CustomTextField
-              {...controllerField}
-              select
-              required
-              label={dictionary.manual.staff}
-              error={Boolean(errors.staff_id)}
-              helperText={errors.staff_id?.message}
-            >
-              {staff.map(item => (
-                <MenuItem key={item.id} value={item.id}>
-                  {item.full_name} — {item.position}
-                </MenuItem>
-              ))}
-            </CustomTextField>
-          )}
-        />
-        <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
+        <div className='grid grid-cols-1 gap-4 sm:grid-cols-12'>
+          <Controller
+            name='staff_id'
+            control={control}
+            render={({ field: controllerField }) => (
+              <CustomTextField
+                {...controllerField}
+                select
+                required
+                className='sm:col-span-6'
+                label={dictionary.manual.staff}
+                error={Boolean(errors.staff_id)}
+                helperText={errors.staff_id?.message}
+              >
+                {staff.map(item => (
+                  <MenuItem key={item.id} value={item.id}>
+                    {item.full_name} — {item.position}
+                  </MenuItem>
+                ))}
+              </CustomTextField>
+            )}
+          />
           {field('amount', dictionary.manual.amount, {
             required: true,
             type: 'number',
+            className: 'sm:col-span-6',
             inputProps: { min: 0.01, step: '0.01' }
           })}
           <Controller
@@ -131,6 +131,7 @@ const ManualSalaryDrawer = ({ open, month, staff, exchangeRate, locale, dictiona
               <CustomTextField
                 {...controllerField}
                 select
+                className='sm:col-span-6'
                 label={dictionary.fields.currency}
                 error={Boolean(errors.currency)}
               >
@@ -139,6 +140,11 @@ const ManualSalaryDrawer = ({ open, month, staff, exchangeRate, locale, dictiona
               </CustomTextField>
             )}
           />
+          {field('manual_reason', dictionary.manual.reason, {
+            required: true,
+            className: 'sm:col-span-6',
+            inputProps: { maxLength: 2000 }
+          })}
         </div>
         {currency === 'USD' &&
           field('exchange_rate', dictionary.fields.exchangeRate, {
@@ -146,12 +152,6 @@ const ManualSalaryDrawer = ({ open, month, staff, exchangeRate, locale, dictiona
             type: 'number',
             inputProps: { min: 0.0001, step: '0.0001' }
           })}
-        {field('manual_reason', dictionary.manual.reason, {
-          required: true,
-          multiline: true,
-          minRows: 3,
-          inputProps: { maxLength: 2000 }
-        })}
         <div className='form-surface-actions -mx-5 -mb-5 mt-auto flex justify-end gap-3 px-5 py-3'>
           <Button variant='tonal' color='secondary' onClick={onClose} disabled={isSubmitting}>
             {dictionary.actions.cancel}

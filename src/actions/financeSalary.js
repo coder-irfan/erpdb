@@ -84,6 +84,7 @@ const staffSelect = {
   last_name: true,
   profile_image: true,
   email: true,
+  phone: true,
   position: true,
   join_date: true,
   termination_date: true,
@@ -1039,11 +1040,7 @@ export const getFinanceSalaries = async (payload = {}) => {
         const baseAmount = toFiniteNumber(row.amount_base)
         const loanBase = convertToBaseCurrency(row.loan_deduction, row.currency, row.exchange_rate, baseCurrency)
 
-        if (row.status === 'REVERSED') {
-          totals.reversed += baseAmount
-
-          return totals
-        }
+        if (row.status === 'REVERSED') return totals
 
         totals.total += baseAmount
         totals.loanDeductions += loanBase
@@ -1052,7 +1049,7 @@ export const getFinanceSalaries = async (payload = {}) => {
 
         return totals
       },
-      { total: 0, paid: 0, pending: 0, reversed: 0, loanDeductions: 0 }
+      { total: 0, paid: 0, pending: 0, loanDeductions: 0 }
     )
 
     Object.keys(summary).forEach(key => {
@@ -2176,7 +2173,9 @@ export const markSalaryPaid = async (salaryId, payload = {}) => {
           ? context.translations.messages.manualPaid
           : context.translations.messages.paid
     }
-  } catch {
+  } catch (error) {
+    console.error('Salary payment failed', { salaryId: id, error })
+
     return { success: false, code: 'SALARY_PAYMENT_FAILED', error: context.translations.messages.operationFailed }
   }
 }

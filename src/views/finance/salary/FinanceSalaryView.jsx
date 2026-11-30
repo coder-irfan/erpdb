@@ -75,7 +75,7 @@ const EMPTY_DATA = {
   allSalariesFinalized: false,
   isPayrollFinalized: false,
   baseCurrency: 'AFN',
-  summary: { total: 0, paid: 0, pending: 0, reversed: 0, loanDeductions: 0 },
+  summary: { total: 0, paid: 0, pending: 0, loanDeductions: 0 },
   payoutContext: {
     currentDate: null,
     isEarlyExecution: false,

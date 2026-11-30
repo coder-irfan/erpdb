@@ -5478,7 +5478,6 @@
       "paid": "Paid Salaries",
       "pending": "Pending Payroll",
       "loans": "Total Loan Deductions",
-      "reversed": "Reversed Payroll",
       "baseCurrency": "Reported in {currency}",
       "paidHint": "Processed salaries this month",
       "pendingHint": "Draft salaries awaiting payment",
@@ -5536,6 +5535,7 @@
       "close": "Close"
     },
     "fields": {
+      "phone": "Phone",
       "workedDays": "Worked Days",
       "offDays": "Off Days",
       "bonus": "Bonus / Allowances",
@@ -5577,10 +5577,7 @@
         "title": "OFFICIAL SALARY PAYSLIP",
         "manualTitle": "MANUAL SALARY SETTLEMENT",
         "manualAmount": "Manual Settlement Amount",
-        "manualSource": "Approved Manual Settlement",
-        "paymentSource": "Payment Source",
-        "manualReason": "Reason",
-        "provisionalTitle": "PROVISIONAL PAYROLL PREVIEW",
+        "provisionalTitle": "PROVISIONAL PAYROLL",
         "provisionalWatermark": "PROVISIONAL — NOT AN OFFICIAL PAYSLIP",
         "payPeriod": "Pay Period / Month",
         "paymentDate": "Payment Date",
@@ -5671,7 +5668,6 @@
     },
     "manual": {
       "title": "Create Manual Salary",
-      "description": "Use this only for approved work performed before a payroll contract covered the period. It will follow the normal draft, finalization, payment, and audit process.",
       "month": "Payroll month: {month}",
       "staff": "Staff member",
       "amount": "Approved payment amount",

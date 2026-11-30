@@ -5488,7 +5488,6 @@
       "paid": "معاشات پرداخت‌شده",
       "pending": "معاشات در انتظار",
       "loans": "مجموع کسر قرضه",
-      "reversed": "معاشات برگشت‌شده",
       "baseCurrency": "گزارش به {currency}",
       "paidHint": "معاشات اجراشده این ماه",
       "pendingHint": "معاشات پیش‌نویس در انتظار پرداخت",
@@ -5535,6 +5534,7 @@
       "print": "چاپ فیش معاش"
     },
     "fields": {
+      "phone": "شماره تماس",
       "workedDays": "روزهای کاری",
       "offDays": "روزهای رخصتی",
       "bonus": "امتیاز / مزایا",
@@ -5576,10 +5576,7 @@
         "title": "فیش رسمی معاش",
         "manualTitle": "تسویه دستی معاش",
         "manualAmount": "مبلغ تسویه دستی",
-        "manualSource": "تسویه دستی تأییدشده",
-        "paymentSource": "منبع پرداخت",
-        "manualReason": "دلیل",
-        "provisionalTitle": "پیش‌نمایش موقت معاش",
+        "provisionalTitle": "معاش موقت",
         "provisionalWatermark": "موقتی — فیش رسمی معاش نیست",
         "payPeriod": "دوره / ماه معاش",
         "paymentDate": "تاریخ پرداخت",
