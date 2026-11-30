@@ -161,6 +161,7 @@ const ReceiptCopy = ({ receipt, locale, dictionary }) => {
   const hasConfiguredLogo = [setup.company_logo, setup.print_logo, setup.lightLogoUrl, setup.logoUrl, setup.logo].some(
     value => typeof value === 'string' && value.trim()
   )
+
   const logoUrl = branding.logoUrl
 
   return (
