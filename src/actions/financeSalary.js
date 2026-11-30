@@ -1934,6 +1934,78 @@ export const finalizeMonthlyPayroll = async (month, payload = {}) => {
   }
 }
 
+export const rollbackFinalizedSalary = async (salaryId, payload = {}) => {
+  const context = await getContext(payload, FINALIZE_PERMISSIONS)
+
+  if (!context.authorized) return { success: false, code: context.code, error: context.error }
+
+  const id = normalizeId(salaryId)
+
+  if (!id) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
+
+  try {
+    const rolledBack = await prisma.$transaction(
+      async transaction => {
+        const salary = await transaction.financesalary.findUnique({
+          where: { id },
+          select: {
+            id: true,
+            status: true,
+            staff_id: true,
+            timesheet_month: true,
+            payroll_source: true
+          }
+        })
+
+        if (!salary) return { error: 'NOT_FOUND' }
+        if (salary.status !== 'FINALIZED') return { error: 'NOT_FINALIZED' }
+
+        const updateResult = await transaction.financesalary.updateMany({
+          where: { id: salary.id, status: 'FINALIZED' },
+          data: {
+            status: PAYROLL_EDITABLE_STATUS,
+            ...(salary.payroll_source === 'MANUAL' && { approved_by_user_id: null })
+          }
+        })
+
+        if (updateResult.count !== 1) return { error: 'NOT_FINALIZED' }
+
+        await transaction.auditlog.create({
+          data: {
+            user_id: context.session.user.id,
+            action: 'FINANCE_SALARY_ROLLED_BACK_TO_DRAFT',
+            module: 'FINANCE',
+            details: {
+              salaryId: salary.id,
+              staffId: salary.staff_id,
+              timesheetMonth: salary.timesheet_month,
+              previousStatus: salary.status,
+              clearedManualApproval: salary.payroll_source === 'MANUAL'
+            }
+          }
+        })
+
+        return { salaryId: salary.id }
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }
+    )
+
+    if (rolledBack.error === 'NOT_FOUND') {
+      return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
+    }
+
+    if (rolledBack.error === 'NOT_FINALIZED') {
+      return { success: false, code: 'PAYROLL_NOT_ROLLBACK_ELIGIBLE', error: context.translations.messages.rollbackUnavailable }
+    }
+
+    revalidateSalaryPages()
+
+    return { success: true, data: rolledBack, message: context.translations.messages.rolledBack }
+  } catch {
+    return { success: false, code: 'PAYROLL_ROLLBACK_FAILED', error: context.translations.messages.operationFailed }
+  }
+}
+
 const ensurePayrollExpenseType = transaction =>
   transaction.option.upsert({
     where: { category_value: { category: 'EXPENSE_TYPE', value: 'PAYROLL_EXPENSES' } },

@@ -36,6 +36,7 @@ const FinanceSalaryTable = ({
   dictionary,
   canDelete,
   canUpdate,
+  canRollback,
   canPay,
   canReverse,
   canPrint,
@@ -45,6 +46,7 @@ const FinanceSalaryTable = ({
   onView,
   onPrint,
   onEdit,
+  onRollback,
   onPay,
   onReverse,
   onDelete
@@ -68,6 +70,14 @@ const FinanceSalaryTable = ({
             icon: 'tabler-gift',
             disabled: salary.payroll_source === 'MANUAL',
             onClick: () => onEdit(salary)
+          },
+        canRollback &&
+          salary.status === 'FINALIZED' && {
+            label: dictionary.actions.rollback,
+            icon: 'tabler-arrow-back-up',
+            color: 'warning',
+            disabled: busyId === salary.id,
+            onClick: () => onRollback(salary)
           },
         canPay &&
           salary.status === 'FINALIZED' &&

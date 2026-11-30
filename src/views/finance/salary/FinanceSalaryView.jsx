@@ -23,6 +23,7 @@ import {
   getFinanceSalaryOptions,
   markAllSalariesPaid,
   markSalaryPaid,
+  rollbackFinalizedSalary,
   reverseSalaryPayment
 } from '@/actions/financeSalary'
 import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
@@ -122,6 +123,7 @@ const FinanceSalaryView = ({
   const [paymentMethodId, setPaymentMethodId] = useState('')
   const [reverseTarget, setReverseTarget] = useState(null)
   const [reverseReason, setReverseReason] = useState('')
+  const [rollbackTarget, setRollbackTarget] = useState(null)
   const [forecastOpen, setForecastOpen] = useState(false)
   const [forecastLoading, setForecastLoading] = useState(false)
   const [forecast, setForecast] = useState(null)
@@ -254,6 +256,23 @@ const FinanceSalaryView = ({
       await refresh()
     } else toast.error(result.error || dictionary.messages.operationFailed)
     setBusyId(null)
+  }
+
+  const rollback = async () => {
+    if (!rollbackTarget) return { success: false, error: dictionary.messages.operationFailed }
+
+    setBusyId(rollbackTarget.id)
+    const result = await rollbackFinalizedSalary(rollbackTarget.id, { locale })
+
+    if (result.success) {
+      toast.success(result.message)
+      setRollbackTarget(null)
+      await refresh()
+    } else toast.error(result.error || dictionary.messages.operationFailed)
+
+    setBusyId(null)
+
+    return result
   }
 
   const payAll = async () => {
@@ -506,6 +525,7 @@ const FinanceSalaryView = ({
           dictionary={dictionary}
           canDelete={canDelete}
           canUpdate={canUpdate}
+          canRollback={canFinalize}
           canPay={canPay}
           canReverse={canReverse}
           canPrint={canPrint}
@@ -518,6 +538,7 @@ const FinanceSalaryView = ({
           onView={salary => setDetailId(salary.id)}
           onPrint={salary => setPrintId(salary.id)}
           onEdit={setEditing}
+          onRollback={setRollbackTarget}
           onPay={setPayTarget}
           onReverse={salary => {
             setReverseReason('')
@@ -702,6 +723,18 @@ const FinanceSalaryView = ({
           </div>
         </DialogContent>
       </Dialog>
+      <ConfirmationDeleteModal
+        open={Boolean(rollbackTarget)}
+        title={dictionary.rollback.title}
+        description={dictionary.rollback.description}
+        itemName={rollbackTarget?.staff?.full_name}
+        confirmText={dictionary.actions.rollback}
+        cancelText={dictionary.actions.cancel}
+        color='warning'
+        loading={Boolean(busyId)}
+        onConfirm={rollback}
+        onClose={() => setRollbackTarget(null)}
+      />
       <ConfirmationDeleteModal
         open={bulkPayOpen}
         title={dictionary.pay.bulkTitle}

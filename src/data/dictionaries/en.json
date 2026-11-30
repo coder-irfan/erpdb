@@ -5510,6 +5510,7 @@
       "payrollGenerated": "Payroll Generated",
       "finalize": "Finalize",
       "payrollFinalized": "Payroll Finalized",
+      "rollback": "Rollback to Draft",
       "currentPeriod": "Current Period (In Progress)",
       "view": "View Details",
       "edit": "Add Bonus / Adjust Payroll",
@@ -5647,6 +5648,10 @@
       "title": "Delete payroll record",
       "description": "Delete the draft payroll for {name}? This action cannot be recovered."
     },
+    "rollback": {
+      "title": "Rollback salary to draft",
+      "description": "Return {name}'s finalized salary to Draft? It can then be adjusted and finalized again. Paid salaries cannot be rolled back."
+    },
     "pay": {
       "title": "Mark salary as paid",
       "description": "Confirm payment for {name}. Any scheduled staff loan deduction will be posted to the active loan balance.",
@@ -5723,6 +5728,8 @@
       "alreadyFinalized": "Payroll for this period is already finalized.",
       "payrollNotFound": "Generate draft payroll before finalizing this period.",
       "notFinalized": "Payroll must be finalized before it can be paid.",
+      "rollbackUnavailable": "Only finalized, unpaid salary records can be rolled back to Draft.",
+      "rolledBack": "Salary returned to Draft successfully.",
       "finalizedLocked": "Finalized or paid payroll records cannot be changed or deleted.",
       "activePeriodBlocked": "Payroll cannot be generated or processed for an active, unfinished month.",
       "earlyConfirmationRequired": "Early payroll execution requires explicit confirmation.",
