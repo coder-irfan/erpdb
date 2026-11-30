@@ -46,8 +46,10 @@ export const getPdfBranding = (setup = {}) => {
   const secondary =
     [setup.secondaryColorLight, setup.secondary_color_light, setup.secondaryColor].find(isHexColor) || DEFAULT_SECONDARY
 
-  // Match the application header: use the active light brand mark first, then fall back to the company logo.
-  const logoSource = setup.lightLogoUrl || setup.company_logo || setup.logoUrl || setup.logo || DEFAULT_LOGO_PATH
+  // Printed documents must use the dedicated print/report logo first. The UI's
+  // light logo can be a white-on-transparent asset, which disappears on the
+  // white PDF background when it takes precedence.
+  const logoSource = setup.company_logo || setup.print_logo || setup.lightLogoUrl || setup.logoUrl || setup.logo || DEFAULT_LOGO_PATH
 
   return {
     primary,
