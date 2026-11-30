@@ -158,6 +158,9 @@ const ReceiptCopy = ({ receipt, locale, dictionary }) => {
     ? legalClauses.map(clause => [clause.label, clause.description].filter(Boolean).join(': ')).join('\n')
     : labels.noTerms
 
+  const hasConfiguredLogo = [setup.company_logo, setup.print_logo, setup.lightLogoUrl, setup.logoUrl, setup.logo].some(
+    value => typeof value === 'string' && value.trim()
+  )
   const logoUrl = branding.logoUrl
 
   return (
@@ -167,9 +170,11 @@ const ReceiptCopy = ({ receipt, locale, dictionary }) => {
     >
       <View style={[styles.header, rowStyle, { paddingBottom: 5 }]}>
         <View style={[styles.company, { alignItems: isRtl ? 'flex-end' : 'flex-start' }]}>
-          {logoUrl && <Image src={logoUrl} style={styles.logo} />}
+          {hasConfiguredLogo ? <Image src={logoUrl} style={styles.logo} /> : null}
           <View>
-            {setup.company_name ? <Text style={[styles.companyName, { textAlign }]}>{setup.company_name}</Text> : null}
+            {!hasConfiguredLogo && setup.company_name ? (
+              <Text style={[styles.companyName, { textAlign }]}>{setup.company_name}</Text>
+            ) : null}
             <Text style={[styles.companyText, { textAlign }]}>{display(setup.company_address)}</Text>
             <Text style={[styles.companyText, { textAlign }]}>
               {[setup.company_phone, setup.company_email].filter(Boolean).join(' · ')}
