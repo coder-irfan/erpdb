@@ -2198,10 +2198,10 @@
   },
   "crmLeads": {
     "summary": {
-      "totalActive": "ټول فعال فرصتونه",
-      "pipelineValue": "د پایپ لاین ارزښت",
-      "followUpsToday": "د نن تعقیبونه",
-      "conversionRate": "د بدلون کچه"
+      "totalActive": "فعال",
+      "pipelineValue": "پایپ لاین",
+      "followUpsToday": "تعقیب",
+      "conversionRate": "بدلون"
     },
     "filters": {
       "search": "لټون",
@@ -2350,6 +2350,12 @@
       "title": "فرصت ړنګول",
       "description": "دا ناتبدیل شوی فرصت ړنګ شي؟ دا عمل بېرته نه راګرځي."
     },
+    "confirmConvert": {
+      "title": "فرصت پېرېدونکي ته اړول",
+      "description": "{name} فعال پېرېدونکي ته واړوئ؟ فرصت به له بدلېدو وروسته قفل شي.",
+      "confirm": "پېرېدونکي ته اړول",
+      "cancel": "لغوه"
+    },
     "messages": {
       "created": "فرصت په بریالیتوب جوړ شو.",
       "updated": "فرصت تازه شو.",
@@ -2421,10 +2427,10 @@
   },
   "crmVisitors": {
     "summary": {
-      "totalToday": "د نن ورځې لیدونکي",
-      "activeGuests": "په ودانۍ کې حاضر مېلمانه",
-      "completedToday": "د نن بشپړې شوې لیدنې",
-      "convertedCount": "فرصت ته بدل شوي لیدونکي"
+      "totalToday": "لیدونکي",
+      "activeGuests": "حاضر",
+      "completedToday": "بشپړ",
+      "convertedCount": "بدل شوي"
     },
     "filters": {
       "search": "لټون",
@@ -2581,10 +2587,10 @@
   },
   "crmClients": {
     "summary": {
-      "totalActive": "فعال پېرودونکي",
-      "lifetimeRevenue": "د پېرودونکو ټول ارزښت",
-      "activeProjects": "تړلې فعالې پروژې",
-      "pendingBalance": "ناورکړل شوي رسیدونه"
+      "totalActive": "فعال",
+      "lifetimeRevenue": "عاید",
+      "activeProjects": "پروژې",
+      "pendingBalance": "پاتې"
     },
     "filters": {
       "search": "لټون",

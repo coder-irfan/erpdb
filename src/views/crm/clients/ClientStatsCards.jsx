@@ -29,18 +29,18 @@ const ClientStatsCards = ({ summary, locale, currencyCode, dictionary }) => {
         >
           <CardContent className='flex min-h-[124px] items-center justify-between gap-4 p-5'>
             <div className='min-is-0'>
-              <Typography color='text.secondary' className='truncate text-sm font-semibold'>
+              <Typography color='text.secondary' className='text-sm font-semibold leading-5'>
                 {dictionary.summary[card.key]}
               </Typography>
-              <Typography className='kpi-value mt-2 truncate font-extrabold leading-none tracking-[-0.035em] text-textPrimary'>
+              <Typography className='kpi-value mt-1 truncate font-bold leading-tight'>
                 {card.money
                   ? formatCurrency(summary?.[card.key], locale, currencyCode)
                   : toFiniteNumber(summary?.[card.key])}
               </Typography>
             </div>
-            <span className={`flex size-12 shrink-0 items-center justify-center rounded-xl ${card.classes}`}>
+            <div className={`flex size-12 shrink-0 items-center justify-center rounded-xl ${card.classes}`}>
               <i className={`${card.icon} text-xl lg:text-2xl`} />
-            </span>
+            </div>
           </CardContent>
         </Card>
       ))}

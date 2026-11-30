@@ -18,6 +18,7 @@ import ClientActivityDialog from './ClientActivityDialog'
 import ClientFormDrawer from './ClientFormDrawer'
 import ClientProfileModal from './ClientProfileModal'
 import ClientReportPrintModal from './ClientReportPrintModal'
+import ClientStatsCards from './ClientStatsCards'
 import ClientTableView from './ClientTableView'
 
 const EMPTY = {
@@ -56,6 +57,7 @@ const clientQueryParams = ({
   }
 
   if (report) params.set('report', 'true')
+  else params.set('include_summary', 'true')
 
   return params
 }
@@ -271,6 +273,12 @@ const CrmClientsView = ({
 
   return (
     <div className='flex flex-col gap-4'>
+      <ClientStatsCards
+        summary={data.summary}
+        locale={locale}
+        currencyCode={currencyCode}
+        dictionary={dictionary}
+      />
       <Card className='overflow-hidden rounded-2xl border border-divider/80 shadow-sm'>
         <CardContent className='flex flex-wrap items-center justify-between gap-4'>
           <CustomTextField

@@ -1,6 +1,6 @@
 export const LEAD_PIPELINE_TRANSITIONS = Object.freeze({
-  NEW: Object.freeze(['CONTACTED', 'LOST']),
-  CONTACTED: Object.freeze(['PROPOSAL_SENT', 'LOST']),
+  NEW: Object.freeze(['CONTACTED', 'WON', 'LOST']),
+  CONTACTED: Object.freeze(['PROPOSAL_SENT', 'WON', 'LOST']),
   PROPOSAL_SENT: Object.freeze(['WON', 'LOST']),
   WON: Object.freeze([]),
   LOST: Object.freeze([])

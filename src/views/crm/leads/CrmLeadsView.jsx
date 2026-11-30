@@ -22,6 +22,7 @@ import LeadDrawer from './LeadDrawer'
 import LeadDetailDialog from './LeadDetailDialog'
 import LeadKanbanBoard from './LeadKanbanBoard'
 import LeadReportPrintModal from './LeadReportPrintModal'
+import LeadStatsCards from './LeadStatsCards'
 import LeadTableView from './LeadTableView'
 
 const EMPTY = {
@@ -64,6 +65,7 @@ const leadQueryParams = ({
   }
 
   if (report) params.set('report', 'true')
+  else params.set('include_summary', 'true')
 
   return params
 }
@@ -99,6 +101,7 @@ const CrmLeadsView = ({
   const [viewingLead, setViewingLead] = useState(null)
   const [activityLeadId, setActivityLeadId] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
+  const [convertTarget, setConvertTarget] = useState(null)
   const [statusTarget, setStatusTarget] = useState(null)
   const [nextStatusId, setNextStatusId] = useState('')
   const [reopenTarget, setReopenTarget] = useState(null)
@@ -252,11 +255,20 @@ const CrmLeadsView = ({
     ? data.options.statuses.filter(status => canTransitionLead(statusTarget.status?.value, status.value))
     : []
 
-  const convert = async lead => {
+  const convertConfirmation = dictionary.confirmConvert || {
+    title: dictionary.actions.convert,
+    description: 'Convert {name} to an active client? The lead will be locked after conversion.',
+    confirm: dictionary.actions.convert,
+    cancel: dictionary.actions.cancel
+  }
+
+  const convert = async () => {
+    if (!convertTarget) return false
+
     setBusy(true)
 
     try {
-      const response = await fetch(`/api/crm/leads/${lead.id}/convert`, {
+      const response = await fetch(`/api/crm/leads/${convertTarget.id}/convert`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ locale })
@@ -264,9 +276,25 @@ const CrmLeadsView = ({
 
       const result = await response.json()
 
-      if (!response.ok || !result.success) return toast.error(result.error || dictionary.messages.operationFailed)
+      if (!response.ok || !result.success) {
+        const error = result.error || dictionary.messages.operationFailed
+
+        toast.error(error)
+
+        return { success: false, error }
+      }
+
       toast.success(result.message)
+      setConvertTarget(null)
       await loadData()
+
+      return result
+    } catch {
+      const error = dictionary.messages.operationFailed
+
+      toast.error(error)
+
+      return { success: false, error }
     } finally {
       setBusy(false)
     }
@@ -341,6 +369,12 @@ const CrmLeadsView = ({
 
   return (
     <div className='flex flex-col gap-4'>
+      <LeadStatsCards
+        summary={data.summary}
+        locale={locale}
+        currencyCode={currencyCode}
+        dictionary={dictionary}
+      />
       <Card className='overflow-hidden rounded-2xl border border-divider/80 shadow-sm'>
         <CardContent className='flex flex-wrap items-center justify-between gap-4'>
           <div className='flex is-full flex-wrap items-center gap-3 md:is-auto'>
@@ -539,7 +573,7 @@ const CrmLeadsView = ({
               setPage(0)
             }}
             onActivity={lead => setActivityLeadId(lead.id)}
-            onConvert={convert}
+            onConvert={setConvertTarget}
             onStatusChange={openStatusChange}
             onReopen={lead => {
               setReopenTarget(lead)
@@ -619,6 +653,19 @@ const CrmLeadsView = ({
         loading={busy}
         onConfirm={remove}
         onClose={() => setDeleteTarget(null)}
+      />
+      <ConfirmationDeleteModal
+        open={Boolean(convertTarget)}
+        title={convertConfirmation.title}
+        description={convertConfirmation.description}
+        itemName={convertTarget?.title}
+        confirmText={convertConfirmation.confirm}
+        cancelText={convertConfirmation.cancel}
+        locale={locale}
+        color='success'
+        loading={busy}
+        onConfirm={convert}
+        onClose={() => setConvertTarget(null)}
       />
       <ConfirmationDeleteModal
         open={Boolean(statusTarget)}

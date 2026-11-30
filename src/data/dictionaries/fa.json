@@ -2198,10 +2198,10 @@
   },
   "crmLeads": {
     "summary": {
-      "totalActive": "سرنخ‌های فعال",
-      "pipelineValue": "ارزش خط فروش",
-      "followUpsToday": "پیگیری‌های امروز",
-      "conversionRate": "نرخ تبدیل"
+      "totalActive": "فعال",
+      "pipelineValue": "خط فروش",
+      "followUpsToday": "پیگیری",
+      "conversionRate": "تبدیل"
     },
     "filters": {
       "search": "جستجو",
@@ -2350,6 +2350,12 @@
       "title": "حذف سرنخ",
       "description": "این سرنخ تبدیل‌نشده حذف شود؟ این عمل قابل بازگشت نیست."
     },
+    "confirmConvert": {
+      "title": "تبدیل سرنخ به مشتری",
+      "description": "{name} به مشتری فعال تبدیل شود؟ سرنخ پس از تبدیل قفل می‌شود.",
+      "confirm": "تبدیل به مشتری",
+      "cancel": "لغو"
+    },
     "messages": {
       "created": "سرنخ با موفقیت ایجاد شد.",
       "updated": "سرنخ با موفقیت به‌روزرسانی شد.",
@@ -2421,10 +2427,10 @@
   },
   "crmVisitors": {
     "summary": {
-      "totalToday": "بازدیدکنندگان امروز",
-      "activeGuests": "مهمانان حاضر در ساختمان",
-      "completedToday": "بازدیدهای تکمیل‌شده امروز",
-      "convertedCount": "تبدیل بازدیدکننده به سرنخ"
+      "totalToday": "بازدیدکنندگان",
+      "activeGuests": "حاضر",
+      "completedToday": "تکمیل‌شده",
+      "convertedCount": "تبدیل‌شده"
     },
     "filters": {
       "search": "جستجو",
@@ -2581,10 +2587,10 @@
   },
   "crmClients": {
     "summary": {
-      "totalActive": "مشتریان فعال",
-      "lifetimeRevenue": "ارزش کل مشتریان",
-      "activeProjects": "پروژه‌های فعال مرتبط",
-      "pendingBalance": "فاکتورهای پرداخت‌نشده"
+      "totalActive": "فعال",
+      "lifetimeRevenue": "درآمد",
+      "activeProjects": "پروژه‌ها",
+      "pendingBalance": "پرداخت‌نشده"
     },
     "filters": {
       "search": "جستجو",

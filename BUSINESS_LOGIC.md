@@ -73,7 +73,7 @@ CRM manages the relationship from visitor or prospect through lead qualification
 
 1. A visitor can be converted into a lead only when an email, host, Walk-in source, and New status are available.
 2. Visitor information is copied into the lead, including contact details, host ownership, purpose, notes, and a conversion activity.
-3. A lead is advanced through configured statuses. Status changes create completed follow-up history entries.
+3. A lead can advance through the normal pipeline or be marked Won or Lost directly from any active stage. Status changes create completed follow-up history entries.
 4. A lead can be converted only once. Conversion creates an Active client, transfers company/contact details and account ownership, marks the lead Won, and records a conversion activity.
 5. Conversion is blocked when a client already exists with the same email.
 6. Lead conversion does not create a contract, project, invoice, or finance record.

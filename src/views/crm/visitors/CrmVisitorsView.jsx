@@ -20,6 +20,7 @@ import VisitorEmailDialog from './VisitorEmailDialog'
 import VisitorFormDrawer from './VisitorFormDrawer'
 import VisitorDetailDialog from './VisitorDetailDialog'
 import VisitorReportPrintModal from './VisitorReportPrintModal'
+import VisitorStatsCards from './VisitorStatsCards'
 import VisitorTableView from './VisitorTableView'
 import { isVisitorCheckoutOverdue } from '@/utils/visitorCheckout'
 
@@ -60,6 +61,7 @@ const visitorQueryParams = ({
   if (hostId) params.set('host_staff_id', hostId)
   if (status) params.set('status', status)
   if (report) params.set('report', 'true')
+  else params.set('include_summary', 'true')
 
   return params
 }
@@ -276,6 +278,7 @@ const CrmVisitorsView = ({ locale, dictionary, setup, canCreate, canUpdate, canC
 
   return (
     <div className='flex flex-col gap-4'>
+      <VisitorStatsCards summary={data.summary} dictionary={dictionary} />
       <Card className='overflow-hidden rounded-2xl border border-divider/80 shadow-sm'>
         <CardContent className='flex flex-wrap items-center justify-between gap-4'>
           <CustomTextField

@@ -2227,10 +2227,10 @@
   },
   "crmLeads": {
     "summary": {
-      "totalActive": "Total Active Leads",
-      "pipelineValue": "Pipeline Value",
-      "followUpsToday": "Follow-ups Today",
-      "conversionRate": "Conversion Rate"
+      "totalActive": "Active",
+      "pipelineValue": "Pipeline",
+      "followUpsToday": "Follow-ups",
+      "conversionRate": "Conversion"
     },
     "filters": {
       "search": "Search",
@@ -2379,6 +2379,12 @@
       "title": "Delete Lead",
       "description": "Delete this unconverted lead? This action cannot be undone."
     },
+    "confirmConvert": {
+      "title": "Convert Lead to Client",
+      "description": "Convert {name} to an active client? The lead will be locked after conversion.",
+      "confirm": "Convert to Client",
+      "cancel": "Cancel"
+    },
     "messages": {
       "created": "Lead created successfully.",
       "updated": "Lead updated successfully.",
@@ -2450,10 +2456,10 @@
   },
   "crmVisitors": {
     "summary": {
-      "totalToday": "Visitors Today",
-      "activeGuests": "Active Guests (Office)",
-      "completedToday": "Completed Visits Today",
-      "convertedCount": "Visitor to Lead"
+      "totalToday": "Visitors",
+      "activeGuests": "Checked-in",
+      "completedToday": "Completed",
+      "convertedCount": "Converted"
     },
     "filters": {
       "search": "Search",
@@ -2610,10 +2616,10 @@
   },
   "crmClients": {
     "summary": {
-      "totalActive": "Total Active Clients",
-      "lifetimeRevenue": "Lifetime Client Value",
-      "activeProjects": "Active Linked Projects",
-      "pendingBalance": "Outstanding Invoices"
+      "totalActive": "Active",
+      "lifetimeRevenue": "Revenue",
+      "activeProjects": "Projects",
+      "pendingBalance": "Outstanding"
     },
     "filters": {
       "search": "Search",

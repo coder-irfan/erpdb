@@ -86,8 +86,6 @@ export async function GET(request) {
         }
       : { ...sharedWhere, ...(status && { status }), ...(dateRange && { visited_at: dateRange }) }
 
-  const todayWhere = { ...sharedWhere, visited_at: getCrmDateRange('TODAY') }
-
   try {
     const [
       visitors,
@@ -107,15 +105,15 @@ export async function GET(request) {
         ...(reportMode ? {} : { skip: (page - 1) * limit, take: limit })
       }),
       prisma.crmvisitor.count({ where }),
-      includeSummary ? prisma.crmvisitor.count({ where: todayWhere }) : Promise.resolve(null),
+      includeSummary ? prisma.crmvisitor.count({ where }) : Promise.resolve(null),
       includeSummary
-        ? prisma.crmvisitor.count({ where: { ...sharedWhere, status: 'CHECKED_IN', check_out_time: null } })
+        ? prisma.crmvisitor.count({ where: { AND: [where, { status: 'CHECKED_IN', check_out_time: null }] } })
         : Promise.resolve(null),
       includeSummary
-        ? prisma.crmvisitor.count({ where: { ...todayWhere, status: 'COMPLETED' } })
+        ? prisma.crmvisitor.count({ where: { AND: [where, { status: 'COMPLETED' }] } })
         : Promise.resolve(null),
       includeSummary
-        ? prisma.crmvisitor.count({ where: { ...sharedWhere, converted_lead_id: { not: null } } })
+        ? prisma.crmvisitor.count({ where: { AND: [where, { converted_lead_id: { not: null } }] } })
         : Promise.resolve(null),
       prisma.hrmstaff.findMany({
         where: { status: 'ACTIVE' },
