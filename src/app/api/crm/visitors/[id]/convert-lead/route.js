@@ -80,6 +80,7 @@ export async function POST(request, context) {
           source_id: source.id,
           status_id: status.id,
           assigned_to_id: visitor.host_staff_id || null,
+          estimated_value: 0,
           currency: setup.currency_code,
           exchange_rate: setup.usd_afn_exchange_rate,
           amount_base: 0,

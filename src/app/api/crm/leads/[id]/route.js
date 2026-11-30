@@ -171,7 +171,7 @@ export async function PUT(request, context) {
               country_id: existing.country_id,
               source_id: existing.source_id,
               assigned_to_id: existing.assigned_to_id,
-              estimated_value: existing.estimated_value.toString(),
+              estimated_value: existing.estimated_value?.toString() || '0',
               currency: existing.currency,
               exchange_rate: existing.exchange_rate.toString(),
               next_follow_up_date: existing.next_follow_up_date?.toISOString() || null,
