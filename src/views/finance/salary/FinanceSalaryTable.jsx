@@ -46,6 +46,7 @@ const FinanceSalaryTable = ({
   onView,
   onPrint,
   onEdit,
+  onEditManual,
   onRollback,
   onPay,
   onReverse,
@@ -67,9 +68,8 @@ const FinanceSalaryTable = ({
         canUpdate &&
           salary.status === 'DRAFT' && {
             label: dictionary.actions.edit,
-            icon: 'tabler-gift',
-            disabled: salary.payroll_source === 'MANUAL',
-            onClick: () => onEdit(salary)
+            icon: salary.payroll_source === 'MANUAL' ? 'tabler-pencil' : 'tabler-gift',
+            onClick: () => (salary.payroll_source === 'MANUAL' ? onEditManual(salary) : onEdit(salary))
           },
         canRollback &&
           salary.status === 'FINALIZED' && {

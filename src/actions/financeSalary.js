@@ -1725,6 +1725,132 @@ export const createManualSalary = async (payload = {}) => {
   }
 }
 
+export const updateManualSalary = async (id, payload = {}) => {
+  const context = await getContext(payload, UPDATE_PERMISSIONS)
+
+  if (!context.authorized) return { success: false, code: context.code, error: context.error }
+
+  const salaryId = normalizeId(id)
+
+  if (!salaryId) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
+
+  try {
+    const current = await prisma.financesalary.findUnique({ where: { id: salaryId }, select: salarySelect })
+
+    if (!current) return { success: false, code: 'NOT_FOUND', error: context.translations.messages.notFound }
+    if (current.status !== PAYROLL_EDITABLE_STATUS)
+      return { success: false, code: 'PAYROLL_LOCKED', error: context.translations.messages.finalizedLocked }
+
+    if (current.payroll_source !== 'MANUAL') {
+      return { success: false, code: 'NOT_MANUAL_SALARY', error: context.translations.messages.operationFailed }
+    }
+
+    const validation = safeParse(createManualSalarySchema(context.translations.validation), {
+      staff_id: current.staff_id,
+      timesheet_month: current.timesheet_month,
+      amount: String(payload?.amount ?? ''),
+      manual_reason: payload?.manual_reason ?? '',
+      currency: payload?.currency ?? 'AFN',
+      exchange_rate: String(payload?.exchange_rate ?? '65')
+    })
+
+    if (!validation.success) return { success: false, code: 'VALIDATION_ERROR', error: validation.issues[0]?.message }
+
+    const amount = roundMoney(toFiniteNumber(validation.output.amount))
+
+    if (amount <= 0) {
+      return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.numberInvalid }
+    }
+
+    const range = getMonthRange(current.timesheet_month)
+    const totalDays = range.workingDays
+
+    if (totalDays === 0) {
+      return { success: false, code: 'EMPTY_WORKING_CALENDAR', error: context.translations.messages.operationFailed }
+    }
+
+    const exchangeRate =
+      validation.output.currency === SYSTEM_BASE_CURRENCY ? 1 : toFiniteNumber(validation.output.exchange_rate)
+
+    if (exchangeRate <= 0) {
+      return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.rateInvalid }
+    }
+
+    const dailyRate = roundMoney(amount / totalDays)
+    const amountBase = convertToBaseCurrency(amount, validation.output.currency, exchangeRate, SYSTEM_BASE_CURRENCY)
+
+    const timesheetSummary = JSON.stringify({
+      manual: true,
+      workingDays: totalDays,
+      payableDays: totalDays,
+      absentDays: 0,
+      paidLeaveDays: 0,
+      unpaidLeaveDays: 0,
+      loggedHours: 0
+    })
+
+    const updated = await prisma.$transaction(
+      async transaction => {
+        const updateResult = await transaction.financesalary.updateMany({
+          where: { id: current.id, status: PAYROLL_EDITABLE_STATUS, payroll_source: 'MANUAL' },
+          data: {
+            total_month_days: totalDays,
+            worked_days: new Prisma.Decimal(totalDays),
+            off_days: new Prisma.Decimal(0),
+            base_salary: new Prisma.Decimal(amount),
+            base_daily_rate: new Prisma.Decimal(dailyRate),
+            earned_salary: new Prisma.Decimal(amount),
+            bonus_amount: new Prisma.Decimal(0),
+            commission_amount: new Prisma.Decimal(0),
+            loan_deduction: new Prisma.Decimal(0),
+            unpaid_leave_days: new Prisma.Decimal(0),
+            unpaid_leave_deduction: new Prisma.Decimal(0),
+            payable_amount: new Prisma.Decimal(amount),
+            exchange_rate: new Prisma.Decimal(exchangeRate),
+            amount_base: new Prisma.Decimal(amountBase),
+            currency: validation.output.currency,
+            manual_reason: validation.output.manual_reason,
+            loan_status: 'NOT_APPLICABLE',
+            timesheet_summary: timesheetSummary
+          }
+        })
+
+        if (updateResult.count !== 1) return null
+
+        const salary = await transaction.financesalary.findUnique({ where: { id: current.id }, select: salarySelect })
+
+        await transaction.auditlog.create({
+          data: {
+            user_id: context.session.user.id,
+            action: 'FINANCE_MANUAL_SALARY_UPDATED',
+            module: 'FINANCE',
+            details: {
+              salaryId: salary.id,
+              staffId: salary.staff_id,
+              timesheetMonth: salary.timesheet_month,
+              previousValues: salaryAuditSnapshot(current),
+              newValues: salaryAuditSnapshot(salary)
+            }
+          }
+        })
+
+        return salary
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }
+    )
+
+    if (!updated) {
+      return { success: false, code: 'PAYROLL_LOCKED', error: context.translations.messages.finalizedLocked }
+    }
+
+    revalidateSalaryPages()
+
+    return { success: true, data: normalizeSalary(updated), message: context.translations.messages.manualUpdated }
+  } catch {
+    return { success: false, code: 'MANUAL_SALARY_UPDATE_FAILED', error: context.translations.messages.operationFailed }
+  }
+}
+
 export const updateFinanceSalary = async (id, payload = {}) => {
   const context = await getContext(payload, UPDATE_PERMISSIONS)
 

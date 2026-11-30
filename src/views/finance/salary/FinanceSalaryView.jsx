@@ -128,6 +128,7 @@ const FinanceSalaryView = ({
   const [forecastLoading, setForecastLoading] = useState(false)
   const [forecast, setForecast] = useState(null)
   const [manualSalaryOpen, setManualSalaryOpen] = useState(false)
+  const [manualEditing, setManualEditing] = useState(null)
 
   useEffect(() => {
     if (!payTarget && !bulkPayOpen) return
@@ -538,6 +539,7 @@ const FinanceSalaryView = ({
           onView={salary => setDetailId(salary.id)}
           onPrint={salary => setPrintId(salary.id)}
           onEdit={setEditing}
+          onEditManual={setManualEditing}
           onRollback={setRollbackTarget}
           onPay={setPayTarget}
           onReverse={salary => {
@@ -558,13 +560,17 @@ const FinanceSalaryView = ({
         onSaved={refresh}
       />
       <ManualSalaryDrawer
-        open={manualSalaryOpen}
-        month={month}
+        open={manualSalaryOpen || Boolean(manualEditing)}
+        month={manualEditing?.timesheet_month || month}
         staff={options.staff}
         exchangeRate={options.exchangeRate}
         locale={locale}
         dictionary={dictionary}
-        onClose={() => setManualSalaryOpen(false)}
+        salary={manualEditing}
+        onClose={() => {
+          setManualSalaryOpen(false)
+          setManualEditing(null)
+        }}
         onSaved={refresh}
       />
       <FinanceSalaryDetailModal

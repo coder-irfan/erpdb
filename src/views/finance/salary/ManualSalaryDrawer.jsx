@@ -11,21 +11,21 @@ import { Controller, useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
-import { createManualSalary } from '@/actions/financeSalary'
+import { createManualSalary, updateManualSalary } from '@/actions/financeSalary'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
 import FormModal from '@/components/dialogs/FormModal'
 import { createManualSalarySchema } from '@/schemas/financeSalary'
 
-const valuesFor = ({ month, exchangeRate }) => ({
-  staff_id: '',
-  amount: '',
-  manual_reason: '',
-  currency: 'AFN',
-  exchange_rate: String(exchangeRate || '65'),
-  timesheet_month: month
+const valuesFor = ({ month, exchangeRate, salary }) => ({
+  staff_id: salary?.staff_id || '',
+  amount: salary?.base_salary ? String(salary.base_salary) : '',
+  manual_reason: salary?.manual_reason || '',
+  currency: salary?.currency || 'AFN',
+  exchange_rate: String(salary?.exchange_rate || exchangeRate || '65'),
+  timesheet_month: salary?.timesheet_month || month
 })
 
-const ManualSalaryDrawer = ({ open, month, staff, exchangeRate, locale, dictionary, onClose, onSaved }) => {
+const ManualSalaryDrawer = ({ open, month, staff, exchangeRate, locale, dictionary, salary, onClose, onSaved }) => {
   const {
     control,
     handleSubmit,
@@ -42,23 +42,25 @@ const ManualSalaryDrawer = ({ open, month, staff, exchangeRate, locale, dictiona
   const selectedStaff = useMemo(() => staff.find(item => item.id === staffId), [staff, staffId])
 
   useEffect(() => {
-    if (open) reset(valuesFor({ month, exchangeRate }))
-  }, [exchangeRate, month, open, reset])
+    if (open) reset(valuesFor({ month, exchangeRate, salary }))
+  }, [exchangeRate, month, open, reset, salary])
 
   useEffect(() => {
-    if (!selectedStaff) return
+    if (salary || !selectedStaff) return
 
     setValue('amount', String(selectedStaff.salary || ''))
     setValue('currency', selectedStaff.salary_currency === 'USD' ? 'USD' : 'AFN')
     setValue('exchange_rate', String(selectedStaff.salary_exchange_rate || exchangeRate || '65'))
-  }, [exchangeRate, selectedStaff, setValue])
+  }, [exchangeRate, salary, selectedStaff, setValue])
 
   useEffect(() => {
     if (currency === 'AFN') setValue('exchange_rate', '1')
   }, [currency, setValue])
 
   const submit = async values => {
-    const result = await createManualSalary({ ...values, timesheet_month: month, locale })
+    const result = salary
+      ? await updateManualSalary(salary.id, { ...values, locale })
+      : await createManualSalary({ ...values, timesheet_month: month, locale })
 
     if (!result.success) return toast.error(result.error || dictionary.messages.operationFailed)
 
@@ -88,7 +90,7 @@ const ManualSalaryDrawer = ({ open, month, staff, exchangeRate, locale, dictiona
     <FormModal size='md' open={open} onClose={isSubmitting ? undefined : onClose}>
       <div className='form-surface-header flex items-start justify-between gap-4 border-be border-divider p-5'>
         <div>
-          <Typography variant='h5'>{dictionary.manual.title}</Typography>
+          <Typography variant='h5'>{salary ? dictionary.manual.editTitle : dictionary.manual.title}</Typography>
           <Typography color='text.secondary'>{dictionary.manual.month.replace('{month}', month)}</Typography>
         </div>
         <IconButton onClick={onClose} disabled={isSubmitting} aria-label={dictionary.actions.close}>
@@ -97,27 +99,36 @@ const ManualSalaryDrawer = ({ open, month, staff, exchangeRate, locale, dictiona
       </div>
       <form className='form-surface-scroll flex flex-1 flex-col gap-5 p-5' onSubmit={handleSubmit(submit)} noValidate>
         <div className='grid grid-cols-1 gap-4 sm:grid-cols-12'>
-          <Controller
-            name='staff_id'
-            control={control}
-            render={({ field: controllerField }) => (
-              <CustomTextField
-                {...controllerField}
-                select
-                required
-                className='sm:col-span-6'
-                label={dictionary.manual.staff}
-                error={Boolean(errors.staff_id)}
-                helperText={errors.staff_id?.message}
-              >
-                {staff.map(item => (
-                  <MenuItem key={item.id} value={item.id}>
-                    {item.full_name} — {item.position}
-                  </MenuItem>
-                ))}
-              </CustomTextField>
-            )}
-          />
+          {salary ? (
+            <CustomTextField
+              disabled
+              className='sm:col-span-6'
+              label={dictionary.manual.staff}
+              value={salary.staff?.full_name || ''}
+            />
+          ) : (
+            <Controller
+              name='staff_id'
+              control={control}
+              render={({ field: controllerField }) => (
+                <CustomTextField
+                  {...controllerField}
+                  select
+                  required
+                  className='sm:col-span-6'
+                  label={dictionary.manual.staff}
+                  error={Boolean(errors.staff_id)}
+                  helperText={errors.staff_id?.message}
+                >
+                  {staff.map(item => (
+                    <MenuItem key={item.id} value={item.id}>
+                      {item.full_name} — {item.position}
+                    </MenuItem>
+                  ))}
+                </CustomTextField>
+              )}
+            />
+          )}
           {field('amount', dictionary.manual.amount, {
             required: true,
             type: 'number',
@@ -159,7 +170,7 @@ const ManualSalaryDrawer = ({ open, month, staff, exchangeRate, locale, dictiona
           </Button>
           <Button type='submit' variant='contained' disabled={isSubmitting}>
             <LoadingButtonContent loading={isSubmitting} loadingLabel={dictionary.actions.saving}>
-              {dictionary.manual.create}
+              {salary ? dictionary.manual.save : dictionary.manual.create}
             </LoadingButtonContent>
           </Button>
         </div>
