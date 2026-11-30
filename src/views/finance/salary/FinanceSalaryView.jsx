@@ -367,7 +367,7 @@ const FinanceSalaryView = ({
               placeholder={dictionary.filters.searchPlaceholder}
               value={searchInput}
               onChange={event => setSearchInput(event.target.value)}
-              className='is-full sm:is-[300px]'
+              className='is-full md:is-[250px]'
               slotProps={{ input: { startAdornment: <i className='tabler-search' /> } }}
             />
             <CustomDatePicker
@@ -383,7 +383,7 @@ const FinanceSalaryView = ({
                     ? dictionary.filters.futurePeriod
                     : undefined
               }
-              className='is-full sm:is-[240px]'
+              className='is-full md:is-[210px]'
             />
           </div>
           <div className='flex is-full flex-col gap-2 sm:is-auto sm:flex-row sm:flex-wrap sm:gap-3 sm:justify-end'>
@@ -445,7 +445,7 @@ const FinanceSalaryView = ({
                 {dictionary.actions.createManual}
               </Button>
             )}
-            {canGenerateAutomatic && (
+            {canGenerateAutomatic && !currentPeriod && (
               <Button
                 data-tour='primary-action-btn'
                 variant='contained'
