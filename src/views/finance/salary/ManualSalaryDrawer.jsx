@@ -149,7 +149,7 @@ const ManualSalaryDrawer = ({ open, month, staff, exchangeRate, locale, dictiona
             })}
           {field('manual_reason', dictionary.manual.reason, {
             required: true,
-            className: 'sm:col-span-12',
+            className: currency === 'USD' ? 'sm:col-span-12' : 'sm:col-span-6',
             inputProps: { maxLength: 2000 }
           })}
         </div>

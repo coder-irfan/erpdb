@@ -5515,7 +5515,7 @@
     },
     "actions": {
       "generate": "د {month} لپاره معاش جوړول",
-      "createManual": "لاسي معاش جوړول",
+      "createManual": "لاسي معاش",
       "generating": "معاشونه جوړېږي...",
       "payrollGenerated": "معاش جوړ شوی دی",
       "finalize": "د {month} معاش نهایي کول",

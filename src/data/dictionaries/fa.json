@@ -5515,7 +5515,7 @@
     },
     "actions": {
       "generate": "ایجاد معاشات برای {month}",
-      "createManual": "ایجاد معاش دستی",
+      "createManual": "معاش دستی",
       "generating": "در حال ایجاد معاشات...",
       "payrollGenerated": "معاش ایجاد شده است",
       "finalize": "نهایی‌سازی معاشات {month}",

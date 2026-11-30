@@ -5505,7 +5505,7 @@
     },
     "actions": {
       "generate": "Generate",
-      "createManual": "Create Manual Salary",
+      "createManual": "Manual Salary",
       "generating": "Generating payroll...",
       "payrollGenerated": "Payroll Generated",
       "finalize": "Finalize",
