@@ -61,6 +61,39 @@ const previousCompletedMonth = () => {
   return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`
 }
 
+const MANUAL_SALARY_CONFIRMATION_KEY = 'finance-salary-manual-confirmation'
+const MANUAL_SALARY_CONFIRMATION_DURATION = 60 * 60 * 1000
+
+const currentKabulDate = () => {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Kabul',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(new Date())
+
+  const year = parts.find(part => part.type === 'year')?.value
+  const month = parts.find(part => part.type === 'month')?.value
+  const day = parts.find(part => part.type === 'day')?.value
+
+  return `${year}-${month}-${day}`
+}
+
+const hasRecentManualSalaryConfirmation = () => {
+  try {
+    const confirmation = JSON.parse(window.localStorage.getItem(MANUAL_SALARY_CONFIRMATION_KEY) || '{}')
+    const elapsed = Date.now() - Number(confirmation.timestamp)
+
+    return (
+      confirmation.date === currentKabulDate() &&
+      elapsed >= 0 &&
+      elapsed < MANUAL_SALARY_CONFIRMATION_DURATION
+    )
+  } catch {
+    return false
+  }
+}
+
 const EMPTY_DATA = {
   salaries: [],
   totalCount: 0,
@@ -129,6 +162,7 @@ const FinanceSalaryView = ({
   const [forecast, setForecast] = useState(null)
   const [manualSalaryOpen, setManualSalaryOpen] = useState(false)
   const [manualEditing, setManualEditing] = useState(null)
+  const [manualSalaryConfirmationOpen, setManualSalaryConfirmationOpen] = useState(false)
 
   useEffect(() => {
     if (!payTarget && !bulkPayOpen) return
@@ -274,6 +308,27 @@ const FinanceSalaryView = ({
     setBusyId(null)
 
     return result
+  }
+
+  const openManualSalary = () => {
+    if (hasRecentManualSalaryConfirmation()) setManualSalaryOpen(true)
+    else setManualSalaryConfirmationOpen(true)
+  }
+
+  const confirmManualSalary = () => {
+    try {
+      window.localStorage.setItem(
+        MANUAL_SALARY_CONFIRMATION_KEY,
+        JSON.stringify({ date: currentKabulDate(), timestamp: Date.now() })
+      )
+    } catch {
+      // The dialog can still proceed when browser storage is unavailable.
+    }
+
+    setManualSalaryConfirmationOpen(false)
+    setManualSalaryOpen(true)
+
+    return { success: true }
   }
 
   const payAll = async () => {
@@ -459,7 +514,7 @@ const FinanceSalaryView = ({
                 variant='outlined'
                 startIcon={<i className='tabler-cash-register' />}
                 disabled={futurePeriod}
-                onClick={() => setManualSalaryOpen(true)}
+                onClick={openManualSalary}
                 className='w-full whitespace-nowrap sm:w-auto'
               >
                 {dictionary.actions.createManual}
@@ -572,6 +627,16 @@ const FinanceSalaryView = ({
           setManualEditing(null)
         }}
         onSaved={refresh}
+      />
+      <ConfirmationDeleteModal
+        open={manualSalaryConfirmationOpen}
+        title={dictionary.manual.confirmationTitle}
+        description={dictionary.manual.confirmationDescription}
+        confirmText={dictionary.manual.proceed}
+        cancelText={dictionary.actions.cancel}
+        color='warning'
+        onConfirm={confirmManualSalary}
+        onClose={() => setManualSalaryConfirmationOpen(false)}
       />
       <FinanceSalaryDetailModal
         open={Boolean(detailId)}

@@ -5674,6 +5674,9 @@
     "manual": {
       "title": "Create Manual Salary",
       "editTitle": "Edit Manual Salary",
+      "confirmationTitle": "Create manual salary?",
+      "confirmationDescription": "Manual Salary is for approved one-off payments outside normal contract payroll. Are you sure you want to continue?",
+      "proceed": "Proceed",
       "month": "Payroll month: {month}",
       "staff": "Staff member",
       "amount": "Approved payment amount",
