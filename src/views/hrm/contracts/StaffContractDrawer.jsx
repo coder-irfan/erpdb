@@ -320,7 +320,7 @@ const StaffContractDrawer = ({ open, contract, options, locale, dictionary, onCl
                     field.onChange(event)
                     setValue(
                       'salary_exchange_rate',
-                      event.target.value === 'AFN' ? '1' : String(options.setup.usd_afn_exchange_rate || 65),
+                      String(options.setup.usd_afn_exchange_rate || 65),
                       { shouldDirty: true, shouldValidate: true }
                     )
                   }}

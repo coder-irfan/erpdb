@@ -107,6 +107,7 @@ const GraphicDesignContractDrawer = ({
   const startDate = useWatch({ control, name: 'start_date' })
   const durationId = useWatch({ control, name: 'contract_duration' })
   const endDateMode = useWatch({ control, name: 'end_date_mode' })
+  const currency = useWatch({ control, name: 'currency' })
 
   const durations = useMemo(() => formOptions.options.CONTRACT_DURATION || [], [formOptions.options.CONTRACT_DURATION])
 
@@ -287,6 +288,7 @@ const GraphicDesignContractDrawer = ({
       {text('exchange_rate', g.exchangeRate, {
         required: true,
         type: 'number',
+        disabled: currency === 'AFN',
         inputProps: { min: 0, step: '0.0001' },
         className: 'col-span-12 md:col-span-3'
       })}

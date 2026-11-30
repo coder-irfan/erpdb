@@ -270,6 +270,7 @@ const FinanceLoanFormDrawer = ({
                 />
                 {field('exchange_rate', dictionary.fields.exchangeRate, {
                   type: 'number',
+                  disabled: currency === 'AFN',
                   inputProps: { min: 0.0001, step: '0.0001' }
                 })}
                 {field('issue_date', dictionary.fields.issueDate, {
@@ -335,6 +336,7 @@ const FinanceLoanFormDrawer = ({
                 />
                 {field('exchange_rate', fieldLabels.exchangeRate, {
                   type: 'number',
+                  disabled: currency === 'AFN',
                   inputProps: { min: 0.0001, step: '0.0001' }
                 })}
               </div>

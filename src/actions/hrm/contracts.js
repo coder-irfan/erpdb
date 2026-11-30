@@ -350,7 +350,10 @@ const compensationData = values => {
   const hasFixedSalary = ['FIXED', 'FIXED_PLUS_PROJECT'].includes(values.compensation_type)
   const hasProjectPay = ['PROJECT_ONLY', 'FIXED_PLUS_PROJECT'].includes(values.compensation_type)
   const currency = values.salary_currency
-  const exchangeRate = currency === SYSTEM_BASE_CURRENCY ? 1 : Number(values.salary_exchange_rate)
+
+  // Keep the FX quote captured with the contract for historical reporting.
+  // AFN salary conversion to the AFN ledger still remains a 1:1 operation.
+  const exchangeRate = Number(values.salary_exchange_rate)
 
   return {
     compensation_type: values.compensation_type,
@@ -1045,8 +1048,7 @@ export const createStaffContract = async (payload = {}) => {
       position_title: relations.staff.position,
       base_salary: validation.output.base_salary,
       currency: validation.output.salary_currency,
-      exchange_rate:
-        validation.output.salary_currency === SYSTEM_BASE_CURRENCY ? 1 : validation.output.salary_exchange_rate
+      exchange_rate: validation.output.salary_exchange_rate
     }
 
     const effects = lifecycleData({ status: relations.status.value, values, translations: context.translations })
@@ -1307,8 +1309,7 @@ export const updateStaffContract = async (id, payload = {}) => {
       position_title: relations.staff.position,
       base_salary: validation.output.base_salary,
       currency: validation.output.salary_currency,
-      exchange_rate:
-        validation.output.salary_currency === SYSTEM_BASE_CURRENCY ? 1 : validation.output.salary_exchange_rate
+      exchange_rate: validation.output.salary_exchange_rate
     }
 
     const effects = lifecycleData({

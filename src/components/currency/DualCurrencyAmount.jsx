@@ -1,6 +1,13 @@
 'use client'
 
-import { SYSTEM_BASE_CURRENCY, normalizeCurrency, normalizeToAfn, toFiniteNumber } from '@/utils/formatCurrency'
+import {
+  SYSTEM_BASE_CURRENCY,
+  convertAtLockedExchangeRate,
+  formatCurrency,
+  normalizeCurrency,
+  normalizeToAfn,
+  toFiniteNumber
+} from '@/utils/formatCurrency'
 import { useCurrency } from '@/contexts/CurrencyContext'
 
 /**
@@ -19,7 +26,7 @@ const DualCurrencyAmount = ({
   primaryClassName = '',
   secondaryClassName = ''
 }) => {
-  const { currentCurrency: displayCurrency, formatCurrency } = useCurrency()
+  const { currentCurrency: displayCurrency } = useCurrency()
   const nativeCurrency = normalizeCurrency(currency)
 
   const baseAmount = amountBase == null
@@ -28,14 +35,24 @@ const DualCurrencyAmount = ({
 
   const equivalentCurrency = displayCurrency === 'USD' ? 'AFN' : 'USD'
 
+  const displayAmount =
+    displayCurrency === SYSTEM_BASE_CURRENCY
+      ? baseAmount
+      : convertAtLockedExchangeRate(amount, nativeCurrency, exchangeRate, displayCurrency)
+
+  const equivalentAmount =
+    equivalentCurrency === SYSTEM_BASE_CURRENCY
+      ? baseAmount
+      : convertAtLockedExchangeRate(amount, nativeCurrency, exchangeRate, equivalentCurrency)
+
   return (
     <span className={`inline-flex flex-col ${className}`.trim()}>
       <bdi dir='ltr' className={`bidi-ltr whitespace-nowrap font-semibold ${primaryClassName}`.trim()}>
-        {formatCurrency(baseAmount, locale, SYSTEM_BASE_CURRENCY, displayCurrency)}
+        {formatCurrency(displayAmount, locale, displayCurrency)}
       </bdi>
       {showConversion && (
         <bdi dir='ltr' className={`bidi-ltr whitespace-nowrap text-xs font-normal text-textSecondary ${secondaryClassName}`.trim()}>
-          ({formatCurrency(baseAmount, locale, SYSTEM_BASE_CURRENCY, equivalentCurrency)})
+          ({formatCurrency(equivalentAmount, locale, equivalentCurrency)})
         </bdi>
       )}
     </span>

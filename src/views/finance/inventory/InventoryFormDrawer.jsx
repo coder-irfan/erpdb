@@ -191,7 +191,7 @@ const InventoryFormDrawer = ({ open, item, options, locale, dictionary, onClose,
             <div className='col-span-12 md:col-span-3'>
               {field('exchange_rate', dictionary.fields.exchangeRate, {
                 type: 'number',
-                disabled: valuationLocked,
+                disabled: valuationLocked || currency === 'AFN',
                 inputProps: { min: 0.0001, step: '0.0001' }
               })}
             </div>

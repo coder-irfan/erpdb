@@ -388,7 +388,7 @@ const FinanceIncomeFormDrawer = ({ open, income, options, locale, dictionary, on
             />
             {field('exchange_rate', dictionary.fields.exchangeRate, {
               type: 'number',
-              inputProps: { min: 0, step: '0.0001', readOnly: Boolean(invoiceId) }
+              inputProps: { min: 0, step: '0.0001', readOnly: Boolean(invoiceId) || currency === 'AFN' }
             })}
           </div>
 

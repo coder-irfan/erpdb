@@ -7,7 +7,7 @@ import Button from '@mui/material/Button'
 import IconButton from '@mui/material/IconButton'
 import MenuItem from '@mui/material/MenuItem'
 import Typography from '@mui/material/Typography'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
@@ -89,6 +89,8 @@ const LeadDrawer = ({ open, lead, options, baseCurrency, exchangeRate, locale, d
     resolver: valibotResolver(createLeadSchema(dictionary.validation, { requireService: agencyServicesEnabled })),
     defaultValues: getDefaults(lead, options, baseCurrency, exchangeRate)
   })
+
+  const currency = useWatch({ control, name: 'currency' })
 
   useEffect(() => {
     if (open) reset(getDefaults(lead, options, baseCurrency, exchangeRate))
@@ -226,6 +228,7 @@ const LeadDrawer = ({ open, lead, options, baseCurrency, exchangeRate, locale, d
                   {...controllerField}
                   type='number'
                   required
+                  disabled={currency === 'AFN'}
                   value={controllerField.value ?? ''}
                   label={dictionary.fields.exchangeRate}
                   inputProps={{ min: 0.0001, step: '0.0001' }}

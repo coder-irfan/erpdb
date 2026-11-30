@@ -1658,8 +1658,10 @@ export const createManualSalary = async (payload = {}) => {
 
     const amount = roundMoney(toFiniteNumber(validation.output.amount))
 
-    const exchangeRate =
-      validation.output.currency === SYSTEM_BASE_CURRENCY ? 1 : toFiniteNumber(validation.output.exchange_rate)
+    // Persist the day's USD/AFN quote even for an AFN salary.  It has no
+    // effect on the AFN base amount, but it is needed for an accurate
+    // historical USD view later.
+    const exchangeRate = toFiniteNumber(validation.output.exchange_rate)
 
     if (exchangeRate <= 0)
       return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.rateInvalid }
@@ -1780,8 +1782,7 @@ export const updateManualSalary = async (id, payload = {}) => {
       return { success: false, code: 'EMPTY_WORKING_CALENDAR', error: context.translations.messages.operationFailed }
     }
 
-    const exchangeRate =
-      validation.output.currency === SYSTEM_BASE_CURRENCY ? 1 : toFiniteNumber(validation.output.exchange_rate)
+    const exchangeRate = toFiniteNumber(validation.output.exchange_rate)
 
     if (exchangeRate <= 0) {
       return { success: false, code: 'VALIDATION_ERROR', error: context.translations.validation.rateInvalid }

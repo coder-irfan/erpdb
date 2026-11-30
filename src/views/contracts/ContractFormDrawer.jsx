@@ -76,7 +76,7 @@ const getEmptyValues = (formOptions, contractContext = 'CUSTOMER') => ({
   compensation_type: 'FIXED',
   base_salary: '',
   salary_currency: formOptions.baseCurrency || 'AFN',
-  salary_exchange_rate: formOptions.baseCurrency === 'AFN' ? '1' : String(formOptions.exchangeRate || '65'),
+  salary_exchange_rate: String(formOptions.exchangeRate || '65'),
   project_pay_type: 'NONE',
   project_pay_value: '0',
   project_pay_trigger: 'PROJECT_APPROVED',
@@ -138,6 +138,7 @@ const ContractFormDrawer = ({
   const compensationType = useWatch({ control, name: 'compensation_type' })
   const projectPayType = useWatch({ control, name: 'project_pay_type' })
   const salaryCurrency = useWatch({ control, name: 'salary_currency' })
+  const currency = useWatch({ control, name: 'currency' })
 
   const compensationFieldSpan =
     compensationType === 'PROJECT_ONLY' ? 'col-span-12 md:col-span-4' : 'col-span-12 md:col-span-3'
@@ -586,7 +587,7 @@ const ContractFormDrawer = ({
                         controllerField.onChange(event)
                         setValue(
                           'salary_exchange_rate',
-                          event.target.value === 'AFN' ? '1' : String(formOptions.exchangeRate || 65),
+                          String(formOptions.exchangeRate || 65),
                           { shouldDirty: true, shouldValidate: true }
                         )
                       }}
@@ -825,6 +826,7 @@ const ContractFormDrawer = ({
                 />
                 {field('exchange_rate', dictionary.fields.exchangeRate, {
                   type: 'number',
+                  disabled: isSubmitting || currency === 'AFN',
                   inputProps: { min: 0, step: '0.0001' }
                 })}
               </div>
@@ -851,6 +853,7 @@ const ContractFormDrawer = ({
                   />
                   {field('exchange_rate', dictionary.fields.exchangeRate, {
                     type: 'number',
+                    disabled: isSubmitting || currency === 'AFN',
                     inputProps: { min: 0, step: '0.0001' }
                   })}
                 </div>

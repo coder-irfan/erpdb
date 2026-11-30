@@ -141,6 +141,17 @@ export const convertToBaseCurrency = (amount, currency, exchangeRate, baseCurren
   return convertToBaseCurrencyDecimal(amount, currency, exchangeRate, baseCurrency).toNumber()
 }
 
+/**
+ * Converts an amount using the exchange-rate snapshot saved with that record.
+ *
+ * This must be used for historical transaction display.  The application-wide
+ * Setup rate is only a default for a new entry; using it here would make a
+ * prior transaction appear to change value when today's rate changes.
+ */
+export const convertAtLockedExchangeRate = (amount, currency, exchangeRate, targetCurrency = SYSTEM_BASE_CURRENCY) => {
+  return convertToBaseCurrency(amount, currency, exchangeRate, targetCurrency)
+}
+
 export const convertToBaseCurrencyDecimal = (amount, currency, exchangeRate, baseCurrency = 'AFN') => {
   const sourceCurrency = normalizeCurrency(currency)
   const targetCurrency = normalizeCurrency(baseCurrency)

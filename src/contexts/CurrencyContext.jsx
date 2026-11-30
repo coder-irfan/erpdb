@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 
 import {
+  convertAtLockedExchangeRate,
   convertToBaseCurrency,
   formatCurrency as formatMoney,
   normalizeCurrency,
@@ -41,10 +42,32 @@ export const CurrencyProvider = ({ children, initialCurrency = 'AFN', exchangeRa
     [currentCurrency, normalizedExchangeRate]
   )
 
+  // Formatting a stored amount must never silently revalue it with the latest
+  // global quote. Components that have a record's rate use
+  // `formatHistoricalCurrency`; aggregate views receive a pre-calculated
+  // historical total from the server.
   const formatCurrency = useCallback(
-    (amount, locale = 'en', sourceCurrency = 'AFN', targetCurrency = currentCurrency) =>
-      formatMoney(convertCurrency(amount, sourceCurrency, targetCurrency), locale, targetCurrency),
-    [convertCurrency, currentCurrency]
+    (amount, locale = 'en', currency = 'AFN') => formatMoney(amount, locale, currency),
+    []
+  )
+
+  // Use a record's own exchange-rate snapshot when showing historical money.
+  // `convertCurrency` intentionally remains available for live/current-rate
+  // valuation widgets, such as aggregate dashboard forecasts.
+  const convertHistoricalCurrency = useCallback(
+    (amount, sourceCurrency, exchangeRate, targetCurrency = currentCurrency) =>
+      convertAtLockedExchangeRate(amount, sourceCurrency, exchangeRate, targetCurrency),
+    [currentCurrency]
+  )
+
+  const formatHistoricalCurrency = useCallback(
+    (amount, locale = 'en', sourceCurrency = 'AFN', exchangeRate = 1, targetCurrency = currentCurrency) =>
+      formatMoney(
+        convertHistoricalCurrency(amount, sourceCurrency, exchangeRate, targetCurrency),
+        locale,
+        targetCurrency
+      ),
+    [convertHistoricalCurrency, currentCurrency]
   )
 
   const value = useMemo(
@@ -56,9 +79,19 @@ export const CurrencyProvider = ({ children, initialCurrency = 'AFN', exchangeRa
       exchangeRate: normalizedExchangeRate,
       setCurrency: selectCurrency,
       convertCurrency,
-      formatCurrency
+      formatCurrency,
+      convertHistoricalCurrency,
+      formatHistoricalCurrency
     }),
-    [convertCurrency, currentCurrency, formatCurrency, normalizedExchangeRate, selectCurrency]
+    [
+      convertCurrency,
+      convertHistoricalCurrency,
+      currentCurrency,
+      formatCurrency,
+      formatHistoricalCurrency,
+      normalizedExchangeRate,
+      selectCurrency
+    ]
   )
 
   return <CurrencyContext.Provider value={value}>{children}</CurrencyContext.Provider>

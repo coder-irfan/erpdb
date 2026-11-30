@@ -66,11 +66,23 @@ const paidBase = row => {
   return total !== 0 ? toNumber(row.amount_base) * (toNumber(row.paid_amount) / total) : 0
 }
 
+// Dashboard totals are stored in the AFN ledger.  When the user chooses USD,
+// derive it from each row's locked quote rather than today's Setup quote.
+const atLockedUsd = (amountBase, exchangeRate) => {
+  const rate = toNumber(exchangeRate)
+
+  return rate > 0 ? toNumber(amountBase) / rate : 0
+}
+
+const paidUsd = row => atLockedUsd(paidBase(row), row.exchange_rate)
+
 const outstandingBase = row => {
   const total = toNumber(row.total_amount)
 
   return total > 0 ? toNumber(row.amount_base) * Math.min(1, Math.max(0, toNumber(row.remind_amount) / total)) : 0
 }
+
+const outstandingUsd = row => atLockedUsd(outstandingBase(row), row.exchange_rate)
 
 const buildPeriodBuckets = ({ range, dates = [], locale }) => {
   const validDates = dates.filter(date => date instanceof Date && !Number.isNaN(date.getTime()))
@@ -159,10 +171,19 @@ const loadFinanceAnalytics = async ({ range, locale }) => {
     total_amount: true,
     paid_amount: true,
     remind_amount: true,
-    amount_base: true
+    amount_base: true,
+    currency: true,
+    exchange_rate: true
   }
 
-  const expenseSelect = { paid_at: true, expense_type_id: true, payroll_salary_id: true, amount_base: true }
+  const expenseSelect = {
+    paid_at: true,
+    expense_type_id: true,
+    payroll_salary_id: true,
+    amount_base: true,
+    currency: true,
+    exchange_rate: true
+  }
 
   const [income, receivables, expenses, previousIncome, previousExpenses] = await Promise.all([
     prisma.financeincome.findMany({
@@ -199,7 +220,10 @@ const loadFinanceAnalytics = async ({ range, locale }) => {
   income.forEach(row => {
     const bucket = bucketMap.get(keyFor(row.payment_date))
 
-    if (bucket) bucket.income += paidBase(row)
+    if (bucket) {
+      bucket.income += paidBase(row)
+      bucket.incomeUsd = (bucket.incomeUsd || 0) + paidUsd(row)
+    }
   })
   expenses.forEach(row => {
     const bucket = bucketMap.get(keyFor(row.paid_at))
@@ -207,6 +231,9 @@ const loadFinanceAnalytics = async ({ range, locale }) => {
     if (bucket) {
       if (row.payroll_salary_id) bucket.salary += toNumber(row.amount_base)
       else bucket.expense += toNumber(row.amount_base)
+
+      if (row.payroll_salary_id) bucket.salaryUsd = (bucket.salaryUsd || 0) + atLockedUsd(row.amount_base, row.exchange_rate)
+      else bucket.expenseUsd = (bucket.expenseUsd || 0) + atLockedUsd(row.amount_base, row.exchange_rate)
     }
   })
 
@@ -216,34 +243,59 @@ const loadFinanceAnalytics = async ({ range, locale }) => {
     expense: round(bucket.expense + bucket.salary),
     operatingExpense: round(bucket.expense),
     salary: round(bucket.salary),
-    net: round(bucket.income - bucket.expense - bucket.salary)
+    net: round(bucket.income - bucket.expense - bucket.salary),
+    incomeUsd: round(bucket.incomeUsd || 0),
+    expenseUsd: round((bucket.expenseUsd || 0) + (bucket.salaryUsd || 0)),
+    operatingExpenseUsd: round(bucket.expenseUsd || 0),
+    salaryUsd: round(bucket.salaryUsd || 0),
+    netUsd: round((bucket.incomeUsd || 0) - (bucket.expenseUsd || 0) - (bucket.salaryUsd || 0))
   }))
 
   const sumAmount = rows => rows.reduce((sum, row) => sum + toNumber(row.amount_base), 0)
   const currentCollected = income.reduce((sum, row) => sum + paidBase(row), 0)
   const previousCollected = previousIncome.reduce((sum, row) => sum + paidBase(row), 0)
+  const currentCollectedUsd = income.reduce((sum, row) => sum + paidUsd(row), 0)
+  const previousCollectedUsd = previousIncome.reduce((sum, row) => sum + paidUsd(row), 0)
 
   const currentPending = receivables.reduce((sum, row) => sum + (row.status === 'PAID' ? 0 : outstandingBase(row)), 0)
 
+  const currentPendingUsd = receivables.reduce(
+    (sum, row) => sum + (row.status === 'PAID' ? 0 : outstandingUsd(row)),
+    0
+  )
+
   const currentExpense = sumAmount(expenses)
   const previousExpense = sumAmount(previousExpenses)
+  const currentExpenseUsd = expenses.reduce((sum, row) => sum + atLockedUsd(row.amount_base, row.exchange_rate), 0)
+  const previousExpenseUsd = previousExpenses.reduce((sum, row) => sum + atLockedUsd(row.amount_base, row.exchange_rate), 0)
   const currentNet = subtractMoney(currentCollected, currentExpense)
   const previousNet = subtractMoney(previousCollected, previousExpense)
+  const currentNetUsd = subtractMoney(currentCollectedUsd, currentExpenseUsd)
+  const previousNetUsd = subtractMoney(previousCollectedUsd, previousExpenseUsd)
   const incomeGroups = new Map()
   const expenseGroups = new Map()
   let payrollExpense = 0
 
-  income.forEach(row =>
-    incomeGroups.set(row.income_type_id, toNumber(incomeGroups.get(row.income_type_id)) + paidBase(row))
-  )
+  income.forEach(row => {
+    const current = incomeGroups.get(row.income_type_id) || { afn: 0, usd: 0 }
+
+    incomeGroups.set(row.income_type_id, { afn: current.afn + paidBase(row), usd: current.usd + paidUsd(row) })
+  })
   expenses.forEach(row => {
     if (row.payroll_salary_id) payrollExpense += toNumber(row.amount_base)
-    else
-      expenseGroups.set(
-        row.expense_type_id,
-        toNumber(expenseGroups.get(row.expense_type_id)) + toNumber(row.amount_base)
-      )
+    else {
+      const current = expenseGroups.get(row.expense_type_id) || { afn: 0, usd: 0 }
+
+      expenseGroups.set(row.expense_type_id, {
+        afn: current.afn + toNumber(row.amount_base),
+        usd: current.usd + atLockedUsd(row.amount_base, row.exchange_rate)
+      })
+    }
   })
+
+  const payrollExpenseUsd = expenses
+    .filter(row => row.payroll_salary_id)
+    .reduce((sum, row) => sum + atLockedUsd(row.amount_base, row.exchange_rate), 0)
 
   const options = await prisma.option.findMany({
     where: { id: { in: [...incomeGroups.keys(), ...expenseGroups.keys()] } },
@@ -255,36 +307,50 @@ const loadFinanceAnalytics = async ({ range, locale }) => {
   return {
     kpis: {
       netProfit: round(currentNet),
+      netProfitUsd: round(currentNetUsd),
       netGrowth: range.previousStart ? growth(currentNet, previousNet) : null,
+      netGrowthUsd: range.previousStart ? growth(currentNetUsd, previousNetUsd) : null,
       revenue: round(currentCollected),
+      revenueUsd: round(currentCollectedUsd),
       pendingRevenue: round(currentPending),
+      pendingRevenueUsd: round(currentPendingUsd),
       revenueGrowth: range.previousStart ? growth(currentCollected, previousCollected) : null,
+      revenueGrowthUsd: range.previousStart ? growth(currentCollectedUsd, previousCollectedUsd) : null,
       expenses: round(currentExpense),
+      expensesUsd: round(currentExpenseUsd),
       expenseGrowth: range.previousStart ? growth(currentExpense, previousExpense) : null,
+      expenseGrowthUsd: range.previousStart ? growth(currentExpenseUsd, previousExpenseUsd) : null,
       netSparkline: cashFlow.map(row => row.net),
+      netSparklineUsd: cashFlow.map(row => row.netUsd),
       revenueSparkline: cashFlow.map(row => row.income),
-      expenseSparkline: cashFlow.map(row => row.expense)
+      revenueSparklineUsd: cashFlow.map(row => row.incomeUsd),
+      expenseSparkline: cashFlow.map(row => row.expense),
+      expenseSparklineUsd: cashFlow.map(row => row.expenseUsd)
     },
     cashFlow,
     incomeDistribution: [...incomeGroups.entries()]
       .map(([id, value]) => ({
         id,
         label: optionMap.get(id)?.label || 'Other income',
-        value: round(value),
+        value: round(value.afn),
+        valueUsd: round(value.usd),
         color: optionMap.get(id)?.color_code || 'primary'
       }))
-      .filter(item => item.value > 0)
+      .filter(item => item.value > 0 || item.valueUsd > 0)
       .sort((left, right) => right.value - left.value),
     expenseDistribution: [
       ...[...expenseGroups.entries()].map(([id, value]) => ({
         id,
         label: optionMap.get(id)?.label || 'Operations',
-        value: round(value),
+        value: round(value.afn),
+        valueUsd: round(value.usd),
         color: optionMap.get(id)?.color_code || 'warning'
       })),
-      ...(payrollExpense > 0 ? [{ id: 'PAYROLL', label: 'Payroll', value: round(payrollExpense), color: 'info' }] : [])
+      ...(payrollExpense > 0 || payrollExpenseUsd > 0
+        ? [{ id: 'PAYROLL', label: 'Payroll', value: round(payrollExpense), valueUsd: round(payrollExpenseUsd), color: 'info' }]
+        : [])
     ]
-      .filter(item => item.value > 0)
+      .filter(item => item.value > 0 || item.valueUsd > 0)
       .sort((left, right) => right.value - left.value)
   }
 }

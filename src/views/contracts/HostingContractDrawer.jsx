@@ -100,6 +100,7 @@ const HostingContractDrawer = ({
   const startDate = useWatch({ control, name: 'start_date' })
   const durationId = useWatch({ control, name: 'contract_duration' })
   const endDateMode = useWatch({ control, name: 'end_date_mode' })
+  const currency = useWatch({ control, name: 'currency' })
   const includeHosting = useWatch({ control, name: 'include_hosting' })
   const includeDomain = useWatch({ control, name: 'include_domain' })
   const hostingItems = useWatch({ control, name: 'hosting_items' }) || []
@@ -718,6 +719,7 @@ const HostingContractDrawer = ({
             {text('exchange_rate', h.exchangeRate, {
               required: true,
               type: 'number',
+              disabled: currency === 'AFN',
               inputProps: { min: 0, step: '0.0001' }
             })}
             {text('extend_fee', h.extendFee, { type: 'number', inputProps: { min: 0, step: '0.01' } })}

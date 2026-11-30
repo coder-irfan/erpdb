@@ -65,8 +65,8 @@ const ManualSalaryDrawer = ({
   }, [exchangeRate, salary, selectedStaff, setValue])
 
   useEffect(() => {
-    if (currency === 'AFN') setValue('exchange_rate', '1')
-  }, [currency, setValue])
+    if (currency === 'AFN') setValue('exchange_rate', String(exchangeRate || '65'))
+  }, [currency, exchangeRate, setValue])
 
   const submit = async values => {
     const result = salary

@@ -422,7 +422,7 @@ const InvoiceFormDrawer = ({
                 />
                 {field('exchange_rate', dictionary.fields.exchangeRate, {
                   type: 'number',
-                  disabled: hasPayments,
+                  disabled: hasPayments || currency === 'AFN',
                   inputProps: { min: 0, step: '0.0001' },
                   className: 'col-span-12 md:col-span-4'
                 })}
@@ -776,7 +776,7 @@ const InvoiceFormDrawer = ({
               />
               {field('exchange_rate', dictionary.fields.exchangeRate, {
                 type: 'number',
-                disabled: hasPayments || Boolean(selectedContractId),
+                disabled: hasPayments || Boolean(selectedContractId) || currency === 'AFN',
                 inputProps: { min: 0, step: '0.0001' }
               })}
             </div>

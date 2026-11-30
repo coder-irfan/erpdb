@@ -152,6 +152,7 @@ const FinanceSalaryAdjustmentDrawer = ({ open, salary, baseCurrency, locale, dic
             />
             {field('exchange_rate', dictionary.fields.exchangeRate, {
               type: 'number',
+              disabled: currency === 'AFN',
               inputProps: { min: 0.0001, step: '0.0001' }
             })}
           </div>

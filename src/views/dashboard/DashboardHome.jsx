@@ -630,38 +630,42 @@ const DashboardHome = ({ initialData, dictionary }) => {
 
   const requestId = useRef(0)
   const formatters = useFormatters(data.locale)
-  const { currentCurrency: currency, convertCurrency } = useCurrency()
+  const { currentCurrency: currency } = useCurrency()
 
   const finance = useMemo(() => {
     if (!data.finance) return null
 
-    const convert = value => convertCurrency(value, 'AFN')
     const { kpis } = data.finance
+
+    if (currency !== 'USD') return data.finance
 
     return {
       ...data.finance,
       kpis: {
         ...kpis,
-        netProfit: convert(kpis.netProfit),
-        revenue: convert(kpis.revenue),
-        pendingRevenue: convert(kpis.pendingRevenue),
-        expenses: convert(kpis.expenses),
-        netSparkline: kpis.netSparkline.map(convert),
-        revenueSparkline: kpis.revenueSparkline.map(convert),
-        expenseSparkline: kpis.expenseSparkline.map(convert)
+        netProfit: kpis.netProfitUsd,
+        netGrowth: kpis.netGrowthUsd,
+        revenue: kpis.revenueUsd,
+        pendingRevenue: kpis.pendingRevenueUsd,
+        revenueGrowth: kpis.revenueGrowthUsd,
+        expenses: kpis.expensesUsd,
+        expenseGrowth: kpis.expenseGrowthUsd,
+        netSparkline: kpis.netSparklineUsd,
+        revenueSparkline: kpis.revenueSparklineUsd,
+        expenseSparkline: kpis.expenseSparklineUsd
       },
       cashFlow: data.finance.cashFlow.map(row => ({
         ...row,
-        income: convert(row.income),
-        expense: convert(row.expense),
-        operatingExpense: convert(row.operatingExpense),
-        salary: convert(row.salary),
-        net: convert(row.net)
+        income: row.incomeUsd,
+        expense: row.expenseUsd,
+        operatingExpense: row.operatingExpenseUsd,
+        salary: row.salaryUsd,
+        net: row.netUsd
       })),
-      incomeDistribution: data.finance.incomeDistribution.map(item => ({ ...item, value: convert(item.value) })),
-      expenseDistribution: data.finance.expenseDistribution.map(item => ({ ...item, value: convert(item.value) }))
+      incomeDistribution: data.finance.incomeDistribution.map(item => ({ ...item, value: item.valueUsd })),
+      expenseDistribution: data.finance.expenseDistribution.map(item => ({ ...item, value: item.valueUsd }))
     }
-  }, [convertCurrency, data.finance])
+  }, [currency, data.finance])
 
   const operations = data.operations
   const workforce = data.workforce
