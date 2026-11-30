@@ -47,7 +47,7 @@ const InvoiceStatsCards = ({ summary, locale, currency, dictionary }) => {
   return (
     <div
       data-tour='stats'
-      className='no-scrollbar flex w-full snap-x items-stretch gap-4 overflow-x-auto pb-3 xl:grid xl:grid-cols-4 xl:overflow-visible xl:pb-0'
+      className='no-scrollbar flex w-full snap-x items-center gap-4 overflow-x-auto pb-3 xl:grid xl:grid-cols-4 xl:overflow-visible xl:pb-0'
     >
       {cards.map(card => (
         <Card
@@ -63,9 +63,9 @@ const InvoiceStatsCards = ({ summary, locale, currency, dictionary }) => {
                 {formatCurrency(toFiniteNumber(card.value), locale, currency)}
               </Typography>
             </div>
-            <span className={`flex size-12 shrink-0 items-center justify-center rounded-xl ${STYLES[card.tone]}`}>
+            <div className={`flex size-12 shrink-0 items-center justify-center rounded-xl ${STYLES[card.tone]}`}>
               <i className={`${card.icon} text-xl lg:text-2xl`} />
-            </span>
+            </div>
           </CardContent>
         </Card>
       ))}

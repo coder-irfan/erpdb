@@ -144,7 +144,7 @@ const ContractsWorkspace = ({ locale, mode, dictionaries, setup, permissions }) 
       {activeTab === 'overview' && (
         <ContractsOverview locale={locale} dictionary={dictionaries.contracts} permissions={permissions} />
       )}
-      {activeTab === 'clients' && <ContractsView {...customerProps} showStats={false} />}
+      {activeTab === 'clients' && <ContractsView {...customerProps} showStats />}
       {activeTab === 'expiring' && (
         <ExpiringContractsView
           {...customerProps}
@@ -192,7 +192,7 @@ const ContractsWorkspace = ({ locale, mode, dictionaries, setup, permissions }) 
           {...permissions.others}
           scope='OTHERS'
           contractContext='OTHERS'
-          showStats={false}
+          showStats
         />
       )}
       {activeTab === 'invoices' && (
@@ -201,7 +201,7 @@ const ContractsWorkspace = ({ locale, mode, dictionaries, setup, permissions }) 
           dictionary={dictionaries.invoices}
           setup={setup}
           {...permissions.invoices}
-          showStats={false}
+          showStats
         />
       )}
     </div>

@@ -878,13 +878,10 @@ export const getContracts = async (payload = {}) => {
     ].filter(Boolean)
   }
 
-  const summaryScopeWhere = {
-    AND: [
-      scopeWhere,
-      serviceTypeId && { service_type_id: serviceTypeId },
-      contractTypeId && { contract_type_id: contractTypeId }
-    ].filter(Boolean)
-  }
+  // KPIs must describe the exact result set the user is looking at, including
+  // text, party, status, and date filters.  Keeping this as the same `where`
+  // clause also prevents service tabs from leaking values from another service.
+  const summaryScopeWhere = where
 
   const activeWhere = {
     AND: [summaryScopeWhere, { status: { is: { value: 'ACTIVE' } }, end_date: { gte: today } }]
@@ -911,14 +908,17 @@ export const getContracts = async (payload = {}) => {
     let summary
 
     if (includeSummary) {
-      const [active, expiring, monthly, drafts, scopeTotalCount, totalValue] = await prisma.$transaction([
-        prisma.contract.aggregate({ where: activeWhere, _count: { _all: true }, _sum: { amount_base: true } }),
-        prisma.contract.aggregate({ where: expiringWhere, _count: { _all: true }, _sum: { amount_base: true } }),
-        prisma.contract.aggregate({ where: activeWhere, _sum: { amount_base: true } }),
-        prisma.contract.count({ where: draftWhere }),
-        prisma.contract.count({ where: summaryScopeWhere }),
-        prisma.contract.aggregate({ where: summaryScopeWhere, _sum: { amount_base: true } })
-      ])
+      const [active, expiring, monthly, drafts, scopeTotalCount, totalValue, customerCount, vendorCount] =
+        await prisma.$transaction([
+          prisma.contract.aggregate({ where: activeWhere, _count: { _all: true }, _sum: { amount_base: true } }),
+          prisma.contract.aggregate({ where: expiringWhere, _count: { _all: true }, _sum: { amount_base: true } }),
+          prisma.contract.aggregate({ where: activeWhere, _sum: { amount_base: true } }),
+          prisma.contract.count({ where: draftWhere }),
+          prisma.contract.count({ where: summaryScopeWhere }),
+          prisma.contract.aggregate({ where: summaryScopeWhere, _sum: { amount_base: true } }),
+          prisma.contract.count({ where: { AND: [summaryScopeWhere, { client_id: { not: null } }] } }),
+          prisma.contract.count({ where: { AND: [summaryScopeWhere, { vendor_id: { not: null } }] } })
+        ])
 
       summary = {
         activeCount: active._count._all,
@@ -928,7 +928,9 @@ export const getContracts = async (payload = {}) => {
         monthlyActiveRevenue: toFiniteNumber(monthly._sum.amount_base),
         draftCount: drafts,
         totalCount: scopeTotalCount,
-        totalValue: toFiniteNumber(totalValue._sum.amount_base)
+        totalValue: toFiniteNumber(totalValue._sum.amount_base),
+        customerCount,
+        vendorCount
       }
     }
 
@@ -1021,10 +1023,10 @@ export const getExpiringContracts = async (payload = {}) => {
     ].filter(Boolean)
   }
 
-  const overdueWhere = { AND: [baseWhere, { end_date: { lt: today } }] }
+  const overdueWhere = { AND: [where, { end_date: { lt: today } }] }
 
-  const hostingWhere = {
-    AND: [baseWhere, { service_type: { is: { value: 'HOSTING_DOMAIN' } } }]
+  const expiringWhere = {
+    AND: [where, { status: { is: { value: 'ACTIVE' } }, end_date: { gte: today, lte: threshold } }]
   }
 
   try {
@@ -1050,16 +1052,16 @@ export const getExpiringContracts = async (payload = {}) => {
     let summary
 
     if (includeSummary) {
-      const [allCount, hostingCount, overdueCount, risk] = await prisma.$transaction([
-        prisma.contract.count({ where: baseWhere }),
-        prisma.contract.count({ where: hostingWhere }),
+      const [allCount, expiringCount, overdueCount, risk] = await prisma.$transaction([
+        prisma.contract.count({ where }),
+        prisma.contract.count({ where: expiringWhere }),
         prisma.contract.count({ where: overdueWhere }),
-        prisma.contract.aggregate({ where: baseWhere, _sum: { amount_base: true } })
+        prisma.contract.aggregate({ where, _sum: { amount_base: true } })
       ])
 
       summary = {
         totalExpiring: allCount,
-        hostingExpiring: hostingCount,
+        expiringCount,
         overdueCount,
         expiringValue: toFiniteNumber(risk._sum.amount_base)
       }

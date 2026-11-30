@@ -4148,6 +4148,15 @@
   },
   "contractsMain": {
     "kpis": {
+      "activeValue": "ارزش فعال",
+      "customerContracts": "قراردادهای مشتری",
+      "vendorContracts": "قراردادهای فروشنده",
+      "activeShort": "فعال",
+      "expiringShort": "در حال انقضا",
+      "draftsShort": "پیش‌نویس",
+      "totalShort": "همه",
+      "totalValueShort": "ارزش کل",
+      "pendingShort": "در انتظار",
       "active": "مجموع قراردادهای فعال",
       "expiring": "در حال انقضا (۳۰ روز)",
       "monthlyRevenue": "درآمد ماهانه فعال",

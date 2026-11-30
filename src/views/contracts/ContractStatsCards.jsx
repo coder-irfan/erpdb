@@ -31,25 +31,25 @@ const ContractStatsCards = ({
 
   const standardCards = [
     {
-      label: dictionary.kpis.active,
+      label: dictionary.kpis.activeShort,
       value: summary.activeCount,
       icon: 'tabler-file-check',
       tone: 'success'
     },
     {
-      label: dictionary.kpis.expiring,
+      label: dictionary.kpis.expiringShort,
       value: summary.expiringCount,
       icon: 'tabler-clock-exclamation',
       tone: 'warning'
     },
     {
-      label: dictionary.kpis.monthlyRevenue,
-      value: formatCurrency(toFiniteNumber(summary.monthlyActiveRevenue), locale, currency),
+      label: dictionary.kpis.activeValue,
+      value: formatCurrency(toFiniteNumber(summary.activeValue), locale, currency),
       icon: 'tabler-cash',
       tone: 'primary'
     },
     {
-      label: dictionary.kpis.drafts,
+      label: dictionary.kpis.draftsShort,
       value: summary.draftCount,
       icon: 'tabler-signature',
       tone: 'info'
@@ -58,25 +58,25 @@ const ContractStatsCards = ({
 
   const otherCards = [
     {
-      label: dictionary.kpis.total,
+      label: dictionary.kpis.totalShort,
       value: summary.totalCount || 0,
       icon: 'tabler-files',
       tone: 'primary'
     },
     {
-      label: dictionary.tabs.active,
+      label: dictionary.kpis.activeShort,
       value: summary.activeCount,
       icon: 'tabler-file-check',
       tone: 'success'
     },
     {
-      label: dictionary.kpis.expiring,
+      label: dictionary.kpis.expiringShort,
       value: summary.expiringCount,
       icon: 'tabler-clock-exclamation',
       tone: 'warning'
     },
     {
-      label: dictionary.kpis.totalValue,
+      label: dictionary.kpis.totalValueShort,
       value: formatCurrency(toFiniteNumber(summary.totalValue), locale, currency),
       icon: 'tabler-cash',
       tone: 'info'
@@ -84,21 +84,21 @@ const ContractStatsCards = ({
   ]
 
   const overviewCards = [
-    { label: dictionary.kpis.active, value: summary.activeCount, icon: 'tabler-file-check', tone: 'success' },
+    { label: dictionary.kpis.activeShort, value: summary.activeCount, icon: 'tabler-file-check', tone: 'success' },
     {
-      label: dictionary.kpis.totalValue,
+      label: dictionary.kpis.totalValueShort,
       value: formatCurrency(toFiniteNumber(summary.totalValue), locale, currency),
       icon: 'tabler-cash',
       tone: 'primary'
     },
     {
-      label: dictionary.kpis.expiring,
+      label: dictionary.kpis.expiringShort,
       value: summary.expiringCount,
       icon: 'tabler-clock-exclamation',
       tone: 'warning'
     },
     {
-      label: dictionary.kpis.pendingApprovals,
+      label: dictionary.kpis.pendingShort,
       value: summary.draftCount,
       icon: 'tabler-file-description',
       tone: 'info'
@@ -125,10 +125,10 @@ const ContractStatsCards = ({
       tone: 'info'
     },
     {
-      label: websiteDictionary.activeWarranty || 'Active Warranty',
-      value: summary.activeCount || 0,
-      icon: 'tabler-shield-check',
-      tone: 'success'
+      label: dictionary.kpis.expiringShort,
+      value: summary.expiringCount || 0,
+      icon: 'tabler-clock-exclamation',
+      tone: 'warning'
     }
   ]
 
@@ -152,9 +152,9 @@ const ContractStatsCards = ({
       tone: 'warning'
     },
     {
-      label: hostingDictionary.activeSubscriptions,
-      value: summary.activeCount || 0,
-      icon: 'tabler-world-check',
+      label: dictionary.kpis.draftsShort,
+      value: summary.draftCount || 0,
+      icon: 'tabler-file-description',
       tone: 'info'
     }
   ]
@@ -174,10 +174,10 @@ const ContractStatsCards = ({
     },
     { label: databaseDictionary.inDevelopment, value: summary.draftCount || 0, icon: 'tabler-code', tone: 'info' },
     {
-      label: databaseDictionary.activeSupport,
-      value: summary.activeCount || 0,
-      icon: 'tabler-shield-check',
-      tone: 'success'
+      label: dictionary.kpis.expiringShort,
+      value: summary.expiringCount || 0,
+      icon: 'tabler-clock-exclamation',
+      tone: 'warning'
     }
   ]
 
@@ -211,9 +211,9 @@ const ContractStatsCards = ({
       tone: 'warning'
     },
     {
-      label: expiringDictionary.hostingExpiring,
-      value: summary.hostingExpiring || 0,
-      icon: 'tabler-server',
+      label: expiringDictionary.expiringSoon,
+      value: summary.expiringCount || 0,
+      icon: 'tabler-clock-exclamation',
       tone: 'info'
     },
     {
@@ -227,6 +227,28 @@ const ContractStatsCards = ({
       value: formatCurrency(toFiniteNumber(summary.expiringValue), locale, currency),
       icon: 'tabler-cash',
       tone: 'primary'
+    }
+  ]
+
+  const cancelledCards = [
+    { label: dictionary.statusLabels.CANCELLED, value: summary.totalCount || 0, icon: 'tabler-file-x', tone: 'error' },
+    {
+      label: dictionary.kpis.customerContracts,
+      value: summary.customerCount || 0,
+      icon: 'tabler-building-community',
+      tone: 'primary'
+    },
+    {
+      label: dictionary.kpis.vendorContracts,
+      value: summary.vendorCount || 0,
+      icon: 'tabler-building-store',
+      tone: 'info'
+    },
+    {
+      label: dictionary.kpis.totalValueShort,
+      value: formatCurrency(toFiniteNumber(summary.totalValue), locale, currency),
+      icon: 'tabler-cash',
+      tone: 'warning'
     }
   ]
 
@@ -245,7 +267,9 @@ const ContractStatsCards = ({
                 ? graphicCards
                 : variant === 'expiring'
                   ? expiringCards
-                  : standardCards
+                  : variant === 'cancelled'
+                    ? cancelledCards
+                    : standardCards
 
   return (
     <div

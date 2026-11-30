@@ -13,6 +13,7 @@ import { getContractFormOptions, getExpiringContracts, updateContractStatus } fr
 import TableFiltersPopover from '@/components/table/TableFiltersPopover'
 import { hasAgencyServices } from '@/libs/appMode'
 
+import ContractStatsCards from './ContractStatsCards'
 import ContractDetailModal from './ContractDetailModal'
 import ContractPrintModal from './ContractPrintModal'
 import ContractTerminationDialog from './ContractTerminationDialog'
@@ -26,7 +27,7 @@ const EMPTY_DATA = {
   statuses: [],
   serviceTypes: [],
   baseCurrency: 'AFN',
-  summary: { totalExpiring: 0, hostingExpiring: 0, overdueCount: 0, expiringValue: 0 }
+  summary: { totalExpiring: 0, expiringCount: 0, overdueCount: 0, expiringValue: 0 }
 }
 
 const agencyServicesEnabled = hasAgencyServices()
@@ -73,7 +74,7 @@ const ExpiringContractsView = ({
       search,
       serviceTypeId,
       statusFilter,
-      includeSummary: false,
+      includeSummary: true,
       locale
     })
 
@@ -150,6 +151,14 @@ const ExpiringContractsView = ({
 
   return (
     <div className='flex flex-col gap-4'>
+      <ContractStatsCards
+        summary={data.summary}
+        locale={locale}
+        currency={data.baseCurrency}
+        dictionary={dictionary}
+        variant='expiring'
+        expiringDictionary={expiringDictionary}
+      />
       <Card className='overflow-hidden rounded-2xl border border-divider/80 shadow-sm'>
         <CardContent className='flex flex-wrap items-center justify-between gap-4'>
           <CustomTextField

@@ -4148,6 +4148,15 @@
   },
   "contractsMain": {
     "kpis": {
+      "activeValue": "فعاله ارزښت",
+      "customerContracts": "د پېرودونکو تړونونه",
+      "vendorContracts": "د پلورونکو تړونونه",
+      "activeShort": "فعال",
+      "expiringShort": "پای ته رسېدونکی",
+      "draftsShort": "مسوده",
+      "totalShort": "ټول",
+      "totalValueShort": "ټول ارزښت",
+      "pendingShort": "په تمه",
       "active": "ټول فعال قراردادونه",
       "expiring": "ژر پای ته رسېدونکي (۳۰ ورځې)",
       "monthlyRevenue": "میاشتنی فعال عاید",

@@ -4134,6 +4134,15 @@
   },
   "contractsMain": {
     "kpis": {
+      "activeValue": "Active Value",
+      "customerContracts": "Client Contracts",
+      "vendorContracts": "Vendor Contracts",
+      "activeShort": "Active",
+      "expiringShort": "Expiring",
+      "draftsShort": "Drafts",
+      "totalShort": "Total",
+      "totalValueShort": "Total Value",
+      "pendingShort": "Pending",
       "active": "Total Active Contracts",
       "expiring": "Expiring Soon (30 Days)",
       "monthlyRevenue": "Monthly Active Revenue",

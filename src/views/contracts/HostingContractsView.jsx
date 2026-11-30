@@ -15,6 +15,7 @@ import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModa
 import CustomDatePicker from '@/components/inputs/CustomDatePicker'
 import TableFiltersPopover from '@/components/table/TableFiltersPopover'
 
+import ContractStatsCards from './ContractStatsCards'
 import ContractDetailModal from './ContractDetailModal'
 import ContractTerminationDialog from './ContractTerminationDialog'
 import HostingContractDrawer from './HostingContractDrawer'
@@ -123,7 +124,7 @@ const HostingContractsView = ({
       fromDate,
       toDate,
       scope: 'CUSTOMER',
-      includeSummary: false,
+      includeSummary: true,
       locale
     })
 
@@ -234,6 +235,14 @@ const HostingContractsView = ({
 
   return (
     <div className='flex flex-col gap-4'>
+      <ContractStatsCards
+        summary={data.summary}
+        locale={locale}
+        currency={data.baseCurrency}
+        dictionary={dictionary}
+        variant='hosting'
+        hostingDictionary={hostingDictionary}
+      />
       <Card className='overflow-hidden rounded-2xl border border-divider/80 shadow-sm'>
         <CardContent className='flex flex-wrap items-center justify-between gap-4'>
           <CustomTextField
