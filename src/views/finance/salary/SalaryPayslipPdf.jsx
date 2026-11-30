@@ -122,6 +122,8 @@ const SalaryPayslipPdf = ({ salary, company = {}, locale = 'en', dictionary = {}
   const paymentDate = salary.payment_date || null
   const documentDate = paymentDate || salary.created_at
   const paymentLabel = formatDate(paymentDate, locale, print.pending)
+  const payrollPeriod = salary.timesheet_month ? formatDate(`${salary.timesheet_month}-01`, locale, EMPTY) : EMPTY
+  const exchangeRate = toFiniteNumber(salary.exchange_rate).toFixed(4)
 
   const rows = [
     [isManual ? print.manualAmount || 'Manual settlement amount' : print.baseSalary, print.base, salary.base_salary],
@@ -141,9 +143,9 @@ const SalaryPayslipPdf = ({ salary, company = {}, locale = 'en', dictionary = {}
   const employeeInformation = [
     [print.staffMember || 'Staff Member', salary.staff?.full_name],
     [print.position || 'Position / Role', salary.staff?.position],
-    [fields.email || 'Email', salary.staff?.email],
     [fields.phone || 'Phone', salary.staff?.phone],
-    [print.joinDate || 'Join Date', formatDisplayDate(salary.staff?.join_date, locale)],
+    [print.payPeriod || 'Payroll Period', payrollPeriod],
+    [print.exchangeRate || 'Exchange Rate', exchangeRate],
     [print.totalDays || 'Paid Working Days', salary.total_month_days],
     [print.daysWorked || 'Days Worked', salary.worked_days],
     [print.offDays || 'Off Days / Leave', salary.off_days],
@@ -152,7 +154,7 @@ const SalaryPayslipPdf = ({ salary, company = {}, locale = 'en', dictionary = {}
 
   return (
     <Document
-      title={`${isProvisional ? print.provisionalTitle || 'Provisional Payroll' : isManual ? print.manualTitle || 'Manual Salary Settlement' : print.title || 'Salary Payslip'} ${salary.timesheet_month || ''}`}
+      title={`${isProvisional ? print.provisionalTitle || 'Provisional Payroll' : isManual ? print.manualTitle || 'Staff Payslip' : print.title || 'Salary Payslip'} ${salary.timesheet_month || ''}`}
       author={company.company_name || 'Company'}
       language={locale}
     >
@@ -170,7 +172,7 @@ const SalaryPayslipPdf = ({ salary, company = {}, locale = 'en', dictionary = {}
                 {isProvisional
                   ? print.provisionalTitle || 'PROVISIONAL PAYROLL'
                   : isManual
-                    ? print.manualTitle || 'MANUAL SALARY SETTLEMENT'
+                    ? print.manualTitle || 'STAFF PAYSLIP'
                     : print.title || 'OFFICIAL SALARY PAYSLIP'}
               </Text>
             </View>

@@ -5576,7 +5576,7 @@
       "notProcessed": "Not processed",
       "print": {
         "title": "OFFICIAL SALARY PAYSLIP",
-        "manualTitle": "MANUAL SALARY SETTLEMENT",
+        "manualTitle": "STAFF PAYSLIP",
         "manualAmount": "Manual Settlement Amount",
         "provisionalTitle": "PROVISIONAL PAYROLL",
         "provisionalWatermark": "PROVISIONAL — NOT AN OFFICIAL PAYSLIP",

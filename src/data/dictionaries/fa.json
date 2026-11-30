@@ -5575,7 +5575,7 @@
       "notProcessed": "اجرا نشده",
       "print": {
         "title": "فیش رسمی معاش",
-        "manualTitle": "تسویه دستی معاش",
+        "manualTitle": "فیش معاش کارمند",
         "manualAmount": "مبلغ تسویه دستی",
         "provisionalTitle": "معاش موقت",
         "provisionalWatermark": "موقتی — فیش رسمی معاش نیست",
