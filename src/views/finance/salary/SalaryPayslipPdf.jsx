@@ -91,6 +91,18 @@ const formatDate = (value, locale, pending) => {
     : new Intl.DateTimeFormat(DATE_LOCALES[locale] || DATE_LOCALES.en, { dateStyle: 'medium' }).format(parsed)
 }
 
+const formatPayrollMonth = (month, locale) => {
+  if (!/^\d{4}-\d{2}$/.test(month || '')) return EMPTY
+
+  const [year, monthNumber] = month.split('-').map(Number)
+
+  return new Intl.DateTimeFormat(DATE_LOCALES[locale] || DATE_LOCALES.en, {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC'
+  }).format(new Date(Date.UTC(year, monthNumber - 1, 1)))
+}
+
 const asset = value => {
   const source = typeof value === 'string' && value.trim() ? value.trim() : LETTERHEAD
 
@@ -122,7 +134,7 @@ const SalaryPayslipPdf = ({ salary, company = {}, locale = 'en', dictionary = {}
   const paymentDate = salary.payment_date || null
   const documentDate = paymentDate || salary.created_at
   const paymentLabel = formatDate(paymentDate, locale, print.pending)
-  const payrollPeriod = salary.timesheet_month ? formatDate(`${salary.timesheet_month}-01`, locale, EMPTY) : EMPTY
+  const payrollPeriod = formatPayrollMonth(salary.timesheet_month, locale)
   const exchangeRate = toFiniteNumber(salary.exchange_rate).toFixed(4)
 
   const rows = [
