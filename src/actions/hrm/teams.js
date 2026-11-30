@@ -250,3 +250,41 @@ export const setTeamStatus = async (id, isActive, payload = {}) => {
     return { success: false, code: 'STATUS_FAILED', error: context.dictionary.messages.operationFailed }
   }
 }
+
+export const deleteTeam = async (id, payload = {}) => {
+  const context = await contextFor(payload, MANAGE_PERMISSIONS)
+
+  if (!context.authorized) return { success: false, code: context.code, error: context.error }
+
+  try {
+    const team = await prisma.hrmteam.findUnique({
+      where: { id },
+      select: { id: true, _count: { select: { projects: true } } }
+    })
+
+    if (!team) return { success: false, code: 'NOT_FOUND', error: context.dictionary.messages.operationFailed }
+    if (team._count.projects > 0)
+      return {
+        success: false,
+        code: 'TEAM_IN_USE',
+        error: context.dictionary.messages.deleteInUse || 'This team is attached to a project and cannot be deleted.'
+      }
+
+    await prisma.$transaction([
+      prisma.hrmteam.delete({ where: { id } }),
+      prisma.auditlog.create({
+        data: {
+          user_id: context.session.user.id,
+          action: 'TEAM_DELETED',
+          module: 'HRM',
+          details: { teamId: id }
+        }
+      })
+    ])
+    revalidateTeams()
+
+    return { success: true, message: context.dictionary.messages.deleted || 'Team deleted successfully.' }
+  } catch {
+    return { success: false, code: 'DELETE_FAILED', error: context.dictionary.messages.operationFailed }
+  }
+}

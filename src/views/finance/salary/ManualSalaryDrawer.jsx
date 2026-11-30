@@ -140,18 +140,19 @@ const ManualSalaryDrawer = ({ open, month, staff, exchangeRate, locale, dictiona
               </CustomTextField>
             )}
           />
+          {currency === 'USD' &&
+            field('exchange_rate', dictionary.fields.exchangeRate, {
+              required: true,
+              type: 'number',
+              className: 'sm:col-span-6',
+              inputProps: { min: 0.0001, step: '0.0001' }
+            })}
           {field('manual_reason', dictionary.manual.reason, {
             required: true,
-            className: 'sm:col-span-6',
+            className: 'sm:col-span-12',
             inputProps: { maxLength: 2000 }
           })}
         </div>
-        {currency === 'USD' &&
-          field('exchange_rate', dictionary.fields.exchangeRate, {
-            required: true,
-            type: 'number',
-            inputProps: { min: 0.0001, step: '0.0001' }
-          })}
         <div className='form-surface-actions -mx-5 -mb-5 mt-auto flex justify-end gap-3 px-5 py-3'>
           <Button variant='tonal' color='secondary' onClick={onClose} disabled={isSubmitting}>
             {dictionary.actions.cancel}

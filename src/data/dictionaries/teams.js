@@ -1,14 +1,16 @@
 const translations = {
   en: {
     title: 'Teams',
-    actions: { add: 'New Team', edit: 'Edit Team', archive: 'Archive', restore: 'Restore', save: 'Save Changes', create: 'Create Team', close: 'Close' },
+    actions: { add: 'New Team', view: 'View details', edit: 'Edit Team', archive: 'Archive', restore: 'Restore', delete: 'Delete', save: 'Save Changes', create: 'Create Team', close: 'Close' },
     fields: { name: 'Team Name', lead: 'Team Lead', members: 'Members', description: 'Description', status: 'Status' },
     table: { team: 'Team', lead: 'Team Lead', members: 'Members', status: 'Status', actions: 'Actions' },
     status: { active: 'Active', archived: 'Archived' },
     form: { addTitle: 'Create Team', editTitle: 'Edit Team', help: 'The team lead can assign work only to this team on attached projects.' },
     empty: { title: 'No teams yet', description: 'Create a team to organize staff and delegate project work.' },
     validation: { required: 'This field is required.', nameTooLong: 'Team name must not exceed 191 characters.', leadRequired: 'Choose an active team lead.', invalidMembers: 'Choose active staff members only.', duplicateName: 'A team with this name already exists.' },
-    messages: { unauthenticated: 'Authentication is required.', forbidden: 'You do not have permission for this action.', loadFailed: 'Teams could not be loaded.', created: 'Team created successfully.', updated: 'Team updated successfully.', archived: 'Team archived successfully.', restored: 'Team restored successfully.', operationFailed: 'The operation could not be completed.' }
+    detail: { title: 'Team details', attachedProjects: 'Attached projects', createdAt: 'Created' },
+    confirmation: { deleteTitle: 'Delete team?', deleteDescription: 'This permanently deletes {name}. This cannot be undone.', deleteConfirm: 'Delete team' },
+    messages: { unauthenticated: 'Authentication is required.', forbidden: 'You do not have permission for this action.', loadFailed: 'Teams could not be loaded.', created: 'Team created successfully.', updated: 'Team updated successfully.', archived: 'Team archived successfully.', restored: 'Team restored successfully.', deleted: 'Team deleted successfully.', deleteInUse: 'This team is attached to one or more projects and cannot be deleted. Archive it instead.', operationFailed: 'The operation could not be completed.' }
   },
   fa: {
     title: 'تیم‌ها',

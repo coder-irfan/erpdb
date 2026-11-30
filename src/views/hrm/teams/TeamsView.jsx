@@ -7,15 +7,22 @@ import Button from '@mui/material/Button'
 import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Chip from '@mui/material/Chip'
+import Dialog from '@mui/material/Dialog'
+import DialogContent from '@mui/material/DialogContent'
+import DialogTitle from '@mui/material/DialogTitle'
 import IconButton from '@mui/material/IconButton'
+import Menu from '@mui/material/Menu'
+import MenuItem from '@mui/material/MenuItem'
 import Switch from '@mui/material/Switch'
+import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 import { Controller, useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 
 import CustomTextField from '@core/components/mui/TextField'
 import tableStyles from '@core/styles/table.module.css'
-import { createTeam, getTeamFormOptions, getTeams, setTeamStatus, updateTeam } from '@/actions/hrm/teams'
+import { createTeam, deleteTeam, getTeamFormOptions, getTeams, setTeamStatus, updateTeam } from '@/actions/hrm/teams'
+import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
 import UserAvatar from '@/components/common/UserAvatar'
 import FormModal from '@/components/dialogs/FormModal'
 import FormSectionCards from '@/components/forms/FormSectionCards'
@@ -27,6 +34,59 @@ import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
 import { teamSchema } from '@/schemas/hrm/teams'
 
 const emptyValues = { name: '', leader_staff_id: '', member_ids: [], description: '' }
+
+const TeamDetailDialog = ({ open, team, dictionary, onClose }) => {
+  if (!team) return null
+  const detail = dictionary.detail || {}
+
+  const item = (label, value) => (
+    <div className='rounded-xl border border-divider/70 bg-backgroundPaper px-3 py-2.5'>
+      <Typography variant='caption' color='text.secondary' className='block font-semibold uppercase tracking-wide'>{label}</Typography>
+      <Typography className='mt-1 break-words font-medium'>{value || '—'}</Typography>
+    </div>
+  )
+
+  return (
+    <Dialog open={open} onClose={onClose} fullWidth maxWidth='sm'>
+      <DialogTitle className='flex items-center justify-between gap-3'>
+        <span>{detail.title || 'Team details'}</span>
+        <IconButton onClick={onClose} aria-label={dictionary.actions.close}><i className='tabler-x' /></IconButton>
+      </DialogTitle>
+      <DialogContent className='flex flex-col gap-5 pb-6'>
+        <div className='flex items-start justify-between gap-4'>
+          <div><Typography variant='h5'>{team.name}</Typography>{team.description && <Typography color='text.secondary' className='mt-1 whitespace-pre-wrap'>{team.description}</Typography>}</div>
+          <Chip size='small' color={team.is_active ? 'success' : 'default'} variant='tonal' label={team.is_active ? dictionary.status.active : dictionary.status.archived} />
+        </div>
+        <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
+          {item(dictionary.fields.lead, team.leader?.full_name)}
+          {item(detail.attachedProjects || 'Attached projects', String(team._count?.projects || 0))}
+          {item(detail.createdAt || 'Created', new Date(team.created_at).toLocaleDateString())}
+        </div>
+        <div>
+          <Typography variant='subtitle2' className='mb-2'>{dictionary.fields.members}</Typography>
+          {team.members.length ? <div className='flex flex-col gap-2'>{team.members.map(member => <div key={member.id} className='flex items-center gap-2 rounded-xl border border-divider/70 px-3 py-2'><UserAvatar user={member.staff} size={30} /><Typography variant='body2'>{member.staff?.full_name || '—'}</Typography></div>)}</div> : <Typography color='text.secondary'>—</Typography>}
+        </div>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+const TeamActionsMenu = ({ team, canManage, dictionary, busy, onView, onEdit, onStatus, onDelete }) => {
+  const [anchorEl, setAnchorEl] = useState(null)
+  const close = () => setAnchorEl(null)
+  const actions = dictionary.actions || {}
+  const choose = callback => { close(); callback() }
+
+  return <>
+    <Tooltip title={actions.more || 'Actions'}><IconButton size='small' onClick={event => setAnchorEl(event.currentTarget)} aria-label={actions.more || 'Actions'}><i className='tabler-dots-vertical' /></IconButton></Tooltip>
+    <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={close} anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }} transformOrigin={{ vertical: 'top', horizontal: 'right' }}>
+      <MenuItem onClick={() => choose(onView)}><i className='tabler-eye mie-2 text-xl' />{actions.view || 'View details'}</MenuItem>
+      {canManage && <MenuItem onClick={() => choose(onEdit)}><i className='tabler-edit mie-2 text-xl' />{actions.edit}</MenuItem>}
+      {canManage && <MenuItem disabled={busy} onClick={() => choose(onStatus)}><i className={`${team.is_active ? 'tabler-archive' : 'tabler-refresh'} mie-2 text-xl`} />{team.is_active ? actions.archive : actions.restore}</MenuItem>}
+      {canManage && team._count?.projects === 0 && <MenuItem className='text-error' onClick={() => choose(onDelete)}><i className='tabler-trash mie-2 text-xl' />{actions.delete || 'Delete'}</MenuItem>}
+    </Menu>
+  </>
+}
 
 const TeamFormDrawer = ({ open, team, staff, dictionary, locale, onClose, onSaved }) => {
   const {
@@ -165,6 +225,8 @@ const TeamsView = ({ locale, dictionary, canManage }) => {
 
   const [editing, setEditing] = useState(null),
     [formOpen, setFormOpen] = useState(false),
+    [viewing, setViewing] = useState(null),
+    [deleting, setDeleting] = useState(null),
     [busyId, setBusyId] = useState(null)
 
   const openForm = team => {
@@ -200,6 +262,17 @@ const TeamsView = ({ locale, dictionary, canManage }) => {
       await load()
     } else toast.error(result.error)
     setBusyId(null)
+  }
+
+  const remove = async team => {
+    const result = await deleteTeam(team.id, { locale })
+
+    if (!result.success) return result
+    toast.success(result.message)
+    setDeleting(null)
+    await load()
+
+    return result
   }
 
   return (
@@ -251,24 +324,7 @@ const TeamsView = ({ locale, dictionary, canManage }) => {
               label={team.is_active ? dictionary.status.active : dictionary.status.archived}
             />
           )}
-          renderMobileActions={team =>
-            canManage && (
-              <div className='flex justify-end gap-1'>
-                <IconButton size='small' onClick={() => openForm(team)} aria-label={dictionary.actions.edit}>
-                  <i className='tabler-edit' />
-                </IconButton>
-                <Button
-                  size='small'
-                  color={team.is_active ? 'warning' : 'success'}
-                  variant='tonal'
-                  disabled={busyId === team.id}
-                  onClick={() => changeStatus(team)}
-                >
-                  {team.is_active ? dictionary.actions.archive : dictionary.actions.restore}
-                </Button>
-              </div>
-            )
-          }
+          renderMobileActions={team => <TeamActionsMenu team={team} canManage={canManage} dictionary={dictionary} busy={busyId === team.id} onView={() => setViewing(team)} onEdit={() => openForm(team)} onStatus={() => changeStatus(team)} onDelete={() => setDeleting(team)} />}
           mobileMetadata={[
             { id: 'lead', label: dictionary.table.lead, render: team => team.leader?.full_name || '—' },
             {
@@ -343,26 +399,7 @@ const TeamsView = ({ locale, dictionary, canManage }) => {
                         />
                       </td>
                       <td className='text-end'>
-                        {canManage && (
-                          <div className='flex justify-end gap-1'>
-                            <IconButton
-                              size='small'
-                              onClick={() => openForm(team)}
-                              aria-label={dictionary.actions.edit}
-                            >
-                              <i className='tabler-edit' />
-                            </IconButton>
-                            <Button
-                              size='small'
-                              color={team.is_active ? 'warning' : 'success'}
-                              variant='tonal'
-                              disabled={busyId === team.id}
-                              onClick={() => changeStatus(team)}
-                            >
-                              {team.is_active ? dictionary.actions.archive : dictionary.actions.restore}
-                            </Button>
-                          </div>
-                        )}
+                        <TeamActionsMenu team={team} canManage={canManage} dictionary={dictionary} busy={busyId === team.id} onView={() => setViewing(team)} onEdit={() => openForm(team)} onStatus={() => changeStatus(team)} onDelete={() => setDeleting(team)} />
                       </td>
                     </tr>
                   ))
@@ -380,6 +417,18 @@ const TeamsView = ({ locale, dictionary, canManage }) => {
         locale={locale}
         onClose={() => setFormOpen(false)}
         onSaved={load}
+      />
+      <TeamDetailDialog open={Boolean(viewing)} team={viewing} dictionary={dictionary} onClose={() => setViewing(null)} />
+      <ConfirmationDeleteModal
+        open={Boolean(deleting)}
+        title={dictionary.confirmation?.deleteTitle || 'Delete team?'}
+        description={dictionary.confirmation?.deleteDescription || 'This permanently deletes {name}. This cannot be undone.'}
+        itemName={deleting?.name}
+        confirmText={dictionary.confirmation?.deleteConfirm || 'Delete team'}
+        cancelText={dictionary.actions.close}
+        locale={locale}
+        onClose={() => setDeleting(null)}
+        onConfirm={() => remove(deleting)}
       />
     </div>
   )
