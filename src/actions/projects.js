@@ -116,11 +116,40 @@ const calculateProjectFinanceSummary = (incomes, expenses) => {
       .reduce((sum, expense) => sum + toFiniteNumber(expense.amount_base), 0)
   )
 
+  const cashReceivedUsd = roundMoney(
+    incomes.reduce(
+      (sum, income) => sum + convertToBaseCurrency(income.paid_amount, income.currency, income.exchange_rate, 'USD'),
+      0
+    )
+  )
+
+  const pendingCollectionUsd = roundMoney(
+    incomes.reduce(
+      (sum, income) =>
+        sum +
+        convertToBaseCurrency(
+          Math.max(0, toFiniteNumber(income.total_amount) - toFiniteNumber(income.paid_amount)),
+          income.currency,
+          income.exchange_rate,
+          'USD'
+        ),
+      0
+    )
+  )
+
+  const cashExpensesUsd = sumBaseAtLockedRatesToUsd(
+    expenses.filter(expense => !expense.is_inventory_allocation)
+  )
+
   return {
     cashReceived,
     pendingCollection,
     cashExpenses,
-    netCashProfit: roundMoney(cashReceived - cashExpenses)
+    netCashProfit: roundMoney(cashReceived - cashExpenses),
+    cashReceivedUsd,
+    pendingCollectionUsd,
+    cashExpensesUsd,
+    netCashProfitUsd: roundMoney(cashReceivedUsd - cashExpensesUsd)
   }
 }
 
@@ -810,6 +839,7 @@ export const getProjectDetail = async (id, payload = {}) => {
             details: true,
             sub_total: true,
             currency: true,
+            exchange_rate: true,
             amount_base: true,
             is_inventory_allocation: true,
             expense_type: { select: optionSelect },
@@ -865,9 +895,13 @@ export const getProjectDetail = async (id, payload = {}) => {
 
     const financeSummary = {
       cashReceived: canViewIncome ? completeFinanceSummary.cashReceived : null,
+      cashReceivedUsd: canViewIncome ? completeFinanceSummary.cashReceivedUsd : null,
       pendingCollection: canViewReceivables ? completeFinanceSummary.pendingCollection : null,
+      pendingCollectionUsd: canViewReceivables ? completeFinanceSummary.pendingCollectionUsd : null,
       cashExpenses: canViewExpenses ? completeFinanceSummary.cashExpenses : null,
-      netCashProfit: canViewProfitability ? completeFinanceSummary.netCashProfit : null
+      cashExpensesUsd: canViewExpenses ? completeFinanceSummary.cashExpensesUsd : null,
+      netCashProfit: canViewProfitability ? completeFinanceSummary.netCashProfit : null,
+      netCashProfitUsd: canViewProfitability ? completeFinanceSummary.netCashProfitUsd : null
     }
 
     return {
@@ -893,6 +927,7 @@ export const getProjectDetail = async (id, payload = {}) => {
               ...row,
               expense_date: iso(row.expense_date),
               sub_total: numberString(row.sub_total),
+              exchange_rate: numberString(row.exchange_rate, 4),
               amount_base: numberString(row.amount_base),
               spent_by: withFullName(row.spent_by)
             }))

@@ -180,7 +180,15 @@ const ProjectFinanceTable = ({ project, dictionary, locale }) => {
         {
           id: 'amount',
           label: dictionary.detail.amount,
-          render: row => formatCurrency(row.amount, locale, row.currency)
+          render: row => (
+            <DualCurrencyAmount
+              amount={row.amount}
+              amountBase={row.amount_base}
+              currency={row.currency}
+              exchangeRate={row.exchange_rate}
+              locale={locale}
+            />
+          )
         }
       ]}
     >
@@ -210,6 +218,7 @@ const ProjectFinanceTable = ({ project, dictionary, locale }) => {
                     amount={row.amount}
                     amountBase={row.amount_base}
                     currency={row.currency}
+                    exchangeRate={row.exchange_rate}
                     locale={locale}
                     className='items-end'
                   />
@@ -566,6 +575,7 @@ const ProjectDetailModal = ({
                               amount={project.budget}
                               amountBase={project.amount_base}
                               currency={project.currency}
+                              exchangeRate={project.exchange_rate}
                               locale={locale}
                             />
                           }
