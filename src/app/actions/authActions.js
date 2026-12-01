@@ -7,7 +7,7 @@ import { cookies, headers } from 'next/headers'
 import bcrypt from 'bcrypt'
 import { safeParse } from 'valibot'
 
-import { isAccessDeactivated } from '@/libs/authDeactivation'
+import { isAccessDeactivated, USER_DEACTIVATED_CODE, USER_DEACTIVATED_MESSAGE } from '@/libs/authDeactivation'
 import { prisma } from '@/libs/prisma'
 import {
   createMfaLoginChallenge,
@@ -34,7 +34,12 @@ import {
 
 const PASSWORD_RESET_EXPIRATION_MS = 60 * 60 * 1000
 
-const passwordPolicyMessage = (translations, code) => translations.validation[code === 'PASSWORD_BREACHED' ? 'passwordBreached' : code === 'PASSWORD_TOO_COMMON' ? 'passwordTooCommon' : 'passwordMinLength']
+const passwordPolicyMessage = (translations, code) => {
+  const validation = translations?.validation || translations || {}
+  const key = code === 'PASSWORD_BREACHED' ? 'passwordBreached' : code === 'PASSWORD_TOO_COMMON' ? 'passwordTooCommon' : 'passwordMinLength'
+
+  return validation[key] || validation.passwordMinLength || 'Choose a different password and try again.'
+}
 
 const getFormValues = (formData, fields) =>
   Object.fromEntries(fields.map(field => [field, formData?.get ? formData.get(field) : formData?.[field]]))
@@ -47,8 +52,19 @@ const getLocalizedAuth = async formData => {
   const submittedLocale = formData?.get ? formData.get('locale') : formData?.locale
   const locale = i18n.locales.includes(submittedLocale) ? submittedLocale : i18n.defaultLocale
   const dictionary = await getDictionary(locale)
+  const authTranslations = dictionary.auth
 
-  return { locale, translations: dictionary.auth }
+  return {
+    locale,
+    translations: {
+      ...authTranslations,
+      validation: {
+        ...authTranslations.validation,
+        passwordTooCommon: authTranslations.validation.passwordTooCommon || dictionary.profile?.validation?.passwordTooCommon,
+        passwordBreached: authTranslations.validation.passwordBreached || dictionary.profile?.validation?.passwordBreached
+      }
+    }
+  }
 }
 
 const getApplicationUrl = async () => {
@@ -256,8 +272,12 @@ export const loginAction = async formData => {
     await clearMfaLoginChallenge()
     const user = await getLoginUser(validation.output.email)
 
-    if (!user?.password_hash || isAccessDeactivated(user) || !(await bcrypt.compare(validation.output.password, user.password_hash))) {
+    if (!user?.password_hash || !(await bcrypt.compare(validation.output.password, user.password_hash))) {
       return { success: false, message: translations.messages.invalidCredentials }
+    }
+
+    if (isAccessDeactivated(user)) {
+      return { success: false, code: USER_DEACTIVATED_CODE, message: USER_DEACTIVATED_MESSAGE }
     }
 
     const requiresMfa = user.profile_security?.mfa_enabled === true
@@ -424,7 +444,7 @@ export const resetPasswordAction = async formData => {
   const passwordPolicyError = await getPasswordPolicyError(password)
 
   if (passwordPolicyError) {
-    return { success: false, message: passwordPolicyMessage(translations.validation, passwordPolicyError) }
+    return { success: false, message: passwordPolicyMessage(translations, passwordPolicyError) }
   }
 
   const now = new Date()

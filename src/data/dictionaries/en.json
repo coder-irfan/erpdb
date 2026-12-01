@@ -781,7 +781,7 @@
       "resetTokenRequired": "Reset token is required.",
       "passwordMinLength": "Password must contain at least 12 characters.",
       "passwordConfirmationRequired": "Password confirmation is required.",
-      "passwordConfirmationMinLength": "Password confirmation must contain at least 8 characters.",
+      "passwordConfirmationMinLength": "Password confirmation must contain at least 12 characters.",
       "passwordsDoNotMatch": "Passwords do not match.",
       "invalidSubmission": "The submitted information is invalid.",
       "mfaCodeRequired": "Enter your verification code.",
