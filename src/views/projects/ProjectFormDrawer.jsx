@@ -148,14 +148,18 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
   }, [open, options, project, reset])
 
   const submit = async values => {
-    const result = project
-      ? await updateProject(project.id, { ...values, locale })
-      : await createProject({ ...values, locale })
+    try {
+      const result = project
+        ? await updateProject(project.id, { ...values, locale })
+        : await createProject({ ...values, locale })
 
-    if (!result.success) return toast.error(result.error || dictionary.messages.operationFailed)
-    toast.success(result.message)
-    onClose()
-    await onSaved(result.data?.id)
+      if (!result.success) return toast.error(result.error || dictionary.messages.operationFailed)
+      toast.success(result.message)
+      onClose()
+      await onSaved(result.data?.id)
+    } catch {
+      toast.error(dictionary.messages.operationFailed)
+    }
   }
 
   const field = (name, label, props = {}) => {

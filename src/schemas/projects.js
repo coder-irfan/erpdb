@@ -27,7 +27,10 @@ export const createProjectSchema = customMessages => {
     project_sponsor: optional(pipe(string(), trim(), maxLength(191)), ''),
     estimated_hours: optional(pipe(string(messages.numberInvalid), trim(), regex(NUMBER_PATTERN, messages.numberInvalid)), '0'),
     actual_hours: optional(pipe(string(messages.numberInvalid), trim(), regex(NUMBER_PATTERN, messages.numberInvalid)), '0'),
-    budget: union([literal(''), pipe(string(messages.numberInvalid), trim(), regex(NUMBER_PATTERN, messages.numberInvalid))]),
+    budget: optional(
+      union([literal(''), pipe(string(messages.numberInvalid), trim(), regex(NUMBER_PATTERN, messages.numberInvalid))]),
+      ''
+    ),
     currency: optional(picklist(['AFN', 'USD'], messages.required), 'AFN'),
     exchange_rate: union([literal(''), pipe(string(messages.positiveInvalid), trim(), regex(NUMBER_PATTERN, messages.positiveInvalid))]),
     start_date: pipe(string(messages.dateInvalid), trim(), regex(DATE_PATTERN, messages.dateInvalid)),
