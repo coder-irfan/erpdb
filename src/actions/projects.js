@@ -519,7 +519,7 @@ const prepareProjectData = async (values, translations, current = null) => {
     data: {
       title: values.title,
       description: sanitizeRichText(values.description) || null,
-      client_id: values.client_id,
+      client_id: values.client_id || null,
       contract_id: values.contract_id || null,
       project_manager_id: values.project_manager_id || null,
       country_id: values.country_id || null,
