@@ -14,7 +14,7 @@ import {
 } from '@/libs/crmClients'
 import { prisma } from '@/libs/prisma'
 import { createClientSchema } from '@/schemas/crm/clients'
-import { toFiniteNumber } from '@/utils/formatCurrency'
+import { sumBaseAtLockedRatesToUsd, toFiniteNumber } from '@/utils/formatCurrency'
 import { getDictionary } from '@/utils/getDictionary'
 
 const MAX_PAGE_SIZE = 100
@@ -94,7 +94,7 @@ export async function GET(request) {
               orderBy: { created_at: 'asc' }
             }
           }),
-          invoices: { select: { amount_base: true, status: { select: { value: true } } } },
+          invoices: { select: { amount_base: true, exchange_rate: true, status: { select: { value: true } } } },
           _count: { select: { projects: true, contracts: true, invoices: true, incomes: true, activities: true } }
         },
         orderBy: { created_at: 'desc' },
@@ -107,7 +107,7 @@ export async function GET(request) {
             select: {
               status: true,
               projects: { select: { status: { select: { value: true } } } },
-              invoices: { select: { amount_base: true, status: { select: { value: true } } } }
+              invoices: { select: { amount_base: true, exchange_rate: true, status: { select: { value: true } } } }
             }
           })
         : Promise.resolve(null),
@@ -150,13 +150,15 @@ export async function GET(request) {
             lifetimeRevenue: paidInvoices
               .reduce((total, invoice) => total + toFiniteNumber(invoice.amount_base), 0)
               .toFixed(2),
+            lifetimeRevenueUsd: sumBaseAtLockedRatesToUsd(paidInvoices),
             activeProjects: summaryClients.reduce(
               (total, client) => total + client.projects.filter(project => project.status.value === 'ACTIVE').length,
               0
             ),
             pendingBalance: pendingInvoices
               .reduce((total, invoice) => total + toFiniteNumber(invoice.amount_base), 0)
-              .toFixed(2)
+              .toFixed(2),
+            pendingBalanceUsd: sumBaseAtLockedRatesToUsd(pendingInvoices)
           }
         }),
         options: {

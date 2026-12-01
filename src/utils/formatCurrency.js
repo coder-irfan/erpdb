@@ -175,3 +175,20 @@ export const convertAfnToUsdDecimal = (amountInAfn, exchangeRate) => {
 
   return rate.greaterThan(0) ? roundMoneyDecimal(amount.div(rate)) : new Prisma.Decimal(0)
 }
+
+/**
+ * Builds a USD total from immutable AFN ledger values.  Each entry is divided
+ * by the exchange-rate snapshot saved on that entry before the values are
+ * added together.  Converting one already-summed AFN total with today's rate
+ * would silently revalue historical transactions.
+ */
+export const sumBaseAtLockedRatesToUsd = (entries, getEntry = entry => entry) =>
+  roundMoneyDecimal(
+    (entries || []).reduce((total, entry) => {
+      const value = getEntry(entry) || {}
+      const amountBase = toMoneyDecimal(value.amountBase ?? value.amount_base)
+      const rate = toMoneyDecimal(value.exchangeRate ?? value.exchange_rate)
+
+      return rate.greaterThan(0) ? total.plus(amountBase.div(rate)) : total
+    }, new Prisma.Decimal(0))
+  ).toNumber()

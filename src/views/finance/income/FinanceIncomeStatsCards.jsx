@@ -7,18 +7,20 @@ import Typography from '@mui/material/Typography'
 import { useCurrency } from '@/contexts/CurrencyContext'
 
 const FinanceIncomeStatsCards = ({ summary, locale, currency, dictionary, mode = 'INCOMES' }) => {
-  const { formatCurrency } = useCurrency()
+  const { currentCurrency, formatCurrency, getHistoricalAggregate } = useCurrency()
 
   const cards =
     mode === 'REFUNDS'
       ? [
           {
+            key: 'refundTotal',
             label: dictionary.metrics.refundTotal,
             value: summary.refundTotal,
             icon: 'tabler-receipt-refund',
             tone: 'bg-errorLighter text-error'
           },
           {
+            key: 'refundCount',
             label: dictionary.metrics.refundCount,
             value: summary.refundCount,
             isCount: true,
@@ -26,12 +28,14 @@ const FinanceIncomeStatsCards = ({ summary, locale, currency, dictionary, mode =
             tone: 'bg-secondaryLighter text-secondary'
           },
           {
+            key: 'refundMonth',
             label: dictionary.metrics.refundMonth,
             value: summary.refundMonth,
             icon: 'tabler-calendar-dollar',
             tone: 'bg-secondaryLighter text-warning'
           },
           {
+            key: 'refundAverage',
             label: dictionary.metrics.refundAverage,
             value: summary.refundAverage,
             icon: 'tabler-calculator',
@@ -40,24 +44,28 @@ const FinanceIncomeStatsCards = ({ summary, locale, currency, dictionary, mode =
         ]
       : [
           {
+            key: 'totalIncome',
             label: dictionary.metrics.totalIncome,
             value: summary.totalIncome,
             icon: 'tabler-cash-banknote',
             tone: 'bg-primaryLighter text-primary'
           },
           {
+            key: 'totalCollected',
             label: dictionary.metrics.totalCollected,
             value: summary.totalCollected,
             icon: 'tabler-wallet',
             tone: 'bg-successLighter text-success'
           },
           {
+            key: 'pendingReceivables',
             label: dictionary.metrics.pendingReceivables,
             value: summary.pendingReceivables,
             icon: 'tabler-clock-dollar',
             tone: 'bg-secondaryLighter text-warning'
           },
           {
+            key: 'overdueReceivables',
             label: dictionary.metrics.overdueReceivables,
             value: summary.overdueReceivables,
             icon: 'tabler-alert-triangle',
@@ -83,7 +91,7 @@ const FinanceIncomeStatsCards = ({ summary, locale, currency, dictionary, mode =
               <Typography className='kpi-value mt-1 truncate font-bold leading-tight'>
                 {card.isCount
                   ? Number(card.value || 0).toLocaleString(locale)
-                  : formatCurrency(card.value, locale, currency)}
+                  : formatCurrency(getHistoricalAggregate(summary, card.key), locale, currentCurrency)}
               </Typography>
             </div>
             <span className={`flex size-12 shrink-0 items-center justify-center rounded-xl ${card.tone}`}>

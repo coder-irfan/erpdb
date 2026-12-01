@@ -32,6 +32,7 @@ import {
   normalizeToAfn,
   roundMoney,
   subtractMoney,
+  sumBaseAtLockedRatesToUsd,
   toFiniteNumber
 } from '@/utils/formatCurrency'
 import { hasPermission } from '@/utils/rbac'
@@ -753,6 +754,42 @@ export const getFinanceIncomes = async (payload = {}) => {
       summary[key] = roundMoney(summary[key])
     })
 
+    if (recordKind === 'REFUNDS') {
+      const monthStart = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1))
+      const monthEnd = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + 1, 1))
+
+      const currentMonthRows = summaryRows.filter(
+        row => row.payment_date && row.payment_date >= monthStart && row.payment_date < monthEnd
+      )
+
+      summary.refundTotalUsd = Math.abs(sumBaseAtLockedRatesToUsd(summaryRows))
+      summary.refundMonthUsd = Math.abs(sumBaseAtLockedRatesToUsd(currentMonthRows))
+    } else {
+      const activeRows = summaryRows.filter(row => row.status !== 'REVERSED' && !row.reversal)
+
+      const sumFieldUsd = field =>
+        roundMoney(
+          activeRows.reduce(
+            (total, row) => total + convertToBaseCurrency(row[field], row.currency, row.exchange_rate, 'USD'),
+            0
+          )
+        )
+
+      const overdueRows = activeRows.filter(row =>
+        isOverdue({ dueDate: row.remind_date, completed: row.status === 'PAID', today })
+      )
+
+      summary.totalIncomeUsd = sumBaseAtLockedRatesToUsd(activeRows)
+      summary.totalCollectedUsd = sumFieldUsd('paid_amount')
+      summary.pendingReceivablesUsd = sumFieldUsd('remind_amount')
+      summary.overdueReceivablesUsd = roundMoney(
+        overdueRows.reduce(
+          (total, row) => total + convertToBaseCurrency(row.remind_amount, row.currency, row.exchange_rate, 'USD'),
+          0
+        )
+      )
+    }
+
     const canViewAmounts =
       hasPermission(context.session, 'finance:read') || hasPermission(context.session, 'finance_income_amounts:read')
 
@@ -772,7 +809,8 @@ export const getFinanceIncomes = async (payload = {}) => {
             ? {
                 ...visibleSummary,
                 refundCount: totalCount,
-                refundAverage: canViewAmounts && totalCount ? roundMoney(summary.refundTotal / totalCount) : null
+                refundAverage: canViewAmounts && totalCount ? roundMoney(summary.refundTotal / totalCount) : null,
+                refundAverageUsd: canViewAmounts && totalCount ? roundMoney(summary.refundTotalUsd / totalCount) : null
               }
             : visibleSummary
       }

@@ -28,6 +28,7 @@ import {
   subtractMoney,
   effectiveAfnExchangeRate,
   normalizeToAfn,
+  sumBaseAtLockedRatesToUsd,
   toFiniteNumber
 } from '@/utils/formatCurrency'
 import {
@@ -1050,6 +1051,20 @@ export const getFinanceSalaries = async (payload = {}) => {
         return totals
       },
       { total: 0, paid: 0, pending: 0, loanDeductions: 0 }
+    )
+
+    const activeSummaryRows = summaryRows.filter(row => row.status !== 'REVERSED')
+    const paidSummaryRows = activeSummaryRows.filter(row => row.status === 'PAID')
+    const pendingSummaryRows = activeSummaryRows.filter(row => ['DRAFT', 'FINALIZED'].includes(row.status))
+
+    summary.totalUsd = sumBaseAtLockedRatesToUsd(activeSummaryRows)
+    summary.paidUsd = sumBaseAtLockedRatesToUsd(paidSummaryRows)
+    summary.pendingUsd = sumBaseAtLockedRatesToUsd(pendingSummaryRows)
+    summary.loanDeductionsUsd = roundMoney(
+      activeSummaryRows.reduce(
+        (total, row) => total + convertToBaseCurrency(row.loan_deduction, row.currency, row.exchange_rate, 'USD'),
+        0
+      )
     )
 
     Object.keys(summary).forEach(key => {

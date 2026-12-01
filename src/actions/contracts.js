@@ -27,7 +27,12 @@ import {
   getRemainingDays,
   toUtcDateOnly
 } from '@/utils/contractDuration'
-import { SYSTEM_BASE_CURRENCY, convertToBaseCurrency, toFiniteNumber } from '@/utils/formatCurrency'
+import {
+  SYSTEM_BASE_CURRENCY,
+  convertToBaseCurrency,
+  sumBaseAtLockedRatesToUsd,
+  toFiniteNumber
+} from '@/utils/formatCurrency'
 import { getDictionary } from '@/utils/getDictionary'
 import { serializeDatabaseContractMetadata } from '@/utils/databaseContractMetadata'
 import { serializeGraphicDesignContractMetadata } from '@/utils/graphicDesignContractMetadata'
@@ -908,7 +913,7 @@ export const getContracts = async (payload = {}) => {
     let summary
 
     if (includeSummary) {
-      const [active, expiring, monthly, drafts, scopeTotalCount, totalValue, customerCount, vendorCount] =
+      const [active, expiring, monthly, drafts, scopeTotalCount, totalValue, customerCount, vendorCount, summaryRows] =
         await prisma.$transaction([
           prisma.contract.aggregate({ where: activeWhere, _count: { _all: true }, _sum: { amount_base: true } }),
           prisma.contract.aggregate({ where: expiringWhere, _count: { _all: true }, _sum: { amount_base: true } }),
@@ -917,18 +922,32 @@ export const getContracts = async (payload = {}) => {
           prisma.contract.count({ where: summaryScopeWhere }),
           prisma.contract.aggregate({ where: summaryScopeWhere, _sum: { amount_base: true } }),
           prisma.contract.count({ where: { AND: [summaryScopeWhere, { client_id: { not: null } }] } }),
-          prisma.contract.count({ where: { AND: [summaryScopeWhere, { vendor_id: { not: null } }] } })
+          prisma.contract.count({ where: { AND: [summaryScopeWhere, { vendor_id: { not: null } }] } }),
+          prisma.contract.findMany({
+            where: summaryScopeWhere,
+            select: { amount_base: true, exchange_rate: true, end_date: true, status: { select: { value: true } } }
+          })
         ])
+
+      const activeSummaryRows = summaryRows.filter(
+        row => row.status?.value === 'ACTIVE' && row.end_date >= today
+      )
+
+      const expiringSummaryRows = activeSummaryRows.filter(row => row.end_date <= inThirtyDays)
 
       summary = {
         activeCount: active._count._all,
         activeValue: toFiniteNumber(active._sum.amount_base),
+        activeValueUsd: sumBaseAtLockedRatesToUsd(activeSummaryRows),
         expiringCount: expiring._count._all,
         expiringValue: toFiniteNumber(expiring._sum.amount_base),
+        expiringValueUsd: sumBaseAtLockedRatesToUsd(expiringSummaryRows),
         monthlyActiveRevenue: toFiniteNumber(monthly._sum.amount_base),
+        monthlyActiveRevenueUsd: sumBaseAtLockedRatesToUsd(activeSummaryRows),
         draftCount: drafts,
         totalCount: scopeTotalCount,
         totalValue: toFiniteNumber(totalValue._sum.amount_base),
+        totalValueUsd: sumBaseAtLockedRatesToUsd(summaryRows),
         customerCount,
         vendorCount
       }
@@ -1052,18 +1071,20 @@ export const getExpiringContracts = async (payload = {}) => {
     let summary
 
     if (includeSummary) {
-      const [allCount, expiringCount, overdueCount, risk] = await prisma.$transaction([
+      const [allCount, expiringCount, overdueCount, risk, riskRows] = await prisma.$transaction([
         prisma.contract.count({ where }),
         prisma.contract.count({ where: expiringWhere }),
         prisma.contract.count({ where: overdueWhere }),
-        prisma.contract.aggregate({ where, _sum: { amount_base: true } })
+        prisma.contract.aggregate({ where, _sum: { amount_base: true } }),
+        prisma.contract.findMany({ where, select: { amount_base: true, exchange_rate: true } })
       ])
 
       summary = {
         totalExpiring: allCount,
         expiringCount,
         overdueCount,
-        expiringValue: toFiniteNumber(risk._sum.amount_base)
+        expiringValue: toFiniteNumber(risk._sum.amount_base),
+        expiringValueUsd: sumBaseAtLockedRatesToUsd(riskRows)
       }
     }
 

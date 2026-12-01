@@ -4,7 +4,6 @@ import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Typography from '@mui/material/Typography'
 
-import { toFiniteNumber } from '@/utils/formatCurrency'
 import { useCurrency } from '@/contexts/CurrencyContext'
 
 const STYLES = {
@@ -15,28 +14,32 @@ const STYLES = {
 }
 
 const InvoiceStatsCards = ({ summary, locale, currency, dictionary }) => {
-  const { formatCurrency } = useCurrency()
+  const { currentCurrency, formatCurrency, getHistoricalAggregate } = useCurrency()
 
   const cards = [
     {
+      key: 'totalInvoiced',
       label: dictionary.kpis.totalInvoiced,
       value: summary.totalInvoiced,
       icon: 'tabler-receipt-2',
       tone: 'primary'
     },
     {
+      key: 'paidRevenue',
       label: dictionary.kpis.paidRevenue,
       value: summary.paidRevenue,
       icon: 'tabler-cash-banknote',
       tone: 'success'
     },
     {
+      key: 'overdueAmount',
       label: dictionary.kpis.overdueInvoices,
       value: summary.overdueAmount,
       icon: 'tabler-alert-circle',
       tone: 'error'
     },
     {
+      key: 'outstandingBalance',
       label: dictionary.kpis.outstanding,
       value: summary.outstandingBalance,
       icon: 'tabler-hourglass',
@@ -60,7 +63,7 @@ const InvoiceStatsCards = ({ summary, locale, currency, dictionary }) => {
                 {card.label}
               </Typography>
               <Typography className='kpi-value mt-1 truncate font-bold leading-tight'>
-                {formatCurrency(toFiniteNumber(card.value), locale, currency)}
+                {formatCurrency(getHistoricalAggregate(summary, card.key), locale, currentCurrency)}
               </Typography>
             </div>
             <div className={`flex size-12 shrink-0 items-center justify-center rounded-xl ${STYLES[card.tone]}`}>

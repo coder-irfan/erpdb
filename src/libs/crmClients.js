@@ -1,6 +1,6 @@
 import 'server-only'
 
-import { toFiniteNumber } from '@/utils/formatCurrency'
+import { sumBaseAtLockedRatesToUsd, toFiniteNumber } from '@/utils/formatCurrency'
 import { serializeData } from '@/libs/serialize'
 
 export const CRM_CLIENT_READ_PERMISSIONS = ['crm_client:read']
@@ -41,6 +41,7 @@ export const normalizeClientListItem = client => serializeData({
     .filter(invoice => invoice.status.value === 'PAID')
     .reduce((total, invoice) => total + toFiniteNumber(invoice.amount_base), 0)
     .toFixed(2),
+  total_revenue_usd: sumBaseAtLockedRatesToUsd(client.invoices.filter(invoice => invoice.status.value === 'PAID')),
   invoices: undefined
 })
 

@@ -43,8 +43,13 @@ const typeChipProps = option => {
 
 const expenseTitle = expense => (expense.is_reversal ? expense.reversal_of?.details || '—' : expense.details || '—')
 
-const quantityAndUnitPrice = (expense, formatCurrency, locale) =>
-  `${expense.quantity} × ${formatCurrency(Math.abs(Number(expense.unit_price || 0)), locale, expense.currency)}`
+const quantityAndUnitPrice = (expense, formatHistoricalCurrency, locale) =>
+  `${expense.quantity} × ${formatHistoricalCurrency(
+    Math.abs(Number(expense.unit_price || 0)),
+    locale,
+    expense.currency,
+    expense.exchange_rate
+  )}`
 
 const FinanceExpenseTable = ({
   data,
@@ -77,7 +82,7 @@ const FinanceExpenseTable = ({
   selectedIds,
   onSelectionChange
 }) => {
-  const { formatCurrency } = useCurrency()
+  const { formatHistoricalCurrency } = useCurrency()
 
   const displayExpenses = data.expenses.map(expense => ({
     ...expense,
@@ -183,7 +188,7 @@ const FinanceExpenseTable = ({
           canViewAmounts && {
             id: 'quantity',
             label: dictionary.table.quantity,
-            render: expense => quantityAndUnitPrice(expense, formatCurrency, locale)
+            render: expense => quantityAndUnitPrice(expense, formatHistoricalCurrency, locale)
           },
           canViewAmounts && {
             id: 'subtotal',
@@ -305,7 +310,7 @@ const FinanceExpenseTable = ({
                     {canViewAmounts && (
                       <td>
                         <Typography variant='body2' className='min-is-[170px] whitespace-nowrap'>
-                          {quantityAndUnitPrice(expense, formatCurrency, locale)}
+                          {quantityAndUnitPrice(expense, formatHistoricalCurrency, locale)}
                         </Typography>
                       </td>
                     )}

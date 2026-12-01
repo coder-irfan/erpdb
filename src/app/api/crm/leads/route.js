@@ -15,7 +15,12 @@ import {
 } from '@/libs/crmLeads'
 import { prisma } from '@/libs/prisma'
 import { createLeadSchema } from '@/schemas/crm/leads'
-import { SYSTEM_BASE_CURRENCY, convertToBaseCurrency, toFiniteNumber } from '@/utils/formatCurrency'
+import {
+  SYSTEM_BASE_CURRENCY,
+  convertToBaseCurrency,
+  sumBaseAtLockedRatesToUsd,
+  toFiniteNumber
+} from '@/utils/formatCurrency'
 import { getDictionary } from '@/utils/getDictionary'
 import { hasPermission } from '@/utils/rbac'
 
@@ -95,6 +100,7 @@ export async function GET(request) {
             where,
             select: {
               amount_base: true,
+              exchange_rate: true,
               next_follow_up_date: true,
               client_id: true,
               converted_client: { select: { id: true } },
@@ -155,6 +161,7 @@ export async function GET(request) {
           summary: {
             totalActive: activeLeads.length,
             pipelineValue: activeLeads.reduce((total, lead) => total + toFiniteNumber(lead.amount_base), 0).toFixed(2),
+            pipelineValueUsd: sumBaseAtLockedRatesToUsd(activeLeads),
             followUpsToday: activeLeads.filter(
               lead =>
                 lead.next_follow_up_date &&

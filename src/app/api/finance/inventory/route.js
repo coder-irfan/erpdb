@@ -19,7 +19,7 @@ import {
 import { prisma } from '@/libs/prisma'
 import { withSequentialNumberRetry } from '@/libs/sequentialNumbers'
 import { inventoryItemSchema } from '@/schemas/inventory'
-import { SYSTEM_BASE_CURRENCY, roundMoney, toFiniteNumber } from '@/utils/formatCurrency'
+import { SYSTEM_BASE_CURRENCY, roundMoney, sumBaseAtLockedRatesToUsd, toFiniteNumber } from '@/utils/formatCurrency'
 
 const localeFrom = value => (['en', 'fa', 'ps'].includes(value) ? value : 'en')
 const errorResponse = (error, status, code) => Response.json({ success: false, error, code }, { status })
@@ -87,6 +87,10 @@ export async function GET(request) {
     )
 
     summary.totalValue = roundMoney(summary.totalValue)
+    summary.totalValueUsd = sumBaseAtLockedRatesToUsd(
+      matchingRows,
+      item => ({ amountBase: toFiniteNumber(item.amount_base) * item.quantity_in_stock, exchangeRate: item.exchange_rate })
+    )
 
     return Response.json({
       success: true,

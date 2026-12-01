@@ -12,12 +12,14 @@ import Typography from '@mui/material/Typography'
 import { toast } from 'sonner'
 
 import UserAvatar from '@/components/common/UserAvatar'
+import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import DetailSkeleton from '@/components/dialogs/DetailSkeleton'
 import ResponsiveDetailTabs from '@/components/tabs/ResponsiveDetailTabs'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
 import PhoneNumber from '@/components/common/PhoneNumber'
 import QuickContact from '@/components/common/QuickContact'
-import { formatCurrency, toFiniteNumber } from '@/utils/formatCurrency'
+import { useCurrency } from '@/contexts/CurrencyContext'
+import { sumBaseAtLockedRatesToUsd, toFiniteNumber } from '@/utils/formatCurrency'
 import { formatStatusLabel } from '@/utils/formatStatusLabel'
 
 const localeMap = { en: 'en-US', fa: 'fa-AF', ps: 'ps-AF' }
@@ -75,6 +77,7 @@ const ClientProfileModal = ({
   onEdit,
   onActivity
 }) => {
+  const { currentCurrency, formatCurrency } = useCurrency()
   const [tab, setTab] = useState('overview')
   const [client, setClient] = useState(null)
   const [loading, setLoading] = useState(false)
@@ -129,6 +132,16 @@ const ClientProfileModal = ({
     client?.invoices
       .filter(invoice => invoice.status.value !== 'PAID')
       .reduce((sum, invoice) => sum + toFiniteNumber(invoice.amount_base), 0) || 0
+
+  const invoicePaidUsd = sumBaseAtLockedRatesToUsd(
+    client?.invoices?.filter(invoice => invoice.status.value === 'PAID') || []
+  )
+
+  const invoicePendingUsd = sumBaseAtLockedRatesToUsd(
+    client?.invoices?.filter(invoice => invoice.status.value !== 'PAID') || []
+  )
+
+  const displayAggregate = (afn, usd) => formatCurrency(currentCurrency === 'USD' ? usd : afn, locale, currentCurrency)
 
   return (
     <Dialog
@@ -282,7 +295,14 @@ const ClientProfileModal = ({
                             <div className='text-end'>
                               <Chip size='small' variant='tonal' color='primary' label={project.status.label} />
                               <Typography className='mt-1 font-medium text-success'>
-                                {formatCurrency(project.budget, locale, project.currency || currencyCode)}
+                                <DualCurrencyAmount
+                                  amount={project.budget}
+                                  amountBase={project.amount_base}
+                                  currency={project.currency || currencyCode}
+                                  exchangeRate={project.exchange_rate}
+                                  locale={locale}
+                                  className='items-end'
+                                />
                               </Typography>
                             </div>
                           </div>
@@ -313,7 +333,14 @@ const ClientProfileModal = ({
                             <div className='text-end'>
                               <Chip size='small' variant='tonal' color='info' label={contract.status.label} />
                               <Typography className='mt-1 font-medium'>
-                                {formatCurrency(contract.total_amount, locale, contract.currency || currencyCode)}
+                                <DualCurrencyAmount
+                                  amount={contract.total_amount}
+                                  amountBase={contract.amount_base}
+                                  currency={contract.currency || currencyCode}
+                                  exchangeRate={contract.exchange_rate}
+                                  locale={locale}
+                                  className='items-end'
+                                />
                               </Typography>
                             </div>
                           </div>
@@ -331,13 +358,13 @@ const ClientProfileModal = ({
                     <div className='rounded bg-successLighter p-4'>
                       <Typography color='success.main'>{dictionary.detail.paidRevenue}</Typography>
                       <Typography variant='h5' className='mt-1 text-success'>
-                        {formatCurrency(invoicePaid, locale, currencyCode)}
+                        {displayAggregate(invoicePaid, invoicePaidUsd)}
                       </Typography>
                     </div>
                     <div className='rounded bg-errorLighter p-4'>
                       <Typography color='warning.main'>{dictionary.detail.pendingInvoices}</Typography>
                       <Typography variant='h5' className='mt-1 text-warning'>
-                        {formatCurrency(invoicePending, locale, currencyCode)}
+                        {displayAggregate(invoicePending, invoicePendingUsd)}
                       </Typography>
                     </div>
                   </div>
@@ -365,7 +392,15 @@ const ClientProfileModal = ({
                         {
                           id: 'amount',
                           label: dictionary.detail.amount,
-                          render: invoice => formatCurrency(invoice.amount, locale, invoice.currency || currencyCode)
+                          render: invoice => (
+                            <DualCurrencyAmount
+                              amount={invoice.amount}
+                              amountBase={invoice.amount_base}
+                              currency={invoice.currency || currencyCode}
+                              exchangeRate={invoice.exchange_rate}
+                              locale={locale}
+                            />
+                          )
                         }
                       ]}
                     >
@@ -393,7 +428,14 @@ const ClientProfileModal = ({
                                 </td>
                                 <td className='p-3'>{formatDate(invoice.due_date, locale)}</td>
                                 <td className='p-3 text-end font-semibold'>
-                                  {formatCurrency(invoice.amount, locale, invoice.currency || currencyCode)}
+                                  <DualCurrencyAmount
+                                    amount={invoice.amount}
+                                    amountBase={invoice.amount_base}
+                                    currency={invoice.currency || currencyCode}
+                                    exchangeRate={invoice.exchange_rate}
+                                    locale={locale}
+                                    className='items-end'
+                                  />
                                 </td>
                               </tr>
                             ))}

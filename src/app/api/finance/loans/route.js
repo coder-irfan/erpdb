@@ -22,7 +22,13 @@ import {
 import { prisma } from '@/libs/prisma'
 import { withSequentialNumberRetry } from '@/libs/sequentialNumbers'
 import { createFinanceLoanSchema } from '@/schemas/financeLoan'
-import { SYSTEM_BASE_CURRENCY, convertToBaseCurrency, roundMoney, toFiniteNumber } from '@/utils/formatCurrency'
+import {
+  SYSTEM_BASE_CURRENCY,
+  convertToBaseCurrency,
+  roundMoney,
+  sumBaseAtLockedRatesToUsd,
+  toFiniteNumber
+} from '@/utils/formatCurrency'
 import { hasPermission } from '@/utils/rbac'
 
 const MAX_PAGE_SIZE = 100
@@ -122,7 +128,7 @@ export async function GET(request) {
         }),
         prisma.loanrepayment.findMany({
           where: { repayment_date: { gte: monthStart, lt: monthEnd }, loan: { is: where } },
-          select: { amount_base: true, loan: { select: { loan_type: true } } }
+          select: { amount_base: true, exchange_rate: true, loan: { select: { loan_type: true } } }
         }),
         prisma.option.findMany({
           where: { category: 'LOAN_STATUS', is_active: true },
@@ -148,27 +154,35 @@ export async function GET(request) {
     const summary = summaryRows.reduce(
       (totals, loan) => {
         const toBase = amount => convertToBaseCurrency(amount, loan.currency, loan.exchange_rate, SYSTEM_BASE_CURRENCY)
+        const toUsd = amount => convertToBaseCurrency(amount, loan.currency, loan.exchange_rate, 'USD')
 
         if (ACTIVE_LOAN_VALUES.includes(loan.status.value)) {
           if (loan.loan_type === 'STAFF') {
             totals.staffReceivables += toBase(loan.remaining_balance)
+            totals.staffReceivablesUsd += toUsd(loan.remaining_balance)
             if (loan.staff_id) activeStaffIds.add(loan.staff_id)
 
             if (loan.auto_deduct && (!loan.repayment_start_date || loan.repayment_start_date < monthEnd)) {
               if (loan.staff?.status === 'ACTIVE') {
-                totals.payrollRecovery += toBase(
-                  Math.min(toFiniteNumber(loan.monthly_deduction), toFiniteNumber(loan.remaining_balance))
-                )
+                const recovery = Math.min(toFiniteNumber(loan.monthly_deduction), toFiniteNumber(loan.remaining_balance))
+
+                totals.payrollRecovery += toBase(recovery)
+                totals.payrollRecoveryUsd += toUsd(recovery)
               }
             }
           } else {
             const balances = getLoanBalanceBreakdown(loan)
 
             totals.corporatePrincipalOutstanding += toBase(balances.principalOutstanding)
+            totals.corporatePrincipalOutstandingUsd += toUsd(balances.principalOutstanding)
             totals.corporateFutureInterest += toBase(balances.futureInterest)
+            totals.corporateFutureInterestUsd += toUsd(balances.futureInterest)
             totals.monthlyDebtObligation += balances.installments
               .filter(item => item.due_date >= monthStart && item.due_date < monthEnd)
               .reduce((total, item) => total + toBase(item.outstandingPayment), 0)
+            totals.monthlyDebtObligationUsd += balances.installments
+              .filter(item => item.due_date >= monthStart && item.due_date < monthEnd)
+              .reduce((total, item) => total + toUsd(item.outstandingPayment), 0)
           }
         }
 
@@ -176,16 +190,27 @@ export async function GET(request) {
       },
       {
         staffReceivables: 0,
+        staffReceivablesUsd: 0,
         corporatePrincipalOutstanding: 0,
+        corporatePrincipalOutstandingUsd: 0,
         corporateFutureInterest: 0,
+        corporateFutureInterestUsd: 0,
         payrollRecovery: 0,
+        payrollRecoveryUsd: 0,
         activeStaffBorrowers: 0,
         staffRecoveredThisMonth: monthlyRepayments
           .filter(item => item.loan.loan_type === 'STAFF')
           .reduce((total, item) => total + toFiniteNumber(item.amount_base), 0),
+        staffRecoveredThisMonthUsd: sumBaseAtLockedRatesToUsd(
+          monthlyRepayments.filter(item => item.loan.loan_type === 'STAFF')
+        ),
         corporatePaidThisMonth: monthlyRepayments
           .filter(item => item.loan.loan_type === 'CORPORATE')
           .reduce((total, item) => total + toFiniteNumber(item.amount_base), 0),
+        corporatePaidThisMonthUsd: sumBaseAtLockedRatesToUsd(
+          monthlyRepayments.filter(item => item.loan.loan_type === 'CORPORATE')
+        ),
+        monthlyDebtObligationUsd: 0,
         monthlyDebtObligation: 0
       }
     )

@@ -29,6 +29,7 @@ import {
   convertToBaseCurrency,
   normalizeToAfn,
   roundMoney,
+  sumBaseAtLockedRatesToUsd,
   toFiniteNumber
 } from '@/utils/formatCurrency'
 import { sanitizeRichText } from '@/utils/richText'
@@ -54,6 +55,7 @@ const normalizeId = value => (typeof value === 'string' ? value.trim() : '')
 const uniqueIds = values => [...new Set((Array.isArray(values) ? values : []).map(normalizeId).filter(Boolean))]
 const iso = value => value?.toISOString() ?? null
 const numberString = (value, precision = 2) => (value == null ? null : value.toFixed(precision))
+const equalDecimals = (left, right) => (left == null || right == null ? left === right : left.equals(right))
 
 const getProjectReadScope = session => {
   if (hasPermission(session, 'projects:read')) return null
@@ -355,7 +357,7 @@ const revalidateProjects = () => {
 const validationPayload = payload => ({
   title: payload?.title,
   description: payload?.description || '',
-  client_id: payload?.client_id,
+  client_id: payload?.client_id || undefined,
   contract_id: payload?.contract_id || '',
   project_manager_id: payload?.project_manager_id || '',
   team_ids: uniqueIds(payload?.team_ids),
@@ -366,8 +368,8 @@ const validationPayload = payload => ({
   project_sponsor: payload?.project_sponsor || '',
   estimated_hours: String(payload?.estimated_hours ?? '0'),
   actual_hours: String(payload?.actual_hours ?? '0'),
-  budget: String(payload?.budget ?? ''),
-  currency: payload?.currency || 'AFN',
+  budget: payload?.budget === '' || payload?.budget == null ? undefined : String(payload.budget),
+  currency: payload?.currency || undefined,
   exchange_rate: String(payload?.exchange_rate ?? '65'),
   start_date: payload?.start_date,
   end_date: payload?.end_date,
@@ -379,7 +381,9 @@ const prepareProjectData = async (values, translations, current = null) => {
   const currentTeamIds = current?.teams?.map(team => team.team_id) || []
 
   const [client, contract, manager, country, status, priority, setup, teams] = await Promise.all([
-    prisma.crmclient.findUnique({ where: { id: values.client_id }, select: { id: true, status: true } }),
+    values.client_id
+      ? prisma.crmclient.findUnique({ where: { id: values.client_id }, select: { id: true, status: true } })
+      : Promise.resolve(null),
     values.contract_id
       ? prisma.contract.findUnique({
           where: { id: values.contract_id },
@@ -439,7 +443,7 @@ const prepareProjectData = async (values, translations, current = null) => {
   ])
 
   if (
-    !client ||
+    (values.client_id && !client) ||
     !status ||
     !priority ||
     teams.length !== teamIds.length ||
@@ -449,13 +453,13 @@ const prepareProjectData = async (values, translations, current = null) => {
     return { success: false, error: translations.validation.invalidRelation }
   }
 
-  if (client.status !== 'ACTIVE' && (!current || current.client_id !== values.client_id)) {
+  if (client && client.status !== 'ACTIVE' && (!current || current.client_id !== values.client_id)) {
     return { success: false, error: translations.validation.activeClientRequired }
   }
 
   const startDate = toUtcDateOnly(values.start_date)
   const endDate = toUtcDateOnly(values.end_date)
-  const budget = toFiniteNumber(values.budget)
+  const budget = values.budget === '' ? null : toFiniteNumber(values.budget)
   const rate = toFiniteNumber(values.exchange_rate)
 
   if (!startDate || !endDate || endDate < startDate)
@@ -496,10 +500,10 @@ const prepareProjectData = async (values, translations, current = null) => {
       project_sponsor: values.project_sponsor || null,
       estimated_hours: new Prisma.Decimal(toFiniteNumber(values.estimated_hours)),
       actual_hours: new Prisma.Decimal(current ? toFiniteNumber(values.actual_hours ?? current.actual_hours) : 0),
-      budget: new Prisma.Decimal(budget),
+      budget: budget == null ? null : new Prisma.Decimal(budget),
       currency: values.currency,
       exchange_rate: new Prisma.Decimal(rate),
-      amount_base: new Prisma.Decimal(convertToBaseCurrency(budget, values.currency, rate, SYSTEM_BASE_CURRENCY)),
+      amount_base: new Prisma.Decimal(convertToBaseCurrency(budget ?? 0, values.currency, rate, SYSTEM_BASE_CURRENCY)),
       start_date: startDate,
       end_date: endDate,
       actual_end_date: current?.actual_end_date || null
@@ -580,6 +584,7 @@ export const getProjects = async (payload = {}) => {
       projects,
       active,
       totals,
+      activeProjectMoney,
       approvedHours,
       directTaskHours,
       activeApprovedHours,
@@ -599,6 +604,7 @@ export const getProjects = async (payload = {}) => {
       }),
       prisma.project.count({ where: scopedActiveWhere }),
       prisma.project.aggregate({ where: scopedActiveWhere, _sum: { budget: true, amount_base: true } }),
+      prisma.project.findMany({ where: scopedActiveWhere, select: { amount_base: true, exchange_rate: true } }),
       prisma.hrmstafftimesheet.groupBy({
         by: ['project_id'],
         where: { project_id: { not: null }, status: { in: WORK_ATTENDANCE_STATUSES }, hours_worked: { not: null } },
@@ -662,6 +668,9 @@ export const getProjects = async (payload = {}) => {
           budget: hasPermission(context.session, 'projects_budget:read') ? toFiniteNumber(totals._sum.budget) : null,
           amountBase: hasPermission(context.session, 'projects_budget:read')
             ? toFiniteNumber(totals._sum.amount_base)
+            : null,
+          amountBaseUsd: hasPermission(context.session, 'projects_budget:read')
+            ? sumBaseAtLockedRatesToUsd(activeProjectMoney)
             : null,
           actualHours:
             toFiniteNumber(activeApprovedHours._sum.hours_worked) +
@@ -1033,7 +1042,7 @@ export const updateProject = async (id, payload = {}) => {
 
     if (!prepared.success) return { success: false, code: 'VALIDATION_ERROR', error: prepared.error }
     if (
-      !prepared.data.budget.equals(current.budget) ||
+      !equalDecimals(prepared.data.budget, current.budget) ||
       prepared.data.currency !== current.currency ||
       !prepared.data.exchange_rate.equals(current.exchange_rate) ||
       !prepared.data.amount_base.equals(current.amount_base)

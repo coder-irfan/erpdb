@@ -270,7 +270,6 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
                   helperText={errors.client_id?.message}
                   label={dictionary.fields.client}
                   options={options.clients}
-                  required
                   value={input.value || ''}
                   onChange={input.onChange}
                 />
@@ -359,7 +358,6 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
           <div className='form-field-full rounded border border-divider p-4'>
             <div className='grid grid-cols-12 gap-4 [&>*]:col-span-12 sm:[&>*]:col-span-6 md:[&>*]:col-span-4'>
               {field('budget', dictionary.fields.budget, {
-                required: true,
                 type: 'number',
                 inputProps: { min: 0, step: '0.01' }
               })}
@@ -367,7 +365,7 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
                 name='currency'
                 control={control}
                 render={({ field: input }) => (
-                  <CustomTextField {...input} select required label={dictionary.fields.currency}>
+                  <CustomTextField {...input} select label={dictionary.fields.currency}>
                     <MenuItem value='AFN'>AFN</MenuItem>
                     <MenuItem value='USD'>USD</MenuItem>
                   </CustomTextField>

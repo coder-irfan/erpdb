@@ -63,7 +63,7 @@ const CORPORATE_CARDS = [
 ]
 
 const FinanceLoanStatsCards = ({ summary, loanType, locale, loading, dictionary }) => {
-  const { formatCurrency } = useCurrency()
+  const { currentCurrency, formatCurrency, getHistoricalAggregate } = useCurrency()
   const cards = loanType === 'CORPORATE' ? CORPORATE_CARDS : STAFF_CARDS
 
   return (
@@ -87,7 +87,7 @@ const FinanceLoanStatsCards = ({ summary, loanType, locale, loading, dictionary 
                 <Typography className='kpi-value mt-1 truncate font-bold leading-tight'>
                   {card.count
                     ? Number(summary[card.key] || 0).toLocaleString(locale)
-                    : formatCurrency(summary[card.key], locale, 'AFN')}
+                    : formatCurrency(getHistoricalAggregate(summary, card.key), locale, currentCurrency)}
                 </Typography>
               )}
             </div>

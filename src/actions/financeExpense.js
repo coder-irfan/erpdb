@@ -20,6 +20,7 @@ import {
   convertToBaseCurrency,
   normalizeToAfnDecimal,
   roundMoney,
+  sumBaseAtLockedRatesToUsd,
   toFiniteNumber
 } from '@/utils/formatCurrency'
 import { hasAdministrativeRole, hasAnyPermission, hasPermission } from '@/utils/rbac'
@@ -398,7 +399,7 @@ export const getFinanceExpenses = async (payload = {}) => {
   })
 
   try {
-    const [totalCount, expenses, pending, approved, paid, reversed, refundTotal, refundMonth] = await Promise.all([
+    const [totalCount, expenses, pending, approved, paid, reversed, refundTotal, refundMonth, summaryRows] = await Promise.all([
       prisma.financeexpense.count({ where }),
       prisma.financeexpense.findMany({
         where,
@@ -443,25 +444,52 @@ export const getFinanceExpenses = async (payload = {}) => {
           ]
         },
         _sum: { amount_base: true }
+      }),
+      prisma.financeexpense.findMany({
+        where,
+        select: { amount_base: true, exchange_rate: true, approval_status: true, is_reversal: true, reversal: { select: { id: true } }, expense_date: true }
       })
     ])
 
     const canViewAmounts = hasPermission(context.session, 'finance:read') || hasPermission(context.session, 'finance_expense_amounts:read')
+    const sumUsd = rows => sumBaseAtLockedRatesToUsd(rows)
+    const currentMonthStart = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), 1))
+    const currentMonthEnd = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() + 1, 1))
+
+    const currentMonthRows = summaryRows.filter(
+      row => row.expense_date >= currentMonthStart && row.expense_date < currentMonthEnd
+    )
+
+    const rowsForStatus = status =>
+      summaryRows.filter(row => {
+        if (status === 'PAID') return row.approval_status === 'PAID' && !row.reversal
+        if (status === 'REVERSED')
+          return !row.is_reversal && (row.approval_status === 'REVERSED' || row.reversal)
+
+        return row.approval_status === status
+      })
 
     const summary =
       recordKind === 'REFUNDS'
         ? {
             refundTotal: canViewAmounts ? Math.abs(roundMoney(refundTotal._sum.amount_base)) : null,
+            refundTotalUsd: canViewAmounts ? Math.abs(sumUsd(summaryRows)) : null,
             refundCount: totalCount,
             refundMonth: canViewAmounts ? Math.abs(roundMoney(refundMonth._sum.amount_base)) : null,
+            refundMonthUsd: canViewAmounts ? Math.abs(sumUsd(currentMonthRows)) : null,
             refundAverage:
-              canViewAmounts && totalCount ? Math.abs(roundMoney(refundTotal._sum.amount_base)) / totalCount : null
+              canViewAmounts && totalCount ? Math.abs(roundMoney(refundTotal._sum.amount_base)) / totalCount : null,
+            refundAverageUsd: canViewAmounts && totalCount ? roundMoney(Math.abs(sumUsd(summaryRows)) / totalCount) : null
           }
         : {
             pending: canViewAmounts ? roundMoney(pending._sum.amount_base) : null,
+            pendingUsd: canViewAmounts ? sumUsd(rowsForStatus('PENDING_APPROVAL')) : null,
             approved: canViewAmounts ? roundMoney(approved._sum.amount_base) : null,
+            approvedUsd: canViewAmounts ? sumUsd(rowsForStatus('APPROVED')) : null,
             paid: canViewAmounts ? roundMoney(paid._sum.amount_base) : null,
-            reversed: canViewAmounts ? roundMoney(reversed._sum.amount_base) : null
+            paidUsd: canViewAmounts ? sumUsd(rowsForStatus('PAID')) : null,
+            reversed: canViewAmounts ? roundMoney(reversed._sum.amount_base) : null,
+            reversedUsd: canViewAmounts ? sumUsd(rowsForStatus('REVERSED')) : null
           }
 
     return {

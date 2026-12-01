@@ -7,12 +7,12 @@ import Typography from '@mui/material/Typography'
 import { useCurrency } from '@/contexts/CurrencyContext'
 
 const InventoryStatsCards = ({ summary, locale, dictionary }) => {
-  const { formatCurrency } = useCurrency()
+  const { currentCurrency, formatCurrency, getHistoricalAggregate } = useCurrency()
 
   const cards = [
     {
       label: dictionary.metrics.totalValue,
-      value: formatCurrency(summary.totalValue, locale, 'AFN'),
+      value: formatCurrency(getHistoricalAggregate(summary, 'totalValue'), locale, currentCurrency),
       icon: 'tabler-report-money',
       tone: 'bg-primaryLighter text-primary'
     },

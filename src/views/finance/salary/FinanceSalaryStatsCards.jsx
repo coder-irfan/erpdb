@@ -7,28 +7,32 @@ import Typography from '@mui/material/Typography'
 import { useCurrency } from '@/contexts/CurrencyContext'
 
 const FinanceSalaryStatsCards = ({ summary, locale, currency, dictionary }) => {
-  const { formatCurrency } = useCurrency()
+  const { currentCurrency, formatCurrency, getHistoricalAggregate } = useCurrency()
 
   const cards = [
     {
+      key: 'total',
       label: dictionary.metrics.total,
       value: summary.total,
       icon: 'tabler-cash-banknote',
       tone: 'bg-primaryLighter text-primary'
     },
     {
+      key: 'paid',
       label: dictionary.metrics.paid,
       value: summary.paid,
       icon: 'tabler-circle-check',
       tone: 'bg-successLighter text-success'
     },
     {
+      key: 'pending',
       label: dictionary.metrics.pending,
       value: summary.pending,
       icon: 'tabler-clock-dollar',
       tone: 'bg-secondaryLighter text-warning'
     },
     {
+      key: 'loanDeductions',
       label: dictionary.metrics.loans,
       value: summary.loanDeductions,
       icon: 'tabler-building-bank',
@@ -56,7 +60,7 @@ const FinanceSalaryStatsCards = ({ summary, locale, currency, dictionary }) => {
                 {card.label}
               </Typography>
               <Typography className='kpi-value mt-1 break-words font-bold leading-tight'>
-                {formatCurrency(card.value, locale, currency)}
+                {formatCurrency(getHistoricalAggregate(summary, card.key), locale, currentCurrency)}
               </Typography>
             </div>
             <span className={`flex size-12 shrink-0 items-center justify-center rounded-xl ${card.tone}`}>

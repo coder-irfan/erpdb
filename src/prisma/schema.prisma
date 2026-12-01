@@ -1078,7 +1078,7 @@ model permission {
 model project {
   id                  String              @id @default(cuid())
   contract_id         String?
-  client_id           String
+  client_id           String?
   project_code        String              @unique(map: "Project_project_code_key")
   title               String
   description         String?             @db.Text
@@ -1090,7 +1090,7 @@ model project {
   country_id          String?
   estimated_hours     Decimal?            @db.Decimal(8, 2)
   actual_hours        Decimal?            @default(0.00) @db.Decimal(8, 2)
-  budget              Decimal             @db.Decimal(12, 2)
+  budget              Decimal?            @db.Decimal(12, 2)
   start_date          DateTime
   end_date            DateTime
   actual_end_date     DateTime?
@@ -1102,7 +1102,7 @@ model project {
   expenses            financeexpense[]
   incomes             financeincome[]
   timesheets          hrmstafftimesheet[]
-  client              crmclient           @relation(fields: [client_id], references: [id], map: "Project_client_id_fkey")
+  client              crmclient?          @relation(fields: [client_id], references: [id], map: "Project_client_id_fkey")
   contract            contract?           @relation(fields: [contract_id], references: [id], map: "Project_contract_id_fkey")
   country             option?             @relation("project_country_idTooption", fields: [country_id], references: [id], map: "Project_country_id_fkey")
   priority            option              @relation("project_priority_idTooption", fields: [priority_id], references: [id], map: "Project_priority_id_fkey")

@@ -15,6 +15,7 @@ import TableRow from '@mui/material/TableRow'
 import Typography from '@mui/material/Typography'
 
 import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
+import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import { useCurrency } from '@/contexts/CurrencyContext'
 
 const EMPTY_DATA = {
@@ -160,7 +161,7 @@ const MiniSummaryTable = ({ title, columns, rows, loading, emptyLabel, emptyIcon
 )
 
 const CrmOverview = ({ locale, currencyCode, dictionary, moduleDictionaries, permissions, onNavigate }) => {
-  const { formatCurrency } = useCurrency()
+  const { currentCurrency, formatCurrency } = useCurrency()
   const [data, setData] = useState(EMPTY_DATA)
   const [loading, setLoading] = useState(true)
 
@@ -222,7 +223,14 @@ const CrmOverview = ({ locale, currencyCode, dictionary, moduleDictionaries, per
     id: lead.id,
     cells: [
       lead.contact_name || lead.title,
-      formatCurrency(lead.estimated_value, locale, lead.currency || currencyCode),
+      <DualCurrencyAmount
+        key={`${lead.id}-value`}
+        amount={lead.estimated_value}
+        amountBase={lead.amount_base}
+        currency={lead.currency || currencyCode}
+        exchangeRate={lead.exchange_rate}
+        locale={locale}
+      />,
       <SemanticStatusChip
         key={`${lead.id}-status`}
         label={lead.status?.label}
@@ -236,7 +244,11 @@ const CrmOverview = ({ locale, currencyCode, dictionary, moduleDictionaries, per
     id: client.id,
     cells: [
       client.company_name,
-      formatCurrency(client.total_revenue, locale, currencyCode),
+      formatCurrency(
+        currentCurrency === 'USD' ? client.total_revenue_usd : client.total_revenue,
+        locale,
+        currentCurrency
+      ),
       <SemanticStatusChip
         key={`${client.id}-status`}
         label={moduleDictionaries.clients.status[client.status] || client.status}

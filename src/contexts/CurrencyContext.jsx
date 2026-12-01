@@ -70,6 +70,19 @@ export const CurrencyProvider = ({ children, initialCurrency = 'AFN', exchangeRa
     [convertHistoricalCurrency, currentCurrency]
   )
 
+  // Aggregate endpoints provide both their ledger-AFN amount (`total`) and
+  // their historical USD total (`totalUsd`).  Select the pre-calculated value
+  // here so a preference change never applies the current Setup rate to old
+  // records. Preserve null for users who cannot view monetary amounts.
+  const getHistoricalAggregate = useCallback(
+    (summary, key, targetCurrency = currentCurrency) => {
+      if (!summary || summary[key] == null) return summary?.[key] ?? null
+
+      return targetCurrency === 'USD' ? summary[`${key}Usd`] ?? null : summary[key]
+    },
+    [currentCurrency]
+  )
+
   const value = useMemo(
     () => ({
       currentCurrency,
@@ -81,7 +94,8 @@ export const CurrencyProvider = ({ children, initialCurrency = 'AFN', exchangeRa
       convertCurrency,
       formatCurrency,
       convertHistoricalCurrency,
-      formatHistoricalCurrency
+      formatHistoricalCurrency,
+      getHistoricalAggregate
     }),
     [
       convertCurrency,
@@ -89,6 +103,7 @@ export const CurrencyProvider = ({ children, initialCurrency = 'AFN', exchangeRa
       currentCurrency,
       formatCurrency,
       formatHistoricalCurrency,
+      getHistoricalAggregate,
       normalizedExchangeRate,
       selectCurrency
     ]

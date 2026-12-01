@@ -7,7 +7,7 @@ import Typography from '@mui/material/Typography'
 import { useCurrency } from '@/contexts/CurrencyContext'
 
 const ProjectStatsCards = ({ summary, locale, currency, dictionary, canViewBudget = false }) => {
-  const { formatCurrency } = useCurrency()
+  const { currentCurrency, formatCurrency, getHistoricalAggregate } = useCurrency()
 
   const cards = [
     {
@@ -18,7 +18,7 @@ const ProjectStatsCards = ({ summary, locale, currency, dictionary, canViewBudge
     },
     canViewBudget && {
       title: dictionary.metrics.budget,
-      value: formatCurrency(summary.amountBase, locale, currency),
+      value: formatCurrency(getHistoricalAggregate(summary, 'amountBase'), locale, currentCurrency),
       icon: 'tabler-wallet',
       iconClass: 'bg-successLighter text-success'
     },

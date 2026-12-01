@@ -7,18 +7,20 @@ import Typography from '@mui/material/Typography'
 import { useCurrency } from '@/contexts/CurrencyContext'
 
 const FinanceExpenseStatsCards = ({ summary, locale, currency, dictionary, mode = 'EXPENSES' }) => {
-  const { formatCurrency } = useCurrency()
+  const { currentCurrency, formatCurrency, getHistoricalAggregate } = useCurrency()
 
   const cards =
     mode === 'REFUNDS'
       ? [
           {
+            key: 'refundTotal',
             label: dictionary.metrics.refundTotal,
             value: summary.refundTotal,
             icon: 'tabler-receipt-refund',
             tone: 'bg-errorLighter text-error'
           },
           {
+            key: 'refundCount',
             label: dictionary.metrics.refundCount,
             value: summary.refundCount,
             isCount: true,
@@ -26,12 +28,14 @@ const FinanceExpenseStatsCards = ({ summary, locale, currency, dictionary, mode 
             tone: 'bg-secondaryLighter text-secondary'
           },
           {
+            key: 'refundMonth',
             label: dictionary.metrics.refundMonth,
             value: summary.refundMonth,
             icon: 'tabler-calendar-dollar',
             tone: 'bg-secondaryLighter text-warning'
           },
           {
+            key: 'refundAverage',
             label: dictionary.metrics.refundAverage,
             value: summary.refundAverage,
             icon: 'tabler-calculator',
@@ -40,24 +44,28 @@ const FinanceExpenseStatsCards = ({ summary, locale, currency, dictionary, mode 
         ]
       : [
           {
+            key: 'pending',
             label: dictionary.metrics.pending,
             value: summary.pending,
             icon: 'tabler-clock-dollar',
             tone: 'bg-secondaryLighter text-warning'
           },
           {
+            key: 'approved',
             label: dictionary.metrics.approved,
             value: summary.approved,
             icon: 'tabler-circle-check',
             tone: 'bg-primaryLighter text-primary'
           },
           {
+            key: 'paid',
             label: dictionary.metrics.paid,
             value: summary.paid,
             icon: 'tabler-cash',
             tone: 'bg-successLighter text-success'
           },
           {
+            key: 'reversed',
             label: dictionary.metrics.reversed,
             value: summary.reversed,
             icon: 'tabler-receipt-refund',
@@ -83,7 +91,7 @@ const FinanceExpenseStatsCards = ({ summary, locale, currency, dictionary, mode 
               <Typography className='kpi-value mt-1 truncate font-bold leading-tight'>
                 {card.isCount
                   ? Number(card.value || 0).toLocaleString(locale)
-                  : formatCurrency(card.value, locale, currency)}
+                  : formatCurrency(getHistoricalAggregate(summary, card.key), locale, currentCurrency)}
               </Typography>
             </div>
             <span className={`flex size-12 shrink-0 items-center justify-center rounded-xl ${card.tone}`}>

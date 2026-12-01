@@ -10,7 +10,6 @@ import TableDateRange from '@/components/table/TableDateRange'
 import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 import TableSkeletonRows from '@/components/table/TableSkeletonRows'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
-import { useCurrency } from '@/contexts/CurrencyContext'
 import { formatDisplayDate } from '@/utils/afghanDate'
 
 import tableStyles from '@core/styles/table.module.css'
@@ -53,8 +52,6 @@ const InvoiceTableView = ({
   onCancel,
   onAdd
 }) => {
-  const { formatCurrency } = useCurrency()
-
   const renderActions = invoice => (
     <EntityActionsMenu
       locale={locale}
@@ -156,7 +153,12 @@ const InvoiceTableView = ({
               {invoice.status.value === 'PARTIALLY_PAID' && (
                 <Typography variant='caption' color='text.secondary'>
                   {dictionary.fields.remainingBalance || 'Remaining'}:{' '}
-                  {formatCurrency(invoice.remaining_balance, locale, invoice.currency)}
+                  <DualCurrencyAmount
+                    amount={invoice.remaining_balance}
+                    currency={invoice.currency}
+                    exchangeRate={invoice.exchange_rate}
+                    locale={locale}
+                  />
                 </Typography>
               )}
             </div>
@@ -301,7 +303,12 @@ const InvoiceTableView = ({
                           {invoice.status.value === 'PARTIALLY_PAID' && (
                             <Typography variant='caption' color='text.secondary'>
                               {dictionary.fields.remainingBalance || 'Remaining'}:{' '}
-                              {formatCurrency(invoice.remaining_balance, locale, invoice.currency)}
+                              <DualCurrencyAmount
+                                amount={invoice.remaining_balance}
+                                currency={invoice.currency}
+                                exchangeRate={invoice.exchange_rate}
+                                locale={locale}
+                              />
                             </Typography>
                           )}
                         </div>

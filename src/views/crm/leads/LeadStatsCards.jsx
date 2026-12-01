@@ -15,7 +15,7 @@ const cards = [
 ]
 
 const LeadStatsCards = ({ summary, locale, currencyCode, dictionary }) => {
-  const { formatCurrency } = useCurrency()
+  const { currentCurrency, formatCurrency, getHistoricalAggregate } = useCurrency()
 
   return (
     <div
@@ -34,7 +34,7 @@ const LeadStatsCards = ({ summary, locale, currencyCode, dictionary }) => {
               </Typography>
               <Typography className='kpi-value mt-1 truncate font-bold leading-tight'>
                 {card.money
-                  ? formatCurrency(summary?.[card.key], locale, currencyCode)
+                  ? formatCurrency(getHistoricalAggregate(summary, card.key), locale, currentCurrency)
                   : card.percent
                     ? `${toFiniteNumber(summary?.[card.key])}%`
                     : toFiniteNumber(summary?.[card.key])}

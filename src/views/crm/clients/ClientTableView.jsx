@@ -5,12 +5,12 @@ import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 
 import DashboardTablePagination from '@/components/table/DashboardTablePagination'
+import { useCurrency } from '@/contexts/CurrencyContext'
 import QuickContact from '@/components/common/QuickContact'
 import EntityActionsMenu from '@/components/table/EntityActionsMenu'
 import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 import TableSkeletonRows from '@/components/table/TableSkeletonRows'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
-import { useCurrency } from '@/contexts/CurrencyContext'
 import { hasAgencyServices } from '@/libs/appMode'
 import { formatStatusLabel } from '@/utils/formatStatusLabel'
 
@@ -57,7 +57,10 @@ const ClientTableView = ({
   onReactivate,
   onAdd
 }) => {
-  const { formatCurrency } = useCurrency()
+  const { currentCurrency, formatCurrency } = useCurrency()
+
+  const revenue = client =>
+    formatCurrency(currentCurrency === 'USD' ? client.total_revenue_usd : client.total_revenue, locale, currentCurrency)
 
   const renderActions = client => (
     <EntityActionsMenu
@@ -162,7 +165,7 @@ const ClientTableView = ({
           {
             id: 'revenue',
             label: dictionary.table.revenue,
-            render: client => formatCurrency(client.total_revenue, locale, currencyCode)
+            render: revenue
           }
         ]}
         emptyState={{
@@ -277,7 +280,7 @@ const ClientTableView = ({
                       </div>
                     </td>
                     <td className='text-end font-semibold' style={{ color: 'var(--mui-palette-text-primary)' }}>
-                      {formatCurrency(client.total_revenue, locale, currencyCode)}
+                      {revenue(client)}
                     </td>
                     <td>
                       <Chip

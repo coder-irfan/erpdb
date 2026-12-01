@@ -4,7 +4,6 @@ import Card from '@mui/material/Card'
 import CardContent from '@mui/material/CardContent'
 import Typography from '@mui/material/Typography'
 
-import { toFiniteNumber } from '@/utils/formatCurrency'
 import { useCurrency } from '@/contexts/CurrencyContext'
 
 const ContractStatsCards = ({
@@ -19,7 +18,8 @@ const ContractStatsCards = ({
   graphicDictionary = {},
   expiringDictionary = {}
 }) => {
-  const { formatCurrency } = useCurrency()
+  const { currentCurrency, formatCurrency, getHistoricalAggregate } = useCurrency()
+  const money = key => formatCurrency(getHistoricalAggregate(summary, key), locale, currentCurrency)
 
   const toneClasses = {
     success: 'bg-successLighter text-success',
@@ -44,7 +44,7 @@ const ContractStatsCards = ({
     },
     {
       label: dictionary.kpis.activeValue,
-      value: formatCurrency(toFiniteNumber(summary.activeValue), locale, currency),
+      value: money('activeValue'),
       icon: 'tabler-cash',
       tone: 'primary'
     },
@@ -77,7 +77,7 @@ const ContractStatsCards = ({
     },
     {
       label: dictionary.kpis.totalValueShort,
-      value: formatCurrency(toFiniteNumber(summary.totalValue), locale, currency),
+      value: money('totalValue'),
       icon: 'tabler-cash',
       tone: 'info'
     }
@@ -87,7 +87,7 @@ const ContractStatsCards = ({
     { label: dictionary.kpis.activeShort, value: summary.activeCount, icon: 'tabler-file-check', tone: 'success' },
     {
       label: dictionary.kpis.totalValueShort,
-      value: formatCurrency(toFiniteNumber(summary.totalValue), locale, currency),
+      value: money('totalValue'),
       icon: 'tabler-cash',
       tone: 'primary'
     },
@@ -114,7 +114,7 @@ const ContractStatsCards = ({
     },
     {
       label: websiteDictionary.totalValue || 'Total Web Value',
-      value: formatCurrency(toFiniteNumber(summary.totalValue), locale, currency),
+      value: money('totalValue'),
       icon: 'tabler-cash',
       tone: 'primary'
     },
@@ -141,7 +141,7 @@ const ContractStatsCards = ({
     },
     {
       label: hostingDictionary.revenue,
-      value: formatCurrency(toFiniteNumber(summary.totalValue), locale, currency),
+      value: money('totalValue'),
       icon: 'tabler-cash',
       tone: 'primary'
     },
@@ -168,7 +168,7 @@ const ContractStatsCards = ({
     },
     {
       label: databaseDictionary.totalPipeline,
-      value: formatCurrency(toFiniteNumber(summary.totalValue), locale, currency),
+      value: money('totalValue'),
       icon: 'tabler-cash',
       tone: 'primary'
     },
@@ -190,14 +190,14 @@ const ContractStatsCards = ({
     },
     {
       label: graphicDictionary.totalPipeline,
-      value: formatCurrency(toFiniteNumber(summary.totalValue), locale, currency),
+      value: money('totalValue'),
       icon: 'tabler-cash',
       tone: 'primary'
     },
     { label: graphicDictionary.inProduction, value: summary.draftCount || 0, icon: 'tabler-brush', tone: 'info' },
     {
       label: graphicDictionary.retainerValue,
-      value: formatCurrency(toFiniteNumber(summary.activeValue), locale, currency),
+      value: money('activeValue'),
       icon: 'tabler-repeat',
       tone: 'warning'
     }
@@ -224,7 +224,7 @@ const ContractStatsCards = ({
     },
     {
       label: expiringDictionary.expiringValue,
-      value: formatCurrency(toFiniteNumber(summary.expiringValue), locale, currency),
+      value: money('expiringValue'),
       icon: 'tabler-cash',
       tone: 'primary'
     }
@@ -246,7 +246,7 @@ const ContractStatsCards = ({
     },
     {
       label: dictionary.kpis.totalValueShort,
-      value: formatCurrency(toFiniteNumber(summary.totalValue), locale, currency),
+      value: money('totalValue'),
       icon: 'tabler-cash',
       tone: 'warning'
     }

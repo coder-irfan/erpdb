@@ -1,4 +1,4 @@
-import { array, maxLength, nonEmpty, object, optional, picklist, pipe, regex, string, trim } from 'valibot'
+import { array, literal, maxLength, nonEmpty, object, optional, picklist, pipe, regex, string, trim, union } from 'valibot'
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 const NUMBER_PATTERN = /^(?:0|[1-9]\d*)(?:\.\d+)?$/
@@ -16,7 +16,7 @@ export const createProjectSchema = customMessages => {
   return object({
     title: pipe(string(messages.required), trim(), nonEmpty(messages.required), maxLength(191, messages.titleTooLong)),
     description: optional(pipe(string(), trim()), ''),
-    client_id: pipe(string(messages.required), trim(), nonEmpty(messages.required)),
+    client_id: optional(pipe(string(), trim()), ''),
     contract_id: optional(pipe(string(), trim()), ''),
     project_manager_id: optional(pipe(string(), trim()), ''),
     team_ids: optional(array(pipe(string(), trim(), nonEmpty(messages.required))), []),
@@ -27,8 +27,8 @@ export const createProjectSchema = customMessages => {
     project_sponsor: optional(pipe(string(), trim(), maxLength(191)), ''),
     estimated_hours: optional(pipe(string(messages.numberInvalid), trim(), regex(NUMBER_PATTERN, messages.numberInvalid)), '0'),
     actual_hours: optional(pipe(string(messages.numberInvalid), trim(), regex(NUMBER_PATTERN, messages.numberInvalid)), '0'),
-    budget: pipe(string(messages.numberInvalid), trim(), regex(NUMBER_PATTERN, messages.numberInvalid)),
-    currency: picklist(['AFN', 'USD'], messages.required),
+    budget: union([literal(''), pipe(string(messages.numberInvalid), trim(), regex(NUMBER_PATTERN, messages.numberInvalid))]),
+    currency: optional(picklist(['AFN', 'USD'], messages.required), 'AFN'),
     exchange_rate: pipe(string(messages.positiveInvalid), trim(), regex(NUMBER_PATTERN, messages.positiveInvalid)),
     start_date: pipe(string(messages.dateInvalid), trim(), regex(DATE_PATTERN, messages.dateInvalid)),
     end_date: pipe(string(messages.dateInvalid), trim(), regex(DATE_PATTERN, messages.dateInvalid)),

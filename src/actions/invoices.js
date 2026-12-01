@@ -27,6 +27,7 @@ import {
   roundMoney,
   effectiveAfnExchangeRate,
   normalizeToAfn,
+  sumBaseAtLockedRatesToUsd,
   toFiniteNumber
 } from '@/utils/formatCurrency'
 import { getDictionary } from '@/utils/getDictionary'
@@ -572,10 +573,18 @@ export const getInvoices = async (payload = {}) => {
         0
       )
 
+    const sumRemainingUsd = rows =>
+      roundMoney(
+        rows.reduce(
+          (sum, row) => sum + convertToBaseCurrency(row.remaining_balance, row.currency, row.exchange_rate, 'USD'),
+          0
+        )
+      )
+
     let summary
 
     if (includeSummary) {
-      const [totalInvoiced, paid, overdue, outstanding] = await prisma.$transaction([
+      const [totalInvoiced, paid, overdue, outstanding, invoicedRows, paidRows] = await prisma.$transaction([
         prisma.contractinvoice.aggregate({
           where: { ...summaryTypeWhere, status: { is: { value: { not: 'CANCELLED' } } } },
           _sum: { amount_base: true }
@@ -600,15 +609,36 @@ export const getInvoices = async (payload = {}) => {
         prisma.contractinvoice.findMany({
           where: outstandingWhere,
           select: { remaining_balance: true, currency: true, exchange_rate: true }
+        }),
+        prisma.contractinvoice.findMany({
+          where: { ...summaryTypeWhere, status: { is: { value: { not: 'CANCELLED' } } } },
+          select: { amount_base: true, exchange_rate: true }
+        }),
+        prisma.financeincome.findMany({
+          where: {
+            invoice_id: { not: null },
+            status: { in: ['PAID', 'PARTIAL', 'REVERSED'] },
+            invoice: {
+              is: {
+                ...summaryTypeWhere,
+                status: { is: { value: { not: 'CANCELLED' } } }
+              }
+            }
+          },
+          select: { amount_base: true, exchange_rate: true }
         })
       ])
 
       summary = {
         totalInvoiced: roundMoney(totalInvoiced._sum.amount_base),
+        totalInvoicedUsd: sumBaseAtLockedRatesToUsd(invoicedRows),
         paidRevenue: roundMoney(paid._sum.amount_base),
+        paidRevenueUsd: sumBaseAtLockedRatesToUsd(paidRows),
         overdueCount: overdue.length,
         overdueAmount: roundMoney(sumRemainingBase(overdue)),
-        outstandingBalance: roundMoney(sumRemainingBase(outstanding))
+        overdueAmountUsd: sumRemainingUsd(overdue),
+        outstandingBalance: roundMoney(sumRemainingBase(outstanding)),
+        outstandingBalanceUsd: sumRemainingUsd(outstanding)
       }
     }
 

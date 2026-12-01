@@ -10,7 +10,6 @@ import EntityActionsMenu from '@/components/table/EntityActionsMenu'
 import TableEmptyStateRow from '@/components/table/TableEmptyStateRow'
 import TableSkeletonRows from '@/components/table/TableSkeletonRows'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
-import { useCurrency } from '@/contexts/CurrencyContext'
 import { formatDisplayDate } from '@/utils/afghanDate'
 
 import tableStyles from '@core/styles/table.module.css'
@@ -57,8 +56,6 @@ const FinanceIncomeTable = ({
   onDelete,
   onAdd
 }) => {
-  const { formatCurrency } = useCurrency()
-
   const displayIncomes = data.incomes.map(income => ({
     ...income,
     receipt_voucher_number:
@@ -159,12 +156,26 @@ const FinanceIncomeTable = ({
           canViewAmounts && {
             id: 'paid',
             label: dictionary.table.paid,
-            render: income => formatCurrency(income.paid_amount, locale, income.currency)
+            render: income => (
+              <DualCurrencyAmount
+                amount={income.paid_amount}
+                currency={income.currency}
+                exchangeRate={income.exchange_rate}
+                locale={locale}
+              />
+            )
           },
           canViewAmounts && {
             id: 'due',
             label: dictionary.table.due,
-            render: income => formatCurrency(income.remind_amount, locale, income.currency)
+            render: income => (
+              <DualCurrencyAmount
+                amount={income.remind_amount}
+                currency={income.currency}
+                exchangeRate={income.exchange_rate}
+                locale={locale}
+              />
+            )
           },
           {
             id: 'date',
@@ -254,12 +265,24 @@ const FinanceIncomeTable = ({
                     )}
                     {canViewAmounts && (
                       <td className='whitespace-nowrap text-end'>
-                        {formatCurrency(income.paid_amount, locale, income.currency)}
+                        <DualCurrencyAmount
+                          amount={income.paid_amount}
+                          currency={income.currency}
+                          exchangeRate={income.exchange_rate}
+                          locale={locale}
+                          className='items-end'
+                        />
                       </td>
                     )}
                     {canViewAmounts && (
                       <td className='whitespace-nowrap text-end'>
-                        {formatCurrency(income.remind_amount, locale, income.currency)}
+                        <DualCurrencyAmount
+                          amount={income.remind_amount}
+                          currency={income.currency}
+                          exchangeRate={income.exchange_rate}
+                          locale={locale}
+                          className='items-end'
+                        />
                       </td>
                     )}
                     <td className='whitespace-nowrap'>{formatDisplayDate(income.payment_date, locale)}</td>
