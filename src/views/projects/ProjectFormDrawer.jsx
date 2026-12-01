@@ -373,7 +373,6 @@ const ProjectFormDrawer = ({ open, project, options, locale, dictionary, onClose
               />
               {field('exchange_rate', dictionary.fields.exchangeRate, {
                 type: 'number',
-                required: true,
                 disabled: currency === 'AFN',
                 inputProps: { min: 0.0001, step: '0.0001' }
               })}

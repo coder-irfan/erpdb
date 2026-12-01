@@ -17,6 +17,7 @@ import Typography from '@mui/material/Typography'
 import { getContractDetail } from '@/actions/contracts'
 import QuickContact from '@/components/common/QuickContact'
 import UserAvatar from '@/components/common/UserAvatar'
+import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import DetailSkeleton from '@/components/dialogs/DetailSkeleton'
 import ResponsiveDetailTabs from '@/components/tabs/ResponsiveDetailTabs'
 import { formatAfghanDateTime, formatDisplayDate } from '@/utils/afghanDate'
@@ -222,7 +223,15 @@ const ContractDetailModal = ({
                     <div className='grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3'>
                       <DetailItem
                         label={dictionary.detail.transactionAmount}
-                        value={formatCurrency(contract.total_amount, locale, contract.currency)}
+                        value={
+                          <DualCurrencyAmount
+                            amount={contract.total_amount}
+                            amountBase={contract.amount_base}
+                            currency={contract.currency}
+                            exchangeRate={contract.exchange_rate}
+                            locale={locale}
+                          />
+                        }
                         valueClassName='font-semibold text-primary'
                       />
                       <DetailItem

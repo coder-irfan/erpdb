@@ -9,6 +9,7 @@ import Typography from '@mui/material/Typography'
 
 import UserAvatar from '@/components/common/UserAvatar'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
+import { useCurrency } from '@/contexts/CurrencyContext'
 import { formatDisplayDate } from '@/utils/afghanDate'
 import { formatCurrency } from '@/utils/formatCurrency'
 import { formatLedgerText, formatPaymentMethod } from '@/utils/ledgerDisplay'
@@ -32,6 +33,8 @@ const DetailItem = ({ label, value, className = '' }) => (
 )
 
 const FinanceLoanDetailModal = ({ open, loan, locale, dictionary, onClose }) => {
+  const { currentCurrency } = useCurrency()
+
   if (!loan) return null
 
   const borrower = loan.staff?.full_name || loan.entity_name
@@ -231,7 +234,7 @@ const FinanceLoanDetailModal = ({ open, loan, locale, dictionary, onClose }) => 
                   {dictionary.form.amortizationSchedule}
                 </Typography>
                 <Typography variant='body2' color='text.secondary' className='mt-1'>
-                  {dictionary.form.amountsIn.replace('{currency}', loan.currency)}
+                  {dictionary.form.amountsIn.replace('{currency}', currentCurrency)}
                 </Typography>
               </div>
               <div className='hidden lg:block'>
@@ -252,16 +255,40 @@ const FinanceLoanDetailModal = ({ open, loan, locale, dictionary, onClose }) => 
                         <td className='px-4 py-3 font-medium'>{row.installment_number}</td>
                         <td className='px-3 py-3'>{formatDisplayDate(row.due_date, locale)}</td>
                         <td className='px-3 py-3 text-end'>
-                          {formatCurrency(row.principal_amount, locale, loan.currency)}
+                          <DualCurrencyAmount
+                            amount={row.principal_amount}
+                            currency={loan.currency}
+                            exchangeRate={loan.exchange_rate}
+                            locale={locale}
+                            className='items-end'
+                          />
                         </td>
                         <td className='px-3 py-3 text-end'>
-                          {formatCurrency(row.interest_amount, locale, loan.currency)}
+                          <DualCurrencyAmount
+                            amount={row.interest_amount}
+                            currency={loan.currency}
+                            exchangeRate={loan.exchange_rate}
+                            locale={locale}
+                            className='items-end'
+                          />
                         </td>
                         <td className='px-3 py-3 text-end font-semibold text-primary'>
-                          {formatCurrency(row.payment_amount, locale, loan.currency)}
+                          <DualCurrencyAmount
+                            amount={row.payment_amount}
+                            currency={loan.currency}
+                            exchangeRate={loan.exchange_rate}
+                            locale={locale}
+                            className='items-end'
+                          />
                         </td>
                         <td className='px-4 py-3 text-end'>
-                          {formatCurrency(row.remaining_principal, locale, loan.currency)}
+                          <DualCurrencyAmount
+                            amount={row.remaining_principal}
+                            currency={loan.currency}
+                            exchangeRate={loan.exchange_rate}
+                            locale={locale}
+                            className='items-end'
+                          />
                         </td>
                       </tr>
                     ))}
@@ -280,20 +307,48 @@ const FinanceLoanDetailModal = ({ open, loan, locale, dictionary, onClose }) => 
                     <div className='grid grid-cols-2 gap-2.5'>
                       <DetailItem
                         label={dictionary.schedule.principal}
-                        value={formatCurrency(row.principal_amount, locale, loan.currency)}
+                        value={
+                          <DualCurrencyAmount
+                            amount={row.principal_amount}
+                            currency={loan.currency}
+                            exchangeRate={loan.exchange_rate}
+                            locale={locale}
+                          />
+                        }
                       />
                       <DetailItem
                         label={dictionary.schedule.interest}
-                        value={formatCurrency(row.interest_amount, locale, loan.currency)}
+                        value={
+                          <DualCurrencyAmount
+                            amount={row.interest_amount}
+                            currency={loan.currency}
+                            exchangeRate={loan.exchange_rate}
+                            locale={locale}
+                          />
+                        }
                       />
                       <DetailItem
                         label={dictionary.schedule.payment}
-                        value={formatCurrency(row.payment_amount, locale, loan.currency)}
+                        value={
+                          <DualCurrencyAmount
+                            amount={row.payment_amount}
+                            currency={loan.currency}
+                            exchangeRate={loan.exchange_rate}
+                            locale={locale}
+                          />
+                        }
                         className='text-primary'
                       />
                       <DetailItem
                         label={dictionary.schedule.balance}
-                        value={formatCurrency(row.remaining_principal, locale, loan.currency)}
+                        value={
+                          <DualCurrencyAmount
+                            amount={row.remaining_principal}
+                            currency={loan.currency}
+                            exchangeRate={loan.exchange_rate}
+                            locale={locale}
+                          />
+                        }
                       />
                     </div>
                   </div>

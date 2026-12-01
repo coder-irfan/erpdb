@@ -24,6 +24,7 @@ import DetailSkeleton from '@/components/dialogs/DetailSkeleton'
 import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import ResponsiveDetailTabs from '@/components/tabs/ResponsiveDetailTabs'
 import ResponsiveDataTable from '@/components/tables/ResponsiveDataTable'
+import { useCurrency } from '@/contexts/CurrencyContext'
 import { PROJECT_TERMINAL_STATUSES } from '@/libs/projectLifecycle'
 import { formatDisplayDate } from '@/utils/afghanDate'
 import { formatCurrency, toFiniteNumber } from '@/utils/formatCurrency'
@@ -254,6 +255,7 @@ const ProjectDetailModal = ({
   onEdit,
   onChanged
 }) => {
+  const { currentCurrency, formatCurrency: formatDisplayCurrency } = useCurrency()
   const [tab, setTab] = useState('overview')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -355,10 +357,20 @@ const ProjectDetailModal = ({
 
   const financeCards = project
     ? [
-        [dictionary.detail.cashReceived, project.financeSummary.cashReceived, 'text-success'],
-        [dictionary.detail.cashExpenses, project.financeSummary.cashExpenses, 'text-error'],
-        [dictionary.detail.netCashProfit, profit, profit >= 0 ? 'text-primary' : 'text-error'],
-        [dictionary.detail.pendingCollection, project.financeSummary.pendingCollection, 'text-warning']
+        [dictionary.detail.cashReceived, project.financeSummary.cashReceived, project.financeSummary.cashReceivedUsd, 'text-success'],
+        [dictionary.detail.cashExpenses, project.financeSummary.cashExpenses, project.financeSummary.cashExpensesUsd, 'text-error'],
+        [
+          dictionary.detail.netCashProfit,
+          profit,
+          project.financeSummary.netCashProfitUsd,
+          profit >= 0 ? 'text-primary' : 'text-error'
+        ],
+        [
+          dictionary.detail.pendingCollection,
+          project.financeSummary.pendingCollection,
+          project.financeSummary.pendingCollectionUsd,
+          'text-warning'
+        ]
       ]
     : []
 
@@ -795,12 +807,16 @@ const ProjectDetailModal = ({
                 <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4'>
                   {financeCards
                     .filter(([, value]) => value != null)
-                    .map(([label, value, colorClass]) => (
+                    .map(([label, afnValue, usdValue, colorClass]) => (
                       <Card key={label} className='rounded-2xl border border-divider/70 bg-backgroundPaper shadow-sm'>
                         <CardContent>
                           <Typography color='text.secondary'>{label}</Typography>
                           <Typography variant='h5' className={`mt-1 ${colorClass}`}>
-                            {formatCurrency(value, locale, baseCurrency)}
+                            {formatDisplayCurrency(
+                              currentCurrency === 'USD' ? usdValue : afnValue,
+                              locale,
+                              currentCurrency
+                            )}
                           </Typography>
                         </CardContent>
                       </Card>

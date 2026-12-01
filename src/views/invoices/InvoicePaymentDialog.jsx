@@ -17,9 +17,9 @@ import { recordInvoicePayment } from '@/actions/invoices'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
 import CustomDatePicker from '@/components/inputs/CustomDatePicker'
 import SearchableSelect from '@/components/ui/SearchableSelect'
+import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import { recordInvoicePaymentSchema } from '@/schemas/invoices'
 import { toDateInputValue } from '@/utils/contractDuration'
-import { formatCurrency } from '@/utils/formatCurrency'
 
 const InvoicePaymentDialog = ({ open, invoice, paymentMethods, locale, dictionary, onClose, onSaved }) => {
   const {
@@ -90,7 +90,17 @@ const InvoicePaymentDialog = ({ open, invoice, paymentMethods, locale, dictionar
               <Typography color='text.secondary'>{invoice?.client.company_name}</Typography>
             </div>
             <Typography variant='h6' className='mt-2 text-success'>
-              {invoice ? formatCurrency(invoice.remaining_balance || invoice.amount, locale, invoice.currency) : '—'}
+              {invoice ? (
+                <DualCurrencyAmount
+                  amount={invoice.remaining_balance || invoice.amount}
+                  currency={invoice.currency}
+                  exchangeRate={invoice.exchange_rate}
+                  locale={locale}
+                  className='items-end'
+                />
+              ) : (
+                '—'
+              )}
             </Typography>
           </div>
 

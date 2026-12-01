@@ -52,7 +52,7 @@ const FinanceSalaryTable = ({
   onReverse,
   onDelete
 }) => {
-  const { formatCurrency } = useCurrency()
+  const { formatHistoricalCurrency } = useCurrency()
 
   const renderActions = salary => (
     <EntityActionsMenu
@@ -281,7 +281,12 @@ const FinanceSalaryTable = ({
                     </td>
                     <td>
                       <Tooltip
-                        title={`${dictionary.fields.dailyRate}: ${formatCurrency(salary.base_daily_rate, locale, salary.currency)}`}
+                        title={`${dictionary.fields.dailyRate}: ${formatHistoricalCurrency(
+                          salary.base_daily_rate,
+                          locale,
+                          salary.currency,
+                          salary.exchange_rate
+                        )}`}
                       >
                         <DualCurrencyAmount
                           amount={salary.base_salary}
@@ -302,12 +307,22 @@ const FinanceSalaryTable = ({
                         />{' '}
                         {toFiniteNumber(salary.bonus_amount) > 0 && (
                           <Typography variant='caption' color='text.secondary' className='whitespace-nowrap'>
-                            +{formatCurrency(salary.bonus_amount, locale, salary.currency)}
+                            +{formatHistoricalCurrency(
+                              salary.bonus_amount,
+                              locale,
+                              salary.currency,
+                              salary.exchange_rate
+                            )}
                           </Typography>
                         )}
                         {toFiniteNumber(salary.commission_amount) > 0 && (
                           <Typography variant='caption' color='success.main' className='block whitespace-nowrap'>
-                            +{formatCurrency(salary.commission_amount, locale, salary.currency)}{' '}
+                            +{formatHistoricalCurrency(
+                              salary.commission_amount,
+                              locale,
+                              salary.currency,
+                              salary.exchange_rate
+                            )}{' '}
                             {dictionary.table.projectCommission}
                           </Typography>
                         )}

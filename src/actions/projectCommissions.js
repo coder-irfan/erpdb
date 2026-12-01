@@ -173,6 +173,7 @@ export const getProjectCommissions = async (projectId, payload = {}) => {
           name: true,
           paid_amount: true,
           currency: true,
+          exchange_rate: true,
           payment_date: true
         },
         orderBy: { payment_date: 'desc' }

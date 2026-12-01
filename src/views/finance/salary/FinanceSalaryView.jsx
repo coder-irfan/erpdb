@@ -27,9 +27,9 @@ import {
   reverseSalaryPayment
 } from '@/actions/financeSalary'
 import ConfirmationDeleteModal from '@/components/dialogs/ConfirmationDeleteModal'
+import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import LoadingButtonContent from '@/components/LoadingButtonContent'
 import TableFiltersPopover from '@/components/table/TableFiltersPopover'
-import { formatCurrency } from '@/utils/formatCurrency'
 
 import FinanceSalaryAdjustmentDrawer from './FinanceSalaryAdjustmentDrawer'
 import FinanceSalaryDetailModal from './FinanceSalaryDetailModal'
@@ -728,7 +728,17 @@ const FinanceSalaryView = ({
                     {dictionary.pay.netPayout}
                   </Typography>
                   <Typography className='font-semibold'>
-                    {payTarget ? formatCurrency(payTarget.payable_amount, locale, payTarget.currency) : ''}
+                    {payTarget ? (
+                      <DualCurrencyAmount
+                        amount={payTarget.payable_amount}
+                        amountBase={payTarget.amount_base}
+                        currency={payTarget.currency}
+                        exchangeRate={payTarget.exchange_rate}
+                        locale={locale}
+                      />
+                    ) : (
+                      ''
+                    )}
                   </Typography>
                 </div>
                 <div>

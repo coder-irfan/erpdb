@@ -399,7 +399,7 @@ const validationPayload = payload => ({
   actual_hours: String(payload?.actual_hours ?? '0'),
   budget: payload?.budget === '' || payload?.budget == null ? undefined : String(payload.budget),
   currency: payload?.currency || undefined,
-  exchange_rate: String(payload?.exchange_rate ?? '65'),
+  exchange_rate: payload?.exchange_rate === '' || payload?.exchange_rate == null ? '65' : String(payload.exchange_rate),
   start_date: payload?.start_date,
   end_date: payload?.end_date,
   actual_end_date: payload?.actual_end_date || ''
@@ -489,7 +489,7 @@ const prepareProjectData = async (values, translations, current = null) => {
   const startDate = toUtcDateOnly(values.start_date)
   const endDate = toUtcDateOnly(values.end_date)
   const budget = values.budget === '' ? null : toFiniteNumber(values.budget)
-  const rate = toFiniteNumber(values.exchange_rate)
+  const rate = values.exchange_rate === '' ? 65 : toFiniteNumber(values.exchange_rate)
 
   if (!startDate || !endDate || endDate < startDate)
     return { success: false, error: translations.validation.dateRangeInvalid }

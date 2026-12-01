@@ -25,8 +25,8 @@ import DualCurrencyAmount from '@/components/currency/DualCurrencyAmount'
 import DetailSkeleton from '@/components/dialogs/DetailSkeleton'
 import EntityActionsMenu from '@/components/table/EntityActionsMenu'
 import UserAvatar from '@/components/common/UserAvatar'
+import { useCurrency } from '@/contexts/CurrencyContext'
 import { formatDisplayDate } from '@/utils/afghanDate'
-import { formatCurrency } from '@/utils/formatCurrency'
 
 const STATUS_COLORS = {
   DRAFT: 'warning',
@@ -38,6 +38,7 @@ const STATUS_COLORS = {
 }
 
 const ProjectCommissionsPanel = ({ projectId, locale, dictionary, canManage, canApprove, onChanged }) => {
+  const { formatHistoricalCurrency } = useCurrency()
   const labels = dictionary.commissions
   const [data, setData] = useState({ commissions: [], paidIncomes: [], projectStatus: '' })
   const [loading, setLoading] = useState(true)
@@ -160,7 +161,7 @@ const ProjectCommissionsPanel = ({ projectId, locale, dictionary, canManage, can
                   {data.paidIncomes.map(income => (
                     <MenuItem key={income.id} value={income.id}>
                       {income.receipt_voucher_number || income.name} ·{' '}
-                      {formatCurrency(income.paid_amount, locale, income.currency)}
+                      {formatHistoricalCurrency(income.paid_amount, locale, income.currency, income.exchange_rate)}
                     </MenuItem>
                   ))}
                 </CustomTextField>
@@ -240,12 +241,22 @@ const ProjectCommissionsPanel = ({ projectId, locale, dictionary, canManage, can
                     <Typography variant='caption' color='text.secondary'>
                       {commission.pay_type === 'PERCENTAGE'
                         ? `${commission.pay_value}% · ${labels.percentage}`
-                        : `${labels.fixed} · ${formatCurrency(commission.pay_value, locale, commission.currency)}`}
+                        : `${labels.fixed} · ${formatHistoricalCurrency(
+                            commission.pay_value,
+                            locale,
+                            commission.currency,
+                            commission.exchange_rate
+                          )}`}
                     </Typography>
                   </td>
                   <td className='px-4 py-3 text-end'>
                     {commission.pay_type === 'PERCENTAGE'
-                      ? formatCurrency(commission.source_amount, locale, commission.currency)
+                      ? formatHistoricalCurrency(
+                          commission.source_amount,
+                          locale,
+                          commission.currency,
+                          commission.exchange_rate
+                        )
                       : '—'}
                   </td>
                   <td className='px-4 py-3 text-end'>
