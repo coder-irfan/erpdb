@@ -122,8 +122,13 @@ const InventoryReportPdf = ({
       formatCurrency(summary.stock_valuation, locale, currency),
       formatCurrency(summary.stock_valuation_secondary, locale, alternateCurrency)
     ],
+    [
+      report.kpis?.allocatedStockCost,
+      formatCurrency(summary.allocated_stock_cost, locale, currency),
+      formatCurrency(summary.allocated_stock_cost_secondary, locale, alternateCurrency)
+    ],
     [report.kpis?.lowStockCount, summary.low_stock_count || 0],
-    [report.kpis?.totalUnits, summary.total_units || 0]
+    [report.kpis?.outOfStock, summary.out_of_stock_count || 0]
   ]
 
   return (

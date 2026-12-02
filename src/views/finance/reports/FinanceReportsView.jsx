@@ -207,10 +207,20 @@ const getFilteredSummary = ({
       return sum + (displayCurrency === 'USD' ? baseAmount : historicRate > 0 ? baseAmount / historicRate : 0)
     }, 0)
 
+    const allocatedStockCost = sumRows(rows, 'allocated_stock_cost')
+
+    const allocatedStockCostSecondary = sumRows(
+      rows,
+      displayCurrency === 'USD' ? 'allocated_stock_cost_base' : 'allocated_stock_cost_usd'
+    )
+
     return {
       stock_valuation: sumRows(rows, 'total_value'),
       stock_valuation_secondary: secondaryValuation,
+      allocated_stock_cost: allocatedStockCost,
+      allocated_stock_cost_secondary: allocatedStockCostSecondary,
       low_stock_count: rows.filter(row => row.reorder_status !== 'IN_STOCK').length,
+      out_of_stock_count: rows.filter(row => row.reorder_status === 'OUT_OF_STOCK').length,
       total_units: sumRows(rows, 'quantity')
     }
   }
@@ -548,13 +558,13 @@ const FinanceReportsView = ({
           value: currency(filteredSummary.stock_valuation),
           icon: 'tabler-building-warehouse'
         },
-        { label: dictionary.kpis.lowStockCount, value: filteredSummary.low_stock_count, icon: 'tabler-alert-triangle' },
-        { label: dictionary.kpis.totalUnits, value: filteredSummary.total_units, icon: 'tabler-packages' },
         {
           label: dictionary.kpis.allocatedStockCost,
           value: currency(filteredSummary.allocated_stock_cost),
           icon: 'tabler-package-export'
-        }
+        },
+        { label: dictionary.kpis.lowStockCount, value: filteredSummary.low_stock_count, icon: 'tabler-alert-triangle' },
+        { label: dictionary.kpis.outOfStock, value: filteredSummary.out_of_stock_count, icon: 'tabler-package-off' }
       ],
       loans:
         loanPortfolio === 'external'

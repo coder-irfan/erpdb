@@ -72,6 +72,17 @@ export async function GET(request) {
     const matchingRows = stockState ? withBalances.filter(item => getStockState(item) === stockState) : withBalances
     const pagedRows = matchingRows.slice((page - 1) * limit, page * limit)
 
+    const allocationExpenses = matchingRows.length
+      ? await prisma.financeexpense.findMany({
+          where: {
+            is_inventory_allocation: true,
+            approval_status: 'PAID',
+            inventory_movement: { is: { inventory_id: { in: matchingRows.map(item => item.id) } } }
+          },
+          select: { amount_base: true, exchange_rate: true }
+        })
+      : []
+
     const summary = matchingRows.reduce(
       (totals, item) => {
         const state = getStockState(item)
@@ -83,7 +94,7 @@ export async function GET(request) {
 
         return totals
       },
-      { totalItems: 0, totalValue: 0, lowStock: 0, outOfStock: 0 }
+      { totalItems: 0, totalValue: 0, allocatedStockCost: 0, lowStock: 0, outOfStock: 0 }
     )
 
     summary.totalValue = roundMoney(summary.totalValue)
@@ -91,6 +102,10 @@ export async function GET(request) {
       matchingRows,
       item => ({ amountBase: toFiniteNumber(item.amount_base) * item.quantity_in_stock, exchangeRate: item.exchange_rate })
     )
+    summary.allocatedStockCost = roundMoney(
+      allocationExpenses.reduce((total, expense) => total + toFiniteNumber(expense.amount_base), 0)
+    )
+    summary.allocatedStockCostUsd = sumBaseAtLockedRatesToUsd(allocationExpenses)
 
     return Response.json({
       success: true,

@@ -621,16 +621,36 @@ const getInventoryReport = async ({ end, displayCurrency, fallbackExchangeRate }
   let lowStockCount = 0
   let totalUnits = 0
   const categoryQuantities = new Map()
+  const allocatedCostByInventoryId = new Map()
 
   for (const allocation of allocationExpenses) {
-    allocatedStockCost += convertAmount(
+    const converted = convertAmount(
       0,
       allocation.currency,
       allocation.exchange_rate,
       displayCurrency,
       allocation.amount_base,
       fallbackExchangeRate
-    ).display
+    )
+
+    const convertedUsd = convertAmount(
+      0,
+      allocation.currency,
+      allocation.exchange_rate,
+      'USD',
+      allocation.amount_base,
+      fallbackExchangeRate
+    )
+
+    const inventoryId = allocation.inventory_movement.inventory_id
+    const previous = allocatedCostByInventoryId.get(inventoryId) || { display: 0, base: 0, usd: 0 }
+
+    allocatedStockCost += converted.display
+    allocatedCostByInventoryId.set(inventoryId, {
+      display: previous.display + converted.display,
+      base: previous.base + converted.afn,
+      usd: previous.usd + convertedUsd.display
+    })
   }
 
   const rows = records.map(record => {
@@ -655,6 +675,7 @@ const getInventoryReport = async ({ end, displayCurrency, fallbackExchangeRate }
     )
 
     const lowStock = quantity <= Number(record.reorder_level || 0)
+    const allocatedCost = allocatedCostByInventoryId.get(record.id) || { display: 0, base: 0, usd: 0 }
 
     stockValuation += total.display
     totalUnits += quantity
@@ -671,6 +692,9 @@ const getInventoryReport = async ({ end, displayCurrency, fallbackExchangeRate }
       exchange_rate: unit.historic_rate,
       unit_cost_base: unit.afn,
       total_value_base: total.afn,
+      allocated_stock_cost: money(allocatedCost.display),
+      allocated_stock_cost_base: money(allocatedCost.base),
+      allocated_stock_cost_usd: money(allocatedCost.usd),
       original_unit_cost: money(record.unit_price),
       original_total_value: money(toFiniteNumber(record.unit_price) * quantity),
       unit_cost: unit.display,

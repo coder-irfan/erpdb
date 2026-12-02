@@ -17,6 +17,12 @@ const InventoryStatsCards = ({ summary, locale, dictionary }) => {
       tone: 'bg-primaryLighter text-primary'
     },
     {
+      label: dictionary.metrics.allocatedStockCost,
+      value: formatCurrency(getHistoricalAggregate(summary, 'allocatedStockCost'), locale, currentCurrency),
+      icon: 'tabler-package-export',
+      tone: 'bg-infoLighter text-info'
+    },
+    {
       label: dictionary.metrics.lowStock,
       value: summary.lowStock,
       icon: 'tabler-alert-triangle',
@@ -33,7 +39,7 @@ const InventoryStatsCards = ({ summary, locale, dictionary }) => {
   return (
     <div
       data-tour='stats'
-      className='no-scrollbar flex w-full snap-x items-center gap-4 overflow-x-auto pb-3 xl:grid xl:grid-cols-3 xl:overflow-visible xl:pb-0'
+      className='no-scrollbar flex w-full snap-x items-center gap-4 overflow-x-auto pb-3 xl:grid xl:grid-cols-4 xl:overflow-visible xl:pb-0'
     >
       {cards.map(card => (
         <Card
