@@ -3138,7 +3138,8 @@
       "totalDeductions": "مجموع کسورات",
       "activeStaffPaid": "کارمندان فعال پرداخت‌شده",
       "payrollRecords": "سوابق معاش",
-      "stockValuation": "ارزش موجودی",
+      "totalInventoryValue": "ارزش کل موجودی",
+      "stockValuation": "ارزش موجودیِ موجود",
       "allocatedStockCost": "تخصیص‌شده",
       "lowStockCount": "موجودی کم",
       "outOfStock": "ناموجود",
@@ -5203,8 +5204,8 @@
   },
   "inventoryManagement": {
     "metrics": {
-      "totalValue": "ارزش موجودی",
-      "allocatedStockCost": "تخصیص‌شده",
+      "totalValue": "ارزش کل موجودی",
+      "onHandValue": "ارزش موجودیِ موجود",
       "totalItems": "مجموع اقلام",
       "lowStock": "موجودی کم",
       "outOfStock": "ناموجود",

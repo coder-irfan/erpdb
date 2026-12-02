@@ -12,14 +12,14 @@ const InventoryStatsCards = ({ summary, locale, dictionary }) => {
   const cards = [
     {
       label: dictionary.metrics.totalValue,
-      value: formatCurrency(getHistoricalAggregate(summary, 'totalValue'), locale, currentCurrency),
+      value: formatCurrency(getHistoricalAggregate(summary, 'totalInventoryValue'), locale, currentCurrency),
       icon: 'tabler-report-money',
       tone: 'bg-primaryLighter text-primary'
     },
     {
-      label: dictionary.metrics.allocatedStockCost,
-      value: formatCurrency(getHistoricalAggregate(summary, 'allocatedStockCost'), locale, currentCurrency),
-      icon: 'tabler-package-export',
+      label: dictionary.metrics.onHandValue,
+      value: formatCurrency(getHistoricalAggregate(summary, 'totalValue'), locale, currentCurrency),
+      icon: 'tabler-building-warehouse',
       tone: 'bg-infoLighter text-info'
     },
     {

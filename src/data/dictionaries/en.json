@@ -3175,6 +3175,7 @@
       "totalDeductions": "Total Deductions",
       "activeStaffPaid": "Active Staff Paid",
       "payrollRecords": "Payroll Records",
+      "totalInventoryValue": "Total Inventory Value",
       "stockValuation": "On-Hand Value",
       "allocatedStockCost": "Allocated Out",
       "lowStockCount": "Low Stock",
@@ -5190,8 +5191,8 @@
   },
   "inventoryManagement": {
     "metrics": {
-      "totalValue": "On-Hand Value",
-      "allocatedStockCost": "Allocated Out",
+      "totalValue": "Total Inventory Value",
+      "onHandValue": "On-Hand Value",
       "totalItems": "Total Items",
       "lowStock": "Low Stock",
       "outOfStock": "Out of Stock",

@@ -3138,7 +3138,8 @@
       "totalDeductions": "ټولې کسرونه",
       "activeStaffPaid": "معاش اخیستونکي فعال کارکوونکي",
       "payrollRecords": "د معاش ریکارډونه",
-      "stockValuation": "د موجودۍ ارزښت",
+      "totalInventoryValue": "د ټولې موجودۍ ارزښت",
+      "stockValuation": "د په سټاک کې موجودۍ ارزښت",
       "allocatedStockCost": "تخصیص شوی",
       "lowStockCount": "کمه موجودي",
       "outOfStock": "له سټاکه وتلی",
@@ -5203,8 +5204,8 @@
   },
   "inventoryManagement": {
     "metrics": {
-      "totalValue": "د موجودۍ ارزښت",
-      "allocatedStockCost": "تخصیص شوی",
+      "totalValue": "د ټولې موجودۍ ارزښت",
+      "onHandValue": "د په سټاک کې موجودۍ ارزښت",
       "totalItems": "ټول توکي",
       "lowStock": "کمه موجودي",
       "outOfStock": "له زېرمې وتلي",

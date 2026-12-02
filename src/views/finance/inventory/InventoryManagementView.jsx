@@ -31,7 +31,7 @@ import AssetHandoversView from './AssetHandoversView'
 const EMPTY_DATA = {
   items: [],
   totalCount: 0,
-  summary: { totalItems: 0, totalValue: 0, allocatedStockCost: 0, lowStock: 0, outOfStock: 0 },
+  summary: { totalItems: 0, totalInventoryValue: 0, totalValue: 0, lowStock: 0, outOfStock: 0 },
   options: { categories: [], statuses: [], staff: [], expenseTypes: [], baseCurrency: 'AFN', exchangeRate: '65.0000' }
 }
 

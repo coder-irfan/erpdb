@@ -83,21 +83,51 @@ export async function GET(request) {
         })
       : []
 
+    // Total inventory value represents every quantity originally recorded into stock,
+    // including records whose current balance has since reached zero. Transfers and
+    // returns are intentionally excluded so the same company asset is not counted twice.
+    const recordedQuantities = new Map()
+
+    if (matchingRows.length) {
+      const stockEntries = await prisma.inventorymovement.findMany({
+        where: {
+          inventory_id: { in: matchingRows.map(item => item.id) },
+          movement_type: { in: ['OPENING_BALANCE', 'ADDITION', 'STOCK_COUNT_ADJUSTMENT'] },
+          direction: 'IN'
+        },
+        select: { inventory_id: true, quantity: true }
+      })
+
+      for (const entry of stockEntries)
+        recordedQuantities.set(entry.inventory_id, (recordedQuantities.get(entry.inventory_id) || 0) + entry.quantity)
+    }
+
     const summary = matchingRows.reduce(
       (totals, item) => {
         const state = getStockState(item)
 
         totals.totalItems += 1
+        const recordedQuantity = recordedQuantities.get(item.id) || item.quantity_in_stock
+
+        totals.totalInventoryValue += toFiniteNumber(item.amount_base) * recordedQuantity
         totals.totalValue += toFiniteNumber(item.amount_base) * item.quantity_in_stock
         if (state === 'LOW_STOCK') totals.lowStock += 1
         if (state === 'OUT_OF_STOCK') totals.outOfStock += 1
 
         return totals
       },
-      { totalItems: 0, totalValue: 0, allocatedStockCost: 0, lowStock: 0, outOfStock: 0 }
+      { totalItems: 0, totalInventoryValue: 0, totalValue: 0, allocatedStockCost: 0, lowStock: 0, outOfStock: 0 }
     )
 
+    summary.totalInventoryValue = roundMoney(summary.totalInventoryValue)
     summary.totalValue = roundMoney(summary.totalValue)
+    summary.totalInventoryValueUsd = sumBaseAtLockedRatesToUsd(
+      matchingRows,
+      item => ({
+        amountBase: toFiniteNumber(item.amount_base) * (recordedQuantities.get(item.id) || item.quantity_in_stock),
+        exchangeRate: item.exchange_rate
+      })
+    )
     summary.totalValueUsd = sumBaseAtLockedRatesToUsd(
       matchingRows,
       item => ({ amountBase: toFiniteNumber(item.amount_base) * item.quantity_in_stock, exchangeRate: item.exchange_rate })

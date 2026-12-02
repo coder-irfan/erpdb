@@ -599,6 +599,23 @@ const getInventoryReport = async ({ end, displayCurrency, fallbackExchangeRate }
     end
   )
 
+  const stockEntries = records.length
+    ? await prisma.inventorymovement.findMany({
+        where: {
+          inventory_id: { in: records.map(record => record.id) },
+          occurred_at: { lte: end },
+          movement_type: { in: ['OPENING_BALANCE', 'ADDITION', 'STOCK_COUNT_ADJUSTMENT'] },
+          direction: 'IN'
+        },
+        select: { inventory_id: true, quantity: true }
+      })
+    : []
+
+  const recordedQuantities = new Map()
+
+  for (const entry of stockEntries)
+    recordedQuantities.set(entry.inventory_id, (recordedQuantities.get(entry.inventory_id) || 0) + entry.quantity)
+
   const allocationExpenses = records.length
     ? await prisma.financeexpense.findMany({
         where: {
@@ -617,6 +634,7 @@ const getInventoryReport = async ({ end, displayCurrency, fallbackExchangeRate }
     : []
 
   let stockValuation = 0
+  let totalInventoryValue = 0
   let allocatedStockCost = 0
   let lowStockCount = 0
   let totalUnits = 0
@@ -655,6 +673,7 @@ const getInventoryReport = async ({ end, displayCurrency, fallbackExchangeRate }
 
   const rows = records.map(record => {
     const quantity = balances.get(record.id) || 0
+    const recordedQuantity = recordedQuantities.get(record.id) || quantity
 
     const unit = convertAmount(
       record.unit_price,
@@ -674,12 +693,22 @@ const getInventoryReport = async ({ end, displayCurrency, fallbackExchangeRate }
       fallbackExchangeRate
     )
 
+    const totalInventory = convertAmount(
+      toFiniteNumber(record.unit_price) * recordedQuantity,
+      record.currency,
+      record.exchange_rate,
+      displayCurrency,
+      toFiniteNumber(record.amount_base) * recordedQuantity,
+      fallbackExchangeRate
+    )
+
     const lowStock = quantity <= Number(record.reorder_level || 0)
     const allocatedCost = allocatedCostByInventoryId.get(record.id) || { display: 0, base: 0, usd: 0 }
 
     stockValuation += total.display
+    totalInventoryValue += totalInventory.display
     totalUnits += quantity
-    if (lowStock) lowStockCount += 1
+    if (quantity > 0 && lowStock) lowStockCount += 1
     addToMap(categoryQuantities, optionName(record.category), quantity)
 
     return {
@@ -692,6 +721,7 @@ const getInventoryReport = async ({ end, displayCurrency, fallbackExchangeRate }
       exchange_rate: unit.historic_rate,
       unit_cost_base: unit.afn,
       total_value_base: total.afn,
+      total_inventory_value_base: totalInventory.afn,
       allocated_stock_cost: money(allocatedCost.display),
       allocated_stock_cost_base: money(allocatedCost.base),
       allocated_stock_cost_usd: money(allocatedCost.usd),
@@ -699,6 +729,7 @@ const getInventoryReport = async ({ end, displayCurrency, fallbackExchangeRate }
       original_total_value: money(toFiniteNumber(record.unit_price) * quantity),
       unit_cost: unit.display,
       total_value: total.display,
+      total_inventory_value: totalInventory.display,
       reorder_level: record.reorder_level,
       reorder_status: quantity === 0 ? 'OUT_OF_STOCK' : lowStock ? 'LOW_STOCK' : 'IN_STOCK'
     }
@@ -707,6 +738,7 @@ const getInventoryReport = async ({ end, displayCurrency, fallbackExchangeRate }
   return {
     summary: {
       stock_valuation: money(stockValuation),
+      total_inventory_value: money(totalInventoryValue),
       allocated_stock_cost: money(allocatedStockCost),
       low_stock_count: lowStockCount,
       total_units: money(totalUnits)
