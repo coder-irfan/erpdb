@@ -200,8 +200,16 @@ const getFilteredSummary = ({
   }
 
   if (reportType === 'inventory') {
+    const secondaryValuation = rows.reduce((sum, row) => {
+      const baseAmount = toNumber(row.total_value_base)
+      const historicRate = toNumber(row.exchange_rate)
+
+      return sum + (displayCurrency === 'USD' ? baseAmount : historicRate > 0 ? baseAmount / historicRate : 0)
+    }, 0)
+
     return {
       stock_valuation: sumRows(rows, 'total_value'),
+      stock_valuation_secondary: secondaryValuation,
       low_stock_count: rows.filter(row => row.reorder_status !== 'IN_STOCK').length,
       total_units: sumRows(rows, 'quantity')
     }

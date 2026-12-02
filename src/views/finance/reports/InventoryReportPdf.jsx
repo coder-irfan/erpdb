@@ -32,6 +32,7 @@ const styles = StyleSheet.create({
   metric: { width: '25%', minHeight: 46, padding: 5, borderWidth: 0.5, borderColor: '#334155' },
   metricLabel: { color: '#000000', fontSize: 7.1, fontWeight: 700, textAlign: 'center', textTransform: 'uppercase' },
   metricValue: { fontSize: 10.2, fontWeight: 700, textAlign: 'center', marginTop: 3 },
+  metricSecondary: { color: '#000000', fontSize: 7.2, textAlign: 'center', marginTop: 1 },
   sectionTitle: { fontSize: 9.5, fontWeight: 700, marginBottom: 4 },
   table: { borderTopWidth: 0.5, borderLeftWidth: 0.5, borderColor: '#334155' },
   row: { flexDirection: 'row', minHeight: 20 },
@@ -102,6 +103,7 @@ const InventoryReportPdf = ({
   }
 
   const currency = normalizeCurrency(displayCurrency)
+  const alternateCurrency = currency === 'AFN' ? 'USD' : 'AFN'
   const safeRows = Array.isArray(rows) ? rows.filter(Boolean) : []
 
   const headers = [
@@ -115,7 +117,11 @@ const InventoryReportPdf = ({
   ]
 
   const metrics = [
-    [report.kpis?.stockValuation, formatCurrency(summary.stock_valuation, locale, currency)],
+    [
+      report.kpis?.stockValuation,
+      formatCurrency(summary.stock_valuation, locale, currency),
+      formatCurrency(summary.stock_valuation_secondary, locale, alternateCurrency)
+    ],
     [report.kpis?.lowStockCount, summary.low_stock_count || 0],
     [report.kpis?.totalUnits, summary.total_units || 0]
   ]
@@ -150,10 +156,11 @@ const InventoryReportPdf = ({
           </View>
         )}
         <View style={[styles.metrics, rowStyle]} wrap={false}>
-          {metrics.map(([label, value]) => (
+          {metrics.map(([label, value, secondaryValue]) => (
             <View key={label} style={[styles.metric, { width: `${100 / metrics.length}%`, borderColor: theme.border }]}>
               <Text style={styles.metricLabel}>{display(label)}</Text>
               <Text style={styles.metricValue}>{display(value)}</Text>
+              {secondaryValue ? <Text style={styles.metricSecondary}>{display(secondaryValue)}</Text> : null}
             </View>
           ))}
         </View>
