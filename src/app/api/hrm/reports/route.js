@@ -422,47 +422,59 @@ const getContractReport = async ({ start, end, staffId, months }) => {
   const thirtyDays = new Date(today.getTime() + 30 * DAY_IN_MS)
   const ninetyDays = new Date(today.getTime() + 90 * DAY_IN_MS)
 
-  const contracts = await prisma.hrmstaffcontract.findMany({
+  const contractSelect = {
+    id: true,
+    staff_id: true,
+    contract_number: true,
+    contract_type_id: true,
+    template_id: true,
+    duration_id: true,
+    status_id: true,
+    start_date: true,
+    end_date: true,
+    probation_days: true,
+    notice_period_days: true,
+    staff: {
+      select: {
+        id: true,
+        first_name: true,
+        last_name: true,
+        profile_image: true,
+        position: true,
+        salary: true,
+        salary_currency: true,
+        salary_exchange_rate: true,
+        amount_base: true,
+        status: true
+      }
+    },
+    contract_type: { select: { id: true, label: true, value: true, category: true, is_active: true } },
+    template: { select: { id: true, label: true, value: true, description: true, is_active: true } },
+    duration: { select: { id: true, label: true, value: true, description: true, is_active: true } },
+    status: { select: { id: true, label: true, value: true, color_code: true, is_active: true } }
+  }
+
+  const [contracts, currentActiveContracts] = await Promise.all([
+    prisma.hrmstaffcontract.findMany({
     where: {
       ...(staffId && { staff_id: staffId }),
-      status: { is: { value: 'ACTIVE' } },
-      staff: { is: { status: 'ACTIVE' } },
-      start_date: { lte: today },
-      end_date: { not: null, gte: today }
+      status: { is: { value: { in: EMPLOYMENT_CONTRACT_STATUSES } } },
+      OR: [{ start_date: { gte: start, lte: end } }, { end_date: { gte: start, lte: end } }]
     },
-    select: {
-      id: true,
-      staff_id: true,
-      contract_number: true,
-      contract_type_id: true,
-      template_id: true,
-      duration_id: true,
-      status_id: true,
-      start_date: true,
-      end_date: true,
-      probation_days: true,
-      notice_period_days: true,
-      staff: {
-        select: {
-          id: true,
-          first_name: true,
-          last_name: true,
-          profile_image: true,
-          position: true,
-          salary: true,
-          salary_currency: true,
-          salary_exchange_rate: true,
-          amount_base: true,
-          status: true
-        }
-      },
-      contract_type: { select: { id: true, label: true, value: true, category: true, is_active: true } },
-      template: { select: { id: true, label: true, value: true, description: true, is_active: true } },
-      duration: { select: { id: true, label: true, value: true, description: true, is_active: true } },
-      status: { select: { id: true, label: true, value: true, color_code: true, is_active: true } }
-    },
+    select: contractSelect,
     orderBy: { created_at: 'desc' }
-  })
+  }),
+    prisma.hrmstaffcontract.findMany({
+      where: {
+        ...(staffId && { staff_id: staffId }),
+        status: { is: { value: 'ACTIVE' } },
+        staff: { is: { status: 'ACTIVE' } },
+        start_date: { lte: today },
+        end_date: { not: null, gte: today }
+      },
+      select: { end_date: true }
+    })
+  ])
 
   const trendMap = new Map(months.map(period => [period, { period, expirations: 0, starts: 0 }]))
 
@@ -480,7 +492,7 @@ const getContractReport = async ({ start, end, staffId, months }) => {
     }
   })
 
-  const nextNinetyDayContracts = contracts.filter(contract => contract.end_date <= ninetyDays)
+  const nextNinetyDayContracts = currentActiveContracts.filter(contract => contract.end_date <= ninetyDays)
 
   const expiringContracts = contracts.filter(contract => contract.end_date >= start && contract.end_date <= end)
   const currentContractByStaff = new Map()
@@ -493,7 +505,7 @@ const getContractReport = async ({ start, end, staffId, months }) => {
 
   return {
     summary: {
-      active_contracts_count: contracts.filter(contract => contract.status.value === 'ACTIVE').length,
+      active_contracts_count: currentActiveContracts.length,
       expiring_30_days: nextNinetyDayContracts.filter(contract => contract.end_date <= thirtyDays).length,
       expiring_60_90_days: nextNinetyDayContracts.filter(contract => contract.end_date > thirtyDays).length,
       ending_in_selected_range: expiringContracts.length

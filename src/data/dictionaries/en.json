@@ -2911,6 +2911,18 @@
     },
     "chart": {
       "title": "{report} Trend",
+      "primaryTitles": {
+        "payroll": "Paid Cash vs. Pending Liability",
+        "attendance": "Monthly Attendance",
+        "leaves": "Approved Leave by Type",
+        "contracts": "Contract Starts & Expirations"
+      },
+      "secondaryTitles": {
+        "payroll": "Monthly Payroll Composition",
+        "attendance": "Hours Logged by Month",
+        "leaves": "Approved Leave Days by Staff",
+        "contracts": "Contract Endings by Urgency"
+      },
       "netPayout": "Net Payout",
       "paidCash": "Paid Cash",
       "pendingLiability": "Pending Payroll Liability",
@@ -3092,6 +3104,10 @@
       "titles": {
         "income": {
           "trend": "Billed Revenue vs. Cash Collected",
+          "collectionsTrend": "Cash Collected by Month",
+          "billedTrend": "Billed Revenue by Month",
+          "collectionsDistribution": "Cash Collected by Category",
+          "billedDistribution": "Billed Revenue by Source",
           "distribution": "Cash Collected by Category"
         },
         "expenses": {
@@ -3099,14 +3115,20 @@
           "distribution": "Paid Expenses by Category"
         },
         "salary": {
-          "trend": "Monthly Payroll Composition"
+          "trend": "Monthly Payroll Composition",
+          "distribution": "Payroll Records by Status"
         },
         "inventory": {
           "trend": "Top Items by Stock Value",
           "distribution": "Stock Quantity by Category"
         },
         "loans": {
-          "distribution": "Issued, Repaid & Remaining Loans"
+          "trend": "Loans Issued vs. Repaid",
+          "distribution": "Issued, Repaid & Remaining Loans",
+          "internalTrend": "Staff Loans Issued vs. Repaid",
+          "externalTrend": "Liabilities Issued vs. Repaid",
+          "internalDistribution": "Issued, Repaid & Remaining Loans",
+          "externalDistribution": "Liability Balance Breakdown"
         }
       },
       "series": {

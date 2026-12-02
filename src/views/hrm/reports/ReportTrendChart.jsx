@@ -23,7 +23,7 @@ const ReportTrendChart = ({ title, trend, series, categories, loading, valueForm
       }))
     : [{ name: '', data: [] }]
 
-  const hasChartData = safeCategories.length > 0 && safeSeries.some(item => item.data.length > 0)
+  const hasChartData = safeCategories.length > 0 && safeSeries.some(item => item.data.some(value => value !== 0))
 
   const options = {
     chart: {

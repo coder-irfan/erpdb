@@ -82,7 +82,12 @@ const FinanceChartCard = ({ chart, title, dictionary, locale, currency, loading 
                 show: true,
                 name: { color: textSecondary },
                 value: { color: textPrimary },
-                total: { show: true, label: dictionary.total, color: textSecondary }
+                total: {
+                  show: true,
+                  label: dictionary.total,
+                  color: textSecondary,
+                  formatter: chartContext => formatter(chartContext.globals.seriesTotals.reduce((total, value) => total + value, 0))
+                }
               }
             }
           }
@@ -169,9 +174,24 @@ const FinanceChartCard = ({ chart, title, dictionary, locale, currency, loading 
   )
 }
 
-const FinanceReportCharts = ({ tab, charts, loading, dictionary, locale, currency }) => {
-  const expectedCharts = tab === 'salary' ? ['trend'] : tab === 'loans' ? ['distribution'] : ['trend', 'distribution']
-  const items = expectedCharts.map(key => ({ key, chart: charts?.[key], title: dictionary.titles?.[tab]?.[key] || key }))
+const FinanceReportCharts = ({ tab, charts, loading, dictionary, locale, currency, incomeSection, loanPortfolio }) => {
+  const titleFor = key => {
+    if (tab === 'income') {
+      const titleKey = key === 'trend' ? `${incomeSection}Trend` : `${incomeSection}Distribution`
+
+      return dictionary.titles?.income?.[titleKey] || key
+    }
+
+    if (tab === 'loans') {
+      if (key === 'trend') return dictionary.titles?.loans?.[`${loanPortfolio}Trend`] || key
+
+      return dictionary.titles?.loans?.[`${loanPortfolio}Distribution`] || key
+    }
+
+    return dictionary.titles?.[tab]?.[key] || key
+  }
+
+  const items = ['trend', 'distribution'].map(key => ({ key, chart: charts?.[key], title: titleFor(key) }))
 
   return (
     <div className={`grid grid-cols-1 gap-4 ${items.length > 1 ? 'xl:grid-cols-2' : ''}`}>

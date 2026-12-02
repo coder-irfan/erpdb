@@ -894,6 +894,21 @@ const getLoansReport = async ({ start, end, displayCurrency, fallbackExchangeRat
     )
 
     const repaidBase = repaymentsInRange.reduce((total, repayment) => total + toFiniteNumber(repayment.amount_base), 0)
+
+    const repaymentEvents = repaymentsInRange.map(repayment => ({
+      date: dateKey(repayment.repayment_date),
+      amount: money(
+        convertAmount(
+          repayment.amount,
+          repayment.currency,
+          repayment.exchange_rate,
+          displayCurrency,
+          repayment.amount_base,
+          fallbackExchangeRate
+        ).display
+      )
+    }))
+
     const portfolio = record.loan_type === 'STAFF' ? internal : external
     const totalDisplay = totalPrincipal.display + totalInterest.display
     const remainingDisplay = principal.display + interest.display
@@ -916,6 +931,7 @@ const getLoansReport = async ({ start, end, displayCurrency, fallbackExchangeRat
       total_base: money(totalPrincipal.afn + totalInterest.afn),
       repaid: money(repaidDisplay),
       repaid_base: money(repaidBase),
+      repayment_events: repaymentEvents,
       remaining: money(remainingDisplay),
       remaining_base: money(principal.afn + interest.afn),
       principal_outstanding: principal.display,

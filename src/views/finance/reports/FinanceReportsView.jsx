@@ -285,12 +285,15 @@ const getFilteredCharts = ({ reportType, incomeSection, loanPortfolio, rows, sta
     const base = new Map()
     const bonuses = new Map()
     const deductions = new Map()
+    const statuses = new Map()
 
     for (const row of rows.filter(row => String(row.status).toUpperCase() === 'PAID')) {
       addToMap(base, row.month, toNumber(row.base_salary))
       addToMap(bonuses, row.month, toNumber(row.bonus))
       addToMap(deductions, row.month, toNumber(row.deductions))
     }
+
+    for (const row of rows) addToMap(statuses, row.status, 1)
 
     return {
       trend: mapToTrend(
@@ -300,7 +303,8 @@ const getFilteredCharts = ({ reportType, incomeSection, loanPortfolio, rows, sta
           { key: 'deductions', values: deductions }
         ],
         { stacked: true }
-      )
+      ),
+      distribution: mapToDistribution(statuses, 'quantity')
     }
   }
 
@@ -325,7 +329,19 @@ const getFilteredCharts = ({ reportType, incomeSection, loanPortfolio, rows, sta
   }
 
   if (loanPortfolio === 'external') {
+    const issued = new Map()
+    const repaid = new Map()
+
+    for (const row of rows) {
+      if (row.issue_date >= startDate && row.issue_date <= endDate) addToMap(issued, monthKey(row.issue_date), toNumber(row.total))
+      for (const repayment of row.repayment_events || []) addToMap(repaid, monthKey(repayment.date), toNumber(repayment.amount))
+    }
+
     return {
+      trend: mapToTrend([
+        { key: 'issued', values: issued },
+        { key: 'repaid', values: repaid }
+      ]),
       distribution: {
         type: 'donut',
         labels: ['principalOutstanding', 'futureInterest', 'repaid'],
@@ -335,8 +351,20 @@ const getFilteredCharts = ({ reportType, incomeSection, loanPortfolio, rows, sta
   }
 
   const issuedRows = rows.filter(row => row.issue_date >= startDate && row.issue_date <= endDate)
+  const issued = new Map()
+  const repaid = new Map()
+
+  for (const row of issuedRows) addToMap(issued, monthKey(row.issue_date), toNumber(row.total))
+
+  for (const row of rows) {
+    for (const repayment of row.repayment_events || []) addToMap(repaid, monthKey(repayment.date), toNumber(repayment.amount))
+  }
 
   return {
+    trend: mapToTrend([
+      { key: 'issued', values: issued },
+      { key: 'repaid', values: repaid }
+    ]),
     distribution: {
       type: 'donut',
       labels: ['issued', 'repaid', 'remaining'],
@@ -1072,9 +1100,11 @@ const FinanceReportsView = ({
         tab={reportType}
         charts={filteredCharts}
         loading={loading}
-        dictionary={dictionary.charts}
+        dictionary={{ ...dictionary.charts, status: dictionary.status }}
         locale={locale}
         currency={displayCurrency}
+        incomeSection={incomeSection}
+        loanPortfolio={loanPortfolio}
       />
 
       <SalaryReportPdfModal

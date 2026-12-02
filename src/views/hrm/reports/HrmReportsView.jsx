@@ -488,6 +488,53 @@ const HrmReportsView = ({
     }
   }, [currency, data.trend, dictionary.chart, dictionary.status, formatMonth, reportType])
 
+  const secondaryChart = useMemo(() => {
+    if (reportType === 'payroll') {
+      return {
+        type: 'bar',
+        categories: data.trend.map(item => formatMonth(item.period)),
+        series: [
+          { name: dictionary.table.baseSalary, data: data.trend.map(item => item.base_salary) },
+          { name: dictionary.table.allowances, data: data.trend.map(item => item.allowances) },
+          { name: dictionary.table.deductions, data: data.trend.map(item => item.deductions) }
+        ],
+        formatter: currency
+      }
+    }
+
+    if (reportType === 'attendance') {
+      return {
+        type: 'line',
+        categories: data.trend.map(item => formatMonth(item.period)),
+        series: [{ name: dictionary.table.hours, data: data.trend.map(item => item.hours) }]
+      }
+    }
+
+    if (reportType === 'leaves') {
+      const rowsWithLeave = data.rows.filter(row => toFiniteNumber(row.approved_days) > 0).slice(0, 10)
+
+      return {
+        type: 'bar',
+        categories: rowsWithLeave.map(row => row.staff_name),
+        series: [{ name: dictionary.chart.approvedDays, data: rowsWithLeave.map(row => row.approved_days) }]
+      }
+    }
+
+    const urgency = data.rows.reduce((counts, row) => {
+      const status = row.renewal_status || 'UPCOMING'
+
+      counts.set(status, (counts.get(status) || 0) + 1)
+
+      return counts
+    }, new Map())
+
+    return {
+      type: 'bar',
+      categories: [...urgency.keys()].map(status => dictionary.status[status] || status),
+      series: [{ name: dictionary.chart.expirations, data: [...urgency.values()] }]
+    }
+  }, [currency, data.rows, data.trend, dictionary.chart, dictionary.status, dictionary.table, formatMonth, reportType])
+
   const csvDefinition = useMemo(() => {
     if (reportType === 'payroll') {
       return {
@@ -1220,17 +1267,28 @@ const HrmReportsView = ({
         </div>
       </Card>
 
-      <ReportTrendChart
-        key={`${reportType}-${dataVersion}`}
-        title={dictionary.chart.title.replace('{report}', activeReport.label)}
-        trend={chart.type}
-        categories={chart.categories}
-        series={chart.series}
-        loading={loading}
-        valueFormatter={chart.formatter}
-        emptyLabel={dictionary.empty.description}
-        className='print:hidden'
-      />
+      <div className='grid grid-cols-1 gap-4 xl:grid-cols-2 print:hidden'>
+        <ReportTrendChart
+          key={`${reportType}-primary-${dataVersion}`}
+          title={dictionary.chart.primaryTitles?.[reportType] || dictionary.chart.title.replace('{report}', activeReport.label)}
+          trend={chart.type}
+          categories={chart.categories}
+          series={chart.series}
+          loading={loading}
+          valueFormatter={chart.formatter}
+          emptyLabel={dictionary.empty.description}
+        />
+        <ReportTrendChart
+          key={`${reportType}-secondary-${dataVersion}`}
+          title={dictionary.chart.secondaryTitles?.[reportType] || dictionary.chart.title.replace('{report}', activeReport.label)}
+          trend={secondaryChart.type}
+          categories={secondaryChart.categories}
+          series={secondaryChart.series}
+          loading={loading}
+          valueFormatter={secondaryChart.formatter}
+          emptyLabel={dictionary.empty.description}
+        />
+      </div>
       <ContractFormDrawer
         open={Boolean(renewalValues)}
         contract={null}
