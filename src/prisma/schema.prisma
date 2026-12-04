@@ -408,7 +408,7 @@ model financeexpense {
   inventory_movement      inventorymovement?  @relation("inventorymovement_expense", fields: [inventory_movement_id], references: [id], onDelete: Restrict, map: "FinanceExpense_inventory_movement_id_fkey")
   reversal_of             financeexpense?     @relation("financeexpense_reversal", fields: [reversal_of_id], references: [id], onDelete: Restrict, map: "FinanceExpense_reversal_of_id_fkey")
   reversal                financeexpense?     @relation("financeexpense_reversal")
-  ledger_entry            generalledgerentry?
+  ledger_entries          generalledgerentry[]
 
   @@index([created_at], map: "FinanceExpense_created_at_idx")
   @@index([expense_type_id])
@@ -425,7 +425,7 @@ model financeexpense {
 model generalledgerentry {
   id                   String               @id @default(cuid())
   journal_id           String
-  expense_id           String?              @unique(map: "GeneralLedgerEntry_expense_id_key")
+  expense_id           String?
   loan_id              String?
   loan_repayment_id    String?
   account_code         String
@@ -449,6 +449,7 @@ model generalledgerentry {
 
   @@index([account_code, entry_date], map: "GeneralLedgerEntry_account_code_entry_date_idx")
   @@index([journal_id], map: "GeneralLedgerEntry_journal_id_idx")
+  @@index([expense_id], map: "GeneralLedgerEntry_expense_id_idx")
   @@index([loan_id], map: "GeneralLedgerEntry_loan_id_idx")
   @@index([loan_repayment_id], map: "GeneralLedgerEntry_loan_repayment_id_idx")
   @@index([posted_by_user_id])
