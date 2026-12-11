@@ -2210,8 +2210,12 @@ const settleSalaryPayment = async (
 
   // The salary snapshot is immutable after generation. Loan recovery is
   // separately journalled; it must not restate this historical payroll value.
-  const correctedPayable = salary.payable_amount
   const afnPayout = salary.amount_base
+
+  // Payroll cash is paid and posted in AFN, but the USD/AFN quote must remain
+  // the salary's locked quote.  Using `1` here made historical USD views
+  // interpret AFN as USD (for example, 6,750 AFN appeared as $6,750).
+  const payoutExchangeRate = salary.exchange_rate
   const paymentDescription = `${salary.payroll_source === 'MANUAL' ? 'Manual salary settlement' : 'Payroll disbursement'} for ${fullName(salary.staff)}`
 
   const updated = await transaction.financesalary.update({
@@ -2252,7 +2256,7 @@ const settleSalaryPayment = async (
       unit_price: afnPayout,
       sub_total: afnPayout,
       currency: 'AFN',
-      exchange_rate: new Prisma.Decimal(1),
+      exchange_rate: payoutExchangeRate,
       fx_snapshot_at: executionTimestamp,
       amount_base: afnPayout
     },
@@ -2263,7 +2267,7 @@ const settleSalaryPayment = async (
     sourceType: 'PAYROLL_DISBURSEMENT',
     sourceId: salary.id,
     currency: 'AFN',
-    exchangeRate: new Prisma.Decimal(1),
+    exchangeRate: payoutExchangeRate,
     entryDate: executionTimestamp,
     description: paymentDescription,
     postedByUserId: context.session.user.id,
@@ -2689,9 +2693,10 @@ export const reverseSalaryPayment = async (salaryId, payload = {}) => {
         sourceId: reversalExpense.id,
 
         // The original payroll disbursement is an AFN cash journal, so its
-        // reversal must mirror the same transaction-currency amounts.
+        // reversal must mirror both its transaction-currency amounts and its
+        // locked USD/AFN quote.
         currency: 'AFN',
-        exchangeRate: new Prisma.Decimal(1),
+        exchangeRate: salary.exchange_rate,
         entryDate: new Date(),
         description: `Salary reversal for ${fullName(salary.staff)}: ${reason}`,
         postedByUserId: context.session.user.id,
