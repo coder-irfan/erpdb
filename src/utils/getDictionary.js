@@ -366,13 +366,28 @@ const granularPermissionSections = {
   }
 }
 
+const dashboardPermissionResources = {
+  fa: {
+    dashboard_personal: 'نمای شخصی داشبورد',
+    dashboard_inventory: 'کنترول موجودی داشبورد'
+  },
+  ps: {
+    dashboard_personal: 'د ډشبورډ شخصي لنډیز',
+    dashboard_inventory: 'د ډشبورډ د موجودۍ کنټرول'
+  }
+}
+
 const getLocalizedPermissionLabels = locale => {
   const baseVocabulary = localizedPermissionVocabulary[locale]
 
   const vocabulary = baseVocabulary && {
     supportTickets: baseVocabulary.supportTickets,
     actions: { ...baseVocabulary.actions, ...granularPermissionVocabulary[locale]?.actions },
-    resources: { ...baseVocabulary.resources, ...granularPermissionVocabulary[locale]?.resources }
+    resources: {
+      ...baseVocabulary.resources,
+      ...granularPermissionVocabulary[locale]?.resources,
+      ...dashboardPermissionResources[locale]
+    }
   }
 
   if (!vocabulary) return {}

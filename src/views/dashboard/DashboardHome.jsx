@@ -505,13 +505,31 @@ const DenseRow = ({ icon, color = 'primary', title, subtitle, value, valueColor 
         {subtitle}
       </Typography>
     </div>
-    {value && (
+    {value !== null && value !== undefined && value !== '' && (
       <Typography variant='caption' className={`bidi-isolate whitespace-nowrap font-bold ${valueColor}`}>
         {value}
       </Typography>
     )}
     {action}
   </div>
+)
+
+const SnapshotCard = ({ title, subtitle, icon, rows, emptyMessage, action }) => (
+  <Card
+    className='flex h-[320px] flex-col overflow-hidden rounded-2xl border border-divider/80 bg-backgroundPaper'
+    style={{ boxShadow: '0 12px 26px rgb(var(--mui-palette-text-primaryChannel) / 0.04)' }}
+  >
+    <PanelHeader title={title} subtitle={subtitle} icon={icon} action={action} />
+    {rows.length ? (
+      <div className='no-scrollbar min-h-0 flex-1 space-y-1 overflow-y-auto px-4 pb-4 sm:px-5'>
+        {rows.map(row => (
+          <DenseRow key={row.key} {...row} />
+        ))}
+      </div>
+    ) : (
+      <EmptyInline message={emptyMessage} icon='tabler-circle-check' />
+    )}
+  </Card>
 )
 
 const OutstandingCard = ({ items, dictionary, locale, currency, formatters }) => (
@@ -669,6 +687,10 @@ const DashboardHome = ({ initialData, dictionary }) => {
 
   const operations = data.operations
   const workforce = data.workforce
+  const sales = data.sales
+  const payroll = data.payroll
+  const inventory = data.inventory
+  const profitability = data.profitability
   const personal = data.personal
 
   const refresh = async filter => {
@@ -772,16 +794,51 @@ const DashboardHome = ({ initialData, dictionary }) => {
       color: 'warning',
       icon: 'tabler-briefcase-2'
     },
-    workforce &&
-      !operations && {
-        key: 'workforce',
-        title: dictionary.kpis.workforce,
-        value: `${workforce.checkedIn} / ${workforce.active}`,
-        hint: replace(dictionary.kpis.workforceHint, { rate: workforce.attendanceRate }),
-        series: workforce.sparkline,
-        color: 'success',
-        icon: 'tabler-users-group'
-      }
+    workforce && {
+      key: 'workforce',
+      title: dictionary.kpis.workforce,
+      value: `${workforce.checkedIn} / ${workforce.active}`,
+      hint: replace(dictionary.kpis.workforceHint, { rate: workforce.attendanceRate }),
+      series: workforce.sparkline,
+      color: 'success',
+      icon: 'tabler-users-group'
+    },
+    sales && {
+      key: 'sales',
+      title: dictionary.sales.activeLeads,
+      value: formatters.number(sales.activeLeads),
+      hint: replace(dictionary.sales.followUpsHint, { count: sales.followUpsDue }),
+      series: [0, sales.activeLeads],
+      color: 'primary',
+      icon: 'tabler-target-arrow'
+    },
+    payroll && {
+      key: 'payroll',
+      title: dictionary.payroll.total,
+      value: formatters.number(payroll.total),
+      hint: replace(dictionary.payroll.finalizedHint, { count: payroll.finalized }),
+      series: [payroll.draft, payroll.finalized, payroll.paid],
+      color: 'info',
+      icon: 'tabler-report-money'
+    },
+    inventory && {
+      key: 'inventory',
+      title: dictionary.inventory.availableUnits,
+      value: formatters.number(inventory.availableUnits),
+      hint: replace(dictionary.inventory.lowStockTotalHint, { count: inventory.lowStock + inventory.outOfStock }),
+      series: [inventory.itemCount, inventory.lowStock, inventory.outOfStock],
+      color: 'warning',
+      icon: 'tabler-packages'
+    },
+    profitability && {
+      key: 'profitability',
+      title: dictionary.profitability.margin,
+      value: formatCurrency(currency === 'USD' ? profitability.marginUsd : profitability.margin, data.locale, currency),
+      hint: dictionary.profitability.cashBasis,
+      series: profitability.projects.map(project => (currency === 'USD' ? project.marginUsd : project.margin)),
+      color: 'success',
+      icon: 'tabler-chart-dots-3'
+    }
   ].filter(Boolean)
 
   const personalKpis = personal
@@ -812,16 +869,40 @@ const DashboardHome = ({ initialData, dictionary }) => {
           series: [0, personal.periodHours],
           color: 'info',
           icon: 'tabler-clock-hour-4'
+        },
+        {
+          key: 'attendance',
+          title: dictionary.personal.attendance,
+          value: personal.onLeave
+            ? dictionary.personal.onLeave
+            : personal.attendance?.check_in_time
+              ? dictionary.personal.checkedIn
+              : dictionary.personal.noCheckIn,
+          hint: personal.attendance?.check_in_time
+            ? replace(dictionary.personal.checkedInAt, { time: formatters.time(personal.attendance.check_in_time) })
+            : dictionary.personal.today,
+          series: [0, personal.attendance?.check_in_time ? 1 : 0],
+          color: personal.onLeave ? 'secondary' : personal.attendance?.check_in_time ? 'success' : 'warning',
+          icon: 'tabler-clock-check'
+        },
+        {
+          key: 'leave',
+          title: dictionary.personal.leave,
+          value: formatters.number(personal.pendingLeave),
+          hint: personal.pendingLeave ? dictionary.personal.pendingLeave : dictionary.personal.noPendingLeave,
+          series: [0, personal.pendingLeave],
+          color: 'secondary',
+          icon: 'tabler-calendar-time'
         }
       ]
     : []
 
-  const kpis = personalKpis.length ? personalKpis : executiveKpis
+  const kpis = [...personalKpis, ...executiveKpis]
 
   const urgentVisible =
     data.urgent.outstanding.length ||
     data.urgent.contracts.length ||
-    data.capabilities.finance ||
+    data.capabilities.financeDetails ||
     data.capabilities.contracts
 
   return (
@@ -889,7 +970,7 @@ const DashboardHome = ({ initialData, dictionary }) => {
 
       {kpis.length ? <KpiStrip items={kpis} /> : null}
 
-      {finance && (
+      {finance && data.capabilities.financeDetails && (
         <section className='grid grid-cols-1 gap-4 lg:grid-cols-2'>
           <CashFlowChart
             data={finance.cashFlow}
@@ -899,6 +980,236 @@ const DashboardHome = ({ initialData, dictionary }) => {
             loading={isPending}
           />
           <DistributionChart finance={finance} currency={currency} locale={data.locale} dictionary={dictionary} />
+        </section>
+      )}
+
+      {(workforce || sales || payroll || inventory || profitability) && (
+        <section className='grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3'>
+          {workforce && (
+            <SnapshotCard
+              icon='tabler-users-group'
+              title={dictionary.workforce.title}
+              subtitle={dictionary.workforce.subtitle}
+              emptyMessage={dictionary.common.noData}
+              rows={[
+                {
+                  key: 'attendance',
+                  icon: 'tabler-user-check',
+                  color: 'success',
+                  title: dictionary.workforce.checkedIn,
+                  subtitle: dictionary.workforce.checkedInHint,
+                  value: `${formatters.number(workforce.checkedIn)} / ${formatters.number(workforce.active)}`
+                },
+                {
+                  key: 'rate',
+                  icon: 'tabler-chart-pie',
+                  color: 'primary',
+                  title: dictionary.workforce.attendanceRate,
+                  subtitle: dictionary.workforce.attendanceRateHint,
+                  value: `${formatters.number(workforce.attendanceRate)}%`
+                },
+                {
+                  key: 'pending-leave',
+                  icon: 'tabler-calendar-time',
+                  color: 'warning',
+                  title: dictionary.workforce.pendingLeave,
+                  subtitle: dictionary.workforce.pendingLeaveHint,
+                  value: formatters.number(workforce.pendingLeave)
+                },
+                {
+                  key: 'on-leave',
+                  icon: 'tabler-calendar-pause',
+                  color: 'secondary',
+                  title: dictionary.workforce.onLeave,
+                  subtitle: dictionary.workforce.onLeaveHint,
+                  value: formatters.number(workforce.onLeave)
+                }
+              ]}
+            />
+          )}
+
+          {sales && (
+            <SnapshotCard
+              icon='tabler-target-arrow'
+              title={dictionary.sales.title}
+              subtitle={dictionary.sales.subtitle}
+              emptyMessage={dictionary.common.noData}
+              action={
+                <Button
+                  component={Link}
+                  href={`/${data.locale}/crm`}
+                  size='small'
+                  variant='text'
+                  className='rounded-lg font-semibold'
+                  endIcon={<i className='tabler-arrow-up-right text-base' />}
+                >
+                  {dictionary.common.viewAll}
+                </Button>
+              }
+              rows={[
+                {
+                  key: 'follow-ups',
+                  icon: 'tabler-bell-ringing',
+                  color: 'warning',
+                  title: dictionary.sales.followUpsDue,
+                  subtitle: dictionary.sales.followUpsDueHint,
+                  value: formatters.number(sales.followUpsDue)
+                },
+                {
+                  key: 'won',
+                  icon: 'tabler-trophy',
+                  color: 'success',
+                  title: dictionary.sales.won,
+                  subtitle: replace(dictionary.sales.winRateHint, { rate: formatters.number(sales.winRate) }),
+                  value: formatters.number(sales.won)
+                },
+                ...(sales.pipeline
+                  ? [
+                      {
+                        key: 'pipeline',
+                        icon: 'tabler-chart-line',
+                        color: 'primary',
+                        title: dictionary.sales.pipeline,
+                        subtitle: dictionary.sales.pipelineHint,
+                        value: formatCurrency(
+                          currency === 'USD' ? sales.pipeline.valueUsd : sales.pipeline.value,
+                          data.locale,
+                          currency
+                        )
+                      }
+                    ]
+                  : []),
+                ...sales.statusDistribution.slice(0, 3).map(status => ({
+                  key: `status-${status.id}`,
+                  icon: 'tabler-point-filled',
+                  color: status.color || 'primary',
+                  title: status.label,
+                  subtitle: dictionary.sales.pipelineStage,
+                  value: formatters.number(status.value)
+                }))
+              ]}
+            />
+          )}
+
+          {payroll && (
+            <SnapshotCard
+              icon='tabler-report-money'
+              title={dictionary.payroll.title}
+              subtitle={dictionary.payroll.subtitle}
+              emptyMessage={dictionary.common.noData}
+              rows={[
+                {
+                  key: 'draft',
+                  icon: 'tabler-file-pencil',
+                  color: 'secondary',
+                  title: dictionary.payroll.draft,
+                  subtitle: dictionary.payroll.draftHint,
+                  value: formatters.number(payroll.draft)
+                },
+                {
+                  key: 'finalized',
+                  icon: 'tabler-file-check',
+                  color: 'info',
+                  title: dictionary.payroll.finalized,
+                  subtitle: dictionary.payroll.finalizedHint,
+                  value: formatters.number(payroll.finalized)
+                },
+                {
+                  key: 'paid',
+                  icon: 'tabler-circle-check',
+                  color: 'success',
+                  title: dictionary.payroll.paid,
+                  subtitle: dictionary.payroll.paidHint,
+                  value: formatters.number(payroll.paid)
+                },
+                {
+                  key: 'recalculation',
+                  icon: 'tabler-refresh-alert',
+                  color: 'warning',
+                  title: dictionary.payroll.needsRecalculation,
+                  subtitle: dictionary.payroll.needsRecalculationHint,
+                  value: formatters.number(payroll.needsRecalculation)
+                }
+              ]}
+            />
+          )}
+
+          {inventory && (
+            <SnapshotCard
+              icon='tabler-packages'
+              title={dictionary.inventory.title}
+              subtitle={dictionary.inventory.subtitle}
+              emptyMessage={dictionary.common.noData}
+              rows={[
+                {
+                  key: 'items',
+                  icon: 'tabler-package',
+                  color: 'primary',
+                  title: dictionary.inventory.stockItems,
+                  subtitle: dictionary.inventory.stockItemsHint,
+                  value: formatters.number(inventory.itemCount)
+                },
+                {
+                  key: 'low-stock',
+                  icon: 'tabler-alert-triangle',
+                  color: 'warning',
+                  title: dictionary.inventory.lowStock,
+                  subtitle: dictionary.inventory.lowStockHint,
+                  value: formatters.number(inventory.lowStock + inventory.outOfStock)
+                },
+                {
+                  key: 'handovers',
+                  icon: 'tabler-handoff',
+                  color: 'info',
+                  title: dictionary.inventory.pendingHandovers,
+                  subtitle: dictionary.inventory.pendingHandoversHint,
+                  value: formatters.number(inventory.pendingHandovers)
+                },
+                {
+                  key: 'movements',
+                  icon: 'tabler-arrows-exchange',
+                  color: 'secondary',
+                  title: dictionary.inventory.movements,
+                  subtitle: dictionary.inventory.movementsHint,
+                  value: formatters.number(inventory.movements)
+                },
+                ...(inventory.value !== null
+                  ? [
+                      {
+                        key: 'value',
+                        icon: 'tabler-cash',
+                        color: 'success',
+                        title: dictionary.inventory.value,
+                        subtitle: dictionary.inventory.valueHint,
+                        value: formatCurrency(
+                          currency === 'USD' ? inventory.valueUsd : inventory.value,
+                          data.locale,
+                          currency
+                        )
+                      }
+                    ]
+                  : [])
+              ]}
+            />
+          )}
+
+          {profitability && (
+            <SnapshotCard
+              icon='tabler-chart-dots-3'
+              title={dictionary.profitability.title}
+              subtitle={dictionary.profitability.subtitle}
+              emptyMessage={dictionary.profitability.noProjects}
+              rows={profitability.projects.map(project => ({
+                key: project.id,
+                icon: 'tabler-briefcase-2',
+                color: project.margin < 0 ? 'error' : 'success',
+                title: project.title,
+                subtitle: project.reference,
+                value: formatCurrency(currency === 'USD' ? project.marginUsd : project.margin, data.locale, currency),
+                valueColor: project.margin < 0 ? 'text-error' : 'text-success'
+              }))}
+            />
+          )}
         </section>
       )}
 

@@ -31,6 +31,10 @@ const roles = [
     description: 'Manage staff, contracts, leave, and timesheet records',
     is_system: false,
     permissions: [
+      'dashboard:read',
+      'dashboard_personal:read',
+      'dashboard_hr:read',
+      'dashboard_payroll:read',
       'hrm:read',
       'hrm:write',
       'hrm:delete',
@@ -63,6 +67,12 @@ const roles = [
     description: 'Manage income, expenses, salary, loans, and inventory records',
     is_system: false,
     permissions: [
+      'dashboard:read',
+      'dashboard_personal:read',
+      'dashboard_finance_summary:read',
+      'dashboard_finance_detail:read',
+      'dashboard_payroll:read',
+      'dashboard_inventory:read',
       'finance:read',
       'finance:write',
       'finance:delete',
@@ -99,6 +109,8 @@ const roles = [
     is_system: false,
     permissions: [
       'dashboard:read',
+      'dashboard_personal:read',
+      'dashboard_inventory:read',
       'finance:read',
       'finance_inventory:read',
       'finance_inventory:write',
@@ -114,6 +126,7 @@ const roles = [
     is_system: false,
     permissions: [
       'dashboard:read',
+      'dashboard_personal:read',
       'hrm:read',
       'hrm_timesheet:read',
       'hrm_leave:read',
@@ -129,6 +142,10 @@ const roles = [
     description: 'Manage projects and their tasks',
     is_system: false,
     permissions: [
+      'dashboard:read',
+      'dashboard_personal:read',
+      'dashboard_operations:read',
+      'dashboard_project_profitability:read',
       'projects:read',
       'projects:write',
       'projects:delete',
@@ -147,6 +164,9 @@ const roles = [
     description: 'Manage CRM leads, clients, visitors, activities, and conversions',
     is_system: false,
     permissions: [
+      'dashboard:read',
+      'dashboard_personal:read',
+      'dashboard_sales:read',
       'crm:read',
       'crm:write',
       'crm:delete',
