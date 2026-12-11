@@ -522,8 +522,8 @@ const SnapshotCard = ({ title, subtitle, icon, rows, emptyMessage, action }) => 
     <PanelHeader title={title} subtitle={subtitle} icon={icon} action={action} />
     {rows.length ? (
       <div className='no-scrollbar min-h-0 flex-1 space-y-1 overflow-y-auto px-4 pb-4 sm:px-5'>
-        {rows.map(row => (
-          <DenseRow key={row.key} {...row} />
+        {rows.map(({ key, ...row }) => (
+          <DenseRow key={key} {...row} />
         ))}
       </div>
     ) : (

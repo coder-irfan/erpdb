@@ -131,8 +131,14 @@ const getCapabilities = session => {
   const isAdmin = hasSuperAdminRole(session)
   const hasFullProjectAccess = can('projects:read', 'projects:write', 'projects:delete')
   const hasScopedProjectAccess = can('projects:read_assigned', 'projects:read_managed')
+
   const isProjectManager = !isAdmin && !hasFullProjectAccess && hasScopedProjectAccess
-  const contracts = isAdmin || can('contracts:read', 'contracts:write', 'contracts_scope:read')
+
+  // Super admins keep their full ERP access, but their landing dashboard is
+  // deliberately an executive overview only. Other dashboard panels still
+  // require the matching dashboard bundle, even for super admins.
+  const executiveOverview = isAdmin
+  const contracts = executiveOverview || can('contracts:read', 'contracts:write', 'contracts_scope:read')
   const hasFullFinanceAccess = can('finance:read', 'finance:write', 'finance:delete')
 
   const hasFinanceAmounts =
@@ -154,14 +160,14 @@ const getCapabilities = session => {
   // have the source-module access that makes the underlying data visible.
   // This prevents a broad module grant from accidentally exposing a new
   // company-wide dashboard section when a role was not assigned that bundle.
-  const financeSummary = isAdmin || (can('dashboard_finance_summary:read') && hasFinanceAmounts)
-  const financeDetails = isAdmin || (can('dashboard_finance_detail:read') && hasFinanceAmounts)
-  const operations = isAdmin || (hasOperationsSource && can('dashboard_operations:read'))
-  const sales = isAdmin || (hasSalesSource && can('dashboard_sales:read'))
-  const workforce = isAdmin || (hasHrmSource && can('dashboard_hr:read'))
-  const payroll = isAdmin || (hasPayrollSource && can('dashboard_payroll:read'))
-  const inventory = isAdmin || (hasInventorySource && hasInventoryQuantities && can('dashboard_inventory:read'))
-  const projectProfitability = isAdmin || (hasProfitabilitySource && can('dashboard_project_profitability:read'))
+  const financeSummary = executiveOverview || (can('dashboard_finance_summary:read') && hasFinanceAmounts)
+  const financeDetails = executiveOverview || (can('dashboard_finance_detail:read') && hasFinanceAmounts)
+  const operations = executiveOverview || (hasOperationsSource && can('dashboard_operations:read'))
+  const sales = !executiveOverview && hasSalesSource && can('dashboard_sales:read')
+  const workforce = !executiveOverview && hasHrmSource && can('dashboard_hr:read')
+  const payroll = !executiveOverview && hasPayrollSource && can('dashboard_payroll:read')
+  const inventory = !executiveOverview && hasInventorySource && hasInventoryQuantities && can('dashboard_inventory:read')
+  const projectProfitability = !executiveOverview && hasProfitabilitySource && can('dashboard_project_profitability:read')
 
   return {
     isAdmin,
