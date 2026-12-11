@@ -16,14 +16,21 @@ import LoadingButtonContent from '@/components/LoadingButtonContent'
 import FormModal from '@/components/dialogs/FormModal'
 import { createManualSalarySchema } from '@/schemas/financeSalary'
 
-const valuesFor = ({ month, exchangeRate, salary }) => ({
-  staff_id: salary?.staff_id || '',
-  amount: salary?.base_salary ? String(salary.base_salary) : '',
-  manual_reason: salary?.manual_reason || '',
-  currency: salary?.currency || 'AFN',
-  exchange_rate: String(salary?.exchange_rate || exchangeRate || '65'),
-  timesheet_month: salary?.timesheet_month || month
-})
+const valuesFor = ({ month, exchangeRate, salary }) => {
+  const currency = salary?.currency || 'AFN'
+
+  // An AFN payment still needs the USD/AFN quote for its historical USD
+  // equivalent. Never carry a legacy staff-level 1.0000 into a new manual
+  // AFN salary; that would make 3,500 AFN appear as $3,500.
+  return {
+    staff_id: salary?.staff_id || '',
+    amount: salary?.base_salary ? String(salary.base_salary) : '',
+    manual_reason: salary?.manual_reason || '',
+    currency,
+    exchange_rate: String(currency === 'USD' ? salary?.exchange_rate || exchangeRate || '65' : exchangeRate || '65'),
+    timesheet_month: salary?.timesheet_month || month
+  }
+}
 
 const ManualSalaryDrawer = ({
   open,
@@ -59,9 +66,14 @@ const ManualSalaryDrawer = ({
   useEffect(() => {
     if (salary || !selectedStaff) return
 
+    const selectedCurrency = selectedStaff.salary_currency === 'USD' ? 'USD' : 'AFN'
+
     setValue('amount', String(selectedStaff.salary || ''))
-    setValue('currency', selectedStaff.salary_currency === 'USD' ? 'USD' : 'AFN')
-    setValue('exchange_rate', String(selectedStaff.salary_exchange_rate || exchangeRate || '65'))
+    setValue('currency', selectedCurrency)
+    setValue(
+      'exchange_rate',
+      String(selectedCurrency === 'USD' ? selectedStaff.salary_exchange_rate || exchangeRate || '65' : exchangeRate || '65')
+    )
   }, [exchangeRate, salary, selectedStaff, setValue])
 
   useEffect(() => {
