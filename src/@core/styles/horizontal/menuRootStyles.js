@@ -4,7 +4,7 @@ const menuRootStyles = theme => {
       display: 'flex',
       inlineSize: '100%',
       alignItems: 'center',
-      justifyContent: 'space-between',
+      justifyContent: theme.direction === 'rtl' ? 'flex-end' : 'flex-start',
       flexWrap: 'nowrap'
     },
     '& > ul > li': {
