@@ -301,7 +301,11 @@ export const inviteUser = async payload => {
     }
 
     if (role.name === SYSTEM_OWNER_ROLE) {
-      return { success: false, code: 'SYSTEM_OWNER_ROLE_RESTRICTED', error: context.translations.messages.systemOwnerAssignmentRestricted }
+      return {
+        success: false,
+        code: 'SYSTEM_OWNER_ROLE_RESTRICTED',
+        error: context.translations.messages.systemOwnerAssignmentRestricted
+      }
     }
 
     if (role.name === SUPER_ADMIN_ROLE && !isSystemOwner(context.session)) {
@@ -481,7 +485,11 @@ export const updateUserStatus = async payload => {
     }
 
     if (userHasRole(user, SYSTEM_OWNER_ROLE)) {
-      return { success: false, code: 'SYSTEM_OWNER_PROTECTED', error: context.translations.messages.systemOwnerProtected }
+      return {
+        success: false,
+        code: 'SYSTEM_OWNER_PROTECTED',
+        error: context.translations.messages.systemOwnerProtected
+      }
     }
 
     if (userHasRole(user, SUPER_ADMIN_ROLE) && !isSystemOwner(context.session)) {
@@ -565,7 +573,11 @@ export const assignUserRole = async payload => {
     }
 
     if (userHasRole(user, SYSTEM_OWNER_ROLE)) {
-      return { success: false, code: 'SYSTEM_OWNER_PROTECTED', error: context.translations.messages.systemOwnerProtected }
+      return {
+        success: false,
+        code: 'SYSTEM_OWNER_PROTECTED',
+        error: context.translations.messages.systemOwnerProtected
+      }
     }
 
     if (userHasRole(user, SUPER_ADMIN_ROLE) && !isSystemOwner(context.session)) {
@@ -577,7 +589,11 @@ export const assignUserRole = async payload => {
     }
 
     if (role.name === SYSTEM_OWNER_ROLE) {
-      return { success: false, code: 'SYSTEM_OWNER_ROLE_RESTRICTED', error: context.translations.messages.systemOwnerAssignmentRestricted }
+      return {
+        success: false,
+        code: 'SYSTEM_OWNER_ROLE_RESTRICTED',
+        error: context.translations.messages.systemOwnerAssignmentRestricted
+      }
     }
 
     if (role.name === SUPER_ADMIN_ROLE && !isSystemOwner(context.session)) {
@@ -701,7 +717,11 @@ const getAccessRemovalTarget = async (userId, context) => {
 
   if (userHasRole(user, SYSTEM_OWNER_ROLE)) {
     return {
-      error: { success: false, code: 'SYSTEM_OWNER_PROTECTED', error: context.translations.messages.systemOwnerProtected }
+      error: {
+        success: false,
+        code: 'SYSTEM_OWNER_PROTECTED',
+        error: context.translations.messages.systemOwnerProtected
+      }
     }
   }
 
@@ -795,12 +815,12 @@ export const removeUserAccess = async payload => {
             user_id: context.session.user.id,
             action: 'USER_INVITATION_REVOKED',
             module: 'SETTINGS',
-          details: {
-            targetUserId: target.user.id,
-            targetUserName: target.user.name,
-            targetUserEmail: target.user.email,
-            email: target.user.email
-          }
+            details: {
+              targetUserId: target.user.id,
+              targetUserName: target.user.name,
+              targetUserEmail: target.user.email,
+              email: target.user.email
+            }
           }
         })
       })
@@ -817,7 +837,10 @@ export const removeUserAccess = async payload => {
     await prisma.$transaction(async transaction => {
       await transaction.verificationToken.deleteMany({ where: { identifier: getInvitationIdentifier(target.user.id) } })
       await transaction.session.deleteMany({ where: { userId: target.user.id } })
-      await transaction.useractivesession.updateMany({ where: { user_id: target.user.id, revoked_at: null }, data: { revoked_at: new Date(), revoked_reason: 'ACCESS_REMOVED' } })
+      await transaction.useractivesession.updateMany({
+        where: { user_id: target.user.id, revoked_at: null },
+        data: { revoked_at: new Date(), revoked_reason: 'ACCESS_REMOVED' }
+      })
       await transaction.user.update({
         where: { id: target.user.id },
         data: { account_status: 'INACTIVE', roles: { set: [] } }
@@ -876,28 +899,106 @@ export const deleteUser = async payload => {
       }
     }
 
-    await prisma.$transaction(async transaction => {
-      // Preserve staff and audit history while removing their link to the deleted account.
-      await transaction.auditlog.updateMany({ where: { user_id: target.user.id }, data: { user_id: null } })
-      await transaction.hrmstaff.updateMany({ where: { user_id: target.user.id }, data: { user_id: null } })
-      await transaction.hrmstaffleave.updateMany({ where: { approved_by_user_id: target.user.id }, data: { approved_by_user_id: null } })
-      await transaction.user.updateMany({ where: { created_by_id: target.user.id }, data: { created_by_id: null } })
-      await transaction.verificationToken.deleteMany({ where: { identifier: getInvitationIdentifier(target.user.id) } })
-      await transaction.user.delete({ where: { id: target.user.id } })
-      await transaction.auditlog.create({
-        data: {
-          user_id: context.session.user.id,
-          action: 'USER_DELETED',
-          module: 'SETTINGS',
-          details: { targetUserId: target.user.id, targetUserName: target.user.name, targetUserEmail: target.user.email }
-        }
-      })
-    })
+    await prisma.$transaction(
+      async transaction => {
+        // Preserve operational, staff, and audit history while removing only
+        // the deleted account reference. Some older production schemas retain
+        // restrictive foreign keys even where the current schema uses SetNull.
+        await transaction.auditlog.updateMany({ where: { user_id: target.user.id }, data: { user_id: null } })
+        await transaction.hrmstaff.updateMany({ where: { user_id: target.user.id }, data: { user_id: null } })
+        await transaction.hrmstaffleave.updateMany({
+          where: { approved_by_user_id: target.user.id },
+          data: { approved_by_user_id: null }
+        })
+        await transaction.user.updateMany({ where: { created_by_id: target.user.id }, data: { created_by_id: null } })
+        await transaction.contract.updateMany({
+          where: { created_by_user_id: target.user.id },
+          data: { created_by_user_id: null }
+        })
+        await transaction.generalledgerentry.updateMany({
+          where: { posted_by_user_id: target.user.id },
+          data: { posted_by_user_id: null }
+        })
+        await transaction.generalledgerjournal.updateMany({
+          where: { posted_by_user_id: target.user.id },
+          data: { posted_by_user_id: null }
+        })
+        await transaction.loanrepayment.updateMany({
+          where: { created_by_user_id: target.user.id },
+          data: { created_by_user_id: null }
+        })
+        await transaction.financesalary.updateMany({
+          where: { approved_by_user_id: target.user.id },
+          data: { approved_by_user_id: null }
+        })
+        await transaction.inventorymovement.updateMany({
+          where: { created_by_user_id: target.user.id },
+          data: { created_by_user_id: null }
+        })
+        await transaction.assethandover.updateMany({
+          where: { created_by_user_id: target.user.id },
+          data: { created_by_user_id: null }
+        })
+        await transaction.assethandoverreturn.updateMany({
+          where: { returned_by_user_id: target.user.id },
+          data: { returned_by_user_id: null }
+        })
+        await transaction.projectcommission.updateMany({
+          where: { approved_by_user_id: target.user.id },
+          data: { approved_by_user_id: null }
+        })
+        await transaction.projectcommission.updateMany({
+          where: { created_by_user_id: target.user.id },
+          data: { created_by_user_id: null }
+        })
+        await transaction.tasktimesheet.updateMany({
+          where: { created_by_user_id: target.user.id },
+          data: { created_by_user_id: null }
+        })
+        await transaction.tasktimesheet.updateMany({
+          where: { reversed_by_user_id: target.user.id },
+          data: { reversed_by_user_id: null }
+        })
+        await transaction.taskattachment.updateMany({
+          where: { created_by_user_id: target.user.id },
+          data: { created_by_user_id: null }
+        })
+        await transaction.verificationToken.deleteMany({
+          where: { identifier: getInvitationIdentifier(target.user.id) }
+        })
+        await transaction.session.deleteMany({ where: { userId: target.user.id } })
+        await transaction.useractivesession.deleteMany({ where: { user_id: target.user.id } })
+        await transaction.user.delete({ where: { id: target.user.id } })
+        await transaction.auditlog.create({
+          data: {
+            user_id: context.session.user.id,
+            action: 'USER_DELETED',
+            module: 'SETTINGS',
+            details: {
+              targetUserId: target.user.id,
+              targetUserName: target.user.name,
+              targetUserEmail: target.user.email
+            }
+          }
+        })
+      },
+      { maxWait: 10_000, timeout: 30_000 }
+    )
 
     revalidateRolesPage()
 
-    return { success: true, data: { deletedUserId: target.user.id }, message: context.translations.messages.userDeleted }
-  } catch {
+    return {
+      success: true,
+      data: { deletedUserId: target.user.id },
+      message: context.translations.messages.userDeleted
+    }
+  } catch (error) {
+    console.error('User deletion failed.', {
+      userId,
+      code: error?.code,
+      message: error instanceof Error ? error.message : String(error)
+    })
+
     return { success: false, code: 'USER_DELETE_FAILED', error: context.translations.messages.operationFailed }
   }
 }
