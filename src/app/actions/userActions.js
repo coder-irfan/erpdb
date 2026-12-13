@@ -899,77 +899,16 @@ export const deleteUser = async payload => {
       }
     }
 
+    // The database owns account cleanup: every user reference either cascades
+    // or is set to null. Keeping this transaction small avoids a failed delete
+    // after access has already been removed.
     await prisma.$transaction(
-      async transaction => {
-        // Preserve operational, staff, and audit history while removing only
-        // the deleted account reference. Some older production schemas retain
-        // restrictive foreign keys even where the current schema uses SetNull.
-        await transaction.auditlog.updateMany({ where: { user_id: target.user.id }, data: { user_id: null } })
-        await transaction.hrmstaff.updateMany({ where: { user_id: target.user.id }, data: { user_id: null } })
-        await transaction.hrmstaffleave.updateMany({
-          where: { approved_by_user_id: target.user.id },
-          data: { approved_by_user_id: null }
-        })
-        await transaction.user.updateMany({ where: { created_by_id: target.user.id }, data: { created_by_id: null } })
-        await transaction.contract.updateMany({
-          where: { created_by_user_id: target.user.id },
-          data: { created_by_user_id: null }
-        })
-        await transaction.generalledgerentry.updateMany({
-          where: { posted_by_user_id: target.user.id },
-          data: { posted_by_user_id: null }
-        })
-        await transaction.generalledgerjournal.updateMany({
-          where: { posted_by_user_id: target.user.id },
-          data: { posted_by_user_id: null }
-        })
-        await transaction.loanrepayment.updateMany({
-          where: { created_by_user_id: target.user.id },
-          data: { created_by_user_id: null }
-        })
-        await transaction.financesalary.updateMany({
-          where: { approved_by_user_id: target.user.id },
-          data: { approved_by_user_id: null }
-        })
-        await transaction.inventorymovement.updateMany({
-          where: { created_by_user_id: target.user.id },
-          data: { created_by_user_id: null }
-        })
-        await transaction.assethandover.updateMany({
-          where: { created_by_user_id: target.user.id },
-          data: { created_by_user_id: null }
-        })
-        await transaction.assethandoverreturn.updateMany({
-          where: { returned_by_user_id: target.user.id },
-          data: { returned_by_user_id: null }
-        })
-        await transaction.projectcommission.updateMany({
-          where: { approved_by_user_id: target.user.id },
-          data: { approved_by_user_id: null }
-        })
-        await transaction.projectcommission.updateMany({
-          where: { created_by_user_id: target.user.id },
-          data: { created_by_user_id: null }
-        })
-        await transaction.tasktimesheet.updateMany({
-          where: { created_by_user_id: target.user.id },
-          data: { created_by_user_id: null }
-        })
-        await transaction.tasktimesheet.updateMany({
-          where: { reversed_by_user_id: target.user.id },
-          data: { reversed_by_user_id: null }
-        })
-        await transaction.taskattachment.updateMany({
-          where: { created_by_user_id: target.user.id },
-          data: { created_by_user_id: null }
-        })
-        await transaction.verificationToken.deleteMany({
-          where: { identifier: getInvitationIdentifier(target.user.id) }
-        })
-        await transaction.session.deleteMany({ where: { userId: target.user.id } })
-        await transaction.useractivesession.deleteMany({ where: { user_id: target.user.id } })
-        await transaction.user.delete({ where: { id: target.user.id } })
-        await transaction.auditlog.create({
+      [
+        prisma.verificationToken.deleteMany({ where: { identifier: getInvitationIdentifier(target.user.id) } }),
+        prisma.session.deleteMany({ where: { userId: target.user.id } }),
+        prisma.useractivesession.deleteMany({ where: { user_id: target.user.id } }),
+        prisma.user.delete({ where: { id: target.user.id } }),
+        prisma.auditlog.create({
           data: {
             user_id: context.session.user.id,
             action: 'USER_DELETED',
@@ -981,7 +920,7 @@ export const deleteUser = async payload => {
             }
           }
         })
-      },
+      ],
       { maxWait: 10_000, timeout: 30_000 }
     )
 
