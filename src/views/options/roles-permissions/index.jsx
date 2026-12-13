@@ -305,7 +305,10 @@ const RolesPermissionsView = ({
       <div data-tour='role-management' className='grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3'>
         {roles.map(role => {
           const assignedUsers = users.filter(user => user.roles.some(userRole => userRole.id === role.id)).length
-          const isProtected = ['system_owner', 'super_admin'].includes(role.name)
+          const isSystemOwnerRole = role.name === 'system_owner'
+          const isSuperAdminRole = role.name === 'super_admin'
+          const canEditPermissions = !isSystemOwnerRole && (!isSuperAdminRole || currentUserIsSystemOwner)
+          const isProtected = isSystemOwnerRole || (isSuperAdminRole && !currentUserIsSystemOwner)
 
           return (
             <Card key={role.id} className='h-full rounded-2xl border border-divider/80 shadow-sm'>
@@ -364,7 +367,7 @@ const RolesPermissionsView = ({
                     <Button
                       variant='tonal'
                       startIcon={<i className='tabler-edit' />}
-                      disabled={isProtected}
+                      disabled={!canEditPermissions}
                       onClick={() => setPermissionRole(role)}
                     >
                       {dictionary.editPermissions}
@@ -409,6 +412,7 @@ const RolesPermissionsView = ({
           open={Boolean(permissionRole)}
           role={permissionRole}
           groups={permissionGroups}
+          canEditSuperAdmin={currentUserIsSystemOwner}
           onClose={() => setPermissionRole(null)}
           onSave={handlePermissionSave}
           translations={dictionary}

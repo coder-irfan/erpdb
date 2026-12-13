@@ -16,7 +16,7 @@ import PermissionMatrix from './PermissionMatrix'
 
 const replaceToken = (value, token, replacement) => value.replace(`{${token}}`, replacement)
 
-const PermissionDrawer = ({ open, role, groups, onClose, onSave, translations }) => {
+const PermissionDrawer = ({ open, role, groups, canEditSuperAdmin, onClose, onSave, translations }) => {
   const [selectedPermissionIds, setSelectedPermissionIds] = useState([])
   const [isSaving, setIsSaving] = useState(false)
 
@@ -37,6 +37,9 @@ const PermissionDrawer = ({ open, role, groups, onClose, onSave, translations })
       setIsSaving(false)
     }
   }
+
+  const permissionsLocked =
+    role?.name === 'system_owner' || (role?.name === 'super_admin' && !canEditSuperAdmin)
 
   return (
     <Dialog
@@ -65,7 +68,7 @@ const PermissionDrawer = ({ open, role, groups, onClose, onSave, translations })
               selectedPermissionIds={selectedPermissionIds}
               onChange={setSelectedPermissionIds}
               translations={translations}
-              disabled={isSaving}
+              disabled={isSaving || permissionsLocked}
             />
           </div>
         </div>
@@ -77,7 +80,7 @@ const PermissionDrawer = ({ open, role, groups, onClose, onSave, translations })
         <Button
           variant='contained'
           onClick={handleSave}
-          disabled={isSaving || ['system_owner', 'super_admin'].includes(role?.name)}
+          disabled={isSaving || permissionsLocked}
         >
           <LoadingButtonContent loading={isSaving} loadingLabel={translations.saving}>
             {translations.savePermissions}

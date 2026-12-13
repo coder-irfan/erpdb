@@ -59,6 +59,9 @@ const roleKeyFromDisplayName = displayName => {
   return `role_${createHash('sha256').update(String(displayName || '')).digest('hex').slice(0, 40)}`
 }
 
+const isSystemOwner = session =>
+  (session?.user?.roles || []).some(role => normalizeRoleName(role) === 'system_owner')
+
 const isFullAdministrator = session =>
   (session?.user?.roles || []).some(role => ['system_owner', 'super_admin'].includes(normalizeRoleName(role)))
 
@@ -363,7 +366,7 @@ export const updateRolePermissions = async payload => {
       return { success: false, code: 'ROLE_NOT_FOUND', error: context.translations.messages.roleNotFound }
     }
 
-    if (['system_owner', 'super_admin'].includes(role.name)) {
+    if (role.name === 'system_owner' || (role.name === 'super_admin' && !isSystemOwner(context.session))) {
       return { success: false, code: 'PROTECTED_ROLE', error: context.translations.messages.protectedRole }
     }
 
