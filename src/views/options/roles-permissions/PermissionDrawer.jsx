@@ -16,7 +16,7 @@ import PermissionMatrix from './PermissionMatrix'
 
 const replaceToken = (value, token, replacement) => value.replace(`{${token}}`, replacement)
 
-const PermissionDrawer = ({ open, role, groups, canEditSuperAdmin, onClose, onSave, translations }) => {
+const PermissionDrawer = ({ open, role, groups, onClose, onSave, translations }) => {
   const [selectedPermissionIds, setSelectedPermissionIds] = useState([])
   const [isSaving, setIsSaving] = useState(false)
 
@@ -38,8 +38,7 @@ const PermissionDrawer = ({ open, role, groups, canEditSuperAdmin, onClose, onSa
     }
   }
 
-  const permissionsLocked =
-    role?.name === 'system_owner' || (role?.name === 'super_admin' && !canEditSuperAdmin)
+  const permissionsLocked = ['system_owner', 'super_admin'].includes(role?.name)
 
   return (
     <Dialog

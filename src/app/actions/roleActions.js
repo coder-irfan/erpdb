@@ -59,9 +59,6 @@ const roleKeyFromDisplayName = displayName => {
   return `role_${createHash('sha256').update(String(displayName || '')).digest('hex').slice(0, 40)}`
 }
 
-const isSystemOwner = session =>
-  (session?.user?.roles || []).some(role => normalizeRoleName(role) === 'system_owner')
-
 const isFullAdministrator = session =>
   (session?.user?.roles || []).some(role => ['system_owner', 'super_admin'].includes(normalizeRoleName(role)))
 
@@ -374,11 +371,11 @@ export const updateRolePermissions = async payload => {
       }
     }
 
-    if (role.name === 'super_admin' && !isSystemOwner(context.session)) {
+    if (role.name === 'super_admin') {
       return {
         success: false,
-        code: 'SUPER_ADMIN_RESTRICTED',
-        error: context.translations.messages.superAdminManagementRestricted
+        code: 'SUPER_ADMIN_PROTECTED',
+        error: context.translations.messages.superAdminRoleProtected
       }
     }
 

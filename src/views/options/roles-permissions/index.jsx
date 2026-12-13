@@ -307,15 +307,13 @@ const RolesPermissionsView = ({
           const assignedUsers = users.filter(user => user.roles.some(userRole => userRole.id === role.id)).length
           const isSystemOwnerRole = role.name === 'system_owner'
           const isSuperAdminRole = role.name === 'super_admin'
-          const canEditPermissions = !isSystemOwnerRole && (!isSuperAdminRole || currentUserIsSystemOwner)
-          const isProtected = isSystemOwnerRole || (isSuperAdminRole && !currentUserIsSystemOwner)
+          const isProtected = isSystemOwnerRole || isSuperAdminRole
+          const canEditPermissions = !isProtected
 
           const protectionMessage = isSystemOwnerRole
             ? dictionary.systemOwnerRoleProtected
             : isSuperAdminRole
-              ? currentUserIsSystemOwner
-                ? dictionary.superAdminEditableByOwner
-                : dictionary.superAdminProtected
+              ? dictionary.superAdminRoleProtected
               : null
 
           return (
@@ -351,7 +349,7 @@ const RolesPermissionsView = ({
                   <Chip
                     size='small'
                     icon={<i className='tabler-key' />}
-                    label={replaceCount(dictionary.permissionsAssigned, role.permissions.length)}
+                    label={isProtected ? dictionary.fullSystemAccess : replaceCount(dictionary.permissionsAssigned, role.permissions.length)}
                   />
                 </div>
                 {protectionMessage && (
@@ -422,7 +420,6 @@ const RolesPermissionsView = ({
           open={Boolean(permissionRole)}
           role={permissionRole}
           groups={permissionGroups}
-          canEditSuperAdmin={currentUserIsSystemOwner}
           onClose={() => setPermissionRole(null)}
           onSave={handlePermissionSave}
           translations={dictionary}
