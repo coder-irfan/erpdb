@@ -24,7 +24,7 @@ import { createLeaveSchema } from '@/schemas/hrm/leaves'
 import { getDictionary } from '@/utils/getDictionary'
 import { getKabulToday } from '@/utils/leaveDates'
 import { expandHolidayDateKeys } from '@/utils/payrollCalendar'
-import { hasAnyPermission, hasSuperAdminRole } from '@/utils/rbac'
+import { hasAnyPermission, hasFullAdministrationRole } from '@/utils/rbac'
 
 const PAGE_SIZE = 10
 const MAX_PAGE_SIZE = 100
@@ -42,7 +42,7 @@ const getContext = async (locale, permissions) => {
   const staff = await getCurrentStaff(authorization.session.user.id)
   const canManage = hasAnyPermission(authorization.session, LEAVE_APPROVE_PERMISSIONS)
   const canCancelApproved = hasAnyPermission(authorization.session, LEAVE_APPROVED_CANCELLATION_PERMISSIONS)
-  const isSuperAdmin = hasSuperAdminRole(authorization.session)
+  const isSuperAdmin = hasFullAdministrationRole(authorization.session)
 
   return { authorization, dictionary, staff, canManage, canCancelApproved, isSuperAdmin }
 }

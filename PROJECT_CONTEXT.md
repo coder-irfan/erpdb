@@ -130,18 +130,24 @@ When assigned future coding tasks:
 
 This blueprint defines system-wide Role-Based Access Control (RBAC) rules mapped directly to our `schema.prisma` models. Use this specification as the single source of truth when implementing server actions, API authorization checks, navigation menu visibility, and component-level permission rendering.
 
-### 1. Super Admin (System Owner)
+### 1. System Owner
 
 - **Setup (`SystemSetting`, `Setup`):** Read, Update (Controls global branding, currency, tax rates).
 - **Options (`Option`):** Create, Read, Update, Delete (Controls all dropdowns like Lead Status, Task Priorities, Expense Types).
 - **Auth & Roles (`User`, `Role`, `Permission`, `AuditLog`):** Create, Read, Update, Delete (Assigns roles to users, reviews security audit logs).
 - **All Other Modules:** Full CRUD (Create, Read, Update, Delete) access to everything globally, subject to record-lifecycle and audit-integrity safeguards.
+- **Administrative hierarchy:** The System Owner is the single protected workspace owner. They may invite, promote, demote, deactivate, and remove Super Admin accounts. The System Owner role itself is created only during workspace setup and cannot be assigned or removed from the normal roles screen.
+
+### 2. Super Admin
+
+- **All modules:** The same full operational access as the System Owner.
+- **Administrative hierarchy:** May manage normal users and roles, but cannot assign, alter, deactivate, remove, or delete System Owner or Super Admin accounts. Only the System Owner may manage Super Admin accounts.
 
 #### HRM staff lifecycle
 
 Staff records with active or historical operational data must be **Terminated/Archived** to preserve audit integrity. Permanent deletion is restricted to fresh staff records with zero dependencies (including contracts, payroll/salary records, timesheets, task assignments, and other operational history). A permitted Super Admin or user with `hrm_staff:delete` can delete only these eligible records; deletion also removes the linked login account.
 
-### 2. HR Manager (Human Resources)
+### 3. HR Manager (Human Resources)
 
 - **HRM (`HrmStaff`, `HrmStaffContract`):** Create, Read, Update, and delete only eligible fresh staff profiles; staff with history must be terminated/archived (Adds employees and manages employment contracts).
 - **Attendance & Leaves (`HrmStaffLeave`, `HrmStaffTimesheet`):** Read (Global), Update (Approve/Reject leaves and timesheets).
@@ -149,7 +155,7 @@ Staff records with active or historical operational data must be **Terminated/Ar
 - **Options (`Option`):** Read (Views Leave Types, Contract Types).
 - **Other Modules:** Restricted. No access to CRM, Projects, or general Finance.
 
-### 3. Finance Manager (Accounting)
+### 4. Finance Manager (Accounting)
 
 - **Finance (`FinanceIncome`, `FinanceExpense`):** Create, Read, Update, Delete (Logs all money in/out, sets exchange rates).
 - **Invoicing (`ContractInvoice`):** Create, Read, Update, Delete (Generates bills for clients).
@@ -157,14 +163,14 @@ Staff records with active or historical operational data must be **Terminated/Ar
 - **Inventory (`Inventory`):** Create, Read, Update, Delete (Tracks physical assets, SKUs, and reorder levels).
 - **HRM & Contracts:** Read-Only (Views staff base salaries and signed contract values to verify financial data).
 
-### 4. Sales Manager (CRM & Contracts)
+### 5. Sales Manager (CRM & Contracts)
 
 - **CRM (`CrmLead`, `CrmClient`, `CrmVisitor`):** Create, Read, Update, Delete (Manages pipeline, converts leads to clients, tracks office visitors).
 - **Contracts (`Contract`, `ContractNotification`):** Create, Read, Update (Drafts agreements, sets auto-renewals, manages expiration notifications).
 - **Invoicing (`ContractInvoice`):** Read-Only (Views client payment status, cannot modify invoices).
 - **Options (`Option`):** Read (Views Lead Sources, Contract Statuses).
 
-### 5. Project Manager (Operations)
+### 6. Project Manager (Operations)
 
 - **Projects (`Project`, `ProjectMember`):** Create, Read, Update (Builds projects, sets budgets, assigns staff members).
 - **Tasks (`Task`):** Create, Read, Update, Delete (Creates Kanban boards, assigns tasks, sets due dates).

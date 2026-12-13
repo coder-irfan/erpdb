@@ -11,13 +11,20 @@ import {
 const prisma = new PrismaClient()
 const SUPPORT_PERMISSIONS = ['support.tickets.view', 'support.tickets.create']
 
-const superAdmin = {
-  name: process.env.SEED_SUPER_ADMIN_NAME || 'Admin',
-  email: process.env.SEED_SUPER_ADMIN_EMAIL,
-  password: process.env.SEED_SUPER_ADMIN_PASSWORD
+const systemOwner = {
+  name: process.env.SEED_SYSTEM_OWNER_NAME || process.env.SEED_SUPER_ADMIN_NAME || 'Admin',
+  email: process.env.SEED_SYSTEM_OWNER_EMAIL || process.env.SEED_SUPER_ADMIN_EMAIL,
+  password: process.env.SEED_SYSTEM_OWNER_PASSWORD || process.env.SEED_SUPER_ADMIN_PASSWORD
 }
 
 const roles = [
+  {
+    name: 'system_owner',
+    display_name: 'System Owner',
+    description: 'The protected owner of this ERP workspace; can manage Super Admin accounts',
+    is_system: true,
+    permissions: permissions.map(permission => permission.key)
+  },
   {
     name: 'super_admin',
     display_name: 'Super Admin',
@@ -411,11 +418,11 @@ const taskPriorities = [
 ]
 
 const main = async () => {
-  if (!superAdmin.email || !superAdmin.password) {
-    throw new Error('SEED_SUPER_ADMIN_EMAIL and SEED_SUPER_ADMIN_PASSWORD must be set before seeding.')
+  if (!systemOwner.email || !systemOwner.password) {
+    throw new Error('SEED_SYSTEM_OWNER_EMAIL and SEED_SYSTEM_OWNER_PASSWORD must be set before seeding.')
   }
 
-  const passwordHash = await bcrypt.hash(superAdmin.password, 10)
+  const passwordHash = await bcrypt.hash(systemOwner.password, 10)
 
   await prisma.$transaction(
     async transaction => {
@@ -659,13 +666,13 @@ const main = async () => {
         })
       }
 
-      let superAdminRole
+      let systemOwnerRole
 
       for (const roleDefinition of roles) {
         const { permissions: configuredPermissionKeys, ...roleData } = roleDefinition
 
         const rolePermissionKeys =
-          roleDefinition.name === 'super_admin'
+          ['system_owner', 'super_admin'].includes(roleDefinition.name)
             ? permissions.map(permission => permission.key)
             : expandRolePermissionKeys(configuredPermissionKeys)
 
@@ -683,31 +690,31 @@ const main = async () => {
 
         await syncRolePermissions(transaction, role.id, permissionIds)
 
-        if (role.name === 'super_admin') {
-          superAdminRole = role
+        if (role.name === 'system_owner') {
+          systemOwnerRole = role
         }
       }
 
-      if (!superAdminRole) {
-        throw new Error('Super Admin role was not created.')
+      if (!systemOwnerRole) {
+        throw new Error('System Owner role was not created.')
       }
 
       await transaction.user.upsert({
-        where: { email: superAdmin.email },
+        where: { email: systemOwner.email },
         update: {
-          name: superAdmin.name,
+          name: systemOwner.name,
           account_status: 'ACTIVE',
           roles: {
-            connect: { id: superAdminRole.id }
+            set: [{ id: systemOwnerRole.id }]
           }
         },
         create: {
-          name: superAdmin.name,
-          email: superAdmin.email,
+          name: systemOwner.name,
+          email: systemOwner.email,
           password_hash: passwordHash,
           account_status: 'ACTIVE',
           roles: {
-            connect: { id: superAdminRole.id }
+            connect: { id: systemOwnerRole.id }
           }
         }
       })
@@ -717,7 +724,7 @@ const main = async () => {
       timeout: 900000 // Maximum time the transaction is allowed to run (15 mins)
     }
   )
-  process.stdout.write('Permissions, roles, Super Admin, and system options seeded successfully.\n')
+  process.stdout.write('Permissions, roles, System Owner, and system options seeded successfully.\n')
 }
 
 main()

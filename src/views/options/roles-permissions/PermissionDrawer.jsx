@@ -74,7 +74,11 @@ const PermissionDrawer = ({ open, role, groups, onClose, onSave, translations })
         <Button variant='tonal' color='secondary' onClick={onClose} disabled={isSaving}>
           {translations.cancel}
         </Button>
-        <Button variant='contained' onClick={handleSave} disabled={isSaving || role?.name === 'super_admin'}>
+        <Button
+          variant='contained'
+          onClick={handleSave}
+          disabled={isSaving || ['system_owner', 'super_admin'].includes(role?.name)}
+        >
           <LoadingButtonContent loading={isSaving} loadingLabel={translations.saving}>
             {translations.savePermissions}
           </LoadingButtonContent>

@@ -9,7 +9,7 @@ import { getInventoryBalances, getStockState } from '@/libs/inventory'
 import { prisma } from '@/libs/prisma'
 import { formatAfghanDate, formatAfghanMonthYear } from '@/utils/afghanDate'
 import { resolveDashboardPeriod } from '@/utils/dashboardPeriod'
-import { hasPermission, hasSuperAdminRole } from '@/utils/rbac'
+import { hasFullAdministrationRole, hasPermission } from '@/utils/rbac'
 import { roundMoney, subtractMoney, toFiniteNumber } from '@/utils/formatCurrency'
 
 const DAY_IN_MS = 86_400_000
@@ -128,7 +128,7 @@ const buildPeriodBuckets = ({ range, dates = [], locale }) => {
 
 const getCapabilities = session => {
   const can = (...permissions) => permissions.some(permission => hasPermission(session, permission))
-  const isAdmin = hasSuperAdminRole(session)
+  const isAdmin = hasFullAdministrationRole(session)
   const hasFullProjectAccess = can('projects:read', 'projects:write', 'projects:delete')
   const hasScopedProjectAccess = can('projects:read_assigned', 'projects:read_managed')
 

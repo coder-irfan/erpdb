@@ -1,10 +1,10 @@
 # Permission Audit and Registry
 
-The dashboard now has one canonical registry containing **237 permission keys across 12 modules**. Of those, **236 are assignable in the role UI** and the hidden `*` key is reserved for Super Admin. The audit retained 73 existing keys for compatibility and added the following 164 keys.
+The dashboard now has one canonical registry containing **237 permission keys across 12 modules**. Of those, **236 are assignable in the role UI** and the hidden `*` key is reserved for System Owner and Super Admin. The audit retained 73 existing keys for compatibility and added the following 164 keys.
 
 ## System (1)
 
-- Platform access: `*` (hidden; Super Admin only)
+- Platform access: `*` (hidden; System Owner and Super Admin only)
 
 ## HRM (26)
 
@@ -92,5 +92,5 @@ The dashboard now has one canonical registry containing **237 permission keys ac
 - Existing broad keys remain assignable as compatibility permissions and imply the new granular keys. Seeded roles are expanded during seeding so existing access is preserved.
 - Route handlers and server actions enforce action-specific keys. Detail APIs omit relational data when the matching nested-tab permission is absent.
 - Export, PDF, print, payment, approval, status, bulk-edit, attachment, audit, and delete controls have separate checks in both the UI and server path.
-- Super Admin receives `*` and `all_permissions: true`; ordinary role create/update actions reject the wildcard permission ID.
+- System Owner and Super Admin receive `*` and `all_permissions: true`; ordinary role create/update actions reject the wildcard permission ID.
 - Run `npm run permissions:verify` to fail on duplicate registry keys, malformed entries, missing implication sources, an exposed/missing wildcard, or unregistered permission literals.

@@ -15,19 +15,19 @@ The application itself does not require `_prisma_migrations` to run. The importe
 ## Create the SQL dump
 
 1. In local MySQL, create a new **empty** database just for this export. Do not reuse `servicedb`.
-2. In the shell, set `DATABASE_URL` to that empty database, plus the intended Super Admin credentials. Keep the credentials out of Git and shell history where possible.
+2. In the shell, set `DATABASE_URL` to that empty database, plus the intended System Owner credentials. Keep the credentials out of Git and shell history where possible.
 
    ```powershell
    $env:DATABASE_URL = 'mysql://USER:PASSWORD@HOST:3306/CLEAN_DATABASE'
-   $env:SEED_SUPER_ADMIN_NAME = '<intended-super-admin-name>'
-   $env:SEED_SUPER_ADMIN_EMAIL = '<intended-super-admin-email>'
-   $env:SEED_SUPER_ADMIN_PASSWORD = '<unique-long-production-password>'
+   $env:SEED_SYSTEM_OWNER_NAME = '<intended-owner-name>'
+   $env:SEED_SYSTEM_OWNER_EMAIL = '<intended-owner-email>'
+   $env:SEED_SYSTEM_OWNER_PASSWORD = '<unique-long-production-password>'
    pnpm db:prepare-hostinger
    ```
 
-   The command refuses a non-empty database, applies the current `schema.prisma`, seeds only permissions, roles, reference options, and the selected Super Admin, verifies that every business table remains empty, and writes `artifacts/hostinger-initial.sql`.
+   The command refuses a non-empty database, applies the current `schema.prisma`, seeds only permissions, roles, reference options, and the selected System Owner, verifies that every business table remains empty, and writes `artifacts/hostinger-initial.sql`.
 
-3. Keep that SQL file private. It contains the Super Admin password hash and is deliberately ignored by Git.
+3. Keep that SQL file private. It contains the System Owner password hash and is deliberately ignored by Git.
 
 ## Import into Hostinger
 

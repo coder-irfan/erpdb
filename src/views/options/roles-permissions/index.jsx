@@ -38,6 +38,15 @@ import UsersTable from './UsersTable'
 
 const replaceCount = (value, count) => value.replace('{count}', String(count))
 const replaceToken = (value, token, replacement) => value.replace(`{${token}}`, replacement)
+const ROLE_DISPLAY_PRIORITY = { system_owner: 0, super_admin: 1 }
+
+const sortRolesForDisplay = roles =>
+  [...roles].sort((first, second) => {
+    const firstPriority = ROLE_DISPLAY_PRIORITY[first.name] ?? 2
+    const secondPriority = ROLE_DISPLAY_PRIORITY[second.name] ?? 2
+
+    return firstPriority - secondPriority || first.displayName.localeCompare(second.displayName)
+  })
 
 const RolesPermissionsView = ({
   dictionary,
@@ -49,7 +58,7 @@ const RolesPermissionsView = ({
   initialError,
   capabilities
 }) => {
-  const [roles, setRoles] = useState(initialRoles)
+  const [roles, setRoles] = useState(() => sortRolesForDisplay(initialRoles))
   const [users, setUsers] = useState(initialUsers)
   const [staff, setStaff] = useState(initialStaff)
   const [permissionRole, setPermissionRole] = useState(null)
@@ -63,6 +72,11 @@ const RolesPermissionsView = ({
   const [headerActionTarget, setHeaderActionTarget] = useState(null)
 
   const activeRoles = roles.filter(role => role.isActive)
+  const currentUserIsSystemOwner = users.some(user => user.isCurrentUser && user.isSystemOwner)
+
+  const invitationRoles = currentUserIsSystemOwner
+    ? activeRoles.filter(role => role.name !== 'system_owner')
+    : activeRoles.filter(role => !['system_owner', 'super_admin'].includes(role.name))
 
   useEffect(() => {
     setHeaderActionTarget(document.getElementById('roles-page-action'))
@@ -103,9 +117,7 @@ const RolesPermissionsView = ({
       return false
     }
 
-    setRoles(current =>
-      [...current, result.data].sort((first, second) => first.displayName.localeCompare(second.displayName))
-    )
+    setRoles(current => sortRolesForDisplay([...current, result.data]))
     toast.success(result.message)
 
     return true
@@ -293,7 +305,7 @@ const RolesPermissionsView = ({
       <div data-tour='role-management' className='grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3'>
         {roles.map(role => {
           const assignedUsers = users.filter(user => user.roles.some(userRole => userRole.id === role.id)).length
-          const isProtected = role.name === 'super_admin'
+          const isProtected = ['system_owner', 'super_admin'].includes(role.name)
 
           return (
             <Card key={role.id} className='h-full rounded-2xl border border-divider/80 shadow-sm'>
@@ -416,7 +428,7 @@ const RolesPermissionsView = ({
       {capabilities.usersInvite && (
         <InviteUserDialog
           open={inviteOpen}
-          roles={activeRoles}
+          roles={invitationRoles}
           staff={staff}
           onClose={() => setInviteOpen(false)}
           onSubmit={handleInvite}

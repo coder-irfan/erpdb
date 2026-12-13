@@ -30,15 +30,15 @@ const eventStamp = value =>
 const fullName = staff => [staff?.first_name, staff?.last_name].filter(Boolean).join(' ')
 
 const ROLE_GROUPS = {
-  admins: ['super_admin', 'admin'],
-  contracts: ['super_admin', 'admin', 'hr_manager', 'legal_manager', 'contracts_manager'],
-  crm: ['super_admin', 'admin', 'sales_manager'],
-  finance: ['super_admin', 'admin', 'finance_manager', 'accountant'],
-  financeApprovers: ['super_admin', 'admin', 'finance_manager'],
-  hrm: ['super_admin', 'admin', 'hr_manager'],
-  inventory: ['super_admin', 'admin', 'operations_manager', 'inventory_manager'],
-  projects: ['super_admin', 'admin', 'project_manager'],
-  support: ['super_admin', 'admin', 'support_manager', 'support_agent']
+  admins: ['system_owner', 'super_admin', 'admin'],
+  contracts: ['system_owner', 'super_admin', 'admin', 'hr_manager', 'legal_manager', 'contracts_manager'],
+  crm: ['system_owner', 'super_admin', 'admin', 'sales_manager'],
+  finance: ['system_owner', 'super_admin', 'admin', 'finance_manager', 'accountant'],
+  financeApprovers: ['system_owner', 'super_admin', 'admin', 'finance_manager'],
+  hrm: ['system_owner', 'super_admin', 'admin', 'hr_manager'],
+  inventory: ['system_owner', 'super_admin', 'admin', 'operations_manager', 'inventory_manager'],
+  projects: ['system_owner', 'super_admin', 'admin', 'project_manager'],
+  support: ['system_owner', 'super_admin', 'admin', 'support_manager', 'support_agent']
 }
 
 const SYNC_PREFIXES = [
@@ -176,7 +176,7 @@ export const recordScheduledJobFailure = async ({ source, error }) => {
       })
 
       const roles = await transaction.role.findMany({
-        where: { name: 'super_admin', is_active: true },
+        where: { name: { in: ['system_owner', 'super_admin'] }, is_active: true },
         select: { id: true }
       })
 
@@ -1511,7 +1511,7 @@ export const syncActionableNotifications = async () => {
       pushRoleEvent(`support-event:${event.id}`, ROLE_GROUPS.support, values)
     })
 
-  const superAdminRoles = ['super_admin']
+  const superAdminRoles = ['system_owner', 'super_admin']
 
   recentAuditEvents
     .filter(event => event.action.endsWith('_EMAIL_FAILED') || event.action.endsWith('_CRON_FAILED'))

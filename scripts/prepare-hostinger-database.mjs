@@ -60,6 +60,12 @@ const requireEnvironment = name => {
   if (!process.env[name]) fail(`${name} is required.`)
 }
 
+const requireSystemOwnerEnvironment = name => {
+  if (!process.env[`SEED_SYSTEM_OWNER_${name}`] && !process.env[`SEED_SUPER_ADMIN_${name}`]) {
+    fail(`SEED_SYSTEM_OWNER_${name} is required.`)
+  }
+}
+
 const countRows = async (prisma, tableName) => {
   const rows = await prisma.$queryRawUnsafe(`SELECT COUNT(*) AS count FROM \`${tableName}\``)
 
@@ -68,8 +74,8 @@ const countRows = async (prisma, tableName) => {
 
 const main = async () => {
   requireEnvironment('DATABASE_URL')
-  requireEnvironment('SEED_SUPER_ADMIN_EMAIL')
-  requireEnvironment('SEED_SUPER_ADMIN_PASSWORD')
+  requireSystemOwnerEnvironment('EMAIL')
+  requireSystemOwnerEnvironment('PASSWORD')
 
   const mysql = parseMySqlUrl(process.env.DATABASE_URL)
   const prisma = new PrismaClient()
@@ -110,12 +116,12 @@ const main = async () => {
       fail(`unexpected non-system data was created: ${nonSeedRows.join(', ')}.`)
     }
 
-    const superAdmin = await seededPrisma.$queryRawUnsafe(
+    const systemOwner = await seededPrisma.$queryRawUnsafe(
       'SELECT id FROM `user` WHERE email = ? LIMIT 1',
-      process.env.SEED_SUPER_ADMIN_EMAIL
+      process.env.SEED_SYSTEM_OWNER_EMAIL || process.env.SEED_SUPER_ADMIN_EMAIL
     )
 
-    if (!superAdmin.length) fail('the intended Super Admin account was not created.')
+    if (!systemOwner.length) fail('the intended System Owner account was not created.')
   } finally {
     await seededPrisma.$disconnect()
   }

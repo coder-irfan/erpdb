@@ -243,7 +243,7 @@ export const isRouteAuthorized = (routePath, token) => {
   if (!rule) return true
 
   if (rule.roles && !rule.roles.some(role => token?.roles?.includes(role))) return false
-  if (token?.all_permissions === true || token?.roles?.includes('super_admin')) return true
+  if (token?.all_permissions === true || token?.roles?.some(role => ['system_owner', 'super_admin'].includes(role))) return true
 
   return rule.permissions.some(permission => hasPermission(token, permission))
 }

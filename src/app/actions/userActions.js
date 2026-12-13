@@ -26,9 +26,14 @@ const USER_REVOKE_PERMISSIONS = ['settings_users:revoke_invitation']
 const USER_REMOVE_ACCESS_PERMISSIONS = ['settings_users:remove_access']
 const USER_DELETE_PERMISSIONS = ['settings_users:remove_access']
 const INVITATION_EXPIRATION_MS = 48 * 60 * 60 * 1000
+const SYSTEM_OWNER_ROLE = 'system_owner'
+const SUPER_ADMIN_ROLE = 'super_admin'
 
 const normalizeLocale = locale => (i18n.locales.includes(locale) ? locale : i18n.defaultLocale)
-const isSuperAdmin = session => session?.user?.roles?.includes('super_admin') === true
+const isSystemOwner = session => session?.user?.roles?.includes(SYSTEM_OWNER_ROLE) === true
+const isSuperAdmin = session => session?.user?.roles?.includes(SUPER_ADMIN_ROLE) === true
+const isFullAdministrator = session => isSystemOwner(session) || isSuperAdmin(session)
+const userHasRole = (user, roleName) => user.roles.some(role => role.name === roleName)
 const sortRoles = roles => [...roles].sort((first, second) => first.id.localeCompare(second.id))
 const getEffectivePermissionKeys = permissionKeys => new Set(expandRolePermissionKeys(permissionKeys))
 
@@ -40,7 +45,7 @@ const roleAssignmentSelect = {
 }
 
 const hasStrictPermissionCeiling = (session, role) => {
-  if (isSuperAdmin(session)) return true
+  if (isFullAdministrator(session)) return true
 
   const actorPermissions = getEffectivePermissionKeys(session?.user?.permissions || [])
 
@@ -166,7 +171,8 @@ const normalizeUser = (user, currentUserId) => ({
       }
     : null,
   isCurrentUser: user.id === currentUserId,
-  isSuperAdmin: user.roles.some(role => role.name === 'super_admin'),
+  isSystemOwner: userHasRole(user, SYSTEM_OWNER_ROLE),
+  isSuperAdmin: userHasRole(user, SUPER_ADMIN_ROLE),
   createdAt: user.created_at.toISOString(),
   updatedAt: user.updated_at.toISOString()
 })
@@ -275,7 +281,11 @@ export const inviteUser = async payload => {
       return { success: false, code: 'ROLE_NOT_FOUND', error: context.translations.messages.roleNotFound }
     }
 
-    if (role.name === 'super_admin' && !isSuperAdmin(context.session)) {
+    if (role.name === SYSTEM_OWNER_ROLE) {
+      return { success: false, code: 'SYSTEM_OWNER_ROLE_RESTRICTED', error: context.translations.messages.systemOwnerAssignmentRestricted }
+    }
+
+    if (role.name === SUPER_ADMIN_ROLE && !isSystemOwner(context.session)) {
       return { success: false, code: 'SUPER_ADMIN_REQUIRED', error: context.translations.messages.superAdminAssignment }
     }
 
@@ -451,8 +461,16 @@ export const updateUserStatus = async payload => {
       return { success: false, code: 'USER_NOT_FOUND', error: context.translations.messages.userNotFound }
     }
 
-    if (user.roles.some(role => role.name === 'super_admin')) {
-      return { success: false, code: 'PROTECTED_USER', error: context.translations.messages.protectedUser }
+    if (userHasRole(user, SYSTEM_OWNER_ROLE)) {
+      return { success: false, code: 'SYSTEM_OWNER_PROTECTED', error: context.translations.messages.systemOwnerProtected }
+    }
+
+    if (userHasRole(user, SUPER_ADMIN_ROLE) && !isSystemOwner(context.session)) {
+      return {
+        success: false,
+        code: 'SUPER_ADMIN_PROTECTED',
+        error: context.translations.messages.superAdminManagementRestricted
+      }
     }
 
     await prisma.$transaction([
@@ -527,11 +545,23 @@ export const assignUserRole = async payload => {
       return { success: false, code: 'ROLE_NOT_FOUND', error: context.translations.messages.roleNotFound }
     }
 
-    if (user.roles.some(userRole => userRole.name === 'super_admin')) {
-      return { success: false, code: 'PROTECTED_USER', error: context.translations.messages.protectedUser }
+    if (userHasRole(user, SYSTEM_OWNER_ROLE)) {
+      return { success: false, code: 'SYSTEM_OWNER_PROTECTED', error: context.translations.messages.systemOwnerProtected }
     }
 
-    if (role.name === 'super_admin' && !isSuperAdmin(context.session)) {
+    if (userHasRole(user, SUPER_ADMIN_ROLE) && !isSystemOwner(context.session)) {
+      return {
+        success: false,
+        code: 'SUPER_ADMIN_PROTECTED',
+        error: context.translations.messages.superAdminManagementRestricted
+      }
+    }
+
+    if (role.name === SYSTEM_OWNER_ROLE) {
+      return { success: false, code: 'SYSTEM_OWNER_ROLE_RESTRICTED', error: context.translations.messages.systemOwnerAssignmentRestricted }
+    }
+
+    if (role.name === SUPER_ADMIN_ROLE && !isSystemOwner(context.session)) {
       return { success: false, code: 'SUPER_ADMIN_REQUIRED', error: context.translations.messages.superAdminAssignment }
     }
 
@@ -650,8 +680,20 @@ const getAccessRemovalTarget = async (userId, context) => {
     return { error: { success: false, code: 'USER_NOT_FOUND', error: context.translations.messages.userNotFound } }
   }
 
-  if (user.roles.some(role => role.name === 'super_admin')) {
-    return { error: { success: false, code: 'PROTECTED_USER', error: context.translations.messages.protectedUser } }
+  if (userHasRole(user, SYSTEM_OWNER_ROLE)) {
+    return {
+      error: { success: false, code: 'SYSTEM_OWNER_PROTECTED', error: context.translations.messages.systemOwnerProtected }
+    }
+  }
+
+  if (userHasRole(user, SUPER_ADMIN_ROLE) && !isSystemOwner(context.session)) {
+    return {
+      error: {
+        success: false,
+        code: 'SUPER_ADMIN_PROTECTED',
+        error: context.translations.messages.superAdminManagementRestricted
+      }
+    }
   }
 
   return { user }

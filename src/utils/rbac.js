@@ -22,14 +22,18 @@ const getRoles = subject => {
   return Array.isArray(roles) ? roles : roles ? [roles] : []
 }
 
+export const hasSystemOwnerRole = subject => getRoles(subject).some(role => normalizeRole(role) === 'system_owner')
+
 export const hasSuperAdminRole = subject => getRoles(subject).some(role => normalizeRole(role) === 'super_admin')
+
+export const hasFullAdministrationRole = subject => hasSystemOwnerRole(subject) || hasSuperAdminRole(subject)
 
 const hasWildcardAccess = subject =>
   getAccessContext(subject).all_permissions === true || getPermissions(subject).has('*')
 
-const PAYROLL_PAYOUT_ROLES = new Set(['super_admin', 'admin', 'finance_manager'])
-const ATTENDANCE_PAYROLL_OVERRIDE_ROLES = new Set(['super_admin', 'hr_admin'])
-const ADMINISTRATIVE_ROLES = new Set(['super_admin', 'administrator', 'admin'])
+const PAYROLL_PAYOUT_ROLES = new Set(['system_owner', 'super_admin', 'admin', 'finance_manager'])
+const ATTENDANCE_PAYROLL_OVERRIDE_ROLES = new Set(['system_owner', 'super_admin', 'hr_admin'])
+const ADMINISTRATIVE_ROLES = new Set(['system_owner', 'super_admin', 'administrator', 'admin'])
 
 export const hasAdministrativeRole = session =>
   getRoles(session).some(role => ADMINISTRATIVE_ROLES.has(normalizeRole(role)))
@@ -46,7 +50,7 @@ export const hasPermission = (subject, requiredPermissionKey) => {
   const permissions = getPermissions(subject)
 
   return (
-    hasSuperAdminRole(subject) ||
+    hasFullAdministrationRole(subject) ||
     hasWildcardAccess(subject) ||
     permissions.has(requiredPermissionKey) ||
     getPermissionImplications(requiredPermissionKey).some(permission => permissions.has(permission))
@@ -56,11 +60,11 @@ export const hasPermission = (subject, requiredPermissionKey) => {
 export const hasAnyPermission = (session, permissionKeys) => {
   if (!Array.isArray(permissionKeys) || permissionKeys.length === 0) return false
 
-  return hasSuperAdminRole(session) || permissionKeys.some(permission => hasPermission(session, permission))
+  return hasFullAdministrationRole(session) || permissionKeys.some(permission => hasPermission(session, permission))
 }
 
 export const hasAllPermissions = (session, permissionKeys) => {
   if (!Array.isArray(permissionKeys)) return false
 
-  return hasSuperAdminRole(session) || permissionKeys.every(permission => hasPermission(session, permission))
+  return hasFullAdministrationRole(session) || permissionKeys.every(permission => hasPermission(session, permission))
 }

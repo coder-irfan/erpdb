@@ -44,7 +44,7 @@ const getUserAccess = userId =>
 
 const getAccessClaims = user => {
   const roles = user.roles.map(role => role.name)
-  const allPermissions = roles.includes('super_admin')
+  const allPermissions = roles.includes('system_owner') || roles.includes('super_admin')
   const rolePermissions = [...new Set(user.roles.flatMap(role => role.role_permissions.map(rolePermission => rolePermission.permission.key)))]
 
   // Every active role needs a safe landing destination after sign-in. More

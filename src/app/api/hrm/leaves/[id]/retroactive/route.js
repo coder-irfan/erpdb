@@ -14,7 +14,7 @@ import {
 } from '@/libs/hrmLeaves'
 import { prisma } from '@/libs/prisma'
 import { getDictionary } from '@/utils/getDictionary'
-import { hasSuperAdminRole } from '@/utils/rbac'
+import { hasFullAdministrationRole } from '@/utils/rbac'
 
 const localeFrom = value => (['en', 'fa', 'ps'].includes(value) ? value : 'en')
 const responseError = (error, status, code) => Response.json({ success: false, error, code }, { status })
@@ -32,7 +32,7 @@ export async function POST(request, routeContext) {
   const authorization = await authorizeAction(LEAVE_APPROVE_PERMISSIONS)
   const dictionary = (await getDictionary(localeFrom(payload?.locale))).hrmLeaves
 
-  if (!authorization.authorized || !hasSuperAdminRole(authorization.session)) {
+  if (!authorization.authorized || !hasFullAdministrationRole(authorization.session)) {
     return responseError(
       authorization.code === 'UNAUTHENTICATED' ? dictionary.messages.unauthenticated : dictionary.messages.forbidden,
       authorization.code === 'UNAUTHENTICATED' ? 401 : 403,

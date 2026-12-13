@@ -67,8 +67,11 @@ const UsersTable = ({
   const [confirmAction, setConfirmAction] = useState(null)
   const [isConfirming, setIsConfirming] = useState(false)
 
-  const currentUserIsSuperAdmin = users.some(user => user.isCurrentUser && user.isSuperAdmin)
-  const assignableRoles = currentUserIsSuperAdmin ? roles : roles.filter(role => role.name !== 'super_admin')
+  const currentUserIsSystemOwner = users.some(user => user.isCurrentUser && user.isSystemOwner)
+
+  const assignableRoles = currentUserIsSystemOwner
+    ? roles.filter(role => role.name !== 'system_owner')
+    : roles.filter(role => !['system_owner', 'super_admin'].includes(role.name))
 
   const filteredUsers = useMemo(() => {
     const query = search.trim().toLocaleLowerCase()
@@ -168,7 +171,7 @@ const UsersTable = ({
   }
 
   const renderActions = user => {
-    const protectedUser = user.isCurrentUser || user.isSuperAdmin
+    const protectedUser = user.isCurrentUser || user.isSystemOwner || (user.isSuperAdmin && !currentUserIsSystemOwner)
     const currentStatusIsSelectable = ['ACTIVE', 'INACTIVE', 'SUSPENDED'].includes(user.status)
 
     return (
@@ -346,7 +349,7 @@ const UsersTable = ({
                                 key={role.id}
                                 size='small'
                                 variant='tonal'
-                                color={role.name === 'super_admin' ? 'primary' : 'info'}
+                                color={['system_owner', 'super_admin'].includes(role.name) ? 'primary' : 'info'}
                                 label={role.displayName}
                               />
                             ))

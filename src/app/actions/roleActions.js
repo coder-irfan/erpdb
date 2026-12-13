@@ -59,13 +59,15 @@ const roleKeyFromDisplayName = displayName => {
   return `role_${createHash('sha256').update(String(displayName || '')).digest('hex').slice(0, 40)}`
 }
 
-const isSuperAdmin = session => (session?.user?.roles || []).some(role => normalizeRoleName(role) === 'super_admin')
+const isFullAdministrator = session =>
+  (session?.user?.roles || []).some(role => ['system_owner', 'super_admin'].includes(normalizeRoleName(role)))
+
 const isLegacyPermission = permission => permissionMetadataByKey.get(permission.key)?.legacy === true
 const sortKeys = keys => [...new Set(keys)].sort((first, second) => first.localeCompare(second))
 const getEffectivePermissionKeys = permissionKeys => new Set(expandRolePermissionKeys(permissionKeys))
 
 const isBreakGlassRole = role => {
-  if (normalizeRoleName(role.name) === 'super_admin') return true
+  if (['system_owner', 'super_admin'].includes(normalizeRoleName(role.name))) return true
 
   const effectivePermissions = getEffectivePermissionKeys(
     role.role_permissions?.map(rolePermission => rolePermission.permission.key) ?? []
@@ -167,7 +169,7 @@ const validatePermissionDelegation = async (context, permissionIds, existingLega
   const finalPermissions = finalPermissionIds.map(permissionId => permissionsById.get(permissionId)).filter(Boolean)
 
   if (finalPermissions.length !== finalPermissionIds.length) return { valid: false, code: 'INVALID_PERMISSIONS' }
-  if (isSuperAdmin(context.session))
+  if (isFullAdministrator(context.session))
     return { valid: true, permissions: finalPermissions, permissionIds: finalPermissionIds }
 
   const heldPermissionKeys = getEffectivePermissionKeys(context.session.user.permissions || [])
@@ -218,6 +220,16 @@ const normalizeRole = role => ({
   updatedAt: role.updated_at.toISOString()
 })
 
+const ROLE_DISPLAY_PRIORITY = { system_owner: 0, super_admin: 1 }
+
+const sortRolesForManagement = roles =>
+  [...roles].sort((first, second) => {
+    const firstPriority = ROLE_DISPLAY_PRIORITY[first.name] ?? 2
+    const secondPriority = ROLE_DISPLAY_PRIORITY[second.name] ?? 2
+
+    return firstPriority - secondPriority || first.display_name.localeCompare(second.display_name)
+  })
+
 const roleDetailsSelect = {
   id: true,
   name: true,
@@ -256,7 +268,7 @@ export const getRolesWithPermissions = async (payload = {}) => {
       orderBy: [{ is_system: 'desc' }, { display_name: 'asc' }]
     })
 
-    return { success: true, data: roles.map(normalizeRole) }
+    return { success: true, data: sortRolesForManagement(roles).map(normalizeRole) }
   } catch {
     return { success: false, code: 'ROLES_LOAD_FAILED', error: context.translations.messages.loadFailed }
   }
@@ -350,12 +362,12 @@ export const updateRolePermissions = async payload => {
       return { success: false, code: 'ROLE_NOT_FOUND', error: context.translations.messages.roleNotFound }
     }
 
-    if (role.name === 'super_admin') {
+    if (['system_owner', 'super_admin'].includes(role.name)) {
       return { success: false, code: 'PROTECTED_ROLE', error: context.translations.messages.protectedRole }
     }
 
     if (
-      !isSuperAdmin(context.session) &&
+      !isFullAdministrator(context.session) &&
       context.session.user.roles.some(name => normalizeRoleName(name) === normalizeRoleName(role.name))
     ) {
       await auditPermissionDelegationDenial(context, { roleId: role.id, reason: 'SELF_ROLE_EDIT' })
@@ -565,7 +577,7 @@ export const toggleRoleStatus = async payload => {
       return { success: false, code: 'ROLE_NOT_FOUND', error: context.translations.messages.roleNotFound }
     }
 
-    if (role.name === 'super_admin') {
+    if (['system_owner', 'super_admin'].includes(role.name)) {
       return { success: false, code: 'PROTECTED_ROLE', error: context.translations.messages.protectedRole }
     }
 
@@ -648,7 +660,7 @@ export const deleteRole = async payload => {
       return { success: false, code: 'ROLE_NOT_FOUND', error: context.translations.messages.roleNotFound }
     }
 
-    if (role.is_system || role.name === 'super_admin') {
+    if (role.is_system || ['system_owner', 'super_admin'].includes(role.name)) {
       return { success: false, code: 'PROTECTED_ROLE', error: context.translations.messages.protectedRole }
     }
 

@@ -73,7 +73,7 @@ if (invalidEntries.length)
   errors.push(`Invalid registry entries: ${invalidEntries.map(entry => entry.key || '(missing key)').join(', ')}`)
 if (invalidImplications.length) errors.push(`Unknown implication sources: ${invalidImplications.join(', ')}`)
 if (!wildcard || wildcard.visible !== false)
-  errors.push('The hidden Super Admin wildcard permission is missing or visible')
+  errors.push('The hidden System Owner/Super Admin wildcard permission is missing or visible')
 
 unknownLiterals.forEach(key => {
   errors.push(`Unregistered permission literal ${key}: ${[...new Set(literalLocations.get(key))].join(', ')}`)
