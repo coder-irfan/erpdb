@@ -222,18 +222,22 @@ const AttendanceDrawer = ({
             <>
               <div className='space-y-4 pt-5 sm:px-0'>
                 {blockedMessage && <Alert severity='warning'>{blockedMessage}</Alert>}
-                <CustomTextField
-                  fullWidth
-                  size='small'
-                  label={dictionary.filters.search}
-                  placeholder={dictionary.filters.searchPlaceholder}
-                  value={search}
-                  onChange={event => setSearch(event.target.value)}
-                  slotProps={{ input: { startAdornment: <i className='tabler-search me-2 text-textSecondary' /> } }}
-                />
-                <Typography variant='body2' color='text.secondary'>
-                  {visibleEntries.length} {dictionary.fields.staff}
-                </Typography>
+                {!editingStaffId && (
+                  <>
+                    <CustomTextField
+                      fullWidth
+                      size='small'
+                      label={dictionary.filters.search}
+                      placeholder={dictionary.filters.searchPlaceholder}
+                      value={search}
+                      onChange={event => setSearch(event.target.value)}
+                      slotProps={{ input: { startAdornment: <i className='tabler-search me-2 text-textSecondary' /> } }}
+                    />
+                    <Typography variant='body2' color='text.secondary'>
+                      {visibleEntries.length} {dictionary.fields.staff}
+                    </Typography>
+                  </>
+                )}
               </div>
 
               {loading ? (
