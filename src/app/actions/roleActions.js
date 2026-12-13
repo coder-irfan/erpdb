@@ -366,8 +366,20 @@ export const updateRolePermissions = async payload => {
       return { success: false, code: 'ROLE_NOT_FOUND', error: context.translations.messages.roleNotFound }
     }
 
-    if (role.name === 'system_owner' || (role.name === 'super_admin' && !isSystemOwner(context.session))) {
-      return { success: false, code: 'PROTECTED_ROLE', error: context.translations.messages.protectedRole }
+    if (role.name === 'system_owner') {
+      return {
+        success: false,
+        code: 'SYSTEM_OWNER_PROTECTED',
+        error: context.translations.messages.systemOwnerRoleProtected
+      }
+    }
+
+    if (role.name === 'super_admin' && !isSystemOwner(context.session)) {
+      return {
+        success: false,
+        code: 'SUPER_ADMIN_RESTRICTED',
+        error: context.translations.messages.superAdminManagementRestricted
+      }
     }
 
     if (

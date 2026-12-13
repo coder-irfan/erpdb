@@ -310,6 +310,14 @@ const RolesPermissionsView = ({
           const canEditPermissions = !isSystemOwnerRole && (!isSuperAdminRole || currentUserIsSystemOwner)
           const isProtected = isSystemOwnerRole || (isSuperAdminRole && !currentUserIsSystemOwner)
 
+          const protectionMessage = isSystemOwnerRole
+            ? dictionary.systemOwnerRoleProtected
+            : isSuperAdminRole
+              ? currentUserIsSystemOwner
+                ? dictionary.superAdminEditableByOwner
+                : dictionary.superAdminProtected
+              : null
+
           return (
             <Card key={role.id} className='h-full rounded-2xl border border-divider/80 shadow-sm'>
               <CardContent className='flex h-full flex-col gap-4'>
@@ -346,22 +354,24 @@ const RolesPermissionsView = ({
                     label={replaceCount(dictionary.permissionsAssigned, role.permissions.length)}
                   />
                 </div>
-                {isProtected && (
+                {protectionMessage && (
                   <Typography variant='caption' color='text.secondary'>
-                    {dictionary.protectedRole}
+                    {protectionMessage}
                   </Typography>
                 )}
-                <FormControlLabel
-                  control={
-                    <Switch
-                      color={role.isActive ? 'primary' : 'secondary'}
-                      checked={role.isActive}
-                      onChange={() => handleRoleStatusChange(role)}
-                      disabled={!capabilities.rolesChangeStatus || isProtected || busyRoleId === role.id}
-                    />
-                  }
-                  label={role.isActive ? dictionary.activeRole : dictionary.inactiveRole}
-                />
+                {!role.isSystem && (
+                  <FormControlLabel
+                    control={
+                      <Switch
+                        color={role.isActive ? 'primary' : 'secondary'}
+                        checked={role.isActive}
+                        onChange={() => handleRoleStatusChange(role)}
+                        disabled={!capabilities.rolesChangeStatus || busyRoleId === role.id}
+                      />
+                    }
+                    label={role.isActive ? dictionary.activeRole : dictionary.inactiveRole}
+                  />
+                )}
                 <div className='mt-auto flex flex-wrap gap-2'>
                   {capabilities.rolesUpdatePermissions && (
                     <Button
