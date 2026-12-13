@@ -62,6 +62,7 @@ const AttendanceDrawer = ({
   open,
   date,
   attendanceStaff = [],
+  editingStaffId = null,
   defaultWorkHours,
   guard = {},
   loading = false,
@@ -87,10 +88,14 @@ const AttendanceDrawer = ({
   useEffect(() => {
     if (!open) return
 
-    setEntries(getEntries(attendanceStaff, defaultWorkHours))
+    const staffForForm = editingStaffId
+      ? attendanceStaff.filter(staff => staff.id === editingStaffId)
+      : attendanceStaff.filter(staff => !staff.record || staff.record.status?.startsWith('LEAVE'))
+
+    setEntries(getEntries(staffForForm, defaultWorkHours))
     setSearch('')
     setSaving(false)
-  }, [attendanceStaff, defaultWorkHours, open])
+  }, [attendanceStaff, defaultWorkHours, editingStaffId, open])
 
   const visibleEntries = useMemo(() => {
     const query = search.trim().toLocaleLowerCase()
@@ -102,7 +107,11 @@ const AttendanceDrawer = ({
 
   const editableEntries = entries.filter(entry => !entry.locked && ['PRESENT', 'ABSENT'].includes(entry.status))
   const controlsDisabled = saving || guard.blocked
-  const attendanceComplete = entries.length > 0 && entries.every(entry => entry.has_record)
+
+  const attendanceComplete =
+    !editingStaffId && attendanceStaff.length > 0 && attendanceStaff.every(staff => Boolean(staff.record))
+
+  const showCompleteState = attendanceComplete && entries.length === 0
 
   const statusSummary = useMemo(
     () =>
@@ -199,28 +208,35 @@ const AttendanceDrawer = ({
 
       <div className='flex min-h-0 flex-1 flex-col'>
         <div className='form-surface-scroll flex flex-col gap-6 px-4 pb-4 sm:px-6'>
-          <div className='space-y-4 pt-5 sm:px-0'>
-            {blockedMessage && <Alert severity='warning'>{blockedMessage}</Alert>}
-            {attendanceComplete && (
-              <Alert severity='success' icon={<i className='tabler-circle-check' />}>
-                <strong>{dictionary.drawer.completeTitle}.</strong> {dictionary.drawer.completeDescription}
-              </Alert>
-            )}
-            <CustomTextField
-              fullWidth
-              size='small'
-              label={dictionary.filters.search}
-              placeholder={dictionary.filters.searchPlaceholder}
-              value={search}
-              onChange={event => setSearch(event.target.value)}
-              slotProps={{ input: { startAdornment: <i className='tabler-search me-2 text-textSecondary' /> } }}
-            />
-            <Typography variant='body2' color='text.secondary'>
-              {visibleEntries.length} {dictionary.fields.staff}
-            </Typography>
-          </div>
+          {showCompleteState ? (
+            <div className='flex min-h-72 flex-1 flex-col items-center justify-center px-4 py-12 text-center'>
+              <div className='mb-4 flex size-14 items-center justify-center rounded-full bg-primary/10 text-primary'>
+                <i className='tabler-calendar-check text-3xl' />
+              </div>
+              <Typography variant='h6'>{dictionary.drawer.completeTitle}.</Typography>
+              <Typography className='mt-1 max-w-sm' color='text.secondary'>
+                {dictionary.drawer.completeDescription}
+              </Typography>
+            </div>
+          ) : (
+            <>
+              <div className='space-y-4 pt-5 sm:px-0'>
+                {blockedMessage && <Alert severity='warning'>{blockedMessage}</Alert>}
+                <CustomTextField
+                  fullWidth
+                  size='small'
+                  label={dictionary.filters.search}
+                  placeholder={dictionary.filters.searchPlaceholder}
+                  value={search}
+                  onChange={event => setSearch(event.target.value)}
+                  slotProps={{ input: { startAdornment: <i className='tabler-search me-2 text-textSecondary' /> } }}
+                />
+                <Typography variant='body2' color='text.secondary'>
+                  {visibleEntries.length} {dictionary.fields.staff}
+                </Typography>
+              </div>
 
-          {loading ? (
+              {loading ? (
             <AttendanceDrawerSkeleton label={dictionary.drawer.title} />
           ) : (
             visibleEntries.map(entry => {
@@ -330,46 +346,54 @@ const AttendanceDrawer = ({
             })
           )}
 
-          {!loading && visibleEntries.length === 0 && (
-            <div className='flex flex-1 flex-col items-center justify-center gap-2 py-12 text-center'>
-              <i className='tabler-user-search text-4xl text-textSecondary' />
-              <Typography variant='h6'>{dictionary.drawer.noStaffFound}</Typography>
-            </div>
+              {!loading && visibleEntries.length === 0 && (
+                <div className='flex flex-1 flex-col items-center justify-center gap-2 py-12 text-center'>
+                  <i className='tabler-user-search text-4xl text-textSecondary' />
+                  <Typography variant='h6'>{dictionary.drawer.noStaffFound}</Typography>
+                </div>
+              )}
+            </>
           )}
         </div>
 
         <Divider />
         <div className='form-surface-actions sticky bottom-0 z-20 flex flex-wrap items-center justify-between gap-3 border-bs border-divider p-4 sm:px-6'>
-          <div className='flex flex-wrap items-center gap-x-3 gap-y-1'>
-            {statusSummary.map(({ status, count }) => (
-              <Typography
-                key={status}
-                variant='body2'
-                className={
-                  status === 'PRESENT'
-                    ? 'font-medium text-emerald-600 dark:text-emerald-400'
-                    : status === 'ABSENT'
-                      ? 'font-medium text-rose-600 dark:text-rose-400'
-                      : 'font-medium text-amber-600 dark:text-amber-400'
-                }
-              >
-                {count} {dictionary.status[status]}
-              </Typography>
-            ))}
-          </div>
+          {!showCompleteState ? (
+            <div className='flex flex-wrap items-center gap-x-3 gap-y-1'>
+              {statusSummary.map(({ status, count }) => (
+                <Typography
+                  key={status}
+                  variant='body2'
+                  className={
+                    status === 'PRESENT'
+                      ? 'font-medium text-emerald-600 dark:text-emerald-400'
+                      : status === 'ABSENT'
+                        ? 'font-medium text-rose-600 dark:text-rose-400'
+                        : 'font-medium text-amber-600 dark:text-amber-400'
+                  }
+                >
+                  {count} {dictionary.status[status]}
+                </Typography>
+              ))}
+            </div>
+          ) : (
+            <div />
+          )}
           <div className='flex items-center gap-3'>
             <Button variant='tonal' color='secondary' onClick={onClose} disabled={saving}>
               {dictionary.actions.cancel}
             </Button>
-            <Button
-              variant='contained'
-              onClick={saveAttendance}
-              disabled={controlsDisabled || editableEntries.length === 0}
-            >
-              <LoadingButtonContent loading={saving} loadingLabel={dictionary.actions.saving}>
-                {dictionary.actions.saveAll}
-              </LoadingButtonContent>
-            </Button>
+            {!showCompleteState && (
+              <Button
+                variant='contained'
+                onClick={saveAttendance}
+                disabled={controlsDisabled || editableEntries.length === 0}
+              >
+                <LoadingButtonContent loading={saving} loadingLabel={dictionary.actions.saving}>
+                  {dictionary.actions.saveAll}
+                </LoadingButtonContent>
+              </Button>
+            )}
           </div>
         </div>
       </div>

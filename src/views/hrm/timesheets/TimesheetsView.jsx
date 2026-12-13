@@ -86,6 +86,7 @@ const TimesheetsView = ({
   const [page, setPage] = useState(0)
   const [rowsPerPage, setRowsPerPage] = useState(10)
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const [editingStaffId, setEditingStaffId] = useState(null)
   const [viewingRecord, setViewingRecord] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [printData, setPrintData] = useState(null)
@@ -100,6 +101,7 @@ const TimesheetsView = ({
     setSelectedDate(nextDate)
     setPage(0)
     setDrawerOpen(false)
+    setEditingStaffId(null)
     setPayrollOverrideEnabled(false)
     setHolidayOverrideEnabled(false)
   }
@@ -151,6 +153,12 @@ const TimesheetsView = ({
 
   const openCreate = () => {
     setPage(0)
+    setEditingStaffId(null)
+    setDrawerOpen(true)
+  }
+
+  const openEdit = record => {
+    setEditingStaffId(record.staff_id)
     setDrawerOpen(true)
   }
 
@@ -336,7 +344,7 @@ const TimesheetsView = ({
           label: dictionary.actions.edit,
           icon: 'tabler-edit',
           disabled: attendanceBlocked,
-          onClick: openCreate
+          onClick: () => openEdit(record)
         },
         canDelete &&
           !record.leave_id &&
@@ -670,6 +678,7 @@ const TimesheetsView = ({
         open={drawerOpen}
         date={selectedDate}
         attendanceStaff={data.attendanceStaff}
+        editingStaffId={editingStaffId}
         defaultWorkHours={defaultWorkHours}
         guard={effectiveGuard}
         loading={loading}
@@ -678,6 +687,7 @@ const TimesheetsView = ({
         canVoid={canDelete}
         onClose={() => {
           setDrawerOpen(false)
+          setEditingStaffId(null)
           loadData()
         }}
         onSaved={loadData}
