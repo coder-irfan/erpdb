@@ -256,6 +256,7 @@ const roleDetailsSelect = {
 }
 
 const revalidateRolesPage = () => revalidatePath('/[lang]/setup/roles', 'page')
+const revalidateDashboardPage = () => revalidatePath('/[lang]/dashboard', 'page')
 
 export const getRolesWithPermissions = async (payload = {}) => {
   const context = await getActionContext(payload, ROLE_READ_PERMISSIONS)
@@ -411,48 +412,68 @@ export const updateRolePermissions = async payload => {
     const nextPermissionKeys = sortKeys(delegation.permissions.map(permission => permission.key))
     const addedPermissionKeys = nextPermissionKeys.filter(permission => !previousPermissionKeys.includes(permission))
     const removedPermissionKeys = previousPermissionKeys.filter(permission => !nextPermissionKeys.includes(permission))
+    const previousPermissionIds = new Set(role.role_permissions.map(item => item.permission.id))
+    const nextPermissionIdSet = new Set(delegation.permissionIds)
+    const addedPermissionIds = delegation.permissionIds.filter(permissionId => !previousPermissionIds.has(permissionId))
+    const removedPermissionIds = [...previousPermissionIds].filter(permissionId => !nextPermissionIdSet.has(permissionId))
 
-    await prisma.$transaction(async transaction => {
-      await transaction.rolepermission.deleteMany({ where: { role_id: role.id } })
-
-      if (delegation.permissionIds.length > 0) {
-        await transaction.rolepermission.createMany({
-          data: delegation.permissionIds.map(permissionId => ({
-            role_id: role.id,
-            permission_id: permissionId
-          }))
-        })
-      }
-
-      await transaction.auditlog.create({
-        data: {
-          user_id: context.session.user.id,
-          action: 'ROLE_PERMISSIONS_UPDATED',
-          module: 'SETTINGS',
-          details: {
-            roleId: role.id,
-            previousPermissionKeys,
-            nextPermissionKeys,
-            addedPermissionKeys,
-            removedPermissionKeys,
-            retainedLegacyPermissionKeys: previousPermissionKeys.filter(
-              permission => permissionMetadataByKey.get(permission)?.legacy
-            )
+    // Hostinger's remote MySQL connections can take longer than Prisma's
+    // default interactive-transaction window. This small, batched diff does
+    // not hold a transaction open while application code is running.
+    await prisma.$transaction(
+      [
+        ...(removedPermissionIds.length > 0
+          ? [prisma.rolepermission.deleteMany({ where: { role_id: role.id, permission_id: { in: removedPermissionIds } } })]
+          : []),
+        ...(addedPermissionIds.length > 0
+          ? [
+              prisma.rolepermission.createMany({
+                data: addedPermissionIds.map(permissionId => ({
+                  role_id: role.id,
+                  permission_id: permissionId
+                })),
+                skipDuplicates: true
+              })
+            ]
+          : []),
+        prisma.auditlog.create({
+          data: {
+            user_id: context.session.user.id,
+            action: 'ROLE_PERMISSIONS_UPDATED',
+            module: 'SETTINGS',
+            details: {
+              roleId: role.id,
+              previousPermissionKeys,
+              nextPermissionKeys,
+              addedPermissionKeys,
+              removedPermissionKeys,
+              retainedLegacyPermissionKeys: previousPermissionKeys.filter(
+                permission => permissionMetadataByKey.get(permission)?.legacy
+              )
+            }
           }
-        }
-      })
-    })
+        })
+      ],
+      { maxWait: 10_000, timeout: 30_000 }
+    )
 
     const updatedRole = await prisma.role.findUnique({ where: { id: role.id }, select: roleDetailsSelect })
 
     revalidateRolesPage()
+    revalidateDashboardPage()
 
     return {
       success: true,
       data: normalizeRole(updatedRole),
       message: context.translations.messages.permissionsUpdated
     }
-  } catch {
+  } catch (error) {
+    console.error('Role permission update failed.', {
+      roleId: validation.output.roleId,
+      code: error?.code,
+      message: error instanceof Error ? error.message : String(error)
+    })
+
     return { success: false, code: 'ROLE_UPDATE_FAILED', error: context.translations.messages.operationFailed }
   }
 }

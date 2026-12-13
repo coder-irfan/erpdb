@@ -136,7 +136,17 @@ const userDetailsSelect = {
     select: { id: true, name: true, display_name: true },
     orderBy: { display_name: 'asc' }
   },
-  created_by: { select: { id: true, name: true, email: true } },
+  created_by: {
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      roles: {
+        select: { name: true, display_name: true },
+        orderBy: { display_name: 'asc' }
+      }
+    }
+  },
   staff: {
     select: {
       id: true,
@@ -159,7 +169,16 @@ const normalizeUser = (user, currentUserId) => ({
   status: user.account_status,
   roles: user.roles.map(role => ({ id: role.id, name: role.name, displayName: role.display_name })),
   invitedBy: user.created_by
-    ? { id: user.created_by.id, name: user.created_by.name, email: user.created_by.email }
+    ? {
+        id: user.created_by.id,
+        name: user.created_by.name,
+        email: user.created_by.email,
+        roleDisplayName:
+          user.created_by.roles.find(role => role.name === SYSTEM_OWNER_ROLE)?.display_name ||
+          user.created_by.roles.find(role => role.name === SUPER_ADMIN_ROLE)?.display_name ||
+          user.created_by.roles[0]?.display_name ||
+          null
+      }
     : null,
   staff: user.staff
     ? {

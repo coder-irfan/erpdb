@@ -141,38 +141,28 @@ const getCapabilities = session => {
   const contracts = executiveOverview || can('contracts:read', 'contracts:write', 'contracts_scope:read')
   const hasFullFinanceAccess = can('finance:read', 'finance:write', 'finance:delete')
 
-  const hasFinanceAmounts =
-    hasFullFinanceAccess ||
-    (hasPermission(session, 'finance_income_amounts:read') && hasPermission(session, 'finance_expense_amounts:read'))
-
   const hasProjectSource = hasFullProjectAccess || hasScopedProjectAccess
   const hasTaskSource = can('tasks:read', 'tasks:write', 'tasks:read_assigned', 'tasks:read_project')
   const hasAllTaskAccess = can('tasks:read', 'tasks:write')
-  const hasOperationsSource = hasProjectSource && hasTaskSource
-  const hasSalesSource = can('crm_lead:read')
-  const hasHrmSource = can('hrm_staff:read', 'hrm_timesheet:read', 'hrm_leave:read')
-  const hasPayrollSource = can('hrm_payroll:read', 'hrm_payroll:write', 'finance_salary:read')
-  const hasInventorySource = can('finance_inventory:read')
-  const hasInventoryQuantities = hasFullFinanceAccess || can('finance_inventory_quantities:read')
-  const hasProfitabilitySource = hasProjectSource && can('projects_finance:read', 'projects_profitability:read', 'finance:read')
 
-  // A dashboard bundle is never sufficient on its own. The user must also
-  // have the source-module access that makes the underlying data visible.
-  // This prevents a broad module grant from accidentally exposing a new
-  // company-wide dashboard section when a role was not assigned that bundle.
-  const financeSummary = executiveOverview || (can('dashboard_finance_summary:read') && hasFinanceAmounts)
-  const financeDetails = executiveOverview || (can('dashboard_finance_detail:read') && hasFinanceAmounts)
-  const operations = executiveOverview || (hasOperationsSource && can('dashboard_operations:read'))
-  const sales = !executiveOverview && hasSalesSource && can('dashboard_sales:read')
-  const workforce = !executiveOverview && hasHrmSource && can('dashboard_hr:read')
-  const payroll = !executiveOverview && hasPayrollSource && can('dashboard_payroll:read')
-  const inventory = !executiveOverview && hasInventorySource && hasInventoryQuantities && can('dashboard_inventory:read')
-  const projectProfitability = !executiveOverview && hasProfitabilitySource && can('dashboard_project_profitability:read')
+  // Dashboard permissions are deliberate reporting grants. A role can be
+  // allowed to see a dashboard panel without also receiving access to every
+  // underlying operational screen. The selected dashboard checkbox therefore
+  // controls panel visibility; source permissions continue to determine
+  // whether project data is scoped to the current staff member.
+  const financeSummary = executiveOverview || can('dashboard_finance_summary:read')
+  const financeDetails = executiveOverview || can('dashboard_finance_detail:read')
+  const operations = executiveOverview || can('dashboard_operations:read')
+  const sales = !executiveOverview && can('dashboard_sales:read')
+  const workforce = !executiveOverview && can('dashboard_hr:read')
+  const payroll = !executiveOverview && can('dashboard_payroll:read')
+  const inventory = !executiveOverview && can('dashboard_inventory:read')
+  const projectProfitability = !executiveOverview && can('dashboard_project_profitability:read')
 
   return {
     isAdmin,
     isProjectManager,
-    projectVisibility: isAdmin || hasProjectSource,
+    projectVisibility: isAdmin || hasProjectSource || operations || projectProfitability,
     finance: financeSummary || financeDetails,
     financeDetails,
     projects: operations,

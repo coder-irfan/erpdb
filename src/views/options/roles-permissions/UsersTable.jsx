@@ -57,6 +57,15 @@ const UsersTable = ({
 }) => {
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(0)
+
+  const invitedByLabel = user => {
+    const invitedBy = user.invitedBy
+
+    if (!invitedBy) return translations.table.system
+
+    return invitedBy.roleDisplayName ? `${invitedBy.roleDisplayName} · ${invitedBy.name}` : invitedBy.name
+  }
+
   const [rowsPerPage, setRowsPerPage] = useState(10)
   const [busyUserId, setBusyUserId] = useState(null)
   const [roleUser, setRoleUser] = useState(null)
@@ -84,6 +93,7 @@ const UsersTable = ({
         user.email,
         user.status,
         user.invitedBy?.name,
+        user.invitedBy?.roleDisplayName,
         user.staff?.name,
         ...user.roles.map(role => role.displayName)
       ]
@@ -292,7 +302,7 @@ const UsersTable = ({
             {
               id: 'invited-by',
               label: translations.table.invitedBy,
-              render: user => user.invitedBy?.name || translations.table.system
+              render: invitedByLabel
             }
           ]}
           emptyState={{
@@ -367,7 +377,7 @@ const UsersTable = ({
                         />
                       </td>
                       <td>{formatDate(user.createdAt, locale)}</td>
-                      <td>{user.invitedBy?.name || translations.table.system}</td>
+                      <td>{invitedByLabel(user)}</td>
                       <td className='text-end'>{renderActions(user)}</td>
                     </tr>
                   ))

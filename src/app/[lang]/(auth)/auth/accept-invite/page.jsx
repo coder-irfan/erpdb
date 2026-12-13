@@ -25,6 +25,7 @@ const AcceptInvitePage = async props => {
   return (
     <AcceptInviteV1
       dictionary={dictionary.auth.acceptInvite}
+      commonDictionary={dictionary.auth.common}
       locale={lang}
       token={token}
       invitation={invitationResult.success ? invitationResult.data : null}

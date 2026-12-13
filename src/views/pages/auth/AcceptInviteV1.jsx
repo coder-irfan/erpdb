@@ -44,7 +44,7 @@ const getPasswordStrength = (password, dictionary) => {
   return { color: 'error', label: dictionary.strengthWeak, value: password ? 25 : 0 }
 }
 
-const AcceptInviteV1 = ({ dictionary, locale, token, invitation, invitationError, contactHref }) => {
+const AcceptInviteV1 = ({ dictionary, commonDictionary, locale, token, invitation, invitationError, contactHref }) => {
   const router = useRouter()
   const [isPasswordShown, setIsPasswordShown] = useState(false)
   const [isConfirmationShown, setIsConfirmationShown] = useState(false)
@@ -148,6 +148,7 @@ const AcceptInviteV1 = ({ dictionary, locale, token, invitation, invitationError
                   render={({ field }) => (
                     <CustomTextField
                       {...field}
+                      className='[&_.MuiInputBase-input]:pe-12'
                       fullWidth
                       label={dictionary.password}
                       placeholder={dictionary.passwordPlaceholder}
@@ -161,8 +162,10 @@ const AcceptInviteV1 = ({ dictionary, locale, token, invitation, invitationError
                             <InputAdornment position='end'>
                               <IconButton
                                 edge='end'
+                                className='-mie-1 rounded-md hover:bg-actionHover'
                                 onClick={() => setIsPasswordShown(shown => !shown)}
                                 onMouseDown={event => event.preventDefault()}
+                                aria-label={isPasswordShown ? commonDictionary.hidePassword : commonDictionary.showPassword}
                               >
                                 <i className={isPasswordShown ? 'tabler-eye-off' : 'tabler-eye'} />
                               </IconButton>
@@ -195,6 +198,7 @@ const AcceptInviteV1 = ({ dictionary, locale, token, invitation, invitationError
                   render={({ field }) => (
                     <CustomTextField
                       {...field}
+                      className='[&_.MuiInputBase-input]:pe-12'
                       fullWidth
                       label={dictionary.confirmPassword}
                       placeholder={dictionary.confirmPasswordPlaceholder}
@@ -208,8 +212,10 @@ const AcceptInviteV1 = ({ dictionary, locale, token, invitation, invitationError
                             <InputAdornment position='end'>
                               <IconButton
                                 edge='end'
+                                className='-mie-1 rounded-md hover:bg-actionHover'
                                 onClick={() => setIsConfirmationShown(shown => !shown)}
                                 onMouseDown={event => event.preventDefault()}
+                                aria-label={isConfirmationShown ? commonDictionary.hidePassword : commonDictionary.showPassword}
                               >
                                 <i className={isConfirmationShown ? 'tabler-eye-off' : 'tabler-eye'} />
                               </IconButton>
