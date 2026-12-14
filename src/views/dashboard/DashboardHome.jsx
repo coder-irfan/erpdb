@@ -250,10 +250,10 @@ const KpiCard = ({ title, value, trend, series, color = 'primary', icon, variant
 const KpiStrip = ({ items }) => (
   <div
     data-tour='stats'
-    className='no-scrollbar flex w-full snap-x items-center gap-4 overflow-x-auto pb-3 xl:grid xl:grid-cols-4 xl:overflow-visible xl:pb-0'
+    className='no-scrollbar flex w-full snap-x items-center gap-4 overflow-x-auto pb-3 lg:grid lg:grid-cols-5 lg:overflow-visible lg:pb-0'
   >
     {items.map(({ key, ...item }) => (
-      <div key={key} className='min-w-[300px] snap-start xl:min-w-0'>
+      <div key={key} className='min-w-[300px] snap-start lg:min-w-0'>
         <KpiCard {...item} />
       </div>
     ))}
