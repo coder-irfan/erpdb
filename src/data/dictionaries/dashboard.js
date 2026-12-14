@@ -436,7 +436,6 @@ export const getDashboardDictionary = locale => {
   return {
     ...base,
     ...additions,
-    personal: { ...base.personal, ...additions.personal },
     common: { ...base.common, ...additions.common }
   }
 }

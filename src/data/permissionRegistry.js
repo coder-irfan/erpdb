@@ -23,13 +23,6 @@ export const permissionRegistry = [
   }),
 
   permission('dashboard:read', 'Dashboard', 'Dashboard', 'View ERP dashboard analytics'),
-  permission(
-    'dashboard_personal:read',
-    'Dashboard',
-    'Dashboard data',
-    'View own assigned work, attendance, and leave dashboard metrics',
-    { impliedBy: ['dashboard:read'] }
-  ),
   ...groupedPermissions('Dashboard', 'Dashboard data', [
     ['dashboard_operations:read', 'View operational dashboard metrics'],
     ['dashboard_finance_summary:read', 'View high-level finance dashboard metrics'],

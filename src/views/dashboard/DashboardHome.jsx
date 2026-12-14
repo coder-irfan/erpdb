@@ -250,10 +250,10 @@ const KpiCard = ({ title, value, trend, series, color = 'primary', icon, variant
 const KpiStrip = ({ items }) => (
   <div
     data-tour='stats'
-    className='no-scrollbar flex w-full snap-x items-center gap-4 overflow-x-auto pb-3 lg:grid lg:grid-cols-5 lg:overflow-visible lg:pb-0'
+    className='no-scrollbar flex w-full snap-x items-center gap-4 overflow-x-auto pb-3 xl:grid xl:grid-cols-4 xl:overflow-visible xl:pb-0'
   >
     {items.map(({ key, ...item }) => (
-      <div key={key} className='min-w-[300px] snap-start lg:min-w-0'>
+      <div key={key} className='min-w-[300px] snap-start xl:min-w-0'>
         <KpiCard {...item} />
       </div>
     ))}
@@ -691,7 +691,6 @@ const DashboardHome = ({ initialData, dictionary }) => {
   const payroll = data.payroll
   const inventory = data.inventory
   const profitability = data.profitability
-  const personal = data.personal
 
   const refresh = async filter => {
     const activeRequestId = ++requestId.current
@@ -841,63 +840,7 @@ const DashboardHome = ({ initialData, dictionary }) => {
     }
   ].filter(Boolean)
 
-  const personalKpis = personal
-    ? [
-        {
-          key: 'tasks',
-          title: dictionary.personal.openTasks,
-          value: personal.openTasks,
-          hint: dictionary.personal.assigned,
-          series: [0, personal.openTasks],
-          color: 'primary',
-          icon: 'tabler-list-check'
-        },
-        {
-          key: 'overdue',
-          title: dictionary.personal.overdue,
-          value: personal.overdueTasks,
-          hint: dictionary.personal.needsAttention,
-          series: [0, personal.overdueTasks],
-          color: 'error',
-          icon: 'tabler-alert-triangle'
-        },
-        {
-          key: 'hours',
-          title: dictionary.personal.hours,
-          value: `${formatters.number(personal.periodHours)}h`,
-          hint: dictionary.personal.selectedPeriod,
-          series: [0, personal.periodHours],
-          color: 'info',
-          icon: 'tabler-clock-hour-4'
-        },
-        {
-          key: 'attendance',
-          title: dictionary.personal.attendance,
-          value: personal.onLeave
-            ? dictionary.personal.onLeave
-            : personal.attendance?.check_in_time
-              ? dictionary.personal.checkedIn
-              : dictionary.personal.noCheckIn,
-          hint: personal.attendance?.check_in_time
-            ? replace(dictionary.personal.checkedInAt, { time: formatters.time(personal.attendance.check_in_time) })
-            : dictionary.personal.today,
-          series: [0, personal.attendance?.check_in_time ? 1 : 0],
-          color: personal.onLeave ? 'secondary' : personal.attendance?.check_in_time ? 'success' : 'warning',
-          icon: 'tabler-clock-check'
-        },
-        {
-          key: 'leave',
-          title: dictionary.personal.leave,
-          value: formatters.number(personal.pendingLeave),
-          hint: personal.pendingLeave ? dictionary.personal.pendingLeave : dictionary.personal.noPendingLeave,
-          series: [0, personal.pendingLeave],
-          color: 'secondary',
-          icon: 'tabler-calendar-time'
-        }
-      ]
-    : []
-
-  const kpis = [...personalKpis, ...executiveKpis]
+  const kpis = executiveKpis
 
   const urgentVisible =
     data.urgent.outstanding.length ||

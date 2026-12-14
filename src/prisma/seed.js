@@ -39,7 +39,6 @@ const roles = [
     is_system: false,
     permissions: [
       'dashboard:read',
-      'dashboard_personal:read',
       'dashboard_hr:read',
       'dashboard_payroll:read',
       'hrm:read',
@@ -75,7 +74,6 @@ const roles = [
     is_system: false,
     permissions: [
       'dashboard:read',
-      'dashboard_personal:read',
       'dashboard_finance_summary:read',
       'dashboard_finance_detail:read',
       'dashboard_payroll:read',
@@ -116,7 +114,6 @@ const roles = [
     is_system: false,
     permissions: [
       'dashboard:read',
-      'dashboard_personal:read',
       'dashboard_inventory:read',
       'finance:read',
       'finance_inventory:read',
@@ -133,7 +130,6 @@ const roles = [
     is_system: false,
     permissions: [
       'dashboard:read',
-      'dashboard_personal:read',
       'hrm:read',
       'hrm_timesheet:read',
       'hrm_leave:read',
@@ -150,7 +146,6 @@ const roles = [
     is_system: false,
     permissions: [
       'dashboard:read',
-      'dashboard_personal:read',
       'dashboard_operations:read',
       'dashboard_project_profitability:read',
       'projects:read',
@@ -172,7 +167,6 @@ const roles = [
     is_system: false,
     permissions: [
       'dashboard:read',
-      'dashboard_personal:read',
       'dashboard_sales:read',
       'crm:read',
       'crm:write',

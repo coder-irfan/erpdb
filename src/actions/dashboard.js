@@ -174,8 +174,7 @@ const getCapabilities = session => {
     inventory,
     inventoryValue: inventory && (hasFullFinanceAccess || can('finance_inventory_valuation:read')),
     projectProfitability,
-    contracts,
-    personal: false
+    contracts
   }
 }
 
@@ -733,60 +732,6 @@ const loadUrgentActions = async ({ capabilities, today }) => {
   }
 }
 
-const loadPersonalSnapshot = async ({ staffId, today, range }) => {
-  if (!staffId) return null
-
-  const assignedTask = { assignees: { some: { staff_id: staffId } } }
-
-  const [openTasks, overdueTasks, attendance, hours, pendingLeave, onLeave] = await Promise.all([
-    prisma.task.count({
-      where: { AND: [assignedTask, { status: { is: { value: { notIn: CLOSED_TASKS } } } }] }
-    }),
-    prisma.task.count({
-      where: {
-        AND: [
-          assignedTask,
-          { due_date: { lt: today } },
-          { status: { is: { value: { notIn: CLOSED_TASKS } } } }
-        ]
-      }
-    }),
-    prisma.hrmstafftimesheet.findFirst({
-      where: { staff_id: staffId, date: today },
-      select: { status: true, check_in_time: true, check_out_time: true, hours_worked: true }
-    }),
-    prisma.hrmstafftimesheet.aggregate({
-      where: { staff_id: staffId, date: rangeWindow(range) },
-      _sum: { hours_worked: true }
-    }),
-    prisma.hrmstaffleave.count({ where: { staff_id: staffId, status: { is: { value: 'PENDING' } } } }),
-    prisma.hrmstaffleave.count({
-      where: {
-        staff_id: staffId,
-        start_date: { lte: today },
-        end_date: { gte: today },
-        status: { is: { value: 'APPROVED' } }
-      }
-    })
-  ])
-
-  return {
-    openTasks,
-    overdueTasks,
-    attendance: attendance
-      ? {
-          ...attendance,
-          check_in_time: iso(attendance.check_in_time),
-          check_out_time: iso(attendance.check_out_time),
-          hours_worked: round(attendance.hours_worked)
-        }
-      : null,
-    periodHours: round(hours._sum.hours_worked),
-    pendingLeave,
-    onLeave
-  }
-}
-
 export const getDashboardData = async (payload = {}) => {
   const authorization = await authorizeAction(['dashboard:read'])
 
@@ -815,9 +760,6 @@ export const getDashboardData = async (payload = {}) => {
       })
     ])
 
-    capabilities.personal =
-      Boolean(staff) && (hasPermission(session, 'dashboard:read') || hasPermission(session, 'dashboard_personal:read'))
-
     const noRecords = { id: '__NO_DASHBOARD_RECORDS__' }
 
     const projectWhere = capabilities.isProjectManager
@@ -839,7 +781,7 @@ export const getDashboardData = async (payload = {}) => {
         : noRecords
       : {}
 
-    const [finance, operations, workforce, sales, payroll, inventory, profitability, urgent, personal] = await Promise.all([
+    const [finance, operations, workforce, sales, payroll, inventory, profitability, urgent] = await Promise.all([
       capabilities.finance ? loadFinanceAnalytics({ range, locale }) : null,
       capabilities.projects ? loadOperationsAnalytics({ projectWhere, taskWhere, range, locale }) : null,
       capabilities.hrm ? loadWorkforceSnapshot({ range, locale, today }) : null,
@@ -847,8 +789,7 @@ export const getDashboardData = async (payload = {}) => {
       capabilities.payroll ? loadPayrollSnapshot({ range }) : null,
       capabilities.inventory ? loadInventorySnapshot({ range, includeValue: capabilities.inventoryValue }) : null,
       capabilities.projectProfitability ? loadProjectProfitability({ projectWhere, range }) : null,
-      loadUrgentActions({ capabilities, today }),
-      capabilities.personal ? loadPersonalSnapshot({ staffId: staff?.id, today, range }) : null
+      loadUrgentActions({ capabilities, today })
     ])
 
     const financeForViewer = finance
@@ -889,8 +830,7 @@ export const getDashboardData = async (payload = {}) => {
         payroll,
         inventory,
         profitability,
-        urgent,
-        personal
+        urgent
       }
     }
 
